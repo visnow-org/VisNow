@@ -41,10 +41,10 @@ package pl.edu.icm.visnow.geometries.objects;
 
 import org.apache.log4j.Logger;
 import org.jogamp.java3d.MultipleParentException;
-import org.jogamp.java3d.Switch;
 import pl.edu.icm.visnow.geometries.events.TransformEvent;
 import pl.edu.icm.visnow.geometries.events.TransformListener;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenSwitch;
 
 /**
  *
@@ -55,10 +55,9 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 public class SwitchableObject extends GeometryObject
 {
     protected GeometryObject  baseObject        = new GeometryObject("local base root");
-    protected GeometryObject  alternateObject   = new GeometryObject("local alternate root");
     protected OpenBranchGroup baseGeometry      = baseObject.getGeometryObj();
-    protected OpenBranchGroup alternateGeometry = alternateObject.getGeometryObj();
-    protected Switch objSwitch = new Switch();
+    protected OpenBranchGroup alternateGeometry = new OpenBranchGroup("alternate");
+    protected OpenSwitch objSwitch = new OpenSwitch();
     protected int currentSwitchPosition = 0;
     private static final Logger LOGGER = Logger.getLogger(SwitchableObject.class);
     /**
@@ -71,12 +70,15 @@ public class SwitchableObject extends GeometryObject
     {
         id = timestamp;
         this.name = name + ":" + id;
-        outObj.setUserData(this);
+        
         objSwitch.addChild(baseGeometry);
         objSwitch.addChild(alternateGeometry);
         objSwitch.setWhichChild(0);
         transformObj.addChild(objSwitch);
+        outObj.removeAllChildren();
+        outObj.addChild(transformObj);
         outObj.setName(name);
+        outObj.setUserData(this);
         outObj2DStruct.setName(name);
 
         currentTransformListener = new TransformListener()
@@ -115,13 +117,9 @@ public class SwitchableObject extends GeometryObject
         return baseObject;
     }
 
-    public GeometryObject getAlternateObject() {
-        return alternateObject;
-    }
 
     public synchronized void addBaseChild(GeometryObject child)
     {
-        System.out.println("adding base");
         boolean is = false;
         for (GeometryObject x : baseObject.geomChildren)
             if (x.getId() == child.getId())
@@ -145,24 +143,9 @@ public class SwitchableObject extends GeometryObject
     
     public synchronized void addAlternateChild(GeometryObject child)
     {
-        System.out.print("adding alternate");
-        boolean is = false;
-        for (GeometryObject x : alternateObject.geomChildren)
-            if (x.getId() == child.getId())
-                is = true;
-        if (is)
-            alternateObject.removeChild(child);
-        child.setParentGeom(alternateObject);
-        if (alternateObject.geomChildren.add(child)) {
-            child.consumeRenderingWindowInfo(renderingWindow, SCENE_TREE_BEING_ADDED);
-            if (child.getGeometryObj().getParent() != null)
-                child.getGeometryObj().detach();
-            try {
-                alternateObject.geometryObj.addChild(child.getGeometryObj());
-            } catch (MultipleParentException e) {
-                System.out.println("dangling geometric reference");
-            }
-        }
+        alternateGeometry.removeAllChildren();
+        child.geometryObj.detach();
+        alternateGeometry.addChild(child.geometryObj);
     }
     
     @Override
@@ -172,9 +155,8 @@ public class SwitchableObject extends GeometryObject
             return;
         if (val == 1 && alternateGeometry.numChildren() < 1)
             return;
-        LOGGER.info("switching to " + (val == 0 ? "base" : "alternate"));
-        geometryObj = val == 0 ? baseGeometry: alternateGeometry;
         objSwitch.setWhichChild(val);
+        currentSwitchPosition = val;
         super.switchVisibleGeometry(val);
     }
     

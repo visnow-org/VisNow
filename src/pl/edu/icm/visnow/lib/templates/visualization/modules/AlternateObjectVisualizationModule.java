@@ -241,10 +241,6 @@ public abstract class AlternateObjectVisualizationModule extends ModuleCore impl
         return outObj.getBaseObject();
     }
 
-    public GeometryObject getAlternateObj() {
-        return outObj.getAlternateObject();
-    }
-
     public void showPickInfo(String pickedItemName, PickInfo info)
     {
         System.out.println(pickedItemName + " " + info);

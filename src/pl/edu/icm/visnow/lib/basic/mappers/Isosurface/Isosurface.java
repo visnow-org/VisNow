@@ -267,9 +267,7 @@ public class Isosurface extends OutFieldAlternateVisualizationModule
             if (updateRenderingParams) {
                 renderingParams.setDisplayMode(RenderingParams.SURFACE);
             }
-            outObj.getTopObj().printDebugInfo();
             show();
-            outObj.getTopObj().printDebugInfo();
             setOutputValue("isosurfaceField", new VNIrregularField(outIrregularField));
             if (inField.getCurrentTime() != dataCurrentTime)
                 inField.setCurrentTime(dataCurrentTime);

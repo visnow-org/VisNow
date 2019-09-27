@@ -162,7 +162,6 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
             return;
         }
         GeometryObject baseObject      = outObj.getBaseObject();
-        GeometryObject alternateObject = outObj.getAlternateObject();
         presentationParams.setActive(false);
         String presentationParamString = "";
         if (parameters.getParameter(PresentationParams.VNA_PARAMETER_NAME.getName()) != null)
@@ -256,11 +255,7 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
             alternateFieldGeometry = alternateRegularFieldGeometry;
         }
         alternateGroup = alternateFieldGeometry.getGeometry();
-        alternateObject.addChild(alternateFieldGeometry);
-        if (alternateGroup.getParent() != null)
-            alternateGroup.detach();
-        alternateObject.addNode(alternateGroup);
-        alternateObject.addBgrColorListener(fieldGeometry.getBackgroundColorListener());
+        outObj.addAlternateChild(alternateFieldGeometry);
     }
 
     protected void defaultDisplayParams()

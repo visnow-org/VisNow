@@ -1040,6 +1040,12 @@ public class Display3DPanel
         case 'm':
             moveCurrentObject();
             break;
+        case 'a':
+            rootObject.switchVisibleGeometry(1);
+            break;
+        case 'b':
+            rootObject.switchVisibleGeometry(0);
+            break;
         default:
             break;
         }

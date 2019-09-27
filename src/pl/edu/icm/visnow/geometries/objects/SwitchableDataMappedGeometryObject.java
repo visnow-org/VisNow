@@ -43,7 +43,6 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 
 /**
@@ -78,13 +77,7 @@ public class SwitchableDataMappedGeometryObject extends SwitchableObject
     protected ByteLargeArray colors = null;
     protected DefaultColorMap1D colorMap = null;
     protected ColormapLegend colormapLegend = new ColormapLegend();
-
-    /**
-     * Transient place holder for all geometries created by the module - detached
-     * and re-attached for all structural changes
-     */
-    protected OpenBranchGroup geometry = new OpenBranchGroup("data mapped geom");
-
+    
     /**
      * Creates a new instance of DataMappedGeometryObject
      */

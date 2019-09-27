@@ -109,22 +109,27 @@ public class GeometryObject implements GeometryParent, Comparable
      */
     protected static final int SCENE_TREE_ABOUT_TO_REMOVE = -1;
     //
-    protected static int timeStamp = 0;
-    protected int id = 0;
-    protected OpenBranchGroup geometryObj = new OpenBranchGroup("local root");
-    protected final OpenBranchGroup outObj = new OpenBranchGroup("out object");
-    protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
-    protected OpenTransformGroup transformObj = new OpenTransformGroup("transform object");
+    protected int id                = 0;
+    protected static int timeStamp  = 0;
+    protected String name           = null;
     protected GeometryParent parent = null;
-    protected String name = null;
+    
+    protected OpenBranchGroup geometryObj     = new OpenBranchGroup("local root");
+    protected final OpenBranchGroup outObj    = new OpenBranchGroup("out object");
+    protected OpenTransformGroup transformObj = new OpenTransformGroup("transform object");
+    protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
     protected boolean needToKnowProjection = false;
-    protected SortedSet<GeometryObject> geomChildren = Collections.synchronizedSortedSet(new TreeSet<GeometryObject>());
-    protected RenderingParams renderingParams = new RenderingParams(this);
+    
+    protected RenderingParams renderingParams     = new RenderingParams(this);
     protected DataMappingParams dataMappingParams = null;
-    protected OpenAppearance appearance = null;
-    protected OpenAppearance lineAppearance = null;
+    protected OpenAppearance appearance           = null;
+    protected OpenAppearance lineAppearance       = null;
+    protected Texture2D texture = null;
+    protected TextureAttributes ta = new TextureAttributes();
+    
+    
     protected RenderingWindowInterface renderingWindow = null;
-    protected RenderWindowListeningModule creator = null;
+    protected RenderWindowListeningModule creator      = null;
     protected float[][] ownExtents =
         {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
@@ -134,14 +139,15 @@ public class GeometryObject implements GeometryParent, Comparable
     protected float[][] maxExtents = 
         {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
-    protected Texture2D texture = null;
-    protected TextureAttributes ta = new TextureAttributes();
-    protected Vector<Geometry2D> geometries2D = new Vector<Geometry2D>();
-    protected SignalingTransform3D currentTransform = new SignalingTransform3D();
-    protected LocalToWindow localToWindow = null;
-    protected TransformListener currentTransformListener;
-    protected LightDirectionListener lightDirectionListener;
     
+    protected SortedSet<GeometryObject> geomChildren = Collections.synchronizedSortedSet(new TreeSet<GeometryObject>());
+    protected Vector<Geometry2D> geometries2D        = new Vector<Geometry2D>();
+    
+    protected SignalingTransform3D currentTransform = new SignalingTransform3D();
+    protected LocalToWindow localToWindow           = null;
+    protected TransformListener currentTransformListener;
+    
+    protected LightDirectionListener lightDirectionListener;
     protected ColorListener backgroundColorListener = new ColorListener()
         {
             @Override
