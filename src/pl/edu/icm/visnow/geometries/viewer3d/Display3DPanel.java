@@ -514,6 +514,12 @@ public class Display3DPanel
             }
 
             @Override
+            public void mouseReleased(java.awt.event.MouseEvent evt)
+            {
+                rootObject.switchVisibleGeometry(1);
+            }
+            
+            @Override
             public void mouseEntered(java.awt.event.MouseEvent evt)
             {
                 mouseOn = true;
@@ -534,8 +540,7 @@ public class Display3DPanel
             @Override
             public void mouseDragged(MouseEvent e)
             {
-                //              if (e.isShiftDown())
-                //                 System.out.println(""+e.getX() + " " + e.getY());
+                rootObject.switchVisibleGeometry(1);
             }
 
             @Override

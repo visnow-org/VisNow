@@ -120,6 +120,9 @@ public class SwitchableObject extends GeometryObject
 
     public synchronized void addBaseChild(GeometryObject child)
     {
+        System.out.println("adding base");
+        child.getGeometryObj().printDebugInfo();
+        System.out.println("");
         boolean is = false;
         for (GeometryObject x : baseObject.geomChildren)
             if (x.getId() == child.getId())
@@ -132,25 +135,35 @@ public class SwitchableObject extends GeometryObject
             if (child.getGeometryObj().getParent() != null)
                 child.getGeometryObj().detach();
             try {
-                baseObject.geometryObj.addChild(child.getGeometryObj());
+                baseGeometry.addChild(child.getGeometryObj());
             } catch (MultipleParentException e) {
                 System.out.println("dangling geometric reference");
             }
             updateExtents();
             child.consumeRenderingWindowInfo(renderingWindow, SCENE_ADDED);
         }
+        objSwitch.printDebugInfo();
+        System.out.println("");
     }
     
-    public synchronized void addAlternateChild(GeometryObject child)
+    public synchronized void addAlternateGroup(OpenBranchGroup child)
     {
+        System.out.println("adding alternate");
+        child.printDebugInfo();
+        System.out.println("");
         alternateGeometry.removeAllChildren();
-        child.geometryObj.detach();
-        alternateGeometry.addChild(child.geometryObj);
+        child.detach();
+        alternateGeometry.addChild(child);
+        objSwitch.printDebugInfo();
+        System.out.println("");
     }
     
     @Override
     public void switchVisibleGeometry(int val)
     {
+        System.out.println("switching");
+        objSwitch.printDebugInfo();
+        System.out.println("");
         if (val == currentSwitchPosition)
             return;
         if (val == 1 && alternateGeometry.numChildren() < 1)

@@ -170,6 +170,8 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
             baseObject.removeBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
         if (regularFieldGeometry != null)
             baseObject.removeBgrColorListener(regularFieldGeometry.getBackgroundColorListener());
+        presentationParams.setInField(outField);
+        
         if (outField instanceof IrregularField) {
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
@@ -179,9 +181,7 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
             irregularFieldGeometry.setIgnoreUpdate(false);
             fieldGeometry = irregularFieldGeometry;
         }
-
-        presentationParams.setInField(outField);
-        if (outField instanceof RegularField) {
+        else {
             boolean isVolumeRenderable = false;
             outIrregularField = null;
             outRegularField = (RegularField) outField;
@@ -231,8 +231,7 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
             irregularFieldGeometry.setIgnoreUpdate(false);
             alternateFieldGeometry = irregularFieldGeometry;
         }
-
-        if (alternateField instanceof RegularField) {
+        else {
             boolean isVolumeRenderable = false;
             alternateIrregularField = null;
             alternateRegularField = (RegularField) alternateField;
@@ -254,8 +253,7 @@ public abstract class OutFieldAlternateVisualizationModule extends AlternateObje
                         ((RegularField3DGeometry)alternateRegularFieldGeometry).getLightDirectionListener();
             alternateFieldGeometry = alternateRegularFieldGeometry;
         }
-        alternateGroup = alternateFieldGeometry.getGeometry();
-        outObj.addAlternateChild(alternateFieldGeometry);
+        outObj.addAlternateGroup(alternateFieldGeometry.getGeometry());
     }
 
     protected void defaultDisplayParams()
