@@ -233,11 +233,12 @@ public class Isosurface extends OutFieldAlternateVisualizationModule
             } else {
                 outField = tmpField;
                 outIrregularField = (IrregularField) outField;
+                System.out.println("base outfield " + outField.shortDescription());
             }
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
             
-            if (inField instanceof RegularField && outIrregularField.getNNodes() > 1e5) {
+            if (inField instanceof RegularField && outIrregularField.getNNodes() > 10000) {
                 LOGGER.info("generating alternate isosurface " );
                 int[] down = p.get(DownsizeUIShared.DOWNSIZE);
                 for (int i = 0; i < down.length; i++)
@@ -247,14 +248,14 @@ public class Isosurface extends OutFieldAlternateVisualizationModule
                                                  p.get(CropUIShared.LOW), up, 0, 
                                                  false, false, false, false, 
                                                  p.get(TIME_FRAME));
-                tmpField = null;
+                alternateField = null;
                 for (int i = 0; i < thresholds.length; i++) {
                     IrregularField currentField = 
-                            isosurfaceEngine.makeIsosurface(engineParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
+                            isosurfaceEngine.makeIsosurface(alternateParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
                     if (currentField != null)
-                        tmpField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));
+                        alternateField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));
                 }
-                alternateField = tmpField;
+                System.out.println("alternate outfield " + alternateField.shortDescription());
             }
             
             prepareOutputGeometry();
