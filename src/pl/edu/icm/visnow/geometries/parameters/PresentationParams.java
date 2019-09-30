@@ -303,22 +303,23 @@ public class PresentationParams
         }
         childrenParams = tmpChildrenParams;
         if (ui != null) {
-//            final PresentationParams thisParams = this;
-//            SwingInstancer.swingRunAndWait(new Runnable()
-//            {
-//                @Override
-//                public void run()
-//                {
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
                     ui.getRenderingGUI().setFieldType(false, 3);
-                    ui.setPresentationParams(this);
-//                    ui.setPresentationParams(thisParams);
-                    ui.updateParams();
-//                }
-//            });
-        }
-        active = oldActive;
-        renderingParams.setActive(active);
-        dataMappingParams.setActive(active);
+                    ui.setPresentationParams(PresentationParams.this);
+                    PresentationParams.this.active = oldActive;
+                    PresentationParams.this.renderingParams.setActive(active);
+                    PresentationParams.this.dataMappingParams.setActive(active);                    
+                }
+            });
+        } else {
+            active = oldActive;
+            renderingParams.setActive(active);
+            dataMappingParams.setActive(active);
+        }        
     }
     
     public void setInField(Field field)

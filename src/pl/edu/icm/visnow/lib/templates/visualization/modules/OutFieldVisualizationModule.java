@@ -146,7 +146,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.clearGeometries2D();
         if (outField == null)
         {
-            SwingInstancer.swingRunAndWait(new Runnable()
+            SwingInstancer.swingRunLater(new Runnable()
             {
                 @Override
                 public void run()
@@ -202,7 +202,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             
 //        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
 
-        SwingInstancer.swingRunAndWait(new Runnable()
+        SwingInstancer.swingRunLater(new Runnable()
         {
             @Override
             public void run()

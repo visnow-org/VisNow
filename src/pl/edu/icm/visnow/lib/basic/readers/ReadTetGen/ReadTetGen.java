@@ -225,7 +225,7 @@ public class ReadTetGen extends OutFieldVisualizationModule
             if (outIrregularField == null)
                 return;
             computeUI.setFieldDescription(outIrregularField.description());
-            setOutputValue("UCD field", new VNIrregularField(outIrregularField));
+            setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             if (params.isShow()) {
                 prepareOutputGeometry();
