@@ -49,6 +49,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import pl.edu.icm.visnow.application.application.Application;
 import pl.edu.icm.visnow.application.area.widgets.PortPanel;
+import pl.edu.icm.visnow.application.frames.tabs.ModuleAdder;
 import pl.edu.icm.visnow.engine.commands.LinkAddCommand;
 import pl.edu.icm.visnow.engine.commands.ModuleAddCommand;
 import pl.edu.icm.visnow.engine.core.LinkName;
@@ -142,10 +143,7 @@ public class AttachWizard
                     public void actionPerformed(ActionEvent e)
                     {
                         Application a = VisNow.get().getMainWindow().getApplicationsPanel().getCurrentApplication();
-                        if (p == null)
-                            a.addModuleByName(cr.getName(), cr.getClassPath(), false);
-                        else
-                            a.addModuleByName(cr.getName(), cr.getClassPath(), p, false);
+                        ModuleAdder.doAddModule(cr, a, p, false);
                     }
                 });
                 ret.add(menuItem);

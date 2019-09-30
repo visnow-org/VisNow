@@ -897,6 +897,9 @@ public class InteractiveStructureFinder extends javax.swing.JPanel {
     }
 
     private void readData(boolean reduce) {
+        if(dataFileChooser.getSelectedFile() == null)
+            return;
+        
         size = (int) dataFileChooser.getSelectedFile().length() - (Integer)offsetSpinner.getValue();
         if (reduce && size > (2<<25))
             size = 2<<25;

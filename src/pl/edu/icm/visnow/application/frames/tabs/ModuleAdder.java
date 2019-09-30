@@ -48,6 +48,7 @@ import pl.edu.icm.visnow.application.application.Application;
 import pl.edu.icm.visnow.engine.commands.ModuleAddCommand;
 import pl.edu.icm.visnow.engine.error.Displayer;
 import pl.edu.icm.visnow.engine.library.LibraryCore;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -60,6 +61,7 @@ public class ModuleAdder extends InputStream implements Runnable, Transferable
     private int sceneY;
     private Vector<LibraryCore> selectedCores;
     private Application application;
+    private boolean forceFlag = false;
 
     public ModuleAdder(Vector<LibraryCore> selectedCores, Application application)
     {
@@ -122,7 +124,8 @@ public class ModuleAdder extends InputStream implements Runnable, Transferable
             application.getReceiver().receive(new ModuleAddCommand(
                 core.getName() + "[" + application.getEngine().nextModuleNumber() + "]",
                 core.getCoreName(),
-                new Point(sceneX - 15 + dx, sceneY - 18 + dy)));
+                new Point(sceneX - 15 + dx, sceneY - 18 + dy), 
+                forceFlag));
             dx += 30;
             dy += 60;
         }
@@ -164,5 +167,30 @@ public class ModuleAdder extends InputStream implements Runnable, Transferable
     public int read() throws IOException
     {
         return -1;
+    }
+
+    /**
+     * @param forceFlag the forceFlag to set
+     */
+    public void setForceFlag(boolean forceFlag) {
+        this.forceFlag = forceFlag;
+    }
+    
+    public static void doAddModule(LibraryCore core, Application app, Point p, boolean forceFlag) {
+        try {
+            Vector<LibraryCore> coreToAdd = new Vector<>();
+            coreToAdd.add(core);
+            ModuleAdder ma = new ModuleAdder(coreToAdd, app);
+            ma.setForceFlag(forceFlag);
+            if(p == null) {
+                ma.setLocation(app.getNextModuleLocation());
+            } else {
+                ma.setLocation(p);                            
+            }
+            new Thread(ma).start();
+        } catch (Exception ex) {
+            VisNow.get().userMessageSend(null, "Error", "Error while creating module "+core.getName(), pl.edu.icm.visnow.system.utils.usermessage.Level.ERROR);
+        }
+        
     }
 }
