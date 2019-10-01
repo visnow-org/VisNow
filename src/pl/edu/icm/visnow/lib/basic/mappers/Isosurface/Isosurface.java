@@ -233,13 +233,11 @@ public class Isosurface extends OutFieldAlternateVisualizationModule
             } else {
                 outField = tmpField;
                 outIrregularField = (IrregularField) outField;
-                System.out.println("base outfield " + outField.shortDescription());
             }
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
             
             if (inField instanceof RegularField && outIrregularField.getNNodes() > 10000) {
-                LOGGER.info("generating alternate isosurface " );
                 int[] down = p.get(DownsizeUIShared.DOWNSIZE);
                 for (int i = 0; i < down.length; i++)
                     down[i] *= 3;

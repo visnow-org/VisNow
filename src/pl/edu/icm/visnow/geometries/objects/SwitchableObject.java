@@ -123,25 +123,29 @@ public class SwitchableObject extends GeometryObject
         System.out.println("adding base");
         child.getGeometryObj().printDebugInfo();
         System.out.println("");
-        boolean is = false;
-        for (GeometryObject x : baseObject.geomChildren)
-            if (x.getId() == child.getId())
-                is = true;
-        if (is)
-            baseObject.removeChild(child);
-        child.setParentGeom(baseObject);
-        if (baseObject.geomChildren.add(child)) {
-            child.consumeRenderingWindowInfo(renderingWindow, SCENE_TREE_BEING_ADDED);
-            if (child.getGeometryObj().getParent() != null)
-                child.getGeometryObj().detach();
-            try {
-                baseGeometry.addChild(child.getGeometryObj());
-            } catch (MultipleParentException e) {
-                System.out.println("dangling geometric reference");
-            }
-            updateExtents();
-            child.consumeRenderingWindowInfo(renderingWindow, SCENE_ADDED);
-        }
+//        boolean is = false;
+//        for (GeometryObject x : baseObject.geomChildren)
+//            if (x.getId() == child.getId())
+//                is = true;
+//        if (is)
+//            baseObject.removeChild(child);
+//        child.setParentGeom(baseObject);
+        baseGeometry.removeAllChildren();
+        child.geometryObj.detach();
+        baseGeometry.addChild(child.geometryObj);
+        
+//        if (baseObject.geomChildren.add(child)) {
+//            child.consumeRenderingWindowInfo(renderingWindow, SCENE_TREE_BEING_ADDED);
+//            if (child.getGeometryObj().getParent() != null)
+//                child.getGeometryObj().detach();
+//            try {
+//                baseGeometry.addChild(child.getGeometryObj());
+//            } catch (MultipleParentException e) {
+//                System.out.println("dangling geometric reference");
+//            }
+//            updateExtents();
+//            child.consumeRenderingWindowInfo(renderingWindow, SCENE_ADDED);
+//        }
         objSwitch.printDebugInfo();
         System.out.println("");
     }
