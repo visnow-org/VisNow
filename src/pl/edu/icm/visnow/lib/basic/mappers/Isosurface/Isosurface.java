@@ -64,7 +64,7 @@ import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
 import static pl.edu.icm.visnow.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
 import pl.edu.icm.visnow.lib.gui.DownsizeUIShared;
 import pl.edu.icm.visnow.lib.gui.cropUI.CropUIShared;
-import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldAlternateVisualizationModule;
+import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -76,7 +76,7 @@ import pl.edu.icm.visnow.lib.utils.field.SmoothTriangulation;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class Isosurface extends OutFieldAlternateVisualizationModule
+public class Isosurface extends OutFieldVisualizationModule
 {
     
     class SliceRemap implements pl.edu.icm.visnow.lib.utils.isosurface.SliceRemap

@@ -333,7 +333,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                     break;
             }
         }
-        geometryObj.removeAllChildren();
+        baseGroup.removeAllChildren();
         OpenBranchGroup axes = new OpenBranchGroup();
         if (axDesc.length == 3) {
             for (int l = 0; l < axDesc.length; l++) {
@@ -800,9 +800,9 @@ public class Axes3DObject extends DataMappedGeometryObject
                 zAxisLabel = new Texts2D(zAxisLabelCoords, new String[][] {{ad[2]}}, fontParams);
             }
         }
-        geometryObj.addChild(axes);
-        if (geometryObj.getCurrentViewer() != null) {
-            geometryObj.getCurrentViewer().refresh();
+        baseGroup.addChild(axes);
+        if (baseGroup.getCurrentViewer() != null) {
+            baseGroup.getCurrentViewer().refresh();
         }
     }
 

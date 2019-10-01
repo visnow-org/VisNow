@@ -67,6 +67,7 @@ import pl.edu.icm.visnow.geometries.events.TransformListener;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenSwitch;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
@@ -93,32 +94,24 @@ public class GeometryObject implements GeometryParent, Comparable
     protected static final int SHININESS = 32;
     protected static final int LINEWIDTH = 64;
     protected static final int LINESTYLE = 128;
-    /**
-     * Previously: WINDOW_SETTING. Informs that the GeometryObject is just being
-     * added to Java3D scene. It's not clear why it is called in the middle of
-     * adding though.
-     */
-    protected static final int SCENE_TREE_BEING_ADDED = 1;
-    /**
-     * Informs that the GeometryObject has been just added to Java3D scene.
-     */
-    protected static final int SCENE_ADDED = 2;
-    /**
-     * Previously: WINDOW_REMOVING. Informs that the GeometryObject is about to
-     * be removed from Java3D scene.
-     */
-    protected static final int SCENE_TREE_ABOUT_TO_REMOVE = -1;
-    //
+    
+    protected static final int SCENE_TREE_BEING_ADDED = 1;       // the GeometryObject is being added to Java3D scene
+    protected static final int SCENE_ADDED = 2;                  // the GeometryObject has been just added to Java3D scene.
+    protected static final int SCENE_TREE_ABOUT_TO_REMOVE = -1;  // the GeometryObject is about to be removed from Java3D scene
+    
     protected int id                = 0;
     protected static int timeStamp  = 0;
     protected String name           = null;
     protected GeometryParent parent = null;
     
-    protected OpenBranchGroup geometryObj     = new OpenBranchGroup("local root");
-    protected final OpenBranchGroup outObj    = new OpenBranchGroup("out object");
-    protected OpenTransformGroup transformObj = new OpenTransformGroup("transform object");
+    protected final OpenBranchGroup outObj          = new OpenBranchGroup("out object");
+    protected final OpenTransformGroup transformObj = new OpenTransformGroup("transform object");
+    protected final OpenSwitch displayedGeomSwitch  = new OpenSwitch();
+    protected final OpenBranchGroup baseGroup       = new OpenBranchGroup("base geometry root");
+    protected final OpenBranchGroup alternateGroup  = new OpenBranchGroup("alternate geometry root");
     protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
     protected boolean needToKnowProjection = false;
+    protected int currentSwitchPosition = 0;
     
     protected RenderingParams renderingParams     = new RenderingParams(this);
     protected DataMappingParams dataMappingParams = null;
@@ -184,7 +177,7 @@ public class GeometryObject implements GeometryParent, Comparable
         id = timestamp;
         this.name = name + ":" + id;
         outObj.setUserData(this);
-        transformObj.addChild(geometryObj);
+        transformObj.addChild(baseGroup);
         outObj.addChild(transformObj);
         outObj.setName(name);
         outObj2DStruct.setName(name);
@@ -327,7 +320,7 @@ public class GeometryObject implements GeometryParent, Comparable
             if (child.getGeometryObj().getParent() != null)
                 child.getGeometryObj().detach();
             try {
-                geometryObj.addChild(child.getGeometryObj());
+                baseGroup.addChild(child.getGeometryObj());
             } catch (MultipleParentException e) {
                 System.out.println("dangling geometric reference");
             }
@@ -344,7 +337,7 @@ public class GeometryObject implements GeometryParent, Comparable
 
     public OpenBranchGroup getTopObj()
     {
-        return geometryObj;
+        return baseGroup;
     }
     
     public GeometryObject2DStruct getGeometryObj2DStruct()
@@ -374,7 +367,8 @@ public class GeometryObject implements GeometryParent, Comparable
                 child.consumeRenderingWindowInfo(renderingWindow, SCENE_TREE_ABOUT_TO_REMOVE);
             }
             geomChildren.clear();
-            geometryObj.removeAllChildren();
+            baseGroup.removeAllChildren();
+            alternateGroup.removeAllChildren();
             this.setExtents(maxExtents);
         } catch (Exception e) {
         }
@@ -387,7 +381,7 @@ public class GeometryObject implements GeometryParent, Comparable
      */
     public boolean isEmpty()
     {
-        return !geometryObj.getAllChildren().hasMoreElements();
+        return !baseGroup.getAllChildren().hasMoreElements();
     }
 
     private void updateAppearance(Node node)
@@ -409,15 +403,33 @@ public class GeometryObject implements GeometryParent, Comparable
     @Override
     public void addNode(Node node)
     {
-        synchronized (geometryObj) {
+        synchronized (baseGroup) {
             updateAppearance(node);
-            geometryObj.addChild(node);
+            baseGroup.addChild(node);
         }
     }
 
     public void removeNode(Node node)
     {
-        geometryObj.removeChild(node);
+        baseGroup.removeChild(node);
+    }    
+    
+    public synchronized void addAlternateNode(Node node)
+    {
+        System.out.println("adding alternate");
+        synchronized (alternateGroup) {
+            alternateGroup.removeAllChildren();
+            updateAppearance(node);
+            alternateGroup.addChild(node);
+        }
+    }
+
+    public synchronized void clearAlternate()
+    {
+        System.out.println("adding alternate");
+        synchronized (alternateGroup) {
+            alternateGroup.removeAllChildren();
+        }
     }
 
    @Override
@@ -428,7 +440,7 @@ public class GeometryObject implements GeometryParent, Comparable
       try
       {
          geomChildren.remove(child);
-         geometryObj.removeChild(child.getGeometryObj());
+         baseGroup.removeChild(child.getGeometryObj());
       } catch (Exception e)
       {
       }
@@ -450,9 +462,8 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         if (parent != null)
             detach();
-        geometryObj = new OpenBranchGroup();
-        transformObj = new OpenTransformGroup();
-        transformObj.addChild(geometryObj);
+        baseGroup.removeAllChildren();
+        alternateGroup.removeAllChildren();
         if (parent != null)
             parent.addChild(this);
     }
@@ -488,7 +499,7 @@ public class GeometryObject implements GeometryParent, Comparable
         this.name = name + "_" + id;
         transformObj.setName(name + "transformObj");
         outObj.setName(name + "outObj");
-        geometryObj.setName(name + "geomObj");
+        baseGroup.setName(name + "geomObj");
     }
 
     public int getId()
@@ -640,7 +651,7 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         for (GeometryObject obj : geomChildren)
             obj.traverseGeometry(function);
-        traverseGeometry(geometryObj, function);
+        traverseGeometry(baseGroup, function);
     }
 
     /**
@@ -734,19 +745,19 @@ public class GeometryObject implements GeometryParent, Comparable
     @Override
     public void setLineThickness()
     {
-        traverseGeometry(geometryObj, LINEWIDTH);
+        traverseGeometry(baseGroup, LINEWIDTH);
     }
 
     @Override
     public void setLineStyle()
     {
-        traverseGeometry(geometryObj, LINESTYLE);
+        traverseGeometry(baseGroup, LINESTYLE);
     }
 
     @Override
     public void setColor()
     {
-        traverseGeometry(geometryObj, COLOR | AMBIENTCOLOR | DIFFUSECOLOR);
+        traverseGeometry(baseGroup, COLOR | AMBIENTCOLOR | DIFFUSECOLOR);
     }
 
     @Override
@@ -912,8 +923,15 @@ public class GeometryObject implements GeometryParent, Comparable
     
     public void switchVisibleGeometry(int val)
     {
-        for (GeometryObject child : geomChildren)
-            child.switchVisibleGeometry(val);
+        System.out.println("switching");
+        displayedGeomSwitch.printDebugInfo();
+        System.out.println("");
+        if (val == currentSwitchPosition || val == 1 && alternateGroup.numChildren() < 1)
+            return;
+        displayedGeomSwitch.setWhichChild(val);
+        currentSwitchPosition = val;
+        for (GeometryObject childGeometryObject : geomChildren)
+            childGeometryObject.switchVisibleGeometry(val);
     }
 
     @Override

@@ -70,14 +70,24 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     private static final Logger LOGGER = Logger.getLogger(OutFieldVisualizationModule.class);
 
     protected Field outField = null;
+    protected Field alternateField = null;
     protected FieldSchema lastOutFieldSchema = null;
-    protected FieldGeometry fieldGeometry = null;
-    protected RegularField outRegularField = null;
+    
+    protected FieldGeometry fieldGeometry            = null;
+    protected RegularField outRegularField           = null;
     protected RegularFieldGeometry regularFieldGeometry;
-    protected IrregularField outIrregularField = null;
+    protected IrregularField outIrregularField       = null;
     protected IrregularFieldGeometry irregularFieldGeometry;
+    
+    protected FieldGeometry alternateFieldGeometry   = null;
+    protected RegularField alternateRegularField     = null;
+    protected RegularFieldGeometry alternateRegularFieldGeometry;
+    protected IrregularField alternateIrregularField = null;
+    protected IrregularFieldGeometry alternateIrregularFieldGeometry;
+    
     protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
+    protected OpenBranchGroup alternateGroup = null;
     protected LocalToWindow locToWin = null;
     
 
@@ -104,7 +114,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 setPanel(ui);
             }
         });
-        irregularFieldGeometry = new IrregularFieldGeometry(presentationParams);
+        irregularFieldGeometry          = new IrregularFieldGeometry(presentationParams);
+        alternateIrregularFieldGeometry = new IrregularFieldGeometry(presentationParams);
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
         
@@ -116,6 +127,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 locToWin = e.getLocalToWindow();
                 if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
                     ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
+                if (alternateFieldGeometry != null && alternateFieldGeometry instanceof RegularField3DGeometry)
+                    ((RegularField3DGeometry) alternateFieldGeometry).updateProjection(locToWin);
             }
         };
     }
@@ -130,6 +143,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             return;
         }
         fieldGeometry.updateGeometry();
+        if (alternateFieldGeometry != null)
+            alternateFieldGeometry.updateGeometry();
         for (Geometry2D geom2D : fieldGeometry.getGeometries2D())
             outObj.addGeometry2D(geom2D);
         if (fieldGeometry instanceof IrregularFieldGeometry)
@@ -168,8 +183,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
             IrregularFieldGeometryUtilities.generateDisplayData(outIrregularField);
-//            for (CellSet cs : outIrregularField.getCellSets())
-//                cs.generateDisplayData(outIrregularField.getCurrentCoords());
             irregularFieldGeometry.setIgnoreUpdate(true);
             irregularFieldGeometry.setData(outIrregularField, presentationParamString);
             irregularFieldGeometry.setIgnoreUpdate(false);
@@ -336,9 +349,14 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             fieldGeometry.clearGeometries2D();
             fieldGeometry = null;
         }
-        outRegularField = null;
-        regularFieldGeometry = null;
-        outIrregularField = null;
+        if (alternateFieldGeometry != null) {
+            alternateFieldGeometry.clearAllGeometry();
+            alternateFieldGeometry.clearGeometries2D();
+            alternateFieldGeometry = null;
+        }
+        outRegularField        = null;
+        regularFieldGeometry   = null;
+        outIrregularField      = null;
         irregularFieldGeometry = null;
         ui = null;
         if (outGroup != null) {

@@ -198,8 +198,8 @@ public class Reper extends GeometryObject
         OpenShape3D surfaces = new OpenShape3D();
         surfaces.setAppearance(appearance);
         surfaces.addGeometry(surf);
-        geometryObj.removeAllChildren();
-        geometryObj.addChild(surfaces);
+        baseGroup.removeAllChildren();
+        baseGroup.addChild(surfaces);
     }
 
     public Reper()

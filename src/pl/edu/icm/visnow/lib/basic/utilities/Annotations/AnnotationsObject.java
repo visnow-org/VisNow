@@ -100,7 +100,7 @@ public class AnnotationsObject extends DataMappedGeometryObject
             setExtents(((Texts3D) outGroup).getExtents());
         } else {
             glyphs = new Texts2D(crds, texts, fontParams);
-            geometryObj.getCurrentViewer().refresh();
+            baseGroup.getCurrentViewer().refresh();
         }
     }
 

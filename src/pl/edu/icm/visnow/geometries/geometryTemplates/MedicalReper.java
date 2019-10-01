@@ -157,8 +157,8 @@ public class MedicalReper extends GeometryObject
         front.setNormalRefFloat(frontNormals);
         front.setTexCoordRefFloat(0, frontTexCoords);
         Shape3D frontObj = new Shape3D(front, app);
-        geometryObj.removeAllChildren();
-        geometryObj.addChild(frontObj);
+        baseGroup.removeAllChildren();
+        baseGroup.addChild(frontObj);
 
         //BACK - Feet
         float[] backCoords = new float[]{
@@ -185,7 +185,7 @@ public class MedicalReper extends GeometryObject
         back.setNormalRefFloat(backNormals);
         back.setTexCoordRefFloat(0, backTexCoords);
         Shape3D backObj = new Shape3D(back, app);
-        geometryObj.addChild(backObj);
+        baseGroup.addChild(backObj);
 
         //TOP - Posterior
         float[] topCoords = new float[]{
@@ -212,7 +212,7 @@ public class MedicalReper extends GeometryObject
         top.setNormalRefFloat(topNormals);
         top.setTexCoordRefFloat(0, topTexCoords);
         Shape3D topObj = new Shape3D(top, app);
-        geometryObj.addChild(topObj);
+        baseGroup.addChild(topObj);
 
         //BOTTOM - Anterior
         float[] bottomCoords = new float[]{
@@ -239,7 +239,7 @@ public class MedicalReper extends GeometryObject
         bottom.setNormalRefFloat(bottomNormals);
         bottom.setTexCoordRefFloat(0, bottomTexCoords);
         Shape3D bottomObj = new Shape3D(bottom, app);
-        geometryObj.addChild(bottomObj);
+        baseGroup.addChild(bottomObj);
 
         //LEFT - Right
         float[] leftCoords = new float[]{
@@ -265,7 +265,7 @@ public class MedicalReper extends GeometryObject
         left.setNormalRefFloat(leftNormals);
         left.setTexCoordRefFloat(0, leftTexCoords);
         Shape3D leftObj = new Shape3D(left, app);
-        geometryObj.addChild(leftObj);
+        baseGroup.addChild(leftObj);
 
         //RIGHT - Left
         float[] rightCoords = new float[]{
@@ -291,7 +291,7 @@ public class MedicalReper extends GeometryObject
         right.setNormalRefFloat(rightNormals);
         right.setTexCoordRefFloat(0, rightTexCoords);
         Shape3D rightObj = new Shape3D(right, app);
-        geometryObj.addChild(rightObj);
+        baseGroup.addChild(rightObj);
 
         //        float shininess = 0.0f;
         //        Color3f rlColor = new Color3f(1.0f, 0.0f, 0.0f);
