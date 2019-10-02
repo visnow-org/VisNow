@@ -70,6 +70,7 @@ import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
 import pl.edu.icm.visnow.lib.utils.field.SmoothTriangulation;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -110,6 +111,7 @@ public class Isosurface extends OutFieldVisualizationModule
     protected SmoothTriangulation smoother = new SmoothTriangulation();
     protected IsosurfaceEngine isosurfaceEngine;
     protected int stateStatus = 0;
+    protected int fastRenderLimit = (2 << 13) * (2 << 2 * VisNow.get().getMainConfig().getPerformance());
 
     private int runQueue = 0;
 
@@ -131,7 +133,7 @@ public class Isosurface extends OutFieldVisualizationModule
 
             }
         });
-
+        
         renderingParams.setDisplayMode(RenderingParams.SURFACE);
         SwingInstancer.swingRunAndWait(new Runnable()
         {
@@ -216,6 +218,7 @@ public class Isosurface extends OutFieldVisualizationModule
         t0 = t1;
         if (tmpField == null) {
             outField = null;
+            alternateField = null;
             outIrregularField = null;
             setOutputValue("isosurfaceField", null);
             show();
@@ -236,24 +239,23 @@ public class Isosurface extends OutFieldVisualizationModule
             }
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
-            
-            if (inField instanceof RegularField && outIrregularField.getNNodes() > 10000) {
+            alternateField = null;
+            if (inField instanceof RegularField && outIrregularField.getNNodes() > fastRenderLimit) {
+                int d = (int)(Math.sqrt((float)outIrregularField.getNNodes() / fastRenderLimit));
                 int[] down = p.get(DownsizeUIShared.DOWNSIZE);
                 for (int i = 0; i < down.length; i++)
-                    down[i] *= 3;
+                    down[i] *= d;
                 IsosurfaceEngineParams alternateParams =
                       new IsosurfaceEngineParams(p.get(SELECTED_COMPONENT), down,
                                                  p.get(CropUIShared.LOW), up, 0, 
                                                  false, false, false, false, 
                                                  p.get(TIME_FRAME));
-                alternateField = null;
                 for (int i = 0; i < thresholds.length; i++) {
                     IrregularField currentField = 
                             isosurfaceEngine.makeIsosurface(alternateParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
                     if (currentField != null)
-                        alternateField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));
+                        alternateField = MergeIrregularField.merge((IrregularField)alternateField, currentField, i, p.get(CELLSET_SEPARATION));
                 }
-                System.out.println("alternate outfield " + alternateField.shortDescription());
             }
             
             prepareOutputGeometry();

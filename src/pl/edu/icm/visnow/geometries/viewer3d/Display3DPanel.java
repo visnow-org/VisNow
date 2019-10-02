@@ -516,7 +516,7 @@ public class Display3DPanel
             @Override
             public void mouseReleased(java.awt.event.MouseEvent evt)
             {
-                rootObject.switchVisibleGeometry(1);
+                objScene.setVisibleBase();
             }
             
             @Override
@@ -540,7 +540,7 @@ public class Display3DPanel
             @Override
             public void mouseDragged(MouseEvent e)
             {
-                rootObject.switchVisibleGeometry(1);
+                objScene.setVisibleAlternate();
             }
 
             @Override
@@ -1046,10 +1046,13 @@ public class Display3DPanel
             moveCurrentObject();
             break;
         case 'a':
-            rootObject.switchVisibleGeometry(1);
+            objScene.setVisibleAlternate();
             break;
         case 'b':
-            rootObject.switchVisibleGeometry(0);
+            objScene.setVisibleBase();
+            break;
+        case 'd':
+            rootObject.getGeometryObj().printDebugInfo();
             break;
         default:
             break;

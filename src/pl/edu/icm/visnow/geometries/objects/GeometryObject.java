@@ -177,7 +177,9 @@ public class GeometryObject implements GeometryParent, Comparable
         id = timestamp;
         this.name = name + ":" + id;
         outObj.setUserData(this);
-        transformObj.addChild(baseGroup);
+        displayedGeomSwitch.addChild(baseGroup);
+        displayedGeomSwitch.addChild(alternateGroup);
+        transformObj.addChild(displayedGeomSwitch);
         outObj.addChild(transformObj);
         outObj.setName(name);
         outObj2DStruct.setName(name);
@@ -416,7 +418,6 @@ public class GeometryObject implements GeometryParent, Comparable
     
     public synchronized void addAlternateNode(Node node)
     {
-        System.out.println("adding alternate");
         synchronized (alternateGroup) {
             alternateGroup.removeAllChildren();
             updateAppearance(node);
@@ -426,7 +427,6 @@ public class GeometryObject implements GeometryParent, Comparable
 
     public synchronized void clearAlternate()
     {
-        System.out.println("adding alternate");
         synchronized (alternateGroup) {
             alternateGroup.removeAllChildren();
         }
@@ -923,13 +923,12 @@ public class GeometryObject implements GeometryParent, Comparable
     
     public void switchVisibleGeometry(int val)
     {
-        System.out.println("switching");
-        displayedGeomSwitch.printDebugInfo();
-        System.out.println("");
-        if (val == currentSwitchPosition || val == 1 && alternateGroup.numChildren() < 1)
-            return;
-        displayedGeomSwitch.setWhichChild(val);
-        currentSwitchPosition = val;
+        if (val != currentSwitchPosition && (val == 0 || alternateGroup.numChildren() > 0)) {
+            System.out.println("switching to " + val);
+            ((OpenBranchGroup)displayedGeomSwitch.getChild(val)).printDebugInfo();
+            displayedGeomSwitch.setWhichChild(val);
+            currentSwitchPosition = val;
+        }
         for (GeometryObject childGeometryObject : geomChildren)
             childGeometryObject.switchVisibleGeometry(val);
     }

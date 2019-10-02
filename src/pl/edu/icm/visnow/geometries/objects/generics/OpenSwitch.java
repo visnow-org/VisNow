@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
+import org.jogamp.java3d.Group;
 import org.jogamp.java3d.Node;
 import org.jogamp.java3d.Switch;
 
@@ -47,39 +48,36 @@ import org.jogamp.java3d.Switch;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class OpenSwitch extends Switch implements Debuggable
+public class OpenSwitch extends Switch implements Debuggable, Switchable
 {
 
-    protected OpenAppearance appearance;
+    /**
+     * Creates a new instance of OpenShape3D
+     */
+    public OpenSwitch(String name)
+    {
+        super(0);
+        setCapability(Switch.ALLOW_SWITCH_READ);
+        setCapability(Switch.ALLOW_SWITCH_WRITE);
+        setName(name);
+    }
 
     /**
      * Creates a new instance of OpenShape3D
      */
     public OpenSwitch()
     {
-        setCapability(Switch.ALLOW_SWITCH_READ);
-        setCapability(Switch.ALLOW_SWITCH_WRITE);
-    }
-    
-    /**
-     * Creates a new instance of OpenShape3D
-     */
-    public OpenSwitch(String name)
-    {
-        setCapability(Switch.ALLOW_SWITCH_READ);
-        setCapability(Switch.ALLOW_SWITCH_WRITE);
-        setName(name);
+        this("");
     }
     
     public void printDebugInfo(int level)
     {
         for (int i = 0; i < level; i++) 
             System.out.print("  ");
-        System.out.println(("" + this + ": " + this.getWhichChild() + " geom(s)").replaceFirst("pl.edu.icm.visnow.geometries.", ""));
         int n = this.numChildren();
         for (int i = 0; i < level; i++) 
             System.out.print("  ");
-        System.out.println(("" + this + ": " + n + ((n==1)?" child":" children  ")).
+        System.out.println(("" + this + ": " + n + " children, selected " + this.getWhichChild()).
                 replaceFirst("pl.edu.icm.visnow.geometries.", ""));
         for (int i = 0; i < n; i++) {
             Node child = this.getChild(i);
@@ -92,8 +90,24 @@ public class OpenSwitch extends Switch implements Debuggable
     {
         printDebugInfo(0);
     }
-
-
+    
+    public void setVisibleBase()
+    {
+        setWhichChild(0);
+        for (int i = 0; i < numChildren(); i++)
+            if (getChild(i) instanceof Switchable)
+                ((Switchable)getChild(i)).setVisibleBase();
+    }
+    
+    public void setVisibleAlternate()
+    {
+        if (numChildren() > 1 && getChild(1) instanceof Group && ((Group)getChild(1)).numChildren() > 0)
+            setWhichChild(1);
+        for (int i = 0; i < numChildren(); i++)
+            if (getChild(i) instanceof Switchable)
+                ((Switchable)getChild(i)).setVisibleAlternate();
+    }
+    
     public Node cloneNode(boolean forceDuplicate)
     {
         OpenSwitch openSwitch = new OpenSwitch();

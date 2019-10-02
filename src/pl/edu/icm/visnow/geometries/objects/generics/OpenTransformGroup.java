@@ -47,7 +47,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class OpenTransformGroup extends TransformGroup implements Debuggable
+public class OpenTransformGroup extends TransformGroup implements Debuggable, Switchable
 {
 
     /**
@@ -126,4 +126,17 @@ public class OpenTransformGroup extends TransformGroup implements Debuggable
         }
     }
 
+    public void setVisibleBase()
+    {
+        for (int i = 0; i < numChildren(); i++)
+            if (getChild(i) instanceof Switchable)
+                ((Switchable)getChild(i)).setVisibleBase();
+    }
+    
+    public void setVisibleAlternate()
+    {
+        for (int i = 0; i < numChildren(); i++)
+            if (getChild(i) instanceof Switchable)
+                ((Switchable)getChild(i)).setVisibleAlternate();
+    }
 }

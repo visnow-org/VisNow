@@ -189,6 +189,16 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             fieldGeometry = irregularFieldGeometry;
         }
 
+        if (alternateField instanceof IrregularField) {
+            alternateIrregularField = (IrregularField) alternateField;
+            alternateRegularField = null;
+            IrregularFieldGeometryUtilities.generateDisplayData(alternateIrregularField);
+            alternateIrregularFieldGeometry.setIgnoreUpdate(true);
+            alternateIrregularFieldGeometry.setData(alternateIrregularField, presentationParamString);
+            alternateIrregularFieldGeometry.setIgnoreUpdate(false);
+            alternateFieldGeometry = alternateIrregularFieldGeometry;
+        }
+
         presentationParams.setInField(outField);
         if (outField instanceof RegularField) {
             boolean isVolumeRenderable = false;
@@ -213,8 +223,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             fieldGeometry = regularFieldGeometry;
         }
             
-//        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
-
         SwingInstancer.swingRunLater(new Runnable()
         {
             @Override
@@ -226,6 +234,10 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         presentationParams.setActive(true);
         outGroup = fieldGeometry.getGeometry();
         outObj.addNode(outGroup);
+        if (alternateField != null) {
+            alternateGroup = alternateFieldGeometry.getGeometry();
+            outObj.addAlternateNode(alternateGroup);
+        }
         outObj2DStruct.addChild(fieldGeometry.getGeometryObj2DStruct());
         outObj.addBgrColorListener(fieldGeometry.getBackgroundColorListener());
     }

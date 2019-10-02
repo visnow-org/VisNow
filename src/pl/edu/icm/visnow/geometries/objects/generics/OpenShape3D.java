@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.geometries.objects.generics;
 
+import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.Node;
 import org.jogamp.java3d.Shape3D;
 
@@ -84,6 +85,13 @@ public class OpenShape3D extends Shape3D implements Debuggable
             System.out.print("  ");
         int n = this.numGeometries();
         System.out.println(("" + this + ": " + n + " geom(s)").replaceFirst("pl.edu.icm.visnow.geometries.", ""));
+        for (int i = 0; i < this.numGeometries(); i++) 
+            if (getGeometry(i) instanceof GeometryArray) {
+                for (int j = 0; j < level; j++) 
+                    System.out.print("  ");
+                System.out.println("" + getGeometry(i) + "   " +
+                        ((GeometryArray)getGeometry(i)).getValidVertexCount());
+            }
     }
 
     public void printDebugInfo()

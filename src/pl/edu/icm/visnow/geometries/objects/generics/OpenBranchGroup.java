@@ -48,7 +48,7 @@ import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class OpenBranchGroup extends BranchGroup implements Debuggable
+public class OpenBranchGroup extends BranchGroup implements Debuggable, Switchable
 {
 
     /**
@@ -206,6 +206,20 @@ public class OpenBranchGroup extends BranchGroup implements Debuggable
         if (transparent)
             a.getTransparencyAttributes().setTransparencyMode(TransparencyAttributes.NICEST);
         return a;
-
     }
+    
+    public void setVisibleBase()
+    {
+        for (int i = 0; i < numChildren(); i++)
+            if (getChild(i) instanceof Switchable)
+                ((Switchable)getChild(i)).setVisibleBase();
+    }
+    
+    public void setVisibleAlternate()
+    {
+        for (int i = 0; i < numChildren(); i++)
+            if (getChild(i) instanceof Switchable)
+                ((Switchable)getChild(i)).setVisibleAlternate();
+    }
+    
 }
