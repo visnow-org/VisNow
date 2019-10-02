@@ -57,11 +57,17 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
+import static pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlowShared.TIME_FRAME;
 import static pl.edu.icm.visnow.lib.basic.mappers.ScaleCells.ScaleCellsShared.*;
+import pl.edu.icm.visnow.lib.gui.DownsizeUIShared;
+import pl.edu.icm.visnow.lib.gui.cropUI.CropUIShared;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
+import pl.edu.icm.visnow.lib.utils.isosurface.IsosurfaceEngineParams;
+import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
@@ -77,6 +83,7 @@ public class ScaleCells extends OutFieldVisualizationModule
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
     protected float scale = .75f;
+    protected int fastRenderLimit = (2 << 13) * (2 << 2 * VisNow.get().getMainConfig().getPerformance());
 
     public ScaleCells()
     {
@@ -361,12 +368,15 @@ public class ScaleCells extends OutFieldVisualizationModule
             outObj.setName(inField.getName());
             createOutField();
             scale = p.get(SCALE);
-            updateOutCoords(outIrregularField.getCurrentCoords() == null ? null : outIrregularField.getCurrentCoords().getData(), outIrregularField.getNormals() == null ? null : outIrregularField.getNormals().getData());
+            updateOutCoords(outIrregularField.getCurrentCoords() == null ? null : outIrregularField.getCurrentCoords().getData(), 
+                            outIrregularField.getNormals() == null ? null : outIrregularField.getNormals().getData());
 
             //5. prepare output
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outField = outIrregularField;
             outField.setName(inField.getName());
+            if (inField instanceof IrregularField && outIrregularField.getNNodes() > fastRenderLimit) 
+                alternateField = inField.cloneShallow();
             prepareOutputGeometry();
             irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
             show();

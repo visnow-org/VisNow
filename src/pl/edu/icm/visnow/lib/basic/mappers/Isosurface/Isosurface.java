@@ -256,6 +256,8 @@ public class Isosurface extends OutFieldVisualizationModule
                     if (currentField != null)
                         alternateField = MergeIrregularField.merge((IrregularField)alternateField, currentField, i, p.get(CELLSET_SEPARATION));
                 }
+                LOGGER.info("isosurface " + outIrregularField.getNNodes() + "nodes");
+                LOGGER.info("altarnate  " + alternateField.getNNodes() + "nodes");
             }
             
             prepareOutputGeometry();
