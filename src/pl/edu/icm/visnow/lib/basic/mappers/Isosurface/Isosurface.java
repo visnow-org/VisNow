@@ -111,7 +111,6 @@ public class Isosurface extends OutFieldVisualizationModule
     protected SmoothTriangulation smoother = new SmoothTriangulation();
     protected IsosurfaceEngine isosurfaceEngine;
     protected int stateStatus = 0;
-    protected int fastRenderLimit = (2 << 13) * (2 << 2 * VisNow.get().getMainConfig().getPerformance());
 
     private int runQueue = 0;
 
@@ -240,7 +239,9 @@ public class Isosurface extends OutFieldVisualizationModule
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
             alternateField = null;
-            if (inField instanceof RegularField && outIrregularField.getNNodes() > fastRenderLimit) {
+            int fastRenderLimit = 2 << (2 * VisNow.get().getMainConfig().getPerformance() + 13);
+            if (inField instanceof RegularField && 
+                outIrregularField.getNNodes() > fastRenderLimit) {
                 int d = (int)(Math.sqrt((float)outIrregularField.getNNodes() / fastRenderLimit));
                 int[] down = p.get(DownsizeUIShared.DOWNSIZE);
                 for (int i = 0; i < down.length; i++)
@@ -261,9 +262,6 @@ public class Isosurface extends OutFieldVisualizationModule
             }
             
             prepareOutputGeometry();
-            t1 = System.currentTimeMillis();
-            LOGGER.info("graphic output prepared in " + (int)((t1 - t0) / 1000) + " seconds");
-            t0 = t1;
             irregularFieldGeometry.getColormapLegend(0).
                                    setThrTable(parameters.get(THRESHOLDS), 
                                                inField.getComponent(parameters.get(SELECTED_COMPONENT)).getName());
