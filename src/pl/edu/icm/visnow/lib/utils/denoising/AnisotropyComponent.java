@@ -47,7 +47,6 @@ import jcuda.runtime.JCuda;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.lib.utils.field.ArraySmoothingInPlace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -60,6 +59,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
 public class AnisotropyComponent
 {
     public static enum AnisotropyType {NO_PRESMOOTH, AVERAGE, MEDIAN};
+    public static enum Status         {EMPTY, PRESMOOTHED, FINISHED};
     
     public final int            radius;
     public final int            margin;
@@ -68,11 +68,11 @@ public class AnisotropyComponent
     public final LargeArray     data;
     public final AnisotropyType type;
     private final float         sigma;
-    private final int sliceSize;
+    private final int           sliceSize;
+    private int                      nChunks;
+    private int[][]                  chunkBounds;
     private SoftReference<float[]>[] chunks;
-    private boolean[] done;
-    private int[][] chunkBounds;
-    private int nChunks;
+    private Status[]                 chunkStatus;
 
     public AnisotropyComponent(int radius, int margin, int[] dims, int vlen, LargeArray data, AnisotropyType type, float sigma)
     {
@@ -122,10 +122,11 @@ public class AnisotropyComponent
         nChunks = (dims[2] + chunkWidth - 1) / chunkWidth;
         chunks = new SoftReference[nChunks];
         chunkBounds = new int[nChunks][2];
-        done = new boolean[nChunks];
+        chunkStatus = new Status[nChunks];
         for (int iChunk = 0; iChunk < nChunks; iChunk++) {
             chunkBounds[iChunk][0] =  (iChunk       * dims[2]) / nChunks;
-            chunkBounds[iChunk][1] =  ((iChunk + 1) * dims[2]) / nChunks;
+            chunkBounds[iChunk][1] = ((iChunk + 1) * dims[2]) / nChunks;
+            chunkStatus[iChunk]    = Status.EMPTY;
         }
     }
 
@@ -164,6 +165,7 @@ public class AnisotropyComponent
             ArraySmoothingInPlace.smoothArray(chunkDims, chunk, sigma);
         }
         chunks[iChunk] = new SoftReference<>(chunk);
+       
         return chunk;
     }
     

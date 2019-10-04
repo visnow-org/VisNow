@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import static org.apache.commons.math3.util.FastMath.*;
 
 import java.util.Arrays;
+import java.util.Vector;
 
 import org.apache.log4j.Logger;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -104,6 +105,8 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
     protected RegularField anisotropyInputField = null;
 
     protected AnisotropicDenoisingParams currentParameters;
+    
+    protected Vector<AnisotropyComponent> anisotropies = new Vector<>();
 
     protected AbstractAnisotropicWeightedMedianCompute medianCompute = new AnisotropicWeightedMedianCompute();
     protected AbstractAnisotropicWeightedAverageCompute averageCompute = new AnisotropicWeightedAverageCompute();
@@ -347,6 +350,8 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             outArrays[l] = new FloatLargeArray(inField.getComponent(presmoothedComponents[l][0]).getRawArray().length());
         AnisotropicDenoisingParams pp = new AnisotropicDenoisingParams(AnisotropicDenoisingParams.MEDIAN, (int) (1.5 * r), r, 1, presmoothedComponents);
 
+        
+        
         RegularField presmoothedField = null;
         if (p.get(BY_SLICE)) {
             int[] dims = inField.getDims();
@@ -390,7 +395,6 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                     }
                     outField = tmpField;
                 } else
-                    /* Number of iterations is passed via "currentParams" here. */
                     outField = averageComputeWithCuda.compute(inField, anisotropyField, currentParameters, progressAgent);
                 break;
             case MEDIAN:
