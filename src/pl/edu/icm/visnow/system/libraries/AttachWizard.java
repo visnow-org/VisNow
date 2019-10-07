@@ -72,7 +72,7 @@ public class AttachWizard
 
     public AttachWizard()
     {
-        Collection<String> col = VisNow.get().getMainTypes().getTypes();
+        Collection<String> col = MainTypes.getTypes();
         for (String s : col) {
             menus.put(s, getSimpleMenu(s));
         }

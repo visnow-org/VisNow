@@ -50,7 +50,7 @@ public class MainTypes
 {
     private static final Logger LOGGER = Logger.getLogger(MainTypes.class);
 
-    public MainTypes()
+    private MainTypes()
     {
 
     }
