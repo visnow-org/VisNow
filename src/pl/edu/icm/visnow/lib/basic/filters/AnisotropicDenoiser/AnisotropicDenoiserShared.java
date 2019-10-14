@@ -115,7 +115,6 @@ public class AnisotropicDenoiserShared
     static final ParameterName<Resource> RESOURCE = new ParameterName<>("Resource");
     static final ParameterName<Method>   METHOD = new ParameterName<>("Method");
 
-    static final ParameterName<Boolean>  PRESMOOTH = new ParameterName<>("Presmooth");
     static final ParameterName<Method>   PRESMOOTH_METHOD = new ParameterName<>("Presmooth method");
     static final ParameterName<Integer>  PRESMOOTH_RADIUS = new ParameterName<>("Radius (presmooth)");
 
@@ -135,8 +134,6 @@ public class AnisotropicDenoiserShared
     static final ParameterName<String[]> META_INPUT_FIELD_COMPONENT_NAMES = new ParameterName<>("(META) Input component names (all)");
     static final ParameterName<String[]> META_ANISOTROPY_FIELD_COMPONENT_NAMES = new ParameterName<>("(META) Anisotropy component names (all)");
     
-    static final ParameterName<String[]> META_INPUT_FIELD_SCALAR_COMPONENT_NAMES = new ParameterName<>("(META) Input scalar component names");
-    static final ParameterName<String[]> META_ANISOTROPY_FIELD_SCALAR_COMPONENT_NAMES = new ParameterName<>("(META) Anisotropy scalar component names");
     
     static final ParameterName<double[][]> META_COMPONENT_EXTENTS = new ParameterName<>("(META) Components extents");
 }

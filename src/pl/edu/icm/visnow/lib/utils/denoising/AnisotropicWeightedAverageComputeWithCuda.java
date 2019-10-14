@@ -102,7 +102,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         // Obtain the device name
         byte deviceNameRaw[] = new byte[1024];
         cuDeviceGetName(deviceNameRaw, deviceNameRaw.length, device);
-        String deviceName = createString(deviceNameRaw);
+        String deviceName = new String(deviceNameRaw);
 
         LOGGER.info("Using device " + deviceOrdinal + " (" + deviceName + ")...");
 
@@ -145,22 +145,20 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                              "AnisotropicWeightedAverageCudaKernels";
         if (major == 3 && minor == 5)
             LOGGER.info("Using kernel optimized for Kepler microarchitecture (SM 3.5).");
+        String ptrProperName = "lib" + separator + 
+                               "native" + separator + "cuda" + separator + 
+                               "ptxas" + separator + ptxFileName + 
+                               System.getProperty("sun.arch.data.model") + ".ptx";
         if (VisNow.get().isDevelopment())
             ptxFileName = VisNow.get().getOperatingFolder() + separator + 
-                          "dist" + separator + "lib" + separator + 
-                          "native" + separator + "cuda" + separator + 
-                          "ptxas" + separator + ptxFileName + 
-                          System.getProperty("sun.arch.data.model") + ".ptx";
+                          "dist" + separator + ptrProperName;
         else
-            ptxFileName = VisNow.get().getOperatingFolder() + separator + "lib" + separator + 
-                          "native" + separator + "cuda" + separator + 
-                          "ptxas" + separator + ptxFileName + 
-                          System.getProperty("sun.arch.data.model") + ".ptx";
+            ptxFileName = VisNow.get().getOperatingFolder() + separator + ptrProperName;
 
         File ptxFile = new File(ptxFileName);
         if (!ptxFile.exists()) {
-            LOGGER.error("CUDA kernel file (PTX assembler): " + 
-                                  ptxFileName + "not found! Check your installation.");
+            LOGGER.error("CUDA kernel file (PTX assembler): " + ptxFileName + 
+                         " not found! Check your installation.");
         }
 
         CUmodule module = new CUmodule();
@@ -350,99 +348,48 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             CUdeviceptr d_anisotropy = new CUdeviceptr();
             CUdeviceptr d_output = new CUdeviceptr();
 
-            
-            if (nParts == 1) {
-                h_data       = getRawDataArray(inField, params.getComponent(iComponent));
-                h_anisotropy = getRawAnisotropyArray(anisotropyField, params.getAnisotropyComponent(iComponent));
-                
-                h_output     = computeMultipleKernel(dims, h_data, h_anisotropy, iterations, radius, slope, slope1,
-                                                 d_data, d_anisotropy, d_output, function, major);
-                DataArray typedOutput = null;
-                switch (inDA.getType()) {
-                    case FIELD_DATA_BYTE:
-                        typedOutput = DataArray.create(ConvertUtils.convertToUnsignedByteLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
-                        break;
-                    case FIELD_DATA_DOUBLE:
-                        typedOutput = DataArray.create(ConvertUtils.convertToDoubleLargeArray(new FloatLargeArray(h_output)), 1, name);
-                        break;
-                    case FIELD_DATA_FLOAT:
-                        typedOutput = DataArray.create(h_output, 1, name);
-                        break;
-                    case FIELD_DATA_INT:
-                        typedOutput = DataArray.create(ConvertUtils.convertToIntLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
-                        break;
-                    case FIELD_DATA_SHORT:
-                        typedOutput = DataArray.create(ConvertUtils.convertToShortLargeArray(new FloatLargeArray(h_output), false, 1.0f, 0.0f), 1, name);
-                        break;
-                }
-                typedOutput.setPreferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(), inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue());
-                outField.addComponent(typedOutput);
-                progressAgent.setProgress(iComponent / (double)params.getComponentsNumber());
+            LargeArray out = null;
+            switch (inDA.getType()) {
+                case FIELD_DATA_BYTE:
+                    out = new UnsignedByteLargeArray(outNdata);
+                    break;
+                case FIELD_DATA_DOUBLE:
+                    out = new DoubleLargeArray(outNdata);
+                    break;
+                case FIELD_DATA_FLOAT:
+                    out = new FloatLargeArray(outNdata);
+                    break;
+                case FIELD_DATA_INT:
+                    out = new IntLargeArray(outNdata);
+                    break;
+                case FIELD_DATA_SHORT:
+                    out = new ShortLargeArray(outNdata);
+                    break;
             }
-            else {
-                LargeArray out = null;
-                switch (inDA.getType()) {
-                    case FIELD_DATA_BYTE:
-                        out = new UnsignedByteLargeArray(outNdata);
-                        break;
-                    case FIELD_DATA_DOUBLE:
-                        out = new DoubleLargeArray(outNdata);
-                        break;
-                    case FIELD_DATA_FLOAT:
-                        out = new FloatLargeArray(outNdata);
-                        break;
-                    case FIELD_DATA_INT:
-                        out = new IntLargeArray(outNdata);
-                        break;
-                    case FIELD_DATA_SHORT:
-                        out = new ShortLargeArray(outNdata);
-                        break;
-                }
-                for (int iPart = 0; iPart < nParts; iPart++) {
-                    int low = (iPart * dims[2]) / nParts;
-                    int up =  ((iPart + 1) * dims[2]) / nParts;
-                    int[] partDims = new int[] {dims[0], dims[1], up - low};
-                    if (iPart == 0 || iPart == nParts - 1)
-                        partDims[2] += radius;
-                    else
-                        partDims[2] += 2 * radius;
-                    
-                    h_data       = getRawDataArrayPart(inField, iComponent, low, up);
-                    h_anisotropy = getRawDataArrayPart(anisotropyField, params.getAnisotropyComponent(iComponent), low, up);
-                    
-                    h_output     = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
-                                                         d_data, d_anisotropy, d_output, function, major);
-                    
-                    setOutputArrayPart(h_output, out, low, up);
-                    progressAgent.setProgress((nParts * iComponent + iPart) / (double)(params.getComponentsNumber() * nParts));
-                }
-                outField.addComponent(DataArray.create(out, 1, inDA.getName()).
-                                      preferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(), 
-                                                      inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()));
+            for (int iPart = 0; iPart < nParts; iPart++) {
+                int low = (iPart * dims[2]) / nParts;
+                int up =  ((iPart + 1) * dims[2]) / nParts;
+                int[] partDims = new int[] {dims[0], dims[1], up - low};
+                if (iPart == 0 || iPart == nParts - 1)
+                    partDims[2] += radius;
+                else
+                    partDims[2] += 2 * radius;
+
+                h_data       = getRawDataArrayPart(inField, iComponent, low, up);
+                h_anisotropy = getRawDataArrayPart(anisotropyField, params.getAnisotropyComponent(iComponent), low, up);
+
+                h_output     = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
+                                                     d_data, d_anisotropy, d_output, function, major);
+
+                setOutputArrayPart(h_output, out, low, up);
+                progressAgent.setProgress((nParts * iComponent + iPart) / (double)(params.getComponentsNumber() * nParts));
             }
+            outField.addComponent(DataArray.create(out, 1, inDA.getName()).
+                                  preferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(), 
+                                                  inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()));
         }
         return outField;
     }
-
-    private float[] getRawDataArray(RegularField inField, int iComponent)
-    {
-        DataArray dataArray = inField.getComponent(iComponent);
-        float[] rawArray;
-
-        if (dataArray.getType() != DataArrayType.FIELD_DATA_FLOAT) {
-            LOGGER.warn("Only fields of type \"float\" are supported on a GPU; data array will be converted to \"float\" (memory usage will rise)...");
-            rawArray = dataArray.getRawFloatArray().getData();
-        } else {
-            rawArray = (float[]) dataArray.getRawArray().getData();
-        }
-
-        if (rawArray == null) {
-            throw new RuntimeException("LargeArrays are not supported on GPUs yet...");
-        }
-        LOGGER.info("Using data component " + iComponent + " (" + dataArray.getName() + ").");
-        return rawArray;
-    }
-    
     
     /*
     copies iPart's slab of input data tp rawArray adding bottom and top margin of the width radius 
@@ -480,45 +427,4 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             data.setFloat(k, rawArray[l]);
     }
     
-    private float[] getRawAnisotropyArray(RegularField anisotropyField, int anisotropyComponent)
-    {
-        float[] rawArray = null;
-
-        if (anisotropyComponent < 0) {
-            LOGGER.info("anisotropyComponent < 0, assuming null (no anisotropy field connected)...");
-        } else {
-            DataArray anisotropyArray = anisotropyField.getComponent(anisotropyComponent);
-            if (anisotropyArray.getVectorLength() != 1) {
-                throw new RuntimeException("Only vlen = 1 anisotropy fields are supported on a GPU...");
-            }
-
-            if (anisotropyArray.getType() != DataArrayType.FIELD_DATA_FLOAT) {
-                LOGGER.warn("Only fields of type \"float\" are supported on a GPU; anisotropy array will be converted to \"float\" (memory usage will rise)...");
-            }
-
-            rawArray = (float[]) anisotropyArray.getRawArray().getData();
-            if (rawArray == null) {
-                throw new RuntimeException("LargeArrays are not supported on GPUs yet...");
-            }
-
-            rawArray = (float[]) anisotropyArray.getRawArray().getData();
-            LOGGER.info("Using anisotropy component " + anisotropyComponent + " (" + anisotropyArray.getName() + ").");
-        }
-        return rawArray;
-    }
-
-    /**
-     * Creates a String from a zero-terminated string in a byte array
-     * <p>
-     * @param bytes The byte array
-     * <p>
-     * @return The String
-     */
-    private static String createString(byte bytes[])
-    {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < bytes.length && bytes[i] != 0; i++)
-            sb.append((char) bytes[i]);
-        return sb.toString();
-    }
 }

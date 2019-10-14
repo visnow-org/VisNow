@@ -64,7 +64,6 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.spi.ImageReaderSpi;
 import javax.swing.ImageIcon;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.ToolTipManager;
 import jcuda.driver.*;
@@ -112,6 +111,7 @@ public class VisNow {
     public static java.io.File tmpDir = null;
     public static String tmpDirName = "";
     private static boolean devel = false;
+    public static final int CUDA_DEVICE = checkCudaDevice();
     
     public static File getTmpDir() {
         if (tmpDir == null) {
@@ -731,6 +731,7 @@ public class VisNow {
                         for (String arg : args) {
                             // Initializing with the default reader when called with a .vnf or .vns filename as a parameter            
                             if (arg.endsWith(".vnf") || arg.endsWith(".VNF") || arg.endsWith(".vns") || arg.endsWith(".VNS")) {
+                                //TODO: WARNING: this will be causing problems with thread lockup, ModuleAdder should be used instead of addModuleByName - problem how to set parameter after module instanced?
                                 app.addModuleByName("VisNow field reader",
                                         "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField",
                                         new Point(100, 20));
@@ -1436,7 +1437,7 @@ public class VisNow {
      * @return The answer.
      */
     public static boolean hasCudaDevice() {
-        return getCudaDevice() >= 0;
+        return CUDA_DEVICE >= 0;
     }
 
     /**
@@ -1444,50 +1445,58 @@ public class VisNow {
      * <p>
      * @return The device (device ordinal) available for computation. If there is no such device, -1 is returned.
      */
-    public static int getCudaDevice() {
+    public static int getCudaDevice() 
+    {
+        return CUDA_DEVICE;
+    }
         
+    private static int checkCudaDevice() 
+    {
         final int NO_DEVICE = -1;
         // CUDA is supported only on Windows and Linux. 
         if(!(getOsType() == OsType.OS_WINDOWS || getOsType() == OsType.OS_LINUX)) {
             return NO_DEVICE;
         }
 
-        JCudaDriver.setExceptionsEnabled(true);
         try {
-            cuInit(0);
-        } catch (Exception e) {
+            JCudaDriver.setExceptionsEnabled(true);
+            try {
+                cuInit(0);
+            } catch (Exception e) {
+                return NO_DEVICE;
+            }
+
+            // Obtain the number of devices.
+            int deviceCountArray[] = {0};
+            cuDeviceGetCount(deviceCountArray);
+            int deviceCount = deviceCountArray[0];
+
+            int deviceOrdinal = NO_DEVICE;
+            String deviceName = "";
+
+            for (int i = 0; i < deviceCount; i++) {
+                CUdevice device = new CUdevice();
+                cuDeviceGet(device, i);
+
+                // Obtain the device name
+                byte[] deviceNameRaw = new byte[1024];
+                cuDeviceGetName(deviceNameRaw, deviceNameRaw.length, device);
+
+                // Obtain the device attribute
+                int array[] = {0};
+                cuDeviceGetAttribute(array, CU_DEVICE_ATTRIBUTE_KERNEL_EXEC_TIMEOUT, device);
+                int value = array[0];
+
+
+                if (value == 0 || i == 0) {
+                    deviceOrdinal = i;
+                    deviceName = createString(deviceNameRaw);
+                }
+            }
+            return deviceOrdinal;
+        } catch (java.lang.UnsatisfiedLinkError err) {
             return NO_DEVICE;
         }
-
-        // Obtain the number of devices.
-        int deviceCountArray[] = {0};
-        cuDeviceGetCount(deviceCountArray);
-        int deviceCount = deviceCountArray[0];
-        LOGGER.info("Found " + deviceCount + " device(s), chosing the best one...");
-
-        int deviceOrdinal = NO_DEVICE;
-        String deviceName = "";
-
-        for (int i = 0; i < deviceCount; i++) {
-            CUdevice device = new CUdevice();
-            cuDeviceGet(device, i);
-
-            // Obtain the device name
-            byte[] deviceNameRaw = new byte[1024];
-            cuDeviceGetName(deviceNameRaw, deviceNameRaw.length, device);
-
-            // Obtain the device attribute
-            int array[] = {0};
-            cuDeviceGetAttribute(array, CU_DEVICE_ATTRIBUTE_KERNEL_EXEC_TIMEOUT, device);
-            int value = array[0];
-
-            if (value == 0 || i == 0) {
-                deviceOrdinal = i;
-                deviceName = createString(deviceNameRaw);
-            }
-        }
-        LOGGER.info("Chosen device " + deviceOrdinal + " (" + deviceName + ").");
-        return deviceOrdinal;
     }
 
     /**

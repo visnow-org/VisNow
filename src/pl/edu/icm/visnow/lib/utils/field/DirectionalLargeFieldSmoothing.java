@@ -98,8 +98,7 @@ public class DirectionalLargeFieldSmoothing implements Runnable
     {
         this.dims = dims;
         this.inData = inData;
-        if (outData != null)
-            this.outData = outData;
+        this.outData = outData != null ? outData : inData;
         this.down = down;
         this.kernel = kernel;
         this.kernelDist = kernelDist;
@@ -128,9 +127,8 @@ public class DirectionalLargeFieldSmoothing implements Runnable
     {
         this.dims = dims;
         this.inData = inData;
-        if (outData != null)
-            this.outData = outData;
         this.down = down;
+        this.outData = outData != null ? outData : inData;
         this.direction = direction;
         computeSmoothingKernel(down * sigma, dims);
         this.nThreads = nThreads;
@@ -184,20 +182,17 @@ public class DirectionalLargeFieldSmoothing implements Runnable
     @Override
     public void run()
     {
-        long start = 0;
+        long start, step, nSlices;
         int nDims = dims.length;
-        long step = 1;
-        long nSlices = 1;
-
+        inSlice  = new float[dims[direction] * vlen];
+        outSlice = new float[dims[direction] * vlen];
+        nSlices = 1;
+        for (int i = 0; i < dims.length; i++)
+            if (i != direction)
+                nSlices *= dims[i];
+        
         switch (direction) {
         case 0:
-            inSlice = new float[dims[0] * vlen];
-            outSlice = new float[outDims[0] * vlen];
-            nSlices = 1;
-            if(nDims > 1)
-                nSlices = dims[1];
-            if (nDims == 3)
-                nSlices *= dims[2];
             for (long iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
                 LargeArrayUtils.arraycopy(inData, iSlice * dims[0] * vlen , inSlice, 0, inSlice.length);
                 smooth(down);
@@ -206,11 +201,6 @@ public class DirectionalLargeFieldSmoothing implements Runnable
             break;
         case 1:
             step = dims[0];
-            inSlice = new float[dims[1] * vlen];
-            outSlice = new float[outDims[1] * vlen];
-            nSlices = dims[0];
-            if (nDims == 3)
-                nSlices *= dims[2];
             sliceLoop:
             for (long iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
                 long p = (int)(iSlice / dims[0]);
@@ -236,9 +226,6 @@ public class DirectionalLargeFieldSmoothing implements Runnable
             }
             break;
         case 2:
-            inSlice = new float[dims[2] * vlen];
-            outSlice = new float[outDims[2] * vlen];
-            nSlices = dims[0] * dims[1];
             for (long iSlice = iThread; iSlice < nSlices; iSlice += nThreads) {
                 step = dims[0] * dims[1];
                 for (int j = 0, l = 0; j < dims[2]; j++)
