@@ -31,6 +31,7 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     private Parameters parameters;
     private String lastPath = null;
     private int rank;
+    private boolean timeDependent;
 
     private final FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files",
                                                                                         "bmp", "BMP", "gif", "GIF", "iff", "IFF", "jpg", "jpeg", "JPG", "JPEG",
@@ -127,11 +128,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         updateRatioPanel();
         
+        timeDependent = p.get(META_FIELD_TIME_DEPENDENT);
         rank = p.get(META_FIELD_RANK);
         if(!automaticScalingCB.isSelected()) {
             zNTF.setEnabled(rank == 3);
             zUnitsTF.setEnabled(rank == 3);
         }
+        layeringMode.setEnabled(rank == 3 || timeDependent);
     }
 
     private boolean areValidAndCompatibleLengthUnits(String xUnit, String yUnit, String zUnit, boolean checkZUnit)

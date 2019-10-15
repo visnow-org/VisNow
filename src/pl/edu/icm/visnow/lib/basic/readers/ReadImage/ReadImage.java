@@ -120,7 +120,8 @@ public class ReadImage extends OutFieldVisualizationModule
             new Parameter<>(LAYERING_MODE, ReadImage.LayeringMode.IMAGES_AS_3RD_DIMENSION),
             new Parameter<>(AFFINE_SCALING_FACTORS, new float[]{1, 1, 1}),
             new Parameter<>(AFFINE_UNITS, new String[]{"1", "1", "1"}),
-            new Parameter<>(META_FIELD_RANK, 3)
+            new Parameter<>(META_FIELD_RANK, 3),
+            new Parameter<>(META_FIELD_TIME_DEPENDENT, false)
         };
     }
     
@@ -128,6 +129,7 @@ public class ReadImage extends OutFieldVisualizationModule
     {
         parameters.setParameterActive(false);
         parameters.set(META_FIELD_RANK, outRegularField != null ? outRegularField.getDimNum() : 3);
+        parameters.set(META_FIELD_TIME_DEPENDENT, outRegularField != null ? outRegularField.isTimeDependant() : false);
         parameters.setParameterActive(true);
     }
 

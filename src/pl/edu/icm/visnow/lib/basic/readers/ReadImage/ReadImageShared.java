@@ -65,5 +65,7 @@ public class ReadImageShared
     static final ParameterName<String[]> AFFINE_UNITS = new ParameterName("Units for affine");
     
     static final ParameterName<Integer> META_FIELD_RANK = new ParameterName("META rank");
+
+    static final ParameterName<Boolean> META_FIELD_TIME_DEPENDENT = new ParameterName("META time dependent");
     
 }
