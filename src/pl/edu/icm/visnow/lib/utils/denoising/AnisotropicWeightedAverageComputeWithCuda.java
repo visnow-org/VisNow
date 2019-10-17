@@ -332,9 +332,10 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         
         for (int iComponent = 0; iComponent < params.getComponentsNumber(); iComponent++) {
-            DataArray inDA = inField.getComponent(params.getComponent(iComponent));
+            
+            String name = params.getComponent(iComponent);
+            DataArray inDA = inField.getComponent(name);
             DataArrayType type = inDA.getType();
-            String name = inDA.getName();
             if (type == FIELD_DATA_COMPLEX ||
                 type == FIELD_DATA_LOGIC ||
                 type == FIELD_DATA_OBJECT ||
@@ -375,7 +376,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                 else
                     partDims[2] += 2 * radius;
 
-                h_data       = getRawDataArrayPart(inField, iComponent, low, up);
+                h_data       = getRawDataArrayPart(inField, name, low, up);
                 h_anisotropy = getRawDataArrayPart(anisotropyField, params.getAnisotropyComponent(iComponent), low, up);
 
                 h_output     = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
@@ -395,11 +396,11 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
     copies iPart's slab of input data tp rawArray adding bottom and top margin of the width radius 
     to ensure consistency of processed slabs
     */
-    private float[] getRawDataArrayPart(RegularField inField, int iComponent, int low, int up)
+    private float[] getRawDataArrayPart(RegularField inField, String component, int low, int up)
     {
         int sliceSize = dims[0] * dims[1];
         float[] rawArray;
-        LargeArray data = inField.getComponent(iComponent).getRawArray();
+        LargeArray data = inField.getComponent(component).getRawArray();
         LargeArrayType type = data.getType();
         int width = up - low  + radius;
         if (low > 0 && up < inField.getDims()[2])

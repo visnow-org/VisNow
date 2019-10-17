@@ -104,14 +104,16 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
         outField.setAffine(MatrixMath.computeAffineFromExtents(outDims, outPts));
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         for (int nComponent = 0; nComponent < params.getComponentsNumber(); nComponent++) {
-            int component = params.getComponent(nComponent);
-            int anisotropyComponent = params.getAnisotropyComponent(nComponent);
+            String component = params.getComponent(nComponent);
+            String anisotropyComponent = params.getAnisotropyComponent(nComponent);
             DataArray dataArr = inField.getComponent(component);
             LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
-            if (anisotropyField == null || anisotropyComponent < 0 || anisotropyField.getComponent(anisotropyComponent) == null) {
+            if (anisotropyField == null || anisotropyComponent == null || anisotropyField.getComponent(anisotropyComponent) == null) {
                 anisotropy = null;
             } else {
-                DataArray anisotropyArr = anisotropyField.getComponent(anisotropyComponent);
+                DataArray anisotropyArr = anisotropyComponent.startsWith("aux:") ?
+                                          anisotropyField.getComponent(anisotropyComponent.substring(4)) :
+                                          inField.getComponent(anisotropyComponent);
                 anisotropyVlen = anisotropyArr.getVectorLength();
                 if (anisotropyVlen != 1 && anisotropyVlen != dims.length)
                     return null;
@@ -177,7 +179,7 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
         outField.setAffine(MatrixMath.computeAffineFromExtents(outDims, outPts));
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         for (int nComponent = 0; nComponent < params.getComponentsNumber(); nComponent++) {
-            int component = params.getComponent(nComponent);
+            String component = params.getComponent(nComponent);
             DataArray dataArr = inField.getComponent(component);
             LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
             vlen = dataArr.getVectorLength();

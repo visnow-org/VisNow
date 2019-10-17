@@ -118,7 +118,7 @@ public class ReadDICOMCore
             int radius = level;
             float slope = level;
             float slope1 = 2 * level;         
-            int[][] components = new int[][]{{0, 0}}; // Default value. 
+            String[][] components = new String[][]{{"", ""}}; // Default value. 
             
             RegularField anisotropyField = FieldSmoothDown.smoothDownToFloat(outField, 1, (float) radiusPresmooth, VisNow.availableProcessors());
             
@@ -145,6 +145,7 @@ public class ReadDICOMCore
             r.addFloatValueModificationListener(new FloatValueModificationListener()
             {
 
+                @Override
                 public void floatValueChanged(FloatValueModificationEvent e)
                 {
                     progress = 0.5f + (e.getVal()) / 2.0f;
@@ -642,7 +643,7 @@ public class ReadDICOMCore
 
     public RegularField readSingleDicomFramesFile(AttributeList atl, String filePath) throws DicomException, IOException
     {
-        ArrayList<DICOMSortingEntry> entries = new ArrayList<DICOMSortingEntry>();
+        ArrayList<DICOMSortingEntry> entries = new ArrayList<>();
         entries.add(new DICOMSortingEntry(filePath, atl, new double[]{0}));
 
         Attribute att;

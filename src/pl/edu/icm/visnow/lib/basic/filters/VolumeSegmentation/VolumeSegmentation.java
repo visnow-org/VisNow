@@ -300,7 +300,7 @@ public class VolumeSegmentation extends ModuleCore
             int radius = 1;
             float slope = 2.0f;
             float slope1 = 4.0f;
-            int[][] components = new int[][]{{0, 0}}; // Default value. 
+            String[][] components = new String[][]{{in.getComponent(0).getName(), in.getComponent(0).getName()}}; // Default value. 
 
             RegularField anisotropyField = FieldSmoothDown.smoothDownToFloat(in, 1, (float) radiusPresmooth, VisNow.availableProcessors());
 

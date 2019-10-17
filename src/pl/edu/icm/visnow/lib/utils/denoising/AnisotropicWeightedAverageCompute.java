@@ -107,21 +107,20 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
         outField.setAffine(inField.getAffine());
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         for (int nComponent = 0; nComponent < params.getComponentsNumber(); nComponent++) {
-            int component = params.getComponent(nComponent);
-            int anisotropyComponent = params.getAnisotropyComponent(nComponent);
+            String component = params.getComponent(nComponent);
+            String anisotropyComponent = params.getAnisotropyComponent(nComponent);
             DataArray dataArr = inField.getComponent(component);
             LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
-            if (anisotropyComponent < 0 || anisotropyField == null || anisotropyField.getComponent(anisotropyComponent) == null) {
+            if (anisotropyField == null || anisotropyComponent == null || anisotropyField.getComponent(anisotropyComponent) == null) {
                 anisotropy = null;
             } else {
-                DataArray anisotropyArr = anisotropyField.getComponent(anisotropyComponent);
+                DataArray anisotropyArr = anisotropyComponent.startsWith("aux:") ?
+                                          anisotropyField.getComponent(anisotropyComponent.substring(4)) :
+                                          inField.getComponent(anisotropyComponent);
                 anisotropyVlen = anisotropyArr.getVectorLength();
                 if (anisotropyVlen != 1 && anisotropyVlen != dims.length)
                     return null;
-                if (anisotropyArr.getType() == DataArrayType.FIELD_DATA_FLOAT)
-                    anisotropy = (float[]) anisotropyArr.getRawArray().getData();
-                else
-                    anisotropy = anisotropyArr.getRawFloatArray().getData(); //copy of data
+                anisotropy = anisotropyArr.getRawFloatArray().getData();
                 LOGGER.info(" with anisotropy component " + anisotropyComponent + "(" + anisotropyArr.getName() + ")");
             }
             vlen = dataArr.getVectorLength();

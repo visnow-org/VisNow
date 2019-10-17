@@ -77,8 +77,8 @@ public class GUI extends JPanel
 
     private ParameterProxy parameterProxy;
 
-    String[] scalarComponentNamesForComboBox = new String[]{""};
-    String[] scalarAnisotropyNamesForComboBox = new String[]{""};
+    String[] componentNamesForComboBox = new String[]{""};
+    String[] anisotropyNamesForComboBox = new String[]{""};
 
     boolean slopeSliderActive = true;
     boolean weightsOnlyActive = true;
@@ -105,9 +105,9 @@ public class GUI extends JPanel
                     componentChooserTableActive = false;
 
                     if (!dtm.getValueAt(dtm.getRowCount() - 1, 1).equals("")) {
-                        dtm.setValueAt(scalarComponentNamesForComboBox[1], dtm.getRowCount() - 1, 0);
+                        dtm.setValueAt(componentNamesForComboBox[1], dtm.getRowCount() - 1, 0);
                     } else if (!dtm.getValueAt(dtm.getRowCount() - 1, 0).equals("")) {
-                        dtm.setValueAt(scalarAnisotropyNamesForComboBox[1], dtm.getRowCount() - 1, 1);
+                        dtm.setValueAt(anisotropyNamesForComboBox[1], dtm.getRowCount() - 1, 1);
                     }
 
                     for (int i = dtm.getRowCount() - 1; i >= 0; i--) {
@@ -117,7 +117,7 @@ public class GUI extends JPanel
                     }
 
                     if (dtm.getRowCount() == 0) {
-                        dtm.addRow(new Object[]{scalarComponentNamesForComboBox[1], scalarAnisotropyNamesForComboBox[1]});
+                        dtm.addRow(new Object[]{componentNamesForComboBox[1], anisotropyNamesForComboBox[1]});
                         dtm.addRow(new Object[]{"", ""});
                     }
 
@@ -126,16 +126,16 @@ public class GUI extends JPanel
                     }
 
                     // Set parameters.
-                    int[][] components = new int[dtm.getRowCount() - 1][2];
+                    String[][] components = new String[dtm.getRowCount() - 1][2];
                     for (int i = 0; i < dtm.getRowCount() - 1; ++i) {
-                        components[i][0] = Arrays.asList(parameterProxy.get(META_INPUT_FIELD_COMPONENT_NAMES)).indexOf(dtm.getValueAt(i, 0));
-                        components[i][1] = Arrays.asList(parameterProxy.get(META_ANISOTROPY_FIELD_COMPONENT_NAMES)).indexOf(dtm.getValueAt(i, 1));
+                        components[i][0] = (String)dtm.getValueAt(i, 0);
+                        components[i][1] = (String)dtm.getValueAt(i, 1);
                     }
                     //parameters.set(COMPONENTS, components);
 
                     double[][] componentExtents = parameterProxy.get(META_COMPONENT_EXTENTS);
-                    if (!isGradientChangeByUser)
-                        gradientSlopeSlider.setValue(componentExtents[components[0][0]][0] - componentExtents[components[0][0]][1]);
+//                    if (!isGradientChangeByUser)
+//                        gradientSlopeSlider.setValue(componentExtents[components[0][0]][0] - componentExtents[components[0][0]][1]);
                     parameterProxy.set(COMPONENTS, components, SLOPE1, (float) gradientSlopeSlider.getValue());
 
                     componentChooserTableActive = true;
@@ -143,8 +143,10 @@ public class GUI extends JPanel
             }
         });
 
-        componentChooserTable.getColumnModel().getColumn(0).setCellEditor(new DefaultCellEditor(new JComboBox(new DefaultComboBoxModel(scalarComponentNamesForComboBox))));
-        componentChooserTable.getColumnModel().getColumn(1).setCellEditor(new DefaultCellEditor(new JComboBox(new DefaultComboBoxModel(scalarAnisotropyNamesForComboBox))));
+        componentChooserTable.getColumnModel().getColumn(0).setCellEditor(
+                 new DefaultCellEditor(new JComboBox(new DefaultComboBoxModel(componentNamesForComboBox))));
+        componentChooserTable.getColumnModel().getColumn(1).setCellEditor(
+                 new DefaultCellEditor(new JComboBox(new DefaultComboBoxModel(anisotropyNamesForComboBox))));
 
         dtm.addRow(new Object[]{"", ""});
 
@@ -599,21 +601,21 @@ public class GUI extends JPanel
         runButton.updatePendingState(setRunButtonPending);
     }
 
-    private void updateComponentTable(int[][] components, String[] inputComponentNames, String[] anisotropyComponentNames)
+    private void updateComponentTable(String[][] components, String[] inputComponentNames, String[] anisotropyComponentNames)
     {
-        scalarComponentNamesForComboBox = new String[1 + inputComponentNames.length];
-        scalarComponentNamesForComboBox[0] = "";
+        componentNamesForComboBox = new String[1 + inputComponentNames.length];
+        componentNamesForComboBox[0] = "";
         for (int i = 0; i < inputComponentNames.length; ++i) {
-            scalarComponentNamesForComboBox[i + 1] = inputComponentNames[i];
+            componentNamesForComboBox[i + 1] = inputComponentNames[i];
         }
-        setupComponentColumn(scalarComponentNamesForComboBox, componentChooserTable.getColumnModel().getColumn(0));
+        setupComponentColumn(componentNamesForComboBox, componentChooserTable.getColumnModel().getColumn(0));
 
-        scalarAnisotropyNamesForComboBox = new String[1 + anisotropyComponentNames.length];
-        scalarAnisotropyNamesForComboBox[0] = "";
+        anisotropyNamesForComboBox = new String[1 + anisotropyComponentNames.length];
+        anisotropyNamesForComboBox[0] = "";
         for (int i = 0; i < anisotropyComponentNames.length; ++i) {
-            scalarAnisotropyNamesForComboBox[i + 1] = anisotropyComponentNames[i];
+            anisotropyNamesForComboBox[i + 1] = anisotropyComponentNames[i];
         }
-        setupComponentColumn(scalarAnisotropyNamesForComboBox, componentChooserTable.getColumnModel().getColumn(1));
+        setupComponentColumn(anisotropyNamesForComboBox, componentChooserTable.getColumnModel().getColumn(1));
 
         // Clean the model, update with new data.
         final DefaultTableModel dtm = (DefaultTableModel) componentChooserTable.getModel();
@@ -623,7 +625,7 @@ public class GUI extends JPanel
         String[] anisotropyNames = parameterProxy.get(META_ANISOTROPY_FIELD_COMPONENT_NAMES);
         dtm.setRowCount(0);
         for (int i = 0; i < components.length; ++i) {
-            dtm.addRow(new Object[]{componentNames[components[i][0]], anisotropyNames[components[i][1]]});
+            dtm.addRow(new Object[]{components[i][0], components[i][1]});
         }
         dtm.addRow(new Object[]{"", ""});
         componentChooserTableActive = true;

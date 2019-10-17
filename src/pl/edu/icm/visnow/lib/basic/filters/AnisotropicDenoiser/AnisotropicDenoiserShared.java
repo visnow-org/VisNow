@@ -87,29 +87,7 @@ public class AnisotropicDenoiserShared
         }
     };
 
-    /* Old "Params" class featured following parameters: */
     
-    //new ParameterEgg<Integer>(METHOD, ParameterType.dependent, AVERAGE)
-    //new ParameterEgg<CoreType>(CORE, ParameterType.independent, CoreType.CPU)
-    //new ParameterEgg<Integer>(NTHREADS, ParameterType.independent, null)           // Depracated.
-    //new ParameterEgg<int[][]>(COMPONENTS, ParameterType.dependent, new int[][]{{0, 0}})
-    //new ParameterEgg<Integer>(RADIUS, ParameterType.dependent, 2)
-    //new ParameterEgg<Float>(SLOPE, ParameterType.dependent, 2.f)
-    //new ParameterEgg<Float>(SLOPE1, ParameterType.dependent, 4.f)
-    //new ParameterEgg<Boolean>(NATIVE, ParameterType.independent, false)            // Not used.
-    //new ParameterEgg<Integer>(ITERATIONS, ParameterType.dependent, 1)
-    //new ParameterEgg<Integer>(PRESMOOTH_RADIUS, ParameterType.dependent, 5)    
-    //new ParameterEgg<Boolean>(COMPUTE_SIGMA, ParameterType.independent, false)     // Not used.
-    //new ParameterEgg<Boolean>(NORMALIZE_SIGMA, ParameterType.independent, false)   // Not used.
-    //new ParameterEgg<Boolean>(PRESMOOTH, ParameterType.independent, false)
-    //new ParameterEgg<Boolean>(COMPUTE_WEIGHTS, ParameterType.independent, false)
-    //new ParameterEgg<Boolean>(COMPUTE_BY_SLICE, ParameterType.independent, false)  // Not used.
-    //new ParameterEgg<Boolean>(COMPUTE, ParameterType.independent, false)           // Depracated, changed to RUNNING_MESSAGE.
-
-    // New "Parameters":
-    
-    // Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
-    // Specification of a parameter above declaration.
     static final ParameterName<Boolean>  BY_SLICE = new ParameterName<>("By slice");
     
     static final ParameterName<Resource> RESOURCE = new ParameterName<>("Resource");
@@ -123,7 +101,7 @@ public class AnisotropicDenoiserShared
     static final ParameterName<Float>    SLOPE1 = new ParameterName<>("Slope1 (beta)");
     static final ParameterName<Integer>  ITERATIONS = new ParameterName<>("Iterations");
    
-    static final ParameterName<int[][]>  COMPONENTS = new ParameterName<>("Components (input and anisotropy)");
+    static final ParameterName<String[][]>  COMPONENTS = new ParameterName<>("Components (input and anisotropy)");
 
     static final ParameterName<Boolean>  COMPUTE_WEIGHTS = new ParameterName<>("Output weights");
     static final ParameterName<Boolean>  COMPUTE_ONLY_WEIGHTS = new ParameterName<>("Output weights only");

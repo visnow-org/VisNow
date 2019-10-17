@@ -129,73 +129,74 @@ public class ArraySmoothingInPlace
             vlen = (int)(data.length / nData);
         }
 
-    @Override
-    public void run()
-    {
-        int start, step, nSlices;
-        int nDims = dims.length;
+        @Override
+        public void run()
+        {
+            int start, step, nSlices;
+            int nDims = dims.length;
 
-        switch (direction) {
-        case 0:
-            inSlice = new float[dims[0] * vlen];
-            outSlice = new float[dims[0] * vlen];
-            nSlices = 1;
-            if(nDims > 1)
-                nSlices = dims[1];
-            if (nDims == 3)
-                nSlices *= dims[2];
-            for (int iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
-                System.arraycopy(data, iSlice * dims[0] * vlen , inSlice, 0, inSlice.length);
-                smooth(inSlice, vlen, outSlice, kernel, kernelDist);
-                System.arraycopy(outSlice, 0, data, iSlice * dims[0] * vlen, outSlice.length);
-            }
-            break;
-        case 1:
-            step = dims[0];
-            inSlice = new float[dims[1] * vlen];
-            outSlice = new float[dims[1] * vlen];
-            nSlices = dims[0];
-            if (nDims == 3)
-                nSlices *= dims[2];
-            sliceLoop:
-            for (int iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
-                int p = (int)(iSlice / dims[0]);
-                int q = (int)(iSlice % dims[0]);
+            switch (direction) {
+            case 0:
+                inSlice = new float[dims[0] * vlen];
+                outSlice = new float[dims[0] * vlen];
+                nSlices = 1;
+                if(nDims > 1)
+                    nSlices = dims[1];
                 if (nDims == 3)
-                    start = p * dims[0] * dims[1] + q;
-                else
-                    start = iSlice;
-                for (int j = 0; j < dims[1]; j++)
-                    try {
-                        System.arraycopy(data, (start + j * step) * vlen , inSlice, j * vlen, vlen);
-                    } catch (Exception e) {
-                        System.out.printf("%4d %4d %4d %8d %12d  %n%4d      %4d          %12d%n", dims[0], dims[1], dims[2], iSlice, data.length, q, p, start + j * step);
-                        continue sliceLoop;
-                    }
-                smooth(inSlice, vlen, outSlice, kernel, kernelDist);
+                    nSlices *= dims[2];
+                for (int iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
+                    System.arraycopy(data, iSlice * dims[0] * vlen , inSlice, 0, inSlice.length);
+                    smooth(inSlice, vlen, outSlice, kernel, kernelDist);
+                    System.arraycopy(outSlice, 0, data, iSlice * dims[0] * vlen, outSlice.length);
+                }
+                break;
+            case 1:
+                step = dims[0];
+                inSlice = new float[dims[1] * vlen];
+                outSlice = new float[dims[1] * vlen];
+                nSlices = dims[0];
                 if (nDims == 3)
-                    start = p * dims[0] * dims[1] + q;
-                else
-                    start = iSlice;
-                for (int j = 0; j < dims[1]; j++)
-                    System.arraycopy(outSlice, j * vlen, data, (start + j * step) * vlen, vlen);
+                    nSlices *= dims[2];
+                sliceLoop:
+                for (int iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
+                    int p = (int)(iSlice / dims[0]);
+                    int q = (int)(iSlice % dims[0]);
+                    if (nDims == 3)
+                        start = p * dims[0] * dims[1] + q;
+                    else
+                        start = iSlice;
+                    for (int j = 0; j < dims[1]; j++)
+                        try {
+                            System.arraycopy(data, (start + j * step) * vlen , inSlice, j * vlen, vlen);
+                        } catch (Exception e) {
+                            System.out.printf("%4d %4d %4d %8d %12d  %n%4d      %4d          %12d%n", 
+                                              dims[0], dims[1], dims[2], iSlice, data.length, q, p, start + j * step);
+                            continue sliceLoop;
+                        }
+                    smooth(inSlice, vlen, outSlice, kernel, kernelDist);
+                    if (nDims == 3)
+                        start = p * dims[0] * dims[1] + q;
+                    else
+                        start = iSlice;
+                    for (int j = 0; j < dims[1]; j++)
+                        System.arraycopy(outSlice, j * vlen, data, (start + j * step) * vlen, vlen);
+                }
+                break;
+            case 2:
+                inSlice = new float[dims[2] * vlen];
+                outSlice = new float[dims[2] * vlen];
+                nSlices = dims[0] * dims[1];
+                for (int iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
+                    step = dims[0] * dims[1];
+                    for (int j = 0, l = 0; j < dims[2]; j++)
+                        System.arraycopy(data, (iSlice + j * step) * vlen , inSlice, j * vlen, vlen);
+                    smooth(inSlice, vlen, outSlice, kernel, kernelDist);
+                    for (int j = 0; j < dims[2]; j++)
+                        System.arraycopy(outSlice, j * vlen, data, (iSlice + j * step) * vlen, vlen);
+                }
+                break;
             }
-            break;
-        case 2:
-            inSlice = new float[dims[2] * vlen];
-            outSlice = new float[dims[2] * vlen];
-            nSlices = dims[0] * dims[1];
-            for (int iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
-                step = dims[0] * dims[1];
-                for (int j = 0, l = 0; j < dims[2]; j++)
-                    System.arraycopy(data, (iSlice + j * step) * vlen , inSlice, j * vlen, vlen);
-                smooth(inSlice, vlen, outSlice, kernel, kernelDist);
-                for (int j = 0; j < dims[2]; j++)
-                    System.arraycopy(outSlice, j * vlen, data, (iSlice + j * step) * vlen, vlen);
-            }
-            break;
         }
-    }
     }
     private transient FloatValueModificationListener statusListener = null;
 

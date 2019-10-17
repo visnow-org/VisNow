@@ -54,9 +54,9 @@ public class AnisotropicDenoisingParams
     protected int radius = 3;
     protected float slope = 3.f;
     protected float slope1 = 3.f;
-    protected int[][] components = null;
+    protected String[][] components = null;
 
-    public AnisotropicDenoisingParams(int method, int radius, float slope, float slope1, int[][] components)
+    public AnisotropicDenoisingParams(int method, int radius, float slope, float slope1, String[][] components)
     {
         this.method = method;
         this.radius = radius;
@@ -65,7 +65,7 @@ public class AnisotropicDenoisingParams
         this.components = components;
     }
     
-    public AnisotropicDenoisingParams(int iterations, int method, int radius, float slope, float slope1, int[][] components)
+    public AnisotropicDenoisingParams(int iterations, int method, int radius, float slope, float slope1, String[][] components)
     {
         this(method, radius, slope, slope1, components);
         this.iterations = iterations;
@@ -101,12 +101,12 @@ public class AnisotropicDenoisingParams
         return components.length;
     }
 
-    public int getComponent(int i)
+    public String getComponent(int i)
     {
         return components[i][0];
     }
 
-    public int getAnisotropyComponent(int i)
+    public String getAnisotropyComponent(int i)
     {
         return components[i][1];
     }
