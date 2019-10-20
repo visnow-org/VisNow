@@ -50,7 +50,7 @@ import pl.edu.icm.visnow.gui.widgets.RunButton;
 
 public class AnisotropicDenoiserShared
 {
-    enum Resource
+    public enum Resource
     {
         CPU("CPU"),
         GPU_CUDA("GPU (Nvidia CUDA)");
@@ -69,7 +69,8 @@ public class AnisotropicDenoiserShared
         }
     };
     
-    enum Method {
+    public enum Method {
+        NONE("no smoothing"),
         AVERAGE("weighted average"),
         MEDIAN("weighted median");
         

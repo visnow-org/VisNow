@@ -38,12 +38,12 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser;
 
-import java.util.ArrayList;
 import static org.apache.commons.math3.util.FastMath.*;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ArrayList;
 
 import org.apache.log4j.Logger;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -410,7 +410,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             anisotropies.put(denoisedComponentDescriptor[0], 
                              new AnisotropyComponent(inField.getDims(), affineDiag, clonedParameters.get(RADIUS), 
                                                      anisoComponent.getVectorLength(), anisoComponent.getRawArray(),
-                                                     clonedParameters.get(METHOD), clonedParameters.get(PRESMOOTH_RADIUS)));
+                                                     clonedParameters.get(PRESMOOTH_METHOD), clonedParameters.get(PRESMOOTH_RADIUS)));
                     
         }
         return null;

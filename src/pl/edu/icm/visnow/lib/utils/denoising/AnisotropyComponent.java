@@ -47,6 +47,8 @@ import jcuda.runtime.JCuda;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared;
+import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.Method;
 import pl.edu.icm.visnow.lib.utils.field.ArraySmoothingInPlace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -58,7 +60,6 @@ import pl.edu.icm.visnow.system.main.VisNow;
 
 public class AnisotropyComponent
 {
-    public static enum AnisotropyType {NO_PRESMOOTH, AVERAGE, MEDIAN};
     public static enum Status         {EMPTY, PRESMOOTHED, FINISHED};
     
     public final int                  margin;
@@ -69,7 +70,7 @@ public class AnisotropyComponent
     public final int                  vlen;
     private final float               sigma;
     public final LargeArray           data;
-    public final AnisotropyType       type;
+    public final Method               type;
     private final int                 sliceSize;
     private int                       nChunks;
     private int[][]                   chunkBounds;
@@ -85,7 +86,7 @@ public class AnisotropyComponent
  * @param type      if NO_PRESMOOTH, data chunks will be only converted to float norm, if AVERAGE, Gaussian averaging will be performed
  * @param sigma     Gaussian sigma for smoothing
  */
-    public AnisotropyComponent(int[] dims, float[] cellDims, int margin, int vlen, LargeArray data, AnisotropyType type, float sigma)
+    public AnisotropyComponent(int[] dims, float[] cellDims, int margin, int vlen, LargeArray data, Method type, float sigma)
     {
         
         this.margin   = margin;
@@ -149,6 +150,7 @@ public class AnisotropyComponent
                 }
             }
     }
+    
     
     public class DirectionalArraySmoothingInPlace implements Runnable
     {
@@ -295,6 +297,7 @@ public class AnisotropyComponent
 //                }
 //        }
 //    }
+    
     private void initChunks()
     {
         long graphFreeMem = Long.MAX_VALUE;
@@ -348,6 +351,46 @@ public class AnisotropyComponent
     public int[][] getChunkBounds() {
         return chunkBounds;
     }
+    
+    private static float[] getVerticalSmoothedSlice(long start, int n, int skip, LargeArray data, int vlen, float[] kernel, float[] kernelDist)
+    {
+        float[] in = new float[n];
+        float[] out = new float[n];
+        long l = start * vlen;
+        if (vlen == 1)
+            for (int i = 0; i < n; i++, l += skip)
+                in[i] = data.getFloat(l);
+        else
+            for (int i = 0; i < n; i++) {
+                l = start + i * skip * vlen;
+                float r = 0;
+                for (int p = 0; p < vlen; p++, l++) 
+                    r += data.getFloat(l) * data.getFloat(l);
+                in[i] =  (float)Math.sqrt(r);
+            }
+        int r = kernel.length / 2;
+        for (int i = 0; i < n; i++) {
+            float s = 0;
+            if (i < r) {
+                int k = r - i;
+                for (int j = 0; j <= i + r; j++, k++)
+                    s += in[j] * kernel[k];
+                out[i] = s / kernelDist[r + i + 1];
+            } else if (i < n - r) {
+                int k = i - r;
+                for (int j = 0; j < 2 * r + 1 && k < n; j++, k++)
+                    s += in[k] * kernel[j];
+                out[i] = s;
+            } else {
+                int k = i - r;
+                for (int j = 0; k < n; j++, k++)
+                    s += in[k] * kernel[j];
+                out[i] = s / kernelDist[r + n - i];
+            }
+        }
+        return out;
+    }
+    
     
     private class smoothVertically implements Runnable
     {
@@ -424,7 +467,7 @@ public class AnisotropyComponent
             up += margin;
         long start = low * sliceSize;
         switch (type) {
-        case NO_PRESMOOTH:
+        case NONE:
             if (data instanceof FloatLargeArray && vlen == 1)
                 LargeArrayUtils.arraycopy(data, start, chunk, 0, chunk.length);
             else if (vlen == 1)
@@ -480,7 +523,7 @@ public class AnisotropyComponent
         chunkDims[dims.length - 1] = up - low;
         fillChunk(iChunk, chunk);
         switch (type) {
-        case NO_PRESMOOTH:
+        case NONE:
             break;
         case AVERAGE:
             
