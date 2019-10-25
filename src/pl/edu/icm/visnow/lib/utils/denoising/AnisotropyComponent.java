@@ -48,6 +48,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.Method;
+import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -103,50 +104,49 @@ public class AnisotropyComponent
         initChunks();
     }
     
-    private static void computeSmoothingKernel(float sigma, int radius, float[] kernel, float[] kernelDist)
+    private static void computeSmoothingKernel(float sigma, int radius, float[] kernel)
     {
-        float s = 0, d = 0;
+        float s = 0;
         float rd = 4.f / (sigma * sigma);
         for (int i = 0; i <= radius; i++)
             kernel[radius + i] = kernel[radius - i] = (float) Math.exp(-i * i * rd);
         for (int i = 0; i < kernel.length; i++)
             s += kernel[i];
-        for (int i = 0; i < kernel.length; i++) {
-            kernel[i] /= s;      // normalization
-            d += kernel[i];
-            if (i >= radius)
-                kernelDist[i - radius] = d;
-        }
+        for (int i = 0; i < kernel.length; i++) 
+            kernel[i] /= s;   
     }
     
-    private static float computeSingleScalar(int n, float[] inSlice, int r, int i, float[] kernel, float[] kernelDist)
+    private static float computeSingleScalar(int n, float[] inSlice, int r, int i, float[] kernel)
     {
-        float s = 0;
+        float s = 0, s0 = 0;
         if (i < r) {
-            int k = r - i;
-            for (int j = 0; j <= i + r; j++, k++)
+            for (int j = 0, k = r - i; j <= i + r; j++, k++) {
                 s += inSlice[j] * kernel[k];
-            return s / kernelDist[i + 1];
+                s0 += kernel[k];
+            }
+            return s / s0;
         } 
-        if (i < n - r) {
-            int k = i - r;
-            for (int j = 0; j < 2 * r + 1 && k < n; j++, k++)
+        else if (i < n - r) {
+            for (int j = 0, k = i - r; j < 2 * r + 1 && k < n; j++, k++)
                 s += inSlice[k] * kernel[j];
             return s;
         } 
-        int k = i - r;
-        for (int j = 0; k < n; j++, k++)
-            s += inSlice[k] * kernel[j];
-        return s / kernelDist[n - i];
+        else {
+            for (int j = i - r, k = 0; j < n; j++, k++) {
+                s += inSlice[j] * kernel[k];
+                s0 += kernel[k];
+            }
+            return s / s0;
+        } 
     }
     
-    private static float[] smoothScalar(float[] inSlice, int low, int up, float[] kernel, float[] kernelDist)
+    private static float[] smoothScalar(float[] inSlice, int low, int up, float[] kernel)
     {
         float[] outSlice = new float[up - low];
         int r = kernel.length / 2;
         int n = inSlice.length;
         for (int i = low; i < up; i++) 
-            outSlice[i - low] = computeSingleScalar(n, inSlice, r, i, kernel, kernelDist);
+            outSlice[i - low] = computeSingleScalar(n, inSlice, r, i, kernel);
         return outSlice;
     }
     
@@ -177,11 +177,9 @@ public class AnisotropyComponent
         private float[] outSlice;
         private final float[] data;
         private final float[] kernel;
-        private final float[] kernelDist;
         
-        public DirectionalArraySmoothingInPlace(int direction, int[] dims, float[] data, 
-                                                float[] kernel, float[] kernelDist,
-                                                int nThreads, int iThread)
+        public DirectionalArraySmoothingInPlace(int direction,  int[] dims, float[] data, 
+                                                float[] kernel, int nThreads, int iThread)
         {
             this.direction  = direction;
             this.dims       = dims;
@@ -189,7 +187,6 @@ public class AnisotropyComponent
             this.iThread    = iThread;
             this.data       = data;
             this.kernel     = kernel;
-            this.kernelDist = kernelDist;
         }
 
         @Override
@@ -208,7 +205,7 @@ public class AnisotropyComponent
                     nSlices *= dims[2];
                 for (int iSlice = (iThread * nSlices) / nThreads; iSlice < ((iThread + 1) * nSlices) / nThreads; iSlice ++) {
                     System.arraycopy(data, iSlice * dims[0] , inSlice, 0, inSlice.length);
-                    outSlice = smoothScalar(inSlice, 0, dims[0], kernel, kernelDist);
+                    outSlice = smoothScalar(inSlice, 0, dims[0], kernel);
                     System.arraycopy(outSlice, 0, data, iSlice * dims[0], outSlice.length);
                 }
                 break;
@@ -229,7 +226,7 @@ public class AnisotropyComponent
                         start = iSlice;
                     for (int j = 0; j < dims[1]; j++)
                         inSlice[j] = data[start + j * step];
-                    outSlice = smoothScalar(inSlice, 0, dims[1], kernel, kernelDist);
+                    outSlice = smoothScalar(inSlice, 0, dims[1], kernel);
                     if (nDims == 3)
                         start = p * dims[0] * dims[1] + q;
                     else
@@ -301,20 +298,19 @@ public class AnisotropyComponent
     {
         private final int from, to;
         private final int low, up, xlow, xup, m;
-        private final float[] kernel, kernelDist;
+        private final float[] kernel;
         private final float[] chunk;
 
-        public smoothVertically(int iChunk, int from, int to, float[] kernel, float[] kernelDist, float[] chunk) {
+        public smoothVertically(int iChunk, int from, int to, float[] kernel, float[] chunk) {
             this.from = from;
             this.to = to;
             this.kernel = kernel;
-            this.kernelDist = kernelDist;
             this.chunk = chunk;
             low = extendedChunkBounds[iChunk][0];
             up  = extendedChunkBounds[iChunk][1];
             m = kernel.length / 2;
             xlow = Math.max(low - m, 0);
-            xup  = Math.max(up + m, dims[dims.length - 1]);
+            xup  = Math.min(up + m, dims[dims.length - 1]);
         }
 
         @Override
@@ -323,7 +319,7 @@ public class AnisotropyComponent
             long start = xlow * sliceSize + from;
             for (int i = from; i < to; i++, start++) {
                 float[] inVLine = getScalarLine(start, xup - xlow);
-                float[] outVLine = smoothScalar(inVLine, low - xlow, up - xlow, kernel, kernelDist);
+                float[] outVLine = smoothScalar(inVLine, low - xlow, up - xlow, kernel);
                 for (int j = 0, k = i; j < up - low; j++, k += sliceSize)
                     chunk[k] = outVLine[j];
             }
@@ -332,12 +328,12 @@ public class AnisotropyComponent
     
     private void fillChunk(int iChunk, float[] chunk)
     {
-        int low = chunkBounds[iChunk][0];
-        int up  = chunkBounds[iChunk][1];
-        if (low != 0)
-            low -= margin;
-        if (up < dims[2] - 1)
-            up += margin;
+        int low = extendedChunkBounds[iChunk][0];
+        int up  = extendedChunkBounds[iChunk][1];
+        int[] chunkDims = new int[dims.length];
+        for (int i = 0; i < chunkDims.length - 1; i++) 
+            chunkDims[i] = dims[i];
+        chunkDims[chunkDims.length - 1] = up - low;
         long start = low * sliceSize;
         switch (type) {
         case NONE:
@@ -359,14 +355,14 @@ public class AnisotropyComponent
         case AVERAGE:
             float[] kernel = new float[2 * radius + 1];
             float[] kernelDist = new float[radius + 2];
-            computeSmoothingKernel(sigma, radius, kernel, kernelDist);
+            computeSmoothingKernel(sigma / cellDims[dims.length - 1] , radius, kernel);
             int nThreads = VisNow.availableProcessors();
             Thread[] workThreads = new Thread[nThreads];
             for (int iThread = 0; iThread < workThreads.length; iThread++) {
                 workThreads[iThread] = 
                         new Thread(new smoothVertically(iChunk, (iThread * sliceSize) / nThreads, 
                                                        ((iThread + 1) * sliceSize) / nThreads,           
-                                                       kernel, kernelDist, chunk));
+                                                       kernel, chunk));
                 workThreads[iThread].start();
             }
             for (Thread workThread : workThreads)
@@ -378,12 +374,12 @@ public class AnisotropyComponent
                 int r = Math.max((int)(2 * sigma / cellDims[direction]), 1);
                 kernel = new float[2 * r + 1];
                 kernelDist = new float[r + 2];
-                computeSmoothingKernel(sigma, r, kernel, kernelDist);workThreads = new Thread[nThreads];
+                computeSmoothingKernel(sigma / cellDims[direction], r, kernel);
+                workThreads = new Thread[nThreads];
                 for (int iThread = 0; iThread < workThreads.length; iThread++) {
                     workThreads[iThread] = 
-                            new Thread(new DirectionalArraySmoothingInPlace(direction, dims, chunk, 
-                                                                            kernel, kernelDist,
-                                                                            nThreads, iThread));
+                            new Thread(new DirectionalArraySmoothingInPlace(direction, chunkDims, chunk, 
+                                                                            kernel, nThreads, iThread));
                     workThreads[iThread].start();
                 }
                 for (Thread workThread : workThreads)
@@ -391,22 +387,22 @@ public class AnisotropyComponent
                         workThread.join();
                     } catch (InterruptedException e) {
                     }
-                }
+            Clipboard.add("full", chunk, chunkDims);
+            }
        }
     }
     
     public synchronized float[] getChunk(int iChunk)
     {
-        float[] chunk = chunks[iChunk].get();
-        if (chunk != null)
-            return chunk;
+        if (chunks[iChunk] != null && chunks[iChunk].get() != null)
+            return chunks[iChunk].get();
         int low = chunkBounds[iChunk][0];
         int up  = chunkBounds[iChunk][1];
         if (low != 0)
             low -= margin;
         if (up < dims[2] - 1)
             up += margin;
-        chunk = new float[(up - low) * sliceSize];
+        float[] chunk = new float[(up - low) * sliceSize];
         int[] chunkDims = new int[dims.length];
         System.arraycopy(dims, 0, chunkDims, 0, dims.length);
         chunkDims[dims.length - 1] = up - low;

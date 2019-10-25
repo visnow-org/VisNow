@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<module name="anisotropic denoiser" class="AnisotropicDenoiser">
+<module name="anisotropic denoiser" class="AnisotropicDenoiserTest">
     <inputs>
         <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
@@ -32,31 +32,6 @@
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
-            <schema>
-                <param name="NDIMS" value="2"/>
-                <param name="AFFINE" value="true"/>
-                <param name="DATA_VECLEN" value="1"/>
-            </schema>
-            <schema>
-                <param name="NDIMS" value="3"/>
-                <param name="AFFINE" value="true"/>
-                <param name="DATA_VECLEN" value="1"/>
-            </schema>
-        </output>
-        <output name="weights" type="pl.edu.icm.visnow.lib.types.VNRegularField">
-            <schema>
-                <param name="NDIMS" value="2"/>
-                <param name="AFFINE" value="true"/>
-                <param name="DATA_VECLEN" value="1"/>
-            </schema>
-            <schema>
-                <param name="NDIMS" value="3"/>
-                <param name="AFFINE" value="true"/>
-                <param name="DATA_VECLEN" value="1"/>
-            </schema>
-        </output>
-        <geometryOutput/>
     </outputs>
     <parameters>
     </parameters>
