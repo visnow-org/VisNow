@@ -50,6 +50,7 @@ import java.util.HashMap;
 import java.util.Random;
 import pl.edu.icm.visnow.engine.library.TypesMap;
 import pl.edu.icm.visnow.engine.library.jar.JarLibReader;
+import pl.edu.icm.visnow.system.libraries.MainTypes;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -184,7 +185,7 @@ public class VNSwingUtils
                 is.close();
                 return localTypesMap.getStyle(className).getColor();
             } else
-                return VisNow.get().getMainTypes().getTypeStyle(className).getColor();
+                return MainTypes.getTypeStyle(className).getColor();
         } catch (Exception e) {
             System.err.println("Could not find color for a port. Add port type to the types.xml file.");
             return color(3, 3, 3);
