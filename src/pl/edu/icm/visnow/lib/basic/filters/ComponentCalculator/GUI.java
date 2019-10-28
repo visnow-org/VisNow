@@ -125,6 +125,21 @@ public class GUI extends javax.swing.JPanel
             operatorButtons.add(b);
             operatorsPanel.add(b);
         }
+        JButton b = new JButton("()");
+        b.addActionListener(new java.awt.event.ActionListener()
+        {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                int c = expressionsTA.getCaretPosition();
+                expressionsTA.insert("()" , c);
+                expressionsTA.setCaretPosition(c + 1);
+            }
+        });
+        b.setMargin(new java.awt.Insets(1, 2, 1, 2));
+        b.setPreferredSize(new java.awt.Dimension(40, 16));
+        operatorButtons.add(b);
+        operatorsPanel.add(b);
         
         constantDescriptions = new String[PhysicalConstants.values().length + 4];
         constantSymbols = new String[PhysicalConstants.values().length + 4];
@@ -965,12 +980,14 @@ public class GUI extends javax.swing.JPanel
 
     private void pseudoVarsTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_pseudoVarsTableMouseClicked
     {//GEN-HEADEREND:event_pseudoVarsTableMouseClicked
-        int row = componentTable.rowAtPoint(evt.getPoint());
-        int col = componentTable.columnAtPoint(evt.getPoint());
+        String[][] pseudoVarStrings = {{"i","j","k"},{"coords.0","coords.1","coords.2"}};
+        int row = pseudoVarsTable.rowAtPoint(evt.getPoint());
+        int col = pseudoVarsTable.columnAtPoint(evt.getPoint());
         if (row <= 0)
             return;
         int c = expressionsTA.getCaretPosition();
-        String name =  (String)pseudoVarsTable.getModel().getValueAt(row, col);
+        String name =  pseudoVarStrings[row][col - 1];
+//        String name =  (String)pseudoVarsTable.getModel().getValueAt(row, col);
         expressionsTA.insert(name, c);
         expressionsTA.setCaretPosition(c + name.length());
     }//GEN-LAST:event_pseudoVarsTableMouseClicked
