@@ -448,6 +448,8 @@ public class ReadImage extends OutFieldVisualizationModule
         affine[0][0] = scalingFactors[0];
         affine[1][1] = scalingFactors[1];
         affine[2][2] = scalingFactors[2];
+        f.setAffine(affine);        
+        //TBD centering to be fixed after decision
         f.setCoordsUnits(p.get(AFFINE_UNITS));
     }
 
