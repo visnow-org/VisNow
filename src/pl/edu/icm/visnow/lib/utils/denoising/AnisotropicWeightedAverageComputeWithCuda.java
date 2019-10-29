@@ -39,6 +39,7 @@
 package pl.edu.icm.visnow.lib.utils.denoising;
 
 import java.io.*;
+import java.util.Map;
 
 import jcuda.*;
 import jcuda.driver.*;
@@ -84,6 +85,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
     private long freeMem;
     private int  major, minor;
     private CUfunction function;
+    
     public AnisotropicWeightedAverageComputeWithCuda()
     {
         // Enable exceptions and omit all subsequent error checks.
@@ -171,13 +173,13 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
     }
 
     @Override
-    public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
+    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params)
     {
-        return compute(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
+        return compute(inField, anisotropies, params, ProgressAgent.getDummyAgent());
     }
 
     @Override
-    public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
         radius = params.getRadius();
         slope = params.getSlope();
@@ -185,7 +187,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         dims = inField.getDims();
         this.progressAgent = progressAgent;
         try {
-            return computeMultipleKernel(inField, anisotropyField, params);
+            return computeMultipleKernel(inField, anisotropies, params);
         } catch (IOException ex) {
             LOGGER.error("Could not compute the result on the GPU.");
         } catch (RuntimeException ex) {
@@ -300,7 +302,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         return h_output;
     }
 
-    private RegularField computeMultipleKernel(RegularField inField, RegularField anisotropyField, 
+    private RegularField computeMultipleKernel(RegularField inField, Map<String, AnisotropyComponent> anisotropies, 
                                                AnisotropicDenoisingParams params) throws IOException, RuntimeException
     {
         if (function == null || inField == null)
@@ -318,21 +320,12 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         for (int i = 0; i < dims.length; i++) {
             outNdata *= dims[i];
         }
-        long maxSize  = freeMem / 15; //25% safety margin added;
-        int partWidth = dims[2];
-        int nParts = 1;
-        if (outNdata > maxSize) {    // insufficient memory to process whole field
-            partWidth = (int)(maxSize / (dims[0] * dims[1])) + 2 * radius;
-            nParts = (dims[2] + partWidth - 1) / partWidth; 
-        }                            // field will be sliced to nParts z-slices
-        LOGGER.info("available memory " + freeMem + "B, max block size " + maxSize + " nodes, block height " + partWidth);
-
+        
         RegularField outField = new RegularField(dims);
         outField.setAffine(inField.getAffine().clone());
         outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         
         for (int iComponent = 0; iComponent < params.getComponentsNumber(); iComponent++) {
-            
             String name = params.getComponent(iComponent);
             DataArray inDA = inField.getComponent(name);
             DataArrayType type = inDA.getType();
@@ -341,7 +334,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                 type == FIELD_DATA_OBJECT ||
                 type == FIELD_DATA_STRING ||
                 type == FIELD_DATA_UNKNOWN) {
-                LOGGER.info("Component " + name + " has unsmoothable type " + type);
+                LOGGER.info("Component " + name + " cannot be smoothed " + type);
                 continue;
             }
 

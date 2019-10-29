@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.denoising;
 
+import java.util.Map;
 import org.apache.log4j.Logger;
 
 import pl.edu.icm.jscic.RegularField;
@@ -74,19 +75,19 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
 
     private ProgressAgent progressAgent;
 
-    public static RegularField computeStatic(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    public static RegularField computeStatic(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
-        return new AnisotropicWeightedAverageCompute().compute(inField, anisotropyField, params, progressAgent);
+        return new AnisotropicWeightedAverageCompute().compute(inField, anisotropies, params, progressAgent);
     }
     
     @Override
-    public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
+    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params)
     {
-        return compute(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
+        return compute(inField, anisotropies, params, ProgressAgent.getDummyAgent());
     }
 
     @Override
-    public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
         if (inField == null)
             return null;
@@ -111,20 +112,9 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
             String anisotropyComponent = params.getAnisotropyComponent(nComponent);
             DataArray dataArr = inField.getComponent(component);
             LOGGER.info("averaging component " + component + "(" + dataArr.getName() + ")");
-            if (anisotropyField == null || anisotropyComponent == null || anisotropyField.getComponent(anisotropyComponent) == null) {
-                anisotropy = null;
-            } else {
-                DataArray anisotropyArr = anisotropyComponent.startsWith("aux:") ?
-                                          anisotropyField.getComponent(anisotropyComponent.substring(4)) :
-                                          inField.getComponent(anisotropyComponent);
-                anisotropyVlen = anisotropyArr.getVectorLength();
-                if (anisotropyVlen != 1 && anisotropyVlen != dims.length)
-                    return null;
-                anisotropy = anisotropyArr.getRawFloatArray().getData();
-                LOGGER.info(" with anisotropy component " + anisotropyComponent + "(" + anisotropyArr.getName() + ")");
-            }
+            
             vlen = dataArr.getVectorLength();
-
+            AnisotropyComponent anisoComponent = anisotropies.get(anisotropyComponent);
             DataArray typedOutput = null;
             LargeArray inData = dataArr.getRawArray();
             LargeArray outData = LargeArrayUtils.create(dataArr.getType().toLargeArrayType(), (long) outNdata * vlen);
@@ -161,7 +151,7 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
         LargeArray inData, outData;
 
 
-        public FilterArray(int vlen, int nThreads, int iThread,
+        public FilterArray(int vlen, int nThreads, int iThread, float[] anisotropy, 
                            LargeArray inData, LargeArray outData)
         {
             type = inData.getType();
@@ -215,19 +205,11 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                                     p = k * k + j * j;
                                                     i <= iu;
                                                     i++, n++) {
-                                                w = 0;
-                                                if (anisotropy != null) {
-                                                    if (anisotropyVlen > 1)
-                                                        w = k * anisotropy[n0 * anisotropyVlen + 2] +
-                                                                j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                                i * anisotropy[n0 * anisotropyVlen];
-                                                    else
-                                                        w = anisotropy[n0] - anisotropy[n];
+                                                w = anisotropy[n0] - anisotropy[n];
+                                                float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                                                r += inData.getFloat(n * vlen + v) * weight;
+                                                sw += weight;
                                                 }
-                                                w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                r += inData.getFloat(n * vlen + v) * w;
-                                                sw += w;
-                                            }
                                     outData.setFloat(m, (float) (r / sw));
                                 }
                             }
@@ -260,18 +242,10 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                                             p = j * j;
                                             i <= iu;
                                             i++, n++) {
-                                        w = 0;
-                                        if (anisotropy != null) {
-                                            if (anisotropyVlen > 1)
-                                                w = j * anisotropy[n0 * anisotropyVlen + 1] +
-                                                        i * anisotropy[n0 * anisotropyVlen];
-                                            else
-                                                w = anisotropy[n0] - anisotropy[n];
-                                        }
-                                        w = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                        // s += inFData[n * vlen + v] * inFData[n * vlen + v] * w;
-                                        r += inData.getFloat(n * vlen + v) * w;
-                                        sw += w;
+                                        w = anisotropy[n0] - anisotropy[n];
+                                        float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                                        r += inData.getFloat(n * vlen + v) * weight;
+                                        sw += weight;
                                     }
                                 outData.setFloat(m, (float) (r / sw));//                                
                             }
@@ -294,13 +268,10 @@ public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeight
                             // r = sw = s = 0.f;
                             r = sw = 0.f;
                             for (int i = il; i <= iu; i++) {
-                                w = 0;
-                                if (anisotropy != null)
-                                    w = anisotropy[i] - anisotropy[i0];
-                                w = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                                // s += inFData[i * vlen + v] * inFData[i * vlen + v] * w;
-                                r += inData.getFloat(i * vlen + v) * w;
-                                sw += w;
+                                w = anisotropy[i] - anisotropy[i0];
+                                float weight = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
+                                r += inData.getFloat(i * vlen + v) * weight;
+                                sw += weight;
                             }
                             outData.setFloat(m, (float) (r / sw));
                         }

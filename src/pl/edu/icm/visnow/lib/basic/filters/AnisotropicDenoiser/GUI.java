@@ -136,7 +136,7 @@ public class GUI extends JPanel
                     double[][] componentExtents = parameterProxy.get(META_COMPONENT_EXTENTS);
 //                    if (!isGradientChangeByUser)
 //                        gradientSlopeSlider.setValue(componentExtents[components[0][0]][0] - componentExtents[components[0][0]][1]);
-                    parameterProxy.set(COMPONENTS, components, SLOPE1, (float) gradientSlopeSlider.getValue());
+                    parameterProxy.set(COMPONENTS, components, DENOISE_GRAD_SIGMA, (float) gradientSlopeSlider.getValue());
 
                     componentChooserTableActive = true;
                 }
@@ -497,7 +497,7 @@ public class GUI extends JPanel
 
     private void presmoothDiameterSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_presmoothDiameterSpinnerStateChanged
     {//GEN-HEADEREND:event_presmoothDiameterSpinnerStateChanged
-        parameterProxy.set(PRESMOOTH_RADIUS, (Integer) presmoothDiameterSpinner.getValue());
+        parameterProxy.set(PRESMOOTH_SIGMA, (Integer) presmoothDiameterSpinner.getValue());
     }//GEN-LAST:event_presmoothDiameterSpinnerStateChanged
 
     private void methodSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_methodSelectorActionPerformed
@@ -506,16 +506,16 @@ public class GUI extends JPanel
 
     private void slopeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_slopeSliderUserChangeAction
         if (slopeSliderActive)
-            parameterProxy.set(SLOPE, (Float) slopeSlider.getValue());
+            parameterProxy.set(DENOISE_SIGMA, (Float) slopeSlider.getValue());
     }//GEN-LAST:event_slopeSliderUserChangeAction
 
     private void gradientSlopeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_gradientSlopeSliderUserChangeAction
-        parameterProxy.set(SLOPE1, (Float) gradientSlopeSlider.getValue());
+        parameterProxy.set(DENOISE_GRAD_SIGMA, (Float) gradientSlopeSlider.getValue());
         isGradientChangeByUser = true;
     }//GEN-LAST:event_gradientSlopeSliderUserChangeAction
 
     private void radiusSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_radiusSliderUserChangeAction
-        parameterProxy.set(RADIUS, (Integer) radiusSlider.getValue(), SLOPE, radiusSlider.getValue().floatValue());
+        parameterProxy.set(DENOISE_SIGMA, radiusSlider.getValue().floatValue());
         slopeSliderActive = false;
         slopeSlider.setValue(radiusSlider.getValue().floatValue());
         slopeSliderActive = true;
@@ -584,9 +584,8 @@ public class GUI extends JPanel
         if(resetFully)
             isGradientChangeByUser = false;
 
-        radiusSlider.setValue(p.get(RADIUS));
-        slopeSlider.setValue(p.get(SLOPE));
-        gradientSlopeSlider.setValue(p.get(SLOPE1));
+        slopeSlider.setValue(p.get(DENOISE_SIGMA));
+        gradientSlopeSlider.setValue(p.get(DENOISE_GRAD_SIGMA));
 
         iterationsField.setValue(p.get(ITERATIONS));
 

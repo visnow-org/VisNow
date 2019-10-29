@@ -140,10 +140,8 @@ public class AnisotropicDenoiserTest extends OutFieldVisualizationModule
             new Parameter<>(RESOURCE, VisNow.hasCudaDevice() ? GPU_CUDA : CPU),
             new Parameter<>(METHOD, AVERAGE),
             new Parameter<>(PRESMOOTH_METHOD, AVERAGE),
-            new Parameter<>(PRESMOOTH_RADIUS, 5),
-            new Parameter<>(RADIUS, 3),
-            new Parameter<>(SLOPE, 3.0f),
-            new Parameter<>(SLOPE1, 1.0f),
+            new Parameter<>(DENOISE_SIGMA, 3.0f),
+            new Parameter<>(DENOISE_GRAD_SIGMA, 1.0f),
             new Parameter<>(ITERATIONS, 1),
             new Parameter<>(COMPONENTS, new String[][]{{"", ""}}),
             new Parameter<>(COMPUTE_WEIGHTS, false),
@@ -175,12 +173,10 @@ public class AnisotropicDenoiserTest extends OutFieldVisualizationModule
             cellDims[i] = inField.getAffine()[i][i];
             sigma += cellDims[i];
         }
-        anisotropies.put(da.getName(), new AnisotropyComponent(inField.getDims(), cellDims, 5, da.getVectorLength(), da.getRawArray(), AVERAGE, sigma));
+        anisotropies.put(da.getName(), new AnisotropyComponent(inField.getDims(), cellDims, 5, da.getVectorLength(), da.getRawArray(), AVERAGE, 4 * sigma));
         AnisotropyComponent anisoComp = anisotropies.get(da.getName());
         for (int i = 0; i < anisoComp.getnChunks(); i++) {
             float[] chunk = anisoComp.getChunk(i);
-            System.out.println(""+i+" "+chunk[0]);
         }
     }
 }
-// AnisotropyComponent(int[] dims, float[] cellDims, int margin, int vlen, LargeArray data, Method type, float sigma)

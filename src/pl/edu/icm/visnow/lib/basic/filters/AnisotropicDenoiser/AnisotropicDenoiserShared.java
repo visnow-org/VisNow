@@ -88,31 +88,40 @@ public class AnisotropicDenoiserShared
         }
     };
 
+    public static final String PRESMOOTH_METHOD_STRING = "Presmooth method";
+    public static final String PRESMOOTH_SIGMA_STRING  = "Presmooth sigma";
+    public static final String DENOISE_METHOD_STRING   = "Denoise method";
+    public static final String DENOISE_PLATFORM_STRING = "Denoise platform";
+    public static final String DENOISE_SIGMA_STRING    = "Denoise sigma";
+    public static final String DENOISE_GRAD_STRING     = "Denoise gradient sigma"
+            + "";
+    public static final String ITERATIONS_STRING       = "Iterations";
+    public static final String COMPONENTS_STRING       = "Components (input and anisotropy)";
+    public static final String OUTPUT_WEIGHTS_STRING   = "Output weights";
+    public static final String WEIGHTS_ONLY_STRING     = "Output weights only";
+    public static final String RUNNING_MESSAGE_STRING  = "Running message";
     
     static final ParameterName<Boolean>  BY_SLICE = new ParameterName<>("By slice");
     
-    static final ParameterName<Resource> RESOURCE = new ParameterName<>("Resource");
-    static final ParameterName<Method>   METHOD = new ParameterName<>("Method");
+    static final ParameterName<Resource> RESOURCE                  = new ParameterName<>(DENOISE_PLATFORM_STRING);
+    static final ParameterName<Method>   METHOD                    = new ParameterName<>(DENOISE_METHOD_STRING);
 
-    static final ParameterName<Method>   PRESMOOTH_METHOD = new ParameterName<>("Presmooth method");
-    static final ParameterName<Integer>  PRESMOOTH_RADIUS = new ParameterName<>("Radius (presmooth)");
+    static final ParameterName<Method>   PRESMOOTH_METHOD          = new ParameterName<>(PRESMOOTH_METHOD_STRING);
+    static final ParameterName<Integer>  PRESMOOTH_SIGMA           = new ParameterName<>(PRESMOOTH_SIGMA_STRING);
 
-    static final ParameterName<Integer>  RADIUS = new ParameterName<>("Radius (actual denoise)"); // TODO. Change to float.
-    static final ParameterName<Float>    SLOPE = new ParameterName<>("Slope (alpha)");
-    static final ParameterName<Float>    SLOPE1 = new ParameterName<>("Slope1 (beta)");
-    static final ParameterName<Integer>  ITERATIONS = new ParameterName<>("Iterations");
+    static final ParameterName<Float>    DENOISE_SIGMA             = new ParameterName<>(DENOISE_SIGMA_STRING);
+    static final ParameterName<Float>    DENOISE_GRAD_SIGMA        = new ParameterName<>(DENOISE_GRAD_STRING);
+    static final ParameterName<Integer>  ITERATIONS                = new ParameterName<>(ITERATIONS_STRING);
    
-    static final ParameterName<String[][]>  COMPONENTS = new ParameterName<>("Components (input and anisotropy)");
+    static final ParameterName<String[][]>  COMPONENTS             = new ParameterName<>(COMPONENTS_STRING);
 
-    static final ParameterName<Boolean>  COMPUTE_WEIGHTS = new ParameterName<>("Output weights");
-    static final ParameterName<Boolean>  COMPUTE_ONLY_WEIGHTS = new ParameterName<>("Output weights only");
+    static final ParameterName<Boolean>  COMPUTE_WEIGHTS           = new ParameterName<>(OUTPUT_WEIGHTS_STRING);
+    static final ParameterName<Boolean>  COMPUTE_ONLY_WEIGHTS      = new ParameterName<>(WEIGHTS_ONLY_STRING);
     
-    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
+    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>(RUNNING_MESSAGE_STRING);
     
     // Meta-parameters, needed by GUI to set up.
-    static final ParameterName<String[]> META_INPUT_FIELD_COMPONENT_NAMES = new ParameterName<>("(META) Input component names (all)");
+    static final ParameterName<String[]> META_INPUT_FIELD_COMPONENT_NAMES      = new ParameterName<>("(META) Input component names (all)");
     static final ParameterName<String[]> META_ANISOTROPY_FIELD_COMPONENT_NAMES = new ParameterName<>("(META) Anisotropy component names (all)");
-    
-    
-    static final ParameterName<double[][]> META_COMPONENT_EXTENTS = new ParameterName<>("(META) Components extents");
+    static final ParameterName<double[][]> META_COMPONENT_EXTENTS              = new ParameterName<>("(META) Components extents");
 }

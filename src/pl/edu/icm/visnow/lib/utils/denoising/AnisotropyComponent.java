@@ -48,7 +48,6 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.Method;
-import pl.edu.icm.visnow.lib.basic.utilities.Clipboard.Clipboard;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -60,7 +59,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
 public class AnisotropyComponent
 {
     public static enum Status         {EMPTY, PRESMOOTHED, FINISHED};
-    
+    public boolean                    active = true;
     public final int                  margin;
     public final int                  radius;
     public final int[]                dims;
@@ -112,8 +111,11 @@ public class AnisotropyComponent
             kernel[radius + i] = kernel[radius - i] = (float) Math.exp(-i * i * rd);
         for (int i = 0; i < kernel.length; i++)
             s += kernel[i];
-        for (int i = 0; i < kernel.length; i++) 
+        for (int i = 0; i < kernel.length; i++) {
             kernel[i] /= s;   
+            System.out.printf("%5.3f ", kernel[i]);
+        }
+        System.out.println("");
     }
     
     private static float computeSingleScalar(int n, float[] inSlice, int r, int i, float[] kernel)
@@ -387,7 +389,6 @@ public class AnisotropyComponent
                         workThread.join();
                     } catch (InterruptedException e) {
                     }
-            Clipboard.add("full", chunk, chunkDims);
             }
        }
     }
@@ -416,6 +417,12 @@ public class AnisotropyComponent
         chunks[iChunk] = new SoftReference<>(chunk);
        
         return chunk;
+    }
+    
+    public synchronized void clearChunks()
+    {
+        for (int i = 0; i < nChunks; i++)
+            chunks[i] = null;
     }
     
 }

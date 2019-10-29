@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.denoising;
 
+import java.util.Map;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.lib.utils.numeric.HeapSort;
@@ -68,13 +69,13 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
     ProgressAgent progressAgent;
 
     @Override
-    public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params)
+    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params)
     {
         return compute(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
     }
 
     @Override
-    public synchronized RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
         if (inField == null)
             return null;

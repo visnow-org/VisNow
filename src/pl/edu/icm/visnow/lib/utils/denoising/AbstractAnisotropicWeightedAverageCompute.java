@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.denoising;
 
+import java.util.Map;
 import pl.edu.icm.jscic.RegularField;
 
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
@@ -49,6 +50,6 @@ import pl.edu.icm.visnow.engine.core.ProgressAgent;
  */
 abstract public class AbstractAnisotropicWeightedAverageCompute
 {
-    abstract public RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params);
-    abstract public RegularField compute(RegularField inField, RegularField anisotropyField, AnisotropicDenoisingParams params, ProgressAgent progressAgent);
+    abstract public RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params);
+    abstract public RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent);
 }
