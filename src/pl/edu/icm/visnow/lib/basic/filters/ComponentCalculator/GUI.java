@@ -125,14 +125,14 @@ public class GUI extends javax.swing.JPanel
             operatorButtons.add(b);
             operatorsPanel.add(b);
         }
-        JButton b = new JButton("()");
+        JButton b = new JButton("( )");
         b.addActionListener(new java.awt.event.ActionListener()
         {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
                 int c = expressionsTA.getCaretPosition();
-                expressionsTA.insert("()" , c);
+                expressionsTA.insert("( )" , c);
                 expressionsTA.setCaretPosition(c + 1);
             }
         });
@@ -730,6 +730,9 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
         exprPanel.add(jLabel1, gridBagConstraints);
 
+        jScrollPane3.setMinimumSize(new java.awt.Dimension(150, 50));
+        jScrollPane3.setPreferredSize(new java.awt.Dimension(203, 203));
+
         expressionsTA.setText("result = expr");
         expressionsTA.setMaximumSize(new java.awt.Dimension(2147483647, 460));
         expressionsTA.setMinimumSize(new java.awt.Dimension(150, 300));
@@ -844,8 +847,9 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(jPanel3, gridBagConstraints);
 
-        constantsScrollPane.setMinimumSize(new java.awt.Dimension(150, 150));
-        constantsScrollPane.setPreferredSize(new java.awt.Dimension(200, 200));
+        constantsScrollPane.setMinimumSize(new java.awt.Dimension(150, 60));
+        constantsScrollPane.setOpaque(false);
+        constantsScrollPane.setPreferredSize(new java.awt.Dimension(200, 160));
 
         constantsTable.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         constantsTable.setModel(new javax.swing.table.DefaultTableModel(
@@ -960,6 +964,8 @@ public class GUI extends javax.swing.JPanel
 
     private void componentTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_componentTableMouseClicked
     {//GEN-HEADEREND:event_componentTableMouseClicked
+        if (componentTable.getModel().getRowCount() < 1)
+            return;
         int row = componentTable.rowAtPoint(evt.getPoint());
         int col = componentTable.columnAtPoint(evt.getPoint());
         if (col < 2) {
