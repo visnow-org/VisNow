@@ -36,7 +36,9 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.system.libraries;
 
+import java.awt.Color;
 import java.util.Collection;
+import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.library.LibraryRoot;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -46,24 +48,26 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class MainTypes
 {
+    private static final Logger LOGGER = Logger.getLogger(MainTypes.class);
 
-    public MainTypes()
+    private MainTypes()
     {
 
     }
 
-    public TypeStyle getTypeStyle(String className)
+    public static TypeStyle getTypeStyle(String className)
     {
-        TypeStyle out = VisNow.get().getMainLibraries().getInternalLibrary().getTypesMap().getStyle(className);
-        if(out == null) {
-            for(LibraryRoot library : VisNow.get().getMainLibraries().getLibraries())
-                if (library.getTypesMap() != null && library.getTypesMap().getStyle(className) != null) 
-                    return library.getTypesMap().getStyle(className);
-        }
-        return out;
+        TypeStyle out;
+        if ((out = VisNow.get().getMainLibraries().getInternalLibrary().getTypesMap().getStyle(className)) != null)
+            return out;
+        for (LibraryRoot library : VisNow.get().getMainLibraries().getLibraries())
+            if (library.getTypesMap() != null && (out = library.getTypesMap().getStyle(className)) != null)
+                return out;
+        LOGGER.warn("no predefined port color for " + className);
+        return new TypeStyle(Color.yellow);
     }
 
-    public Collection<String> getTypes()
+    public  static Collection<String> getTypes()
     {
         return VisNow.get().getMainLibraries().getInternalLibrary().getTypesMap().getTypes();
     }

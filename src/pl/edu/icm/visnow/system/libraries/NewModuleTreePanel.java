@@ -41,6 +41,7 @@ import java.awt.Point;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.ArrayList;
+import java.util.Vector;
 import javax.swing.JComponent;
 import javax.swing.JPopupMenu;
 import javax.swing.ToolTipManager;
@@ -51,6 +52,7 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 import pl.edu.icm.visnow.application.application.Application;
+import pl.edu.icm.visnow.application.frames.tabs.ModuleAdder;
 import pl.edu.icm.visnow.engine.library.LibraryCore;
 import pl.edu.icm.visnow.lib.basic.mappers.Isosurface.IsosurfaceGUI;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -98,26 +100,10 @@ public class NewModuleTreePanel extends javax.swing.JMenuItem
                 }
                 if (e.getButton() == MouseEvent.BUTTON1 && e.getClickCount() == 2) {
                     if (tn.isLeaf() && tn.getUserObject() instanceof LibraryCore) {
-                        VisNow.get().getMainWindow().setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                        VisNow.get().getMainWindow().repaint();
                         popup.setVisible(false);
-                        SwingInstancer.swingRunAndWait(new Runnable()
-                        {
-                            @Override
-                            public void run()
-                            {
-                                LibraryCore cr = (LibraryCore) tn.getUserObject();
-                                Application a = VisNow.get().getMainWindow().getApplicationsPanel().getCurrentApplication();
-                                if (point == null)
-                                    a.addModuleByName(cr.getName(), cr.getClassPath(), false);
-                                else
-                                    a.addModuleByName(cr.getName(), cr.getClassPath(), point, false);
-
-                                VisNow.get().getMainWindow().setCursor(Cursor.getDefaultCursor());
-                                VisNow.get().getMainWindow().repaint();
-                            }
-                        });
-
+                        LibraryCore core = (LibraryCore) tn.getUserObject();
+                        Application app = VisNow.get().getMainWindow().getApplicationsPanel().getCurrentApplication();
+                        ModuleAdder.doAddModule(core, app, point, false);
                     }
                 }
             }

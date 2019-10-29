@@ -48,6 +48,7 @@ import javax.swing.*;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import pl.edu.icm.visnow.application.application.Application;
+import pl.edu.icm.visnow.application.frames.tabs.ModuleAdder;
 import pl.edu.icm.visnow.application.io.VNReader;
 import pl.edu.icm.visnow.application.io.XMLReader;
 import pl.edu.icm.visnow.engine.error.Displayer;
@@ -400,21 +401,7 @@ public class MainMenu
                     @Override
                     public void actionPerformed(java.awt.event.ActionEvent evt)
                     {
-                        VisNow.get().getMainWindow().setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                        VisNow.get().getMainWindow().repaint();
-                        SwingInstancer.swingRunAndWait(new Runnable()
-                        {
-                            @Override
-                            public void run()
-                            {
-                                if (p == null)
-                                    window.getApplicationsPanel().getCurrentApplication().addModuleByName(core.getName() + "[" + getApplication().getEngine().nextModuleNumber() + "]", core.getClassPath(), true);
-                                else
-                                    window.getApplicationsPanel().getCurrentApplication().addModuleByName(core.getName() + "[" + getApplication().getEngine().nextModuleNumber() + "]", core.getClassPath(), p, true);
-                                VisNow.get().getMainWindow().setCursor(Cursor.getDefaultCursor());
-                                VisNow.get().getMainWindow().repaint();
-                            }
-                        });
+                        ModuleAdder.doAddModule(core, getApplication(), p, true);
                     }
                 });
                 readersList.add(item);
@@ -463,22 +450,7 @@ public class MainMenu
                     @Override
                     public void actionPerformed(java.awt.event.ActionEvent evt)
                     {
-                        VisNow.get().getMainWindow().setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                        VisNow.get().getMainWindow().repaint();
-                        SwingInstancer.swingRunAndWait(new Runnable()
-                        {
-                            @Override
-                            public void run()
-                            {
-                                if (p == null)
-                                    window.getApplicationsPanel().getCurrentApplication().addModuleByName(core.getName() + "[" + getApplication().getEngine().nextModuleNumber() + "]", core.getClassPath(), false);
-                                else
-                                    window.getApplicationsPanel().getCurrentApplication().addModuleByName(core.getName() + "[" + getApplication().getEngine().nextModuleNumber() + "]", core.getClassPath(), p, false);
-                                VisNow.get().getMainWindow().setCursor(Cursor.getDefaultCursor());
-                                VisNow.get().getMainWindow().repaint();
-                            }
-                        });
-
+                        ModuleAdder.doAddModule(core, getApplication(), p, false);
                     }
                 });
                 list.add(item);

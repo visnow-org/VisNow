@@ -329,12 +329,6 @@ public class VisNow {
         return mainConfig;
     }
 
-    private MainTypes mainTypes;
-
-    public MainTypes getMainTypes() {
-        return mainTypes;
-    }
-
     private AttachWizard attachWizard;
 
     public AttachWizard getAttachWizard() {
@@ -367,9 +361,6 @@ public class VisNow {
         }
     }
 
-    private void initTypes() {
-        mainTypes = new MainTypes();
-    }
 
     private void initLibraries() {
         mainLibraries = new MainLibraries();
@@ -698,7 +689,6 @@ public class VisNow {
                 initJava3D();
                 renderSplashFrame(0.4f, "Initializing config...");
                 initLibraries();
-                initTypes();
                 initConfig();
                 renderSplashFrame(0.5f, "Initializing module wizard...");
                 initWizard();
@@ -731,6 +721,7 @@ public class VisNow {
                         for (String arg : args) {
                             // Initializing with the default reader when called with a .vnf or .vns filename as a parameter            
                             if (arg.endsWith(".vnf") || arg.endsWith(".VNF") || arg.endsWith(".vns") || arg.endsWith(".VNS")) {
+                                //TODO: WARNING: this will be causing problems with thread lockup, ModuleAdder should be used instead of addModuleByName - problem how to set parameter after module instanced?
                                 app.addModuleByName("VisNow field reader",
                                         "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField",
                                         new Point(100, 20));

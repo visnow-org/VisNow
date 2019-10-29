@@ -163,7 +163,7 @@ public class RenderingParams
         boolean detach = detachUserData(appearance.getUserData());
         if (appearance != null && appearance.getPolygonAttributes() != null) {
             appearance.getPolygonAttributes().setCullFace(PolygonAttributes.CULL_NONE);
-            appearance.getPolygonAttributes().setPolygonOffset(VisNow.get().getMainConfig().getRenderingSurfaceOffset());
+            appearance.getPolygonAttributes().setPolygonOffset(VisNow.get()!=null?VisNow.get().getMainConfig().getRenderingSurfaceOffset():200);
             appearance.getPolygonAttributes().setBackFaceNormalFlip(false);
             fireStateChanged(RenderEvent.GEOMETRY);
         }
