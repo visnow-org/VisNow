@@ -56,7 +56,7 @@ import pl.edu.icm.visnow.engine.core.ProgressAgent;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeightedMedianCompute
+public class AnisotropicWeightedMedianCompute implements AbstractAnisotropicWeightedMedianCompute
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicWeightedMedianCompute.class);
 
@@ -71,7 +71,7 @@ public class AnisotropicWeightedMedianCompute extends AbstractAnisotropicWeighte
     @Override
     public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params)
     {
-        return compute(inField, anisotropyField, params, ProgressAgent.getDummyAgent());
+        return compute(inField, anisotropies, params, ProgressAgent.getDummyAgent());
     }
 
     @Override

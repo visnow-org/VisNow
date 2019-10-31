@@ -74,7 +74,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotropicWeightedAverageCompute
+public class AnisotropicWeightedAverageComputeWithCuda implements AbstractAnisotropicWeightedAverageCompute
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
     private int[] dims;
@@ -327,6 +327,7 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
         
         for (int iComponent = 0; iComponent < params.getComponentsNumber(); iComponent++) {
             String name = params.getComponent(iComponent);
+            String anisoName = params.getAnisotropyComponent(iComponent);
             DataArray inDA = inField.getComponent(name);
             DataArrayType type = inDA.getType();
             if (type == FIELD_DATA_COMPLEX ||
@@ -360,23 +361,20 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
                     out = new ShortLargeArray(outNdata);
                     break;
             }
-            for (int iPart = 0; iPart < nParts; iPart++) {
-                int low = (iPart * dims[2]) / nParts;
-                int up =  ((iPart + 1) * dims[2]) / nParts;
+            AnisotropyComponent anisotropy = anisotropies.get(anisoName);
+            for (int iPart = 0; iPart < anisotropy.getnChunks(); iPart++) {
+                int low = anisotropy.getExtendedChunkBounds()[iPart][0];
+                int up =  anisotropy.getExtendedChunkBounds()[iPart][1];
                 int[] partDims = new int[] {dims[0], dims[1], up - low};
-                if (iPart == 0 || iPart == nParts - 1)
-                    partDims[2] += radius;
-                else
-                    partDims[2] += 2 * radius;
-
                 h_data       = getRawDataArrayPart(inField, name, low, up);
-                h_anisotropy = getRawDataArrayPart(anisotropyField, params.getAnisotropyComponent(iComponent), low, up);
+                h_anisotropy = anisotropy.getChunk(iPart);
 
                 h_output     = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
                                                      d_data, d_anisotropy, d_output, function, major);
 
                 setOutputArrayPart(h_output, out, low, up);
-                progressAgent.setProgress((nParts * iComponent + iPart) / (double)(params.getComponentsNumber() * nParts));
+                progressAgent.setProgress((anisotropy.getnChunks() * iComponent + iPart) / 
+                                          (double)(params.getComponentsNumber() * anisotropy.getnChunks()));
             }
             outField.addComponent(DataArray.create(out, 1, inDA.getName()).
                                   preferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(), 

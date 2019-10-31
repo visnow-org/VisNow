@@ -43,7 +43,6 @@ import org.apache.log4j.Logger;
 
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.LargeArray;
@@ -57,7 +56,7 @@ import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenois
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class AnisotropicWeightedAverageCompute extends AbstractAnisotropicWeightedAverageCompute
+public class AnisotropicWeightedAverageCompute implements AbstractAnisotropicWeightedAverageCompute
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
 

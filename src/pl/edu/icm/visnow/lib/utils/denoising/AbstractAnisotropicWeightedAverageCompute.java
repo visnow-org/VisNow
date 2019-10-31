@@ -48,7 +48,7 @@ import pl.edu.icm.visnow.engine.core.ProgressAgent;
  * @author Krzysztof S. Nowinski
  * Warsaw University, ICM
  */
-abstract public class AbstractAnisotropicWeightedAverageCompute
+public interface AbstractAnisotropicWeightedAverageCompute
 {
     abstract public RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params);
     abstract public RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent);

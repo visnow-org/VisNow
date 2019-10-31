@@ -295,6 +295,10 @@ public class AnisotropyComponent
     public int[][] getChunkBounds() {
         return chunkBounds;
     }
+
+    public int[][] getExtendedChunkBounds() {
+        return extendedChunkBounds;
+    }
     
     private class smoothVertically implements Runnable
     {

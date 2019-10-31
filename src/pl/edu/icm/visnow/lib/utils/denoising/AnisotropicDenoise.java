@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.utils.denoising;
 
+import java.util.Map;
 import pl.edu.icm.jscic.RegularField;
 
 /**
@@ -49,7 +50,7 @@ import pl.edu.icm.jscic.RegularField;
 
 public class AnisotropicDenoise {
     protected RegularField inField = null;
-    protected RegularField anisotropyField = null;
+    protected Map<String, AnisotropyComponent> anisotropies = null;
     protected AnisotropicDenoisingParams params = null;
     protected AnisotropicDenoisingParams oldParams = null;
     protected AnisotropyComponent[] components = null;
