@@ -39,8 +39,9 @@
 
 package pl.edu.icm.visnow.lib.utils.denoising;
 
-import java.util.Map;
-import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
  *
@@ -49,10 +50,40 @@ import pl.edu.icm.jscic.RegularField;
 
 
 public class AnisotropicDenoise {
-    protected RegularField inField = null;
-    protected Map<String, AnisotropyComponent> anisotropies = null;
-    protected AnisotropicDenoisingParams params = null;
-    protected AnisotropicDenoisingParams oldParams = null;
-    protected AnisotropyComponent[] components = null;
     
+    protected static float[] getRawDataArrayPart(int[] dims, int vlen, int radius, LargeArray data, int low, int up)
+    {
+        int sliceSize = vlen;
+        for (int i = 0; i < dims.length - 1; i++)
+            sliceSize *= dims[i];
+        LargeArrayType type = data.getType();
+        int width = up - low;
+        if (low > 0)
+            width += radius;
+        if (up < dims[2])
+            width += radius;
+        float[] rawArray = new float[width * sliceSize];
+        long start = low > 0 ? Math.max(0, low - radius) * sliceSize : 0;
+        if (type == LargeArrayType.FLOAT) 
+            LargeArrayUtils.arraycopy(data, start, rawArray, 0, rawArray.length);
+        else
+            for (int i = 0; i < rawArray.length; i++) 
+                rawArray[i] = data.getFloat(start + i);
+        return rawArray;
+    }
+    
+    protected static void setOutputArrayPart(int[] dims, int vlen, int radius, float[] rawArray, LargeArray data, int low, int up) {
+        int sliceSize = vlen;
+        for (int i = 0; i < dims.length - 1; i++)
+            sliceSize *= dims[i];
+        int off = low == 0 ? 0 : radius;
+        LargeArrayType type = data.getType();
+        if (type == LargeArrayType.FLOAT) {
+            LargeArrayUtils.arraycopy(rawArray, off, data, (long)low * sliceSize, (up - low) * sliceSize);
+            return;
+        }
+        long k = low * sliceSize;
+        for (int l = off * sliceSize; l < (up - low + off) * sliceSize; k++, l++)
+            data.setFloat(k, rawArray[l]);
+    }
 }

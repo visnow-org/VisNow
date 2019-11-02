@@ -56,7 +56,7 @@ import pl.edu.icm.visnow.engine.core.ProgressAgent;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class AnisotropicWeightedMedianCompute implements AbstractAnisotropicWeightedMedianCompute
+public class AnisotropicWeightedMedianCompute extends AnisotropicDenoise implements AbstractAnisotropicWeightedMedianCompute
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicWeightedMedianCompute.class);
 

@@ -52,12 +52,9 @@ import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jscic.utils.ConvertUtils;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayType;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
@@ -74,7 +71,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class AnisotropicWeightedAverageComputeWithCuda implements AbstractAnisotropicWeightedAverageCompute
+public class AnisotropicWeightedAverageComputeWithCuda extends AnisotropicDenoise implements AbstractAnisotropicWeightedAverageCompute
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
     private int[] dims;
@@ -366,13 +363,13 @@ public class AnisotropicWeightedAverageComputeWithCuda implements AbstractAnisot
                 int low = anisotropy.getExtendedChunkBounds()[iPart][0];
                 int up =  anisotropy.getExtendedChunkBounds()[iPart][1];
                 int[] partDims = new int[] {dims[0], dims[1], up - low};
-                h_data       = getRawDataArrayPart(inField, name, low, up);
+                h_data       = getRawDataArrayPart(dims, inDA.getVectorLength(), radius, inDA.getRawArray(), low, up);
                 h_anisotropy = anisotropy.getChunk(iPart);
 
                 h_output     = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
                                                      d_data, d_anisotropy, d_output, function, major);
 
-                setOutputArrayPart(h_output, out, low, up);
+                setOutputArrayPart(dims, inDA.getVectorLength(), radius, h_output, out, low, up);
                 progressAgent.setProgress((anisotropy.getnChunks() * iComponent + iPart) / 
                                           (double)(params.getComponentsNumber() * anisotropy.getnChunks()));
             }
@@ -381,42 +378,6 @@ public class AnisotropicWeightedAverageComputeWithCuda implements AbstractAnisot
                                                   inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()));
         }
         return outField;
-    }
-    
-    /*
-    copies iPart's slab of input data tp rawArray adding bottom and top margin of the width radius 
-    to ensure consistency of processed slabs
-    */
-    private float[] getRawDataArrayPart(RegularField inField, String component, int low, int up)
-    {
-        int sliceSize = dims[0] * dims[1];
-        float[] rawArray;
-        LargeArray data = inField.getComponent(component).getRawArray();
-        LargeArrayType type = data.getType();
-        int width = up - low  + radius;
-        if (low > 0 && up < inField.getDims()[2])
-            width += radius;
-        rawArray = new float[width * sliceSize];
-        long start = Math.max(0, low - radius) * sliceSize;
-        if (type == LargeArrayType.FLOAT) 
-            LargeArrayUtils.arraycopy(data, start, rawArray, 0, rawArray.length);
-        else
-            for (int i = 0; i < rawArray.length; i++) 
-                rawArray[i] = data.getFloat(start + i);
-        return rawArray;
-    }
-
-    private void setOutputArrayPart(float[] rawArray, LargeArray data, int low, int up) {
-        int sliceSize = dims[0] * dims[1];
-        int off = low == 0 ? 0 : radius;
-        LargeArrayType type = data.getType();
-        if (type == LargeArrayType.FLOAT) {
-            LargeArrayUtils.arraycopy(rawArray, off, data, (long)low * sliceSize, (up - low) * sliceSize);
-            return;
-        }
-        long k = low * sliceSize;
-        for (int l = off * sliceSize; l < (up - low + off) * sliceSize; k++, l++)
-            data.setFloat(k, rawArray[l]);
     }
     
 }

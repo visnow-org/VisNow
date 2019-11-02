@@ -46,7 +46,6 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 
@@ -56,7 +55,7 @@ import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenois
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class AnisotropicWeightedAverageCompute implements AbstractAnisotropicWeightedAverageCompute
+public class AnisotropicWeightedAverageCompute extends AnisotropicDenoise implements AbstractAnisotropicWeightedAverageCompute
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
 
@@ -85,6 +84,7 @@ public class AnisotropicWeightedAverageCompute implements AbstractAnisotropicWei
         return compute(inField, anisotropies, params, ProgressAgent.getDummyAgent());
     }
 
+    
     @Override
     public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
     {
@@ -117,21 +117,31 @@ public class AnisotropicWeightedAverageCompute implements AbstractAnisotropicWei
             DataArray typedOutput = null;
             LargeArray inData = dataArr.getRawArray();
             LargeArray outData = LargeArrayUtils.create(dataArr.getType().toLargeArrayType(), (long) outNdata * vlen);
-            for (int i = 0; i < workThreads.length; i++) {
-                workThreads[i] = new Thread(new FilterArray(vlen, nThreads, i, inData, outData));
-                workThreads[i].start();
-            }
-            for (Thread workThread : workThreads)
-                try {
-                    workThread.join();
-                } catch (InterruptedException e) {
+            
+            for (int iChunk = 0; iChunk < anisoComponent.getnChunks(); iChunk++) {
+                int low = anisoComponent.getChunkBounds()[iChunk][0];
+                int up = anisoComponent.getChunkBounds()[iChunk][1];
+                float[] inChunk = getRawDataArrayPart(dims, dataArr.getVectorLength(), radius, inData, low, up);
+                float[] anisotropyChunk = anisoComponent.getChunk(iChunk);
+                float[] outChunk = new float[inChunk.length];
+                for (int iThread = 0; iThread < workThreads.length; iThread++) {
+                    workThreads[iThread] = new Thread(new FilterArray(vlen, nThreads, iThread, anisotropyChunk, inChunk, outChunk));
+                    workThreads[iThread].start();
                 }
+                for (Thread workThread : workThreads) 
+                    try {
+                        workThread.join();
+                    } catch (InterruptedException e) {
+                    }
+                setOutputArrayPart(dims, vlen, radius, outChunk, outData, low, up);
+            }
             typedOutput = DataArray.create(outData, vlen, dataArr.getName());
             typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(),
                                            dataArr.getPreferredMaxValue(),
                                            dataArr.getPreferredPhysMinValue(),
                                            dataArr.getPreferredPhysMaxValue());
             outField.addComponent(typedOutput);
+                
         }
 
         if (outField.getNComponents() > 0)
@@ -142,18 +152,15 @@ public class AnisotropicWeightedAverageCompute implements AbstractAnisotropicWei
 
     class FilterArray implements Runnable
     {
-
-        LargeArrayType type;
         int vlen;
         int nThreads;
         int iThread;
-        LargeArray inData, outData;
+        float[] inData, outData;
 
 
         public FilterArray(int vlen, int nThreads, int iThread, float[] anisotropy, 
-                           LargeArray inData, LargeArray outData)
+                           float[] inData, float[] outData)
         {
-            type = inData.getType();
             this.nThreads = nThreads;
             this.iThread = iThread;
             this.vlen = vlen;
@@ -206,10 +213,10 @@ public class AnisotropicWeightedAverageCompute implements AbstractAnisotropicWei
                                                     i++, n++) {
                                                 w = anisotropy[n0] - anisotropy[n];
                                                 float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                                r += inData.getFloat(n * vlen + v) * weight;
+                                                r += inData[n * vlen + v] * weight;
                                                 sw += weight;
                                                 }
-                                    outData.setFloat(m, (float) (r / sw));
+                                    outData[m] = (float) (r / sw);
                                 }
                             }
                         }
@@ -243,10 +250,10 @@ public class AnisotropicWeightedAverageCompute implements AbstractAnisotropicWei
                                             i++, n++) {
                                         w = anisotropy[n0] - anisotropy[n];
                                         float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                        r += inData.getFloat(n * vlen + v) * weight;
+                                        r += inData[n * vlen + v] * weight;
                                         sw += weight;
                                     }
-                                outData.setFloat(m, (float) (r / sw));//                                
+                                outData[m] = (float) (r / sw);                             
                             }
                         }
                         break;
@@ -269,13 +276,14 @@ public class AnisotropicWeightedAverageCompute implements AbstractAnisotropicWei
                             for (int i = il; i <= iu; i++) {
                                 w = anisotropy[i] - anisotropy[i0];
                                 float weight = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                                r += inData.getFloat(i * vlen + v) * weight;
+                                r += inData[i * vlen + v] * weight;
                                 sw += weight;
                             }
-                            outData.setFloat(m, (float) (r / sw));
+                            outData[m] = (float) (r / sw);
                         }
                         break;
                 }
         }
     }
+
 }
