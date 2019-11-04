@@ -1443,10 +1443,12 @@ public class VisNow {
             return NO_DEVICE;
         }
 
-        JCudaDriver.setExceptionsEnabled(true);
         try {
+            JCudaDriver.setExceptionsEnabled(true);
             cuInit(0);
-        } catch (Exception e) {
+        } catch (UnsatisfiedLinkError e) {
+            return NO_DEVICE;
+        } catch (NoClassDefFoundError e) {
             return NO_DEVICE;
         }
 
