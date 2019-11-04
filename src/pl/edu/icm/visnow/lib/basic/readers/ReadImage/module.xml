@@ -2,7 +2,7 @@
 
 <module name="image reader" class="ReadImage">
     <reader datatype="Image(s)"/>
-    <description value="Reads image files as 2D fields."/>
+    <description value="Reads image files as 2D or 3D regular fields."/>
     <outputs>
         <output name="outRegularField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
             <schema>
