@@ -1273,9 +1273,6 @@ public class ImageUtils
             dims = new int[2];
             dims[0] = inImages[0].getWidth();
             dims[1] = inImages[0].getHeight();
-            affine[3][0] = -(float) dims[0] / 2.0f;
-            affine[3][1] = -(float) dims[1] / 2.0f;
-            affine[3][2] = 0.0f;
             if (asTimeData == true) {
                 nTimeData = 1;
                 timeSeries = new ArrayList<>(nTimeData);
@@ -1299,16 +1296,10 @@ public class ImageUtils
             dims[0] = inImages[0].getWidth();
             dims[1] = inImages[0].getHeight();
             dims[2] = nimages;
-            affine[3][0] = -(float) dims[0] / 2.0f;
-            affine[3][1] = -(float) dims[1] / 2.0f;
-            affine[3][2] = -(float) dims[2] / 2.0f;
         } else {
             dims = new int[2];
             dims[0] = inImages[0].getWidth();
             dims[1] = inImages[0].getHeight();
-            affine[3][0] = -(float) dims[0] / 2.0f;
-            affine[3][1] = -(float) dims[1] / 2.0f;
-            affine[3][2] = 0.0f;
 
             nTimeData = nimages;
             timeSeries = new ArrayList<>(nTimeData);
@@ -1794,9 +1785,6 @@ public class ImageUtils
             }
         }
 
-        affine[3][0] = -(float) dims[0] / 2.0f;
-        affine[3][1] = -(float) dims[1] / 2.0f;
-        affine[3][2] = 0.0f;
         field.setAffine(affine);
         return field;
     }

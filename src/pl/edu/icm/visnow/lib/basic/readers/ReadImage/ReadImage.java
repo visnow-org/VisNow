@@ -140,7 +140,6 @@ public class ReadImage extends OutFieldVisualizationModule
     }
 
     @Override
-
     public void onActive()
     {
         ProgressAgent progressAgent = getProgressAgent(100);
@@ -451,7 +450,6 @@ public class ReadImage extends OutFieldVisualizationModule
         affine[1][1] = scalingFactors[1];
         affine[2][2] = scalingFactors[2];
         f.setAffine(affine);        
-        //TBD centering to be fixed after decision
         f.setCoordsUnits(p.get(AFFINE_UNITS));
     }
 
