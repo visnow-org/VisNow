@@ -53,7 +53,6 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
-import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
@@ -156,14 +155,12 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             }
         }
 
-        /* Also swap the first two spatial dimensions; to conform VisNow
-         * way of storing data. */
+        /* Swap the dimensions to conform to VisNow way of storing data. */
         if (len > 1) {
-            int tmp = dims[len - 2];
-            dims[len - 2] = dims[len - 1];
+            int tmp = dims[0];
+            dims[0] = dims[len - 1];
             dims[len - 1] = tmp;
         }
-
         return dims;
     }
 
@@ -576,7 +573,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     LOGGER.error("Could not convert array \"" + variablesNames[i] + "\"!");
                     return null;
                 }
-                outField.addComponent(DataArray.create(la, 1, NetcdfFile.makeNameUnescaped(variablesNames[i])));
+                outField.addComponent(DataArray.create(la, 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), variable.getUnitsString(), null));
             }
 
             if (dataFile != null) {
