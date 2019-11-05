@@ -329,12 +329,6 @@ public class VisNow {
         return mainConfig;
     }
 
-    private MainTypes mainTypes;
-
-    public MainTypes getMainTypes() {
-        return mainTypes;
-    }
-
     private AttachWizard attachWizard;
 
     public AttachWizard getAttachWizard() {
@@ -367,9 +361,6 @@ public class VisNow {
         }
     }
 
-    private void initTypes() {
-        mainTypes = new MainTypes();
-    }
 
     private void initLibraries() {
         mainLibraries = new MainLibraries();
@@ -698,7 +689,6 @@ public class VisNow {
                 initJava3D();
                 renderSplashFrame(0.4f, "Initializing config...");
                 initLibraries();
-                initTypes();
                 initConfig();
                 renderSplashFrame(0.5f, "Initializing module wizard...");
                 initWizard();
