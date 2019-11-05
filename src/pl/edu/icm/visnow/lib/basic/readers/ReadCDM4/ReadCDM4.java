@@ -56,6 +56,7 @@ import java.util.ArrayList;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.utils.UnitUtils;
 import ucar.ma2.Array;
 import ucar.nc2.Variable;
 import ucar.nc2.NetcdfFile;
@@ -573,7 +574,11 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     LOGGER.error("Could not convert array \"" + variablesNames[i] + "\"!");
                     return null;
                 }
-                outField.addComponent(DataArray.create(la, 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), variable.getUnitsString(), null));
+                String unit = variable.getUnitsString();
+                if (!UnitUtils.isValidUnit(unit)) {
+                    unit = "1";
+                }
+                outField.addComponent(DataArray.create(la, 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
             }
 
             if (dataFile != null) {
