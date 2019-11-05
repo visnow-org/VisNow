@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadCDM4;
 
+import java.io.IOException;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -52,8 +53,15 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
+import pl.edu.icm.jlargearrays.DoubleLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import ucar.ma2.Array;
 import ucar.nc2.Variable;
 import ucar.nc2.NetcdfFile;
+import ucar.ma2.DataType;
+import ucar.ma2.IndexIterator;
 
 /**
  * Module providing an interface to NetCDF/HDF data files.
@@ -61,14 +69,14 @@ import ucar.nc2.NetcdfFile;
  * (abbreviated CDM4 here). The package is, more or less, an interface to
  * NetCDF-Java library, website
  * {@link http://www.unidata.ucar.edu/software/thredds/current/netcdf-java}.
- * 
+ *
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University, ICM
  */
 public class ReadCDM4 extends OutFieldVisualizationModule
 {
-    
+
     private static final Logger LOGGER = Logger.getLogger(ReadCDM4.class);
-    
+
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI computeUI;
@@ -93,14 +101,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             {
                 computeUI = new pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.GUI();
                 computeUI.setParams(params);
-                
+
                 ui.addComputeGUI(computeUI);
-                
+
                 setPanel(ui);
             }
         });
     }
-    
+
     /**
      * The method extracts the name of variable from the String containing the
      * variable name along with dimensions.
@@ -116,40 +124,38 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * with a letter or underscore.</i>
      *
      * @param variableName Name of variable (escaped or unescaped, doesn't matter),
-     * with dimensions.
-     * 
+     *                     with dimensions.
+     *
      * @return The name of variable, without any dimension information.
-     * 
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
-     */    
+     */
     private static String stripDimension(String variableName)
     {
         return variableName.split("\\(")[0];
     }
-    
+
     private static int[] convertShapeToDims(int[] shape)
     {
         int len = 0;
-        for (int i = 0; i < shape.length; ++i)
-        {
+        for (int i = 0; i < shape.length; ++i) {
             if (shape[i] > 1) {
                 ++len;
             }
         }
-        
+
         int[] dims = new int[len];
         int j = 0;
-        for (int i = 0; i < shape.length; ++i)
-        {
+        for (int i = 0; i < shape.length; ++i) {
             if (shape[i] > 1) {
                 dims[j] = shape[i];
                 ++j;
             }
         }
-        
+
         /* Also swap the first two spatial dimensions; to conform VisNow
          * way of storing data. */
         if (len > 1) {
@@ -160,19 +166,19 @@ public class ReadCDM4 extends OutFieldVisualizationModule
 
         return dims;
     }
-    
+
     static int[] getVariableShape(String filename, String variableName)
     {
         if (filename == null) {
             return null;
         }
-        
+
         int[] shape = null;
-        
+
         try {
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
-            
+
             Variable variable = dataFile.findVariable(variableName);
             if (variable == null) {
                 LOGGER.error("Could not find the variable \"" + variableName + "\"!");
@@ -180,7 +186,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             }
 
             shape = variable.getShape();
-            
+
             if (dataFile != null) {
                 dataFile.close();
             }
@@ -188,22 +194,22 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             e.printStackTrace();
             return null;
         }
-        
+
         return shape;
     }
-    
+
     /**
      * The method gives the names of variables stored in given file.
      * These names are escaped, ie. with escape character "\" before some of the
      * special characters, like "." (dot). Most methods assume variable names
      * given to them as arguments are escaped. Example element of the output
      * array may look like this: <tt>MyGroup/MyDatasetVersion1\.2</tt>.
-     * 
+     *
      * @param filename Name of CDM4 file (with system path).
-     * 
+     *
      * @return The output array of strings consist of escaped names, without
-     * any dimension information.
-     * 
+     *         any dimension information.
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
@@ -212,14 +218,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNames(String filename)
     {
         String[] out = getVariablesNamesAndDimensions(filename);
-        
+
         for (int i = 0; i < out.length; ++i) {
             out[i] = stripDimension(out[i]);
         }
 
         return out;
     }
-    
+
     /**
      * The method gives the names of variables of certain dimension (given shape),
      * stored in given file.
@@ -227,14 +233,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * special characters, like "." (dot). Most methods assume variable names
      * given to them as arguments are escaped. Example element of the output
      * array may look like this: <tt>MyGroup/MyDatasetVersion1\.2</tt>.
-     * 
+     *
      * @param filename Name of CDM4 file (with system path).
-     * @param shape Required dimension (shape) of arrays stored in variables,
-     * eg. <tt>new int[]{100, 100, 20}</tt>.
-     * 
+     * @param shape    Required dimension (shape) of arrays stored in variables,
+     *                 eg. <tt>new int[]{100, 100, 20}</tt>.
+     *
      * @return The output array of strings consist of escaped names, without
-     * any dimension information.
-     * 
+     *         any dimension information.
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
@@ -243,26 +249,26 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNames(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensions(filename, shape);
-        
+
         for (int i = 0; out.length >= i; ++i) {
             out[i] = stripDimension(out[i]);
         }
 
         return out;
     }
-    
+
     /**
      * The method gives the unescaped names of variables stored in given file.
      * Unescaped names are stripped from escape characters (which are usually
      * needed, when identifying variable by name - used by most methods), hence
      * more human-readable. Example element of the output array may look like this:
      * <tt>MyGroup/MyDatasetVersion1.2</tt>.
-     * 
+     *
      * @param filename Name of CDM4 file (with system path).
-     * 
+     *
      * @return The output array of strings consist of unescaped names, without
-     * any dimension information.
-     * 
+     *         any dimension information.
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
@@ -271,14 +277,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNamesUnescaped(String filename)
     {
         String[] out = getVariablesNamesAndDimensionsUnescaped(filename);
-        
+
         for (int i = 0; out.length >= i; ++i) {
             out[i] = stripDimension(out[i]);
         }
-        
+
         return out;
     }
-    
+
     /**
      * The method gives the unescaped names of variables of given dimension (certain
      * shape), stored in given file.
@@ -286,14 +292,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * needed, when identifying variable by name - used by most methods), hence
      * more human-readable. Example element of the output array may look like this:
      * <tt>MyGroup/MyDatasetVersion1.2</tt>.
-     * 
+     *
      * @param filename Name of CDM4 file (with system path).
-     * @param shape Required dimension (shape) of arrays stored in variables,
-     * eg. <tt>new int[]{100, 100, 20}</tt>.
-     * 
+     * @param shape    Required dimension (shape) of arrays stored in variables,
+     *                 eg. <tt>new int[]{100, 100, 20}</tt>.
+     *
      * @return The output array of strings consist of unescaped names, without
-     * any dimension information.
-     * 
+     *         any dimension information.
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
@@ -302,26 +308,26 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNamesUnescaped(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensionsUnescaped(filename, shape);
-        
+
         for (int i = 0; out.length >= i; ++i) {
             out[i] = stripDimension(out[i]);
         }
-        
+
         return out;
     }
-    
+
     /**
      * The method gives the names and dimensions of variables stored in given file.
      * The names are escaped, ie. with escape character "\" before some of the
      * special characters, like "." (dot). Most methods assume variable names
      * given to them as arguments are escaped. Example element of the output array
      * may look like this: <tt>MyGroup/MyDatasetVersion1\.2(Nx=100, Ny=100, Nz=20)</tt>.
-     * 
+     *
      * @param filename Name of CDM4 file (with system path).
-     * 
+     *
      * @return The output array of strings consist of escaped names and dimensions
-     * of variables in file.
-     * 
+     *         of variables in file.
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
@@ -339,14 +345,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * special characters, like "." (dot). Most methods assume variable names
      * given to them as arguments are escaped. Example element of the output array
      * may look like this: <tt>MyGroup/MyDatasetVersion1\.2(Nx=100, Ny=100, Nz=20)</tt>.
-     * 
+     *
      * @param filename Name of CDM4 file (with system path).
-     * @param shape Required dimension (shape) of arrays stored in variables,
-     * eg. <tt>new int[]{100, 100, 20}</tt>.
-     * 
+     * @param shape    Required dimension (shape) of arrays stored in variables,
+     *                 eg. <tt>new int[]{100, 100, 20}</tt>.
+     *
      * @return The output array of strings consist of escaped names and dimensions
-     * of variables in file.
-     * 
+     *         of variables in file.
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
@@ -362,9 +368,9 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             dataFile = NetcdfFile.open(filename, null);
 
             ArrayList<String> variablesNamesAndDimensions = new ArrayList<String>();
-            
+
             List<Variable> variablesList = dataFile.getVariables();
-            
+
             if (shape != null) {
                 for (Variable variable : variablesList) {
                     if (Arrays.equals(variable.getShape(), shape)) {
@@ -391,19 +397,19 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             return null;
         }
     }
-    
+
     /**
      * The method gives unescaped names and dimensions of variables stored in given file.
      * Unescaped names are stripped from escape characters (which are usually
      * needed, when identifying variable by name - used by most methods), hence
      * more human-readable. Example element of the output array may look like this:
      * <tt>MyGroup/MyDatasetVersion1.2(Nx=100, Ny=100, Nz=20)</tt>.
-     * 
+     *
      * @param filename Name of CDM4 file (with system path).
-     * 
+     *
      * @return The output array of strings consist of unescaped names and dimensions
-     * of variables in file.
-     * 
+     *         of variables in file.
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
@@ -412,14 +418,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNamesAndDimensionsUnescaped(String filename)
     {
         String[] out = getVariablesNamesAndDimensions(filename);
-        
+
         for (int i = 0; i < out.length; ++i) {
             out[i] = NetcdfFile.makeNameUnescaped(out[i]);
         }
 
         return out;
     }
-    
+
     /**
      * The method gives unescaped names and dimensions of variables of certain
      * dimension (given shape), stored in given file.
@@ -427,14 +433,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * needed, when identifying variable by name - used by most methods), hence
      * more human-readable. Example element of the output array may look like this:
      * <tt>MyGroup/MyDatasetVersion1.2(Nx=100, Ny=100, Nz=20)</tt>.
-     * 
+     *
      * @param filename Name of CDM4 file (with system path).
-     * @param shape Required dimension (shape) of arrays stored in variables,
-     * eg. <tt>new int[]{100, 100, 20}</tt>.
-     * 
+     * @param shape    Required dimension (shape) of arrays stored in variables,
+     *                 eg. <tt>new int[]{100, 100, 20}</tt>.
+     *
      * @return The output array of strings consist of unescaped names and dimensions
-     * of variables in file.
-     * 
+     *         of variables in file.
+     *
      * @see getVariablesNames
      * @see getVariablesNamesUnescaped
      * @see getVariablesNamesAndDimensions
@@ -443,82 +449,94 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNamesAndDimensionsUnescaped(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensions(filename, shape);
-        
+
         for (int i = 0; i < out.length; ++i) {
             out[i] = NetcdfFile.makeNameUnescaped(out[i]);
         }
 
         return out;
     }
-    
-    static Object createArray(String filename, String variableName)
+
+    private static LargeArrayType ucarDataTypeToLargeArrayType(DataType in)
     {
-        if (filename == null) {
-            return null;
-        }
-        try {
-            NetcdfFile dataFile;
-            dataFile = NetcdfFile.open(filename, null);
-            
-            Variable variable = dataFile.findVariable(variableName);
-            
-            if (variable == null) {
-                LOGGER.error("Could not find variable \"" + variableName + "\"!");
-                return null;
-            }
-
-            ucar.ma2.Array ucarArray = variable.read();
-
-            Object array = ucarArray.get1DJavaArray(ucarArray.getElementType());
-
-            if (dataFile != null) {
-                dataFile.close();
-            }
-            return array;
-        } catch (java.io.IOException e) {
-            e.printStackTrace();
-            return null;
+        switch (in) {
+            case BOOLEAN:
+                return LargeArrayType.LOGIC;
+            case BYTE:
+            case SHORT:
+            case OPAQUE:
+            case ENUM2:
+                return LargeArrayType.SHORT;
+            case INT:
+            case USHORT:
+            case ENUM4:
+                return LargeArrayType.INT;
+            case LONG:
+            case UINT:
+                return LargeArrayType.LONG;
+            case FLOAT:
+                return LargeArrayType.FLOAT;
+            case UBYTE:
+            case CHAR:
+            case ENUM1:
+                return LargeArrayType.UNSIGNED_BYTE;
+            default:
+                return LargeArrayType.DOUBLE;
         }
     }
-    
-    static DataArray createDataArray(String filename, String variableName)
+
+    private static LargeArray ucarArrayToLargeArray(Array ucarArray)
     {
-        if (filename == null) {
-            return null;
+        LargeArray la = LargeArrayUtils.create(ucarDataTypeToLargeArrayType(ucarArray.getDataType()), ucarArray.getSize());
+        IndexIterator iter = ucarArray.getIndexIterator();
+        long i = 0;
+        switch (la.getType()) {
+            case LOGIC:
+                while (iter.hasNext()) {
+                    la.setBoolean(i++, iter.getBooleanNext());
+                }
+                break;
+            case UNSIGNED_BYTE:
+                while (iter.hasNext()) {
+                    la.setByte(i++, iter.getByteNext());
+                }
+                break;
+            case SHORT:
+                while (iter.hasNext()) {
+                    la.setShort(i++, iter.getShortNext());
+                }
+                break;
+            case INT:
+                while (iter.hasNext()) {
+                    la.setInt(i++, iter.getIntNext());
+                }
+                break;
+            case LONG:
+                while (iter.hasNext()) {
+                    la.setLong(i++, iter.getLongNext());
+                }
+                break;
+            case FLOAT:
+                while (iter.hasNext()) {
+                    la.setFloat(i++, iter.getFloatNext());
+                }
+                break;
+            default:
+                while (iter.hasNext()) {
+                    la.setDouble(i++, iter.getDoubleNext());
+                }
         }
-        try {
-            /* Code copying from "createArray" method; not nice, but prevents re-opening of the file. */
-            NetcdfFile dataFile;
-            dataFile = NetcdfFile.open(filename, null);
-            
-            Variable variable = dataFile.findVariable(variableName);
-            
-            if (variable == null) {
-                LOGGER.error("Could not find variable \"" + variableName + "\"!");
-                return null;
-            }
-
-            ucar.ma2.Array ucarArray = variable.read();
-
-            Object array = ucarArray.get1DJavaArray(ucarArray.getElementType());
-
-            if (dataFile != null) {
-                dataFile.close();
-            }
-            return DataArray.create(array, 1, NetcdfFile.makeNameUnescaped(variableName));
-        } catch (java.io.IOException e) {
-            e.printStackTrace();
-            return null;
-        }
+        return la;
     }
-        
+
     /**
      *
      * @param filename
      * @param variablesNames
+     *
      * @return
      */
-    public static Field create(String filename, String[] variablesNames)
+    public static Field createField(String filename, String[] variablesNames)
     {
         if (filename == null) {
             return null;
@@ -528,7 +546,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
              * not nice, but prevents re-opening of the file. */
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
-            
+
             /* Only regular fields are supported at this time (according to NetCDF Java API ver. 4.3.20). */
             int[] dims = null;
             RegularField outField = null;
@@ -548,74 +566,52 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     outField = new RegularField(dims);
                 }
 
-                ucar.ma2.Array ucarArray = variable.read();
-
-                Object array = ucarArray.get1DJavaArray(ucarArray.getElementType());
-
-                outField.addComponent(DataArray.create(array, 1, NetcdfFile.makeNameUnescaped(variablesNames[i])));
+                Array ucarArray = variable.read();
+                if (ucarArray == null) {
+                    LOGGER.error("Could not read array \"" + variablesNames[i] + "\"!");
+                    return null;
+                }
+                LargeArray la = ucarArrayToLargeArray(ucarArray);
+                if (la == null) {
+                    LOGGER.error("Could not convert array \"" + variablesNames[i] + "\"!");
+                    return null;
+                }
+                outField.addComponent(DataArray.create(la, 1, NetcdfFile.makeNameUnescaped(variablesNames[i])));
             }
-            
+
             if (dataFile != null) {
                 dataFile.close();
             }
             return outField;
-        } catch (java.io.IOException e) {
-            e.printStackTrace();
+        } catch (IOException e) {
             return null;
         }
     }
 
-    public static Field create(Params params)
-    {
-        String   filename       = params.getFilename();
-        String[] variablesNames = params.getVariablesNames();
-        
-        return create(filename, variablesNames);
-    }
-
-    public static Field createField(String filename, String[] variablesNames)
-    {
-        return create(filename, variablesNames);
-    }
-
     public static Field createField(Params params)
     {
-        String   filename       = params.getFilename();
+        String filename = params.getFilename();
         String[] variablesNames = params.getVariablesNames();
-        
+
         return createField(filename, variablesNames);
     }
-    
-    public static RegularField createRegularField(String filename, String[] variablesNames)
-    {
-        return (RegularField) create(filename, variablesNames);
-    }
 
-    public static RegularField createRegularField(Params params)
-    {
-        String   filename       = params.getFilename();
-        String[] variablesNames = params.getVariablesNames();
-        
-        return createRegularField(filename, variablesNames);
-    }    
-    
-    
     @Override
     public void onActive()
     {
         setProgress(0.0f);
-                
-        outField = create(params);
-        
+
+        outField = createField(params);
+
         setProgress(1.0f);
-        
-        if(outField != null) {
+
+        if (outField != null) {
             setOutputValue("outCDM4Datasets", new VNRegularField((RegularField) outField));
         }
         prepareOutputGeometry();
         show();
     }
-    
+
     @Override
     public void onInitFinishedLocal()
     {
