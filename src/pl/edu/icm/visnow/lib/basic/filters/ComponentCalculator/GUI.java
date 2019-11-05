@@ -423,6 +423,7 @@ public class GUI extends javax.swing.JPanel
                 return tip;
             }
         };
+        operatorHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
         operatorsPanel = new javax.swing.JPanel();
         exprPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -744,13 +745,30 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(constPane, gridBagConstraints);
 
+        operatorHeader.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        operatorHeader.setShowCheckBox(false);
+        operatorHeader.setText("Operators and functions");
+        operatorHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+                operatorHeaderUserAction(evt);
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+                operatorHeaderUserChangeAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(operatorHeader, gridBagConstraints);
+
         operatorsPanel.setMinimumSize(new java.awt.Dimension(200, 150));
         operatorsPanel.setOpaque(false);
         operatorsPanel.setPreferredSize(new java.awt.Dimension(200, 150));
         operatorsPanel.setLayout(new java.awt.GridLayout(5, 5));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(operatorsPanel, gridBagConstraints);
 
@@ -848,7 +866,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(8, 0, 0, 0);
@@ -863,13 +881,13 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(runButton, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel3, gridBagConstraints);
@@ -968,6 +986,14 @@ public class GUI extends javax.swing.JPanel
         varPanel.setVisible(varHeader.isExpanded());
     }//GEN-LAST:event_varHeaderUserChangeAction
 
+    private void operatorHeaderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_operatorHeaderUserAction
+        operatorsPanel.setVisible(operatorHeader.isExpanded());
+    }//GEN-LAST:event_operatorHeaderUserAction
+
+    private void operatorHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_operatorHeaderUserChangeAction
+        operatorsPanel.setVisible(operatorHeader.isExpanded());
+    }//GEN-LAST:event_operatorHeaderUserChangeAction
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable componentTable;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader constHeader;
@@ -991,6 +1017,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane3;
+    private pl.edu.icm.visnow.gui.widgets.SectionHeader operatorHeader;
     private javax.swing.JPanel operatorsPanel;
     private javax.swing.ButtonGroup precisionRBG;
     private javax.swing.JScrollPane pseudoVarsPane;
