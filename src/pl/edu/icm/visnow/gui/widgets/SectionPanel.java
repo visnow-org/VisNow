@@ -73,8 +73,9 @@ public class SectionPanel extends javax.swing.JPanel
                     setPreferredSize(expandedSize);
                 else
                     setPreferredSize(header.getPreferredSize());
-                if (content != null)
-                    content.setVisible(header.isExpanded());
+                contentPanel.setVisible(header.isExpanded());
+                if (getParent() != null)
+                    getParent().repaint();
             }
 
             @Override
@@ -84,8 +85,9 @@ public class SectionPanel extends javax.swing.JPanel
                     setPreferredSize(expandedSize);
                 else
                     setPreferredSize(header.getPreferredSize());
-                if (content != null)
-                    content.setVisible(header.isExpanded());
+                contentPanel.setVisible(header.isExpanded());
+                if (getParent() != null)
+                    getParent().repaint();
             }
         });
     }
@@ -96,13 +98,16 @@ public class SectionPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
 
         header = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        contentPanel = new javax.swing.JPanel();
 
         setLayout(new java.awt.BorderLayout());
         add(header, java.awt.BorderLayout.NORTH);
+
+        contentPanel.setLayout(new java.awt.BorderLayout());
+        add(contentPanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     public void setTitle(String title)
@@ -113,9 +118,8 @@ public class SectionPanel extends javax.swing.JPanel
     @Override
     public Component add(Component content)
     {
-        if (this.content != null)
-            remove(this.content);
-        super.add(content, BorderLayout.CENTER);
+        contentPanel.removeAll();
+        contentPanel.add(content, BorderLayout.CENTER);
         this.content = content;
         return content;
     }
@@ -123,6 +127,7 @@ public class SectionPanel extends javax.swing.JPanel
     public void setExpanded(boolean expanded)
     {
         header.setExpanded(expanded);
+        contentPanel.setVisible(expanded);
     }
 
     @Override
@@ -170,6 +175,7 @@ public class SectionPanel extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel contentPanel;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader header;
     // End of variables declaration//GEN-END:variables
 }
