@@ -64,7 +64,6 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.spi.ImageReaderSpi;
 import javax.swing.ImageIcon;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.ToolTipManager;
 import jcuda.driver.*;
@@ -87,7 +86,6 @@ import pl.edu.icm.visnow.system.framework.MainWindow;
 import pl.edu.icm.visnow.system.framework.ScreenInfo;
 import pl.edu.icm.visnow.system.libraries.AttachWizard;
 import pl.edu.icm.visnow.system.libraries.MainLibraries;
-import pl.edu.icm.visnow.system.libraries.MainTypes;
 import pl.edu.icm.visnow.system.swing.UIStyle;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
@@ -1446,9 +1444,8 @@ public class VisNow {
         try {
             JCudaDriver.setExceptionsEnabled(true);
             cuInit(0);
-        } catch (UnsatisfiedLinkError e) {
-            return NO_DEVICE;
-        } catch (NoClassDefFoundError e) {
+        } catch (Throwable tr) {
+            LOGGER.info("No CUDA devicefound. Falling back to CPU");
             return NO_DEVICE;
         }
 
