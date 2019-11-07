@@ -97,8 +97,8 @@ public class AnisotropicDenoiserTest extends OutFieldVisualizationModule
     protected Map<String, AnisotropyComponent> anisotropies = new HashMap<>();
 
     protected AbstractAnisotropicWeightedMedianCompute  medianCompute = new AnisotropicWeightedMedianCompute();
-    protected AbstractAnisotropicWeightedAverageCompute averageCompute = new AnisotropicWeightedAverageCompute();
-    protected AbstractAnisotropicWeightedAverageCompute averageComputeWithCuda = new AnisotropicWeightedAverageComputeWithCuda();
+    protected AbstractCompute averageCompute = new CPUCompute();
+    protected AbstractCompute averageComputeWithCuda = new AnisotropicWeightedAverageComputeWithCuda();
 
     protected FloatLargeArray aniso = null;
 

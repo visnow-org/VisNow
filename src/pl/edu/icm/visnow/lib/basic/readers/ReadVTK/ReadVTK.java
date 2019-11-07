@@ -38,6 +38,7 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadVTK;
 
 import java.io.File;
 import java.nio.ByteOrder;
+import javax.swing.SwingUtilities;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -96,8 +97,16 @@ public class ReadVTK extends OutFieldVisualizationModule
         if (!VisNow.isNativeLibraryLoaded("vtk")) {
             VisNow.get().userMessageSend(this, "Native VTK library is not loaded.", "Only legacy VTK files can be imported", Level.WARNING);
         }
+        if (isForceFlag()) {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    computeUI.activateOpenDialog();
+                }
+            });
+        }
     }
-
+    
     @Override
     protected Parameter[] createDefaultParameters()
     {

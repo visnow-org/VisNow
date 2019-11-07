@@ -122,7 +122,7 @@ public class ReadDICOMCore
             
             RegularField anisotropyField = FieldSmoothDown.smoothDownToFloat(outField, 1, (float) radiusPresmooth, VisNow.availableProcessors());
             
-            AbstractAnisotropicWeightedAverageCompute averageCompute = new AnisotropicWeightedAverageCompute();
+            AbstractCompute averageCompute = new CPUCompute();
             
             AnisotropicDenoisingParams currentParams = new AnisotropicDenoisingParams (
                                 AVERAGE,

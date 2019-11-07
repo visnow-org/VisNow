@@ -290,7 +290,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel1.setFont(jLabel1.getFont().deriveFont((float)15));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("<html><b>What's new in VisNow v1.3</b><br/> Major changes:<br/><li>Improved large data support</li>  <li>Many bugs fixed</li> </html>\t");
+        jLabel1.setText("<html><b>What's new in VisNow v1.3.1</b><br/> Major changes:<br/><li>Improved large data support</li>  <li>Many bugs fixed</li> </html>\t");
         whatsNewPanel.add(jLabel1, java.awt.BorderLayout.CENTER);
 
         whatsNewScrollPane.setViewportView(whatsNewPanel);

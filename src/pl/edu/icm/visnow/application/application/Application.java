@@ -390,18 +390,25 @@ public class Application
         this.executor.execute(moduleAddCommand);
     }
 
-    private Point newPoint = new Point(20, 20);
+    private final Point nextModuleLocation = new Point(50, 50);
     int newCounter = 0;
-
-    public void addModuleByName(String name, String module, boolean forceFlag)
-    {
-        addModuleByName(name, module, newPoint, forceFlag);
-        newPoint = new Point(newPoint.x + 50, newPoint.y + 50);
+    
+    public Point getNextModuleLocation() {
+        Point out = (Point) nextModuleLocation.clone();
+        nextModuleLocation.x += 50;
+        nextModuleLocation.y += 50;
         newCounter++;
         if (newCounter == 5) {
             newCounter = 0;
-            newPoint = new Point(20, newPoint.y - 50);
+            nextModuleLocation.x = 50;
+            nextModuleLocation.y -= 50;
         }
+        return out;
+    }
+
+    public void addModuleByName(String name, String module, boolean forceFlag)
+    {
+        addModuleByName(name, module, getNextModuleLocation(), forceFlag);
     }
 
     private ApplicationStatus applicationStatus = ApplicationStatus.OK;

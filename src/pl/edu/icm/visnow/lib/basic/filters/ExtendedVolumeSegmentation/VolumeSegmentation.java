@@ -62,12 +62,12 @@ import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNu
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import static pl.edu.icm.jscic.utils.CropDownUtils.*;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.denoising.AbstractAnisotropicWeightedAverageCompute;
-import pl.edu.icm.visnow.lib.utils.denoising.AnisotropicWeightedAverageCompute;
+import pl.edu.icm.visnow.lib.utils.denoising.CPUCompute;
 import pl.edu.icm.visnow.lib.utils.denoising.AnisotropicDenoisingParams;
 import static pl.edu.icm.visnow.lib.utils.denoising.AnisotropicDenoisingParams.*;
 import pl.edu.icm.visnow.lib.utils.field.FieldSmoothDown;
 import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.visnow.lib.utils.denoising.AbstractCompute;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University, Interdisciplinary Centre for
@@ -303,7 +303,7 @@ public class VolumeSegmentation extends ModuleCore
 
             RegularField anisotropyField = FieldSmoothDown.smoothDownToFloat(in, 1, (float) radiusPresmooth, VisNow.availableProcessors());
 
-            AbstractAnisotropicWeightedAverageCompute averageCompute = new AnisotropicWeightedAverageCompute();
+            AbstractCompute averageCompute = new CPUCompute();
 
             AnisotropicDenoisingParams currentParams = new AnisotropicDenoisingParams(
                 AVERAGE,

@@ -93,8 +93,10 @@ public class PresentationGUI extends javax.swing.JPanel
 
     public void setPresentationParams(PresentationParams params)
     {
-        if (params == null || this.params == params)
+        if (params == null || this.params == params) {
+            updateParams();
             return;
+        }
         this.params = params;
         this.params.setGUI(this);
         updateParams();
@@ -102,12 +104,16 @@ public class PresentationGUI extends javax.swing.JPanel
 
     public void updateParams()
     {
+        if(params == null)
+            return;
+        boolean oldActive = params.isActive();
         params.setActive(false);
         updateDisplayTree();
         if (params.getChildrenParams() != null && params.getChildrenParams().size() == 1) {
+            boolean oldActiveChild = params.getChild(0).isActive();
             params.getChild(0).setActive(false);
             setCurrentParams(params.getChild(0));
-            params.getChild(0).setActive(true);
+            params.getChild(0).setActive(oldActiveChild);
         }
         else
             setCurrentParams(params);
@@ -115,7 +121,7 @@ public class PresentationGUI extends javax.swing.JPanel
                 params.getParentParams().getChildrenParams().size() > 1);
         inheritRenderingBox.setVisible(params.getParentParams() != null &&
                 params.getParentParams().getChildrenParams().size() > 1);
-        params.setActive(true);
+        params.setActive(oldActive);
     }
 
     private void setCurrentParams(PresentationParams params)

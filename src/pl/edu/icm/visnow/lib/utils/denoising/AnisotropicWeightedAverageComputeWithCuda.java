@@ -71,7 +71,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class AnisotropicWeightedAverageComputeWithCuda extends AnisotropicDenoise implements AbstractAnisotropicWeightedAverageCompute
+public class AnisotropicWeightedAverageComputeWithCuda extends AnisotropicDenoise
 {
     private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
     private int[] dims;
