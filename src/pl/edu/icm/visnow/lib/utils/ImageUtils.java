@@ -1241,7 +1241,7 @@ public class ImageUtils
         return out;
     }
 
-    public static RegularField bufferedImages2RegularField(BufferedImage[] inImages, boolean vFlip, boolean asTimeData)
+    public static RegularField bufferedImages2RegularField(BufferedImage[] inImages, boolean vFlip, boolean asTimeData, float[] scalingFactors, String[] coordsUnits)
     {
         if (inImages == null) {
             return null;
@@ -1256,16 +1256,16 @@ public class ImageUtils
         ArrayList<LargeArray> timeValuesGreen = null;
         ArrayList<LargeArray> timeValuesBlue = null;
         ArrayList<LargeArray> timeValuesAlpha = null;
-        byte[] datab = null;
-        byte[][] datab2 = null;
-        int[] datai = null;
+        UnsignedByteLargeArray datab = null;
+        UnsignedByteLargeArray[] datab2 = null;
+        IntLargeArray datai = null;
         int nimages = inImages.length;
         float[][] affine = new float[4][3];
         for (int j = 0; j < 3; j++) {
             for (int k = 0; k < 3; k++) {
                 affine[j][k] = 0.0f;
                 if (j == k)
-                    affine[j][k] = 1.0f;
+                    affine[j][k] = scalingFactors[j];
             }
         }
 
@@ -1273,9 +1273,6 @@ public class ImageUtils
             dims = new int[2];
             dims[0] = inImages[0].getWidth();
             dims[1] = inImages[0].getHeight();
-            affine[3][0] = -(float) dims[0] / 2.0f;
-            affine[3][1] = -(float) dims[1] / 2.0f;
-            affine[3][2] = 0.0f;
             if (asTimeData == true) {
                 nTimeData = 1;
                 timeSeries = new ArrayList<>(nTimeData);
@@ -1299,16 +1296,10 @@ public class ImageUtils
             dims[0] = inImages[0].getWidth();
             dims[1] = inImages[0].getHeight();
             dims[2] = nimages;
-            affine[3][0] = -(float) dims[0] / 2.0f;
-            affine[3][1] = -(float) dims[1] / 2.0f;
-            affine[3][2] = -(float) dims[2] / 2.0f;
         } else {
             dims = new int[2];
             dims[0] = inImages[0].getWidth();
             dims[1] = inImages[0].getHeight();
-            affine[3][0] = -(float) dims[0] / 2.0f;
-            affine[3][1] = -(float) dims[1] / 2.0f;
-            affine[3][2] = 0.0f;
 
             nTimeData = nimages;
             timeSeries = new ArrayList<>(nTimeData);
@@ -1330,6 +1321,9 @@ public class ImageUtils
 
         RegularField field = new RegularField(dims);
         field.setAffine(affine);
+        if(coordsUnits != null) {
+            field.setCoordsUnits(coordsUnits);
+        }
 
         for (int j = 0; j < nimages; j++) {
             if (asTimeData) {
@@ -1341,41 +1335,41 @@ public class ImageUtils
             switch (currentImage.getType()) {
                 case BufferedImage.TYPE_BYTE_GRAY:
                     if (asTimeData) {
-                        datab = new byte[dims[0] * dims[1]];
-                        int i = 0;
+                        datab = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                        long i = 0;
                         if (vFlip) {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab[i++] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
+                                    datab.setInt(i++, raster.getSample(x, dims[1] - y - 1, 0));
                                 }
                             }
                         } else {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab[i++] = (byte) raster.getSample(x, y, 0);
+                                    datab.setInt(i++, raster.getSample(x, y, 0));
                                 }
                             }
                         }
                     } else {
                         if (j == 0) {
-                            datab = new byte[dims[0] * dims[1] * nimages];
+                            datab = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
                         }
                         if (vFlip) {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab[j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
+                                    datab.setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 0));
                                 }
                             }
                         } else {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab[j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, y, 0);
+                                    datab.setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 0));
                                 }
                             }
                         }
                     }
                     if (asTimeData) {
-                        timeValuesb.add(j, new UnsignedByteLargeArray(datab));
+                        timeValuesb.add(j, datab);
                         if (j == nimages - 1) {
                             {
                                 TimeData timeData = new TimeData(timeSeries, timeValuesb, 0);
@@ -1388,41 +1382,41 @@ public class ImageUtils
                     break;
                 case BufferedImage.TYPE_USHORT_GRAY:
                     if (asTimeData) {
-                        datai = new int[dims[0] * dims[1]];
-                        int i = 0;
+                        datai = new IntLargeArray((long)dims[0] * (long)dims[1], false);
+                        long i = 0;
                         if (vFlip) {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datai[i++] = (int) raster.getSample(x, dims[1] - y - 1, 0);
+                                    datai.setInt(i++, raster.getSample(x, dims[1] - y - 1, 0));
                                 }
                             }
                         } else {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datai[i++] = (int) raster.getSample(x, y, 0);
+                                    datai.setInt(i++, raster.getSample(x, y, 0));
                                 }
                             }
                         }
                     } else {
                         if (j == 0) {
-                            datai = new int[dims[0] * dims[1] * nimages];
+                            datai = new IntLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
                         }
                         if (vFlip) {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datai[j * dims[0] * dims[1] + y * dims[0] + x] = (int) raster.getSample(x, dims[1] - y - 1, 0);
+                                    datai.setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 0));
                                 }
                             }
                         } else {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datai[j * dims[0] * dims[1] + y * dims[0] + x] = (int) raster.getSample(x, y, 0);
+                                    datai.setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 0));
                                 }
                             }
                         }
                     }
                     if (asTimeData) {
-                        timeValuesi.add(j, new IntLargeArray(datai));
+                        timeValuesi.add(j, datai);
                         if (j == nimages - 1) {
                             {
                                 TimeData timeData = new TimeData(timeSeries, timeValuesi, 0);
@@ -1435,59 +1429,59 @@ public class ImageUtils
                     break;
                 case BufferedImage.TYPE_INT_RGB:
                     if (asTimeData) {
-                        datab2 = new byte[3][];
-                        datab2[0] = new byte[dims[0] * dims[1]];
-                        datab2[1] = new byte[dims[0] * dims[1]];
-                        datab2[2] = new byte[dims[0] * dims[1]];
-                        int i = 0;
+                        datab2 = new UnsignedByteLargeArray[3];
+                        datab2[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                        datab2[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                        datab2[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                        long i = 0;
                         if (vFlip) {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab2[0][i] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                                    datab2[1][i] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                                    datab2[2][i] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
+                                    datab2[0].setInt(i, raster.getSample(x, dims[1] - y - 1, 0));
+                                    datab2[1].setInt(i, raster.getSample(x, dims[1] - y - 1, 1));
+                                    datab2[2].setInt(i, raster.getSample(x, dims[1] - y - 1, 2));
                                     i++;
                                 }
                             }
                         } else {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab2[0][i] = (byte) raster.getSample(x, y, 0);
-                                    datab2[1][i] = (byte) raster.getSample(x, y, 1);
-                                    datab2[2][i] = (byte) raster.getSample(x, y, 2);
+                                    datab2[0].setInt(i, raster.getSample(x, y, 0));
+                                    datab2[1].setInt(i, raster.getSample(x, y, 1));
+                                    datab2[2].setInt(i, raster.getSample(x, y, 2));
                                     i++;
                                 }
                             }
                         }
                     } else {
                         if (j == 0) {
-                            datab2 = new byte[3][];
-                            datab2[0] = new byte[dims[0] * dims[1] * nimages];
-                            datab2[1] = new byte[dims[0] * dims[1] * nimages];
-                            datab2[2] = new byte[dims[0] * dims[1] * nimages];
+                            datab2 = new UnsignedByteLargeArray[3];
+                            datab2[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
+                            datab2[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
+                            datab2[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
                         }
                         if (vFlip) {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab2[0][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                                    datab2[1][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                                    datab2[2][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
+                                    datab2[0].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 0));
+                                    datab2[1].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 1));
+                                    datab2[2].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 2));
                                 }
                             }
                         } else {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab2[0][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, y, 0);
-                                    datab2[1][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, y, 1);
-                                    datab2[2][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, y, 2);
+                                    datab2[0].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 0));
+                                    datab2[1].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 1));
+                                    datab2[2].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 2));
                                 }
                             }
                         }
                     }
                     if (asTimeData) {
-                        timeValuesRed.add(j, new UnsignedByteLargeArray(datab2[0]));
-                        timeValuesGreen.add(j, new UnsignedByteLargeArray(datab2[1]));
-                        timeValuesBlue.add(j, new UnsignedByteLargeArray(datab2[2]));
+                        timeValuesRed.add(j, datab2[0]);
+                        timeValuesGreen.add(j, datab2[1]);
+                        timeValuesBlue.add(j, datab2[2]);
                         if (j == nimages - 1) {
                             TimeData timeDataRed = new TimeData(timeSeries, timeValuesRed, 0);
                             TimeData timeDataGreen = new TimeData(timeSeries, timeValuesGreen, 0);
@@ -1504,71 +1498,71 @@ public class ImageUtils
                     break;
                 case BufferedImage.TYPE_INT_ARGB:
                     if (asTimeData) {
-                        datab2 = new byte[4][];
-                        datab2[0] = new byte[dims[0] * dims[1]];
-                        datab2[1] = new byte[dims[0] * dims[1]];
-                        datab2[2] = new byte[dims[0] * dims[1]];
-                        datab2[3] = new byte[dims[0] * dims[1]];
-                        int i = 0;
+                        datab2 = new UnsignedByteLargeArray[4];
+                        datab2[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                        datab2[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                        datab2[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                        datab2[3] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                        long i = 0;
                         if (vFlip) {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab2[0][i] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                                    datab2[1][i] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                                    datab2[2][i] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
-                                    datab2[3][i] = (byte) raster.getSample(x, dims[1] - y - 1, 3);
+                                    datab2[0].setInt(i, raster.getSample(x, dims[1] - y - 1, 0));
+                                    datab2[1].setInt(i, raster.getSample(x, dims[1] - y - 1, 1));
+                                    datab2[2].setInt(i, raster.getSample(x, dims[1] - y - 1, 2));
+                                    datab2[3].setInt(i, raster.getSample(x, dims[1] - y - 1, 3));
                                     i++;
                                 }
                             }
                         } else {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab2[0][i] = (byte) raster.getSample(x, y, 0);
-                                    datab2[1][i] = (byte) raster.getSample(x, y, 1);
-                                    datab2[2][i] = (byte) raster.getSample(x, y, 2);
-                                    datab2[3][i] = (byte) raster.getSample(x, y, 3);
+                                    datab2[0].setInt(i, raster.getSample(x, y, 0));
+                                    datab2[1].setInt(i, raster.getSample(x, y, 1));
+                                    datab2[2].setInt(i, raster.getSample(x, y, 2));
+                                    datab2[3].setInt(i, raster.getSample(x, y, 3));
                                     i++;
                                 }
                             }
                         }
                     } else {
                         if (j == 0) {
-                            datab2 = new byte[4][];
-                            datab2[0] = new byte[dims[0] * dims[1] * nimages];
-                            datab2[1] = new byte[dims[0] * dims[1] * nimages];
-                            datab2[2] = new byte[dims[0] * dims[1] * nimages];
-                            datab2[3] = new byte[dims[0] * dims[1] * nimages];
+                            datab2 = new UnsignedByteLargeArray[4];
+                            datab2[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
+                            datab2[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
+                            datab2[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
+                            datab2[3] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1] * (long)nimages, false);
                         }
                         if (vFlip) {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab2[0][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                                    datab2[1][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                                    datab2[2][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
-                                    datab2[3][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, dims[1] - y - 1, 3);
+                                    datab2[0].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 0));
+                                    datab2[1].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 1));
+                                    datab2[2].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 2));
+                                    datab2[3].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, dims[1] - y - 1, 3));
                                 }
                             }
                         } else {
                             for (int y = 0; y < dims[1]; y++) {
                                 for (int x = 0; x < dims[0]; x++) {
-                                    datab2[0][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, y, 0);
-                                    datab2[1][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, y, 1);
-                                    datab2[2][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, y, 2);
-                                    datab2[3][j * dims[0] * dims[1] + y * dims[0] + x] = (byte) raster.getSample(x, y, 3);
+                                    datab2[0].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 0));
+                                    datab2[1].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 1));
+                                    datab2[2].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 2));
+                                    datab2[3].setInt((long)j * (long)dims[0] * (long)dims[1] + (long)y * (long)dims[0] + (long)x, raster.getSample(x, y, 3));
                                 }
                             }
                         }
                     }
                     if (asTimeData) {
-                        /*timeValuesAlpha.add(j, new UnsignedByteLargeArray(datab2[0]));
-                        timeValuesRed.add(j, new UnsignedByteLargeArray(datab2[1]));
-                        timeValuesGreen.add(j, new UnsignedByteLargeArray(datab2[2]));
-                        timeValuesBlue.add(j, new UnsignedByteLargeArray(datab2[3]));*/
+                        /*timeValuesAlpha.add(j, datab2[0]);
+                        timeValuesRed.add(j, datab2[1]);
+                        timeValuesGreen.add(j, datab2[2]);
+                        timeValuesBlue.add(j, datab2[3]);*/
                         //The above four lines are correct, but there is a bug in Commons Imaging (RGBA is interpreted as ARGB).
-                        timeValuesRed.add(j, new UnsignedByteLargeArray(datab2[0]));
-                        timeValuesGreen.add(j, new UnsignedByteLargeArray(datab2[1]));
-                        timeValuesBlue.add(j, new UnsignedByteLargeArray(datab2[2]));
-                        timeValuesAlpha.add(j, new UnsignedByteLargeArray(datab2[3]));
+                        timeValuesRed.add(j, datab2[0]);
+                        timeValuesGreen.add(j, datab2[1]);
+                        timeValuesBlue.add(j, datab2[2]);
+                        timeValuesAlpha.add(j, datab2[3]);
                         if (j == nimages - 1) {
                             TimeData timeDataAlpha = new TimeData(timeSeries, timeValuesAlpha, 0);
                             TimeData timeDataRed = new TimeData(timeSeries, timeValuesRed, 0);
@@ -1611,66 +1605,66 @@ public class ImageUtils
         RegularField field = new RegularField(dims);
 
         WritableRaster raster = inImage.getRaster();
-        byte[][] samples = null;
-        int[][] samples32 = null;
-        int i = 0;
+        UnsignedByteLargeArray[] samples = null;
+        IntLargeArray[] samples32 = null;
+        long i = 0;
         switch (inImage.getType()) {
             case BufferedImage.TYPE_BYTE_GRAY:
-                samples = new byte[1][];
-                samples[0] = new byte[dims[0] * dims[1]];
+                samples = new UnsignedByteLargeArray[1];
+                samples[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
                 if (vFlip) {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples[0][i++] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
+                            samples[0].setInt(i++, raster.getSample(x, dims[1] - y - 1, 0));
                         }
                     }
                 } else {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples[0][i++] = (byte) raster.getSample(x, y, 0);
+                            samples[0].setInt(i++, raster.getSample(x, y, 0));
                         }
                     }
                 }
                 field.addComponent(DataArray.create(samples[0], 1, "grayscaleData"));
                 break;
             case BufferedImage.TYPE_USHORT_GRAY:
-                samples32 = new int[1][];
-                samples32[0] = new int[dims[0] * dims[1]];
+                samples32 = new IntLargeArray[1];
+                samples32[0] = new IntLargeArray((long)dims[0] * (long)dims[1], false);
                 if (vFlip) {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples32[0][i++] = (int) raster.getSample(x, dims[1] - y - 1, 0);
+                            samples32[0].setInt(i++, raster.getSample(x, dims[1] - y - 1, 0));
                         }
                     }
                 } else {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples32[0][i++] = (int) raster.getSample(x, y, 0);
+                            samples32[0].setInt(i++, raster.getSample(x, y, 0));
                         }
                     }
                 }
                 field.addComponent(DataArray.create(samples32[0], 1, "grayscaleData"));
                 break;
             case BufferedImage.TYPE_INT_RGB:
-                samples = new byte[3][];
-                samples[0] = new byte[dims[0] * dims[1]];
-                samples[1] = new byte[dims[0] * dims[1]];
-                samples[2] = new byte[dims[0] * dims[1]];
+                samples = new UnsignedByteLargeArray[3];
+                samples[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
                 if (vFlip) {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples[0][i] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                            samples[1][i] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                            samples[2][i] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
+                            samples[0].setInt(i, raster.getSample(x, dims[1] - y - 1, 0));
+                            samples[1].setInt(i, raster.getSample(x, dims[1] - y - 1, 1));
+                            samples[2].setInt(i, raster.getSample(x, dims[1] - y - 1, 2));
                             i++;
                         }
                     }
                 } else {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples[0][i] = (byte) raster.getSample(x, y, 0);
-                            samples[1][i] = (byte) raster.getSample(x, y, 1);
-                            samples[2][i] = (byte) raster.getSample(x, y, 2);
+                            samples[0].setInt(i, raster.getSample(x, y, 0));
+                            samples[1].setInt(i, raster.getSample(x, y, 1));
+                            samples[2].setInt(i, raster.getSample(x, y, 2));
                             i++;
                         }
                     }
@@ -1681,25 +1675,25 @@ public class ImageUtils
                 break;
             case BufferedImage.TYPE_3BYTE_BGR:
             case BufferedImage.TYPE_INT_BGR:
-                samples = new byte[3][];
-                samples[0] = new byte[dims[0] * dims[1]];
-                samples[1] = new byte[dims[0] * dims[1]];
-                samples[2] = new byte[dims[0] * dims[1]];
+                samples = new UnsignedByteLargeArray[3];
+                samples[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
                 if (vFlip) {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples[0][i] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                            samples[1][i] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                            samples[2][i] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
+                            samples[0].setInt(i, raster.getSample(x, dims[1] - y - 1, 0));
+                            samples[1].setInt(i, raster.getSample(x, dims[1] - y - 1, 1));
+                            samples[2].setInt(i, raster.getSample(x, dims[1] - y - 1, 2));
                             i++;
                         }
                     }
                 } else {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples[0][i] = (byte) raster.getSample(x, y, 0);
-                            samples[1][i] = (byte) raster.getSample(x, y, 1);
-                            samples[2][i] = (byte) raster.getSample(x, y, 2);
+                            samples[0].setInt(i, raster.getSample(x, y, 0));
+                            samples[1].setInt(i, raster.getSample(x, y, 1));
+                            samples[2].setInt(i, raster.getSample(x, y, 2));
                             i++;
                         }
                     }
@@ -1709,17 +1703,17 @@ public class ImageUtils
                 field.addComponent(DataArray.create(samples[2], 1, "redData"));
                 break;
             case BufferedImage.TYPE_INT_ARGB:
-                samples = new byte[4][];
-                samples[0] = new byte[dims[0] * dims[1]];
-                samples[1] = new byte[dims[0] * dims[1]];
-                samples[2] = new byte[dims[0] * dims[1]];
-                samples[3] = new byte[dims[0] * dims[1]];
+                samples = new UnsignedByteLargeArray[4];
+                samples[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[3] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
                 for (int y = 0; y < dims[1]; y++) {
                     for (int x = 0; x < dims[0]; x++) {
-                        samples[0][i] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                        samples[1][i] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                        samples[2][i] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
-                        samples[3][i] = (byte) raster.getSample(x, dims[1] - y - 1, 3);
+                        samples[0].setInt(i, raster.getSample(x, dims[1] - y - 1, 0));
+                        samples[1].setInt(i, raster.getSample(x, dims[1] - y - 1, 1));
+                        samples[2].setInt(i, raster.getSample(x, dims[1] - y - 1, 2));
+                        samples[3].setInt(i, raster.getSample(x, dims[1] - y - 1, 3));
                         i++;
                     }
                 }
@@ -1729,17 +1723,17 @@ public class ImageUtils
                 field.addComponent(DataArray.create(samples[3], 1, "alphaData"));
                 break;
             case BufferedImage.TYPE_4BYTE_ABGR:
-                samples = new byte[4][];
-                samples[0] = new byte[dims[0] * dims[1]];
-                samples[1] = new byte[dims[0] * dims[1]];
-                samples[2] = new byte[dims[0] * dims[1]];
-                samples[3] = new byte[dims[0] * dims[1]];
+                samples = new UnsignedByteLargeArray[4];
+                samples[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[3] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
                 for (int y = 0; y < dims[1]; y++) {
                     for (int x = 0; x < dims[0]; x++) {
-                        samples[0][i] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                        samples[1][i] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                        samples[2][i] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
-                        samples[3][i] = (byte) raster.getSample(x, dims[1] - y - 1, 3);
+                        samples[0].setInt(i, raster.getSample(x, dims[1] - y - 1, 0));
+                        samples[1].setInt(i, raster.getSample(x, dims[1] - y - 1, 1));
+                        samples[2].setInt(i, raster.getSample(x, dims[1] - y - 1, 2));
+                        samples[3].setInt(i, raster.getSample(x, dims[1] - y - 1, 3));
                         i++;
                     }
                 }
@@ -1754,25 +1748,25 @@ public class ImageUtils
                 g2d.drawImage(inImage, null, 0, 0);
                 g2d.dispose();
                 raster = newImg.getRaster();
-                samples = new byte[3][];
-                samples[0] = new byte[dims[0] * dims[1]];
-                samples[1] = new byte[dims[0] * dims[1]];
-                samples[2] = new byte[dims[0] * dims[1]];
+                samples = new UnsignedByteLargeArray[3];
+                samples[0] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[1] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
+                samples[2] = new UnsignedByteLargeArray((long)dims[0] * (long)dims[1], false);
                 if (vFlip) {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples[0][i] = (byte) raster.getSample(x, dims[1] - y - 1, 0);
-                            samples[1][i] = (byte) raster.getSample(x, dims[1] - y - 1, 1);
-                            samples[2][i] = (byte) raster.getSample(x, dims[1] - y - 1, 2);
+                            samples[0].setInt(i, raster.getSample(x, dims[1] - y - 1, 0));
+                            samples[1].setInt(i, raster.getSample(x, dims[1] - y - 1, 1));
+                            samples[2].setInt(i, raster.getSample(x, dims[1] - y - 1, 2));
                             i++;
                         }
                     }
                 } else {
                     for (int y = 0; y < dims[1]; y++) {
                         for (int x = 0; x < dims[0]; x++) {
-                            samples[0][i] = (byte) raster.getSample(x, y, 0);
-                            samples[1][i] = (byte) raster.getSample(x, y, 1);
-                            samples[2][i] = (byte) raster.getSample(x, y, 2);
+                            samples[0].setInt(i, raster.getSample(x, y, 0));
+                            samples[1].setInt(i, raster.getSample(x, y, 1));
+                            samples[2].setInt(i, raster.getSample(x, y, 2));
                             i++;
                         }
                     }
@@ -1791,9 +1785,6 @@ public class ImageUtils
             }
         }
 
-        affine[3][0] = -(float) dims[0] / 2.0f;
-        affine[3][1] = -(float) dims[1] / 2.0f;
-        affine[3][2] = 0.0f;
         field.setAffine(affine);
         return field;
     }
