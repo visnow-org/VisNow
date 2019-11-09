@@ -1445,7 +1445,7 @@ public class VisNow {
             JCudaDriver.setExceptionsEnabled(true);
             cuInit(0);
         } catch (Throwable tr) {
-            LOGGER.info("No CUDA devicefound. Falling back to CPU");
+            LOGGER.info("No CUDA device found. Falling back to CPU");
             return NO_DEVICE;
         }
 
