@@ -213,13 +213,13 @@ public class RegularFieldSplitter extends FieldSplitter
                     break;
             }
             for (NewNode node : newNodes.values()) {
-                int k0 = node.p0;
-                int k1 = node.p1;
+                long k0 = node.p0;
+                long k1 = node.p1;
                 int k = 3 * node.getIndex();
                 float r = node.ratio;
                 float[] c0 = new float[3];
                 float[] c1 = new float[3];
-                int i00, i01, i02, i10, i11, i12;
+                long i00, i01, i02, i10, i11, i12;
                 switch (dims.length) {
                     case 1:
                         for (int i = 0; i < 3; i++) {

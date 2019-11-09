@@ -371,7 +371,7 @@ public class Display3DPanel
 
 //        logger.debug("getting config");
         GraphicsConfigTemplate3D template = new GraphicsConfigTemplate3D();
-        //template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED);  //WTF why the hell scene antialiasing causes volume renderer not to blend properly?
+        template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED); 
         
         //template.setStereo(GraphicsConfigTemplate3D.REQUIRED); //swithed off for now        
         template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY); 
@@ -384,11 +384,11 @@ public class Display3DPanel
         * but needs to be created on certain screen/device and some thinghs might not work properly.
         */
         
-        GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
-        if (gcfg == null) {
-            template.setStereo(GraphicsConfigTemplate3D.PREFERRED);
-            gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
-        }
+//        GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
+//        if (gcfg == null) {
+//            template.setStereo(GraphicsConfigTemplate3D.PREFERRED);
+//            gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getBestConfiguration(template);
+//        }
         
 //        logger.debug("creating canvas");
 
@@ -490,12 +490,10 @@ public class Display3DPanel
                 if (evt.getButton() == MouseEvent.BUTTON1) {
                     if (evt.getClickCount() > 1) 
                         reset();
-                    else if ((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0) 
-                        pickObject.consume2DSelectModule(evt.getX(),
-                                                         evt.getY());
+                    else if (((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0)) 
+                        pickObject.consume2DSelectModule(evt);
                     if (pick3DActive)
-                        pickObject.consumeEmulated3DPick(evt.getX(),
-                                                         evt.getY());
+                        pickObject.consumeEmulated3DPick(evt);
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
                     if (getControlsFrame() != null) {
@@ -581,7 +579,7 @@ public class Display3DPanel
         view = canvas.getCanvas3D().getView();
         view.setProjectionPolicy(View.PERSPECTIVE_PROJECTION);
         view.setTransparencySortingPolicy(View.TRANSPARENCY_SORT_GEOMETRY);
-        //??        view.setSceneAntialiasingEnable(true);
+        view.setSceneAntialiasingEnable(true);
 
         objScene.addChild(rootObject.getGeometryObj());
         rootObject.setRenderingWindow(this);

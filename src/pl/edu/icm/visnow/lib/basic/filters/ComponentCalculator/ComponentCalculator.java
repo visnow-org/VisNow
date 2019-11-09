@@ -125,7 +125,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             new Parameter<>(INPUT_ALIASES, new String[]{}),
             new Parameter<>(IGNORE_UNITS, true),
             new Parameter<>(RETAIN, false),
-            //            new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2}),
+            new Parameter<>(META_FIELD_DIMENSION, 3),
             new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
             new Parameter<>(META_COMPONENT_VECLEN, new int[]{}),
             //
@@ -157,11 +157,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 if (extents[0][i] + 10000 * Math.ulp(extents[0][i]) > extents[1][i]) extents[1][i] = extents[0][i] + 10000 * Math.ulp(extents[0][i]);
             parameters.set(GENERATOR_EXTENTS, extents);
         } else {
+            parameters.set(META_FIELD_DIMENSION, inField instanceof RegularField ? ((RegularField)inField).getDimNum() : -1);
             parameters.set(META_COMPONENT_NAMES, inField.getComponentNames());
             parameters.set(META_COMPONENT_VECLEN, inField.getComponentVectorLengths());
         }
 
-        if (!parameters.get(META_IS_GENERATOR)) {
+        if (resetParameters) {
             String[] aliasesToValidate;
 
             if (resetParameters) //create new aliases
@@ -371,9 +372,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             String[] exprNames = new String[expressions.size()];
             String[] exprExpr = new String[expressions.size()];
             for (int i = 0; i < expressions.size(); i++) {
-//            String[] tmpsplit = expressions.get(i).split("=");
-//            exprNames[i] = tmpsplit[0].trim();
-//            exprExpr[i] = tmpsplit[1].trim();
                 String tmp = expressions.get(i);
                 int eqpos = tmp.indexOf("=");
                 exprNames[i] = tmp.substring(0, eqpos).trim();
@@ -840,11 +838,8 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     list.add(alias + ".0");
             }
         }
-
         String[] out = new String[list.size()];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = list.get(i);
-        }
+        list.toArray(out);
         return out;
     }
 }

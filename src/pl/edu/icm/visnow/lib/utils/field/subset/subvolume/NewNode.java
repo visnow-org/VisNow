@@ -47,17 +47,29 @@ package pl.edu.icm.visnow.lib.utils.field.subset.subvolume;
 
 public class NewNode
 {
-    final int p0, p1;
-    private int index;
-    final float ratio;
+    public final long p0, p1;
+    private int index = -1;
+    public final float ratio;
     
 /**
  * Creates a newNode on an existing cell edge
- * @param index current index in a new field
  * @param p0    
  * @param p1    edge vertices (will be stored in increasing order)
  * @param ratio relative position - newNode = ratio * p0 + (1 - ratio) * p1
  */
+    public NewNode(long p0, long p1, float ratio)
+    {
+        if (p0 < p1){
+            this.p0 = p0;
+            this.p1 = p1;
+            this.ratio = Math.min(.999f, Math.max(.001f, ratio));
+        } else {
+            this.p0 = p1;
+            this.p1 = p0;
+            this.ratio = 1 - Math.min(.999f, Math.max(.001f, ratio));
+        }
+    }
+    
     public NewNode(int index, int p0, int p1, float ratio)
     {
         this.index = index;
@@ -82,15 +94,14 @@ public class NewNode
         this.index = index;
     }
     
-    
 /**
  * creates a long hash by interleaving bits of p0 and p1
  * @return  hash
  */
     public long getHash()
     {
-        long q0 = p0;
-        long q1 = p1;
+        long q0 = p0 & 0x00000000ffffffffL;
+        long q1 = p1 & 0x00000000ffffffffL;
         q0 = ((q0 << 16) | q0) & 0x0000ffff0000ffffL;
         q1 = ((q1 << 16) | q1) & 0x0000ffff0000ffffL;
         q0 = ((q0 <<  8) | q0) & 0x00ff00ff00ff00ffL;

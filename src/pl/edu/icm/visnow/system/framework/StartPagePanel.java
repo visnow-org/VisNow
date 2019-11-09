@@ -52,8 +52,7 @@ public class StartPagePanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         headerPanel = new javax.swing.JPanel();
@@ -94,17 +93,15 @@ public class StartPagePanel extends javax.swing.JPanel
         menuBgPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         menuPanel.setOpaque(false);
-        menuPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 10));
+        menuPanel.setLayout(new java.awt.FlowLayout(1, 5, 10));
 
         aboutLabel.setFont(aboutLabel.getFont().deriveFont((float)12));
         aboutLabel.setForeground(javax.swing.UIManager.getDefaults().getColor("Label.disabledForeground"));
         aboutLabel.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         aboutLabel.setText("About");
         aboutLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        aboutLabel.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        aboutLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 menuClicked(evt);
             }
         });
@@ -119,10 +116,8 @@ public class StartPagePanel extends javax.swing.JPanel
         demosLabel.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         demosLabel.setText("Demos");
         demosLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        demosLabel.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        demosLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 menuClicked(evt);
             }
         });
@@ -138,10 +133,8 @@ public class StartPagePanel extends javax.swing.JPanel
         whatsNewLabel.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         whatsNewLabel.setText("What's new");
         whatsNewLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        whatsNewLabel.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        whatsNewLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 menuClicked(evt);
             }
         });
@@ -160,12 +153,9 @@ public class StartPagePanel extends javax.swing.JPanel
         showOnStartupCheckBox.setText("show on startup");
         showOnStartupCheckBox.setFocusable(false);
         showOnStartupCheckBox.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        showOnStartupCheckBox.setOpaque(false);
         showOnStartupCheckBox.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        showOnStartupCheckBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        showOnStartupCheckBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 showOnStartupCheckBoxActionPerformed(evt);
             }
         });
@@ -191,10 +181,8 @@ public class StartPagePanel extends javax.swing.JPanel
         jLabel10.setText("<html><b>Human ear</b><br/><br/>\nTomogram of human ear.<br/> Here shown as isosurface<br/> along with 2D and 1D slices<br/> followed by planar graph.<br/></html>");
         jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel10.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jLabel10.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        jLabel10.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 jLabel10MouseClicked(evt);
             }
         });
@@ -210,10 +198,8 @@ public class StartPagePanel extends javax.swing.JPanel
         jLabel11.setText("<html><b>Panoramic X-ray</b><br/><br/> Pantomogram evaluation<br/> with use of convolution<br/> filter and isolines.<br/></html>");
         jLabel11.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel11.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jLabel11.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        jLabel11.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 jLabel11MouseClicked(evt);
             }
         });
@@ -229,10 +215,8 @@ public class StartPagePanel extends javax.swing.JPanel
         jLabel13.setText("<html><b>Orography 3D</b><br/><br/>\nEurope orography height<br/>\nmap projected on sphere<br/>\nembossed with graph 3D.</br></html>");
         jLabel13.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel13.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jLabel13.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        jLabel13.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 jLabel13MouseClicked(evt);
             }
         });
@@ -249,10 +233,8 @@ public class StartPagePanel extends javax.swing.JPanel
         jLabel12.setText("<html><b>Foot CT</b><br/><br/>\nSample volume rendering<br/>\nof regular, orthogonal field<br/>\nwhich resolution was sized<br/> \ndown.<br/>\nScene completed with<br/>\n3D axes.<br/></html>");
         jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel12.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
-        jLabel12.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        jLabel12.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 jLabel12MouseClicked(evt);
             }
         });
@@ -290,7 +272,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel1.setFont(jLabel1.getFont().deriveFont((float)15));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("<html><b>What's new in VisNow v1.3</b><br/> Major changes:<br/><li>Improved large data support</li>  <li>Many bugs fixed</li> </html>\t");
+        jLabel1.setText("<html><b>What's new in VisNow v1.3.1</b>\n<br><br>\n<p>Major changes:<br/>\n<ul>\n<li>Improved large data support</li>  \n<li>New interface in component calculator module</li> \n<li>Added support of coordinate units</li>\n<li>Added support of large 3D fields in image reader</li>\n<li>Lots of bugfixes</li>\n</ul>\n</p>\n<p>Major bugfixes:<br/>\n<ul>\n<li>Solved thread deadlock on newer Linux systems</li> \n<li>Solved number of issues on newer MacOS systems</li>\n<li>Fixed some bugs in stationary flow visualization module</li>\n<li>Fixed interpretation of 16-bit DICOMs</li>\n</ul>\n</p>\n</html>\t");
         whatsNewPanel.add(jLabel1, java.awt.BorderLayout.CENTER);
 
         whatsNewScrollPane.setViewportView(whatsNewPanel);
@@ -319,10 +301,8 @@ public class StartPagePanel extends javax.swing.JPanel
         icmLabel.setText("<html>Interdisciplinary Centre<br/>\nfor Mathematical<br/>\nand Computational<br/>\nModelling<br/></html>");
         icmLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         icmLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        icmLabel.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        icmLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 icmLabelMouseClicked(evt);
             }
         });

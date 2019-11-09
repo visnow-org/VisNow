@@ -142,6 +142,8 @@ public class ReadUCD extends OutFieldVisualizationModule
     public void onActive()
     {
         boolean binary = false;
+        if (parameters.get(FILENAME) == null)
+            return;
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, isFromVNA(), false);
         
@@ -181,7 +183,8 @@ public class ReadUCD extends OutFieldVisualizationModule
             computeUI.setFieldDescription(outIrregularField.description());
             setOutputValue("UCD field", new VNIrregularField(outIrregularField));
         }
-        
+        if (outIrregularField == null)
+            return;
         outField = outIrregularField;
         prepareOutputGeometry();
         renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);

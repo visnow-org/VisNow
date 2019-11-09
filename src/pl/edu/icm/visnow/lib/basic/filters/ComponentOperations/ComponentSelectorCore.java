@@ -129,7 +129,6 @@ public class ComponentSelectorCore
                         } else 
                             outDa.addRawArray(new UnsignedByteLargeArray(outb), time);
                     } else if (actions[iData] == ComponentOperationsShared.BYTE_NORMALIZED) {
-
                         byte[] outbd = null;
                         switch (da.getType()) {
                             case FIELD_DATA_LOGIC:

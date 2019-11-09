@@ -43,6 +43,7 @@ import static java.lang.Math.max;
 import static java.lang.Math.min;
 import java.nio.ByteOrder;
 import java.util.Arrays;
+import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -445,6 +446,18 @@ public class ReadRaw extends OutFieldVisualizationModule
     {
         computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
     }
+    
+    @Override
+    public void onInitFinishedLocal() {
+        if (isForceFlag()) {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    computeUI.activateOpenDialog();
+                }
+            });
+        }
+    }    
 
     @Override
     public void onActive()

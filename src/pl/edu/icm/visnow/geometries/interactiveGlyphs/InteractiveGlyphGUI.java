@@ -709,8 +709,8 @@ public class InteractiveGlyphGUI extends javax.swing.JPanel
                                           params.getMinMax()[i][0], params.getMinMax()[i][1]);
             else 
                 rangeSliders[i].setMinMax(params.getMinMax()[i][0], params.getMinMax()[i][1]);
-            scaleFactor += (params.getMinMax()[i][1] + params.getMinMax()[i][0]) * 
-                           (params.getMinMax()[i][1] + params.getMinMax()[i][0]);
+            scaleFactor += (params.getMinMax()[i][1] - params.getMinMax()[i][0]) * 
+                           (params.getMinMax()[i][1] - params.getMinMax()[i][0]);
         }
         scaleFactor = (float)Math.sqrt(scaleFactor /3);
         params.setActive(true);

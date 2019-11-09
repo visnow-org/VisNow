@@ -493,7 +493,7 @@ public class GUI extends javax.swing.JPanel
         geometryPanel.add(scaleMMRB, gridBagConstraints);
 
         jLabel4.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        jLabel4.setText("Space scaling:");
+        jLabel4.setText("Space unit:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;

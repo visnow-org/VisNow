@@ -45,6 +45,7 @@ public class VectorComponent implements Cloneable
 {
 
     String name = "";
+    String[] scalarComponentNames = null;
     int[] scalarComponents = null;
     boolean computeNorm = false;
 
@@ -52,17 +53,33 @@ public class VectorComponent implements Cloneable
     {
 
     }
-
-    public VectorComponent(String name, int[] scalarComponents, boolean computeNorm)
+    
+    public VectorComponent(String name, int[] scalarComponents, String[] scalarComponentNames, boolean computeNorm)
     {
         this.name = name;
         this.scalarComponents = scalarComponents;
+        this.scalarComponentNames = scalarComponentNames;
         this.computeNorm = computeNorm;
+    }
+
+    public VectorComponent(String name, String[] scalarComponentNames, boolean computeNorm)
+    {
+        this(name, null, scalarComponentNames, computeNorm);
+    }
+    
+    public VectorComponent(String name, int[] scalarComponents, boolean computeNorm)
+    {
+        this(name, scalarComponents, null, computeNorm);
     }
 
     public String getName()
     {
         return name;
+    }
+
+    public String[] getScalarComponentNames()
+    {
+        return scalarComponentNames;
     }
 
     public int[] getScalarComponents()

@@ -152,15 +152,18 @@ public class FontParams
     private float colorCorrection = 1;
     
     private Position position = RADIAL;
-    private Decoration decoration = FRAME;
+    private Decoration decoration = NONE;
     private float opacity = .5f;
-    private float shift = 1f;
+    private float shift = .5f;
     private Color bgColor = Color.BLACK;
 
-    public FontParams() {
+    public FontParams() 
+    {
+        
     }
     
-    public FontParams(boolean threeDimensional, float size, float precision, String fontName, int fontType, Color color) {
+    public FontParams(boolean threeDimensional, float size, float precision, String fontName, int fontType, Color color) 
+    {
         this.threeDimensional = threeDimensional;
         this.size = size;
         this.precision = precision;

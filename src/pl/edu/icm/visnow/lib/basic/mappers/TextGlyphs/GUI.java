@@ -36,8 +36,9 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
-import java.awt.Dimension;
 import java.util.Arrays;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -78,14 +79,18 @@ public class GUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        buttonGroup1 = new javax.swing.ButtonGroup();
         mapComboBox = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
         downsizeUI = new pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
         cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
         formatLabel = new javax.swing.JLabel();
-        thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
         formatField = new javax.swing.JTextField();
         fontGUI = new pl.edu.icm.visnow.geometries.gui.FontGUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jPanel1 = new javax.swing.JPanel();
+        thresholdUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
+        insideButton = new javax.swing.JRadioButton();
+        outsideButton = new javax.swing.JRadioButton();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -107,14 +112,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(mapComboBox, gridBagConstraints);
-
-        downsizeUI.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                downsizeUIStateChanged(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -149,14 +146,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
         add(formatLabel, gridBagConstraints);
 
-        thresholdUI.setBorder(javax.swing.BorderFactory.createTitledBorder("valid data range"));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(thresholdUI, gridBagConstraints);
-
         formatField.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -186,6 +175,56 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "show text when", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
+        jPanel1.setLayout(new java.awt.GridBagLayout());
+
+        thresholdUI.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(thresholdUI, gridBagConstraints);
+
+        buttonGroup1.add(insideButton);
+        insideButton.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        insideButton.setSelected(true);
+        insideButton.setText("inside range");
+        insideButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                insideButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        jPanel1.add(insideButton, gridBagConstraints);
+
+        buttonGroup1.add(outsideButton);
+        outsideButton.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        outsideButton.setText("outside range");
+        outsideButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                outsideButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        jPanel1.add(outsideButton, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     /**
@@ -243,10 +282,15 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_cropUIStateChanged
 
-    private void downsizeUIStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_downsizeUIStateChanged
-    {//GEN-HEADEREND:event_downsizeUIStateChanged
-         cropUI.setVisible(!params.getDownsizeParams().isRandom());
-    }//GEN-LAST:event_downsizeUIStateChanged
+    private void insideButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_insideButtonActionPerformed
+    {//GEN-HEADEREND:event_insideButtonActionPerformed
+        params.setInsideRange(insideButton.isSelected());
+    }//GEN-LAST:event_insideButtonActionPerformed
+
+    private void outsideButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_outsideButtonActionPerformed
+    {//GEN-HEADEREND:event_outsideButtonActionPerformed
+        params.setInsideRange(!outsideButton.isSelected());
+    }//GEN-LAST:event_outsideButtonActionPerformed
 
     public void setInData(Field newInField, DataMappingParams mapParams)
     {
@@ -277,18 +321,29 @@ public class GUI extends javax.swing.JPanel
         this.params = params;
         fontGUI.setParams(params.getFontParams());
         downsizeUI.setParams(params.getDownsizeParams());
-        thresholdUI.setComponentValue(params.getThreshold());
+        thresholdUI.setComponentValue(params.getValidComponentRange());
+        params.getDownsizeParams().addChangeListener(new ChangeListener(){
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                cropUI.setVisible(inField instanceof RegularField && !params.getDownsizeParams().isRandom());
+            }
+        
+        });
     }
 
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.ButtonGroup buttonGroup1;
     private pl.edu.icm.visnow.lib.gui.cropUI.CropUI cropUI;
     private pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
     private pl.edu.icm.visnow.geometries.gui.FontGUI fontGUI;
     private javax.swing.JTextField formatField;
     private javax.swing.JLabel formatLabel;
+    private javax.swing.JRadioButton insideButton;
+    private javax.swing.JPanel jPanel1;
     private pl.edu.icm.visnow.lib.gui.DataComponentSelector mapComboBox;
+    private javax.swing.JRadioButton outsideButton;
     private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI thresholdUI;
     // End of variables declaration//GEN-END:variables
 }

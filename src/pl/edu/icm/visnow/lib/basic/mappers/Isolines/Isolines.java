@@ -48,7 +48,6 @@ import java.util.ArrayList;
 import org.jogamp.java3d.LineAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -62,8 +61,9 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2D;
-import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.utils.RegularFieldNeighbors;
+import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
+import pl.edu.icm.visnow.lib.utils.field.SliceRegularField;
 import pl.edu.icm.visnow.lib.utils.geometry2D.GeometryObject2DStruct;
 import pl.edu.icm.visnow.lib.utils.isolines.RegularFieldIsolines;
 
@@ -95,6 +95,7 @@ public class Isolines extends OutFieldVisualizationModule
         parameters = params = new IsolinesParams();
         params.addChangeListener(new ChangeListener()
         {
+            @Override
             public void stateChanged(ChangeEvent evt)
             {
                 if (inField != null && !fromIn)
@@ -103,6 +104,7 @@ public class Isolines extends OutFieldVisualizationModule
         });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
+            @Override
             public void run()
             {
                 computeUI = new IsolinesGUI();
@@ -248,54 +250,23 @@ public class Isolines extends OutFieldVisualizationModule
         }
     }
 
-    public void updateDisplay2DParams()
-    {
-        if (regularFieldIsolines == null || regularFieldIsolines.getLines() == null || regularFieldIsolines.getLines().length < 1 || irregularFieldGeometry == null) {
-            return;
-        }
-
-        Color[] colors = new Color[regularFieldIsolines.getLines().length];
-        if (irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataComponentName() == null) {
-            Color3f c = irregularFieldGeometry.getCellSetGeometry(0).getParams().getDataMappingParams().getDefaultColor();
-            for (int i = 0; i < colors.length; i++) {
-                colors[i] = new Color(c.getX(), c.getY(), c.getZ());
-            }
-        } else {
-            int[] colormapLUT = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getMap().getRGBColorTable();
-            float low = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataMin();
-            float up = irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getColorMap0().getDataMax();
-            float[] thresholds = params.getThresholds();
-            float s = (float) (colormapLUT.length - 1) / (up - low);
-            for (int i = 0; i < colors.length; i++) {
-                colors[i] = new Color(colormapLUT[max(0, min((int) ((thresholds[i] - low) * s), colormapLUT.length - 1))]);
-            }
-        }
-        out2D.setColors(colors);
-
-        out2D.setLineWidth(irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().getLineThickness());
-        out2D.setLineStyle(irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().getLineStyle());
-        out2D.setName("Isolines");
-    }
-    
     
     private void setRange(float a, float b, float[] q, int[] l, float min, float scale, float weight)
     {
         int low, up;
         a = scale * (a - min);
         b = scale * (b - min);
-        if ((int)(b + .5) == (int)(a + .5))
-           return;
-        if (a < b) {
-            low = (int)(a + .5);
-            up  = (int)(b + .5);
-        } else {
-            low = (int)(b + .5);
-            up  = (int)(a + .5);
+        if (b < a) {
+            float t = a;
+            a = b;
+            b = t;
         }
-        if (up < 0 || low >= q.length)
+        low =  Math.max(0, (int)(a + .5));
+        up  =  Math.min((int)(b + 1.5), q.length);
+        if (low == up)
             return;
-        float t = 1/Math.abs(b - a);
-        for (int i = Math.max(0, low); i < Math.min(up + 1, q.length); i++) {
+        float t = 1/(b - a);
+        for (int i = low; i < up; i++) {
             q[i] += weight * t;
             l[i] += weight;
         }
@@ -307,7 +278,7 @@ public class Isolines extends OutFieldVisualizationModule
         float[] quality = new float[THR_QUALITY_PRECISION];
         int[] length = new int[THR_QUALITY_PRECISION];
         int[] dims = ((RegularField)inField).getDims();
-        float[] vals = inField.getComponent(params.getComponent()).getRawFloatArray().getData();
+        float[] vals = inField.getComponent(params.getComponent()).getVectorNorms().getData();
         float[] thresholds = params.getThresholds();
         if (thresholds == null || outIrregularField == null || outIrregularField.getNNodes() < 1)
             return null;
@@ -336,70 +307,81 @@ public class Isolines extends OutFieldVisualizationModule
         
         for (int i = 0; i < quality.length; i++)
             if (length[i] > 0 && quality[i] > 0)
-                quality[i] = (float)(Math.log(quality[i] / length[i]));
+                quality[i] = -(float)(Math.log(quality[i] / length[i]));
              else
-                quality[i] = 10;
-        float[] isoVals = outIrregularField.getComponent(0).getRawArray().getFloatData();
+                quality[i] = 0;
+        float[] isoVals = outIrregularField.getComponent(0).getVectorNorms().getFloatData();
         for (int i = 0; i < isoVals.length; i++) 
             thrQuality[i] = quality[(int)(.5f + d * (isoVals[i] - low))];
         return DataArray.create(thrQuality, 1, "relative_threshold_quality");
     }
 
-    public void update(RegularField inField)
-    {
-        regularFieldIsolines = new RegularFieldIsolines(inField, params);
-        this.size = ((RegularField) inField).getDims();
-        irregularFieldIsolines = null;
-        outIrregularField = regularFieldIsolines.getOutField();
-        out2D = null;
-        if (regularFieldIsolines != null) {
-            out2D = new Isolines2D("isolines");
-            out2D.setData(regularFieldIsolines.getLines(), size);
-        }
-        if (params.isEstimateQuality())
-            outIrregularField.addComponent(thrQuality());
-    }
-
-    public void update(IrregularField inField)
-    {
-        irregularFieldIsolines = new IrregularFieldIsolines(inField, params);
-        regularFieldIsolines = null;
-        outIrregularField = irregularFieldIsolines.getOutField();
-        out2D = null;
-    }
 
     public void update()
     {
+        outIrregularField = null;
+        outObj.clearAllGeometry();
+        outGroup = null;
         if (inField != null) {
             DataArray da = inField.getComponent(params.getComponent());
-            if (da.getPreferredMaxValue() < da.getPreferredMinValue() + 1e-6f) {
-                return;
+            if (da.getPreferredMaxValue() > da.getPreferredMinValue() + 1e-6f) {
+                if (inField instanceof RegularField) {
+                    if (((RegularField)inField).getDimNum() == 2)
+                        outIrregularField = RegularFieldIsolines.create((RegularField)inField, params);
+                    else if (params.drawOnBoundary()) {
+                        RegularField in = (RegularField)inField;
+                        int[] dims = in.getDims();
+                        outIrregularField =               RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, 0, false), params);
+                        outIrregularField =  
+                                MergeIrregularField.merge(outIrregularField, 
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, dims[0] - 1, false), params), 
+                                                          1, false);
+                        outIrregularField =  
+                                MergeIrregularField.merge(outIrregularField, 
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, 0, false), params), 
+                                                          2, false);
+                        outIrregularField =  
+                                MergeIrregularField.merge(outIrregularField, 
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, dims[1] - 1, false), params), 
+                                                          3, false);
+                        outIrregularField =  
+                                MergeIrregularField.merge(outIrregularField, 
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, 0, false), params), 
+                                                          4, false);
+                        outIrregularField =  
+                                MergeIrregularField.merge(outIrregularField, 
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, dims[2] - 1, false), params), 
+                                                          5, false);
+                    }
+                    else
+                        outIrregularField = null;
+                }
+                else {
+                    outIrregularField = IrregularFieldIsolines.create((IrregularField)inField, params);
+                }
             }
-            if (inField instanceof RegularField) 
-                update((RegularField) inField);
-            else 
-                update((IrregularField) inField);
-            
-            if (outIrregularField == null || outIrregularField.getNNodes() < 2) {
-                outObj.clearAllGeometry();
-                return;
+            if (outIrregularField != null && outIrregularField.getNNodes() > 2) {
+                if (params.isEstimateQuality() && inField instanceof RegularField && ((RegularField)inField).getDimNum() == 2)
+                    outIrregularField.addComponent(thrQuality());
+                outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
+                setOutputValue("outField", new VNIrregularField(outIrregularField));
+                outField = outIrregularField;
+                outField.setName(inField.getName());
+                prepareOutputGeometry();
+                irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().removeRenderEventListener(renderEventListener);
+                irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().addRenderEventListener(renderEventListener);
+                irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
+                irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().addRenderEventListener(renderEventListener);
+                irregularFieldGeometry.getColormapLegend(0).setThrTable(params.getThresholds(), inField.getComponent(params.getComponent()).getName());
+                GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
+                irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
+                irregularFieldGeometry.getGeometryObj2DStruct().addChild(isolinesStruct);
+                show();
             }
-            outGroup = null;
-            outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
-            setOutputValue("outField", new VNIrregularField(outIrregularField));
-            outField = outIrregularField;
-            outField.setName(inField.getName());
-            prepareOutputGeometry();
-            irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().removeRenderEventListener(renderEventListener);
-            irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().addRenderEventListener(renderEventListener);
-            irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
-            irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().addRenderEventListener(renderEventListener);
-            irregularFieldGeometry.getColormapLegend(0).setThrTable(params.getThresholds(), inField.getComponent(params.getComponent()).getName());
-            GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
-            irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
-            irregularFieldGeometry.getGeometryObj2DStruct().addChild(isolinesStruct);
-            updateDisplay2DParams();            
-            show();
+            else {
+                setOutputValue("outField", null);
+            }
+                
         }
     }
 
@@ -408,14 +390,13 @@ public class Isolines extends OutFieldVisualizationModule
         @Override
         public void renderExtentChanged(RenderEvent e)
         {
-            updateDisplay2DParams();
+//            updateDisplay2DParams();
         }
     };
 
     @Override
     public void onActive()
     {
-
         if (getInputFirstValue("inField") == null ||
                 ((VNField) getInputFirstValue("inField")).getField() == null) {
             inField = null;

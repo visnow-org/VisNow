@@ -48,7 +48,6 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import static pl.edu.icm.visnow.lib.utils.numeric.EuclideanDistanceMap.*;
 
 /**
  *
@@ -103,7 +102,7 @@ public class EuclideanDistanceMap extends OutFieldVisualizationModule
         if (dims.length == 2) {
         
         }
-        float[] map = createMap2D(inRegularField.getDims(), meshCoords);
+//        float[] map = createMap2D(inRegularField.getDims(), meshCoords);
 
         if (outField instanceof RegularField)
             setOutputValue("outRegularField", new VNRegularField((RegularField) outField));

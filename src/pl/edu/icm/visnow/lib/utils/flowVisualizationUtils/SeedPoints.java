@@ -43,9 +43,10 @@ package pl.edu.icm.visnow.lib.utils.flowVisualizationUtils;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.apache.commons.lang.ArrayUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
@@ -235,10 +236,7 @@ public class SeedPoints
                     IrregularField tmpField = simplePlanarSlice.getSliceAreaField();
                     unsampledSeedField = irregularUnsampledSeedField = tmpField.cloneShallow();
                     unsampledSeedField.removeComponents();
-                    for (DataArray component : tmpField.getComponents())
-                        if (component.getName().equals(INDEX_COORDS))
-                            unsampledSeedField.addComponent(component.cloneShallow());
-                    nNodes = unsampledSeedField.getNNodes();
+                    addIndexCoordsToUnsampledSeedField(tmpField);
                     sampleSeedField();
                 }
             }
@@ -254,10 +252,7 @@ public class SeedPoints
                     IrregularField tmpField = simpleLineProbe.getSliceAreaField();
                     unsampledSeedField = irregularUnsampledSeedField = tmpField.cloneShallow();
                     unsampledSeedField.removeComponents();
-                    for (DataArray component : tmpField.getComponents())
-                        if (component.getName().equals(INDEX_COORDS))
-                            unsampledSeedField.addComponent(component.cloneShallow());
-                    nNodes = unsampledSeedField.getNNodes();
+                    addIndexCoordsToUnsampledSeedField(tmpField);
                     sampleSeedField();
                 }
             }
@@ -281,6 +276,8 @@ public class SeedPoints
             @Override
             public void parameterChanged(String name)
             {
+                if (currentRawSeedField == null)
+                    return;
                 switch (name) {
                 case SeedPointParams.TYPE:
                     seedPointsGroup.removeAllChildren();
@@ -392,6 +389,30 @@ public class SeedPoints
         return DataArray.create(indexCoords, 3, INDEX_COORDS);
     }
     
+    private void addIndexCoordsToUnsampledSeedField(IrregularField tmpField)
+    {
+        nNodes = unsampledSeedField.getNNodes();
+        if (tmpField.getComponent(INDEX_COORDS) != null)
+            unsampledSeedField.addComponent(tmpField.getComponent(INDEX_COORDS).cloneShallow());
+        else if (inField instanceof RegularField && !((RegularField)inField).hasCoords()) {
+            FloatLargeArray crds = unsampledSeedField.getCurrentCoords();
+            float[][] affine     = ((RegularField)inField).getAffine();
+            float[][] invAffine  = ((RegularField)inField).getInvAffine();
+            FloatLargeArray indexCoords = new FloatLargeArray(3 * nNodes);
+            float[] p = new float[3];
+            for (long i = 0; i < nNodes; i++) {
+                for (int j = 0; j < 3; j++) 
+                    p[j] = crds.getFloat(3 * i + j) - affine[3][j];
+                float[] q = new float[3];
+                for (int j = 0; j < 3; j++)
+                    for (int k = 0; k < 3; k++)
+                        q[j] += invAffine[k][j] * p[k];
+                LargeArrayUtils.arraycopy(q, 0, indexCoords, 3 * i, 3);
+            }
+            unsampledSeedField.addComponent(DataArray.create(indexCoords, 3, INDEX_COORDS));
+        }
+    }
+    
     private IrregularField createPointSeedField(float[] position)
     {
         IrregularField pointSeedField = new IrregularField(1);
@@ -473,10 +494,7 @@ public class SeedPoints
             return;
         unsampledSeedField = irregularUnsampledSeedField = tmpField.cloneShallow();
         unsampledSeedField.removeComponents();
-        for (DataArray component : tmpField.getComponents())
-            if (component.getName().equals(INDEX_COORDS))
-                unsampledSeedField.addComponent(component.cloneShallow());
-        nNodes = unsampledSeedField.getNNodes();
+        addIndexCoordsToUnsampledSeedField(tmpField);
     }
     
     private void sampleSeedField()
