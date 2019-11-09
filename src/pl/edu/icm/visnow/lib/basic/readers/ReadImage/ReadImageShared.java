@@ -60,4 +60,12 @@ public class ReadImageShared
 
     static final ParameterName<ReadImage.LayeringMode> LAYERING_MODE = new ParameterName("Layering mode");
     
+    static final ParameterName<float[]> AFFINE_SCALING_FACTORS = new ParameterName("Scaling factors for affine");
+    
+    static final ParameterName<String[]> AFFINE_UNITS = new ParameterName("Units for affine");
+    
+    static final ParameterName<Integer> META_FIELD_RANK = new ParameterName("META rank");
+
+    static final ParameterName<Boolean> META_FIELD_TIME_DEPENDENT = new ParameterName("META time dependent");
+    
 }

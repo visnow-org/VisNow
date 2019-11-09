@@ -402,7 +402,7 @@ public class SeedPoints
             float[] p = new float[3];
             for (long i = 0; i < nNodes; i++) {
                 for (int j = 0; j < 3; j++) 
-                    p[j] = crds.get(3 * i + j) - affine[3][j];
+                    p[j] = crds.getFloat(3 * i + j) - affine[3][j];
                 float[] q = new float[3];
                 for (int j = 0; j < 3; j++)
                     for (int k = 0; k < 3; k++)

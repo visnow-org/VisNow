@@ -395,7 +395,7 @@
                       </FontInfo>
                     </Property>
                     <Property name="horizontalAlignment" type="int" value="0"/>
-                    <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;What&apos;s new in VisNow v1.3&lt;/b&gt;&lt;br/&gt; Major changes:&lt;br/&gt;&lt;li&gt;Improved large data support&lt;/li&gt;  &lt;li&gt;Many bugs fixed&lt;/li&gt; &lt;/html&gt;&#x9;"/>
+                    <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;What&apos;s new in VisNow v1.3.1&lt;/b&gt;&lt;br/&gt; Major changes:&lt;br/&gt;&lt;li&gt;Improved large data support&lt;/li&gt;  &lt;li&gt;Many bugs fixed&lt;/li&gt; &lt;/html&gt;&#x9;"/>
                   </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
