@@ -162,7 +162,6 @@
             <Property name="text" type="java.lang.String" value="show on startup"/>
             <Property name="focusable" type="boolean" value="false"/>
             <Property name="horizontalTextPosition" type="int" value="10"/>
-            <Property name="opaque" type="boolean" value="false"/>
             <Property name="verticalAlignment" type="int" value="3"/>
           </Properties>
           <Events>
@@ -395,7 +394,7 @@
                       </FontInfo>
                     </Property>
                     <Property name="horizontalAlignment" type="int" value="0"/>
-                    <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;What&apos;s new in VisNow v1.3.1&lt;/b&gt;&lt;br/&gt; Major changes:&lt;br/&gt;&lt;li&gt;Improved large data support&lt;/li&gt;  &lt;li&gt;Many bugs fixed&lt;/li&gt; &lt;/html&gt;&#x9;"/>
+                    <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;What&apos;s new in VisNow v1.3.1&lt;/b&gt;&#xa;&lt;br&gt;&lt;br&gt;&#xa;&lt;p&gt;Major changes:&lt;br/&gt;&#xa;&lt;ul&gt;&#xa;&lt;li&gt;Improved large data support&lt;/li&gt;  &#xa;&lt;li&gt;New interface in component calculator module&lt;/li&gt; &#xa;&lt;li&gt;Added support of coordinate units&lt;/li&gt;&#xa;&lt;li&gt;Added support of large 3D fields in image reader&lt;/li&gt;&#xa;&lt;li&gt;Lots of bugfixes&lt;/li&gt;&#xa;&lt;/ul&gt;&#xa;&lt;/p&gt;&#xa;&lt;p&gt;Major bugfixes:&lt;br/&gt;&#xa;&lt;ul&gt;&#xa;&lt;li&gt;Solved thread deadlock on newer Linux systems&lt;/li&gt; &#xa;&lt;li&gt;Solved number of issues on newer MacOS systems&lt;/li&gt;&#xa;&lt;li&gt;Fixed some bugs in stationary flow visualization module&lt;/li&gt;&#xa;&lt;li&gt;Fixed interpretation of 16-bit DICOMs&lt;/li&gt;&#xa;&lt;/ul&gt;&#xa;&lt;/p&gt;&#xa;&lt;/html&gt;&#x9;"/>
                   </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
