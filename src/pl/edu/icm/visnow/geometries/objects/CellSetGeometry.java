@@ -333,6 +333,14 @@ public class CellSetGeometry extends OpenBranchGroup
         renderingParams = params.getRenderingParams();
     }
 
+    public void setDataMappingParams(DataMappingParams params)
+    {
+        dataMappingParams.removeRenderEventListener(renderEventListener);
+        this.dataMappingParams = params;
+        dataMappingParams.addRenderEventListener(renderEventListener);
+        updateColors();
+    }
+    
     /**
      * Edges with dihedral angles below threshold level are removed from display,
      * nTriangles, nSegments, nPoints and n*Indices are updated.

@@ -103,7 +103,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected static int timeStamp  = 0;
     protected String name           = null;
     protected GeometryParent parent = null;
-    
+    protected GeometryObject alternateObject        = null;
     protected final OpenBranchGroup outObj          = new OpenBranchGroup("out object");
     protected final OpenTransformGroup transformObj = new OpenTransformGroup("transform object");
     protected final OpenSwitch displayedGeomSwitch  = new OpenSwitch();
@@ -416,6 +416,14 @@ public class GeometryObject implements GeometryParent, Comparable
         baseGroup.removeChild(node);
     }    
     
+    public synchronized void addAlternateObject(GeometryObject alternateObject)
+    {
+        synchronized (alternateGroup) {
+            this.alternateObject = alternateObject;
+//            addAlternateNode(this.alternateObject.getGeometryObj());
+        }
+    }
+    
     public synchronized void addAlternateNode(Node node)
     {
         synchronized (alternateGroup) {
@@ -590,43 +598,6 @@ public class GeometryObject implements GeometryParent, Comparable
         updateExtents();
     }
 
-//    private void printGeomDebugInfo(Node node, int level, int k)
-//    {
-//        for (int l = 0; l < level; l++) 
-//            System.out.print("  ");
-//        System.out.print("child " + k + ": ");
-//        if (node instanceof Group) {
-//            Group g = (Group) node;
-//            System.out.println("" + g.getName() + ": " + g);
-//            int n = g.numChildren();
-//            for (int i = 0; i < n; i++)
-//                printGeomDebugInfo(g.getChild(i), level + 1, i);
-//        } else if (node instanceof OpenShape3D) 
-//            System.out.println("shape: " + node.getName());
-//        else 
-//            System.out.println("other: " + node.getName());
-//    }
-//    
-//    private void printGeomDebugInfo(Node node, int level)
-//    {
-//        for (int l = 0; l < level; l++) 
-//            System.out.print("  ");
-//        if (node instanceof Group) {
-//            Group g = (Group) node;
-//            System.out.println("" + g.getName() + ": " + g);
-//            int n = g.numChildren();
-//            for (int i = 0; i < n; i++)
-//                printGeomDebugInfo(g.getChild(i), level + 1, i);
-//        } else if (node instanceof OpenShape3D) 
-//            System.out.println("shape: " + node.getName());
-//        else 
-//            System.out.println("other: " + node.getName());
-//    }
-//
-//    private void printGeomDebugInfo(Node node)
-//    {
-//        printGeomDebugInfo(node, 0);
-//    }
 
     @Override
     public void printDebugInfo()

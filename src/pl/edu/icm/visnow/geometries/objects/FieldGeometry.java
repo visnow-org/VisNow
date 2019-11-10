@@ -45,6 +45,7 @@ import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
+import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.TransformParams;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -95,6 +96,13 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
             colorListener.colorChoosen(e);
     }
 
+    public void forceSetDataMappingParams(DataMappingParams params)
+    {
+        this.dataMappingParams = params;
+        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        updateDataMap();
+    }
+    
     abstract public void createGeometry(Field inField);
 
     abstract public OpenBranchGroup getGeometry(Field inField);

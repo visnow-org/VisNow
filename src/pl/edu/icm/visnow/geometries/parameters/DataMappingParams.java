@@ -60,7 +60,6 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -747,8 +746,11 @@ public class DataMappingParams
         transparencyParams.isAdjusting();
         if (active && (!adj || parentObjectSize < continuousColorAdjustingLimit)) {
             RenderEvent e = new RenderEvent(this, change);
-            for (RenderEventListener listener : renderEventListenerList)
+            LOGGER.info("calling " + renderEventListenerList.size() + " listeners");
+            for (RenderEventListener listener : renderEventListenerList) {
+                LOGGER.info("calling " + listener);
                 listener.renderExtentChanged(e);
+            }
         }
         if (parentPresentationParams != null) {
             parentPresentationParams.spreadMappingParams();

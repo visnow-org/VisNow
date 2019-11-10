@@ -39,7 +39,6 @@
 package pl.edu.icm.visnow.lib.templates.visualization.modules;
 
 import org.apache.log4j.Logger;
-import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.FieldSchema;
 import pl.edu.icm.jscic.IrregularField;
@@ -370,10 +369,15 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         regularFieldGeometry   = null;
         outIrregularField      = null;
         irregularFieldGeometry = null;
+        alternateFieldGeometry = null;
         ui = null;
         if (outGroup != null) {
             outGroup.removeAllChildren();
             outGroup = null;
+        }
+        if (alternateGroup != null) {
+            alternateGroup.removeAllChildren();
+            alternateGroup = null;
         }
         locToWin = null;
     }
