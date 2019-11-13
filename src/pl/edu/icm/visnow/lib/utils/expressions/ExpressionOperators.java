@@ -499,7 +499,7 @@ public class ExpressionOperators
             @Override
             public int getPrecedence()
             {
-                return 12;
+                return 8;
             }
 
             @Override
