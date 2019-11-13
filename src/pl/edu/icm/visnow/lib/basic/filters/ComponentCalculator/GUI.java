@@ -61,7 +61,7 @@ import pl.edu.icm.visnow.gui.widgets.RunButton;
 import pl.edu.icm.visnow.gui.widgets.SectionHeader;
 import static pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator.ComponentCalculatorShared.*;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
-import pl.edu.icm.visnow.lib.utils.expressions.ExpressionOperators.Operator;
+import pl.edu.icm.visnow.lib.utils.expressions.Operator;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.UIStyle;
 

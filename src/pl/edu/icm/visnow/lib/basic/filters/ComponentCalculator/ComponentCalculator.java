@@ -65,7 +65,7 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.expressions.ArrayExpressionParser;
-import pl.edu.icm.visnow.lib.utils.expressions.ExpressionOperators;
+import pl.edu.icm.visnow.lib.utils.expressions.Operator;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
@@ -171,7 +171,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 aliasesToValidate = parameters.get(INPUT_ALIASES);
 
             Set<String> reservedAliases = new HashSet<String>();
-            for (ExpressionOperators.Operator op : ExpressionOperators.Operator.values())
+            for (Operator op : Operator.values())
                 reservedAliases.add(op.toString());
 
             for (int i = 0; i < aliasesToValidate.length; i++) {
