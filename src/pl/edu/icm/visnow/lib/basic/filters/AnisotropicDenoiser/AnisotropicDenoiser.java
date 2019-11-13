@@ -113,7 +113,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
 
     protected AbstractAnisotropicWeightedMedianCompute  medianCompute = new AnisotropicWeightedMedianCompute();
     protected AbstractCompute averageCompute = new CPUCompute();
-    protected AbstractCompute averageComputeWithCuda = new AnisotropicWeightedAverageComputeWithCuda();
+    protected AbstractCompute averageComputeWithCuda = new GPUCompute();
 
     protected FloatLargeArray aniso = null;
 

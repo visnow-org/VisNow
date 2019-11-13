@@ -36,54 +36,39 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-
 package pl.edu.icm.visnow.lib.utils.denoising;
 
-import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayType;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import java.util.Map;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.visnow.engine.core.ProgressAgent;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
+public class Compute
+{
 
-
-public class AnisotropicDenoise {
-    
-    protected static float[] getRawDataArrayPart(int[] dims, int vlen, int radius, LargeArray data, int low, int up)
+    private Compute()
     {
-        int sliceSize = vlen;
-        for (int i = 0; i < dims.length - 1; i++)
-            sliceSize *= dims[i];
-        LargeArrayType type = data.getType();
-        int width = up - low;
-        if (low > 0)
-            width += radius;
-        if (up < dims[2])
-            width += radius;
-        float[] rawArray = new float[width * sliceSize];
-        long start = low > 0 ? Math.max(0, low - radius) * sliceSize : 0;
-        if (type == LargeArrayType.FLOAT) 
-            LargeArrayUtils.arraycopy(data, start, rawArray, 0, rawArray.length);
-        else
-            for (int i = 0; i < rawArray.length; i++) 
-                rawArray[i] = data.getFloat(start + i);
-        return rawArray;
     }
-    
-    protected static void setOutputArrayPart(int[] dims, int vlen, int radius, float[] rawArray, LargeArray data, int low, int up) {
-        int sliceSize = vlen;
-        for (int i = 0; i < dims.length - 1; i++)
-            sliceSize *= dims[i];
-        int off = low == 0 ? 0 : radius;
-        LargeArrayType type = data.getType();
-        if (type == LargeArrayType.FLOAT) {
-            LargeArrayUtils.arraycopy(rawArray, off, data, (long)low * sliceSize, (up - low) * sliceSize);
-            return;
-        }
-        long k = low * sliceSize;
-        for (int l = off * sliceSize; l < (up - low + off) * sliceSize; k++, l++)
-            data.setFloat(k, rawArray[l]);
+
+    public static synchronized RegularField computeStatic(RegularField inField, 
+                                                          Map<String, AnisotropyComponent> anisotropies, 
+                                                          AnisotropicDenoisingParams params)
+    {
+        return computeStatic(inField, anisotropies, params, ProgressAgent.getDummyAgent());
+    }
+
+    public static synchronized RegularField computeStatic(RegularField inField, 
+                                                          Map<String, AnisotropyComponent> anisotropies, 
+                                                          AnisotropicDenoisingParams params, 
+                                                          ProgressAgent progressAgent)
+    {
+        if (VisNow.hasCudaDevice() && params.getMethod() == AnisotropicDenoisingParams.AVERAGE)
+            return GPUCompute.computeStatic(inField, anisotropies, params, progressAgent);
+        else
+            return CPUCompute.computeStatic(inField, anisotropies, params, progressAgent);
     }
 }

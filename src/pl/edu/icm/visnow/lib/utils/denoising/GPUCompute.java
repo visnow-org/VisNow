@@ -55,11 +55,12 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
-import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiser;
 
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -71,19 +72,18 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class AnisotropicWeightedAverageComputeWithCuda extends AnisotropicDenoise
+public class GPUCompute 
 {
-    private static final Logger LOGGER = Logger.getLogger(AnisotropicDenoiser.class);
+    private static final Logger LOGGER = Logger.getLogger(GPUCompute.class);
     private int[] dims;
     private int radius;
     private float slope, slope1;
     private int iterations;
     private ProgressAgent progressAgent;
-    private long freeMem;
     private int  major, minor;
     private CUfunction function;
     
-    public AnisotropicWeightedAverageComputeWithCuda()
+    public GPUCompute()
     {
         // Enable exceptions and omit all subsequent error checks.
         JCudaDriver.setExceptionsEnabled(true);
@@ -114,30 +114,6 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AnisotropicDenois
         minor = minorArray[0];
         LOGGER.info("Detected Compute Capability " + major + "." + minor + "...");
 
-        long[] free  = {0};
-        long[] total = {0};
-        JCuda.cudaMemGetInfo(free, total);
-        if (free[0] == 0)
-            try {
-                Process pr = Runtime.getRuntime().exec("glxinfo -B");
-                BufferedReader out = new BufferedReader(new InputStreamReader(pr.getInputStream()));
-                String line;
-                while ((line = out.readLine()) != null) 
-                    if (line.trim().startsWith("Currently")) {
-                        String[] tokens = line.trim().split(" ");
-                        for (String token : tokens) 
-                            try {
-                                freeMem = (long) Integer.parseInt(token) * 1024 * 1024;
-                            } catch (NumberFormatException e) {
-                            }
-                        break;
-                    }
-                pr.waitFor();
-                out.close();
-            } catch (IOException | InterruptedException e) {
-            }
-        else
-            freeMem = free[0];
         String separator = File.separator;
         String ptxFileName = (major == 3 && minor == 5) ? 
                              "AnisotropicWeightedAverageCudaKernelsKepler" : 
@@ -169,14 +145,25 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AnisotropicDenois
 
     }
 
-    @Override
-    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params)
+    public static synchronized RegularField computeStatic(RegularField inField, 
+                                                          Map<String, AnisotropyComponent> anisotropies, 
+                                                          AnisotropicDenoisingParams params)
     {
-        return compute(inField, anisotropies, params, ProgressAgent.getDummyAgent());
+        return computeStatic(inField, anisotropies, params, ProgressAgent.getDummyAgent());
     }
 
-    @Override
-    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    public static synchronized RegularField computeStatic(RegularField inField, 
+                                                          Map<String, AnisotropyComponent> anisotropies, 
+                                                          AnisotropicDenoisingParams params, 
+                                                          ProgressAgent progressAgent) 
+    {
+        return new GPUCompute().compute(inField, anisotropies, params, progressAgent);
+    }
+    
+    public synchronized RegularField compute(RegularField inField, 
+                                             Map<String, AnisotropyComponent> anisotropies, 
+                                             AnisotropicDenoisingParams params, 
+                                             ProgressAgent progressAgent)
     {
         radius = params.getRadius();
         slope = params.getSlope();
@@ -359,17 +346,19 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AnisotropicDenois
                     break;
             }
             AnisotropyComponent anisotropy = anisotropies.get(anisoName);
+            int vlen = inDA.getVectorLength();
             for (int iPart = 0; iPart < anisotropy.getnChunks(); iPart++) {
                 int low = anisotropy.getExtendedChunkBounds()[iPart][0];
                 int up =  anisotropy.getExtendedChunkBounds()[iPart][1];
                 int[] partDims = new int[] {dims[0], dims[1], up - low};
-                h_data       = getRawDataArrayPart(dims, inDA.getVectorLength(), radius, inDA.getRawArray(), low, up);
-                h_anisotropy = anisotropy.getChunk(iPart);
+                for (int vComp = 0; vComp < vlen; vComp++) {
+                    h_data       = getRawDataArrayScalarPart(dims, vlen, vComp, radius, inDA.getRawArray(), low, up);
+                    h_anisotropy = anisotropy.getChunk(iPart);
 
-                h_output     = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
-                                                     d_data, d_anisotropy, d_output, function, major);
-
-                setOutputArrayPart(dims, inDA.getVectorLength(), radius, h_output, out, low, up);
+                    h_output     = computeMultipleKernel(partDims, h_data, h_anisotropy, iterations, radius, slope, slope1,
+                                                         d_data, d_anisotropy, d_output, function, major);
+                    setOutputArrayPart(dims[0] * dims[1], vlen, vComp, h_output, out, low, up);
+                }
                 progressAgent.setProgress((anisotropy.getnChunks() * iComponent + iPart) / 
                                           (double)(params.getComponentsNumber() * anisotropy.getnChunks()));
             }
@@ -380,4 +369,36 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AnisotropicDenois
         return outField;
     }
     
+    protected static float[] getRawDataArrayScalarPart(int[] dims, int vlen, int vComp, int radius, LargeArray data, int low, int up)
+    {
+        int sliceSize = vlen;
+        for (int i = 0; i < dims.length - 1; i++)
+            sliceSize *= dims[i];
+        LargeArrayType type = data.getType();
+        int width = up - low;
+        if (low > 0)
+            width += radius;
+        if (up < dims[2])
+            width += radius;
+        float[] rawArray = new float[width * sliceSize];
+        long start = low > 0 ? Math.max(0, low - radius) * sliceSize : 0;        
+        if (type == LargeArrayType.FLOAT && vlen == 1) 
+            LargeArrayUtils.arraycopy(data, start, rawArray, 0, rawArray.length);
+        else {
+            long k = start * vlen + vComp;
+            for (int i = 0; i < rawArray.length; i++, k += vlen) 
+                rawArray[i] = data.getFloat(k);
+        }
+        return rawArray;
+    }
+    
+    protected static void setOutputArrayPart(int sliceSize, int vlen, int vComp, float[] outChunk, LargeArray outData, int low, int up) {
+        if (outData.getType() == LargeArrayType.FLOAT && vlen == 1) {
+            LargeArrayUtils.arraycopy(outChunk, 0, outData, (long)low * sliceSize, (up - low) * sliceSize);
+            return;
+        }
+        long k = low * sliceSize + vComp;
+        for (int l = 0; l < (up - low) * sliceSize; k += vlen, l++)
+            outData.setFloat(k, outChunk[l]);
+    }
 }

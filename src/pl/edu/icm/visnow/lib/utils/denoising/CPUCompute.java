@@ -46,6 +46,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.lib.utils.numeric.HeapSort;
@@ -54,24 +55,24 @@ import pl.edu.icm.visnow.lib.utils.numeric.HeapSort;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class CPUCompute extends AnisotropicDenoise
+public class CPUCompute
 {
 
     private CPUCompute()
     {
     }
 
-    public static RegularField computeStatic(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    public static synchronized RegularField computeStatic(RegularField inField, 
+                                                          Map<String, AnisotropyComponent> anisotropies, 
+                                                          AnisotropicDenoisingParams params)
     {
-        return new CPUCompute().compute(inField, anisotropies, params, progressAgent);
-    }
-    
-    public synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params)
-    {
-        return compute(inField, anisotropies, params, ProgressAgent.getDummyAgent());
+        return computeStatic(inField, anisotropies, params, ProgressAgent.getDummyAgent());
     }
 
-    public static synchronized RegularField compute(RegularField inField, Map<String, AnisotropyComponent> anisotropies, AnisotropicDenoisingParams params, ProgressAgent progressAgent)
+    public static synchronized RegularField computeStatic(RegularField inField, 
+                                                          Map<String, AnisotropyComponent> anisotropies, 
+                                                          AnisotropicDenoisingParams params, 
+                                                          ProgressAgent progressAgent)
     {
         if (inField == null)
             return null;
@@ -80,6 +81,9 @@ public class CPUCompute extends AnisotropicDenoise
         float slope = params.getSlope() * params.getSlope();
         float slope1 = params.getSlope1() * params.getSlope1();
         int[] dims = Arrays.copyOf(inField.getDims(), inField.getDims().length);
+        int sliceSize = 1;
+        for (int i = 0; i < dims.length - 1; i++)
+            sliceSize *= dims[i];
         long outNdata = inField.getNNodes();
         int nThreads = VisNow.availableProcessors();
         Thread[] workThreads = new Thread[nThreads];
@@ -90,7 +94,6 @@ public class CPUCompute extends AnisotropicDenoise
             String component = params.getComponent(nComponent);
             String anisotropyComponent = params.getAnisotropyComponent(nComponent);
             DataArray dataArr = inField.getComponent(component);
-            
             int vlen = dataArr.getVectorLength();
             AnisotropyComponent anisoComponent = anisotropies.get(anisotropyComponent);
             DataArray typedOutput = null;
@@ -99,17 +102,19 @@ public class CPUCompute extends AnisotropicDenoise
             
             for (int iChunk = 0; iChunk < anisoComponent.getnChunks(); iChunk++) {
                 int low = anisoComponent.getChunkBounds()[iChunk][0];
-                int margin = low - anisoComponent.getExtendedChunkBounds()[iChunk][0];
-                int up = anisoComponent.getChunkBounds()[iChunk][1];
+                int up  = anisoComponent.getChunkBounds()[iChunk][1];
+                int bottomMargin = low - anisoComponent.getExtendedChunkBounds()[iChunk][0];
+                int topMargin    = anisoComponent.getExtendedChunkBounds()[iChunk][1] - up;
                 dims[dims.length - 1] = up - low;
                 float[] inChunk = getRawDataArrayPart(dims, dataArr.getVectorLength(), radius, inData, low, up);
                 float[] anisotropyChunk = anisoComponent.getChunk(iChunk);
-                float[] outChunk = new float[inChunk.length];
+                float[] outChunk = new float[vlen * sliceSize * (up - low)];
                 for (int iThread = 0; iThread < workThreads.length; iThread++) {
                     workThreads[iThread] = new Thread(
                             new FilterArray(dims, vlen, nThreads, iThread, 
                                             inChunk, anisotropyChunk, outChunk,
-                                            radius, margin, slope, slope1, 
+                                            radius, bottomMargin, topMargin, 
+                                            slope, slope1, 
                                             progressAgent, params.getMethod()));
                     workThreads[iThread].start();
                 }
@@ -118,7 +123,7 @@ public class CPUCompute extends AnisotropicDenoise
                         workThread.join();
                     } catch (InterruptedException e) {
                     }
-                setOutputArrayPart(dims, vlen, radius, outChunk, outData, low, up);
+                setOutputArrayPart(dims, vlen * sliceSize, outChunk, outData, low, up);
             }
             typedOutput = DataArray.create(outData, vlen, dataArr.getName());
             typedOutput.setPreferredRanges(dataArr.getPreferredMinValue(),
@@ -143,7 +148,8 @@ public class CPUCompute extends AnisotropicDenoise
         private final int iThread;
         private final float[] inData, anisotropy, outData;
         private final int radius;
-        private final int margin;
+        private final int bottomMargin;
+        private final int topMargin;
         private final float slope;
         private final float slope1;
         private final ProgressAgent progressAgent;
@@ -153,7 +159,7 @@ public class CPUCompute extends AnisotropicDenoise
         public FilterArray(int[] dims, int vlen, 
                            int nThreads, int iThread, 
                            float[] inData, float[] anisotropy, float[] outData, 
-                           int radius, int margin, float slope, float slope1,
+                           int radius, int bottomMargin, int topMargin, float slope, float slope1,
                            ProgressAgent progressAgent, int method) {
             this.dims = dims;
             this.vlen = vlen;
@@ -163,7 +169,8 @@ public class CPUCompute extends AnisotropicDenoise
             this.anisotropy = anisotropy;
             this.outData = outData;
             this.radius = radius;
-            this.margin = margin;
+            this.bottomMargin = bottomMargin;
+            this.topMargin = topMargin;
             this.slope = slope;
             this.slope1 = slope1;
             this.progressAgent = progressAgent;
@@ -178,11 +185,126 @@ public class CPUCompute extends AnisotropicDenoise
                 toMedian = null;
         }
 
+        private float computeAverage(int v,int n0, 
+                                     int k0, int kl, int ku, 
+                                     int j0, int jl, int ju, 
+                                     int i0, int il, int iu)
+        {
+            float r = 0, sw = 0;
+            for (int k = kl; k <= ku; k++)
+                for (int j = jl; j <= ju; j++)
+                    for (int i = il,
+                            n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il,
+                            p = k * k + j * j;
+                            i <= iu;
+                            i++, n++) {
+                        float w = anisotropy[n0] - anisotropy[n];
+                        float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                        r += inData[n * vlen + v] * weight;
+                        sw += weight;
+                    }
+            return r / sw;
+        }
+
+        private float computeMedian(int v,int n0, 
+                                    int k0, int kl, int ku, 
+                                    int j0, int jl, int ju, 
+                                    int i0, int il, int iu)
+        {
+            float sw = 0;
+            for (int k = kl, iSort = 0; k <= ku; k++)
+                for (int j = jl; j <= ju; j++)
+                    for (int i = il,
+                            n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il,
+                            p = k * k + j * j;
+                            i <= iu;
+                            i++, n++, iSort += 2) {
+                        float w = anisotropy[n0] - anisotropy[n];
+                        float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                        toMedian[iSort] = inData[n * vlen + v];
+                        toMedian[iSort + 1] = weight;
+                        sw += weight;
+                    }
+            return median(toMedian, sw);
+        }
+
+        private float computeAverage(int v,int n0, 
+                                     int j0, int jl, int ju, 
+                                     int i0, int il, int iu)
+        {
+            float r = 0, sw = 0;
+            for (int j = jl; j <= ju; j++)
+                for (int i = il,
+                        n = (j + j0) * dims[0] + i0 + il,
+                        p = j * j;
+                        i <= iu;
+                        i++, n++) {
+                    float w = anisotropy[n0] - anisotropy[n];
+                    float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                    r += inData[n * vlen + v] * weight;
+                    sw += weight;
+                }
+            return r / sw;
+        }
+        private float computeMedian(int v,int n0, 
+                                    int j0, int jl, int ju, 
+                                    int i0, int il, int iu)
+        {
+            float sw = 0;
+            for (int j = jl, iSort = 0; j <= ju; j++)
+                for (int i = il,
+                        n = (j + j0) * dims[0] + i0 + il,
+                        p = j * j;
+                        i <= iu;
+                        i++, n++, iSort += 2) {
+                    float w = anisotropy[n0] - anisotropy[n];
+                    float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                    toMedian[iSort] = inData[n * vlen + v];
+                    toMedian[iSort + 1] = weight;
+                    sw += weight;
+                }
+            return median(toMedian, sw);
+        }
+
+        private float computeAverage(int v,int n0, 
+                                     int i0, int il, int iu)
+        {
+            float r = 0, sw = 0;
+            for (int i = il,
+                    n = i0 + il,
+                    p = 0;
+                    i <= iu;
+                    i++, n++) {
+                float w = anisotropy[n0] - anisotropy[n];
+                float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                r += inData[n * vlen + v] * weight;
+                sw += weight;
+            }
+            return r / sw;
+        }
+
+        private float computeMedian(int v,int n0, 
+                                    int i0, int il, int iu)
+        {
+            float sw = 0;
+            for (int i = il, iSort = 0,
+                    n = i0 + il,
+                    p = 0;
+                    i <= iu;
+                    i++, n++, iSort += 2) {
+                float w = anisotropy[n0] - anisotropy[n];
+                float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
+                toMedian[iSort] = inData[n * vlen + v];
+                toMedian[iSort + 1] = weight;
+                sw += weight;
+            }
+            return median(toMedian, sw);
+        }
+
         @Override
         public void run()
         {
             int kl, ku, jl, ju, il, iu;
-            double r, w, sw;
             int dk, kstart, kend;
             for (int v = 0; v < vlen; v++)
                 switch (dims.length) {
@@ -212,30 +334,12 @@ public class CPUCompute extends AnisotropicDenoise
                                 iu = radius;
                                 if (i0 >= dims[0] - radius)
                                     iu = dims[0] - i0 - 1;
-                                r = sw = 0.f;
-                                int iSort =0;
-                                for (int k = kl; k <= ku; k++)
-                                    for (int j = jl; j <= ju; j++)
-                                        for (int i = il,
-                                                n = ((k0 + k) * dims[1] + j + j0) * dims[0] + i0 + il,
-                                                p = k * k + j * j;
-                                                i <= iu;
-                                                i++, n++) {
-                                            w = anisotropy[n0] - anisotropy[n];
-                                            float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                            if (method == AnisotropicDenoisingParams.MEDIAN) {
-                                                toMedian[iSort] = inData[n * vlen + v];
-                                                toMedian[iSort + 1] = weight;
-                                                iSort += 2;
-                                            }
-                                            else
-                                                r += inData[n * vlen + v] * weight;
-                                            sw += weight;
-                                            }
                                 if (method == AnisotropicDenoisingParams.MEDIAN) 
-                                    outData[m] = getMedian(toMedian, toMedian.length / 2, (float)sw);
+                                    outData[m] = 
+                                            computeMedian(v, n0, k0, kl, ku, j0, jl, ju, i0, il, iu);
                                 else
-                                    outData[m] = (float) (r / sw);
+                                    outData[m] = 
+                                           computeAverage(v, n0, k0, kl, ku, j0, jl, ju, i0, il, iu);
                             }
                         }
                     }
@@ -259,29 +363,12 @@ public class CPUCompute extends AnisotropicDenoise
                             iu = radius;
                             if (i0 >= dims[0] - radius)
                                 iu = dims[0] - i0 - 1;
-                            r = sw = 0.f;
-                            int iSort =0;
-                            for (int j = jl; j <= ju; j++)
-                                for (int i = il,
-                                        n = (j + j0) * dims[0] + i0 + il,
-                                        p = j * j;
-                                        i <= iu;
-                                        i++, n++) {
-                                    w = anisotropy[n0] - anisotropy[n];
-                                    float weight = (float) (exp(-w * w / slope1 - (p + i * i) / slope));
-                                    if (method == AnisotropicDenoisingParams.MEDIAN) {
-                                        toMedian[iSort] = inData[n * vlen + v];
-                                        toMedian[iSort + 1] = weight;
-                                        iSort += 2;
-                                    }
-                                    else
-                                        r += inData[n * vlen + v] * weight;
-                                    sw += weight;
-                                }
                             if (method == AnisotropicDenoisingParams.MEDIAN) 
-                                outData[m] = getMedian(toMedian, toMedian.length / 2, (float)sw);
-                            else
-                                outData[m] = (float) (r / sw);                      
+                                    outData[m] = 
+                                            computeMedian(v, n0, j0, jl, ju, i0, il, iu);
+                                else
+                                    outData[m] = 
+                                           computeAverage(v, n0, j0, jl, ju, i0, il, iu);
                         }
                     }
                     break;
@@ -299,36 +386,22 @@ public class CPUCompute extends AnisotropicDenoise
                         iu = i0 + radius;
                         if (i0 >= dims[0])
                             iu = dims[0] - 1;
-                        r = sw = 0.f;
-                        int iSort =0;
-                        for (int i = il; i <= iu; i++) {
-                            w = anisotropy[i] - anisotropy[i0];
-                            float weight = (float) (exp(w * w / slope1 - (i - i0) * (i - i0) / slope));
-                            if (method == AnisotropicDenoisingParams.MEDIAN) {
-                                toMedian[iSort] = inData[i * vlen + v];
-                                toMedian[iSort + 1] = weight;
-                                iSort += 2;
-                            }
-                            else
-                                r += inData[i * vlen + v] * weight;
-                            sw += weight;
-                        }
                         if (method == AnisotropicDenoisingParams.MEDIAN) 
-                            outData[m] = getMedian(toMedian, toMedian.length / 2, (float)sw);
-                        else
-                        outData[m] = (float) (r / sw);
+                                outData[m] = 
+                                        computeMedian(v, i0, i0, il, iu);
+                            else
+                                outData[m] = 
+                                       computeAverage(v, i0, i0, il, iu);
                     }
                     break;
                 }
         }
         
-        private float getMedian(float[] r, int n, float sw)
+        private float median(float[] r, float sw)
         {
-            if (n == 0)
-                return 0;
-            HeapSort.sort(r, n, 2);
+            HeapSort.sort(r, r.length / 2, 2);
             float w = 0, v = 0;
-            for (int l = 1; l < 2 * n; l += 2) {
+            for (int l = 1; l < r.length; l += 2) {
                 w += r[l];
                 if (w > sw / 2) {
                     if (l > 1) {
@@ -339,8 +412,38 @@ public class CPUCompute extends AnisotropicDenoise
                 }
                 v = w;
             }
-            return r[2 * n - 2];
+            return r[r.length - 2];
         }
     }
 
+    protected static float[] getRawDataArrayPart(int[] dims, int vlen, int radius, LargeArray data, int low, int up)
+    {
+        int sliceSize = vlen;
+        for (int i = 0; i < dims.length - 1; i++)
+            sliceSize *= dims[i];
+        LargeArrayType type = data.getType();
+        int width = up - low;
+        if (low > 0)
+            width += radius;
+        if (up < dims[2])
+            width += radius;
+        float[] rawArray = new float[width * sliceSize];
+        long start = low > 0 ? Math.max(0, low - radius) * sliceSize : 0;
+        if (type == LargeArrayType.FLOAT) 
+            LargeArrayUtils.arraycopy(data, start, rawArray, 0, rawArray.length);
+        else
+            for (int i = 0; i < rawArray.length; i++) 
+                rawArray[i] = data.getFloat(start + i);
+        return rawArray;
+    }
+    
+    protected static void setOutputArrayPart(int[] dims, int sliceSize, float[] outChunk, LargeArray outData, int low, int up) {
+        if (outData.getType() == LargeArrayType.FLOAT) {
+            LargeArrayUtils.arraycopy(outChunk, 0, outData, (long)low * sliceSize, (up - low) * sliceSize);
+            return;
+        }
+        long k = low * sliceSize;
+        for (int l = 0; l < (up - low) * sliceSize; k++, l++)
+            outData.setFloat(k, outChunk[l]);
+    }
 }
