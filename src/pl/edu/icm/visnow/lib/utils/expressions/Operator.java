@@ -133,7 +133,7 @@ public enum Operator {
             },
         //</editor-fold>
 
-    NEG   ("-",      8, 1, 0) 
+    NEG   ("~",      8, 1, 0) 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
