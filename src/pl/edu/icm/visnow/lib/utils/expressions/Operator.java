@@ -40,6 +40,8 @@
 package pl.edu.icm.visnow.lib.utils.expressions;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.TreeSet;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -2437,6 +2439,14 @@ public enum Operator {
 
     public static final int LEFT_ASSOC = 0;
     public static final int RIGHT_ASSOC = 1;
+    
+    public static final Map<String, Operator> operatorByName = new HashMap<>();
+    static 
+    {
+        for (Operator value : Operator.values()) {
+            operatorByName.put(value.toString(), value);
+        }
+    }
 
     private final String symbol;
     private final int precedence;
@@ -2462,7 +2472,7 @@ public enum Operator {
         return precedence;
     }
 
-    public int getNArgumetns()
+    public int getNArguments()
     {
         return nArguments;
     }
@@ -2489,10 +2499,8 @@ public enum Operator {
 
     public static Operator getOperator(String token)
     {
-        Operator[] operators = Operator.values();
-        for (Operator operator : operators) 
-            if (operator.toString().equals(token)) 
-                return operator;
+        if (operatorByName.containsKey(token))
+            return operatorByName.get(token);
         return null;
     }
 

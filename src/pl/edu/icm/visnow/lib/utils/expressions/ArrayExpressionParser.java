@@ -78,7 +78,10 @@ public class ArrayExpressionParser
         VARIABLES.put("E", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
         VARIABLES.put("I", DataArray.createConstant(DataArrayType.FIELD_DATA_COMPLEX, dataSize, new float[] { 0f, 1f}));
         for (PhysicalConstants var : PhysicalConstants.values()) {
-            VARIABLES.put(var.getSymbol(), DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, var.getValue(), var.getSymbol(), var.getUnit(), null));
+            VARIABLES.put(var.getSymbol(), DataArray.createConstant(doublePrecision ? 
+                                                                    DataArrayType.FIELD_DATA_DOUBLE : 
+                                                                    DataArrayType.FIELD_DATA_FLOAT, 
+                                                     dataSize, var.getValue(), var.getSymbol(), var.getUnit(), null));
         }
         VARIABLES.putAll(variables);
     }
@@ -145,7 +148,7 @@ public class ArrayExpressionParser
                 stack.push(token);
             } else {
                 Operator op = getOperator(token);
-                DataArray[] args = new DataArray[op.getNArgumetns()];
+                DataArray[] args = new DataArray[op.getNArguments()];
                 Object tmp;
                 String var;
                 for (int i = 0; i < args.length; i++) {
@@ -239,8 +242,15 @@ public class ArrayExpressionParser
     private String preprocessExpr(String input)
     {
         String str = input;
-        str = str.replaceAll("\\s", "");
-        //str = str.replaceAll(",", ".");
+        str = str.replaceAll("\\s", "")
+                 .replaceAll("\\+-", "-")
+                 .replaceAll("-\\+", "-")
+                 .replaceAll("--", "+")
+                 .replaceAll("^-", "~")
+                 .replaceAll("^\\+", "")                  // at the begining remove "+", change "-" to unary minus ("~")
+                 .replaceAll("--", "-~")                  //
+                 .replaceAll("([^A-Za-z0-9)])-", "$1~")   // change "-" to unary minus when not between arguments
+                 .replaceAll("([^A-Za-z0-9)])\\+", "$1"); // remove "+" when not between arguments
         LOGGER.debug(str);
 
         String strMask = "";
@@ -248,61 +258,6 @@ public class ArrayExpressionParser
             strMask += "0";
         }
 
-        //case #1 - minus at the beginning
-        if (str.startsWith("-")) {
-            str = str.replaceFirst("-", "~");
-        }
-
-        //case #2 - minus after (
-        str = str.replaceAll("\\(-", "\\(~");
-
-        //case #3 - minus after operators
-//        str = fixUnaryMinus(str, "\\,-");
-//        str = fixUnaryMinus(str, "\\+-");
-//        str = fixUnaryMinus(str, "--");
-//        str = fixUnaryMinus(str, "\\*-");
-//        str = fixUnaryMinus(str, "/-");
-//        str = fixUnaryMinus(str, "\\^-");
-//        str = fixUnaryMinus(str, "\\>-");
-//        str = fixUnaryMinus(str, "\\<-");
-//        str = fixUnaryMinus(str, "\\>=-");
-//        str = fixUnaryMinus(str, "\\<=-");
-//        str = fixUnaryMinus(str, "\\==-");
-//        str = fixUnaryMinus(str, "\\!=-");
-        str = str.replaceAll("\\,-", "\\,~");
-        str = str.replaceAll("\\+-", "\\+~");
-        str = str.replaceAll("--", "-~");
-        str = str.replaceAll("\\*-", "\\*~");
-        str = str.replaceAll("/-", "/~");
-        str = str.replaceAll("\\^-", "\\^~");
-        str = str.replaceAll("\\>-", "\\>~");
-        str = str.replaceAll("\\<-", "\\<~");
-        str = str.replaceAll("\\>=-", "\\>=~");
-        str = str.replaceAll("\\<=-", "\\<=~");
-        str = str.replaceAll("\\==-", "\\==~");
-        str = str.replaceAll("\\!=-", "\\!=~");
-
-        //case #4 - plus at the beginning
-        if (str.startsWith("+")) {
-            str = str.replaceFirst("+", "");
-        }
-
-        //case #5 - plus after (
-        str = str.replaceAll("\\(+", "\\(");
-
-        //case #6 - plus after operators
-        str = str.replaceAll("\\,\\+", "\\,");
-        str = str.replaceAll("\\+\\+", "\\+");
-        str = str.replaceAll("-\\+", "-");
-        str = str.replaceAll("\\*\\+", "\\*");
-        str = str.replaceAll("/\\+", "/");
-        str = str.replaceAll("\\^\\+", "\\^");
-        str = str.replaceAll("\\>\\+", "\\>");
-        str = str.replaceAll("\\<\\+", "\\<");
-        str = str.replaceAll("\\>=\\+", "\\>=");
-        str = str.replaceAll("\\<=\\+", "\\<=");
-        str = str.replaceAll("\\==\\+", "\\==");
-        str = str.replaceAll("\\!=\\+", "\\!=+");
 
         LOGGER.debug(str);
 
@@ -471,5 +426,4 @@ public class ArrayExpressionParser
         }
         return tmp;
     }
-
 }

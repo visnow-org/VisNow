@@ -192,29 +192,70 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     {
         return name.matches("[a-zA-Z][a-zA-Z0-9]*");
     }
-
-    private String findSmartAlias(Set<String> reservedAliases, String name)
+    
+    private static String findSmartAlias(Set<String> reservedAliases, String name)
     {
-        String[] wordsTrimmed3 = name.replaceAll("[^a-zA-Z0-9 ]", " ").split(" ");
-        for (int i = 0; i < wordsTrimmed3.length; i++)
-            wordsTrimmed3[i] = wordsTrimmed3[i].substring(0, Math.min(3, wordsTrimmed3[i].length()));
-
-        String newName = StringUtils.join(wordsTrimmed3, "").replaceAll("^\\d+", "");
-        if (newName.length() == 0) newName = "x";
-
-        String name3 = newName.substring(0, Math.min(3, newName.length()));
-        String name4 = newName.substring(0, Math.min(4, newName.length()));
-        String name5 = newName.substring(0, Math.min(5, newName.length()));
-
-        if (!reservedAliases.contains(name3)) return name3;
-        else if (!reservedAliases.contains(name4)) return name4;
-        else if (!reservedAliases.contains(name5)) return name5;
-        else {
-            int i = 2;
-            while (reservedAliases.contains(name3 + i)) i++;
-            return name3 + i;
+        String[] words = name.split("[ _]+");
+        String vowelsPattern = "[AEIOUYaeiouy]";
+        StringBuilder aliasBuilder = new StringBuilder();
+        for (String word : words) {
+            aliasBuilder.append(word.charAt(0));
+            String alias = aliasBuilder.toString().toLowerCase();
+            if (!reservedAliases.contains(alias))
+                return alias;
         }
+        aliasBuilder = new StringBuilder();
+        for (String word : words) {
+            String consonantsInWord = word.replaceAll(vowelsPattern, "");
+            for (int j = 0; j < consonantsInWord.length(); j++) {
+                aliasBuilder.append(consonantsInWord.charAt(j));
+                String alias = aliasBuilder.toString().toLowerCase();
+                if (!reservedAliases.contains(alias))
+                    return alias;
+            }
+        }
+        aliasBuilder = new StringBuilder();
+        for (String word : words) {
+            for (int j = 0; j < word.length(); j++) {
+                aliasBuilder.append(word.charAt(j));
+                String alias = aliasBuilder.toString().toLowerCase();
+                if (!reservedAliases.contains(alias))
+                    return alias;
+            }
+        }
+        aliasBuilder = new StringBuilder();
+        for (String word : words) 
+            aliasBuilder.append(word.charAt(0));
+        for (int i = 0; i < 1000; i++) {
+            String alias = String.format(aliasBuilder.toString().toLowerCase() + "%d", i);
+            if (!reservedAliases.contains(alias))
+                return alias;
+        }
+        return name;
     }
+        
+//    private String findSmartAlias(Set<String> reservedAliases, String name)
+//    {
+//        String[] wordsTrimmed3 = name.replaceAll("[^a-zA-Z0-9 ]", " ").split(" ");
+//        for (int i = 0; i < wordsTrimmed3.length; i++)
+//            wordsTrimmed3[i] = wordsTrimmed3[i].substring(0, Math.min(3, wordsTrimmed3[i].length()));
+//
+//        String newName = StringUtils.join(wordsTrimmed3, "").replaceAll("^\\d+", "");
+//        if (newName.length() == 0) newName = "x";
+//
+//        String name3 = newName.substring(0, Math.min(3, newName.length()));
+//        String name4 = newName.substring(0, Math.min(4, newName.length()));
+//        String name5 = newName.substring(0, Math.min(5, newName.length()));
+//
+//        if (!reservedAliases.contains(name3)) return name3;
+//        else if (!reservedAliases.contains(name4)) return name4;
+//        else if (!reservedAliases.contains(name5)) return name5;
+//        else {
+//            int i = 2;
+//            while (reservedAliases.contains(name3 + i)) i++;
+//            return name3 + i;
+//        }
+//    }
 
     @Override
     public void onActive()
