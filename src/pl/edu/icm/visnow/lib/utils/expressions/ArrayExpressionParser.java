@@ -174,29 +174,24 @@ public class ArrayExpressionParser
 
         Object obj = stack.pop();
         DataArray out = null;
-        if (!stack.isEmpty()) {
+        if (!stack.isEmpty()) 
             throw new IllegalArgumentException("ERROR evaluating expression");
-        }
-        if (obj instanceof DataArray) {
+        if (obj instanceof DataArray) 
             out = (DataArray) obj;
-        }
-        else if (obj instanceof String && isVariable((String) obj)) {
+        else if (obj instanceof String && isVariable((String) obj)) 
             out = getVariable((String) obj, true);
 
-        } else if (obj instanceof String && isNumeric((String) obj)) {
+        else if (obj instanceof String && isNumeric((String) obj)) 
             out = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) obj));
-        }
         
         if (out instanceof DataArray) {
-            if(ignoreUnits) {
+            if(ignoreUnits) 
                 out.setUnit("1");
-            }
             return out;
         }
         //this is error code - you should not be here if everything is OK                
-        if (obj instanceof String) {
+        if (obj instanceof String) 
             throw new IllegalArgumentException("ERROR evaluating expression - wrong variable: " + ((String) obj));
-        }
 
         throw new IllegalArgumentException("ERROR evaluating expression");
     }
@@ -206,11 +201,10 @@ public class ArrayExpressionParser
         if (remap && (name.contains(".") || name.equals("x") || name.equals("y") || name.equals("z")) &&
             !(name.equals("index.i") || name.equals("index.j") || name.equals("index.k"))) {
             DataArray data;
-            if (VARIABLES.containsKey(name)) {
+            if (VARIABLES.containsKey(name)) 
                 data = (DataArray) VARIABLES.get(name);
-            } else {
+            else 
                 throw new IllegalArgumentException("ERROR: No such variable " + name);
-            }
             int veclen = data.getVectorLength();
             if (veclen == 1)
                 return data;
@@ -232,10 +226,8 @@ public class ArrayExpressionParser
         LOGGER.debug(str);
         String[] input = str.split(" ");
         String[] output = infixToRPN(input);
-
-        for (String token : output) {
+        for (String token : output) 
             LOGGER.debug(token + " ");
-        }
         return RPNtoDataArray(output);
     }
 
@@ -254,18 +246,14 @@ public class ArrayExpressionParser
         LOGGER.debug(str);
 
         String strMask = "";
-        for (int i = 0; i < str.length(); i++) {
+        for (int i = 0; i < str.length(); i++) 
             strMask += "0";
-        }
-
-
         LOGGER.debug(str);
 
         ArrayList<String> ops = new ArrayList<>();
         Operator[] opsVals = Operator.values();
-        for (int i = 0; i < opsVals.length; i++) {
+        for (int i = 0; i < opsVals.length; i++) 
             ops.add(opsVals[i].toString());
-        }
         Collections.sort(ops, new StringLengthComparator());
 
         ArrayList<String> vars = new ArrayList<>();
@@ -273,18 +261,17 @@ public class ArrayExpressionParser
         Collections.sort(vars, new StringLengthComparator());
 
         String tmp, tmpOp = "", tmpVar = "";
-        int j;
+        int varIndex;
         for (int i = 0; i < str.length(); i++) {
             tmp = str.substring(i);
             boolean op = false;
-            for (j = 0; j < ops.size(); j++) {
-                if (tmp.startsWith(ops.get(j))) {
+            for (varIndex = 0; varIndex < ops.size(); varIndex++) {
+                if (tmp.startsWith(ops.get(varIndex))) {
                     op = true;
-                    tmpOp = ops.get(j);
+                    tmpOp = ops.get(varIndex);
                     break;
                 }
             }
-
             if (op) {
                 str = str.substring(0, i) + " " + str.substring(i, str.length());
                 strMask = strMask.substring(0, i) + "0";
@@ -292,31 +279,28 @@ public class ArrayExpressionParser
                     strMask += "1";
                 }
                 int tail = str.length() - strMask.length();
-                for (int k = 0; k < tail; k++) {
+                for (int k = 0; k < tail; k++) 
                     strMask += "0";
-                }
-                i += ops.get(j).length();
-            } else {
+                i += ops.get(varIndex).length();
+            } 
+            else {
                 boolean var = false;
-                for (j = 0; j < vars.size(); j++) {
-                    if (tmp.startsWith(vars.get(j))) {
+                for (varIndex = 0; varIndex < vars.size(); varIndex++) 
+                    if (tmp.startsWith(vars.get(varIndex))) {
                         var = true;
-                        tmpVar = vars.get(j);
+                        tmpVar = vars.get(varIndex);
                         break;
                     }
-                }
 
                 if (var) {
                     str = str.substring(0, i) + " " + str.substring(i, str.length());
                     strMask = strMask.substring(0, i) + "0";
-                    for (int k = 0; k < tmpVar.length(); k++) {
+                    for (int k = 0; k < tmpVar.length(); k++) 
                         strMask += "1";
-                    }
                     int tail = str.length() - strMask.length();
-                    for (int k = 0; k < tail; k++) {
+                    for (int k = 0; k < tail; k++) 
                         strMask += "0";
-                    }
-                    i += vars.get(j).length();
+                    i += vars.get(varIndex).length();
                 }
             }
         }
@@ -343,10 +327,8 @@ public class ArrayExpressionParser
         m = Pattern.compile("[\\.0-9]+").matcher(str);
         c = 0;
         while (m.find()) {
-            if (strMask.charAt(m.start()) == '1') {
+            if (strMask.charAt(m.start()) == '1') 
                 continue;
-            }
-
             str = str.substring(0, m.start() + c) + " " + str.substring(m.start() + c, str.length());
             c++;
         }
