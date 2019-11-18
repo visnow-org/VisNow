@@ -92,8 +92,8 @@ public class ArrayExpressionParser
         Stack<String> stack = new Stack<>();
         Operator op;
         for (String token : inputTokens) {
-            if (isOperator(token)) {
-                while (!stack.empty() && isOperator(stack.peek())) {
+            if (is(token)) {
+                while (!stack.empty() && is(stack.peek())) {
                     if ((isAssociative(token, LEFT_ASSOC) &&
                         cmpPrecedence(token, stack.peek()) <= 0) ||
                         (isAssociative(token, RIGHT_ASSOC) &&
@@ -144,10 +144,10 @@ public class ArrayExpressionParser
 
         //TODO introduce chunks
         for (String token : tokens) {
-            if (!isOperator(token)) {
+            if (!is(token)) {
                 stack.push(token);
             } else {
-                Operator op = getOperator(token);
+                Operator op = get(token);
                 DataArray[] args = new DataArray[op.getNArguments()];
                 Object tmp;
                 String var;
@@ -161,7 +161,8 @@ public class ArrayExpressionParser
                     } else if (tmp instanceof DataArray) {
                         args[i] = (DataArray) tmp;
                     } else if (tmp instanceof String && isNumeric((String) tmp)) {
-                        args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) tmp));
+                        args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, 
+                                                           dataSize, Double.valueOf((String) tmp));
                     } else {
                         throw new IllegalArgumentException("ERROR evaluating expression");
                     }
@@ -182,7 +183,8 @@ public class ArrayExpressionParser
             out = getVariable((String) obj, true);
 
         else if (obj instanceof String && isNumeric((String) obj)) 
-            out = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) obj));
+            out = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, 
+                                           Double.valueOf((String) obj));
         
         if (out instanceof DataArray) {
             if(ignoreUnits) 
@@ -252,8 +254,8 @@ public class ArrayExpressionParser
 
         ArrayList<String> ops = new ArrayList<>();
         Operator[] opsVals = Operator.values();
-        for (int i = 0; i < opsVals.length; i++) 
-            ops.add(opsVals[i].toString());
+        for (Operator opsVal : opsVals) 
+            ops.add(opsVal.toString());
         Collections.sort(ops, new StringLengthComparator());
 
         ArrayList<String> vars = new ArrayList<>();

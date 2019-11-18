@@ -506,164 +506,23 @@ public enum Operator {
 
             },
         //</editor-fold>
-    VECTOR(",",      1, 2, 0) 
+//    VECTOR(",",      1, 2, 0) 
+//        //<editor-fold defaultstate="collapsed"> 
+//            {
+//                @Override
+//                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
+//                {
+//                    return createVector(length, doublePrecision, ignoreUnits, args);
+//                }
+//             },
+//        //</editor-fold>
+    VECT("vect",      1, 2, 0) 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    DataArray da1 = args[0], da2 = args[1];
-                    if (da1 == null || !da1.isNumeric() || da2 == null || !da2.isNumeric() || da1.getNElements() != da2.getNElements()) {
-                        throw new IllegalArgumentException("da1 == null || !da1.isNumeric() || " +
-                                                           "da2 == null || !da2.isNumeric() || " +
-                                                           "da1.getNElements() != da2.getNElements()");
-                    }
-                    String outUnit = "1";
-                    if (!(ignoreUnits || (da1.isUnitless() && da2.isUnitless()))) {
-                        if (!da1.isUnitless() && !da2.isUnitless()) {
-                            if (!UnitUtils.areValidAndCompatibleUnits(da1.getUnit(), da2.getUnit())) {
-                                throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
-                            }
-                            outUnit = UnitUtils.getDerivedUnit(da1.getUnit());
-                            if (doublePrecision) {
-                                da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertD(da2, outUnit);
-                            } else {
-                                da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
-                                da2 = UnitUtils.deepUnitConvertF(da2, outUnit);
-                            }
-                        } else if (!(da1.isUnitless() && da2.isUnitless())) {
-                            throw new IllegalArgumentException("Incompatible or invalid units: " + da1.getUnit() + " and " + da2.getUnit());
-                        }
-                    }
-
-                    TimeData td1, td2;
-                    LargeArrayType out_type;
-                    final int veclen1 = da1.getVectorLength();
-                    final int veclen2 = da2.getVectorLength();
-                    final int veclen = veclen1 + veclen2;
-                    long len = da1.getNElements();
-                    double[] physMappingCoeffs1 = da1.getPhysicalMappingCoefficients();
-                    double[] physMappingCoeffs2 = da2.getPhysicalMappingCoefficients();
-
-                    if (da1.getType() == DataArrayType.FIELD_DATA_COMPLEX || da2.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-                        td1 = da1.getTimeData().convertToComplex();
-                        td2 = da2.getTimeData().convertToComplex();
-                        out_type = LargeArrayType.COMPLEX_FLOAT;
-                    } else {
-                        td1 = da1.getTimeData();
-                        td2 = da2.getTimeData();
-                        out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
-                    }
-                    ArrayList<Float> timeSeries1 = (ArrayList<Float>) td1.getTimesAsList().clone();
-                    ArrayList<Float> timeSeries2 = (ArrayList<Float>) td2.getTimesAsList().clone();
-                    timeSeries1.addAll(timeSeries2);
-                    ArrayList<Float> timeSeries = new ArrayList(new TreeSet<>(timeSeries1));
-                    ArrayList<LargeArray> dataSeries = new ArrayList<>(timeSeries.size());
-                    int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
-                    for (Float time : timeSeries) {
-                        final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
-                        final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
-                        final LargeArray res = LargeArrayUtils.create(out_type, len * veclen, false);
-                        if (out_type != LargeArrayType.COMPLEX_FLOAT) {
-                            if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
-                                for (long i = 0; i < len; i++) {
-                                    for (int v = 0; v < veclen; v++) {
-                                        if (v < veclen2) {
-                                            res.setDouble(i * veclen + v, b.getDouble(i * veclen2 + v));
-                                        } else {
-                                            res.setDouble(i * veclen + v, a.getDouble(i * veclen1 + (v - veclen2)));
-                                        }
-                                    }
-                                }
-                            } else {
-                                long k = len / nthreads;
-                                Future[] threads = new Future[nthreads];
-                                for (int j = 0; j < nthreads; j++) {
-                                    final long firstIdx = j * k;
-                                    final long lastIdx = (j == nthreads - 1) ? len : firstIdx + k;
-                                    threads[j] = ConcurrencyUtils.submit(new Runnable()
-                                    {
-                                        @Override
-                                        public void run()
-                                        {
-                                            for (long k = firstIdx; k < lastIdx; k++) {
-                                                for (int v = 0; v < veclen; v++) {
-                                                    if (v < veclen2) {
-                                                        res.setDouble(k * veclen + v, b.getDouble(k * veclen2 + v));
-                                                    } else {
-                                                        res.setDouble(k * veclen + v, a.getDouble(k * veclen1 + (v - veclen2)));
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    });
-                                }
-                                try {
-                                    ConcurrencyUtils.waitForCompletion(threads);
-                                } catch (InterruptedException | ExecutionException ex) {
-                                    for (long i = 0; i < len; i++) {
-                                        for (int v = 0; v < veclen; v++) {
-                                            if (v < veclen2) {
-                                                res.setDouble(i * veclen + v, b.getDouble(i * veclen2 + v));
-                                            } else {
-                                                res.setDouble(i * veclen + v, a.getDouble(i * veclen1 + (v - veclen2)));
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            final ComplexFloatLargeArray ac = (ComplexFloatLargeArray) a;
-                            final ComplexFloatLargeArray bc = (ComplexFloatLargeArray) b;
-                            final ComplexFloatLargeArray resc = (ComplexFloatLargeArray) res;
-                            if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
-                                for (long i = 0; i < len; i++) {
-                                    for (int v = 0; v < veclen; v++) {
-                                        if (v < veclen2) {
-                                            resc.setComplexFloat(i * veclen + v, bc.getComplexFloat(i * veclen2 + v));
-                                        } else {
-                                            resc.setComplexFloat(i * veclen + v, ac.getComplexFloat(i * veclen1 + (v - veclen2)));
-                                        }
-                                    }
-                                }
-                            } else {
-                                long k = len / nthreads;
-                                Future[] threads = new Future[nthreads];
-                                for (int j = 0; j < nthreads; j++) {
-                                    final long firstIdx = j * k;
-                                    final long lastIdx = (j == nthreads - 1) ? len : firstIdx + k;
-                                    threads[j] = ConcurrencyUtils.submit(new Runnable()
-                                    {
-                                        @Override
-                                        public void run()
-                                        {
-                                            for (long k = firstIdx; k < lastIdx; k++) {
-                                                for (int v = 0; v < veclen; v++) {
-                                                    if (v < veclen2) {
-                                                        resc.setComplexFloat(k * veclen + v, bc.getComplexFloat(k * veclen2 + v));
-                                                    } else {
-                                                        resc.setComplexFloat(k * veclen + v, ac.getComplexFloat(k * veclen1 + (v - veclen2)));
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    });
-                                }
-                                try {
-                                    ConcurrencyUtils.waitForCompletion(threads);
-                                } catch (InterruptedException | ExecutionException ex) {
-                                    for (long i = 0; i < length; i++) {
-                                        for (int v = 0; v < veclen2; v++) {
-                                            res.setDouble(i * veclen2 + v, a.getDouble(i) + b.getDouble(i * veclen2 + v));
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        dataSeries.add(res);
-                    }
-                    return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), veclen, "result", outUnit, null);
+                    return createVector(length, doublePrecision, ignoreUnits, args);
                 }
         //</editor-fold>
     };
@@ -723,22 +582,20 @@ public enum Operator {
         return op1.getPrecedence() - op2.getPrecedence();
     }
 
-    public static boolean isOperator(String token)
+    public static boolean is(String token)
     {
-        return (getOperator(token) != null);
+        return (get(token) != null);
     }
 
-    public static Operator getOperator(String token)
+    public static Operator get(String token)
     {
-        if (operatorByName.containsKey(token))
-            return operatorByName.get(token);
-        return null;
+        return operatorByName.get(token);
     }
 
 
     public static boolean isAssociative(String token, int type)
     {
-        Operator op = getOperator(token);
+        Operator op = get(token);
         if (op == null) 
             throw new IllegalArgumentException("Invalid token: " + token);
         return isAssociative(op, type);
@@ -746,8 +603,8 @@ public enum Operator {
 
     public static int cmpPrecedence(String token1, String token2)
     {
-        Operator op1 = getOperator(token1);
-        Operator op2 = getOperator(token2);
+        Operator op1 = get(token1);
+        Operator op2 = get(token2);
         if (op1 == null || op2 == null) 
             throw new IllegalArgumentException("Invalid tokens: " + token1 + " " + token2);
         return cmpPrecedence(op1, op2);
@@ -1320,6 +1177,169 @@ public enum Operator {
             throw new IllegalArgumentException("Cannot apply logic operation to vectors of different length");
         }
         return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), FastMath.max(veclen1, veclen2), "result", "1", null);
+    }
+        //</editor-fold>
+    
+    public DataArray createVector(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
+        //<editor-fold defaultstate="collapsed">
+    {
+        DataArray da0 = args[0];
+            if (da0 == null || !da0.isNumeric())
+                throw new IllegalArgumentException("cannot create vector component: argument 0 is null or not numeric");
+        for (int i = 1; i < args.length; i++) {
+            DataArray da = args[0];
+            if (da == null || !da.isNumeric())
+                throw new IllegalArgumentException("cannot create vector component: argument " + i +" is null or not numeric");
+            if (da0.getNElements() != da.getNElements()) 
+                throw new IllegalArgumentException(da.getName() + "and" + da.getName() + " dffer in size");
+        }
+        DataArray da1 = args[1];
+        String outUnit = "1";
+        if (!(ignoreUnits || (da0.isUnitless() && da1.isUnitless()))) {
+            if (!da0.isUnitless() && !da1.isUnitless()) {
+                if (!UnitUtils.areValidAndCompatibleUnits(da0.getUnit(), da1.getUnit())) {
+                    throw new IllegalArgumentException(da0.getUnit() + " and " + da1.getUnit() + "Incompatible or invalid units");
+                }
+                outUnit = UnitUtils.getDerivedUnit(da0.getUnit());
+                if (doublePrecision) {
+                    da0 = UnitUtils.deepUnitConvertD(da0, outUnit);
+                    da1 = UnitUtils.deepUnitConvertD(da1, outUnit);
+                } else {
+                    da0 = UnitUtils.deepUnitConvertF(da0, outUnit);
+                    da1 = UnitUtils.deepUnitConvertF(da1, outUnit);
+                }
+            } else if (!(da0.isUnitless() && da1.isUnitless())) {
+                throw new IllegalArgumentException("Incompatible or invalid units: " + da0.getUnit() + " and " + da1.getUnit());
+            }
+        }
+
+        TimeData td1, td2;
+        LargeArrayType out_type;
+        final int veclen1 = da0.getVectorLength();
+        final int veclen2 = da1.getVectorLength();
+        final int veclen = veclen1 + veclen2;
+        long len = da0.getNElements();
+        double[] physMappingCoeffs1 = da0.getPhysicalMappingCoefficients();
+        double[] physMappingCoeffs2 = da1.getPhysicalMappingCoefficients();
+
+        if (da0.getType() == DataArrayType.FIELD_DATA_COMPLEX || da1.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
+            td1 = da0.getTimeData().convertToComplex();
+            td2 = da1.getTimeData().convertToComplex();
+            out_type = LargeArrayType.COMPLEX_FLOAT;
+        } else {
+            td1 = da0.getTimeData();
+            td2 = da1.getTimeData();
+            out_type = doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT;
+        }
+        ArrayList<Float> timeSeries1 = (ArrayList<Float>) td1.getTimesAsList().clone();
+        ArrayList<Float> timeSeries2 = (ArrayList<Float>) td2.getTimesAsList().clone();
+        timeSeries1.addAll(timeSeries2);
+        ArrayList<Float> timeSeries = new ArrayList(new TreeSet<>(timeSeries1));
+        ArrayList<LargeArray> dataSeries = new ArrayList<>(timeSeries.size());
+        int nthreads = (int) FastMath.min(len, ConcurrencyUtils.getNumberOfThreads());
+        for (Float time : timeSeries) {
+            final LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
+            final LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
+            final LargeArray res = LargeArrayUtils.create(out_type, len * veclen, false);
+            if (out_type != LargeArrayType.COMPLEX_FLOAT) {
+                if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
+                    for (long i = 0; i < len; i++) {
+                        for (int v = 0; v < veclen; v++) {
+                            if (v < veclen2) {
+                                res.setDouble(i * veclen + v, b.getDouble(i * veclen2 + v));
+                            } else {
+                                res.setDouble(i * veclen + v, a.getDouble(i * veclen1 + (v - veclen2)));
+                            }
+                        }
+                    }
+                } else {
+                    long k = len / nthreads;
+                    Future[] threads = new Future[nthreads];
+                    for (int j = 0; j < nthreads; j++) {
+                        final long firstIdx = j * k;
+                        final long lastIdx = (j == nthreads - 1) ? len : firstIdx + k;
+                        threads[j] = ConcurrencyUtils.submit(new Runnable()
+                        {
+                            @Override
+                            public void run()
+                            {
+                                for (long k = firstIdx; k < lastIdx; k++) {
+                                    for (int v = 0; v < veclen; v++) {
+                                        if (v < veclen2) {
+                                            res.setDouble(k * veclen + v, b.getDouble(k * veclen2 + v));
+                                        } else {
+                                            res.setDouble(k * veclen + v, a.getDouble(k * veclen1 + (v - veclen2)));
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    try {
+                        ConcurrencyUtils.waitForCompletion(threads);
+                    } catch (InterruptedException | ExecutionException ex) {
+                        for (long i = 0; i < len; i++) {
+                            for (int v = 0; v < veclen; v++) {
+                                if (v < veclen2) {
+                                    res.setDouble(i * veclen + v, b.getDouble(i * veclen2 + v));
+                                } else {
+                                    res.setDouble(i * veclen + v, a.getDouble(i * veclen1 + (v - veclen2)));
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                final ComplexFloatLargeArray ac = (ComplexFloatLargeArray) a;
+                final ComplexFloatLargeArray bc = (ComplexFloatLargeArray) b;
+                final ComplexFloatLargeArray resc = (ComplexFloatLargeArray) res;
+                if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
+                    for (long i = 0; i < len; i++) {
+                        for (int v = 0; v < veclen; v++) {
+                            if (v < veclen2) {
+                                resc.setComplexFloat(i * veclen + v, bc.getComplexFloat(i * veclen2 + v));
+                            } else {
+                                resc.setComplexFloat(i * veclen + v, ac.getComplexFloat(i * veclen1 + (v - veclen2)));
+                            }
+                        }
+                    }
+                } else {
+                    long k = len / nthreads;
+                    Future[] threads = new Future[nthreads];
+                    for (int j = 0; j < nthreads; j++) {
+                        final long firstIdx = j * k;
+                        final long lastIdx = (j == nthreads - 1) ? len : firstIdx + k;
+                        threads[j] = ConcurrencyUtils.submit(new Runnable()
+                        {
+                            @Override
+                            public void run()
+                            {
+                                for (long k = firstIdx; k < lastIdx; k++) {
+                                    for (int v = 0; v < veclen; v++) {
+                                        if (v < veclen2) {
+                                            resc.setComplexFloat(k * veclen + v, bc.getComplexFloat(k * veclen2 + v));
+                                        } else {
+                                            resc.setComplexFloat(k * veclen + v, ac.getComplexFloat(k * veclen1 + (v - veclen2)));
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    try {
+                        ConcurrencyUtils.waitForCompletion(threads);
+                    } catch (InterruptedException | ExecutionException ex) {
+                        for (long i = 0; i < length; i++) {
+                            for (int v = 0; v < veclen2; v++) {
+                                res.setDouble(i * veclen2 + v, a.getDouble(i) + b.getDouble(i * veclen2 + v));
+                            }
+                        }
+                    }
+                }
+            }
+            dataSeries.add(res);
+        }
+        return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), veclen, "result", outUnit, null);
     }
         //</editor-fold>
 }
