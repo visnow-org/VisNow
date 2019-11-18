@@ -315,10 +315,10 @@ public class CPUCompute
                     for (int k0 = kstart, n0 = kstart * dims[1] * dims[0], m = n0 * vlen + v; k0 < kend; k0++) {
                         progressAgent.increase();
                         kl = -radius;
-                        if (k0 < radius)
+                        if (k0 < radius - bottomMargin)
                             kl = -k0;
                         ku = radius;
-                        if (k0 >= dims[2] - radius)
+                        if (k0 >= dims[2] - radius + topMargin)
                             ku = dims[2] - k0 - 1;
                         for (int j0 = 0; j0 < dims[1]; j0++) {
                             jl = -radius;
@@ -351,10 +351,10 @@ public class CPUCompute
                     for (int j0 = kstart, n0 = kstart * dims[0], m = n0 * vlen + v; j0 < kend; j0++) {
                         progressAgent.increase();
                         jl = -radius;
-                        if (j0 < radius)
+                        if (j0 < radius - bottomMargin)
                             jl = -j0;
                         ju = radius;
-                        if (j0 >= dims[1] - radius)
+                        if (j0 >= dims[1] - radius + topMargin)
                             ju = dims[1] - j0 - 1;
                         for (int i0 = 0; i0 < dims[0]; i0++, m += vlen, n0++) {
                             il = -radius;
@@ -380,12 +380,12 @@ public class CPUCompute
                     for (int i0 = kstart; i0 < kend; i0++) {
                         progressAgent.increase();
                         int m = i0;
-                        il = i0 - radius;
-                        if (il < 0)
-                            il = 0;
-                        iu = i0 + radius;
-                        if (i0 >= dims[0])
-                            iu = dims[0] - 1;
+                        il = -radius ;
+                        if (il < radius - bottomMargin)
+                            il = -i0;
+                        iu = radius;
+                        if (i0 >= dims[0] - radius + topMargin)
+                            iu = dims[0] - i0 - 1;
                         if (method == AnisotropicDenoisingParams.MEDIAN) 
                                 outData[m] = 
                                         computeMedian(v, i0, i0, il, iu);
