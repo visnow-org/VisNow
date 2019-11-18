@@ -53,15 +53,19 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
+import org.apache.commons.lang3.tuple.Pair;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.utils.UnitUtils;
 import ucar.ma2.Array;
 import ucar.nc2.Variable;
 import ucar.nc2.NetcdfFile;
 import ucar.ma2.DataType;
 import ucar.ma2.IndexIterator;
+import ucar.nc2.Dimension;
 
 /**
  * Module providing an interface to NetCDF/HDF data files.
@@ -138,22 +142,29 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         return variableName.split("\\(")[0];
     }
 
-    private static int[] convertShapeToDims(int[] shape)
+    private static Pair<int[], Boolean> extractDimsAndTimeDependency(List<Dimension> list)
     {
-        int len = 0;
-        for (int i = 0; i < shape.length; ++i) {
-            if (shape[i] > 1) {
-                ++len;
+        List<Integer> dims_list = new ArrayList<>();
+        boolean isTimeDependent = false;
+
+        for (Dimension dim : list) {
+            int length = dim.getLength();
+            if (length > 1) {
+                if (dim.getShortName().equalsIgnoreCase("time")) {
+                    isTimeDependent = true;
+                } else {
+                    dims_list.add(length);
+                }
             }
+        }
+        int len = dims_list.size();
+        if (len < 1 || len > 3) {
+            return null; //Only 1D, 2D and 3D regular fields are supported
         }
 
         int[] dims = new int[len];
-        int j = 0;
-        for (int i = 0; i < shape.length; ++i) {
-            if (shape[i] > 1) {
-                dims[j] = shape[i];
-                ++j;
-            }
+        for (int i = 0; i < len; ++i) {
+            dims[i] = dims_list.get(i);
         }
 
         /* Swap the dimensions to conform to VisNow way of storing data. */
@@ -162,7 +173,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             dims[0] = dims[len - 1];
             dims[len - 1] = tmp;
         }
-        return dims;
+        return new ImmutablePair<>(dims, isTimeDependent);
     }
 
     static int[] getVariableShape(String filename, String variableName)
@@ -483,48 +494,61 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         }
     }
 
-    private static LargeArray ucarArrayToLargeArray(Array ucarArray)
+    private static ArrayList<LargeArray> ucarArrayToLargeArrays(Array ucarArray, int[] dims, boolean isTimeDependent)
     {
-        LargeArray la = LargeArrayUtils.create(ucarDataTypeToLargeArrayType(ucarArray.getDataType()), ucarArray.getSize());
-        IndexIterator iter = ucarArray.getIndexIterator();
-        long i = 0;
-        switch (la.getType()) {
-            case LOGIC:
-                while (iter.hasNext()) {
-                    la.setBoolean(i++, iter.getBooleanNext());
-                }
-                break;
-            case UNSIGNED_BYTE:
-                while (iter.hasNext()) {
-                    la.setByte(i++, iter.getByteNext());
-                }
-                break;
-            case SHORT:
-                while (iter.hasNext()) {
-                    la.setShort(i++, iter.getShortNext());
-                }
-                break;
-            case INT:
-                while (iter.hasNext()) {
-                    la.setInt(i++, iter.getIntNext());
-                }
-                break;
-            case LONG:
-                while (iter.hasNext()) {
-                    la.setLong(i++, iter.getLongNext());
-                }
-                break;
-            case FLOAT:
-                while (iter.hasNext()) {
-                    la.setFloat(i++, iter.getFloatNext());
-                }
-                break;
-            default:
-                while (iter.hasNext()) {
-                    la.setDouble(i++, iter.getDoubleNext());
-                }
+        LargeArrayType arrayType = ucarDataTypeToLargeArrayType(ucarArray.getDataType());
+        long nelements = 1;
+        int ntimesteps = 1;
+        for (int i = 0; i < dims.length; i++) {
+            nelements *= dims[i];
         }
-        return la;
+        if (isTimeDependent) {
+            ntimesteps = (int) (ucarArray.getSize() / nelements);
+        }
+        ArrayList<LargeArray> list = new ArrayList<>(ntimesteps);
+        IndexIterator iter = ucarArray.getIndexIterator();
+
+        for (int t = 0; t < ntimesteps; t++) {
+            LargeArray la = LargeArrayUtils.create(arrayType, nelements);
+            switch (la.getType()) {
+                case LOGIC:
+                    for (long i = 0; i < nelements; i++) {
+                        la.setBoolean(i, iter.getBooleanNext());
+                    }
+                    break;
+                case UNSIGNED_BYTE:
+                    for (long i = 0; i < nelements; i++) {
+                        la.setByte(i, iter.getByteNext());
+                    }
+                    break;
+                case SHORT:
+                    for (long i = 0; i < nelements; i++) {
+                        la.setShort(i, iter.getShortNext());
+                    }
+                    break;
+                case INT:
+                    for (long i = 0; i < nelements; i++) {
+                        la.setInt(i, iter.getIntNext());
+                    }
+                    break;
+                case LONG:
+                    for (long i = 0; i < nelements; i++) {
+                        la.setLong(i, iter.getLongNext());
+                    }
+                    break;
+                case FLOAT:
+                    for (long i = 0; i < nelements; i++) {
+                        la.setFloat(i, iter.getFloatNext());
+                    }
+                    break;
+                default:
+                    for (long i = 0; i < nelements; i++) {
+                        la.setDouble(i, iter.getDoubleNext());
+                    }
+            }
+            list.add(la);
+        }
+        return list;
     }
 
     /**
@@ -547,6 +571,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
 
             /* Only regular fields are supported at this time (according to NetCDF Java API ver. 4.3.20). */
             int[] dims = null;
+            boolean isTimeDependent = false;
             RegularField outField = null;
 
             for (int i = 0; i < variablesNames.length; ++i) {
@@ -558,9 +583,15 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     return null;
                 }
 
-                int[] shape = variable.getShape();
+                List<Dimension> dimensions = variable.getDimensions();
                 if (dims == null) {
-                    dims = convertShapeToDims(shape);
+                    Pair<int[], Boolean> p = extractDimsAndTimeDependency(dimensions);
+                    if (p == null) {
+                        LOGGER.error("Only 1D, 2D and 3D variables are supported!");
+                        return null;
+                    }
+                    dims = p.getLeft();
+                    isTimeDependent = p.getRight();
                     outField = new RegularField(dims);
                 }
 
@@ -569,8 +600,8 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     LOGGER.error("Could not read array \"" + variablesNames[i] + "\"!");
                     return null;
                 }
-                LargeArray la = ucarArrayToLargeArray(ucarArray);
-                if (la == null) {
+                ArrayList<LargeArray> la_list = ucarArrayToLargeArrays(ucarArray, dims, isTimeDependent);
+                if (la_list == null || la_list.isEmpty()) {
                     LOGGER.error("Could not convert array \"" + variablesNames[i] + "\"!");
                     return null;
                 }
@@ -578,7 +609,16 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                 if (!UnitUtils.isValidUnit(unit)) {
                     unit = "1";
                 }
-                outField.addComponent(DataArray.create(la, 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
+                if (isTimeDependent) {
+                    ArrayList<Float> timeSeries = new ArrayList<>(la_list.size());
+                    for (int j = 0; j < la_list.size(); j++) {
+                        timeSeries.add((float) j);
+                    }
+                    TimeData td = new TimeData(timeSeries, la_list, 0);
+                    outField.addComponent(DataArray.create(td, 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
+                } else {
+                    outField.addComponent(DataArray.create(la_list.get(0), 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
+                }
             }
 
             if (dataFile != null) {
