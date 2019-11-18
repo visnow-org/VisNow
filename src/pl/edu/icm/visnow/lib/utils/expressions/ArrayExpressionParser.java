@@ -37,12 +37,9 @@
 package pl.edu.icm.visnow.lib.utils.expressions;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Stack;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import static pl.edu.icm.visnow.lib.utils.expressions.Operator.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
@@ -90,10 +87,9 @@ public class ArrayExpressionParser
     {
         ArrayList<String> out = new ArrayList<>();
         Stack<String> stack = new Stack<>();
-        Operator op;
         for (String token : inputTokens) {
-            if (is(token)) {
-                while (!stack.empty() && is(stack.peek())) {
+            if (isOperator(token)) {
+                while (!stack.empty() && isOperator(stack.peek())) {
                     if ((isAssociative(token, LEFT_ASSOC) &&
                         cmpPrecedence(token, stack.peek()) <= 0) ||
                         (isAssociative(token, RIGHT_ASSOC) &&
@@ -111,7 +107,7 @@ public class ArrayExpressionParser
                     out.add(stack.pop());
                 }
                 stack.pop();
-            } else {
+            } else if (!token.equals(",")) {
                 out.add(token);
             }
         }
@@ -144,10 +140,10 @@ public class ArrayExpressionParser
 
         //TODO introduce chunks
         for (String token : tokens) {
-            if (!is(token)) {
+            if (!isOperator(token)) {
                 stack.push(token);
             } else {
-                Operator op = get(token);
+                Operator op = getOperator(token);
                 DataArray[] args = new DataArray[op.getNArguments()];
                 Object tmp;
                 String var;
@@ -226,117 +222,30 @@ public class ArrayExpressionParser
 
         String str = preprocessExpr(expr);
         LOGGER.debug(str);
-        String[] input = str.split(" ");
+        String[] input = str.split(" +");
         String[] output = infixToRPN(input);
         for (String token : output) 
             LOGGER.debug(token + " ");
         return RPNtoDataArray(output);
     }
 
-    private String preprocessExpr(String input)
+    public static String preprocessExpr(String input)
     {
-        String str = input;
-        str = str.replaceAll("\\s", "")
-                 .replaceAll("\\+-", "-")
-                 .replaceAll("-\\+", "-")
-                 .replaceAll("--", "+")
-                 .replaceAll("^-", "~")
-                 .replaceAll("^\\+", "")                  // at the begining remove "+", change "-" to unary minus ("~")
-                 .replaceAll("--", "-~")                  //
-                 .replaceAll("([^A-Za-z0-9)])-", "$1~")   // change "-" to unary minus when not between arguments
-                 .replaceAll("([^A-Za-z0-9)])\\+", "$1"); // remove "+" when not between arguments
-        LOGGER.debug(str);
-
-        String strMask = "";
-        for (int i = 0; i < str.length(); i++) 
-            strMask += "0";
-        LOGGER.debug(str);
-
-        ArrayList<String> ops = new ArrayList<>();
-        Operator[] opsVals = Operator.values();
-        for (Operator opsVal : opsVals) 
-            ops.add(opsVal.toString());
-        Collections.sort(ops, new StringLengthComparator());
-
-        ArrayList<String> vars = new ArrayList<>();
-        vars.addAll(VARIABLES.keySet());
-        Collections.sort(vars, new StringLengthComparator());
-
-        String tmp, tmpOp = "", tmpVar = "";
-        int varIndex;
-        for (int i = 0; i < str.length(); i++) {
-            tmp = str.substring(i);
-            boolean op = false;
-            for (varIndex = 0; varIndex < ops.size(); varIndex++) {
-                if (tmp.startsWith(ops.get(varIndex))) {
-                    op = true;
-                    tmpOp = ops.get(varIndex);
-                    break;
-                }
-            }
-            if (op) {
-                str = str.substring(0, i) + " " + str.substring(i, str.length());
-                strMask = strMask.substring(0, i) + "0";
-                for (int k = 0; k < tmpOp.length(); k++) {
-                    strMask += "1";
-                }
-                int tail = str.length() - strMask.length();
-                for (int k = 0; k < tail; k++) 
-                    strMask += "0";
-                i += ops.get(varIndex).length();
-            } 
-            else {
-                boolean var = false;
-                for (varIndex = 0; varIndex < vars.size(); varIndex++) 
-                    if (tmp.startsWith(vars.get(varIndex))) {
-                        var = true;
-                        tmpVar = vars.get(varIndex);
-                        break;
-                    }
-
-                if (var) {
-                    str = str.substring(0, i) + " " + str.substring(i, str.length());
-                    strMask = strMask.substring(0, i) + "0";
-                    for (int k = 0; k < tmpVar.length(); k++) 
-                        strMask += "1";
-                    int tail = str.length() - strMask.length();
-                    for (int k = 0; k < tail; k++) 
-                        strMask += "0";
-                    i += vars.get(varIndex).length();
-                }
-            }
-        }
-
-        //str = str.replace("(", " (");
-        Matcher m = Pattern.compile("\\(").matcher(str);
-        int c = 0;
-        while (m.find()) {
-            str = str.substring(0, m.start() + c) + " " + str.substring(m.start() + c, str.length());
-            strMask = strMask.substring(0, m.start() + c) + "0" + strMask.substring(m.start() + c, strMask.length());
-            c++;
-        }
-
-        //str = str.replace(")", " )");
-        m = Pattern.compile("\\)").matcher(str);
-        c = 0;
-        while (m.find()) {
-            str = str.substring(0, m.start() + c) + " " + str.substring(m.start() + c, str.length());
-            strMask = strMask.substring(0, m.start() + c) + "0" + strMask.substring(m.start() + c, strMask.length());
-            c++;
-        }
-
-        //TODO: change regexp to support scientific notation of numbers e.g. 1e-10
-        m = Pattern.compile("[\\.0-9]+").matcher(str);
-        c = 0;
-        while (m.find()) {
-            if (strMask.charAt(m.start()) == '1') 
-                continue;
-            str = str.substring(0, m.start() + c) + " " + str.substring(m.start() + c, str.length());
-            c++;
-        }
-
-        str = str.trim();
-        return str;
+        return input.replaceAll("\\s", "")                   //remove white chars
+                    .replaceAll("\\+-", "-")
+                    .replaceAll("-\\+", "-")
+                    .replaceAll("\\+\\+", "+")    
+                    .replaceAll("--", "+")                   // clean -- +- -+ ++
+                    .replaceAll("^-", "~")
+                    .replaceAll("^\\+", "")                  // at the begining remove "+", change "-" to unary minus ("~")
+                    .replaceAll("--", "-~")                  //
+                    .replaceAll("([^A-Za-z0-9)])-", "$1~")   // change "-" to unary minus when not between arguments
+                    .replaceAll("([^A-Za-z0-9)])\\+", "$1")  // remove "+" when not between arguments
+                    .replaceAll("([+\\-*/<>=^()~,])", " $1 ") // add spaces
+                    .replaceAll("< +=", "<=")       
+                    .replaceAll("= +=", "<=")
+                    .replaceAll("! +=", "<=")                // remove spaces inside digraph comparators
+                    .replaceAll(" +", " ");
     }
 
     private int interpretVindex(String var)
@@ -362,36 +271,16 @@ public class ArrayExpressionParser
 
     }
 
-    private class StringLengthComparator implements java.util.Comparator<String>
-    {
-
-        public StringLengthComparator()
-        {
-            super();
-        }
-
-        @Override
-        public int compare(String s1, String s2)
-        {
-            if (s1.length() == s2.length()) {
-                return s1.compareTo(s2);
-            }
-            return s2.length() - s1.length();
-        }
-    }
-
     public static String[] listVariablesInUse(String[] vars, String[] expressions)
     {
         Map<String, DataArray> variables = new HashMap<>();
         for (int i = 0; i < vars.length; i++) {
             variables.put(vars[i], null);
         }
-        ArrayExpressionParser parser = new ArrayExpressionParser(1, false, true, variables);
-
         ArrayList<String> out = new ArrayList<>();
         for (int n = 0; n < expressions.length; n++) {
             String expr = expressions[n];
-            String str = parser.preprocessExpr(expr);
+            String str = preprocessExpr(expr);
             String[] input = str.split(" ");
             Map<String, DataArray> tokens = new HashMap<>();
             for (int i = 0; i < input.length; i++) {
