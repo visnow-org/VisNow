@@ -62,7 +62,7 @@ public class GUI extends javax.swing.JPanel
     private Params params = new Params();
     private String lastPath = null;
 
-    private JFileChooser fileChooser = new JFileChooser();
+    private final JFileChooser fileChooser = new JFileChooser();
     private final FileNameExtensionFilter ncFilter = new FileNameExtensionFilter("NetCDF (*.nc, *.nc3, *.nc4, *.cdf)", "nc", "nc3", "nc4", "cdf");
     private final FileNameExtensionFilter hdfFilter = new FileNameExtensionFilter("HDF (*.hdf, *.h4, *.hdf4, *.he2, *.h5, *.hdf5, *.he5)", "hdf", "h4", "hdf4", "he2", "h5", "hdf5", "he5");
     // TODO: and other, usually more exotic filetypes (like GRIB, BUFR).
@@ -229,14 +229,20 @@ public class GUI extends javax.swing.JPanel
         String[] variablesNamesAndDimensions = ReadCDM4.getVariablesNamesAndDimensionsUnescaped(filename);
         String[] variablesStrictNames = ReadCDM4.getVariablesNames(filename);
 
-        strictName = new HashMap();
-        for (int i = 0; i < variablesNamesAndDimensions.length; ++i) {
-            strictName.put(variablesNamesAndDimensions[i], variablesStrictNames[i]);
+        if (variablesNamesAndDimensions != null && variablesStrictNames != null && variablesNamesAndDimensions.length == variablesStrictNames.length) {
+            strictName = new HashMap();
+            for (int i = 0; i < variablesNamesAndDimensions.length; ++i) {
+                strictName.put(variablesNamesAndDimensions[i], variablesStrictNames[i]);
+            }
         }
     }
 
     private void chooseShape(String[] variablesNames)
     {
+        if (variablesNames == null) {
+            return;
+        }
+
         variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));
         variablesSelectorList.setEnabled(false);
         variablesSelectorScrollPane.setEnabled(false);
@@ -269,7 +275,11 @@ public class GUI extends javax.swing.JPanel
 
     private void chooseVariables(String[] variablesNames)
     {
-        DefaultListModel<String> variableListModel = new DefaultListModel<String>();
+        if (variablesNames == null) {
+            return;
+        }
+
+        DefaultListModel<String> variableListModel = new DefaultListModel<>();
         for (int i = 0; i < variablesNames.length; ++i) {
             variableListModel.addElement(variablesNames[i]);
         }
@@ -360,8 +370,9 @@ public class GUI extends javax.swing.JPanel
             String filename = params.getFilename();
 
             int[] shape = ReadCDM4.getVariableShape(filename, selectedVariableName);
-
-            chooseVariables(ReadCDM4.getVariablesNamesAndDimensionsUnescaped(filename, shape));
+            if (shape != null) {
+                chooseVariables(ReadCDM4.getVariablesNamesAndDimensionsUnescaped(filename, shape));
+            }
         }
         if (shapeSelectorList.getSelectedIndices().length == 0) {
             variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));

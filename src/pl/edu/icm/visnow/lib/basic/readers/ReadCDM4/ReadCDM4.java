@@ -60,6 +60,8 @@ import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.utils.UnitUtils;
+import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import ucar.ma2.Array;
 import ucar.nc2.Variable;
 import ucar.nc2.NetcdfFile;
@@ -181,29 +183,27 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         if (filename == null) {
             return null;
         }
-
-        int[] shape = null;
-
+        
+        int[] shape;
+        
         try {
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
 
             Variable variable = dataFile.findVariable(variableName);
             if (variable == null) {
-                LOGGER.error("Could not find the variable \"" + variableName + "\"!");
+                LOGGER.error("Could not find the variable \"" + variableName + "\".");
+                VisNow.get().userMessageSend(null, "Error reading file", "Could not find the variable \"" + variableName + "\".", Level.ERROR);
                 return null;
             }
-
             shape = variable.getShape();
-
-            if (dataFile != null) {
-                dataFile.close();
-            }
-        } catch (java.io.IOException e) {
-            e.printStackTrace();
+            dataFile.close();
+        } catch (IOException e) {
+            LOGGER.error("Could not read file " + filename);
+            VisNow.get().userMessageSend(null, "Error reading file", "File " + filename + " is not supported.", Level.ERROR);
             return null;
         }
-
+        
         return shape;
     }
 
@@ -227,6 +227,9 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNames(String filename)
     {
         String[] out = getVariablesNamesAndDimensions(filename);
+        if(out == null) {
+            return null;
+        }
 
         for (int i = 0; i < out.length; ++i) {
             out[i] = stripDimension(out[i]);
@@ -255,9 +258,12 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNames(String filename, int[] shape)
+    static String[] getVariablesNames(String filename, int[] shape) 
     {
         String[] out = getVariablesNamesAndDimensions(filename, shape);
+        if(out == null) {
+            return null;
+        }
 
         for (int i = 0; out.length >= i; ++i) {
             out[i] = stripDimension(out[i]);
@@ -286,6 +292,9 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNamesUnescaped(String filename)
     {
         String[] out = getVariablesNamesAndDimensionsUnescaped(filename);
+        if(out == null) {
+            return null;
+        }
 
         for (int i = 0; out.length >= i; ++i) {
             out[i] = stripDimension(out[i]);
@@ -314,9 +323,12 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesUnescaped(String filename, int[] shape)
+    static String[] getVariablesNamesUnescaped(String filename, int[] shape) 
     {
         String[] out = getVariablesNamesAndDimensionsUnescaped(filename, shape);
+        if(out == null) {
+            return null;
+        }
 
         for (int i = 0; out.length >= i; ++i) {
             out[i] = stripDimension(out[i]);
@@ -342,7 +354,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensions(String filename)
+    static String[] getVariablesNamesAndDimensions(String filename) 
     {
         return getVariablesNamesAndDimensions(filename, null);
     }
@@ -367,7 +379,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensions(String filename, int[] shape)
+    static String[] getVariablesNamesAndDimensions(String filename, int[] shape) 
     {
         if (filename == null) {
             return null;
@@ -376,8 +388,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
 
-            ArrayList<String> variablesNamesAndDimensions = new ArrayList<String>();
-
+            ArrayList<String> variablesNamesAndDimensions = new ArrayList<>();
             List<Variable> variablesList = dataFile.getVariables();
 
             if (shape != null) {
@@ -390,19 +401,18 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                 for (Variable variable : variablesList) {
                     if (variable.getShape().length == 0) {
                         /* Meta-data, probably...? */
-                        LOGGER.warn("Could not determine the shape of variable \"" + variable.getNameAndDimensions() + "\", seems an empty array!");
+                        LOGGER.warn("Could not determine the shape of variable \"" + variable.getNameAndDimensions() + "\", seems an empty array.");
+                        VisNow.get().userMessageSend(null, "Empty array.", "Could not determine the shape of variable \"" + variable.getNameAndDimensions() + "\", seems an empty array.", Level.WARNING);
                         continue;
                     }
                     variablesNamesAndDimensions.add(variable.getNameAndDimensions());
                 }
             }
-
-            if (dataFile != null) {
-                dataFile.close();
-            }
+            dataFile.close();
             return variablesNamesAndDimensions.toArray(new String[variablesNamesAndDimensions.size()]);
-        } catch (java.io.IOException e) {
-            e.printStackTrace();
+        } catch (IOException e) {
+            LOGGER.error("Could not read file " + filename);
+            VisNow.get().userMessageSend(null, "Error reading file", "File " + filename + " is not supported.", Level.ERROR);
             return null;
         }
     }
@@ -424,9 +434,12 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensionsUnescaped(String filename)
+    static String[] getVariablesNamesAndDimensionsUnescaped(String filename) 
     {
         String[] out = getVariablesNamesAndDimensions(filename);
+        if(out == null) {
+            return null;
+        }
 
         for (int i = 0; i < out.length; ++i) {
             out[i] = NetcdfFile.makeNameUnescaped(out[i]);
@@ -455,9 +468,12 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensionsUnescaped(String filename, int[] shape)
+    static String[] getVariablesNamesAndDimensionsUnescaped(String filename, int[] shape) 
     {
         String[] out = getVariablesNamesAndDimensions(filename, shape);
+        if(out == null) {
+            return null;
+        }
 
         for (int i = 0; i < out.length; ++i) {
             out[i] = NetcdfFile.makeNameUnescaped(out[i]);
@@ -568,18 +584,19 @@ public class ReadCDM4 extends OutFieldVisualizationModule
              * not nice, but prevents re-opening of the file. */
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
-
+           
             /* Only regular fields are supported at this time (according to NetCDF Java API ver. 4.3.20). */
             int[] dims = null;
             boolean isTimeDependent = false;
-            RegularField outField = null;
+            RegularField field = null;
 
             for (int i = 0; i < variablesNames.length; ++i) {
 
                 Variable variable = dataFile.findVariable(variablesNames[i]);
 
                 if (variable == null) {
-                    LOGGER.error("Could not find variable \"" + variablesNames[i] + "\"!");
+                    LOGGER.error("Could not find variable \"" + variablesNames[i] + "\".");
+                    VisNow.get().userMessageSend(null, "Error reading file", "Could not find variable \"" + variablesNames[i] + "\".", Level.ERROR);
                     return null;
                 }
 
@@ -587,22 +604,25 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                 if (dims == null) {
                     Pair<int[], Boolean> p = extractDimsAndTimeDependency(dimensions);
                     if (p == null) {
-                        LOGGER.error("Only 1D, 2D and 3D variables are supported!");
+                        LOGGER.error("Only 1D, 2D and 3D variables are supported.");
+                        VisNow.get().userMessageSend(null, "Error reading file", "Only 1D, 2D and 3D variables are supported.", Level.ERROR);
                         return null;
                     }
                     dims = p.getLeft();
                     isTimeDependent = p.getRight();
-                    outField = new RegularField(dims);
+                    field = new RegularField(dims);
                 }
 
                 Array ucarArray = variable.read();
                 if (ucarArray == null) {
-                    LOGGER.error("Could not read array \"" + variablesNames[i] + "\"!");
+                    LOGGER.error("Could not read array \"" + variablesNames[i] + "\".");
+                    VisNow.get().userMessageSend(null, "Error reading file", "Could not read array \"" + variablesNames[i] + "\".", Level.ERROR);
                     return null;
                 }
                 ArrayList<LargeArray> la_list = ucarArrayToLargeArrays(ucarArray, dims, isTimeDependent);
                 if (la_list == null || la_list.isEmpty()) {
-                    LOGGER.error("Could not convert array \"" + variablesNames[i] + "\"!");
+                    LOGGER.error("Could not convert array \"" + variablesNames[i] + "\".");
+                    VisNow.get().userMessageSend(null, "Error reading file", "Could not convert array \"" + variablesNames[i] + "\".", Level.ERROR);
                     return null;
                 }
                 String unit = variable.getUnitsString();
@@ -615,17 +635,19 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                         timeSeries.add((float) j);
                     }
                     TimeData td = new TimeData(timeSeries, la_list, 0);
-                    outField.addComponent(DataArray.create(td, 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
+                    field.addComponent(DataArray.create(td, 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
                 } else {
-                    outField.addComponent(DataArray.create(la_list.get(0), 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
+                    field.addComponent(DataArray.create(la_list.get(0), 1, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
                 }
             }
 
             if (dataFile != null) {
                 dataFile.close();
             }
-            return outField;
+            return field;
         } catch (IOException e) {
+            LOGGER.error("Could not read file " + filename);
+            VisNow.get().userMessageSend(null, "Error reading file", "File " + filename + " is not supported.", Level.ERROR);
             return null;
         }
     }
