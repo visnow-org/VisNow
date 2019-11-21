@@ -56,9 +56,9 @@ import pl.edu.icm.jscic.utils.PhysicalConstants;
  */
 public class ArrayExpressionParser
 {
+    private static enum TOKEN {VAR, NUM, LEFT_BR, RIGHT_BR, FUN, OPER, COMMA, UNKNOWN};
 
     private static final Logger LOGGER = Logger.getLogger(ArrayExpressionParser.class);
-
     private final boolean doublePrecision;
     private final boolean ignoreUnits;
     private final Map<String, DataArray> VARIABLES = new HashMap<>();
@@ -82,34 +82,60 @@ public class ArrayExpressionParser
         }
         VARIABLES.putAll(variables);
     }
+    
+    private TOKEN tokenType(String s)
+    {
+        if (s.equals("("))
+            return TOKEN.LEFT_BR;
+        if (s.equals(")"))
+            return TOKEN.RIGHT_BR;
+        if (s.equals(","))
+            return TOKEN.COMMA;      
+        try {
+            Double.parseDouble(s);
+            return TOKEN.NUM;        
+        } catch (NumberFormatException e) {
+        }
+        if (s.length() == 1 && s.matches("[+\\-*/<>^~]") ||
+            s.equals("<=") || s.equals(">=") || 
+            s.equals("==") || s.equals("!="))
+            return TOKEN.OPER;
+        if (VARIABLES.containsKey(s))
+            return TOKEN.VAR;
+        if (isOperator(s))
+            return TOKEN.FUN;
+        return TOKEN.UNKNOWN;
+    }
 
-    public static String[] infixToRPN(String[] inputTokens)
+    public String[] infixToRPN(String[] inputTokens)
     {
         ArrayList<String> out = new ArrayList<>();
         Stack<String> stack = new Stack<>();
-        for (String token : inputTokens) {
-            if (isOperator(token)) {
-                while (!stack.empty() && isOperator(stack.peek())) {
-                    if ((isAssociative(token, LEFT_ASSOC) &&
-                        cmpPrecedence(token, stack.peek()) <= 0) ||
-                        (isAssociative(token, RIGHT_ASSOC) &&
-                        cmpPrecedence(token, stack.peek()) < 0)) {
-                        out.add(stack.pop());
-                        continue;
-                    }
-                    break;
-                }
-                stack.push(token);
-            } else if (token.equals("(")) {
-                stack.push(token); //
-            } else if (token.equals(")")) {
-                while (!stack.empty() && !stack.peek().equals("(")) {
-                    out.add(stack.pop());
-                }
-                stack.pop();
-            } else if (!token.equals(",")) {
-                out.add(token);
-            }
+        for (String token : inputTokens) 
+            switch (tokenType(token)) {
+                
+//            if (isOperator(token)) {
+//                while (!stack.empty() && isOperator(stack.peek())) {
+//                    if ((isAssociative(token, LEFT_ASSOC) &&
+//                        cmpPrecedence(token, stack.peek()) <= 0) ||
+//                        (isAssociative(token, RIGHT_ASSOC) &&
+//                        cmpPrecedence(token, stack.peek()) < 0)) {
+//                        out.add(stack.pop());
+//                        continue;
+//                    }
+//                    break;
+//                }
+//                stack.push(token);
+//            } else if (token.equals("(")) {
+//                stack.push(token); //
+//            } else if (token.equals(")")) {
+//                while (!stack.empty() && !stack.peek().equals("(")) {
+//                    out.add(stack.pop());
+//                }
+//                stack.pop();
+//            } else if (!token.equals(",")) {
+//                out.add(token);
+//            }
         }
         while (!stack.empty()) {
             out.add(stack.pop());

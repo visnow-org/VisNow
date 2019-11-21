@@ -317,6 +317,38 @@ public enum Operator {
                 }
             },
         //</editor-fold>
+    MIN   ("min",   15, 2, 0) 
+        //<editor-fold defaultstate="collapsed"> 
+            {
+                @Override
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
+                {
+                    BinaryOperator<Float> fun = (x, y)-> x < y ? x : y;
+                    BinaryOperator<float[]> cplxFun = (x, y)-> new float[]{(float)Math.atan2(x[0], y[0]), (float)Math.atan2(x[1], y[1])};
+                    if (doublePrecision) {
+                        return DataArrayArithmetics.atanD(args[0], ignoreUnits);
+                    } else {
+                        return evaluate2ArgFunction(args[0], args[1], ignoreUnits, fun, cplxFun);
+                    }
+                }
+            },
+        //</editor-fold>
+    MAx   ("max",   15, 2, 0) 
+        //<editor-fold defaultstate="collapsed"> 
+            {
+                @Override
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
+                {
+                    BinaryOperator<Float> fun = (x, y)-> x > y ? x : y;
+                    BinaryOperator<float[]> cplxFun = (x, y)-> new float[]{(float)Math.atan2(x[0], y[0]), (float)Math.atan2(x[1], y[1])};
+                    if (doublePrecision) {
+                        return DataArrayArithmetics.atanD(args[0], ignoreUnits);
+                    } else {
+                        return evaluate2ArgFunction(args[0], args[1], ignoreUnits, fun, cplxFun);
+                    }
+                }
+            },
+        //</editor-fold>
     SIG   ("signum",15, 1, 0) 
         //<editor-fold defaultstate="collapsed"> 
             {
@@ -560,6 +592,7 @@ public enum Operator {
         this.associativity = associativity;
     }
 
+    @Override
     public String toString()
     {
         return symbol;
@@ -1351,7 +1384,6 @@ public enum Operator {
     }
         //</editor-fold>
     
-    
 
         //<editor-fold defaultstate="collapsed"> 
     /**
@@ -1431,7 +1463,48 @@ public enum Operator {
             for (Float time : timeSeries) {
                 LargeArray a = td1.getPhysicalValue(time, physMappingCoeffs1);
                 LargeArray b = td2.getPhysicalValue(time, physMappingCoeffs2);
-                dataSeries.add(LargeArrayArithmetics.add(a, b, out_type));
+                long length = a.length();
+                
+                final LargeArray res = LargeArrayUtils.create(out_type, b.length(), false);
+                int nthreads = (int) FastMath.min(length, ConcurrencyUtils.getNumberOfThreads());
+                if (out_type == LargeArrayType.FLOAT) {
+                    if (nthreads < 2 || length < ConcurrencyUtils.getConcurrentThreshold()) {
+                        for (long i = 0; i < length; i++) {
+                            for (int v = 0; v < veclen2; v++) {
+                                res.setFloat(i * veclen2 + v, fun.apply(a.getFloat(i), b.getFloat(i * veclen2 + v)));
+                            }
+                        }
+                    } else {
+                        long k = length / nthreads;
+                        Future[] threads = new Future[nthreads];
+                        for (int j = 0; j < nthreads; j++) {
+                            final long firstIdx = j * k;
+                            final long lastIdx = (j == nthreads - 1) ? length : firstIdx + k;
+                            threads[j] = ConcurrencyUtils.submit(new Runnable()
+                            {
+                                @Override
+                                public void run()
+                                {
+                                    for (long k = firstIdx; k < lastIdx; k++) {
+                                        for (int v = 0; v < veclen2; v++) {
+                                            res.setFloat(k * veclen2 + v, fun.apply(a.getFloat(k), b.getFloat(k * veclen2 + v)));
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                        try {
+                            ConcurrencyUtils.waitForCompletion(threads);
+                        } catch (InterruptedException | ExecutionException ex) {
+                            for (long i = 0; i < length; i++) {
+                                for (int v = 0; v < veclen2; v++) {
+                                    res.setFloat(i * veclen2 + v, fun.apply(a.getFloat(i), b.getFloat(i * veclen2 + v)));
+                                }
+                            }
+                        }
+                    }
+                dataSeries.add(res);
+                }
             }
         } else if (veclen1 == 1) {
             for (Float time : timeSeries) {

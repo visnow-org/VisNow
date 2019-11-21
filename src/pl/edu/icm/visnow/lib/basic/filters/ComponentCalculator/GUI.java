@@ -868,7 +868,7 @@ public class GUI extends javax.swing.JPanel
         operatorsPanel.setMinimumSize(new java.awt.Dimension(200, 150));
         operatorsPanel.setOpaque(false);
         operatorsPanel.setPreferredSize(new java.awt.Dimension(200, 150));
-        operatorsPanel.setLayout(new java.awt.GridLayout(5, 5));
+        operatorsPanel.setLayout(new java.awt.GridLayout(6, 5));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
