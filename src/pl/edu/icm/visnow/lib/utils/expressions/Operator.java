@@ -569,7 +569,6 @@ public enum Operator {
 
     public static final int LEFT_ASSOC = 0;
     public static final int RIGHT_ASSOC = 1;
-    
     public static final Map<String, Operator> operatorByName = new HashMap<>();
     static 
     {
@@ -602,10 +601,17 @@ public enum Operator {
     {
         return precedence;
     }
-
+    
     public int getNArguments()
     {
         return nArguments;
+    }
+    
+    public static int getNArguments(String token)
+    {
+        if (isOperator(token))
+            return getOperator(token).getNArguments();
+        return -1;
     }
 
     public int getAssociativity()

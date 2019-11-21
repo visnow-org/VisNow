@@ -56,7 +56,9 @@ import pl.edu.icm.jscic.utils.PhysicalConstants;
  */
 public class ArrayExpressionParser
 {
-    private static enum TOKEN {VAR, NUM, LEFT_BR, RIGHT_BR, FUN, OPER, COMMA, UNKNOWN};
+    private static enum TOKEN {VARIABLE, NUMBER, 
+                               LEFT_PARENTHESIS, RIGHT_PARENTHESIS, 
+                               FUNCTION, OPERATOR, COMMA, UNKNOWN};
 
     private static final Logger LOGGER = Logger.getLogger(ArrayExpressionParser.class);
     private final boolean doublePrecision;
@@ -72,8 +74,8 @@ public class ArrayExpressionParser
         ArrayList<String> vars = new ArrayList<>();
         vars.addAll(variables.keySet());
         VARIABLES.put("PI", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, PI));
-        VARIABLES.put("E", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
-        VARIABLES.put("I", DataArray.createConstant(DataArrayType.FIELD_DATA_COMPLEX, dataSize, new float[] { 0f, 1f}));
+        VARIABLES.put("E",  DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
+        VARIABLES.put("I",  DataArray.createConstant(DataArrayType.FIELD_DATA_COMPLEX, dataSize, new float[] { 0f, 1f}));
         for (PhysicalConstants var : PhysicalConstants.values()) {
             VARIABLES.put(var.getSymbol(), DataArray.createConstant(doublePrecision ? 
                                                                     DataArrayType.FIELD_DATA_DOUBLE : 
@@ -83,63 +85,96 @@ public class ArrayExpressionParser
         VARIABLES.putAll(variables);
     }
     
-    private TOKEN tokenType(String s)
+    private static TOKEN tokenType(String s, Map<String, DataArray> VARIABLES)
     {
         if (s.equals("("))
-            return TOKEN.LEFT_BR;
+            return TOKEN.LEFT_PARENTHESIS;
         if (s.equals(")"))
-            return TOKEN.RIGHT_BR;
+            return TOKEN.RIGHT_PARENTHESIS;
         if (s.equals(","))
             return TOKEN.COMMA;      
         try {
             Double.parseDouble(s);
-            return TOKEN.NUM;        
+            return TOKEN.NUMBER;        
         } catch (NumberFormatException e) {
         }
         if (s.length() == 1 && s.matches("[+\\-*/<>^~]") ||
             s.equals("<=") || s.equals(">=") || 
             s.equals("==") || s.equals("!="))
-            return TOKEN.OPER;
+            return TOKEN.OPERATOR;
         if (VARIABLES.containsKey(s))
-            return TOKEN.VAR;
+            return TOKEN.VARIABLE;
         if (isOperator(s))
-            return TOKEN.FUN;
+            return TOKEN.FUNCTION;
         return TOKEN.UNKNOWN;
     }
+    
+    public static int getPrecedence(String s)
+    {
+        if (Operator.isOperator(s))
+            return Operator.getOperator(s).getPrecedence();
+        return -1;
+    }
 
-    public String[] infixToRPN(String[] inputTokens)
+    private static void addArgumentsCounts(String[] inputTokens, int position, ArrayList<String> out)
+    {
+        for (int i = position; i < inputTokens.length; i++) {
+            String inputToken = inputTokens[i];
+            if (Operator.isOperator(inputToken) && Operator.getNArguments(inputToken) == Integer.MAX_VALUE)
+            {
+                
+            }
+            
+        }
+    }
+
+    public static String[] infixToRPN(String[] inputTokens, Map<String, DataArray> VARIABLES)
     {
         ArrayList<String> out = new ArrayList<>();
         Stack<String> stack = new Stack<>();
         for (String token : inputTokens) 
-            switch (tokenType(token)) {
-                
-//            if (isOperator(token)) {
-//                while (!stack.empty() && isOperator(stack.peek())) {
-//                    if ((isAssociative(token, LEFT_ASSOC) &&
-//                        cmpPrecedence(token, stack.peek()) <= 0) ||
-//                        (isAssociative(token, RIGHT_ASSOC) &&
-//                        cmpPrecedence(token, stack.peek()) < 0)) {
-//                        out.add(stack.pop());
-//                        continue;
-//                    }
-//                    break;
-//                }
-//                stack.push(token);
-//            } else if (token.equals("(")) {
-//                stack.push(token); //
-//            } else if (token.equals(")")) {
-//                while (!stack.empty() && !stack.peek().equals("(")) {
-//                    out.add(stack.pop());
-//                }
-//                stack.pop();
-//            } else if (!token.equals(",")) {
-//                out.add(token);
-//            }
-        }
-        while (!stack.empty()) {
+            switch (tokenType(token, VARIABLES)) {
+                case NUMBER:
+                case VARIABLE:
+                    out.add(token);
+                    break;
+                case COMMA:
+                    break;
+                case FUNCTION:
+                    stack.push(token);
+                    break;
+                case OPERATOR:
+                    while (!stack.empty()) {
+                        String tokenFromStack = stack.peek();
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, VARIABLES);
+                        if (tokenFromStackType == TOKEN.FUNCTION ||
+                            tokenFromStackType == TOKEN.OPERATOR &&
+                                (getPrecedence(token) < getPrecedence(tokenFromStack) ||
+                                 getPrecedence(token) == getPrecedence(tokenFromStack) &&
+                                 Operator.isAssociative(tokenFromStack, LEFT_ASSOC))) 
+                            out.add(stack.pop());
+                        else
+                            break;
+                    }
+                    stack.push(token);
+                    break;
+                case LEFT_PARENTHESIS:
+                    stack.push(token);
+                    break;
+                case RIGHT_PARENTHESIS:
+                    while (!stack.empty()) {
+                        String tokenFromStack = stack.pop();
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, VARIABLES);
+                        if (tokenFromStackType == TOKEN.LEFT_PARENTHESIS)
+                            break;
+                        out.add(tokenFromStack);
+                    }
+                    if (tokenType(stack.peek(), VARIABLES) == TOKEN.FUNCTION)
+                        out.add(stack.pop());
+                    break;
+            }
+        while (!stack.empty())
             out.add(stack.pop());
-        }
         String[] output = new String[out.size()];
         return out.toArray(output);
     }
@@ -152,6 +187,11 @@ public class ArrayExpressionParser
         } catch (NumberFormatException ex) {
             return false;
         }
+    }
+    
+    public static boolean isVariable(String token, Map<String, DataArray> VARIABLES)
+    {
+        return VARIABLES.containsKey(token);
     }
 
     public boolean isVariable(String token)
@@ -245,11 +285,10 @@ public class ArrayExpressionParser
 
     public DataArray evaluateExpr(String expr)
     {
-
         String str = preprocessExpr(expr);
         LOGGER.debug(str);
         String[] input = str.split(" +");
-        String[] output = infixToRPN(input);
+        String[] output = infixToRPN(input, VARIABLES);
         for (String token : output) 
             LOGGER.debug(token + " ");
         return RPNtoDataArray(output);
@@ -274,7 +313,7 @@ public class ArrayExpressionParser
                     .replaceAll(" +", " ");
     }
 
-    private int interpretVindex(String var)
+    private static int interpretVindex(String var)
     {
         if (var.contains(".")) {
             String subVarName = var.substring(var.indexOf(".") + 1, var.length());
@@ -300,23 +339,19 @@ public class ArrayExpressionParser
     public static String[] listVariablesInUse(String[] vars, String[] expressions)
     {
         Map<String, DataArray> variables = new HashMap<>();
-        for (int i = 0; i < vars.length; i++) {
-            variables.put(vars[i], null);
-        }
+        for (String var : vars) 
+            variables.put(var, null);
         ArrayList<String> out = new ArrayList<>();
-        for (int n = 0; n < expressions.length; n++) {
-            String expr = expressions[n];
+        for (String expr : expressions) {
             String str = preprocessExpr(expr);
             String[] input = str.split(" ");
             Map<String, DataArray> tokens = new HashMap<>();
-            for (int i = 0; i < input.length; i++) {
-                tokens.put(input[i], null);
-            }
+            for (String input1 : input) 
+                tokens.put(input1, null);
 
-            for (int i = 0; i < vars.length; i++) {
-                if (tokens.containsKey(vars[i]))
-                    out.add(vars[i]);
-            }
+            for (String var : vars) 
+                if (tokens.containsKey(var)) 
+                    out.add(var);
         }
 
         String[] tmp = new String[out.size()];
@@ -324,5 +359,24 @@ public class ArrayExpressionParser
             tmp[i] = out.get(i);
         }
         return tmp;
+    }
+    
+    public static final void main(String[] args)
+    {
+        Map<String, DataArray> VARIABLES = new HashMap<>();
+        VARIABLES.put("a", null);
+        VARIABLES.put("b", null);
+        VARIABLES.put("c", null);
+        VARIABLES.put("d", null);
+        VARIABLES.put("aa_a", null);
+        String in = "atan2(max(a,b),min(b,c))";
+        System.out.println(in);
+        String str = preprocessExpr(in);
+        System.out.println(str);
+        String[] input = str.split(" +");
+        String[] output = infixToRPN(input, VARIABLES);
+        for (int i = 0; i < output.length; i++)
+            System.out.print(output[i] + " ");
+        System.out.println("");
     }
 }
