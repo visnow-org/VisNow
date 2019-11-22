@@ -39,6 +39,7 @@ package pl.edu.icm.visnow.lib.utils.expressions;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Scanner;
 import java.util.Stack;
 import static pl.edu.icm.visnow.lib.utils.expressions.Operator.*;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -115,21 +116,61 @@ public class ArrayExpressionParser
             return Operator.getOperator(s).getPrecedence();
         return -1;
     }
-
-    private static void addArgumentsCounts(String[] inputTokens, int position, ArrayList<String> out)
+    
+    private static int countArguments(String[] inputTokens, int position, ArrayList<String> out)
     {
-        for (int i = position; i < inputTokens.length; i++) {
+        int level = -1;
+        int count = 0;
+        int i;
+        for (i = position; i < inputTokens.length; i++) {
             String inputToken = inputTokens[i];
-            if (Operator.isOperator(inputToken) && Operator.getNArguments(inputToken) == Integer.MAX_VALUE)
-            {
-                
+            if (inputToken.equals("(")) {
+                level += 1;
+                out.add(inputToken);
             }
-            
+            else if (inputToken.equals(",")) { 
+                if (level == 0)
+                    count += 1;
+                out.add(inputToken);
+            }
+            else if (inputToken.equals(")")) {
+                level -= 1;
+                if (level < 0) {
+                    out.add(",");
+                    out.add("" + (count + 1));
+                    out.add(")");
+                    break;
+                }
+                else
+                    out.add(inputToken);
+            }
+            else if (Operator.isOperator(inputToken) && Operator.getNArguments(inputToken) == Integer.MAX_VALUE) {
+                out.add(inputToken);
+                i = countArguments(inputTokens, i + 1, out);
+            }
+            else
+                out.add(inputToken);
         }
+        return i;
     }
 
-    public static String[] infixToRPN(String[] inputTokens, Map<String, DataArray> VARIABLES)
+    private static String[] addArgumentsCounts(String[] inputTokens)
     {
+        ArrayList<String> out = new ArrayList<>();
+        for (int i = 0; i < inputTokens.length; i++) {
+            String inputToken = inputTokens[i];
+            out.add(inputToken);
+            if (Operator.isOperator(inputToken) && Operator.getNArguments(inputToken) == Integer.MAX_VALUE)
+                i = countArguments(inputTokens, i + 1, out);
+        }
+        String[] output = new String[out.size()];
+        out.toArray(output);
+        return output;
+    }
+
+    public static String[] infixToRPN(String[] input, Map<String, DataArray> VARIABLES)
+    {
+        String[] inputTokens = addArgumentsCounts(input);
         ArrayList<String> out = new ArrayList<>();
         Stack<String> stack = new Stack<>();
         for (String token : inputTokens) 
@@ -137,8 +178,6 @@ public class ArrayExpressionParser
                 case NUMBER:
                 case VARIABLE:
                     out.add(token);
-                    break;
-                case COMMA:
                     break;
                 case FUNCTION:
                     stack.push(token);
@@ -161,6 +200,15 @@ public class ArrayExpressionParser
                 case LEFT_PARENTHESIS:
                     stack.push(token);
                     break;
+                case COMMA:
+                    while (!stack.empty()) {
+                        String tokenFromStack = stack.peek();
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, VARIABLES);
+                        if (tokenFromStackType == TOKEN.LEFT_PARENTHESIS)
+                            break;
+                        out.add(stack.pop());
+                    }
+                    break;
                 case RIGHT_PARENTHESIS:
                     while (!stack.empty()) {
                         String tokenFromStack = stack.pop();
@@ -176,6 +224,9 @@ public class ArrayExpressionParser
         while (!stack.empty())
             out.add(stack.pop());
         String[] output = new String[out.size()];
+        for (int i = 0; i < output.length; i++)
+            System.out.print(out.get(i) + " ");
+        System.out.println("");
         return out.toArray(output);
     }
 
@@ -206,11 +257,15 @@ public class ArrayExpressionParser
 
         //TODO introduce chunks
         for (String token : tokens) {
-            if (!isOperator(token)) {
+            if (!isOperator(token)) 
                 stack.push(token);
-            } else {
+            else {
                 Operator op = getOperator(token);
-                DataArray[] args = new DataArray[op.getNArguments()];
+                int nArguments = op.getNArguments();
+                if (op.getNArguments() == Integer.MAX_VALUE) 
+                    nArguments = Integer.parseInt((String)stack.pop());
+                    
+                DataArray[] args = new DataArray[nArguments];
                 Object tmp;
                 String var;
                 for (int i = 0; i < args.length; i++) {
@@ -223,8 +278,8 @@ public class ArrayExpressionParser
                     } else if (tmp instanceof DataArray) {
                         args[i] = (DataArray) tmp;
                     } else if (tmp instanceof String && isNumeric((String) tmp)) {
-                        args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, 
-                                                           dataSize, Double.valueOf((String) tmp));
+                        args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT,
+                                dataSize, Double.valueOf((String) tmp));
                     } else {
                         throw new IllegalArgumentException("ERROR evaluating expression");
                     }
@@ -368,15 +423,22 @@ public class ArrayExpressionParser
         VARIABLES.put("b", null);
         VARIABLES.put("c", null);
         VARIABLES.put("d", null);
-        VARIABLES.put("aa_a", null);
-        String in = "atan2(max(a,b),min(b,c))";
-        System.out.println(in);
-        String str = preprocessExpr(in);
-        System.out.println(str);
-        String[] input = str.split(" +");
-        String[] output = infixToRPN(input, VARIABLES);
-        for (int i = 0; i < output.length; i++)
-            System.out.print(output[i] + " ");
-        System.out.println("");
+        VARIABLES.put("u", null);    
+        do {
+            System.out.print("Enter expression: ");
+            Scanner scanner = new Scanner(System. in);
+            String in = scanner. nextLine(); 
+            if (in.isEmpty())
+                break;
+            System.out.println(in);
+            String str = preprocessExpr(in);
+            System.out.println(str);
+            String[] input = str.split(" +");
+            String[] output = infixToRPN(input, VARIABLES);
+            for (int i = 0; i < output.length; i++)
+                System.out.print(output[i] + " ");
+            System.out.println("");
+        }
+        while (true);
     }
 }
