@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ along with GNU Classpath; see the file COPYING.  If not, write to the 
+ University of Warsaw, Interdisciplinary Centre for Mathematical and 
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -34,6 +35,8 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils.expressions;
 
 import java.util.ArrayList;
@@ -50,9 +53,11 @@ import pl.edu.icm.jscic.utils.PhysicalConstants;
 
 /**
  *
- * @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM based
- * on:
+ * @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM 
+ * based on:
  * http://www.technical-recipes.com/2011/a-mathematical-expression-parser-in-java-and-cpp
+ * modified by:
+ * Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
  *
  */
 public class ArrayExpressionParser
@@ -224,9 +229,6 @@ public class ArrayExpressionParser
         while (!stack.empty())
             out.add(stack.pop());
         String[] output = new String[out.size()];
-        for (int i = 0; i < output.length; i++)
-            System.out.print(out.get(i) + " ");
-        System.out.println("");
         return out.toArray(output);
     }
 
@@ -253,7 +255,7 @@ public class ArrayExpressionParser
     public DataArray RPNtoDataArray(String[] tokens)
     {
 
-        Stack<Object> stack = new Stack<>();
+         Stack<Object> stack = new Stack<>();
 
         //TODO introduce chunks
         for (String token : tokens) {

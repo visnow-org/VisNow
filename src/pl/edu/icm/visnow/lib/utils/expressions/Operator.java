@@ -47,14 +47,12 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.function.Function;
 import java.util.function.BiPredicate;
-import java.util.function.BinaryOperator;
 import org.apache.commons.math3.util.FastMath;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.ConcurrencyUtils;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayArithmetics;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.TimeData;
@@ -69,6 +67,8 @@ import pl.edu.icm.jscic.utils.UnitUtils;
  * @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM 
  * based on:
  * http://www.technical-recipes.com/2011/a-mathematical-expression-parser-in-java-and-cpp
+ * modified by:
+ * Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
  * 
  */
 
@@ -1362,7 +1362,7 @@ public enum Operator {
                 throw new IllegalArgumentException("Incompatible or invalid units: " + unit + " and " + dataArray.getUnit());
         }
 
-        ArrayList<Float> timeSeries = new ArrayList<Float>();
+        ArrayList<Float> timeSeries = new ArrayList<>();
         for (DataArray dataArray : dataArrays) 
             timeSeries.addAll((ArrayList<Float>) dataArray.getTimeData().getTimesAsList().clone());
         ArrayList<Float> outTimeSeries = new ArrayList(new TreeSet<>(timeSeries));
@@ -1401,7 +1401,7 @@ public enum Operator {
                                     double[] args = new double[nData];
                                     for (int v = 0; v < nData; v++) 
                                         args[nData - v - 1] = dataVals[v].getDouble(i);
-                                        res.setDouble(i, dblFun.apply(args));
+                                    res.setDouble(i, dblFun.apply(args));
                                 }
                             }
                         });
