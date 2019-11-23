@@ -73,8 +73,8 @@ import pl.edu.icm.jscic.utils.UnitUtils;
  */
 
 public enum Operator {
-//        symbol  prec arg assoc    
-    SUM   ("+",      3, 2, 0)
+//        symbol  precedence arguments associativity    tooltip
+    SUM   ("+",            3,        2,            0,   "")
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -85,7 +85,7 @@ public enum Operator {
                 }       
             },
         //</editor-fold>
-    DIFF  ("-",      3, 2, 0) 
+    DIFF  ("-",            3,        2,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -96,7 +96,7 @@ public enum Operator {
                 }       
            },
         //</editor-fold>
-    MULT  ("*",      5, 2, 0) 
+    MULT  ("*",            5,        2,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -107,7 +107,7 @@ public enum Operator {
                 }       
             },
         //</editor-fold>
-    DIV   ("/",      5, 2, 0) 
+    DIV   ("/",            5,        2,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -118,7 +118,7 @@ public enum Operator {
                 }       
             },
         //</editor-fold>
-    POV   ("^",     10, 2, 1) 
+    POV   ("^",           10,        2,            1,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -134,7 +134,7 @@ public enum Operator {
                 }       
             },
         //</editor-fold>
-    NEG   ("~",      8, 1, 0) 
+    NEG   ("~",            8,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -148,7 +148,7 @@ public enum Operator {
                 }
            },
         //</editor-fold>
-    SQRT  ("sqrt",  15, 1, 0) 
+    SQRT  ("sqrt",        15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -162,7 +162,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LOG   ("log",   15, 1, 0) 
+    LOG   ("log",         15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -176,7 +176,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LOG10 ("log10", 15, 1, 0) 
+    LOG10 ("log10",       15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -190,7 +190,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    EXP   ("exp",   15, 1, 0) 
+    EXP   ("exp",         15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -204,7 +204,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ABS   ("abs",   15, 1, 0) 
+    ABS   ("abs",         15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -218,7 +218,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SIN   ("sin",   15, 1, 0) 
+    SIN   ("sin",         15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -232,7 +232,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    COS   ("cos",   15, 1, 0) 
+    COS   ("cos",         15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -246,7 +246,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    TAN   ("tan",   15, 1, 0) 
+    TAN   ("tan",         15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -260,7 +260,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ASIN  ("asin",  15, 1, 0) 
+    ASIN  ("asin",        15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -274,7 +274,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ACOS  ("acos",  15, 1, 0) 
+    ACOS  ("acos",        15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -288,7 +288,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ATAN  ("atan",  15, 1, 0) 
+    ATAN  ("atan",        15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -302,7 +302,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ATAN2 ("atan2", 15, 2, 0) 
+    ATAN2 ("atan2",       15,        2,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -314,7 +314,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MIN   ("min",   15, Integer.MAX_VALUE, 0) 
+    MIN   ("min",         15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -326,7 +326,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MAx   ("max",   15, Integer.MAX_VALUE, 0) 
+    MAx   ("max",         15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -338,7 +338,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SIG   ("signum",15, 1, 0) 
+    SIG   ("signum",      15,        1,            0,   "only numeric, not complex arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
             @Override
@@ -352,7 +352,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LT    ("<",      2, 2, 0) 
+    LT    ("<",            2,        2,            0,   "only numeric, not complex arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -364,7 +364,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    GT    (">",      2, 2, 0) 
+    GT    (">",            2,        2,            0,   "only numeric, not complex arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -376,7 +376,7 @@ public enum Operator {
                 }
             },
         //</editor-fold> 
-    LE    ("<=",     2, 2, 0) 
+    LE    ("<=",           2,        2,            0,   "only numeric, not complex arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -388,7 +388,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    GE    (">=",     2, 2, 0) 
+    GE    (">=",           2,        2,            0,   "only numeric, not complex arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -400,7 +400,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    EQ    ("==",     2, 2, 0)
+    EQ    ("==",           2,        2,            0,   "")
         //<editor-fold defaultstate="collapsed"> 
              {
                 @Override
@@ -413,7 +413,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    NEQ   ("!=",     2, 2, 0) 
+    NEQ   ("!=",           2,        2,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -426,7 +426,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    AVG   ("avg",   15, 1, 0) 
+    AVG   ("avg",         15,        1,            0,   "generates constant component") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -477,7 +477,7 @@ public enum Operator {
                 }
             },
             //</editor-fold>
-    STDDEV("stddev",15, 1, 0) 
+    STDDEV("stddev",      15,        1,            0,   "generates constant component") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -528,7 +528,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    RAND  ("rand",  15, 0, 0) 
+    RAND  ("rand",        15,        0,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -545,7 +545,7 @@ public enum Operator {
 
             },
         //</editor-fold>
-    VECT("vect",     1, Integer.MAX_VALUE, 0) 
+    VECT("vect",           1, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -570,20 +570,27 @@ public enum Operator {
     private final int precedence;
     private final int nArguments;
     private final int associativity; 
+    private final String tooltip;
 
     abstract public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args);
 
-    Operator(String symbol, int precedence, int nArguments, int associativity) {
-        this.symbol = symbol;
-        this.precedence = precedence;
-        this.nArguments = nArguments;
+    Operator(String symbol, int precedence, int nArguments, int associativity, String tooltip) {
+        this.symbol        = symbol;
+        this.precedence    = precedence;
+        this.nArguments    = nArguments;
         this.associativity = associativity;
+        this.tooltip       = tooltip;
     }
 
     @Override
     public String toString()
     {
         return symbol;
+    }
+
+    public String getTooltip()
+    {
+        return tooltip;
     }
 
     public int getPrecedence()
