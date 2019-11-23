@@ -44,11 +44,14 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LongLargeArray;
+import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -62,7 +65,6 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.utils.StringUtils;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.expressions.ArrayExpressionParser;
 import pl.edu.icm.visnow.lib.utils.expressions.Operator;
@@ -353,9 +355,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         String[] exprNames = new String[expressions.size()];
         String[] exprExpr = new String[expressions.size()];
         for (int i = 0; i < expressions.size(); i++) {
-//            String[] tmpsplit = expressions.get(i).split("=");
-//            exprNames[i] = tmpsplit[0].trim();
-//            exprExpr[i] = tmpsplit[1].trim();
             String tmp = expressions.get(i);
             int eqpos = tmp.indexOf("=");
             exprNames[i] = tmp.substring(0, eqpos).trim();
@@ -381,13 +380,23 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
             DataArray result = parser.evaluateExpr(expr);
             if (result != null) {
-                result.setName(name);
-                out.addComponent(result);
-                vars.put(name, result);
-                if (result.getVectorLength() > 1) {
-                    for (int j = 0; j < result.getVectorLength(); j++) {
-                        vars.put(name + "." + j, result);
+                if ((name.equals("coordinates") || name.equals("coords")) && result.getVectorLength() == 3) {
+                    out.removeCoords();
+                    if (p.get(PRECISION) == Precision.SINGLE) 
+                        out.setCoords(result.getTimeData());
+                    else {
+                        ArrayList<Float> timeList = result.getTimeSeries();
+                        for (int j = 0; j < timeList.size(); j++)
+                            out.setCoords((FloatLargeArray)LargeArrayUtils.convert(result.getRawArray(timeList.get(j)), LargeArrayType.FLOAT), timeList.get(j));
                     }
+                }
+                else {
+                    result.setName(name);
+                    out.addComponent(result);
+                    vars.put(name, result);
+                    if (result.getVectorLength() > 1)
+                        for (int j = 0; j < result.getVectorLength(); j++)
+                            vars.put(name + "." + j, result);
                 }
             }
         }
@@ -425,33 +434,39 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
 
             for (int i = 0; i < expressions.size(); i++) {
-                if (exprExpr[i] == null || exprNames[i] == null) {
+                if (exprExpr[i] == null || exprNames[i] == null) 
                     continue;
-                }
-
                 String name = exprNames[i];
                 String expr = exprExpr[i];
 
-                if (inField.getComponent(name) != null) {
+                if (inField.getComponent(name) != null) 
                     throw new Exception("ERROR: wrong result variable name!");
-                }
+                
                 ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
                 DataArray da = parser.evaluateExpr(expr);
                 if (da != null) {
-                    if (da.hasParent()) {
+                    if (da.hasParent()) 
                         da = da.cloneShallow();
-                    }
-                    da.setName(name);
-                    out.addComponent(da);
-                    vars.put(name, da);
-                    if (da.getVectorLength() > 1) {
-                        for (int j = 0; j < da.getVectorLength(); j++) {
-                            vars.put(name + "." + j, da);
+                    if ((name.equals("coordinates") || name.equals("coords")) && da.getVectorLength() == 3) {
+                        out.removeCoords();
+                        if (p.get(PRECISION) == Precision.SINGLE) 
+                            out.setCoords(da.getTimeData());
+                        else {
+                            ArrayList<Float> timeList = da.getTimeSeries();
+                            for (int j = 0; j < timeList.size(); j++)
+                                out.setCoords((FloatLargeArray)LargeArrayUtils.convert(da.getRawArray(timeList.get(j)), LargeArrayType.FLOAT), timeList.get(j));
                         }
+                    }
+                    else {
+                        da.setName(name);
+                        out.addComponent(da);
+                        vars.put(name, da);
+                        if (da.getVectorLength() > 1) 
+                            for (int j = 0; j < da.getVectorLength(); j++)
+                                vars.put(name + "." + j, da);
                     }
                 }
             }
-
             return out;
         }
     }
