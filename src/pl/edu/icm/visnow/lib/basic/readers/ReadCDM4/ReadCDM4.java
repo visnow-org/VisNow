@@ -68,6 +68,7 @@ import ucar.nc2.NetcdfFile;
 import ucar.ma2.DataType;
 import ucar.ma2.IndexIterator;
 import ucar.nc2.Dimension;
+import ucar.units.Unit;
 
 /**
  * Module providing an interface to NetCDF/HDF data files.
@@ -153,7 +154,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             int length = dim.getLength();
             if (length > 1) {
                 if (dim.getShortName().equalsIgnoreCase("time")) {
-                    isTimeDependent = true;
+                    if (dims_list.size() > 0) {
+                        return null; //Time dimension must be the first dimension with length > 1
+                    }
+                    if (list.size() == 1) { //1D dataset that stores only time variable 
+                        dims_list.add(length);
+                    } else {
+                        isTimeDependent = true;
+                    }
                 } else {
                     dims_list.add(length);
                 }
@@ -183,9 +191,9 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         if (filename == null) {
             return null;
         }
-        
+
         int[] shape;
-        
+
         try {
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
@@ -203,7 +211,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             VisNow.get().userMessageSend(null, "Error reading file", "File " + filename + " is not supported.", Level.ERROR);
             return null;
         }
-        
+
         return shape;
     }
 
@@ -227,7 +235,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNames(String filename)
     {
         String[] out = getVariablesNamesAndDimensions(filename);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -258,10 +266,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNames(String filename, int[] shape) 
+    static String[] getVariablesNames(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensions(filename, shape);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -292,7 +300,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNamesUnescaped(String filename)
     {
         String[] out = getVariablesNamesAndDimensionsUnescaped(filename);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -323,10 +331,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesUnescaped(String filename, int[] shape) 
+    static String[] getVariablesNamesUnescaped(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensionsUnescaped(filename, shape);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -354,7 +362,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensions(String filename) 
+    static String[] getVariablesNamesAndDimensions(String filename)
     {
         return getVariablesNamesAndDimensions(filename, null);
     }
@@ -379,7 +387,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensions(String filename, int[] shape) 
+    static String[] getVariablesNamesAndDimensions(String filename, int[] shape)
     {
         if (filename == null) {
             return null;
@@ -434,10 +442,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensionsUnescaped(String filename) 
+    static String[] getVariablesNamesAndDimensionsUnescaped(String filename)
     {
         String[] out = getVariablesNamesAndDimensions(filename);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -468,10 +476,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensionsUnescaped(String filename, int[] shape) 
+    static String[] getVariablesNamesAndDimensionsUnescaped(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensions(filename, shape);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -516,7 +524,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         long nelements = 1;
         int ntimesteps = 1;
         for (int i = 0; i < dims.length; i++) {
-            nelements *= dims[i];
+            nelements *= (long) dims[i];
         }
         if (isTimeDependent) {
             ntimesteps = (int) (ucarArray.getSize() / nelements);
@@ -568,11 +576,12 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     }
 
     /**
+     * Reads data from a file and stores them in a Field.
      *
-     * @param filename
-     * @param variablesNames
+     * @param filename       Name of CDM4 file (with system path)
+     * @param variablesNames list of variable names
      *
-     * @return
+     * @return a new Field
      */
     public static Field createField(String filename, String[] variablesNames)
     {
@@ -584,7 +593,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
              * not nice, but prevents re-opening of the file. */
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
-           
+
             /* Only regular fields are supported at this time (according to NetCDF Java API ver. 4.3.20). */
             int[] dims = null;
             boolean isTimeDependent = false;
@@ -604,8 +613,8 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                 if (dims == null) {
                     Pair<int[], Boolean> p = extractDimsAndTimeDependency(dimensions);
                     if (p == null) {
-                        LOGGER.error("Only 1D, 2D and 3D variables are supported.");
-                        VisNow.get().userMessageSend(null, "Error reading file", "Only 1D, 2D and 3D variables are supported.", Level.ERROR);
+                        LOGGER.error("Only 1D, 2D and 3D variables of length greater than 1 are supported.");
+                        VisNow.get().userMessageSend(null, "Error reading file", "Only 1D, 2D and 3D variables of length greater than 1 are supported.", Level.ERROR);
                         return null;
                     }
                     dims = p.getLeft();
@@ -625,8 +634,13 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     VisNow.get().userMessageSend(null, "Error reading file", "Could not convert array \"" + variablesNames[i] + "\".", Level.ERROR);
                     return null;
                 }
+                Unit u;
                 String unit = variable.getUnitsString();
-                if (!UnitUtils.isValidUnit(unit)) {
+                try{
+                    u = UnitUtils.getUnit(unit);
+                    unit = u.toString();
+                }
+                catch(Exception e) {
                     unit = "1";
                 }
                 if (isTimeDependent) {
@@ -652,6 +666,13 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         }
     }
 
+    /**
+     * Reads data from a file and stores them in a Field.
+     *
+     * @param params parameters
+     *
+     * @return a new Field
+     */
     public static Field createField(Params params)
     {
         String filename = params.getFilename();
