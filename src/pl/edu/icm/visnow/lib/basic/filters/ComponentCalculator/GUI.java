@@ -435,7 +435,6 @@ public class GUI extends javax.swing.JPanel
         precisionRBG = new javax.swing.ButtonGroup();
         generatorRBG = new javax.swing.ButtonGroup();
         jFrame1 = new javax.swing.JFrame();
-        detachButton = new javax.swing.JButton();
         calculatorPanel = new javax.swing.JPanel();
         generatorPanel = new javax.swing.JPanel();
         generatorLabel = new javax.swing.JLabel();
@@ -483,6 +482,7 @@ public class GUI extends javax.swing.JPanel
         doublePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         jPanel3 = new javax.swing.JPanel();
+        detachButton = new javax.swing.JToggleButton();
 
         jFrame1.setSize(new java.awt.Dimension(300, 600));
         jFrame1.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -493,19 +493,6 @@ public class GUI extends javax.swing.JPanel
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
-
-        detachButton.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
-        detachButton.setText("detach to separate window");
-        detachButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                detachButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(detachButton, gridBagConstraints);
 
         calculatorPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -976,6 +963,14 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel3, gridBagConstraints);
+
+        detachButton.setText("detach calculator to new window");
+        detachButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                detachButtonActionPerformed(evt);
+            }
+        });
+        add(detachButton, new java.awt.GridBagConstraints());
     }// </editor-fold>//GEN-END:initComponents
 
 
@@ -1077,26 +1072,33 @@ public class GUI extends javax.swing.JPanel
         operatorsPanel.setVisible(operatorHeader.isExpanded());
     }//GEN-LAST:event_operatorHeaderUserChangeAction
 
+    private void moveCalcPanelToPanel()
+    {
+        jFrame1.remove(calculatorPanel);
+        jFrame1.setVisible(false);
+        java.awt.GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(calculatorPanel, gridBagConstraints);
+        revalidate();
+    }
+    
     private void jFrame1WindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_jFrame1WindowClosed
-        if (calculatorPanel.getParent() == jFrame1) {
-            jFrame1.remove(calculatorPanel);
-            java.awt.GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
-            gridBagConstraints.gridx = 0;
-            gridBagConstraints.gridy = 1;
-            gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-            gridBagConstraints.weightx = 1.0;
-            add(calculatorPanel, gridBagConstraints);
-            repaint();
-        }
+        detachButton.setSelected(false);
+        moveCalcPanelToPanel();
     }//GEN-LAST:event_jFrame1WindowClosed
 
     private void detachButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_detachButtonActionPerformed
-        if (calculatorPanel.getParent() == this) {
-            this.remove(calculatorPanel);
-            repaint();
+        if (detachButton.isSelected()) {
+            remove(calculatorPanel);
             jFrame1.add(calculatorPanel, BorderLayout.CENTER);
             jFrame1.setVisible(true);
+            revalidate();
         }
+        else
+            moveCalcPanelToPanel();
     }//GEN-LAST:event_detachButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -1106,7 +1108,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JScrollPane constPane;
     private javax.swing.JPanel constPanel;
     private javax.swing.JTable constantsTable;
-    private javax.swing.JButton detachButton;
+    private javax.swing.JToggleButton detachButton;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim1RB;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim2RB;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim3RB;
