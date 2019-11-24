@@ -42,8 +42,6 @@ import java.io.IOException;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.jscic.Field;
@@ -60,6 +58,11 @@ import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.utils.UnitUtils;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.engine.core.ProgressAgent;
+import static pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.ReadCDM4Shared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import ucar.ma2.Array;
@@ -87,31 +90,27 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI computeUI;
-    private Params params;
 
     public ReadCDM4()
     {
-        parameters = params = new pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.Params();
-        params.addChangeListener(new ChangeListener()
+
+        parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void stateChanged(ChangeEvent e)
+            public void parameterChanged(String name)
             {
                 startAction();
             }
         });
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
-                computeUI = new pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.GUI();
-                computeUI.setParams(params);
-
+                computeUI = new GUI();
                 ui.addComputeGUI(computeUI);
-
                 setPanel(ui);
+                computeUI.setParameters(parameters);
             }
         });
     }
@@ -636,11 +635,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                 }
                 Unit u;
                 String unit = variable.getUnitsString();
-                try{
+                try {
                     u = UnitUtils.getUnit(unit);
                     unit = u.toString();
-                }
-                catch(Exception e) {
+                } catch (Exception e) {
                     unit = "1";
                 }
                 if (isTimeDependent) {
@@ -673,28 +671,57 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      *
      * @return a new Field
      */
-    public static Field createField(Params params)
+    public static Field createField(Parameters params)
     {
-        String filename = params.getFilename();
-        String[] variablesNames = params.getVariablesNames();
+        String filename = params.get(FILENAME);
+        String[] variablesNames = params.get(VARIABLE_NAMES);
 
         return createField(filename, variablesNames);
     }
 
     @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return ReadCDM4Shared.getDefaultParameters();
+    }
+
+    @Override
+    protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    {
+        computeUI.updateGUI(clonedParameterProxy);
+    }
+
+    @Override
     public void onActive()
     {
-        setProgress(0.0f);
-
-        outField = createField(params);
-
-        setProgress(1.0f);
-
-        if (outField != null) {
-            setOutputValue("outCDM4Datasets", new VNRegularField((RegularField) outField));
+        ProgressAgent progressAgent = getProgressAgent(100);
+        Parameters p;
+        synchronized (parameters) {
+            p = parameters.getReadOnlyClone();
         }
-        prepareOutputGeometry();
-        show();
+        notifyGUIs(p, false, false);
+
+        progressAgent.setProgress(0.0f);
+
+        if (p.get(FILENAME).isEmpty()) {
+            outField = null;
+            progressAgent.setProgress(1.0);
+            show();
+            setOutputValue("outCDM4Datasets", null);
+            return;
+        } else {
+            outField = createField(p);
+            progressAgent.setProgress(1.0f);
+            if (outField != null) {
+                setOutputValue("outCDM4Datasets", new VNRegularField((RegularField) outField));
+            } else {
+                setOutputValue("outCDM4Datasets", null);
+            }
+            progressAgent.setProgress(0.9);
+            prepareOutputGeometry();
+            progressAgent.setProgress(1.0);
+            show();
+        }
     }
 
     @Override

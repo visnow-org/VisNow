@@ -47,25 +47,27 @@ import java.util.Map;
 import javax.swing.DefaultListModel;
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import static pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.ReadCDM4Shared.*;
 
 import pl.edu.icm.visnow.system.main.VisNow;
-//import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
  * shape = dimension, variables = datasets.
  * <p>
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University, ICM
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class GUI extends javax.swing.JPanel
 {
 
-    private Params params = new Params();
+    private Parameters parameters;
     private String lastPath = null;
 
     private final JFileChooser fileChooser = new JFileChooser();
     private final FileNameExtensionFilter ncFilter = new FileNameExtensionFilter("NetCDF (*.nc, *.nc3, *.nc4, *.cdf)", "nc", "nc3", "nc4", "cdf");
     private final FileNameExtensionFilter hdfFilter = new FileNameExtensionFilter("HDF (*.hdf, *.h4, *.hdf4, *.he2, *.h5, *.hdf5, *.he5)", "hdf", "h4", "hdf4", "he2", "h5", "hdf5", "he5");
-    // TODO: and other, usually more exotic filetypes (like GRIB, BUFR).
 
     /* This maps GUI-like human readable variable names (a string containing brief information of dimensions also)
      * to "official" names, read by NetCDF-Java API. */
@@ -80,6 +82,17 @@ public class GUI extends javax.swing.JPanel
         fileChooser.addChoosableFileFilter(ncFilter);
         fileChooser.addChoosableFileFilter(hdfFilter);
         fileChooser.setFileFilter(ncFilter);
+    }
+
+    void setParameters(Parameters parameters)
+    {
+        this.parameters = parameters;
+    }
+
+    protected void updateGUI(final ParameterProxy p)
+    {
+        filenameField.setText(p.get(FILENAME));
+
     }
 
     /**
@@ -304,8 +317,9 @@ public class GUI extends javax.swing.JPanel
     private void filenameFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_filenameFieldActionPerformed
         String filename = filenameField.getText();
 
-        params.setFilename(filename);
-        params.setVariablesNames(null);
+        parameters.setParameterActive(false);
+        parameters.set(FILENAME, filename, VARIABLE_NAMES, new String[]{});
+        parameters.setParameterActive(true);
 
         initializeStrictNames(filename);
 
@@ -327,8 +341,9 @@ public class GUI extends javax.swing.JPanel
 
             filenameField.setText(path);
 
-            params.setFilename(path);
-            params.setVariablesNames(null);
+            parameters.setParameterActive(false);
+            parameters.set(FILENAME, path, VARIABLE_NAMES, new String[]{});
+            parameters.setParameterActive(true);
 
             initializeStrictNames(path);
 
@@ -337,7 +352,7 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_browseButtonActionPerformed
 
     private void doneButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_doneButtonActionPerformed
-        params.fireStateChanged();
+        parameters.fireParameterChanged(null);
     }//GEN-LAST:event_doneButtonActionPerformed
 
     private void variablesSelectorListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_variablesSelectorListValueChanged
@@ -353,7 +368,9 @@ public class GUI extends javax.swing.JPanel
                 selectedVariableNames[i] = strictName.get((String) selectedVariableNames[i]);
             }
 
-            params.setVariablesNames(selectedVariableNames);
+            parameters.setParameterActive(false);
+            parameters.set(VARIABLE_NAMES, selectedVariableNames);
+            parameters.setParameterActive(true);
 
             if (selectedVariableNames.length > 0) {
                 doneButton.setEnabled(true);
@@ -377,7 +394,7 @@ public class GUI extends javax.swing.JPanel
             doneButton.setEnabled(false);
 
             String selectedVariableName = strictName.get((String) shapeSelectorList.getSelectedValue());
-            String filename = params.getFilename();
+            String filename = parameters.get(FILENAME);
 
             int[] shape = ReadCDM4.getVariableShape(filename, selectedVariableName);
             if (shape != null) {
@@ -408,22 +425,9 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.Box.Filler verticalFiller;
     // End of variables declaration//GEN-END:variables
 
-    /**
-     * @param params the params to set
-     */
-    public void setParams(Params params)
-    {
-        this.params = params;
-        updateGUI();
-    }
-
     void activateOpenDialog()
     {
         browseButtonActionPerformed(null);
     }
 
-    private void updateGUI()
-    {
-        filenameField.setText(params.getFilename());
-    }
 }
