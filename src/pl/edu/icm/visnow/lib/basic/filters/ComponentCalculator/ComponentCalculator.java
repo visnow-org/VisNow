@@ -51,7 +51,6 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LongLargeArray;
-import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -300,7 +299,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 outRegularField = null;
                 outIrregularField = null;
 
-//                if (!expressions.isEmpty())
                 if (inField == null) outField = generateOutField(expressions, p);
                 else outField = calculateOutField(expressions, p);
 
@@ -366,13 +364,15 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         Map<String, DataArray> vars = prepareVariables(out, variablesInUse, p);
 
         for (int i = 0; i < expressions.size(); i++) {
-            if (exprExpr[i] == null || exprNames[i] == null) {
+            if (exprExpr[i] == null || exprNames[i] == null) 
                 continue;
-            }
 
             String name = exprNames[i];
-            String expr = exprExpr[i];
-
+            String[] exprItems = exprExpr[i].split("[\\[\\]]");
+            String expr = exprItems[0];
+            String unit = "1";
+            if (exprItems.length > 1 && exprItems[1] != null && !exprItems[1].isEmpty())
+                unit = exprItems[1];
             if (out.getComponent(name) != null) {
                 throw new Exception("ERROR: wrong result variable name!");
             }
@@ -386,12 +386,21 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                         out.setCoords(result.getTimeData());
                     else {
                         ArrayList<Float> timeList = result.getTimeSeries();
+                        if (!unit.equals("1")) {
+                            String[] coordUnits = unit.split(",");
+                            if (coordUnits.length != 3)
+                                out.setCoordsUnit(coordUnits[0]);
+                            else
+                                out.setCoordsUnits(coordUnits);
+                        }
                         for (int j = 0; j < timeList.size(); j++)
                             out.setCoords((FloatLargeArray)LargeArrayUtils.convert(result.getRawArray(timeList.get(j)), LargeArrayType.FLOAT), timeList.get(j));
                     }
                 }
                 else {
                     result.setName(name);
+                    if (!unit.equals("1"))
+                        result.setUnit(unit);
                     out.addComponent(result);
                     vars.put(name, result);
                     if (result.getVectorLength() > 1)
