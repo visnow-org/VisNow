@@ -836,13 +836,15 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
         exprPanel.add(jLabel1, gridBagConstraints);
 
+        jScrollPane3.setAutoscrolls(true);
         jScrollPane3.setMinimumSize(new java.awt.Dimension(150, 50));
         jScrollPane3.setPreferredSize(new java.awt.Dimension(203, 203));
 
+        expressionsTA.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
         expressionsTA.setText("result = expr");
-        expressionsTA.setMaximumSize(new java.awt.Dimension(2147483647, 460));
-        expressionsTA.setMinimumSize(new java.awt.Dimension(150, 300));
-        expressionsTA.setPreferredSize(new java.awt.Dimension(200, 400));
+        expressionsTA.setMaximumSize(new java.awt.Dimension(1000, 460));
+        expressionsTA.setMinimumSize(new java.awt.Dimension(300, 300));
+        expressionsTA.setPreferredSize(new java.awt.Dimension(600, 400));
         jScrollPane3.setViewportView(expressionsTA);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
