@@ -106,6 +106,7 @@ public class GUI extends javax.swing.JPanel
         verticalFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
+        setMinimumSize(new java.awt.Dimension(180, 600));
         setLayout(new java.awt.GridBagLayout());
 
         chooseFilenameLabel.setText("Choose NetCDF/HDF file:");
@@ -116,7 +117,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(chooseFilenameLabel, gridBagConstraints);
 
-        filenameField.setPreferredSize(new java.awt.Dimension(5, 19));
         filenameField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 filenameFieldActionPerformed(evt);
@@ -152,6 +152,8 @@ public class GUI extends javax.swing.JPanel
         add(identifiedVariablesLabel, gridBagConstraints);
 
         shapeSelectorScrollPane.setFocusable(false);
+        shapeSelectorScrollPane.setMinimumSize(new java.awt.Dimension(150, 200));
+        shapeSelectorScrollPane.setPreferredSize(new java.awt.Dimension(220, 300));
 
         shapeSelectorList.setBackground(new java.awt.Color(238, 238, 238));
         shapeSelectorList.setModel(new javax.swing.AbstractListModel() {
@@ -161,6 +163,9 @@ public class GUI extends javax.swing.JPanel
         });
         shapeSelectorList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         shapeSelectorList.setEnabled(false);
+        shapeSelectorList.setMaximumSize(new java.awt.Dimension(400, 1000));
+        shapeSelectorList.setMinimumSize(new java.awt.Dimension(150, 200));
+        shapeSelectorList.setPreferredSize(new java.awt.Dimension(300, 500));
         shapeSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener() {
             public void valueChanged(javax.swing.event.ListSelectionEvent evt) {
                 shapeSelectorListValueChanged(evt);
@@ -184,6 +189,8 @@ public class GUI extends javax.swing.JPanel
         add(conformingShapeVariablesLabel, gridBagConstraints);
 
         variablesSelectorScrollPane.setEnabled(false);
+        variablesSelectorScrollPane.setMinimumSize(new java.awt.Dimension(150, 200));
+        variablesSelectorScrollPane.setPreferredSize(new java.awt.Dimension(220, 300));
 
         variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));
         variablesSelectorList.setModel(new javax.swing.AbstractListModel() {
@@ -193,6 +200,9 @@ public class GUI extends javax.swing.JPanel
         });
         variablesSelectorList.setToolTipText("Choose datasets with conforming dimensions...");
         variablesSelectorList.setEnabled(false);
+        variablesSelectorList.setMaximumSize(new java.awt.Dimension(400, 1000));
+        variablesSelectorList.setMinimumSize(new java.awt.Dimension(150, 200));
+        variablesSelectorList.setPreferredSize(new java.awt.Dimension(300, 500));
         variablesSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener() {
             public void valueChanged(javax.swing.event.ListSelectionEvent evt) {
                 variablesSelectorListValueChanged(evt);
