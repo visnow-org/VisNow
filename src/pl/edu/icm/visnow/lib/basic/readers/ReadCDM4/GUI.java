@@ -61,7 +61,7 @@ public class GUI extends javax.swing.JPanel
 
     private Params params = new Params();
     private String lastPath = null;
-
+    
     private final JFileChooser fileChooser = new JFileChooser();
     private final FileNameExtensionFilter ncFilter = new FileNameExtensionFilter("NetCDF (*.nc, *.nc3, *.nc4, *.cdf)", "nc", "nc3", "nc4", "cdf");
     private final FileNameExtensionFilter hdfFilter = new FileNameExtensionFilter("HDF (*.hdf, *.h4, *.hdf4, *.he2, *.h5, *.hdf5, *.he5)", "hdf", "h4", "hdf4", "he2", "h5", "hdf5", "he5");
@@ -70,6 +70,7 @@ public class GUI extends javax.swing.JPanel
     /* This maps GUI-like human readable variable names (a string containing brief information of dimensions also)
      * to "official" names, read by NetCDF-Java API. */
     private Map<String, String> strictName;
+    private final int listRowHeight;
 
     /**
      * Creates new form GUI.
@@ -80,6 +81,9 @@ public class GUI extends javax.swing.JPanel
         fileChooser.addChoosableFileFilter(ncFilter);
         fileChooser.addChoosableFileFilter(hdfFilter);
         fileChooser.setFileFilter(ncFilter);
+        listRowHeight = variablesSelectorList.getFont().getSize() + 6;
+        shapeSelectorList.setFixedCellHeight(listRowHeight);
+        variablesSelectorList.setFixedCellHeight(listRowHeight);
     }
 
     /**
@@ -268,7 +272,6 @@ public class GUI extends javax.swing.JPanel
         if (shapeListModel.isEmpty()) {
             /* Cannot use status bar from GUI object... */
             // VisNow.get().userMessageSend(this, "Could not identify any variables/datasets in given file.", "(filename " + params.getFilename() + ")", Level.INFO);
-
             variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));
             variablesSelectorList.setEnabled(false);
             variablesSelectorScrollPane.setEnabled(false);
@@ -279,26 +282,24 @@ public class GUI extends javax.swing.JPanel
         shapeSelectorScrollPane.setEnabled(true);
         shapeSelectorList.setEnabled(true);
         shapeSelectorList.setBackground(new java.awt.Color(255, 255, 255));
+        shapeSelectorList.setSize(variablesSelectorList.getWidth(), shapeListModel.getSize()*listRowHeight);
 
         shapeSelectorList.setModel(shapeListModel);
     }
 
     private void chooseVariables(String[] variablesNames)
     {
-        if (variablesNames == null) {
+        if (variablesNames == null) 
             return;
-        }
-
         DefaultListModel<String> variableListModel = new DefaultListModel<>();
-        for (int i = 0; i < variablesNames.length; ++i) {
+        for (int i = 0; i < variablesNames.length; ++i) 
             variableListModel.addElement(variablesNames[i]);
-        }
 
         variablesSelectorScrollPane.setEnabled(true);
         variablesSelectorList.setEnabled(true);
         variablesSelectorList.setBackground(new java.awt.Color(255, 255, 255));
-
         variablesSelectorList.setModel(variableListModel);
+        variablesSelectorList.setSize(variablesSelectorList.getWidth(), variableListModel.getSize()*listRowHeight);
     }
 
     private void filenameFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_filenameFieldActionPerformed
