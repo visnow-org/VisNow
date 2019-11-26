@@ -81,6 +81,7 @@ import ucar.units.Unit;
  * {@link http://www.unidata.ucar.edu/software/thredds/current/netcdf-java}.
  *
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University, ICM
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class ReadCDM4 extends OutFieldVisualizationModule
 {
