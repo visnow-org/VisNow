@@ -517,7 +517,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         }
     }
 
-    private static ArrayList<LargeArray> ucarArrayToLargeArrays(Array ucarArray, int[] dims, boolean isTimeDependent)
+    private static ArrayList<LargeArray> ucarArrayToLargeArrays(Array ucarArray, int[] dims, boolean isTimeDependent, ProgressAgent progressAgent, float currentProgress, float progressStep)
     {
         LargeArrayType arrayType = ucarDataTypeToLargeArrayType(ucarArray.getDataType());
         long nelements = 1;
@@ -569,6 +569,9 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                         la.setDouble(i, iter.getDoubleNext());
                     }
             }
+            if (progressAgent != null) {
+                progressAgent.setProgress(currentProgress + ((t + 1) / (double)ntimesteps) * progressStep);
+            }
             list.add(la);
         }
         return list;
@@ -579,10 +582,11 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      *
      * @param filename       Name of CDM4 file (with system path)
      * @param variablesNames list of variable names
+     * @param progressAgent progress monitor
      *
      * @return a new Field
      */
-    public static Field createField(String filename, String[] variablesNames)
+    public static Field createField(String filename, String[] variablesNames, ProgressAgent progressAgent)
     {
         if (filename == null) {
             return null;
@@ -597,6 +601,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             int[] dims = null;
             boolean isTimeDependent = false;
             RegularField field = null;
+            float progressStep = 0.9f / variablesNames.length;
 
             for (int i = 0; i < variablesNames.length; ++i) {
 
@@ -627,7 +632,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     VisNow.get().userMessageSend(null, "Error reading file", "Could not read array \"" + variablesNames[i] + "\".", Level.ERROR);
                     return null;
                 }
-                ArrayList<LargeArray> la_list = ucarArrayToLargeArrays(ucarArray, dims, isTimeDependent);
+                ArrayList<LargeArray> la_list = ucarArrayToLargeArrays(ucarArray, dims, isTimeDependent, progressAgent, i * progressStep, progressStep);
                 if (la_list == null || la_list.isEmpty()) {
                     LOGGER.error("Could not convert array \"" + variablesNames[i] + "\".");
                     VisNow.get().userMessageSend(null, "Error reading file", "Could not convert array \"" + variablesNames[i] + "\".", Level.ERROR);
@@ -668,15 +673,16 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * Reads data from a file and stores them in a Field.
      *
      * @param params parameters
+     * @param progressAgent progress monitor
      *
      * @return a new Field
      */
-    public static Field createField(Parameters params)
+    public static Field createField(Parameters params, ProgressAgent progressAgent)
     {
         String filename = params.get(FILENAME);
         String[] variablesNames = params.get(VARIABLE_NAMES);
 
-        return createField(filename, variablesNames);
+        return createField(filename, variablesNames, progressAgent);
     }
 
     @Override
@@ -710,8 +716,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             setOutputValue("outCDM4Datasets", null);
             return;
         } else {
-            outField = createField(p);
-            progressAgent.setProgress(1.0f);
+            outField = createField(p, progressAgent);
             if (outField != null) {
                 setOutputValue("outCDM4Datasets", new VNRegularField((RegularField) outField));
             } else {
