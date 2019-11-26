@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadCDM4;
 
+import java.awt.Dimension;
 import java.io.File;
 
 import java.util.HashMap;
@@ -47,30 +48,32 @@ import java.util.Map;
 import javax.swing.DefaultListModel;
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import static pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.ReadCDM4Shared.*;
 
 import pl.edu.icm.visnow.system.main.VisNow;
-//import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
  * shape = dimension, variables = datasets.
  * <p>
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University, ICM
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class GUI extends javax.swing.JPanel
 {
 
-    private Params params = new Params();
+    private Parameters parameters;
     private String lastPath = null;
     
     private final JFileChooser fileChooser = new JFileChooser();
     private final FileNameExtensionFilter ncFilter = new FileNameExtensionFilter("NetCDF (*.nc, *.nc3, *.nc4, *.cdf)", "nc", "nc3", "nc4", "cdf");
     private final FileNameExtensionFilter hdfFilter = new FileNameExtensionFilter("HDF (*.hdf, *.h4, *.hdf4, *.he2, *.h5, *.hdf5, *.he5)", "hdf", "h4", "hdf4", "he2", "h5", "hdf5", "he5");
-    // TODO: and other, usually more exotic filetypes (like GRIB, BUFR).
 
     /* This maps GUI-like human readable variable names (a string containing brief information of dimensions also)
      * to "official" names, read by NetCDF-Java API. */
     private Map<String, String> strictName;
-    private final int listRowHeight;
+    private final int listRowHeight = 18;
 
     /**
      * Creates new form GUI.
@@ -81,9 +84,17 @@ public class GUI extends javax.swing.JPanel
         fileChooser.addChoosableFileFilter(ncFilter);
         fileChooser.addChoosableFileFilter(hdfFilter);
         fileChooser.setFileFilter(ncFilter);
-        listRowHeight = variablesSelectorList.getFont().getSize() + 6;
-        shapeSelectorList.setFixedCellHeight(listRowHeight);
-        variablesSelectorList.setFixedCellHeight(listRowHeight);
+    }
+
+    void setParameters(Parameters parameters)
+    {
+        this.parameters = parameters;
+    }
+
+    protected void updateGUI(final ParameterProxy p)
+    {
+        filenameField.setText(p.get(FILENAME));
+
     }
 
     /**
@@ -167,9 +178,10 @@ public class GUI extends javax.swing.JPanel
         });
         shapeSelectorList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         shapeSelectorList.setEnabled(false);
-        shapeSelectorList.setMaximumSize(new java.awt.Dimension(400, 1000));
-        shapeSelectorList.setMinimumSize(new java.awt.Dimension(150, 200));
-        shapeSelectorList.setPreferredSize(new java.awt.Dimension(300, 500));
+        shapeSelectorList.setFocusable(false);
+        shapeSelectorList.setMaximumSize(new java.awt.Dimension(400, 3000));
+        shapeSelectorList.setMinimumSize(new java.awt.Dimension(150, 300));
+        shapeSelectorList.setPreferredSize(new java.awt.Dimension(300, 800));
         shapeSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener() {
             public void valueChanged(javax.swing.event.ListSelectionEvent evt) {
                 shapeSelectorListValueChanged(evt);
@@ -179,6 +191,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
@@ -187,6 +200,7 @@ public class GUI extends javax.swing.JPanel
         conformingShapeVariablesLabel.setText("<html>Variables/datasets with conforming<br>shape/dimensions:</html>");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 2, 0);
@@ -216,6 +230,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(variablesSelectorScrollPane, gridBagConstraints);
@@ -229,11 +244,13 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(doneButton, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.weighty = 1.0;
         add(verticalFiller, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
@@ -282,9 +299,11 @@ public class GUI extends javax.swing.JPanel
         shapeSelectorScrollPane.setEnabled(true);
         shapeSelectorList.setEnabled(true);
         shapeSelectorList.setBackground(new java.awt.Color(255, 255, 255));
-        shapeSelectorList.setSize(variablesSelectorList.getWidth(), shapeListModel.getSize()*listRowHeight);
-
+        Dimension shapeListSize = new Dimension(shapeSelectorList.getWidth(), shapeListModel.getSize()*listRowHeight);
+        shapeSelectorList.setPreferredSize(shapeListSize);
+        shapeSelectorList.setSize(shapeListSize);
         shapeSelectorList.setModel(shapeListModel);
+        shapeSelectorScrollPane.revalidate();
     }
 
     private void chooseVariables(String[] variablesNames)
@@ -299,14 +318,18 @@ public class GUI extends javax.swing.JPanel
         variablesSelectorList.setEnabled(true);
         variablesSelectorList.setBackground(new java.awt.Color(255, 255, 255));
         variablesSelectorList.setModel(variableListModel);
-        variablesSelectorList.setSize(variablesSelectorList.getWidth(), variableListModel.getSize()*listRowHeight);
+        Dimension listSize = new Dimension(variablesSelectorList.getWidth(), variableListModel.getSize()*listRowHeight);
+        variablesSelectorList.setPreferredSize(listSize);
+        variablesSelectorList.setSize(listSize);
+        variablesSelectorScrollPane.revalidate();
     }
 
     private void filenameFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_filenameFieldActionPerformed
         String filename = filenameField.getText();
 
-        params.setFilename(filename);
-        params.setVariablesNames(null);
+        parameters.setParameterActive(false);
+        parameters.set(FILENAME, filename, VARIABLE_NAMES, new String[]{});
+        parameters.setParameterActive(true);
 
         initializeStrictNames(filename);
 
@@ -328,8 +351,9 @@ public class GUI extends javax.swing.JPanel
 
             filenameField.setText(path);
 
-            params.setFilename(path);
-            params.setVariablesNames(null);
+            parameters.setParameterActive(false);
+            parameters.set(FILENAME, path, VARIABLE_NAMES, new String[]{});
+            parameters.setParameterActive(true);
 
             initializeStrictNames(path);
 
@@ -338,7 +362,7 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_browseButtonActionPerformed
 
     private void doneButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_doneButtonActionPerformed
-        params.fireStateChanged();
+        parameters.fireParameterChanged(null);
     }//GEN-LAST:event_doneButtonActionPerformed
 
     private void variablesSelectorListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_variablesSelectorListValueChanged
@@ -354,7 +378,9 @@ public class GUI extends javax.swing.JPanel
                 selectedVariableNames[i] = strictName.get((String) selectedVariableNames[i]);
             }
 
-            params.setVariablesNames(selectedVariableNames);
+            parameters.setParameterActive(false);
+            parameters.set(VARIABLE_NAMES, selectedVariableNames);
+            parameters.setParameterActive(true);
 
             if (selectedVariableNames.length > 0) {
                 doneButton.setEnabled(true);
@@ -378,7 +404,7 @@ public class GUI extends javax.swing.JPanel
             doneButton.setEnabled(false);
 
             String selectedVariableName = strictName.get((String) shapeSelectorList.getSelectedValue());
-            String filename = params.getFilename();
+            String filename = parameters.get(FILENAME);
 
             int[] shape = ReadCDM4.getVariableShape(filename, selectedVariableName);
             if (shape != null) {
@@ -409,22 +435,9 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.Box.Filler verticalFiller;
     // End of variables declaration//GEN-END:variables
 
-    /**
-     * @param params the params to set
-     */
-    public void setParams(Params params)
-    {
-        this.params = params;
-        updateGUI();
-    }
-
     void activateOpenDialog()
     {
         browseButtonActionPerformed(null);
     }
 
-    private void updateGUI()
-    {
-        filenameField.setText(params.getFilename());
-    }
 }

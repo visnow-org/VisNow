@@ -42,8 +42,6 @@ import java.io.IOException;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.jscic.Field;
@@ -60,6 +58,11 @@ import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.utils.UnitUtils;
+import pl.edu.icm.visnow.engine.core.Parameter;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
+import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.engine.core.ProgressAgent;
+import static pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.ReadCDM4Shared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import ucar.ma2.Array;
@@ -68,6 +71,7 @@ import ucar.nc2.NetcdfFile;
 import ucar.ma2.DataType;
 import ucar.ma2.IndexIterator;
 import ucar.nc2.Dimension;
+import ucar.units.Unit;
 
 /**
  * Module providing an interface to NetCDF/HDF data files.
@@ -77,6 +81,7 @@ import ucar.nc2.Dimension;
  * {@link http://www.unidata.ucar.edu/software/thredds/current/netcdf-java}.
  *
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University, ICM
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class ReadCDM4 extends OutFieldVisualizationModule
 {
@@ -86,31 +91,27 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI computeUI;
-    private Params params;
 
     public ReadCDM4()
     {
-        parameters = params = new pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.Params();
-        params.addChangeListener(new ChangeListener()
+
+        parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
-            public void stateChanged(ChangeEvent e)
+            public void parameterChanged(String name)
             {
                 startAction();
             }
         });
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
-                computeUI = new pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.GUI();
-                computeUI.setParams(params);
-
+                computeUI = new GUI();
                 ui.addComputeGUI(computeUI);
-
                 setPanel(ui);
+                computeUI.setParameters(parameters);
             }
         });
     }
@@ -153,7 +154,14 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             int length = dim.getLength();
             if (length > 1) {
                 if (dim.getShortName().equalsIgnoreCase("time")) {
-                    isTimeDependent = true;
+                    if (dims_list.size() > 0) {
+                        return null; //Time dimension must be the first dimension with length > 1
+                    }
+                    if (list.size() == 1) { //1D dataset that stores only time variable 
+                        dims_list.add(length);
+                    } else {
+                        isTimeDependent = true;
+                    }
                 } else {
                     dims_list.add(length);
                 }
@@ -183,9 +191,9 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         if (filename == null) {
             return null;
         }
-        
+
         int[] shape;
-        
+
         try {
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
@@ -203,7 +211,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             VisNow.get().userMessageSend(null, "Error reading file", "File " + filename + " is not supported.", Level.ERROR);
             return null;
         }
-        
+
         return shape;
     }
 
@@ -227,7 +235,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNames(String filename)
     {
         String[] out = getVariablesNamesAndDimensions(filename);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -258,10 +266,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNames(String filename, int[] shape) 
+    static String[] getVariablesNames(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensions(filename, shape);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -292,7 +300,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     static String[] getVariablesNamesUnescaped(String filename)
     {
         String[] out = getVariablesNamesAndDimensionsUnescaped(filename);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -323,10 +331,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesUnescaped(String filename, int[] shape) 
+    static String[] getVariablesNamesUnescaped(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensionsUnescaped(filename, shape);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -354,7 +362,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensions(String filename) 
+    static String[] getVariablesNamesAndDimensions(String filename)
     {
         return getVariablesNamesAndDimensions(filename, null);
     }
@@ -379,7 +387,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensions(String filename, int[] shape) 
+    static String[] getVariablesNamesAndDimensions(String filename, int[] shape)
     {
         if (filename == null) {
             return null;
@@ -434,10 +442,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensionsUnescaped(String filename) 
+    static String[] getVariablesNamesAndDimensionsUnescaped(String filename)
     {
         String[] out = getVariablesNamesAndDimensions(filename);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -468,10 +476,10 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      * @see getVariablesNamesAndDimensions
      * @see getVariablesNamesAndDimensionsUnescaped
      */
-    static String[] getVariablesNamesAndDimensionsUnescaped(String filename, int[] shape) 
+    static String[] getVariablesNamesAndDimensionsUnescaped(String filename, int[] shape)
     {
         String[] out = getVariablesNamesAndDimensions(filename, shape);
-        if(out == null) {
+        if (out == null) {
             return null;
         }
 
@@ -510,13 +518,13 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         }
     }
 
-    private static ArrayList<LargeArray> ucarArrayToLargeArrays(Array ucarArray, int[] dims, boolean isTimeDependent)
+    private static ArrayList<LargeArray> ucarArrayToLargeArrays(Array ucarArray, int[] dims, boolean isTimeDependent, ProgressAgent progressAgent, float currentProgress, float progressStep)
     {
         LargeArrayType arrayType = ucarDataTypeToLargeArrayType(ucarArray.getDataType());
         long nelements = 1;
         int ntimesteps = 1;
         for (int i = 0; i < dims.length; i++) {
-            nelements *= dims[i];
+            nelements *= (long) dims[i];
         }
         if (isTimeDependent) {
             ntimesteps = (int) (ucarArray.getSize() / nelements);
@@ -562,19 +570,24 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                         la.setDouble(i, iter.getDoubleNext());
                     }
             }
+            if (progressAgent != null) {
+                progressAgent.setProgress(currentProgress + ((t + 1) / (double)ntimesteps) * progressStep);
+            }
             list.add(la);
         }
         return list;
     }
 
     /**
+     * Reads data from a file and stores them in a Field.
      *
-     * @param filename
-     * @param variablesNames
+     * @param filename       Name of CDM4 file (with system path)
+     * @param variablesNames list of variable names
+     * @param progressAgent progress monitor
      *
-     * @return
+     * @return a new Field
      */
-    public static Field createField(String filename, String[] variablesNames)
+    public static Field createField(String filename, String[] variablesNames, ProgressAgent progressAgent)
     {
         if (filename == null) {
             return null;
@@ -584,11 +597,12 @@ public class ReadCDM4 extends OutFieldVisualizationModule
              * not nice, but prevents re-opening of the file. */
             NetcdfFile dataFile;
             dataFile = NetcdfFile.open(filename, null);
-           
+
             /* Only regular fields are supported at this time (according to NetCDF Java API ver. 4.3.20). */
             int[] dims = null;
             boolean isTimeDependent = false;
             RegularField field = null;
+            float progressStep = 0.9f / variablesNames.length;
 
             for (int i = 0; i < variablesNames.length; ++i) {
 
@@ -604,8 +618,8 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                 if (dims == null) {
                     Pair<int[], Boolean> p = extractDimsAndTimeDependency(dimensions);
                     if (p == null) {
-                        LOGGER.error("Only 1D, 2D and 3D variables are supported.");
-                        VisNow.get().userMessageSend(null, "Error reading file", "Only 1D, 2D and 3D variables are supported.", Level.ERROR);
+                        LOGGER.error("Only 1D, 2D and 3D variables of length greater than 1 are supported.");
+                        VisNow.get().userMessageSend(null, "Error reading file", "Only 1D, 2D and 3D variables of length greater than 1 are supported.", Level.ERROR);
                         return null;
                     }
                     dims = p.getLeft();
@@ -619,14 +633,18 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     VisNow.get().userMessageSend(null, "Error reading file", "Could not read array \"" + variablesNames[i] + "\".", Level.ERROR);
                     return null;
                 }
-                ArrayList<LargeArray> la_list = ucarArrayToLargeArrays(ucarArray, dims, isTimeDependent);
+                ArrayList<LargeArray> la_list = ucarArrayToLargeArrays(ucarArray, dims, isTimeDependent, progressAgent, i * progressStep, progressStep);
                 if (la_list == null || la_list.isEmpty()) {
                     LOGGER.error("Could not convert array \"" + variablesNames[i] + "\".");
                     VisNow.get().userMessageSend(null, "Error reading file", "Could not convert array \"" + variablesNames[i] + "\".", Level.ERROR);
                     return null;
                 }
+                Unit u;
                 String unit = variable.getUnitsString();
-                if (!UnitUtils.isValidUnit(unit)) {
+                try {
+                    u = UnitUtils.getUnit(unit);
+                    unit = u.toString();
+                } catch (Exception e) {
                     unit = "1";
                 }
                 if (isTimeDependent) {
@@ -652,28 +670,64 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         }
     }
 
-    public static Field createField(Params params)
+    /**
+     * Reads data from a file and stores them in a Field.
+     *
+     * @param params parameters
+     * @param progressAgent progress monitor
+     *
+     * @return a new Field
+     */
+    public static Field createField(Parameters params, ProgressAgent progressAgent)
     {
-        String filename = params.getFilename();
-        String[] variablesNames = params.getVariablesNames();
+        String filename = params.get(FILENAME);
+        String[] variablesNames = params.get(VARIABLE_NAMES);
 
-        return createField(filename, variablesNames);
+        return createField(filename, variablesNames, progressAgent);
+    }
+
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return ReadCDM4Shared.getDefaultParameters();
+    }
+
+    @Override
+    protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    {
+        computeUI.updateGUI(clonedParameterProxy);
     }
 
     @Override
     public void onActive()
     {
-        setProgress(0.0f);
-
-        outField = createField(params);
-
-        setProgress(1.0f);
-
-        if (outField != null) {
-            setOutputValue("outCDM4Datasets", new VNRegularField((RegularField) outField));
+        ProgressAgent progressAgent = getProgressAgent(100);
+        Parameters p;
+        synchronized (parameters) {
+            p = parameters.getReadOnlyClone();
         }
-        prepareOutputGeometry();
-        show();
+        notifyGUIs(p, false, false);
+
+        progressAgent.setProgress(0.0f);
+
+        if (p.get(FILENAME).isEmpty()) {
+            outField = null;
+            progressAgent.setProgress(1.0);
+            show();
+            setOutputValue("outCDM4Datasets", null);
+            return;
+        } else {
+            outField = createField(p, progressAgent);
+            if (outField != null) {
+                setOutputValue("outCDM4Datasets", new VNRegularField((RegularField) outField));
+            } else {
+                setOutputValue("outCDM4Datasets", null);
+            }
+            progressAgent.setProgress(0.9);
+            prepareOutputGeometry();
+            progressAgent.setProgress(1.0);
+            show();
+        }
     }
 
     @Override
