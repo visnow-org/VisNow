@@ -53,10 +53,13 @@ public class ReadCDM4Shared
 
     public static final ParameterName<String[]> VARIABLE_NAMES = new ParameterName("Variable names");
 
+    public static final ParameterName<Boolean> FIRST_DIMENSION_IS_TIME = new ParameterName("First dimension is time");
+
     public static Parameter[] getDefaultParameters()
     {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
-            new Parameter<>(VARIABLE_NAMES, new String[]{}),};
+            new Parameter<>(VARIABLE_NAMES, new String[]{}),
+            new Parameter<>(FIRST_DIMENSION_IS_TIME, false)};
     }
 }

@@ -65,7 +65,7 @@ public class GUI extends javax.swing.JPanel
 
     private Parameters parameters;
     private String lastPath = null;
-    
+
     private final JFileChooser fileChooser = new JFileChooser();
     private final FileNameExtensionFilter ncFilter = new FileNameExtensionFilter("NetCDF (*.nc, *.nc3, *.nc4, *.cdf)", "nc", "nc3", "nc4", "cdf");
     private final FileNameExtensionFilter hdfFilter = new FileNameExtensionFilter("HDF (*.hdf, *.h4, *.hdf4, *.he2, *.h5, *.hdf5, *.he5)", "hdf", "h4", "hdf4", "he2", "h5", "hdf5", "he5");
@@ -104,7 +104,8 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         myUIStyleFakeInitializer = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
@@ -119,6 +120,7 @@ public class GUI extends javax.swing.JPanel
         variablesSelectorList = new javax.swing.JList();
         doneButton = new javax.swing.JButton();
         verticalFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        firstDimensionIsTimeCB = new javax.swing.JCheckBox();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setMinimumSize(new java.awt.Dimension(180, 600));
@@ -132,8 +134,10 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(chooseFilenameLabel, gridBagConstraints);
 
-        filenameField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        filenameField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 filenameFieldActionPerformed(evt);
             }
         });
@@ -145,8 +149,10 @@ public class GUI extends javax.swing.JPanel
         add(filenameField, gridBagConstraints);
 
         browseButton.setText("Browse");
-        browseButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        browseButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 browseButtonActionPerformed(evt);
             }
         });
@@ -171,7 +177,8 @@ public class GUI extends javax.swing.JPanel
         shapeSelectorScrollPane.setPreferredSize(new java.awt.Dimension(220, 300));
 
         shapeSelectorList.setBackground(new java.awt.Color(238, 238, 238));
-        shapeSelectorList.setModel(new javax.swing.AbstractListModel() {
+        shapeSelectorList.setModel(new javax.swing.AbstractListModel()
+        {
             String[] strings = { "Dataset 1", "Dataset 2", "Dataset 3", "Dataset 4", "Dataset 5" };
             public int getSize() { return strings.length; }
             public Object getElementAt(int i) { return strings[i]; }
@@ -182,8 +189,10 @@ public class GUI extends javax.swing.JPanel
         shapeSelectorList.setMaximumSize(new java.awt.Dimension(400, 3000));
         shapeSelectorList.setMinimumSize(new java.awt.Dimension(150, 300));
         shapeSelectorList.setPreferredSize(new java.awt.Dimension(300, 800));
-        shapeSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener() {
-            public void valueChanged(javax.swing.event.ListSelectionEvent evt) {
+        shapeSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener()
+        {
+            public void valueChanged(javax.swing.event.ListSelectionEvent evt)
+            {
                 shapeSelectorListValueChanged(evt);
             }
         });
@@ -211,7 +220,8 @@ public class GUI extends javax.swing.JPanel
         variablesSelectorScrollPane.setPreferredSize(new java.awt.Dimension(220, 300));
 
         variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));
-        variablesSelectorList.setModel(new javax.swing.AbstractListModel() {
+        variablesSelectorList.setModel(new javax.swing.AbstractListModel()
+        {
             String[] strings = { "Dataset 2", "Dataset 5" };
             public int getSize() { return strings.length; }
             public Object getElementAt(int i) { return strings[i]; }
@@ -221,8 +231,10 @@ public class GUI extends javax.swing.JPanel
         variablesSelectorList.setMaximumSize(new java.awt.Dimension(400, 1000));
         variablesSelectorList.setMinimumSize(new java.awt.Dimension(150, 200));
         variablesSelectorList.setPreferredSize(new java.awt.Dimension(300, 500));
-        variablesSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener() {
-            public void valueChanged(javax.swing.event.ListSelectionEvent evt) {
+        variablesSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener()
+        {
+            public void valueChanged(javax.swing.event.ListSelectionEvent evt)
+            {
                 variablesSelectorListValueChanged(evt);
             }
         });
@@ -237,22 +249,39 @@ public class GUI extends javax.swing.JPanel
 
         doneButton.setText("Done");
         doneButton.setEnabled(false);
-        doneButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        doneButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 doneButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 10;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(doneButton, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridy = 11;
         gridBagConstraints.weighty = 1.0;
         add(verticalFiller, gridBagConstraints);
+
+        firstDimensionIsTimeCB.setText("First dimension is time");
+        firstDimensionIsTimeCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                firstDimensionIsTimeCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 9;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        add(firstDimensionIsTimeCB, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void initializeStrictNames(String filename)
@@ -299,7 +328,7 @@ public class GUI extends javax.swing.JPanel
         shapeSelectorScrollPane.setEnabled(true);
         shapeSelectorList.setEnabled(true);
         shapeSelectorList.setBackground(new java.awt.Color(255, 255, 255));
-        Dimension shapeListSize = new Dimension(shapeSelectorList.getWidth(), shapeListModel.getSize()*listRowHeight);
+        Dimension shapeListSize = new Dimension(shapeSelectorList.getWidth(), shapeListModel.getSize() * listRowHeight);
         shapeSelectorList.setPreferredSize(shapeListSize);
         shapeSelectorList.setSize(shapeListSize);
         shapeSelectorList.setModel(shapeListModel);
@@ -308,17 +337,17 @@ public class GUI extends javax.swing.JPanel
 
     private void chooseVariables(String[] variablesNames)
     {
-        if (variablesNames == null) 
+        if (variablesNames == null)
             return;
         DefaultListModel<String> variableListModel = new DefaultListModel<>();
-        for (int i = 0; i < variablesNames.length; ++i) 
+        for (int i = 0; i < variablesNames.length; ++i)
             variableListModel.addElement(variablesNames[i]);
 
         variablesSelectorScrollPane.setEnabled(true);
         variablesSelectorList.setEnabled(true);
         variablesSelectorList.setBackground(new java.awt.Color(255, 255, 255));
         variablesSelectorList.setModel(variableListModel);
-        Dimension listSize = new Dimension(variablesSelectorList.getWidth(), variableListModel.getSize()*listRowHeight);
+        Dimension listSize = new Dimension(variablesSelectorList.getWidth(), variableListModel.getSize() * listRowHeight);
         variablesSelectorList.setPreferredSize(listSize);
         variablesSelectorList.setSize(listSize);
         variablesSelectorScrollPane.revalidate();
@@ -420,12 +449,20 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_shapeSelectorListValueChanged
 
+    private void firstDimensionIsTimeCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_firstDimensionIsTimeCBActionPerformed
+    {//GEN-HEADEREND:event_firstDimensionIsTimeCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(FIRST_DIMENSION_IS_TIME, firstDimensionIsTimeCB.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_firstDimensionIsTimeCBActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton browseButton;
     private javax.swing.JLabel chooseFilenameLabel;
     private javax.swing.JLabel conformingShapeVariablesLabel;
     private javax.swing.JButton doneButton;
     private javax.swing.JTextField filenameField;
+    private javax.swing.JCheckBox firstDimensionIsTimeCB;
     private javax.swing.JLabel identifiedVariablesLabel;
     private pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer myUIStyleFakeInitializer;
     private javax.swing.JList shapeSelectorList;

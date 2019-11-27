@@ -145,26 +145,15 @@ public class ReadCDM4 extends OutFieldVisualizationModule
         return variableName.split("\\(")[0];
     }
 
-    private static Pair<int[], Boolean> extractDimsAndTimeDependency(List<Dimension> list)
+    private static int[] extractDims(List<Dimension> list, boolean firstDimensionIsTime)
     {
         List<Integer> dims_list = new ArrayList<>();
-        boolean isTimeDependent = false;
 
-        for (Dimension dim : list) {
+        for (int i = firstDimensionIsTime ? 1 : 0; i < list.size(); i++) {
+            Dimension dim = list.get(i);
             int length = dim.getLength();
             if (length > 1) {
-                if (dim.getShortName().equalsIgnoreCase("time")) {
-                    if (dims_list.size() > 0) {
-                        return null; //Time dimension must be the first dimension with length > 1
-                    }
-                    if (list.size() == 1) { //1D dataset that stores only time variable 
-                        dims_list.add(length);
-                    } else {
-                        isTimeDependent = true;
-                    }
-                } else {
-                    dims_list.add(length);
-                }
+                dims_list.add(length);
             }
         }
         int len = dims_list.size();
@@ -183,7 +172,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
             dims[0] = dims[len - 1];
             dims[len - 1] = tmp;
         }
-        return new ImmutablePair<>(dims, isTimeDependent);
+        return dims;
     }
 
     static int[] getVariableShape(String filename, String variableName)
@@ -571,7 +560,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     }
             }
             if (progressAgent != null) {
-                progressAgent.setProgress(currentProgress + ((t + 1) / (double)ntimesteps) * progressStep);
+                progressAgent.setProgress(currentProgress + ((t + 1) / (double) ntimesteps) * progressStep);
             }
             list.add(la);
         }
@@ -583,11 +572,11 @@ public class ReadCDM4 extends OutFieldVisualizationModule
      *
      * @param filename       Name of CDM4 file (with system path)
      * @param variablesNames list of variable names
-     * @param progressAgent progress monitor
+     * @param progressAgent  progress monitor
      *
      * @return a new Field
      */
-    public static Field createField(String filename, String[] variablesNames, ProgressAgent progressAgent)
+    public static Field createField(String filename, String[] variablesNames, boolean firstDimensionIsTime, ProgressAgent progressAgent)
     {
         if (filename == null) {
             return null;
@@ -600,7 +589,6 @@ public class ReadCDM4 extends OutFieldVisualizationModule
 
             /* Only regular fields are supported at this time (according to NetCDF Java API ver. 4.3.20). */
             int[] dims = null;
-            boolean isTimeDependent = false;
             RegularField field = null;
             float progressStep = 0.9f / variablesNames.length;
 
@@ -616,14 +604,12 @@ public class ReadCDM4 extends OutFieldVisualizationModule
 
                 List<Dimension> dimensions = variable.getDimensions();
                 if (dims == null) {
-                    Pair<int[], Boolean> p = extractDimsAndTimeDependency(dimensions);
-                    if (p == null) {
+                    dims = extractDims(dimensions, firstDimensionIsTime);
+                    if (dims == null) {
                         LOGGER.error("Only 1D, 2D and 3D variables of length greater than 1 are supported.");
                         VisNow.get().userMessageSend(null, "Error reading file", "Only 1D, 2D and 3D variables of length greater than 1 are supported.", Level.ERROR);
                         return null;
                     }
-                    dims = p.getLeft();
-                    isTimeDependent = p.getRight();
                     field = new RegularField(dims);
                 }
 
@@ -633,7 +619,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                     VisNow.get().userMessageSend(null, "Error reading file", "Could not read array \"" + variablesNames[i] + "\".", Level.ERROR);
                     return null;
                 }
-                ArrayList<LargeArray> la_list = ucarArrayToLargeArrays(ucarArray, dims, isTimeDependent, progressAgent, i * progressStep, progressStep);
+                ArrayList<LargeArray> la_list = ucarArrayToLargeArrays(ucarArray, dims, firstDimensionIsTime, progressAgent, i * progressStep, progressStep);
                 if (la_list == null || la_list.isEmpty()) {
                     LOGGER.error("Could not convert array \"" + variablesNames[i] + "\".");
                     VisNow.get().userMessageSend(null, "Error reading file", "Could not convert array \"" + variablesNames[i] + "\".", Level.ERROR);
@@ -647,7 +633,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
                 } catch (Exception e) {
                     unit = "1";
                 }
-                if (isTimeDependent) {
+                if (firstDimensionIsTime) {
                     ArrayList<Float> timeSeries = new ArrayList<>(la_list.size());
                     for (int j = 0; j < la_list.size(); j++) {
                         timeSeries.add((float) j);
@@ -673,7 +659,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     /**
      * Reads data from a file and stores them in a Field.
      *
-     * @param params parameters
+     * @param params        parameters
      * @param progressAgent progress monitor
      *
      * @return a new Field
@@ -682,8 +668,9 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     {
         String filename = params.get(FILENAME);
         String[] variablesNames = params.get(VARIABLE_NAMES);
+        Boolean firstDimensionIsTime = params.get(FIRST_DIMENSION_IS_TIME);
 
-        return createField(filename, variablesNames, progressAgent);
+        return createField(filename, variablesNames, firstDimensionIsTime, progressAgent);
     }
 
     @Override
