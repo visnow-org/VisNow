@@ -955,9 +955,9 @@ public class GUI extends javax.swing.JPanel
         errorMessage.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         errorMessage.setForeground(new java.awt.Color(153, 0, 0));
         errorMessage.setInheritsPopupMenu(false);
-        errorMessage.setMaximumSize(new java.awt.Dimension(300, 40));
-        errorMessage.setMinimumSize(new java.awt.Dimension(200, 34));
-        errorMessage.setPreferredSize(new java.awt.Dimension(200, 36));
+        errorMessage.setMaximumSize(new java.awt.Dimension(300, 60));
+        errorMessage.setMinimumSize(new java.awt.Dimension(200, 48));
+        errorMessage.setPreferredSize(new java.awt.Dimension(200, 48));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 8;
