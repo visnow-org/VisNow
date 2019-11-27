@@ -83,7 +83,7 @@ public class ArrayExpressionParser
         VARIABLES.put("E",  DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
         VARIABLES.put("I",  DataArray.createConstant(DataArrayType.FIELD_DATA_COMPLEX, dataSize, new float[] { 0f, 1f}));
         for (PhysicalConstants var : PhysicalConstants.values()) {
-            VARIABLES.put(var.getSymbol(), DataArray.createConstant(doublePrecision ? 
+            VARIABLES.put("_" + var.getSymbol(), DataArray.createConstant(doublePrecision ? 
                                                                     DataArrayType.FIELD_DATA_DOUBLE : 
                                                                     DataArrayType.FIELD_DATA_FLOAT, 
                                                      dataSize, var.getValue(), var.getSymbol(), var.getUnit(), null));
@@ -225,6 +225,8 @@ public class ArrayExpressionParser
                     if (tokenType(stack.peek(), VARIABLES) == TOKEN.FUNCTION)
                         out.add(stack.pop());
                     break;
+                default:
+                    throw new IllegalArgumentException("unknown function/variable/operator " + token);
             }
         while (!stack.empty())
             out.add(stack.pop());
@@ -276,14 +278,14 @@ public class ArrayExpressionParser
                         var = (String) tmp;
                         args[i] = getVariable(var, true);
                         if (args[i] == null)
-                            throw new IllegalArgumentException("ERROR evaluating expression");
+                            throw new IllegalArgumentException("variable " + var + "not found");
                     } else if (tmp instanceof DataArray) {
                         args[i] = (DataArray) tmp;
                     } else if (tmp instanceof String && isNumeric((String) tmp)) {
                         args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT,
                                 dataSize, Double.valueOf((String) tmp));
                     } else {
-                        throw new IllegalArgumentException("ERROR evaluating expression");
+                        throw new IllegalArgumentException("unknown variable/operator" + tmp);
                     }
                 }
 
@@ -343,7 +345,7 @@ public class ArrayExpressionParser
     public DataArray evaluateExpr(String expr)
     {
         String str = preprocessExpr(expr);
-        LOGGER.debug(str);
+        checkParentheses(str);
         String[] input = str.split(" +");
         String[] output = infixToRPN(input, VARIABLES);
         for (String token : output) 
@@ -353,21 +355,38 @@ public class ArrayExpressionParser
 
     public static String preprocessExpr(String input)
     {
-        return input.replaceAll("\\s", "")                   //remove white chars
-                    .replaceAll("\\+-", "-")
-                    .replaceAll("-\\+", "-")
-                    .replaceAll("\\+\\+", "+")    
-                    .replaceAll("--", "+")                   // clean -- +- -+ ++
-                    .replaceAll("^-", "~")
-                    .replaceAll("^\\+", "")                  // at the begining remove "+", change "-" to unary minus ("~")
-                    .replaceAll("--", "-~")                  //
-                    .replaceAll("([^A-Za-z0-9)])-", "$1~")   // change "-" to unary minus when not between arguments
-                    .replaceAll("([^A-Za-z0-9)])\\+", "$1")  // remove "+" when not between arguments
-                    .replaceAll("([+\\-*/<>=^()~,])", " $1 ") // add spaces
-                    .replaceAll("< +=", "<=")       
-                    .replaceAll("= +=", "<=")
-                    .replaceAll("! +=", "<=")                // remove spaces inside digraph comparators
-                    .replaceAll(" +", " ");
+        String out = input.replaceAll("\\s", "")                   //remove white chars
+                          .replaceAll("\\+-", "-")
+                          .replaceAll("-\\+", "-")
+                          .replaceAll("\\+\\+", "+")    
+                          .replaceAll("--", "+")                   // clean -- +- -+ ++
+                          .replaceAll("^-", "~")
+                          .replaceAll("^\\+", "")                  // at the begining remove "+", change "-" to unary minus ("~")
+                          .replaceAll("--", "-~")                  //
+                          .replaceAll("([^A-Za-z0-9)])-", "$1~")   // change "-" to unary minus when not between arguments
+                          .replaceAll("([^A-Za-z0-9)])\\+", "$1")  // remove "+" when not between arguments
+                          .replaceAll("([+\\-*/<>=^()~,])", " $1 ") // add spaces
+                          .replaceAll("< +=", "<=")       
+                          .replaceAll("= +=", "<=")
+                          .replaceAll("! +=", "<=")                // remove spaces inside digraph comparators
+                          .replaceAll(" +", " ");
+        return out;
+    }
+    
+    public static void checkParentheses(String s)
+    {
+        int level = 0;
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) == '(')
+                level += 1;
+            else if (s.charAt(i) == ')') {
+                level -= 1;
+                if (level < 0)
+                    throw new IllegalArgumentException("unbalanced parentheses");
+            }
+        }
+        if (level > 0)
+            throw new IllegalArgumentException("unbalanced parentheses");
     }
 
     private static int interpretVindex(String var)

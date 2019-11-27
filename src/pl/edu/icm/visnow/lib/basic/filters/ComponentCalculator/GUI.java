@@ -166,7 +166,7 @@ public class GUI extends javax.swing.JPanel
         for (int i = 0; i < PhysicalConstants.values().length; i++) {
             PhysicalConstants value = PhysicalConstants.values()[i];
             constantsTableModel.addRow(new Object[]{value.getHtmlSymbol(), value.getDescription(), value.getUnit()});
-            constantSymbols[i + 4] = value.getSymbol();
+            constantSymbols[i + 4] = "_" + value.getSymbol();
             constantDescriptions[i + 4] = value.getDescription();
         }
         constantsTable.getColumnModel().getColumn(0).setPreferredWidth(20);
@@ -481,6 +481,7 @@ public class GUI extends javax.swing.JPanel
         singlePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
         doublePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        errorMessage = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         detachButton = new javax.swing.JToggleButton();
 
@@ -945,11 +946,23 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         calculatorPanel.add(runButton, gridBagConstraints);
+
+        errorMessage.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        errorMessage.setForeground(new java.awt.Color(153, 0, 0));
+        errorMessage.setInheritsPopupMenu(false);
+        errorMessage.setMaximumSize(new java.awt.Dimension(300, 40));
+        errorMessage.setMinimumSize(new java.awt.Dimension(200, 34));
+        errorMessage.setPreferredSize(new java.awt.Dimension(200, 36));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        calculatorPanel.add(errorMessage, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -992,6 +1005,7 @@ public class GUI extends javax.swing.JPanel
         String[] aliases = new String[componentTable.getRowCount()];
         for (int i = 0; i < aliases.length; i++) 
             aliases[i] = (String)componentTable.getValueAt(i, 2);
+        setErrorText("");
         parameterProxy.set(INPUT_ALIASES, aliases);
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
@@ -1101,6 +1115,13 @@ public class GUI extends javax.swing.JPanel
             moveCalcPanelToPanel();
     }//GEN-LAST:event_detachButtonActionPerformed
 
+    public void setErrorText(String txt)
+    {
+        errorMessage.setText(txt);
+        errorMessage.setVisible(txt != null && !txt.isEmpty());
+        revalidate();
+    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel calculatorPanel;
     private javax.swing.JTable componentTable;
@@ -1114,6 +1135,7 @@ public class GUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim3RB;
     private javax.swing.JPanel dimPanel;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton doublePrecisionRB;
+    private javax.swing.JLabel errorMessage;
     private javax.swing.JPanel exprPanel;
     private javax.swing.JTextArea expressionsTA;
     private javax.swing.JLabel generatorLabel;
@@ -1153,11 +1175,14 @@ public class GUI extends javax.swing.JPanel
             public void run()
             {
                 JFrame f = new JFrame();
-                f.add(new GUI());
-                f.setSize(260, 500);
+                GUI gui = new GUI();
+                f.add(gui);
+                f.setSize(260, 900);
                 f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
                 f.setLocationRelativeTo(null);
                 f.setVisible(true);
+                gui.setErrorText("<html>line 1: some error<p>test error</html>");
+                 
             }
         });
     }
