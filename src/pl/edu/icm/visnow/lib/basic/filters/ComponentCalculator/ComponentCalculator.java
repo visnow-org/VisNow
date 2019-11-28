@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -34,6 +35,8 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator;
 
 import java.util.ArrayList;
@@ -56,9 +59,7 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
-import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
-import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_ONCE;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.*;
 import static pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator.ComponentCalculatorShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
@@ -538,7 +539,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 for (long z = 0, l = 0; z < dims[2]; z++) {
                     for (long y = 0; y < dims[1]; y++) {
                         for (long x = 0; x < dims[0]; x++, l++) {
-                            coord.setFloat(l, affine[3][i] + x * affine[0][0] + y * affine[1][i] + z * affine[2][i]);
+                            coord.setFloat(l, affine[3][i] + x * affine[0][1] + y * affine[1][i] + z * affine[2][i]);
                         }
                     }
                 }
@@ -562,7 +563,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                         vars.put(alias + "." + j, vars.get(alias));
                     }
                 }
-
             }
         }
 
@@ -639,7 +639,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                         if (vars.containsKey("coords." + i)) 
                             vars.put(coordSymbols[i], vars.get("coords." + i));
                         else
-                            vars.put(coordSymbols[i], createCoordinateData((RegularField) field, 0));
+                            vars.put(coordSymbols[i], createCoordinateData((RegularField) field, i));
                     }
                 }
             } 

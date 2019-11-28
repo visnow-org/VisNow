@@ -226,7 +226,7 @@ public class ArrayExpressionParser
                         out.add(stack.pop());
                     break;
                 default:
-                    throw new IllegalArgumentException("unknown function/variable/operator " + token);
+                    throw new IllegalArgumentException("unknown symbol " + token);
             }
         while (!stack.empty())
             out.add(stack.pop());

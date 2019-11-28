@@ -308,9 +308,7 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    Function<float[],  Float> floatFun = (in)-> (float)Math.atan2(in[0], in[1]);
-                    Function<double[], Double>  dblFun = (in)-> Math.atan2(in[0], in[1]);
-                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, floatFun, dblFun);
+                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, (in)-> (float)Math.atan2(in[0], in[1]), (in)-> Math.atan2(in[0], in[1]));
                 }
             },
         //</editor-fold>
@@ -320,9 +318,9 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    Function<float[],  Float> floatFun = (in)-> {float y  = Float.MAX_VALUE;  for (float x : in)  y = x < y ? x : y;  return y;};
-                    Function<double[], Double>  dblFun = (in)-> {double y = Double.MAX_VALUE; for (double x : in) y = x < y ? x : y;  return y;};
-                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, floatFun, dblFun);
+                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, 
+                                                  (in)-> {float y  = Float.MAX_VALUE;  for (float  x : in) y = x < y ? x : y;  return y;}, 
+                                                  (in)-> {double y = Double.MAX_VALUE; for (double x : in) y = x < y ? x : y;  return y;});
                 }
             },
         //</editor-fold>
@@ -332,9 +330,9 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    Function<float[],  Float> floatFun = (in)-> {float y  = -Float.MAX_VALUE;  for (float x : in)  y = x > y ? x : y;  return y;};
-                    Function<double[], Double>  dblFun = (in)-> {double y = -Double.MAX_VALUE; for (double x : in) y = x > y ? x : y;  return y;};
-                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, floatFun, dblFun);
+                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, 
+                                                  in -> {float y  = -Float.MAX_VALUE;  for (float  x : in) y = x > y ? x : y;  return y;}, 
+                                                  in -> {double y = -Double.MAX_VALUE; for (double x : in) y = x > y ? x : y;  return y;});
                 }
             },
         //</editor-fold>
@@ -344,11 +342,10 @@ public enum Operator {
             @Override
             public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
             {
-                    if (doublePrecision) {
+                    if (doublePrecision) 
                         return DataArrayArithmetics.signumD(args[0], ignoreUnits);
-                    } else {
+                    else 
                         return DataArrayArithmetics.signumF(args[0], ignoreUnits);
-                    }
                 }
             },
         //</editor-fold>
@@ -358,9 +355,7 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    BiPredicate<Float,  Float> cmpFloat  = (x,y) -> x < y;
-                    BiPredicate<Double, Double>cmpDouble = (x,y) -> x < y;
-                    return evaluateComparator(length, doublePrecision, ignoreUnits, args, cmpFloat, cmpDouble);
+                    return evaluateComparator(length, doublePrecision, ignoreUnits, args, (x,y) -> x < y, (x,y) -> x < y);
                 }
             },
         //</editor-fold>
@@ -370,9 +365,7 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    BiPredicate<Float,  Float> cmpFloat  = (x,y) -> x > y;
-                    BiPredicate<Double, Double>cmpDouble = (x,y) -> x > y;
-                    return evaluateComparator(length, doublePrecision, ignoreUnits, args, cmpFloat, cmpDouble);
+                    return evaluateComparator(length, doublePrecision, ignoreUnits, args, (x,y) -> x > y, (x,y) -> x > y);
                 }
             },
         //</editor-fold> 
@@ -382,9 +375,7 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    BiPredicate<Float,  Float> cmpFloat  = (x,y) -> x <= y;
-                    BiPredicate<Double, Double>cmpDouble = (x,y) -> x <= y;
-                    return evaluateComparator(length, doublePrecision, ignoreUnits, args, cmpFloat, cmpDouble);
+                    return evaluateComparator(length, doublePrecision, ignoreUnits, args, (x,y) -> x <= y, (x,y) -> x <= y);
                 }
             },
         //</editor-fold>
@@ -394,35 +385,27 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    BiPredicate<Float,  Float> cmpFloat  = (x,y) -> x >= y;
-                    BiPredicate<Double, Double>cmpDouble = (x,y) -> x >= y;
-                    return evaluateComparator(length, doublePrecision, ignoreUnits, args, cmpFloat, cmpDouble);
+                    return evaluateComparator(length, doublePrecision, ignoreUnits, args, (x,y) -> x >= y, (x,y) -> x >= y);
                 }
             },
         //</editor-fold>
-    EQ    ("==",           2,        2,            0,   "")
+    EQ    ("==",           2,        2,            0,   "strict comparison of all elements")
         //<editor-fold defaultstate="collapsed"> 
              {
                 @Override
                 public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    BiPredicate<Float, Float>cmpFloat    = (x,y) -> x == y;
-                    BiPredicate<Double, Double>cmpDouble = (x,y) -> x == y;
-                    BiPredicate<float[], float[]>cmpComplex = (x,y) -> x[0] == y[0] && x[1] == y[1];
-                    return evaluateEquality(length, doublePrecision, ignoreUnits, args, cmpFloat, cmpDouble, cmpComplex);
+                    return evaluateEquality(length, doublePrecision, ignoreUnits, args, (x,y) -> x == y, (x,y) -> x == y, (x,y) -> x[0] == y[0] && x[1] == y[1]);
                 }
             },
         //</editor-fold>
-    NEQ   ("!=",           2,        2,            0,   "") 
+    NEQ   ("!=",           2,        2,            0,   "strict comparison of all elements") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
                 public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    BiPredicate<Float, Float>cmpFloat    = (x,y) -> x != y;
-                    BiPredicate<Double, Double>cmpDouble = (x,y) -> x != y;
-                    BiPredicate<float[], float[]>cmpComplex = (x,y) -> x[0] != y[0] || x[1] != y[1];
-                    return evaluateEquality(length, doublePrecision, ignoreUnits, args, cmpFloat, cmpDouble, cmpComplex);
+                    return evaluateEquality(length, doublePrecision, ignoreUnits, args, (x,y) -> x != y, (x,y) -> x != y, (x,y) -> x[0] != y[0] || x[1] != y[1]);
                 }
             },
         //</editor-fold>
@@ -653,38 +636,40 @@ public enum Operator {
         return cmpPrecedence(op1, op2);
     }
 
-        //<editor-fold defaultstate="collapsed" desc=" FUNCTION template ">
-        /*
-         * How to implement new function
-         * 
-         FUNCTION ("name" , precedece, nArguments, associativity 0 or 1) {
-
-                         @Override
-                         public float[] evaluateFloat(long LEN, boolean doublePrecision, boolean ignoreUnits, float[][] args) throws Exception {
-                             //returns sresult array of size LEN,
-                             //first argument is data size
-                             //second argument switches between float and double precision
-                             //third argument checks if data physical units will be ignored (true) or correctly processed (false)
-                             //input arguments is N x float[] where N = getNArguments
-                             //use indexing of args[] arrays checking if length==1.
-                             //trow operatorException when evaluation is not possible
-
-                             float[] result = new float[LEN];
-                             int dj = args[1].length == 1 ? 0 : 1;
-                             int dk = args[0].length == 1 ? 0 : 1;
-                             for (int i = 0, j = 0, k = 0; i < LEN; i++, j += dj, k += dk) {
-                             result[i] = args[1][j] + args[0][k];
-                             }
-                             return result;
-                         }
-
-         },
-         */
+        //<editor-fold defaultstate="collapsed" desc=" FUNCTION template ">//*
+/* To implement new function add to the Operator enum a new item:
+    
+    FUNCTION ("name" , precedece, nArguments, associativity 0 or 1, "tooltip") 
+    // parameters are:
+    // name or symbol identifying operator
+    // operator precedence (operators with higher precedence are executed before operators of lower precedence
+    // use Integer.MAX_VALUE to indicate variable arguments function like max(x,y,z,...)
+    // 1 means right associative operation like x^y^z evaluated as x^(y^z) 0 means left (usual) associativity
+    // tooltipwill be attached to the operator button
+    {
+        @Override
+        public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args) //the method evaluating operation
+        // first argument is data size
+        // second argument switches between float and double precision
+        // third argument checks if data physical units will be ignored (true) or correctly processed (false)
+        // array of DataArrays containing arguments
+        // throws operatorException when evaluation is not possible
+        {
+        // example implementation:
+            return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, 
+                                                      in -> {float y  = -Float.MAX_VALUE;  for (float  x : in) y = x > y ? x : y;  return y;}, 
+                                                      in -> {double y = -Double.MAX_VALUE; for (double x : in) y = x > y ? x : y;  return y;});
+        }
+        // As shown in the example an universal prototype of multiargument operation is supplied. 
+        // The prototype takes care of checking arguments, merging time lines etc.
+        // One has so supply lambdas for single and double precision operations that will be executed at each point
+    },  
+*/
 
         //</editor-fold>
 
-    private static DataArray evaluateComparator(long length, final boolean doublePrecision, boolean ignoreUnits, 
-                                        DataArray[] args, BiPredicate<Float, Float>cmpFloat, BiPredicate<Double, Double>cmpDouble)
+    private static DataArray evaluateComparator(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args, 
+                                                BiPredicate<Float, Float>cmpFloat, BiPredicate<Double, Double>cmpDouble)
         //<editor-fold defaultstate="collapsed"> 
     {
         DataArray da1 = args[0], da2 = args[1];
@@ -895,9 +880,9 @@ public enum Operator {
     }
         //</editor-fold>    
     
-    private static DataArray evaluateEquality(long length, final boolean doublePrecision, boolean ignoreUnits, 
-                                      DataArray[] args, BiPredicate<Float, Float>cmpFloat, BiPredicate<Double, Double>cmpDouble, 
-                                      BiPredicate<float[], float[]>cmpComplex)
+    private static DataArray evaluateEquality(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args, 
+                                              BiPredicate<Float, Float>cmpFloat, BiPredicate<Double, Double>cmpDouble, 
+                                              BiPredicate<float[], float[]>cmpComplex)
         //<editor-fold defaultstate="collapsed"> 
     {
         DataArray da1 = args[0], da2 = args[1];
@@ -1347,7 +1332,7 @@ public enum Operator {
         //</editor-fold>
 
     private static DataArray evaluateVarArgFunction(DataArray[] dataArrays, boolean doublePrecision, boolean ignoreUnits, 
-                                                   Function<float[],  Float> floatFun, Function<double[], Double>  dblFun)
+                                                    Function<float[],  Float> floatFun, Function<double[], Double>  dblFun)
         //<editor-fold defaultstate="collapsed"> 
     {
         if (dataArrays == null || dataArrays.length < 1)
