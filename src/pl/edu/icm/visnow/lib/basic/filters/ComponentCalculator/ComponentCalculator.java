@@ -200,6 +200,8 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     
     private static String findSmartAlias(Set<String> reservedAliases, String name)
     {
+        if (name.startsWith("image_data_"))                //this is a convebtion used by image reader causing spurious aliases
+            name = name.substring("image_data_".length()); // stripping leading repeated part
         String[] words = name.split("[ _]+");
         String vowelsPattern = "[AEIOUYaeiouy]";
         StringBuilder aliasBuilder = new StringBuilder();
@@ -670,7 +672,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         if (field == null)
             return null;
 
-        ArrayList<String> list = new ArrayList<String>();
+        ArrayList<String> list = new ArrayList<>();
         if (field instanceof RegularField) {
             for (int i = 0; i < ((RegularField) field).getDims().length; i++) {
                 list.add(INDEX_SYMBOLS[i]);

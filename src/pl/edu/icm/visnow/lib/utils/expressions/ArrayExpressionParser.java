@@ -339,11 +339,10 @@ public class ArrayExpressionParser
     public DataArray evaluateExpr(String expr)
     {
         String str = preprocessExpr(expr);
+        LOGGER.info("evaluating " + str);
         checkParentheses(str);
         String[] input = str.split(" +");
         String[] output = infixToRPN(input, VARIABLES);
-        for (String token : output) 
-            LOGGER.debug(token + " ");
         return RPNtoDataArray(output);
     }
 
