@@ -528,7 +528,7 @@ public enum Operator {
 
             },
         //</editor-fold>
-    VECT("vect",           1, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
+    VECT  ("vect",         1, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -536,8 +536,8 @@ public enum Operator {
                 {
                     return createVector(args, doublePrecision, ignoreUnits);
                 }
+            };
         //</editor-fold>
-    };
 
     public static final int LEFT_ASSOC = 0;
     public static final int RIGHT_ASSOC = 1;
@@ -636,7 +636,7 @@ public enum Operator {
         return cmpPrecedence(op1, op2);
     }
 
-        //<editor-fold defaultstate="collapsed" desc=" FUNCTION template ">//*
+//<editor-fold defaultstate="collapsed" desc=" FUNCTION template ">//*
 /* To implement new function add to the Operator enum a new item:
     
     FUNCTION ("name" , precedece, nArguments, associativity 0 or 1, "tooltip") 
