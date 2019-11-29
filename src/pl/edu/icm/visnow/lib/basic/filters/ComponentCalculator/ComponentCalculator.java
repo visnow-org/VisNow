@@ -175,7 +175,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             else //validate aliases
                 aliasesToValidate = parameters.get(INPUT_ALIASES);
 
-            Set<String> reservedAliases = new HashSet<String>();
+            Set<String> reservedAliases = new HashSet<>();
             for (Operator op : Operator.values())
                 reservedAliases.add(op.toString());
 
