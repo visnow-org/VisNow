@@ -115,12 +115,6 @@ public class ArrayExpressionParser
         return TOKEN.UNKNOWN;
     }
     
-    public static int getPrecedence(String s)
-    {
-        if (Operator.isOperator(s))
-            return Operator.getOperator(s).getPrecedence();
-        return -1;
-    }
     
     private static int countArguments(String[] inputTokens, int position, ArrayList<String> out)
     {
@@ -285,7 +279,7 @@ public class ArrayExpressionParser
                         args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT,
                                 dataSize, Double.valueOf((String) tmp));
                     } else {
-                        throw new IllegalArgumentException("unknown variable/operator" + tmp);
+                        throw new IllegalArgumentException("unknown symbol" + tmp);
                     }
                 }
 

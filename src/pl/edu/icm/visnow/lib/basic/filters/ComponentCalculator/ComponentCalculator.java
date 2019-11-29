@@ -74,13 +74,16 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
 /**
  *
  ** @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM
+ * modified by:
+ * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
  *
  */
 public class ComponentCalculator extends OutFieldVisualizationModule
 {
 
     private static final Logger LOGGER = Logger.getLogger(ComponentCalculator.class);
-
+    private static final String[] COORD_SYMBOLS = {"_x", "_y", "_z"};
+    private static final String[] INDEX_SYMBOLS = {"_i", "_j", "_k"};
     private GUI computeUI = null;
     private Field inField = null;
 
@@ -572,23 +575,22 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 vars.put("mask", mask);
             }
         }
-        String[] coordSymbols = {"x", "y", "z"};
         
         if (field.hasCoords()) {
             if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords"))
                 vars.put("coords", DataArray.create(((RegularField) field).getCoords(), 3, "coords"));
             for (int i = 0; i < 3; i++) {
                 if (isVariableInUse("coords." + i, variablesInUse) && !vars.containsKey("coords." + i)) {
-                    if (vars.containsKey(coordSymbols[i])) 
-                        vars.put("coords." + i, vars.get(coordSymbols[i]));
+                    if (vars.containsKey(COORD_SYMBOLS[i])) 
+                        vars.put("coords." + i, vars.get(COORD_SYMBOLS[i]));
                     else
                         vars.put("coords." + i, extractCoordinateData(field.getCurrentCoords(), field.getCoordsUnits()[i], i));
                 }
-                if (isVariableInUse(coordSymbols[i], variablesInUse) && !vars.containsKey(coordSymbols[i])) {
+                if (isVariableInUse(COORD_SYMBOLS[i], variablesInUse) && !vars.containsKey(COORD_SYMBOLS[i])) {
                     if (vars.containsKey("coords." + i)) 
-                        vars.put(coordSymbols[i], vars.get("coords." + i));
+                        vars.put(COORD_SYMBOLS[i], vars.get("coords." + i));
                     else
-                        vars.put(coordSymbols[i], extractCoordinateData(field.getCurrentCoords(), field.getCoordsUnits()[i], i));
+                        vars.put(COORD_SYMBOLS[i], extractCoordinateData(field.getCurrentCoords(), field.getCoordsUnits()[i], i));
                 }
             }
         }
@@ -607,20 +609,19 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 vars.put("index", DataArray.create(indices, dims.length, "index"));
 
             }
-            String[] indexSymbols = {"i", "j", "k"};
             
             for (int i = 0; i < 3; i++) {
                 if (isVariableInUse("index." + i, variablesInUse) && !vars.containsKey("index." + i)) {
-                    if (vars.containsKey(indexSymbols[i])) 
-                        vars.put("index." + i, vars.get(indexSymbols[i]));
+                    if (vars.containsKey(INDEX_SYMBOLS[i])) 
+                        vars.put("index." + i, vars.get(INDEX_SYMBOLS[i]));
                     else
                         vars.put("index." + i, DataArray.create(field.getIndices(i), 1, "index." + i));
                 }
-                if (isVariableInUse(indexSymbols[i], variablesInUse) && !vars.containsKey(indexSymbols[i])) {
+                if (isVariableInUse(INDEX_SYMBOLS[i], variablesInUse) && !vars.containsKey(INDEX_SYMBOLS[i])) {
                     if (vars.containsKey("index." + i)) 
-                        vars.put(indexSymbols[i], vars.get("index." + i));
+                        vars.put(INDEX_SYMBOLS[i], vars.get("index." + i));
                     else
-                        vars.put(indexSymbols[i], DataArray.create(field.getIndices(i), 1, "index." + i));
+                        vars.put(INDEX_SYMBOLS[i], DataArray.create(field.getIndices(i), 1, "index." + i));
                 }
             }
             if (field.getCoords() == null) {
@@ -630,16 +631,16 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 }
                 for (int i = 0; i < 3; i++) {
                     if (isVariableInUse("coords." + i, variablesInUse) && !vars.containsKey("coords." + i)) {
-                        if (vars.containsKey(coordSymbols[i])) 
-                            vars.put("coords." + i, vars.get(coordSymbols[i]));
+                        if (vars.containsKey(COORD_SYMBOLS[i])) 
+                            vars.put("coords." + i, vars.get(COORD_SYMBOLS[i]));
                         else
                             vars.put("coords." + i, createCoordinateData((RegularField) field, i));
                     }
-                    if (isVariableInUse(coordSymbols[i], variablesInUse) && !vars.containsKey(coordSymbols[i])) {
+                    if (isVariableInUse(COORD_SYMBOLS[i], variablesInUse) && !vars.containsKey(COORD_SYMBOLS[i])) {
                         if (vars.containsKey("coords." + i)) 
-                            vars.put(coordSymbols[i], vars.get("coords." + i));
+                            vars.put(COORD_SYMBOLS[i], vars.get("coords." + i));
                         else
-                            vars.put(coordSymbols[i], createCoordinateData((RegularField) field, i));
+                            vars.put(COORD_SYMBOLS[i], createCoordinateData((RegularField) field, i));
                     }
                 }
             } 
@@ -671,36 +672,20 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
         ArrayList<String> list = new ArrayList<String>();
         if (field instanceof RegularField) {
-            switch (((RegularField) field).getDims().length) {
-                case 3:
-                    list.add("index.2");
-                    list.add("k");
-                case 2:
-                    list.add("index.1");
-                    list.add("j");
-                case 1:
-                    list.add("index.0");
-                    list.add("i");
-                    list.add("index");
+            for (int i = 0; i < ((RegularField) field).getDims().length; i++) {
+                list.add(INDEX_SYMBOLS[i]);
+                list.add("index." + i);
             }
         } else if (field instanceof IrregularField) {
             list.add("index");
-            list.add("i");
+            list.add("_i");
         }
-
-        if (ignoreUnits || field.hasCoordsUnitsEqual()) {
-            list.add("coords.2");
-            list.add("z");
-            list.add("coords.1");
-            list.add("y");
-            list.add("coords.0");
-            list.add("x");
-            list.add("coords");
-        } else {
-            list.add("z");
-            list.add("y");
-            list.add("x");
-        }
+        
+        for (int i = 0; i < 3;  i++) {
+                list.add(COORD_SYMBOLS[i]);
+                if (ignoreUnits || field.hasCoordsUnitsEqual())
+                    list.add("coords." + i);
+            }
         if (field.hasMask()) {
             list.add("mask");
         }

@@ -603,6 +603,13 @@ public enum Operator {
         return (op.getAssociativity() == type);
     }
         
+    public static int getPrecedence(String s)
+    {
+        if (isOperator(s))
+            return getOperator(s).getPrecedence();
+        return -1;
+    }
+    
     public static int cmpPrecedence(Operator op1, Operator op2)
     {
         return op1.getPrecedence() - op2.getPrecedence();

@@ -71,6 +71,8 @@ import pl.edu.icm.visnow.system.swing.UIStyle;
 /**
  *
  * @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM
+ * modified by:
+ * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
  *
  */
 public class GUI extends javax.swing.JPanel
@@ -955,8 +957,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         calculatorPanel.add(runButton, gridBagConstraints);
 
-        errorMessage.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
-        errorMessage.setForeground(new java.awt.Color(153, 0, 0));
+        errorMessage.setFont(new java.awt.Font("Dialog", 1, 13)); // NOI18N
+        errorMessage.setForeground(new java.awt.Color(204, 0, 51));
         errorMessage.setInheritsPopupMenu(false);
         errorMessage.setMaximumSize(new java.awt.Dimension(300, 60));
         errorMessage.setMinimumSize(new java.awt.Dimension(200, 48));
@@ -1055,7 +1057,7 @@ public class GUI extends javax.swing.JPanel
 
     private void pseudoVarsTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_pseudoVarsTableMouseClicked
     {//GEN-HEADEREND:event_pseudoVarsTableMouseClicked
-        String[][] pseudoVarStrings = {{"index","i","j","k"},{"coords","x","y","z"}};
+        String[][] pseudoVarStrings = {{"index","_i","_j","_k"},{"coords","_x","_y","_z"}};
         int row = pseudoVarsTable.rowAtPoint(evt.getPoint());
         int col = pseudoVarsTable.columnAtPoint(evt.getPoint());
         int c = expressionsTA.getCaretPosition();
