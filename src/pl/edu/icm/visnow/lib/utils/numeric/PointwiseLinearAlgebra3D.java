@@ -36,6 +36,8 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.utils.numeric;
 
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jscic.utils.MatrixMath;
 
 /**
@@ -45,43 +47,42 @@ import pl.edu.icm.jscic.utils.MatrixMath;
 public class PointwiseLinearAlgebra3D
 {
 
-    private static class ComputeSymEigen implements Runnable
+    private static class ComputeLargeSymEigen implements Runnable
     {
 
-        private int nThreads = 1;
-        private int iThread = 0;
-        private int nData;
-        private float[] h = null;
-        private float[][] hEigV = null;
-        private float[][] hEigR = null;
+        private final int nThreads;
+        private final int iThread;
+        private final long nData;
+        private final FloatLargeArray h;
+        private final FloatLargeArray[] hEigV;
+        private final FloatLargeArray[] hEigR;
 
-        public ComputeSymEigen(int nThreads, int iThread,
-                               float[] mat, float[][] hEigV, float[][] hEigR)
+        public ComputeLargeSymEigen(int nThreads, int iThread,
+                               FloatLargeArray h, FloatLargeArray[] hEigV, FloatLargeArray[] hEigR)
         {
             this.nThreads = nThreads;
             this.iThread = iThread;
-            this.h = mat;
-            nData = mat.length / 6;
+            this.h = h;
+            nData = h.length() / 6;
             this.hEigR = hEigR;
             this.hEigV = hEigV;
         }
 
         public void run()
         {
-            int dk = nData / nThreads;
-            int kstart = iThread * dk + Math.min(iThread, nData % nThreads);
-            int kend = (iThread + 1) * dk + Math.min(iThread + 1, nData % nThreads);
+            long kstart = (iThread       * nData) / nThreads;
+            long kend =   ((iThread + 1) * nData) / nThreads;
             float a[][] = new float[3][3];
             float vals[] = new float[3];
             float v[][] = new float[3][3];
             boolean b[] = new boolean[3];
-            for (int i = kstart, l = 6 * kstart; i < kend; i++, l += 6) {
-                a[0][0] = h[l];
-                a[0][1] = a[1][0] = h[l + 1];
-                a[0][2] = a[2][0] = h[l + 2];
-                a[1][1] = h[l + 3];
-                a[1][2] = a[2][1] = h[l + 4];
-                a[2][2] = h[l + 5];
+            for (long i = kstart, l = 6 * kstart; i < kend; i++, l += 6) {
+                a[0][0] = h.getFloat(l);
+                a[0][1] = a[1][0] = h.getFloat(l + 1);
+                a[0][2] = a[2][0] = h.getFloat(l + 2);
+                a[1][1] = h.getFloat(l + 3);
+                a[1][2] = a[2][1] = h.getFloat(l + 4);
+                a[2][2] = h.getFloat(l + 5);
                 MatrixMath.jacobi(a, vals, v, 200);
                 for (int m = 0; m < 3; m++)
                     b[m] = true;
@@ -94,9 +95,9 @@ public class PointwiseLinearAlgebra3D
                             mv = vals[n];
                         }
                     b[mi] = false;
-                    hEigV[m][i] = vals[mi];
+                    hEigV[m].setFloat(i, vals[mi]);
                     if (hEigR != null)
-                       System.arraycopy(v[mi], 0, hEigR[m], 3 * i, 3);
+                       LargeArrayUtils.arraycopy(v[mi], 0, hEigR[m], 3 * i, 3);
                 }
             }
         }
@@ -116,21 +117,21 @@ public class PointwiseLinearAlgebra3D
      * <p>
      * @return false if mat, eigVals or eigVect were null or of improper dimensions, true otherwise
      */
-    public static boolean symEigen(int nThreads, float[] mat, float[][] eigVals, float[][] eigVect)
+    public static boolean symEigen(int nThreads, FloatLargeArray mat, FloatLargeArray[] eigVals, FloatLargeArray[] eigVect)
     {
         if (mat == null || eigVals == null || eigVect == null || eigVals.length != 3 || eigVect.length != 3)
             return false;
-        int nData = mat.length / 6;
-        if (mat.length != 6 * nData ||
-            eigVals[0] == null || eigVals[0].length != nData || eigVect[0] == null || eigVect[0].length != 3 * nData ||
-            eigVals[1] == null || eigVals[1].length != nData || eigVect[1] == null || eigVect[1].length != 3 * nData ||
-            eigVals[2] == null || eigVals[2].length != nData || eigVect[2] == null || eigVect[2].length != 3 * nData)
+        long nData = mat.length() / 6;
+        if (mat.length() != 6 * nData ||
+            eigVals[0] == null || eigVals[0].length() != nData || eigVect[0] == null || eigVect[0].length() != 3 * nData ||
+            eigVals[1] == null || eigVals[1].length() != nData || eigVect[1] == null || eigVect[1].length() != 3 * nData ||
+            eigVals[2] == null || eigVals[2].length() != nData || eigVect[2] == null || eigVect[2].length() != 3 * nData)
             return false;
 
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
-            workThreads[iThread] = new Thread(new ComputeSymEigen(nThreads, iThread,
-                                                                  mat, eigVals, eigVect));
+            workThreads[iThread] = new Thread(new ComputeLargeSymEigen(nThreads, iThread,
+                                                                       mat, eigVals, eigVect));
             workThreads[iThread].start();
         }
         for (int iThread = 0; iThread < workThreads.length; iThread++)
