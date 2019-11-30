@@ -39,6 +39,10 @@
 
 package pl.edu.icm.visnow.lib.utils.numeric.FiniteDifferences;
 
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
+
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -173,7 +177,6 @@ public class Derivatives
                     }
         }
     }
-    
     
     private static class Compute3DScalar implements Runnable
     {
@@ -474,6 +477,123 @@ public class Derivatives
                 h[l + 5] = in[m + 8];
             }
         return h;
+    }
+
+
+    private static class Compute2DLargeGradient implements Runnable
+    {
+        private final int nThreads;
+        private final int iThread;
+        private final long[] dims;
+        private final FloatLargeArray invJacobian;
+        private final LargeArray val;
+        private final FloatLargeArray grad; //ordered: dv0/di0, dv1/di0, dv2/di0, dv0/di1, dv1/di1, dv2/di1, dv0/di2, dv1/di2, dv2/di2 
+
+        public Compute2DLargeGradient(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray val, FloatLargeArray grad)
+        {
+            this.nThreads = nThreads;
+            this.iThread = iThread;
+            this.dims = dims;
+            this.invJacobian = invJacobian;
+            this.val = val;
+            this.grad = grad;
+        }
+        
+
+        @Override
+        public void run()
+        {
+            long m = dims[0];
+            float[] v = new float[2];
+            float[] w = new float[2];
+            long kstart = (iThread       * dims[1]) / nThreads;
+            long kend =   ((iThread + 1) * dims[1]) / nThreads;
+            for (long j = kstart; j < kend; j++)
+                for (long k = 0, n = j * m; k < dims[0]; k++, n++) {
+                    if (k == 0)
+                        v[0] = val.getFloat(n + 1) - val.getFloat(n);
+                    else if (k == dims[0] - 1)
+                        v[0] = val.getFloat(n) - val.getFloat(n - 1);
+                    else
+                        v[0] = .5f * (val.getFloat(n + 1) - val.getFloat(n - 1));
+                    if (j == 0)
+                        v[1] = val.getFloat(n + m) - val.getFloat(n);
+                    else if (j == dims[1] - 1)
+                        v[1] = val.getFloat(n) - val.getFloat(n - m);
+                    else
+                        v[1] = .5f * (val.getFloat(n + m) - val.getFloat(n - m));
+                    long l = 0;
+                    if (invJacobian.length() > 4)
+                        l = 4 * n;
+                    for (int p = 0; p < 2; p++) {
+                        w[p] = 0;
+                        for (int q = 0; q < 2; q++)
+                            w[p] += invJacobian.getFloat(l + 2 * p + q) * v[q];
+                    }
+                    LargeArrayUtils.arraycopy(w, 0, grad, 2 * n, 2);
+                }
+        }
+    }
+
+    private static class Compute3DLargeGradient implements Runnable
+    {
+        private final int nThreads;
+        private final int iThread;
+        private final long[] dims;
+        private final FloatLargeArray invJacobian;
+        private final LargeArray val;
+        private final FloatLargeArray grad; //ordered: dv0/di0, dv1/di0, dv2/di0, dv0/di1, dv1/di1, dv2/di1, dv0/di2, dv1/di2, dv2/di2 
+
+        public Compute3DLargeGradient(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray inFData, FloatLargeArray outFData)
+        {
+            this.nThreads = nThreads;
+            this.iThread = iThread;
+            this.dims = dims;
+            this.invJacobian = invJacobian;
+            this.val = inFData;
+            this.grad = outFData;
+        }
+        
+        @Override
+        public void run()
+        {
+            long m = dims[0] * dims[1];
+            float[] v = new float[3];
+            float[] w = new float[3];
+            long kstart = (iThread       * dims[2]) / nThreads;
+            long kend =   ((iThread + 1) * dims[2]) / nThreads;
+            for (long i = kstart; i < kend; i++)
+                for (long j = 0, n = i * m; j < dims[1]; j++)
+                    for (long k = 0; k < dims[0]; k++, n++) {
+                        if (k == 0)
+                            v[0] = val.getFloat(n + 1) - val.getFloat(n);
+                        else if (k == dims[0] - 1)
+                            v[0] = val.getFloat(n) - val.getFloat(n - 1);
+                        else
+                            v[0] = .5f * (val.getFloat(n + 1) - val.getFloat(n - 1));
+                        if (j == 0)
+                            v[1] = val.getFloat(n + dims[0]) - val.getFloat(n);
+                        else if (j == dims[1] - 1)
+                            v[1] = val.getFloat(n) - val.getFloat(n - dims[0]);
+                        else
+                            v[1] = .5f * (val.getFloat(n + dims[0]) - val.getFloat(n - dims[0]));
+                        if (i == 0)
+                            v[2] = val.getFloat(n + m) - val.getFloat(n);
+                        else if (i == dims[2] - 1)
+                            v[2] = val.getFloat(n) - val.getFloat(n - m);
+                        else
+                            v[2] = .5f * (val.getFloat(n + m) - val.getFloat(n - m));
+                        long l = 0;
+                        if (invJacobian.length() > 9)
+                            l = 9 * n;
+                        for (int p = 0; p < 3; p++) {
+                            w[p] = 0;
+                            for (int q = 0; q < 3; q++)
+                                w[p] += invJacobian.getFloat(l + 3 * p + q) * v[q];
+                        }
+                        LargeArrayUtils.arraycopy(w, 0, grad, 3 * n, 3);
+                    }
+        }
     }
 
 }
