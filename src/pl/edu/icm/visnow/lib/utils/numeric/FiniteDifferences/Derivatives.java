@@ -54,23 +54,36 @@ public class Derivatives
     {
     }
     
-    private static class Compute2DLargeGradient implements Runnable
+    private abstract static class Compute implements Runnable
     {
-        private final int nThreads;
-        private final int iThread;
-        private final long[] dims;
-        private final FloatLargeArray invJacobian;
-        private final LargeArray val;
-        private final FloatLargeArray grad; //ordered: dv0/di0, dv1/di0, dv2/di0, dv0/di1, dv1/di1, dv2/di1, dv0/di2, dv1/di2, dv2/di2 
+        protected final int nThreads;
+        protected final int iThread;
+        protected final long[] dims;
+        protected final FloatLargeArray invJacobian;
+        protected final LargeArray val;
+        protected final FloatLargeArray deriv; //ordered: dv0/di0, dv1/di0, dv2/di0, dv0/di1, dv1/di1, dv2/di1, dv0/di2, dv1/di2, dv2/di2 
+        protected final long kstart;
+        protected final long kend;
 
-        public Compute2DLargeGradient(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray val, FloatLargeArray grad)
+        public Compute(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray val, FloatLargeArray grad)
         {
             this.nThreads = nThreads;
             this.iThread = iThread;
             this.dims = dims;
             this.invJacobian = invJacobian;
             this.val = val;
-            this.grad = grad;
+            this.deriv = grad;
+            kstart = (iThread       * dims[dims.length - 1]) / nThreads;
+            kend =   ((iThread + 1) * dims[dims.length - 1]) / nThreads;
+        }
+    }
+
+    private static class Compute2DLargeGradient extends Compute
+    {
+        
+        public Compute2DLargeGradient(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray val, FloatLargeArray grad)
+        {
+            super(nThreads, iThread, dims, invJacobian, val, grad);
         }
         
 
@@ -80,8 +93,6 @@ public class Derivatives
             long m = dims[0];
             float[] v = new float[2];
             float[] w = new float[2];
-            long kstart = (iThread       * dims[1]) / nThreads;
-            long kend =   ((iThread + 1) * dims[1]) / nThreads;
             for (long j = kstart; j < kend; j++)
                 for (long k = 0, n = j * m; k < dims[0]; k++, n++) {
                     if (k == 0)
@@ -104,28 +115,16 @@ public class Derivatives
                         for (int q = 0; q < 2; q++)
                             w[p] += invJacobian.getFloat(l + 2 * p + q) * v[q];
                     }
-                    LargeArrayUtils.arraycopy(w, 0, grad, 2 * n, 2);
+                    LargeArrayUtils.arraycopy(w, 0, deriv, 2 * n, 2);
                 }
         }
     }
 
-    private static class Compute3DLargeGradient implements Runnable
+    private static class Compute3DLargeGradient extends Compute
     {
-        private final int nThreads;
-        private final int iThread;
-        private final long[] dims;
-        private final FloatLargeArray invJacobian;
-        private final LargeArray val;
-        private final FloatLargeArray grad; //ordered: dv0/di0, dv1/di0, dv2/di0, dv0/di1, dv1/di1, dv2/di1, dv0/di2, dv1/di2, dv2/di2 
-
-        public Compute3DLargeGradient(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray inFData, FloatLargeArray outFData)
+        public Compute3DLargeGradient(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray val, FloatLargeArray grad)
         {
-            this.nThreads = nThreads;
-            this.iThread = iThread;
-            this.dims = dims;
-            this.invJacobian = invJacobian;
-            this.val = inFData;
-            this.grad = outFData;
+            super(nThreads, iThread, dims, invJacobian, val, grad);
         }
         
         @Override
@@ -165,28 +164,16 @@ public class Derivatives
                             for (int q = 0; q < 3; q++)
                                 w[p] += invJacobian.getFloat(l + 3 * p + q) * v[q];
                         }
-                        LargeArrayUtils.arraycopy(w, 0, grad, 3 * n, 3);
+                        LargeArrayUtils.arraycopy(w, 0, deriv, 3 * n, 3);
                     }
         }
     }
 
-    private static class Compute3DLargeVectorDerivatives implements Runnable
+    private static class Compute3DLargeVectorDerivatives extends Compute
     {
-        private final int nThreads;
-        private final int iThread;
-        private final long[] dims;
-        private final FloatLargeArray invJacobian;
-        private final LargeArray val;
-        private final FloatLargeArray deriv; //ordered: dv0/di0, dv1/di0, dv2/di0, dv0/di1, dv1/di1, dv2/di1, dv0/di2, dv1/di2, dv2/di2 
-
         public Compute3DLargeVectorDerivatives(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray val, FloatLargeArray deriv)
         {
-            this.nThreads = nThreads;
-            this.iThread = iThread;
-            this.dims = dims;
-            this.invJacobian = invJacobian;
-            this.val = val;
-            this.deriv = deriv;
+            super(nThreads, iThread, dims, invJacobian, val, deriv);
         }
 
         @Override
@@ -196,8 +183,6 @@ public class Derivatives
             long off2 = 3 * dims[0] * dims[1];
             float[] v = new float[3];
             float[] w = new float[3];
-            long kstart = (iThread       * dims[2]) / nThreads;
-            long kend =   ((iThread + 1) * dims[2]) / nThreads;
             for (long i = kstart; i < kend; i++) {
                 for (long j = 0, n = 3 * i * off2, m = i * off2; j < dims[1]; j++)
                     for (long k = 0; k < dims[0]; k++, n += 9)
@@ -234,23 +219,11 @@ public class Derivatives
         }
     }
 
-    private static class Compute2DLargeVectorDerivatives implements Runnable
+    private static class Compute2DLargeVectorDerivatives extends Compute
     {
-        private final int nThreads;
-        private final int iThread;
-        private final long[] dims;
-        private final FloatLargeArray invJacobian;
-        private final LargeArray val;
-        private final FloatLargeArray deriv; //ordered: dv0/di0, dv1/di0, dv2/di0, dv0/di1, dv1/di1, dv2/di1, dv0/di2, dv1/di2, dv2/di2 
-
         public Compute2DLargeVectorDerivatives(int nThreads, int iThread, long[] dims, FloatLargeArray invJacobian, LargeArray val, FloatLargeArray deriv)
         {
-            this.nThreads = nThreads;
-            this.iThread = iThread;
-            this.dims = dims;
-            this.invJacobian = invJacobian;
-            this.val = val;
-            this.deriv = deriv;
+            super(nThreads, iThread, dims, invJacobian, val, deriv);
         }
 
         @Override
@@ -259,8 +232,6 @@ public class Derivatives
             long off1 = 2 * dims[0];
             float[] v = new float[2];
             float[] w = new float[2];
-            long kstart = (iThread       * dims[1]) / nThreads;
-            long kend =   ((iThread + 1) * dims[1]) / nThreads;
             for (long j = kstart; j < kend; j++)
                 for (long k = 0, n = 2 * j * off1, m = j * off1; k < dims[0]; k++, n += 4)
                     for (long l = 0; l < 2; l++, m++) {

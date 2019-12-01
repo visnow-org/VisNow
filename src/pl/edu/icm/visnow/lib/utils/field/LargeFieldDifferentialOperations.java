@@ -326,7 +326,7 @@ public class LargeFieldDifferentialOperations
                             }
                             if (outDiv != null) {
                                 FloatLargeArray div = new FloatLargeArray(nData);
-                                for (int k = 0, l = 0; k < nData; k++, l += dim * dim) {
+                                for (long k = 0, l = 0; k < nData; k++, l += dim * dim) {
                                     float s = 0;
                                     for (int m = 0; m < dim; m++)
                                         s += h.getFloat(l + m * (dim + 1));
