@@ -42,9 +42,16 @@ package pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.MouseEvent;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.swing.JButton;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
@@ -55,6 +62,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.utils.PhysicalConstants;
@@ -94,6 +102,9 @@ public class GUI extends javax.swing.JPanel
     private final ArrayList<JButton> operatorButtons = new ArrayList<>();
     private final String[] constantDescriptions;
     private final String[] constantSymbols;
+    
+    private FileNameExtensionFilter vncFilter = new FileNameExtensionFilter("Component calculator program files (*.vnc)", "vnc", "VNC");
+    private JFileChooser fileChooser = new JFileChooser();
     
     public enum FoldablePanel
     {
@@ -302,7 +313,6 @@ public class GUI extends javax.swing.JPanel
 
     public void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
-        LOGGER.debug("");
 
         generatorPanel.setVisible(p.get(META_IS_GENERATOR));
         variablesPane.setVisible(!p.get(META_IS_GENERATOR));
@@ -439,7 +449,7 @@ public class GUI extends javax.swing.JPanel
 
         precisionRBG = new javax.swing.ButtonGroup();
         generatorRBG = new javax.swing.ButtonGroup();
-        jFrame1 = new javax.swing.JFrame();
+        CalculatorFrame = new javax.swing.JFrame();
         calculatorPanel = new javax.swing.JPanel();
         generatorPanel = new javax.swing.JPanel();
         generatorLabel = new javax.swing.JLabel();
@@ -485,15 +495,18 @@ public class GUI extends javax.swing.JPanel
         jPanel1 = new javax.swing.JPanel();
         singlePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
         doublePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         errorMessage = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        saveButton = new javax.swing.JButton();
+        loadButton = new javax.swing.JButton();
+        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         jPanel3 = new javax.swing.JPanel();
         detachButton = new javax.swing.JToggleButton();
 
-        jFrame1.setSize(new java.awt.Dimension(300, 600));
-        jFrame1.addWindowListener(new java.awt.event.WindowAdapter() {
+        CalculatorFrame.setSize(new java.awt.Dimension(300, 600));
+        CalculatorFrame.addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosed(java.awt.event.WindowEvent evt) {
-                jFrame1WindowClosed(evt);
+                CalculatorFrameWindowClosed(evt);
             }
         });
 
@@ -507,10 +520,12 @@ public class GUI extends javax.swing.JPanel
         generatorLabel.setText("Generate field:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 26);
         generatorPanel.add(generatorLabel, gridBagConstraints);
 
-        dimPanel.setLayout(new java.awt.GridBagLayout());
+        dimPanel.setLayout(new java.awt.GridLayout(1, 0));
 
         generatorRBG.add(dim1RB);
         dim1RB.setText("1D");
@@ -521,9 +536,7 @@ public class GUI extends javax.swing.JPanel
                 generatorDimRBUserChangeAction(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        dimPanel.add(dim1RB, gridBagConstraints);
+        dimPanel.add(dim1RB);
 
         generatorRBG.add(dim2RB);
         dim2RB.setText("2D");
@@ -534,9 +547,7 @@ public class GUI extends javax.swing.JPanel
                 generatorDimRBUserChangeAction(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        dimPanel.add(dim2RB, gridBagConstraints);
+        dimPanel.add(dim2RB);
 
         generatorRBG.add(dim3RB);
         dim3RB.setText("3D");
@@ -547,12 +558,12 @@ public class GUI extends javax.swing.JPanel
                 generatorDimRBUserChangeAction(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        dimPanel.add(dim3RB, gridBagConstraints);
+        dimPanel.add(dim3RB);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         generatorPanel.add(dimPanel, gridBagConstraints);
 
@@ -590,6 +601,8 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         generatorPanel.add(generatorTablePanel, gridBagConstraints);
@@ -675,10 +688,11 @@ public class GUI extends javax.swing.JPanel
         pseudoVarsPane.setPreferredSize(new java.awt.Dimension(200, 100));
 
         pseudoVarsTable.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        pseudoVarsTable.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
         pseudoVarsTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {"index", "i", "j", "k"},
-                {"coords", "x", "y", "z"}
+                {"index", "_i", "_j", "_k"},
+                {"coords", "_x", "_y", "_z"}
             },
             new String [] {
                 "vector", "", "", ""
@@ -942,21 +956,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(8, 0, 0, 0);
         calculatorPanel.add(exprPanel, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-            }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-                runButtonUserChangeAction(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
-        calculatorPanel.add(runButton, gridBagConstraints);
-
         errorMessage.setFont(new java.awt.Font("Dialog", 1, 13)); // NOI18N
         errorMessage.setForeground(new java.awt.Color(204, 0, 51));
         errorMessage.setInheritsPopupMenu(false);
@@ -968,6 +967,48 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         calculatorPanel.add(errorMessage, gridBagConstraints);
+
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        saveButton.setText("save");
+        saveButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                saveButtonActionPerformed(evt);
+            }
+        });
+        jPanel2.add(saveButton, new java.awt.GridBagConstraints());
+
+        loadButton.setText("load");
+        loadButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                loadButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.insets = new java.awt.Insets(0, 16, 0, 16);
+        jPanel2.add(loadButton, gridBagConstraints);
+
+        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+                runButtonUserChangeAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
+        jPanel2.add(runButton, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 10;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        calculatorPanel.add(jPanel2, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1093,8 +1134,8 @@ public class GUI extends javax.swing.JPanel
 
     private void moveCalcPanelToPanel()
     {
-        jFrame1.remove(calculatorPanel);
-        jFrame1.setVisible(false);
+        CalculatorFrame.remove(calculatorPanel);
+        CalculatorFrame.setVisible(false);
         java.awt.GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -1104,21 +1145,56 @@ public class GUI extends javax.swing.JPanel
         revalidate();
     }
     
-    private void jFrame1WindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_jFrame1WindowClosed
+    private void CalculatorFrameWindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_CalculatorFrameWindowClosed
         detachButton.setSelected(false);
         moveCalcPanelToPanel();
-    }//GEN-LAST:event_jFrame1WindowClosed
+    }//GEN-LAST:event_CalculatorFrameWindowClosed
 
     private void detachButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_detachButtonActionPerformed
         if (detachButton.isSelected()) {
             remove(calculatorPanel);
-            jFrame1.add(calculatorPanel, BorderLayout.CENTER);
-            jFrame1.setVisible(true);
+            CalculatorFrame.add(calculatorPanel, BorderLayout.CENTER);
+            CalculatorFrame.setVisible(true);
             revalidate();
         }
         else
             moveCalcPanelToPanel();
     }//GEN-LAST:event_detachButtonActionPerformed
+
+    private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
+                                                  
+        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
+
+        if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String fileName = fileChooser.getSelectedFile().getAbsolutePath();
+            if (!fileName.endsWith(".vnc") && !fileName.endsWith(".VNC"))
+                fileName = fileName + ".vnc";
+            VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
+            try (BufferedWriter br = new BufferedWriter(new FileWriter(fileName))) {
+                br.write(expressionsTA.getText());
+            }
+            catch(IOException e) {}
+        }
+    }//GEN-LAST:event_saveButtonActionPerformed
+
+    private void loadButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loadButtonActionPerformed
+                                                 
+        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
+
+        if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String fileName = fileChooser.getSelectedFile().getAbsolutePath();
+            if (!fileName.endsWith(".vnc") && !fileName.endsWith(".VNC"))
+                fileName = fileName + ".vnc";
+            VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
+            expressionsTA.setText("");
+            try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+                String line;
+                while ((line = br.readLine()) != null)
+                    expressionsTA.append(line + "\n");
+            }
+            catch(IOException e) {}
+        }
+    }//GEN-LAST:event_loadButtonActionPerformed
 
     public void setErrorText(String txt)
     {
@@ -1128,6 +1204,7 @@ public class GUI extends javax.swing.JPanel
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JFrame CalculatorFrame;
     private javax.swing.JPanel calculatorPanel;
     private javax.swing.JTable componentTable;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader constHeader;
@@ -1149,12 +1226,13 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JTable generatorTable;
     private javax.swing.JPanel generatorTablePanel;
     private javax.swing.JCheckBox ignoreUnitsCB;
-    private javax.swing.JFrame jFrame1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JButton loadButton;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader operatorHeader;
     private javax.swing.JPanel operatorsPanel;
     private javax.swing.ButtonGroup precisionRBG;
@@ -1162,6 +1240,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JTable pseudoVarsTable;
     private javax.swing.JCheckBox retainCB;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
+    private javax.swing.JButton saveButton;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton singlePrecisionRB;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader varHeader;
     private javax.swing.JPanel varPanel;

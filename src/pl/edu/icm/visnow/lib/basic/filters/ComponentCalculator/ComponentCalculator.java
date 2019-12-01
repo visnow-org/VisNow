@@ -240,29 +240,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
         return name;
     }
-        
-//    private String findSmartAlias(Set<String> reservedAliases, String name)
-//    {
-//        String[] wordsTrimmed3 = name.replaceAll("[^a-zA-Z0-9 ]", " ").split(" ");
-//        for (int i = 0; i < wordsTrimmed3.length; i++)
-//            wordsTrimmed3[i] = wordsTrimmed3[i].substring(0, Math.min(3, wordsTrimmed3[i].length()));
-//
-//        String newName = StringUtils.join(wordsTrimmed3, "").replaceAll("^\\d+", "");
-//        if (newName.length() == 0) newName = "x";
-//
-//        String name3 = newName.substring(0, Math.min(3, newName.length()));
-//        String name4 = newName.substring(0, Math.min(4, newName.length()));
-//        String name5 = newName.substring(0, Math.min(5, newName.length()));
-//
-//        if (!reservedAliases.contains(name3)) return name3;
-//        else if (!reservedAliases.contains(name4)) return name4;
-//        else if (!reservedAliases.contains(name5)) return name5;
-//        else {
-//            int i = 2;
-//            while (reservedAliases.contains(name3 + i)) i++;
-//            return name3 + i;
-//        }
-//    }
 
     @Override
     public void onActive()
