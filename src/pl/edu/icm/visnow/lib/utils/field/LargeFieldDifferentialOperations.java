@@ -216,11 +216,11 @@ public class LargeFieldDifferentialOperations
                                 }
 
                             //second derivatives
-                            if (scalarOperations.contains(LAPLACIAN)
-                                    || scalarOperations.contains(HESSIAN)
-                                    || scalarOperations.contains(HESSIAN_EIGEN)) {
+                            if (scalarOperations.contains(LAPLACIAN) ||
+                                scalarOperations.contains(HESSIAN) ||
+                                scalarOperations.contains(HESSIAN_EIGEN)) {
                                 FloatLargeArray d2 = computeLargeDerivatives(nThreads, regInField.getDims(), grad, invJacobian);
-                                FloatLargeArray h = symmetrize(dim, d2);
+                                FloatLargeArray h  = symmetrize(dim, d2);
 
                                 if (outLaplacian != null) {
                                     FloatLargeArray lapl = new FloatLargeArray(nData);
@@ -234,13 +234,11 @@ public class LargeFieldDifferentialOperations
                                     if (progressAgent != null)
                                         progressAgent.increase();
                                 }
-
                                 if (outHessian != null) {
                                     outHessian.addRawArray(h, time);
                                     if (progressAgent != null)
                                         progressAgent.increase();
                                 }
-
                                 if (scalarOperations.contains(HESSIAN_EIGEN)) {
                                     FloatLargeArray[] hEigV = new FloatLargeArray[dim];
                                     FloatLargeArray[] hEigR = new FloatLargeArray[dim];
@@ -263,6 +261,7 @@ public class LargeFieldDifferentialOperations
                                 }
                             }
                         }
+                        
                         if (outGrad != null)
                             outField.addComponent(outGrad);
                         if (outGradNorm != null)
@@ -305,14 +304,10 @@ public class LargeFieldDifferentialOperations
                                     da.getName() + "_div", da.getUnit() + "/m",
                                     da.getUserData());
                         if (vectorOperations.contains(ROT))
-                            if (dim == 3)
-                                outRot = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                        da.getName() + "_rot", da.getUnit() + "/m",
-                                        da.getUserData());
-                            else if (dim == 2)
-                                outRot = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                        da.getName() + "_rot", da.getUnit() + "/m",
-                                        da.getUserData());
+                            outRot = DataArray.create(FIELD_DATA_FLOAT, nData, dim == 3 ? 3 : 1,
+                                    da.getName() + "_rot", da.getUnit() + "/m",
+                                    da.getUserData());
+                        
                         int nTimesteps = computeFully ? da.getNFrames() : 1;
                         for (int timestep = 0; timestep < nTimesteps; timestep++) {
                             float time = da.getTime(timestep);
@@ -329,7 +324,6 @@ public class LargeFieldDifferentialOperations
                                 if (progressAgent != null)
                                     progressAgent.increase();
                             }
-
                             if (outDiv != null) {
                                 FloatLargeArray div = new FloatLargeArray(nData);
                                 for (int k = 0, l = 0; k < nData; k++, l += dim * dim) {
@@ -342,7 +336,6 @@ public class LargeFieldDifferentialOperations
                                 if (progressAgent != null)
                                     progressAgent.increase();
                             }
-
                             if (outRot != null) {
                                 FloatLargeArray rot;
                                 if (dim == 3) {
@@ -362,6 +355,7 @@ public class LargeFieldDifferentialOperations
                                     progressAgent.increase();
                             }
                         }
+                        
                         if (vectorOperations.contains(DERIV))
                             for (int coord = 0; coord < dim; coord++)
                                 outField.addComponent(outDerivCmp[coord]);
