@@ -53,6 +53,7 @@ import java.util.Arrays;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
@@ -63,6 +64,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.utils.PhysicalConstants;
@@ -144,7 +146,7 @@ public class GUI extends javax.swing.JPanel
                 }
             });
             b.setMargin(new java.awt.Insets(1, 2, 1, 2));
-            b.setPreferredSize(new java.awt.Dimension(40, 16));
+            b.setPreferredSize(new java.awt.Dimension(40, 14));
             operatorButtons.add(b);
             operatorsPanel.add(b);
         }
@@ -195,12 +197,12 @@ public class GUI extends javax.swing.JPanel
         componentTable.getColumnModel().getColumn(2).setPreferredWidth(40);
         componentTable.getTableHeader().setReorderingAllowed(false);
         
-        pseudoVarsTable.getColumnModel().getColumn(0).setPreferredWidth(150);
-        pseudoVarsTable.getColumnModel().getColumn(1).setPreferredWidth(40);
-        pseudoVarsTable.getColumnModel().getColumn(2).setPreferredWidth(40);
-        pseudoVarsTable.getColumnModel().getColumn(3).setPreferredWidth(40);
-        pseudoVarsTable.getTableHeader().setReorderingAllowed(false);
-        
+        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
+        rightRenderer.setHorizontalAlignment(JLabel.RIGHT);
+        for (int i = 1; i < 4; i++) {
+            pseudoVarsTable.getColumnModel().getColumn(i).setCellRenderer(rightRenderer);
+            pseudoVarsTable.getColumnModel().getColumn(i).setPreferredWidth(30);
+        }
         panelsUpdateExpandedState();
     }
 
@@ -463,7 +465,6 @@ public class GUI extends javax.swing.JPanel
         varPanel = new javax.swing.JPanel();
         variablesPane = new javax.swing.JScrollPane();
         componentTable = new javax.swing.JTable();
-        pseudoVarsPane = new javax.swing.JScrollPane();
         pseudoVarsTable = new javax.swing.JTable();
         constHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
         constPanel = new javax.swing.JPanel();
@@ -503,10 +504,10 @@ public class GUI extends javax.swing.JPanel
         jPanel3 = new javax.swing.JPanel();
         detachButton = new javax.swing.JToggleButton();
 
-        CalculatorFrame.setSize(new java.awt.Dimension(300, 600));
+        CalculatorFrame.setSize(new java.awt.Dimension(300, 800));
         CalculatorFrame.addWindowListener(new java.awt.event.WindowAdapter() {
-            public void windowClosed(java.awt.event.WindowEvent evt) {
-                CalculatorFrameWindowClosed(evt);
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                CalculatorFrameWindowClosing(evt);
             }
         });
 
@@ -632,7 +633,7 @@ public class GUI extends javax.swing.JPanel
         calculatorPanel.add(varHeader, gridBagConstraints);
 
         varPanel.setMinimumSize(new java.awt.Dimension(150, 100));
-        varPanel.setPreferredSize(new java.awt.Dimension(200, 170));
+        varPanel.setPreferredSize(new java.awt.Dimension(220, 170));
         varPanel.setLayout(new java.awt.GridBagLayout());
 
         componentTable.setModel(new javax.swing.table.DefaultTableModel(
@@ -683,16 +684,12 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         varPanel.add(variablesPane, gridBagConstraints);
 
-        pseudoVarsPane.setMinimumSize(new java.awt.Dimension(160, 60));
-        pseudoVarsPane.setOpaque(false);
-        pseudoVarsPane.setPreferredSize(new java.awt.Dimension(200, 100));
-
         pseudoVarsTable.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         pseudoVarsTable.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
         pseudoVarsTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {"index", "_i", "_j", "_k"},
-                {"coords", "_x", "_y", "_z"}
+                {"indices", "_i", "_j", "_k"},
+                {"coordinates", "_x", "_y", "_z"}
             },
             new String [] {
                 "vector", "", "", ""
@@ -713,25 +710,22 @@ public class GUI extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
-        pseudoVarsTable.setMaximumSize(new java.awt.Dimension(400, 70));
-        pseudoVarsTable.setMinimumSize(new java.awt.Dimension(145, 50));
+        pseudoVarsTable.setMaximumSize(new java.awt.Dimension(400, 40));
+        pseudoVarsTable.setMinimumSize(new java.awt.Dimension(145, 37));
         pseudoVarsTable.setName(""); // NOI18N
-        pseudoVarsTable.setPreferredSize(new java.awt.Dimension(225, 60));
-        pseudoVarsTable.setRequestFocusEnabled(false);
+        pseudoVarsTable.setPreferredSize(new java.awt.Dimension(225, 38));
+        pseudoVarsTable.setRowHeight(18);
         pseudoVarsTable.setRowSelectionAllowed(false);
         pseudoVarsTable.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 pseudoVarsTableMouseClicked(evt);
             }
         });
-        pseudoVarsPane.setViewportView(pseudoVarsTable);
-
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        varPanel.add(pseudoVarsPane, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(6, 0, 6, 0);
+        varPanel.add(pseudoVarsTable, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1029,7 +1023,9 @@ public class GUI extends javax.swing.JPanel
                 detachButtonActionPerformed(evt);
             }
         });
-        add(detachButton, new java.awt.GridBagConstraints());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(detachButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
 
@@ -1145,11 +1141,6 @@ public class GUI extends javax.swing.JPanel
         revalidate();
     }
     
-    private void CalculatorFrameWindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_CalculatorFrameWindowClosed
-        detachButton.setSelected(false);
-        moveCalcPanelToPanel();
-    }//GEN-LAST:event_CalculatorFrameWindowClosed
-
     private void detachButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_detachButtonActionPerformed
         if (detachButton.isSelected()) {
             remove(calculatorPanel);
@@ -1196,6 +1187,11 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_loadButtonActionPerformed
 
+    private void CalculatorFrameWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_CalculatorFrameWindowClosing
+        detachButton.setSelected(false);
+        moveCalcPanelToPanel();// TODO add your handling code here:
+    }//GEN-LAST:event_CalculatorFrameWindowClosing
+
     public void setErrorText(String txt)
     {
         errorMessage.setText(txt);
@@ -1236,7 +1232,6 @@ public class GUI extends javax.swing.JPanel
     private pl.edu.icm.visnow.gui.widgets.SectionHeader operatorHeader;
     private javax.swing.JPanel operatorsPanel;
     private javax.swing.ButtonGroup precisionRBG;
-    private javax.swing.JScrollPane pseudoVarsPane;
     private javax.swing.JTable pseudoVarsTable;
     private javax.swing.JCheckBox retainCB;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
