@@ -405,7 +405,7 @@ public class GUI extends javax.swing.JPanel
 
     private void updatePseudoVarsTable(int dim)
     {
-        String[] ind = {"i","j","k"};
+        String[] ind = {"_i","_j","_k"};
         DefaultTableModel pseudoVarsTableModel = (DefaultTableModel)pseudoVarsTable.getModel();
         for (int i = 0; i < ind.length; i++) 
             pseudoVarsTableModel.setValueAt(i >= dim ? "" : ind[i], 0, i + 1);
@@ -710,11 +710,11 @@ public class GUI extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
-        pseudoVarsTable.setMaximumSize(new java.awt.Dimension(400, 40));
-        pseudoVarsTable.setMinimumSize(new java.awt.Dimension(145, 37));
+        pseudoVarsTable.setMaximumSize(new java.awt.Dimension(400, 45));
+        pseudoVarsTable.setMinimumSize(new java.awt.Dimension(145, 41));
         pseudoVarsTable.setName(""); // NOI18N
-        pseudoVarsTable.setPreferredSize(new java.awt.Dimension(225, 38));
-        pseudoVarsTable.setRowHeight(18);
+        pseudoVarsTable.setPreferredSize(new java.awt.Dimension(225, 44));
+        pseudoVarsTable.setRowHeight(20);
         pseudoVarsTable.setRowSelectionAllowed(false);
         pseudoVarsTable.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {

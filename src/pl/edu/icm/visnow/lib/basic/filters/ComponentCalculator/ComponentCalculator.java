@@ -338,8 +338,8 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         for (int i = 0; i < expressions.size(); i++) {
             String tmp = expressions.get(i);
             int eqpos = tmp.indexOf("=");
-            exprNames[i] = tmp.substring(0, eqpos).trim();
-            exprExpr[i] = tmp.substring(eqpos + 1).trim();
+            exprNames[i] = tmp.substring(0,  eqpos).trim();
+            exprExpr[i]  = tmp.substring(eqpos + 1).trim();
         }
 
         String[] fieldVariables = listAllFieldVariables(out, null, p.get(IGNORE_UNITS));
@@ -521,7 +521,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 for (long z = 0, l = 0; z < dims[2]; z++) {
                     for (long y = 0; y < dims[1]; y++) {
                         for (long x = 0; x < dims[0]; x++, l++) {
-                            coord.setFloat(l, affine[3][i] + x * affine[0][1] + y * affine[1][i] + z * affine[2][i]);
+                            coord.setFloat(l, affine[3][i] + x * affine[0][i] + y * affine[1][i] + z * affine[2][i]);
                         }
                     }
                 }
