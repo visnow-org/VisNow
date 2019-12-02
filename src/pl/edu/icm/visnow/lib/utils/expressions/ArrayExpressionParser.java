@@ -216,7 +216,7 @@ public class ArrayExpressionParser
                             break;
                         out.add(tokenFromStack);
                     }
-                    if (tokenType(stack.peek(), VARIABLES) == TOKEN.FUNCTION)
+                    if (!stack.empty() && tokenType(stack.peek(), VARIABLES) == TOKEN.FUNCTION)
                         out.add(stack.pop());
                     break;
                 default:
@@ -348,21 +348,23 @@ public class ArrayExpressionParser
 
     public static String preprocessExpr(String input)
     {
-        String out = input.replaceAll("\\s", "")                   //remove white chars
-                          .replaceAll("\\+-", "-")
-                          .replaceAll("-\\+", "-")
-                          .replaceAll("\\+\\+", "+")    
-                          .replaceAll("--", "+")                   // clean -- +- -+ ++
-                          .replaceAll("^-", "~")
-                          .replaceAll("^\\+", "")                  // at the begining remove "+", change "-" to unary minus ("~")
-                          .replaceAll("--", "-~")                  //
-                          .replaceAll("([^A-Za-z0-9)])-", "$1~")   // change "-" to unary minus when not between arguments
-                          .replaceAll("([^A-Za-z0-9)])\\+", "$1")  // remove "+" when not between arguments
-                          .replaceAll("([+\\-*/<>=^()~,])", " $1 ") // add spaces
-                          .replaceAll("< +=", "<=")       
-                          .replaceAll("= +=", "<=")
-                          .replaceAll("! +=", "<=")                // remove spaces inside digraph comparators
-                          .replaceAll(" +", " ");
+        String out = input.replaceAll("\\s", "").                   //remove white chars
+                           replaceAll("\\+-", "-").
+                           replaceAll("-\\+", "-").
+                           replaceAll("\\+\\+", "+").    
+                           replaceAll("--", "+").                   // clean -- +- -+ ++
+                           replaceAll("^-", "~").
+                           replaceAll("^\\+", "").                  // at the begining remove "+", change "-" to unary minus ("~")
+                           replaceAll("--", "-~").                  //
+                           replaceAll("([^A-Za-z0-9)])-", "$1~").   // change "-" to unary minus when not between arguments
+                           replaceAll("([^A-Za-z0-9)])\\+", "$1").  // remove "+" when not between arguments
+                           replaceAll("([+\\-*/<>=^()~,])", " $1 "). // add spaces
+                           replaceAll("> +=", ">=").       
+                           replaceAll("< +=", "<=").       
+                           replaceAll("= +=", "==").
+                           replaceAll("! +=", "!=").                // remove spaces inside digraph comparators
+                           replaceAll(" +", " "). 
+                           replaceAll("^ ", ""); 
         return out;
     }
     
@@ -394,11 +396,11 @@ public class ArrayExpressionParser
             }
 
         } else {
-            if (var.equals("x"))
+            if (var.equals("_x"))
                 return 0;
-            if (var.equals("y"))
+            if (var.equals("_y"))
                 return 1;
-            if (var.equals("z"))
+            if (var.equals("_z"))
                 return 2;
         }
         return -1;
