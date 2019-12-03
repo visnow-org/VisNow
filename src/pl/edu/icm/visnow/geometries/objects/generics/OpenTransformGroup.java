@@ -126,17 +126,11 @@ public class OpenTransformGroup extends TransformGroup implements Debuggable, Sw
         }
     }
 
-    public void setVisibleBase()
+    public void setVisible(Switchable.CONTENT vis)
     {
         for (int i = 0; i < numChildren(); i++)
             if (getChild(i) instanceof Switchable)
-                ((Switchable)getChild(i)).setVisibleBase();
+                ((Switchable)getChild(i)).setVisible(vis);
     }
     
-    public void setVisibleAlternate()
-    {
-        for (int i = 0; i < numChildren(); i++)
-            if (getChild(i) instanceof Switchable)
-                ((Switchable)getChild(i)).setVisibleAlternate();
-    }
 }

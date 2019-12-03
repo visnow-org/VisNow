@@ -92,6 +92,7 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.geometries.objects.generics.Switchable;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.Camera;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
@@ -516,7 +517,7 @@ public class Display3DPanel
             @Override
             public void mouseReleased(java.awt.event.MouseEvent evt)
             {
-                objScene.setVisibleBase();
+                objScene.setVisible(Switchable.CONTENT.BASE);
             }
             
             @Override
@@ -540,7 +541,7 @@ public class Display3DPanel
             @Override
             public void mouseDragged(MouseEvent e)
             {
-                objScene.setVisibleAlternate();
+                objScene.setVisible(Switchable.CONTENT.ALTERNATE);
             }
 
             @Override
@@ -1046,10 +1047,10 @@ public class Display3DPanel
             moveCurrentObject();
             break;
         case 'a':
-            objScene.setVisibleAlternate();
+            objScene.setVisible(Switchable.CONTENT.ALTERNATE);
             break;
         case 'b':
-            objScene.setVisibleBase();
+            objScene.setVisible(Switchable.CONTENT.BASE);
             break;
         case 'd':
             rootObject.getGeometryObj().printDebugInfo();
@@ -2512,6 +2513,11 @@ public class Display3DPanel
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+            public void mouseDragged(java.awt.event.MouseEvent evt) {
+                formMouseDragged(evt);
+            }
+        });
         addComponentListener(new java.awt.event.ComponentAdapter() {
             public void componentResized(java.awt.event.ComponentEvent evt) {
                 formComponentResized(evt);
@@ -2527,6 +2533,10 @@ public class Display3DPanel
         resizeAxesGlyph();
         fireResize();
     }//GEN-LAST:event_formComponentResized
+
+    private void formMouseDragged(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_formMouseDragged
+        // TODO add your handling code here:
+    }//GEN-LAST:event_formMouseDragged
 
     public static enum ReperType
     {

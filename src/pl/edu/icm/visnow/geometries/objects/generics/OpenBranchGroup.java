@@ -160,11 +160,6 @@ public class OpenBranchGroup extends BranchGroup implements Debuggable, Switchab
     public void setCurrentViewer(Display3DPanel panel)
     {
         this.myViewer = panel;
-        //        if (panel != null) {
-        //            System.out.println("object " + getName() + " set viewer to " + panel.getName());
-        //        } else {
-        //            System.out.println("object " + getName() + " set viewer to NULL");
-        //        }
 
         for (int i = 0; i < this.numChildren(); i++) {
             Node n = this.getChild(i);
@@ -183,13 +178,9 @@ public class OpenBranchGroup extends BranchGroup implements Debuggable, Switchab
 
     public static boolean isNodeAttached(Node n)
     {
-        if (n == null)
-            return false;
-
-        if ("root_object".equals(n.getName()))
-            return true;
-
-        return isNodeAttached(n.getParent());
+        return n== null ? false :
+               "root_object".equals(n.getName()) ? true : 
+               isNodeAttached(n.getParent());
     }
 
     /**
@@ -208,18 +199,11 @@ public class OpenBranchGroup extends BranchGroup implements Debuggable, Switchab
         return a;
     }
     
-    public void setVisibleBase()
+    public void setVisible(Switchable.CONTENT vis)
     {
         for (int i = 0; i < numChildren(); i++)
             if (getChild(i) instanceof Switchable)
-                ((Switchable)getChild(i)).setVisibleBase();
-    }
-    
-    public void setVisibleAlternate()
-    {
-        for (int i = 0; i < numChildren(); i++)
-            if (getChild(i) instanceof Switchable)
-                ((Switchable)getChild(i)).setVisibleAlternate();
+                ((Switchable)getChild(i)).setVisible(vis);
     }
     
 }

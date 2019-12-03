@@ -91,21 +91,16 @@ public class OpenSwitch extends Switch implements Debuggable, Switchable
         printDebugInfo(0);
     }
     
-    public void setVisibleBase()
+    public void setVisible(CONTENT vis)
     {
-        setWhichChild(0);
+        int visChild = vis == CONTENT.BASE ? 0 : 1;
+        if (numChildren() > visChild && 
+            getChild(visChild) instanceof Group && 
+            ((Group)getChild(visChild)).numChildren() > 0)
+            setWhichChild(visChild);
         for (int i = 0; i < numChildren(); i++)
             if (getChild(i) instanceof Switchable)
-                ((Switchable)getChild(i)).setVisibleBase();
-    }
-    
-    public void setVisibleAlternate()
-    {
-        if (numChildren() > 1 && getChild(1) instanceof Group && ((Group)getChild(1)).numChildren() > 0)
-            setWhichChild(1);
-        for (int i = 0; i < numChildren(); i++)
-            if (getChild(i) instanceof Switchable)
-                ((Switchable)getChild(i)).setVisibleAlternate();
+                ((Switchable)getChild(i)).setVisible(vis);
     }
     
     public Node cloneNode(boolean forceDuplicate)

@@ -45,8 +45,7 @@ package pl.edu.icm.visnow.geometries.objects.generics;
  */
 public interface Switchable 
 {
-    abstract public void setVisibleBase();
+    public static enum CONTENT{BASE,ALTERNATE};
     
-    abstract public void setVisibleAlternate();
-    
+    abstract public void setVisible(CONTENT vis);
 }

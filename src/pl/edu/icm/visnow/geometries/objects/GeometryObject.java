@@ -896,6 +896,8 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         if (val != currentSwitchPosition && (val == 0 || alternateGroup.numChildren() > 0)) {
             System.out.println("switching to " + val);
+            System.out.println("" + this + " alternate " + alternateObject);
+            System.out.println("" + this.dataMappingParams + " alternate " + alternateObject.dataMappingParams);
             ((OpenBranchGroup)displayedGeomSwitch.getChild(val)).printDebugInfo();
             displayedGeomSwitch.setWhichChild(val);
             currentSwitchPosition = val;
