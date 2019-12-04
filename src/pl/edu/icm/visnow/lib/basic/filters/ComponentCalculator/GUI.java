@@ -106,7 +106,6 @@ public class GUI extends javax.swing.JPanel
     private final String[] constantSymbols;
     
     private FileNameExtensionFilter vncFilter = new FileNameExtensionFilter("Component calculator program files (*.vnc)", "vnc", "VNC");
-    private JFileChooser fileChooser = new JFileChooser();
     
     public enum FoldablePanel
     {
@@ -204,6 +203,12 @@ public class GUI extends javax.swing.JPanel
             pseudoVarsTable.getColumnModel().getColumn(i).setPreferredWidth(30);
         }
         panelsUpdateExpandedState();
+        loadFileChooser.setFileFilter(vncFilter);
+        loadFileChooser.setDialogTitle("Load VisNow calculator program");
+        loadFileChooser.setApproveButtonText("load");
+        saveFileChooser.setFileFilter(vncFilter);
+        saveFileChooser.setDialogTitle("Save current program");
+        saveFileChooser.setApproveButtonText("save");
     }
 
     private void initControlListeners()
@@ -452,6 +457,8 @@ public class GUI extends javax.swing.JPanel
         precisionRBG = new javax.swing.ButtonGroup();
         generatorRBG = new javax.swing.ButtonGroup();
         CalculatorFrame = new javax.swing.JFrame();
+        loadFileChooser = new javax.swing.JFileChooser();
+        saveFileChooser = new javax.swing.JFileChooser();
         calculatorPanel = new javax.swing.JPanel();
         generatorPanel = new javax.swing.JPanel();
         generatorLabel = new javax.swing.JLabel();
@@ -1154,10 +1161,10 @@ public class GUI extends javax.swing.JPanel
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
                                                   
-        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
+        saveFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
 
-        if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            String fileName = fileChooser.getSelectedFile().getAbsolutePath();
+        if (saveFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String fileName = saveFileChooser.getSelectedFile().getAbsolutePath();
             if (!fileName.endsWith(".vnc") && !fileName.endsWith(".VNC"))
                 fileName = fileName + ".vnc";
             VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
@@ -1170,10 +1177,10 @@ public class GUI extends javax.swing.JPanel
 
     private void loadButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loadButtonActionPerformed
                                                  
-        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
+        loadFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
 
-        if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            String fileName = fileChooser.getSelectedFile().getAbsolutePath();
+        if (loadFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String fileName = loadFileChooser.getSelectedFile().getAbsolutePath();
             if (!fileName.endsWith(".vnc") && !fileName.endsWith(".VNC"))
                 fileName = fileName + ".vnc";
             VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
@@ -1197,6 +1204,11 @@ public class GUI extends javax.swing.JPanel
         errorMessage.setText(txt);
         errorMessage.setVisible(txt != null && !txt.isEmpty());
         revalidate();
+    }
+    
+    public void closeFrame()
+    {
+        CalculatorFrame.dispose();
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -1229,6 +1241,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JButton loadButton;
+    private javax.swing.JFileChooser loadFileChooser;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader operatorHeader;
     private javax.swing.JPanel operatorsPanel;
     private javax.swing.ButtonGroup precisionRBG;
@@ -1236,6 +1249,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JCheckBox retainCB;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     private javax.swing.JButton saveButton;
+    private javax.swing.JFileChooser saveFileChooser;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton singlePrecisionRB;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader varHeader;
     private javax.swing.JPanel varPanel;

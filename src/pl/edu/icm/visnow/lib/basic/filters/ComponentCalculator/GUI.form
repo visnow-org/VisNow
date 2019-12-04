@@ -18,6 +18,10 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
     </Container>
+    <Component class="javax.swing.JFileChooser" name="loadFileChooser">
+    </Component>
+    <Component class="javax.swing.JFileChooser" name="saveFileChooser">
+    </Component>
   </NonVisualComponents>
   <Properties>
     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">

@@ -240,6 +240,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
         return name;
     }
+    
+    @Override
+    public void onDelete()
+    {
+        computeUI.closeFrame();
+    }
 
     @Override
     public void onActive()
