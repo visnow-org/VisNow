@@ -61,6 +61,7 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.utils.DataArrayArithmetics;
 import pl.edu.icm.jscic.utils.DataArrayStatistics;
 import pl.edu.icm.jscic.utils.UnitUtils;
+import pl.edu.icm.visnow.lib.utils.MergeTimeSeries;
 
 /**
  *
@@ -324,7 +325,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MAx   ("max",         15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
+    MAX   ("max",         15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -1237,12 +1238,8 @@ public enum Operator {
                 throw new IllegalArgumentException("Incompatible or invalid units: " + unit + " and " + dataArray.getUnit());
         }
 
-        ArrayList<Float> timeSeries = new ArrayList<Float>();
-        for (DataArray dataArray : dataArrays) 
-            timeSeries.addAll((ArrayList<Float>) dataArray.getTimeData().getTimesAsList().clone());
-        ArrayList<Float> outTimeSeries = new ArrayList(new TreeSet<>(timeSeries));
-        ArrayList<LargeArray> dataSeries = new ArrayList<>(outTimeSeries.size());
-        
+        ArrayList<Float> timeSeries = MergeTimeSeries.mergeTimeSteps(dataArrays);
+        ArrayList<LargeArray> dataSeries = new ArrayList<>(timeSeries.size());
         
         double[][] physMappingCoeffs = new double[nData][];
         LargeArray[] dataVals = new LargeArray[nData];
@@ -1360,13 +1357,9 @@ public enum Operator {
                                 !unitless && !UnitUtils.areValidAndCompatibleUnits(unit, dataArray.getUnit()))) 
                 throw new IllegalArgumentException("Incompatible or invalid units: " + unit + " and " + dataArray.getUnit());
         }
-
-        ArrayList<Float> timeSeries = new ArrayList<>();
-        for (DataArray dataArray : dataArrays) 
-            timeSeries.addAll((ArrayList<Float>) dataArray.getTimeData().getTimesAsList().clone());
-        ArrayList<Float> outTimeSeries = new ArrayList(new TreeSet<>(timeSeries));
-        ArrayList<LargeArray> dataSeries = new ArrayList<>(outTimeSeries.size());
         
+        ArrayList<Float> timeSeries = MergeTimeSeries.mergeTimeSteps(dataArrays);
+        ArrayList<LargeArray> dataSeries = new ArrayList<>(timeSeries.size());
         
         double[][] physMappingCoeffs = new double[nData][];
         LargeArray[] dataVals = new LargeArray[nData];
