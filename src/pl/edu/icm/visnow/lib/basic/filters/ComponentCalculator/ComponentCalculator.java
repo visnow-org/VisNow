@@ -278,8 +278,14 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             try {
                 String[] tmpexpr = p.get(EXPRESSION_LINES);
                 ArrayList<String> expressions = new ArrayList<>();
-                for (String tmp : tmpexpr) {
-                    tmp = tmp.trim().replaceAll(";$", "");
+                for (int i = 0; i < tmpexpr.length; i++) {
+                    String tmp = tmpexpr[i];
+                    tmp = tmp.replaceAll("//.*$", "").trim();
+                    while (tmp.endsWith("\\") && i < tmpexpr.length - 1) {
+                        tmp = tmp.substring(0, tmp.indexOf("\\")) + tmpexpr[i + 1];
+                        i += 1;
+                    }
+                        
                     if (!tmp.isEmpty() && tmp.contains("="))
                         expressions.add(tmp);
                 }
