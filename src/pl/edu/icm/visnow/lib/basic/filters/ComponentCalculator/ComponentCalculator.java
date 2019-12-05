@@ -305,9 +305,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
             }
-
             prepareOutputGeometry();
-
             show();
         }
     }
@@ -339,53 +337,58 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         out.setAffine(affine);
         int nNodes = (int) out.getNNodes();
 
-        String[] exprNames = new String[expressions.size()];
-        String[] exprExpr = new String[expressions.size()];
+        String[] exprLeftSides = new String[expressions.size()];
+        String[] exprRightSides = new String[expressions.size()];
+        String[] exprUnits = new String[expressions.size()];
+        
         for (int i = 0; i < expressions.size(); i++) {
-            String tmp = expressions.get(i);
-            int eqpos = tmp.indexOf("=");
-            exprNames[i] = tmp.substring(0,  eqpos).trim();
-            exprExpr[i]  = tmp.substring(eqpos + 1).trim();
+            String[] tmp = expressions.get(i).split("=");
+            if (tmp.length < 2)
+                throw new Exception("character '='  missing");
+            exprLeftSides[i] = tmp[0];
+            String[] expr = tmp[1].split("[\\[\\]]");
+            exprRightSides[i]  = expr[0];
+            if (expr.length > 1)
+                exprUnits[i] = expr[1];
+            else
+                exprUnits[i] = "1";
         }
 
         String[] fieldVariables = listAllFieldVariables(out, null, p.get(IGNORE_UNITS));
-        String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprExpr);
+        String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprRightSides);
         Map<String, DataArray> vars = prepareVariables(out, variablesInUse, p);
 
         for (int i = 0; i < expressions.size(); i++) {
-            if (exprExpr[i] == null || exprNames[i] == null) 
+            if (exprRightSides[i] == null || exprLeftSides[i] == null) 
                 continue;
             try {
-                String name = exprNames[i];
-                String[] exprItems = exprExpr[i].split("[\\[\\]]");
-                String expr = exprItems[0];
-                String unit = "1";
-                if (exprItems.length > 1 && exprItems[1] != null && !exprItems[1].isEmpty())
-                    unit = exprItems[1];
-                if (out.getComponent(name) != null) {
-                    throw new Exception("wrong result variable name!");
-                }
+                String name = exprLeftSides[i];
+                String expr = exprRightSides[i];
+                String unit = exprUnits[i];
                 ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
 
                 DataArray result = parser.evaluateExpr(expr);
                 if (result != null) {
-                    if ((name.equals("coordinates") || name.equals("coords")) && result.getVectorLength() == 3) {
+                    if (name.equals("coordinates") || name.equals("coords")) {
+                        if (result.getVectorLength() != 3)
+                            throw new Exception("coords must be a length 3 vector");
                         out.removeCoords();
                         if (p.get(PRECISION) == Precision.SINGLE) 
                             out.setCoords(result.getTimeData());
                         else {
                             ArrayList<Float> timeList = result.getTimeSeries();
-                            if (!unit.equals("1")) {
-                                String[] coordUnits = unit.split(",");
-                                if (coordUnits.length != 3)
-                                    out.setCoordsUnit(coordUnits[0]);
-                                else
-                                    out.setCoordsUnits(coordUnits);
-                            }
                             for (int j = 0; j < timeList.size(); j++)
                                 out.setCoords((FloatLargeArray)LargeArrayUtils.convert(result.getRawArray(timeList.get(j)), LargeArrayType.FLOAT), timeList.get(j));
                         }
+                        if (!unit.equals("1")) {
+                            String[] coordUnits = unit.split(",");
+                            if (coordUnits.length != 3)
+                                out.setCoordsUnit(coordUnits[0]);
+                            else
+                                out.setCoordsUnits(coordUnits);
+                        }
                     }
+                    
                     else {
                         result.setName(name);
                         if (!unit.equals("1"))
@@ -414,78 +417,96 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     {
         if (inField == null || expressions.isEmpty() && (inField.getNComponents() == 0 || !p.get(RETAIN)))
             return null;
-        else {
-            Field out = inField.cloneShallow();
-            if (!p.get(RETAIN)) {
-                out.removeComponents();
-            } else if (p.get(IGNORE_UNITS)) {
-                for (int i = 0; i < out.getNComponents(); i++) {
-                    out.getComponent(i).setUnit("1");
-                }
-                out.setCoordsUnit("1");
-                out.setTimeUnit("1");
+        Field out = inField.cloneShallow();
+        if (!p.get(RETAIN)) {
+            out.removeComponents();
+        } else if (p.get(IGNORE_UNITS)) {
+            for (int i = 0; i < out.getNComponents(); i++) {
+                out.getComponent(i).setUnit("1");
             }
+            out.setCoordsUnit("1");
+            out.setTimeUnit("1");
+        }
 
-            String[] exprNames = new String[expressions.size()];
-            String[] exprExpr = new String[expressions.size()];
-            for (int i = 0; i < expressions.size(); i++) {
-                String tmp = expressions.get(i);
-                int eqpos = tmp.indexOf("=");
-                exprNames[i] = tmp.substring(0, eqpos).trim();
-                exprExpr[i] = tmp.substring(eqpos + 1).trim();
-            }
+        String[] exprLeftSides = new String[expressions.size()];
+        String[] exprRightSides = new String[expressions.size()];
+        String[] exprUnits = new String[expressions.size()];
+        
+        for (int i = 0; i < expressions.size(); i++) {
+            String[] tmp = expressions.get(i).split("=");
+            if (tmp.length < 2)
+                throw new Exception("character '='  missing");
+            exprLeftSides[i] = tmp[0];
+            String[] expr = tmp[1].split("[\\[\\]]");
+            exprRightSides[i]  = expr[0];
+            if (expr.length > 1)
+                exprUnits[i] = expr[1];
+            else
+                exprUnits[i] = "1";
+        }
 
-            int nNodes = (int) inField.getNNodes();
-            String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES), p.get(IGNORE_UNITS));
-            String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprExpr);
-            Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
+        int nNodes = (int) inField.getNNodes();
+        String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES), p.get(IGNORE_UNITS));
+        String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprRightSides);
+        Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
 
-            for (int i = 0; i < expressions.size(); i++) {
-                if (exprExpr[i] == null || exprNames[i] == null) 
-                    continue;
-                try {
-                    String name = exprNames[i];
-                    String expr = exprExpr[i];
+        for (int i = 0; i < expressions.size(); i++) {
+            if (exprRightSides[i] == null || exprLeftSides[i] == null) 
+                continue;
+            try {
+                String name = exprLeftSides[i];
+                String expr = exprRightSides[i];
+                String unit = exprUnits[i];
 
-                    if (inField.getComponent(name) != null) 
-                        throw new Exception("wrong result variable name!");
+                if (inField.getComponent(name) != null) 
+                    throw new Exception("wrong result variable name!");
 
-                    ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
-                    DataArray da = parser.evaluateExpr(expr);
-                    if (da != null) {
-                        if (da.hasParent()) 
-                            da = da.cloneShallow();
-                        if ((name.equals("coordinates") || name.equals("coords")) && da.getVectorLength() == 3) {
-                            out.removeCoords();
-                            if (p.get(PRECISION) == Precision.SINGLE) 
-                                out.setCoords(da.getTimeData());
-                            else {
-                                ArrayList<Float> timeList = da.getTimeSeries();
-                                for (int j = 0; j < timeList.size(); j++)
-                                    out.setCoords((FloatLargeArray)LargeArrayUtils.convert(da.getRawArray(timeList.get(j)), LargeArrayType.FLOAT), timeList.get(j));
-                            }
-                        }
+                ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
+                DataArray da = parser.evaluateExpr(expr);
+                if (da != null) {
+                    if (da.hasParent()) 
+                        da = da.cloneShallow();
+                    if (name.equals("coordinates") || name.equals("coords")) {
+                        if (da.getVectorLength() != 3)
+                            throw new Exception("coords must be a length 3 vector");
+                        out.removeCoords();
+                        if (p.get(PRECISION) == Precision.SINGLE) 
+                            out.setCoords(da.getTimeData());
                         else {
-                            da.setName(name);
-                            out.addComponent(da);
-                            vars.put(name, da);
-                            if (da.getVectorLength() > 1) 
-                                for (int j = 0; j < da.getVectorLength(); j++)
-                                    vars.put(name + "." + j, da);
+                            ArrayList<Float> timeList = da.getTimeSeries();
+                            for (int j = 0; j < timeList.size(); j++)
+                                out.setCoords((FloatLargeArray)LargeArrayUtils.convert(da.getRawArray(timeList.get(j)), LargeArrayType.FLOAT), timeList.get(j));
+                        }
+                        if (!unit.equals("1")) {
+                            String[] coordUnits = unit.split(",");
+                            if (coordUnits.length != 3)
+                                out.setCoordsUnit(coordUnits[0]);
+                            else
+                                out.setCoordsUnits(coordUnits);
                         }
                     }
-                } catch (Exception e) {
-                    if (expressions.get(i).length() > 30)
-                        computeUI.setErrorText("<html>line " + (i + 1) + ": <p>" + expressions.get(i).substring(0, 30) + "...<p>" +
-                                e.getMessage());
-                    else
-                        computeUI.setErrorText("<html>line " + (i + 1) + ": <p>" + expressions.get(i) + "<p>" +
-                                e.getMessage());
-                    return null;
+                    else {
+                        da.setName(name);
+                        if (!"1".equals(unit))
+                            da.setUnit(unit);
+                        out.addComponent(da);
+                        vars.put(name, da);
+                        if (da.getVectorLength() > 1) 
+                            for (int j = 0; j < da.getVectorLength(); j++)
+                                vars.put(name + "." + j, da);
+                    }
                 }
+            } catch (Exception e) {
+                if (expressions.get(i).length() > 30)
+                    computeUI.setErrorText("<html>line " + (i + 1) + ": <p>" + expressions.get(i).substring(0, 30) + "...<p>" +
+                            e.getMessage());
+                else
+                    computeUI.setErrorText("<html>line " + (i + 1) + ": <p>" + expressions.get(i) + "<p>" +
+                            e.getMessage());
+                return null;
             }
-            return out;
         }
+        return out;
     }
 
     private boolean isVariableInUse(String var, String[] variablesInUse)
