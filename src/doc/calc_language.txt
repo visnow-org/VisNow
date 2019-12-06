@@ -1,0 +1,40 @@
+VisNow component calculator language
+
+The syntax of used in the Component Calculator is fairly simple.
+A program is a sequence of formulas of the form
+
+variable=expression
+or
+variable=expression[unit]
+
+A formula can span several lines - a backslash (\) at the end of the line 
+means that the next line will be appended to the current one.
+
+A double slash (//) denotes start of a comment extending to the end of current line.
+Note: a comment can be inserted in the middle of a multiline formula with 
+the double slash following the baskslash continuation mark: one can write
+
+v=vect(exp(-_x^2-_y^2)*_y, \ // first coordinate
+      -exp(-_x^2-_y^2)*_x)   // second coordinate of a sample vector component
+      
+Whitespaces outside numbers, variable and function names are ignored. 
+New variable names can use letters, digits and the undescore (_) character 
+and must start with a letter. 
+Each such variable will be added to the output field as a new component.
+A variable can occur only once on the left side of a formula 
+but can be freely reused on the right side of subsequent formulas.
+Thus, the above example can be written as
+
+u=exp(-_x^2-_y^2)     
+v=u*vect(_y,-_x)
+
+(in this case both u and v will be availlable as output field components.
+
+Any standard arithmetic formula ucing numbers, predefined variables 
+or variables defined in previous lines can be used.
+The numbers are interpreted as floats or doubles 
+according to the precision switch setting. 
+The predefined variables are numeric components and coordinates of the input field
+and indices of elements. 
+Since component names are often quite long, the module suggests aliases 
+displayed in a table

@@ -279,10 +279,9 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 String[] tmpexpr = p.get(EXPRESSION_LINES);
                 ArrayList<String> expressions = new ArrayList<>();
                 for (int i = 0; i < tmpexpr.length; i++) {
-                    String tmp = tmpexpr[i];
-                    tmp = tmp.replaceAll("//.*$", "").trim();
+                    String tmp = trimComment(tmpexpr[i]);
                     while (tmp.endsWith("\\") && i < tmpexpr.length - 1) {
-                        tmp = tmp.substring(0, tmp.indexOf("\\")) + tmpexpr[i + 1];
+                        tmp = tmp.substring(0, tmp.length() - 1) + trimComment(tmpexpr[i + 1]);
                         i += 1;
                     }
                         
@@ -314,6 +313,11 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             prepareOutputGeometry();
             show();
         }
+    }
+    
+    private String trimComment(String s)
+    {
+        return s.replaceAll("//.*$", "").trim();
     }
 
     private void splitExpressions(ArrayList<String> expressions, 
