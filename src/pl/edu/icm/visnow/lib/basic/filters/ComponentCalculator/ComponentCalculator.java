@@ -276,34 +276,24 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
             runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
             try {
-                String[] tmpexpr = p.get(EXPRESSION_LINES);
-                ArrayList<String> expressions = new ArrayList<>();
-                for (int i = 0; i < tmpexpr.length; i++) {
-                    String tmp = trimComment(tmpexpr[i]);
-                    while (tmp.endsWith("\\") && i < tmpexpr.length - 1) {
-                        tmp = tmp.substring(0, tmp.length() - 1) + trimComment(tmpexpr[i + 1]);
-                        i += 1;
-                    }
-                        
-                    if (!tmp.isEmpty() && tmp.contains("="))
-                        expressions.add(tmp);
-                }
-
                 outField = null;
-                outRegularField = null;
-                outIrregularField = null;
-
-                if (inField == null) outField = generateOutField(expressions, p);
-                else outField = calculateOutField(expressions, p);
-
-                if (outField != null && outField instanceof RegularField) outRegularField = (RegularField) outField;
-                else if (outField != null && outField instanceof IrregularField) outIrregularField = (IrregularField) outField;
+                
+                ArrayList<String> expressions = splitInput(p.get(EXPRESSION_LINES));
+                outField = (inField == null) ? generateOutField(expressions, p) :
+                                               calculateOutField(expressions, p);
+                if (outField == null) {
+                    VisNow.get().userMessageSend(this, "No data calculated", "", Level.INFO);
+                    outRegularField = null;
+                    outIrregularField = null;
+                }
+                else if (outField instanceof RegularField)   
+                    outRegularField = (RegularField) outField;
+                else 
+                    outIrregularField = (IrregularField) outField;
 
                 setOutputValue("outRegularField", outRegularField == null ? null : new VNRegularField(outRegularField));
                 setOutputValue("outIrregularField", outIrregularField == null ? null : new VNIrregularField(outIrregularField));
 
-                if (outField == null) VisNow.get().userMessageSend(this, "No data calculated", "", Level.INFO);
-                else VisNow.get().userMessageSend(this, "Calculated " + outField.getNComponents() + " component(s)", "", Level.INFO);
             } catch (Exception ex) {
                 LOGGER.warn("Exception while generating out field", ex);
                 VisNow.get().userMessageSend(this, "Error in expression", "" + ex.getMessage(), Level.ERROR);
@@ -315,9 +305,20 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
     }
     
-    private String trimComment(String s)
+    ArrayList<String> splitInput(String[] tmpexpr)
     {
-        return s.replaceAll("//.*$", "").trim();
+        ArrayList<String> expressions = new ArrayList<>();
+        for (int i = 0; i < tmpexpr.length; i++) {
+            String tmp = tmpexpr[i].replaceAll("//.*$", "").replaceAll(" +","");  //skipping comment
+            while (tmp.contains("\\") && i < tmpexpr.length - 1) {
+                tmp = tmp.substring(0, tmp.indexOf("\\")) + 
+                      tmpexpr[i + 1].replaceAll("//.*$", ""); // joining next line on \ as continuation
+                i += 1;
+            }
+            if (!tmp.isEmpty() && tmp.contains("="))
+                expressions.add(tmp);
+        }
+        return expressions;
     }
 
     private void splitExpressions(ArrayList<String> expressions, 

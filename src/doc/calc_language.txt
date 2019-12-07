@@ -1,14 +1,15 @@
 VisNow component calculator language
 
 The syntax of used in the Component Calculator is fairly simple.
-A program is a sequence of formulas of the form
+A program is a sequence of instructions of the form
 
 variable=expression
 or
 variable=expression[unit]
 
-A formula can span several lines - a backslash (\) at the end of the line 
-means that the next line will be appended to the current one.
+An instruction can span several lines - a backslash (\) at the end of the line 
+means that the next line will be appended to the current one. 
+Every instruction must start in separate line.
 
 A double slash (//) denotes start of a comment extending to the end of current line.
 Note: a comment can be inserted in the middle of a multiline formula with 
@@ -17,24 +18,56 @@ the double slash following the baskslash continuation mark: one can write
 v=vect(exp(-_x^2-_y^2)*_y, \ // first coordinate
       -exp(-_x^2-_y^2)*_x)   // second coordinate of a sample vector component
       
-Whitespaces outside numbers, variable and function names are ignored. 
+Whitespaces outside numbers and names of variables and functions are ignored. 
 New variable names can use letters, digits and the undescore (_) character 
 and must start with a letter. 
 Each such variable will be added to the output field as a new component.
-A variable can occur only once on the left side of a formula 
+Any variable can occur only once on the left side of a formula 
 but can be freely reused on the right side of subsequent formulas.
 Thus, the above example can be written as
 
 u=exp(-_x^2-_y^2)     
 v=u*vect(_y,-_x)
 
-(in this case both u and v will be availlable as output field components.
+(in this case both u and v will be available as output field components).
 
-Any standard arithmetic formula ucing numbers, predefined variables 
+Any standard arithmetic formula using numbers, predefined variables 
 or variables defined in previous lines can be used.
 The numbers are interpreted as floats or doubles 
 according to the precision switch setting. 
 The predefined variables are numeric components and coordinates of the input field
-and indices of elements. 
-Since component names are often quite long, the module suggests aliases 
-displayed in a table
+and indices of elements and mathematical and physical constants listed in a separate table. 
+The names of predefined variables start with the undescore (_) character and can not be modified.
+Since component names are often quite long, the module suggests name aliases 
+displayed in a separate table. The aliases can be modified freely as long as the
+naming convention is observed.
+
+All arithmetic operations and functions are performed element by element on data arrays.
+In the case when arguments are time dependent, the arguments are interpolated to a common time line. 
+For example, if u is defined for t = 0,2,5,8 and u is defined for t = 0,5,10 then 
+v=t*u will be defined for t = 0,2,5,8,10 and for each time step of v the arguments will 
+be taken or interpolated according to the time data definition.
+
+Special cases of functions and operations:
+The <, >, <+, >=, == and != operations generate boolean data arrays
+The avg() and stddev() functions generate constant data arrays with the values equal to 
+average and standard deviation of values of the argument.
+The min() and max() function accept any non-zero number of arguments and 
+elementwise compute minimum or maximum of these arguments.
+The function vect() collects a sequence of scalar components into a single vector component.
+
+The instruction 
+
+coords=v 
+
+where v is a vector variable of length 3 is used to determine coordinates of the output field.
+
+example: to create a torus surface you can start Component Calculator in generator mode (with no input),
+set  Genrate field 2D and run
+
+phi = 2*PI*_x
+psi = 2*PI*_y  // _x and _y converted to angles
+r = 2+cos(phi) // 2 is the "big" radius 1 is the "small" radius
+coords = vect(r*cos(psi),\
+              r*sin(psi),\
+              sin(phi))
