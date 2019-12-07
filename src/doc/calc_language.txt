@@ -35,10 +35,11 @@ Any standard arithmetic formula using numbers, predefined variables
 or variables defined in previous lines can be used.
 The numbers are interpreted as floats or doubles 
 according to the precision switch setting. 
-The predefined variables are numeric components and coordinates of the input field
-and indices of elements and mathematical and physical constants listed in a separate table. 
-The names of predefined variables start with the undescore (_) character and can not be modified.
-Since component names are often quite long, the module suggests name aliases 
+The predefined variables are numeric components and coordinates of the input field,
+indices of elements and mathematical and physical constants listed in a separate table. 
+The names of predefined variables (except E and PI) start with the undescore (_) 
+character and can not be modified.
+Since field component names are often quite long, the module suggests name aliases 
 displayed in a separate table. The aliases can be modified freely as long as the
 naming convention is observed.
 
@@ -66,7 +67,7 @@ example: to create a torus surface you can start Component Calculator in generat
 set  Genrate field 2D and run
 
 phi = 2*PI*_x
-psi = 2*PI*_y  // _x and _y converted to angles
+psi = 2*PI*_y  // _x and _y converted to angles in the -PI..PI range
 r = 2+cos(phi) // 2 is the "big" radius 1 is the "small" radius
 coords = vect(r*cos(psi),\
               r*sin(psi),\
