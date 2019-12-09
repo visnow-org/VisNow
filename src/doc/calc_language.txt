@@ -9,16 +9,16 @@ variable=expression[unit]
 
 An instruction can span several lines - a backslash (\) at the end of the line 
 means that the next line will be appended to the current one. 
-Every instruction must start in separate line.
+Every instruction must start in a separate line.
 
 A double slash (//) denotes start of a comment extending to the end of current line.
 Note: a comment can be inserted in the middle of a multiline formula with 
-the double slash following the baskslash continuation mark: one can write
+the double slash following the backslash continuation mark: one can write
 
 v=vect(exp(-_x^2-_y^2)*_y, \ // first coordinate
       -exp(-_x^2-_y^2)*_x)   // second coordinate of a sample vector component
       
-Whitespaces outside numbers and names of variables and functions are ignored. 
+All whitespaces in the text are ignored. 
 New variable names can use letters, digits and the undescore (_) character 
 and must start with a letter. 
 Each such variable will be added to the output field as a new component.
@@ -43,7 +43,8 @@ Since field component names are often quite long, the module suggests name alias
 displayed in a separate table. The aliases can be modified freely as long as the
 naming convention is observed.
 
-All arithmetic operations and functions are performed element by element on data arrays.
+All arithmetic operations and functions except avg() and stddev() 
+are performed element by element on data arrays.
 In the case when arguments are time dependent, the arguments are interpolated to a common time line. 
 For example, if u is defined for t = 0,2,5,8 and u is defined for t = 0,5,10 then 
 v=t*u will be defined for t = 0,2,5,8,10 and for each time step of v the arguments will 
@@ -64,7 +65,7 @@ coords=v
 where v is a vector variable of length 3 is used to determine coordinates of the output field.
 
 example: to create a torus surface you can start Component Calculator in generator mode (with no input),
-set  Genrate field 2D and run
+set  Generate field 2D and run
 
 phi = 2*PI*_x
 psi = 2*PI*_y  // _x and _y converted to angles in the -PI..PI range
