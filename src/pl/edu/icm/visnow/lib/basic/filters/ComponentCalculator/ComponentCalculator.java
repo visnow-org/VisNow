@@ -404,12 +404,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     {
         String line = "<html>line " + linesRemap[i][0];
         if (linesRemap[i][0] != linesRemap[i][1])
-            line = line + "-" + linesRemap[i][1] + ": <p>";
+            line = line + "-" + linesRemap[i][1];
         if (expressions.get(i).length() > 30)
-            computeUI.setErrorText(line + expressions.get(i).substring(0, 30) + "...<p>" +
+            computeUI.setErrorText(line + ": <p>" + expressions.get(i).substring(0, 30) + "...<p>" +
                     e.getMessage());
         else
-            computeUI.setErrorText(line + expressions.get(i) + "<p>" +
+            computeUI.setErrorText(line + ": <p>" + expressions.get(i) + "<p>" +
                     e.getMessage());
         
     }
