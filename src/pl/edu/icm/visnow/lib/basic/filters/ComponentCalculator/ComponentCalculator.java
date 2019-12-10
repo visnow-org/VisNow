@@ -91,6 +91,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     public static OutputEgg[] outputEggs = null;
 
     private int runQueue = 0;
+    private int[][] linesRemap; 
 
     public ComponentCalculator()
     {
@@ -295,7 +296,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 setOutputValue("outIrregularField", outIrregularField == null ? null : new VNIrregularField(outIrregularField));
 
             } catch (Exception ex) {
-                LOGGER.warn("Exception while generating out field", ex);
                 VisNow.get().userMessageSend(this, "Error in expression", "" + ex.getMessage(), Level.ERROR);
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
@@ -307,37 +307,54 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     
     ArrayList<String> splitInput(String[] tmpexpr)
     {
+        linesRemap = new int[tmpexpr.length][2];
         ArrayList<String> expressions = new ArrayList<>();
-        for (int i = 0; i < tmpexpr.length; i++) {
+        for (int i = 0, l = 0; i < tmpexpr.length; i++) {
+            linesRemap[l][0] = i + 1;
             String tmp = tmpexpr[i].replaceAll("//.*$", "").replaceAll(" +","");  //skipping comment
             while (tmp.contains("\\") && i < tmpexpr.length - 1) {
                 tmp = tmp.substring(0, tmp.indexOf("\\")) + 
-                      tmpexpr[i + 1].replaceAll("//.*$", ""); // joining next line on \ as continuation
+                      tmpexpr[i + 1].replaceAll("//.*$", "").replaceAll(" +",""); // joining next line on \ as continuation
                 i += 1;
             }
-            if (!tmp.isEmpty() && tmp.contains("="))
+            if (!tmp.isEmpty() && tmp.contains("=")) {
                 expressions.add(tmp);
+                linesRemap[l][1] = i + 1;
+                l += 1;
+            }
         }
         return expressions;
     }
 
-    private void splitExpressions(ArrayList<String> expressions, 
-                                  String[] exprLeftSides, 
-                                  String[] exprRightSides,
-                                  String[] exprUnits) throws Exception
+    private String[] splitExpression(String expression) throws Exception
     {
+        String[] exprParts = new String[3];
+        String[] tmp = expression.split("=");
+        if (tmp.length < 2)
+            throw new Exception("character '='  missing");
+        if (tmp[0].startsWith("_") || 
+            tmp[0].equals("E") || 
+            tmp[0].equals("PI") || 
+            tmp[0].equals("I"))
+            throw new Exception("predefined variable " + tmp[0] + "<p>can not be modified");
+        exprParts[0] = tmp[0];
+        String[] expr = tmp[1].split("[\\[\\]]");
+        exprParts[1] = expr[0];
+        exprParts[2] = expr.length > 1 ? expr[1] : "1";
+        return exprParts;
+    }
+    
+    private String[]  getRightSides(ArrayList<String> expressions) throws Exception
+    {
+        String[] exprRightSides = new String[expressions.size()];
         for (int i = 0; i < expressions.size(); i++) {
             String[] tmp = expressions.get(i).split("=");
             if (tmp.length < 2)
-                throw new Exception("character '='  missing");
-            exprLeftSides[i] = tmp[0];
+                continue;
             String[] expr = tmp[1].split("[\\[\\]]");
             exprRightSides[i]  = expr[0];
-            if (expr.length > 1)
-                exprUnits[i] = expr[1];
-            else
-                exprUnits[i] = "1";
         }
+        return exprRightSides;
     }
     
     private void setResult(String name, Field out, DataArray result,
@@ -364,10 +381,18 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
 
         else {
+            if (out.getComponent(name) != null)
+                out.removeComponent(name);
             result.setName(name);
             if (!unit.equals("1"))
                 result.setUnit(unit);
-            out.addComponent(result);
+            if (!name.endsWith("@"))
+                out.addComponent(result);
+            if (vars.containsKey(name))
+                vars.remove(name);
+            for (int j = 0; j < 100; j++)
+                if (vars.containsKey(name + "." + j))
+                    vars.remove(name + "." + j);
             vars.put(name, result);
             if (result.getVectorLength() > 1)
                 for (int j = 0; j < result.getVectorLength(); j++)
@@ -377,11 +402,14 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     
     private void displayError(ArrayList<String> expressions, int i, Exception e)
     {
+        String line = "<html>line " + linesRemap[i][0];
+        if (linesRemap[i][0] != linesRemap[i][1])
+            line = line + "-" + linesRemap[i][1] + ": <p>";
         if (expressions.get(i).length() > 30)
-            computeUI.setErrorText("<html>line " + (i + 1) + ": <p>" + expressions.get(i).substring(0, 30) + "...<p>" +
+            computeUI.setErrorText(line + expressions.get(i).substring(0, 30) + "...<p>" +
                     e.getMessage());
         else
-            computeUI.setErrorText("<html>line " + (i + 1) + ": <p>" + expressions.get(i) + "<p>" +
+            computeUI.setErrorText(line + expressions.get(i) + "<p>" +
                     e.getMessage());
         
     }
@@ -392,16 +420,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             return null;
 
         int[] dims = p.get(GENERATOR_DIMENSION_LENGTHS);
-        if (dims == null) {
+        if (dims == null) 
             return null;
-        }
-
         int dim = dims.length;
         float[][] extents = p.get(GENERATOR_EXTENTS);
-        if (extents == null) {
+        if (extents == null) 
             return null;
-        }
-
         RegularField out = new RegularField(dims);
         out.setName("Generated field");
 
@@ -413,24 +437,19 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         out.setAffine(affine);
         int nNodes = (int) out.getNNodes();
 
-        String[] exprLeftSides = new String[expressions.size()];
-        String[] exprRightSides = new String[expressions.size()];
-        String[] exprUnits = new String[expressions.size()];
-        
-        splitExpressions(expressions, exprLeftSides, 
-                         exprRightSides, exprUnits);
-
         String[] fieldVariables = listAllFieldVariables(out, null, p.get(IGNORE_UNITS));
-        String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprRightSides);
+        String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, getRightSides(expressions));
         Map<String, DataArray> vars = prepareVariables(out, variablesInUse, p);
 
         for (int i = 0; i < expressions.size(); i++) {
-            if (exprRightSides[i] == null || exprLeftSides[i] == null) 
-                continue;
             try {
-                String name = exprLeftSides[i];
-                String expr = exprRightSides[i];
-                String unit = exprUnits[i];
+                String[] exprParts = splitExpression(expressions.get(i));
+                if (exprParts[0] == null || exprParts[0].isEmpty() ||
+                    exprParts[1] == null || exprParts[1].isEmpty()) 
+                    continue;
+                String name = exprParts[0];
+                String expr = exprParts[1];
+                String unit = exprParts[2];
                 ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
                 DataArray result = parser.evaluateExpr(expr);
                 if (result != null) 
@@ -458,26 +477,20 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             out.setTimeUnit("1");
         }
 
-        String[] exprLeftSides = new String[expressions.size()];
-        String[] exprRightSides = new String[expressions.size()];
-        String[] exprUnits = new String[expressions.size()];
-        
-        splitExpressions(expressions, exprLeftSides, 
-                         exprRightSides, exprUnits);
-
         int nNodes = (int) inField.getNNodes();
         String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES), p.get(IGNORE_UNITS));
-        String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, exprRightSides);
+        String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, getRightSides(expressions));
         Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
 
         for (int i = 0; i < expressions.size(); i++) {
-            if (exprRightSides[i] == null || exprLeftSides[i] == null) 
-                continue;
             try {
-                String name = exprLeftSides[i];
-                String expr = exprRightSides[i];
-                String unit = exprUnits[i];
-
+                String[] exprParts = splitExpression(expressions.get(i));
+                if (exprParts[0] == null || exprParts[0].isEmpty() ||
+                    exprParts[1] == null || exprParts[1].isEmpty()) 
+                    continue;
+                String name = exprParts[0];
+                String expr = exprParts[1];
+                String unit = exprParts[2];
                 if (inField.getComponent(name) != null) 
                     throw new Exception("wrong result variable name!");
 

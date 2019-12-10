@@ -31,13 +31,12 @@ v=u*vect(_y,-_x)
 
 (in this case both u and v will be available as output field components).
 
-Any standard arithmetic formula using numbers, predefined variables 
-or variables defined in previous lines can be used.
-The numbers are interpreted as floats or doubles 
-according to the precision switch setting. 
+Any standard arithmetic formula using numbers, predefined variables or variables 
+defined in previous lines can be used.
+The numbers are interpreted as floats or doubles according to the precision switch setting. 
 The predefined variables are numeric components and coordinates of the input field,
 indices of elements and mathematical and physical constants listed in a separate table. 
-The names of predefined variables (except E and PI) start with the undescore (_) 
+The names of predefined variables (except E, PI and I (imaginary unit) start with the undescore (_) 
 character and can not be modified.
 Since field component names are often quite long, the module suggests name aliases 
 displayed in a separate table. The aliases can be modified freely as long as the
