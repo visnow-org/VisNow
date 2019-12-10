@@ -396,7 +396,9 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    return evaluateEquality(length, doublePrecision, ignoreUnits, args, (x,y) -> x == y, (x,y) -> x == y, (x,y) -> x[0] == y[0] && x[1] == y[1]);
+                    return evaluateEquality(length, doublePrecision, ignoreUnits, args, (x,y) -> Float.compare(x, y) == 0, 
+                                                                                        (x,y) -> Double.compare(x, y) == 0, 
+                                                                                        (x,y) -> Float.compare(x[0], y[0]) == 0 && Float.compare(x[1], y[1]) == 0);
                 }
             },
         //</editor-fold>
@@ -406,7 +408,9 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    return evaluateEquality(length, doublePrecision, ignoreUnits, args, (x,y) -> x != y, (x,y) -> x != y, (x,y) -> x[0] != y[0] || x[1] != y[1]);
+                    return evaluateEquality(length, doublePrecision, ignoreUnits, args, (x,y) -> Float.compare(x, y) != 0, 
+                                                                                        (x,y) -> Double.compare(x, y) != 0, 
+                                                                                        (x,y) -> Float.compare(x[0], y[0]) != 0 && Float.compare(x[1], y[1]) != 0);
                 }
             },
         //</editor-fold>

@@ -358,7 +358,7 @@ public class ArrayExpressionParser
                            replaceAll("--", "-~").                  //
                            replaceAll("([^A-Za-z0-9)])-", "$1~").   // change "-" to unary minus when not between arguments
                            replaceAll("([^A-Za-z0-9)])\\+", "$1").  // remove "+" when not between arguments
-                           replaceAll("([+\\-*/<>=^()~,])", " $1 "). // add spaces
+                           replaceAll("([+\\-*/<>!=^()~,])", " $1 "). // add spaces
                            replaceAll("> +=", ">=").       
                            replaceAll("< +=", "<=").       
                            replaceAll("= +=", "==").

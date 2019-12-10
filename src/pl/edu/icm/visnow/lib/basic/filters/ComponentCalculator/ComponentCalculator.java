@@ -329,7 +329,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     private String[] splitExpression(String expression) throws Exception
     {
         String[] exprParts = new String[3];
-        String[] tmp = expression.split("=");
+        String[] tmp = expression.split("=", 2);
         if (tmp.length < 2)
             throw new Exception("character '='  missing");
         if (tmp[0].startsWith("_") || 
@@ -348,7 +348,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     {
         String[] exprRightSides = new String[expressions.size()];
         for (int i = 0; i < expressions.size(); i++) {
-            String[] tmp = expressions.get(i).split("=");
+            String[] tmp = expressions.get(i).split("=", 2);
             if (tmp.length < 2)
                 continue;
             String[] expr = tmp[1].split("[\\[\\]]");
