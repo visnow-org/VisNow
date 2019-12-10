@@ -3,9 +3,9 @@ VisNow component calculator language
 The syntax of used in the Component Calculator is fairly simple.
 A program is a sequence of instructions of the form
 
-variable=expression
-or
-variable=expression[unit]
+variable = expression         definition of a new variable and setting its value
+variable = expression[unit]   definition of a new variable and setting its value and unit
+variable@ = expression        definition of a new temporary variable and setting its value
 
 An instruction can span several lines - a backslash (\) at the end of the line 
 means that the next line will be appended to the current one. 
@@ -17,19 +17,22 @@ the double slash following the backslash continuation mark: one can write
 
 v=vect(exp(-_x^2-_y^2)*_y, \ // first coordinate
       -exp(-_x^2-_y^2)*_x)   // second coordinate of a sample vector component
+
+Since the result of scalar*vector is computed in a standard way, we can write equivalently
+
+v = exp(-_x^2-_y^2)*vect(_y,_x)
       
-All whitespaces in the text are ignored. 
+All whitespaces in the instructions are ignored. 
 New variable names can use letters, digits and the undescore (_) character 
 and must start with a letter. 
-Each such variable will be added to the output field as a new component.
-Any variable can occur only once on the left side of a formula 
-but can be freely reused on the right side of subsequent formulas.
+New non-temporary variables will be added to the output field as new components.
 Thus, the above example can be written as
 
-u=exp(-_x^2-_y^2)     
-v=u*vect(_y,-_x)
+u@ = exp(-_x^2-_y^2)     //introduction of a temporary variable
+v  = u*vect(_y,-_x)
 
-(in this case both u and v will be available as output field components).
+(in this case both u and v can be re-used in further computations 
+nut only v will be available as output field component).
 
 Any standard arithmetic formula using numbers, predefined variables or variables 
 defined in previous lines can be used.
@@ -72,3 +75,4 @@ r = 2+cos(phi) // 2 is the "big" radius 1 is the "small" radius
 coords = vect(r*cos(psi),\
               r*sin(psi),\
               sin(phi))
+

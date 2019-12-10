@@ -381,13 +381,16 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
 
         else {
-            if (out.getComponent(name) != null)
-                out.removeComponent(name);
-            result.setName(name);
-            if (!unit.equals("1"))
-                result.setUnit(unit);
-            if (!name.endsWith("@"))
+            if (!name.endsWith("@")) {
+                if (out.getComponent(name) != null)
+                    out.removeComponent(name);
+                result.setName(name);
+                if (!unit.equals("1"))
+                    result.setUnit(unit);
                 out.addComponent(result);
+            }
+            else
+                name = name.substring(0, name.length() - 1);
             if (vars.containsKey(name))
                 vars.remove(name);
             for (int j = 0; j < 100; j++)
