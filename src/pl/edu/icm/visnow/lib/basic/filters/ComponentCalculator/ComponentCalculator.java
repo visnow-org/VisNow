@@ -296,7 +296,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 setOutputValue("outIrregularField", outIrregularField == null ? null : new VNIrregularField(outIrregularField));
 
             } catch (Exception ex) {
-                VisNow.get().userMessageSend(this, "Error in expression", "" + ex.getMessage(), Level.ERROR);
+                computeUI.setErrorText(ex.getMessage());
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
             }
@@ -329,9 +329,9 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     private String[] splitExpression(String expression) throws Exception
     {
         String[] exprParts = new String[3];
-        String[] tmp = expression.split("=", 2);
-        if (tmp.length < 2)
-            throw new Exception("character '='  missing");
+        String[] tmp = expression.split("=");
+        if (tmp.length != 2)
+            throw new Exception("multiple or missing '=' character");
         if (tmp[0].startsWith("_") || 
             tmp[0].equals("E") || 
             tmp[0].equals("PI") || 
@@ -419,8 +419,10 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     
     private Field generateOutField(ArrayList<String> expressions, Parameters p) throws Exception
     {
-        if (expressions.isEmpty())
+        if (expressions.isEmpty()) {
+            computeUI.setErrorText("<html>No valid instruction <p> (no line with '=')");
             return null;
+        }
 
         int[] dims = p.get(GENERATOR_DIMENSION_LENGTHS);
         if (dims == null) 
@@ -587,7 +589,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         
         if (field.hasCoords()) {
             if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords"))
-                vars.put("coords", DataArray.create(((RegularField) field).getCoords(), 3, "coords"));
+                vars.put("coords", DataArray.create(field.getCoords(), 3, "coords"));
             for (int i = 0; i < 3; i++) {
                 if (isVariableInUse("coords." + i, variablesInUse) && !vars.containsKey("coords." + i)) {
                     if (vars.containsKey(COORD_SYMBOLS[i])) 
@@ -662,11 +664,11 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 else
                     vars.put("index", DataArray.create(field.getIndices(0), 1, "index"));
             }
-            if (isVariableInUse("i", variablesInUse) && !vars.containsKey("i")) {
+            if (isVariableInUse("_i", variablesInUse) && !vars.containsKey("_i")) {
                 if (vars.containsKey("index"))
-                    vars.put("i", vars.get("index"));
+                    vars.put("_i", vars.get("index"));
                 else
-                    vars.put("i", DataArray.create(field.getIndices(0), 1, "i"));
+                    vars.put("_i", DataArray.create(field.getIndices(0), 1, "_i"));
             }
             
         } //end irregular field
