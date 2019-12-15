@@ -82,7 +82,6 @@ public class TestFieldShared
     public final static String CONST = "Constant field";
 
     //outfield component names 2D
-    public final static String GAUSSIANS1 = "Gaussians 1";
     public final static String GAUSSIANS_SWIRLS = "Gaussians swirls";
     public final static String GAUSSIANS_GRADIENT = "Gaussians gradient";
     public final static String BYTE_GAUSSIANS = "Byte gaussians";
@@ -126,7 +125,6 @@ public class TestFieldShared
     public static final String[] FIELD_NAMES_2D = {
         GAUSSIANS,
         GAUSSIANS_SWIRLS,
-        GAUSSIANS1,
         GAUSSIANS_GRADIENT,
         BYTE_GAUSSIANS,
         SHORT_GAUSSIANS,

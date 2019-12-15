@@ -45,6 +45,7 @@ import java.util.Map;
 import java.util.TreeSet;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.BiPredicate;
 import org.apache.commons.math3.util.FastMath;
@@ -74,8 +75,8 @@ import pl.edu.icm.visnow.lib.utils.MergeTimeSeries;
  */
 
 public enum Operator {
-//        symbol  precedence arguments associativity    tooltip
-    SUM   ("+",            3,        2,            0,   "")
+//        symbol     label             precedence arguments associativity    tooltip
+    SUM   ("+",      "+",                     3,        2,            0,    "")
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -86,7 +87,7 @@ public enum Operator {
                 }       
             },
         //</editor-fold>
-    DIFF  ("-",            3,        2,            0,   "") 
+    DIFF  ("-",      "-",                     3,        2,            0,    "") 
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -97,7 +98,7 @@ public enum Operator {
                 }       
            },
         //</editor-fold>
-    MULT  ("*",            5,        2,            0,   "") 
+    MULT  ("*",      "*",                     5,        2,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -108,7 +109,7 @@ public enum Operator {
                 }       
             },
         //</editor-fold>
-    DIV   ("/",            5,        2,            0,   "") 
+    DIV   ("/",      "/",                     5,        2,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -119,7 +120,7 @@ public enum Operator {
                 }       
             },
         //</editor-fold>
-    POV   ("^",           10,        2,            1,   "") 
+    POV   ("^",      "^",                    10,        2,            1,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {     
                 @Override
@@ -135,7 +136,7 @@ public enum Operator {
                 }       
             },
         //</editor-fold>
-    NEG   ("~",            8,        1,            0,   "") 
+    NEG   ("~",      "-",                     8,        1,            0,   "unary minus") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -149,7 +150,7 @@ public enum Operator {
                 }
            },
         //</editor-fold>
-    SQRT  ("sqrt",        15,        1,            0,   "") 
+    SQRT  ("sqrt",   "<html>&radic</html>",  15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -163,7 +164,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LOG   ("log",         15,        1,            0,   "") 
+    LOG   ("log",    "log",                  15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -177,7 +178,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LOG10 ("log10",       15,        1,            0,   "") 
+    LOG10 ("log10",  "<html>log<sub>10",     15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -191,7 +192,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    EXP   ("exp",         15,        1,            0,   "") 
+    EXP   ("exp",    "exp",                  15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -205,7 +206,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ABS   ("abs",         15,        1,            0,   "") 
+    ABS   ("abs",    "| |",                  15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -219,7 +220,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SIN   ("sin",         15,        1,            0,   "") 
+    SIN   ("sin",    "sin",                  15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -233,7 +234,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    COS   ("cos",         15,        1,            0,   "") 
+    COS   ("cos",    "cos",                  15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -247,7 +248,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    TAN   ("tan",         15,        1,            0,   "") 
+    TAN   ("tan",    "tan",                  15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -261,7 +262,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ASIN  ("asin",        15,        1,            0,   "") 
+    ASIN  ("asin",   "asin",                 15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -275,7 +276,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ACOS  ("acos",        15,        1,            0,   "") 
+    ACOS  ("acos",   "acos",                 15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -289,7 +290,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ATAN  ("atan",        15,        1,            0,   "") 
+    ATAN  ("atan",   "atan",                 15,        1,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -303,7 +304,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ATAN2 ("atan2",       15,        2,            0,   "") 
+    ATAN2 ("atan2",  "atan2",                15,        2,            0,   "") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -313,7 +314,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MIN   ("min",         15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
+    MIN   ("min",    "min",                  15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, real numeric arguments</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -325,7 +326,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MAX   ("max",         15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
+    MAX   ("max",    "max",                  15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, real numeric arguments</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -337,7 +338,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SIG   ("signum",      15,        1,            0,   "only numeric, not complex arguments") 
+    SIG   ("sgn",    "sgn",                  15,        1,            0,   "only real numeric arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
             @Override
@@ -350,7 +351,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LT    ("<",            2,        2,            0,   "only numeric, not complex arguments") 
+    LT    ("<",      "<",                     2,        2,            0,   "only real numeric arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -360,7 +361,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    GT    (">",            2,        2,            0,   "only numeric, not complex arguments") 
+    GT    (">",      ">",                     2,        2,            0,   "only real numeric arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -370,7 +371,7 @@ public enum Operator {
                 }
             },
         //</editor-fold> 
-    LE    ("<=",           2,        2,            0,   "only numeric, not complex arguments") 
+    LE    ("<=",     "<html>&le</html>",      2,        2,            0,   "only real numeric arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -380,7 +381,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    GE    (">=",           2,        2,            0,   "only numeric, not complex arguments") 
+    GE    (">=",     "<html>&ge</html>",      2,        2,            0,   "only real numeric arguments") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -390,7 +391,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    EQ    ("==",           2,        2,            0,   "strict comparison of all elements")
+    EQ    ("==",     "==",                    2,        2,            0,   "strict comparison of all elements")
         //<editor-fold defaultstate="collapsed"> 
              {
                 @Override
@@ -402,7 +403,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    NEQ   ("!=",           2,        2,            0,   "strict comparison of all elements") 
+    NEQ   ("!=",     "<html>&ne</html>",      2,        2,            0,   "strict comparison of all elements") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -414,7 +415,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    AVG   ("avg",         15,        1,            0,   "generates constant component") 
+    AVG   ("avg",    "avg",                  15,        1,            0,   "<html>average of all data for each timestep<p>generates constant component</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -465,7 +466,7 @@ public enum Operator {
                 }
             },
             //</editor-fold>
-    STDDEV("stddev",      15,        1,            0,   "generates constant component") 
+    STDDEV("stdev",  "<html>&sigma</html>",  15,        1,            0,   "<html>standard deviation of all data for each timestep<p>generates constant component</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -516,7 +517,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    RAND  ("rand",        15,        0,            0,   "") 
+    RAND  ("rand",   "rand",                 15,        0,            0,   "<html>no argument <p>fills data array with random floats from [0, 1] range</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -533,13 +534,83 @@ public enum Operator {
 
             },
         //</editor-fold>
-    VECT  ("vect",         1, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
+    VECT  ("vect",   "vect",                 15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
                     return createVector(args, doublePrecision, ignoreUnits);
+                }
+            },
+        //</editor-fold>
+    MAXT   ("tmax",  "<html>max<sub>t</html>", 15,      1,            0,   "<html>for each element computes max of values over time <p>only scalar, real numeric argument</html>") 
+        //<editor-fold defaultstate="collapsed"> 
+            {
+                @Override
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args)
+                {
+                    return evaluateTimeStatistics(args[0], doublePrecision, ignoreUnits, 
+                                                 (times, in) -> {float y  = -Float.MAX_VALUE;  for (float  x : in) y = x > y ? x : y;  return y;}, 
+                                                 (times, in) -> {double y = -Double.MAX_VALUE; for (double x : in) y = x > y ? x : y;  return y;});
+                }
+            },
+        //</editor-fold>
+    MINT   ("tmin",  "<html>min<sub>t</html>", 15,      1,            0,   "<html>for each element computes min of values over time ><p>only scalar, real numeric arguments</html>") 
+        //<editor-fold defaultstate="collapsed"> 
+            {
+                @Override
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args)
+                {
+                    return evaluateTimeStatistics(args[0], doublePrecision, ignoreUnits, 
+                                                 (times, in) -> {float y  = Float.MAX_VALUE;  for (float  x : in) y = x < y ? x : y;  return y;}, 
+                                                 (times, in) -> {double y = Double.MAX_VALUE; for (double x : in) y = x < y ? x : y;  return y;});
+                }
+            },
+        //</editor-fold>
+    INTT   ("intt",  "<html>&int dt</html>", 15,        1,            0,   "<html>for each element computes integral of values over time ><p>only scalar, real numeric arguments</html>") 
+        //<editor-fold defaultstate="collapsed"> 
+            {
+                @Override
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args)
+                {
+                    return evaluateTimeStatistics(args[0], doublePrecision, ignoreUnits, 
+                                                 (times, in) -> {int n = times.length - 1;
+                                                                 float y  = in[0] * (times[1] - times[0]) / 2;  
+                                                                 for (int i = 1; i < n; i++) 
+                                                                     y += in[i] * (times[i + 1] - times[i - 1]) / 2;    
+                                                                 y += in[n] * (times[n] - times[n - 1]) / 2;
+                                                                 return y;}, 
+                                                 (times, in) -> {
+                                                     int n = times.length - 1;
+                                                                 double y  = in[0] * (times[1] - times[0]) / 2;  
+                                                                 for (int i = 1; i < n; i++) 
+                                                                     y += in[i] * (times[i + 1] - times[i - 1]) / 2;  
+                                                                 y += in[n] * (times[n] - times[n - 1]) / 2;
+                                                                 return y;});
+                }
+            },
+        //</editor-fold>
+    AVGT   ("tavg",  "<html>avg<sub>t</html>", 15,        1,            0,   "<html>for each element computes average of values over time ><p>only scalar, real numeric arguments</html>") 
+        //<editor-fold defaultstate="collapsed"> 
+            {
+                @Override
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args)
+                {
+                    return evaluateTimeStatistics(args[0], doublePrecision, ignoreUnits, 
+                                                 (times, in) -> {int n = times.length - 1;
+                                                                 float y  = in[0] * (times[1] - times[0]) / 2;  
+                                                                 for (int i = 1; i < n; i++) 
+                                                                     y += in[i] * (times[i + 1] - times[i - 1]) / 2;    
+                                                                 y += in[n] * (times[n] - times[n - 1]) / 2;
+                                                                 return y / (times[n] - times[0]);}, 
+                                                 (times, in) -> {
+                                                     int n = times.length - 1;
+                                                                 double y  = in[0] * (times[1] - times[0]) / 2;  
+                                                                 for (int i = 1; i < n; i++) 
+                                                                     y += in[i] * (times[i + 1] - times[i - 1]) / 2;  
+                                                                 y += in[n] * (times[n] - times[n - 1]) / 2;
+                                                                 return y / (times[n] - times[0]);});
                 }
             };
         //</editor-fold>
@@ -555,6 +626,7 @@ public enum Operator {
     }
 
     private final String symbol;
+    private final String label;
     private final int precedence;
     private final int nArguments;
     private final int associativity; 
@@ -562,18 +634,23 @@ public enum Operator {
 
     abstract public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args);
 
-    Operator(String symbol, int precedence, int nArguments, int associativity, String tooltip) {
-        this.symbol        = symbol;
-        this.precedence    = precedence;
-        this.nArguments    = nArguments;
+    private Operator(String symbol, String label, int precedence, int nArguments, int associativity, String tooltip) {
+        this.symbol = symbol;
+        this.label = label;
+        this.precedence = precedence;
+        this.nArguments = nArguments;
         this.associativity = associativity;
-        this.tooltip       = tooltip;
+        this.tooltip = tooltip;
     }
 
     @Override
     public String toString()
     {
         return symbol;
+    }
+
+    public String getLabel() {
+        return label;
     }
 
     public String getTooltip()
@@ -1456,6 +1533,108 @@ public enum Operator {
             }
         }    
         return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), 1, "max_data", outUnit, null);
+    }
+        //</editor-fold>
+    
+    private static DataArray evaluateTimeStatistics(DataArray arg, boolean doublePrecision, boolean ignoreUnits,
+                                                    BiFunction<float[], float[],  Float> floatFun, BiFunction<float[], double[], Double>  dblFun)
+        //<editor-fold defaultstate="collapsed"> 
+    {
+        if (arg == null || arg.getVectorLength() > 1)
+            return null;
+        if (!arg.isTimeDependant())
+            return arg;
+        TimeData timeData = arg.getTimeData();
+        long nElements = arg.getNElements();
+        int nData = arg.getNFrames();
+        int nthreads = (int) FastMath.min(nElements, ConcurrencyUtils.getNumberOfThreads());
+        boolean unitless = arg.isUnitless();
+        String  unit     = arg.getUnit();
+        String  outUnit  = (!ignoreUnits && !unitless) ? UnitUtils.getDerivedUnit(unit) : null;
+        float[] timeSeries = timeData.getTimesAsArray();
+        ArrayList<LargeArray> data = timeData.getValues();
+        if (doublePrecision) {
+            DoubleLargeArray res = new DoubleLargeArray(nElements);
+            if (nthreads < 2 || nElements < ConcurrencyUtils.getConcurrentThreshold()) 
+                for (long i = 0; i < nElements; i++) {
+                    double[] args = new double[nData];
+                    for (int v = 0; v < nData; v++)
+                        args[v] = data.get(v).getDouble(i);
+                    res.setDouble(i, dblFun.apply(timeSeries, args));
+                }
+            else {
+                Future[] threads = new Future[nthreads];
+                for (int j = 0; j < nthreads; j++) {
+                    final long firstIdx = (j       * nElements) / nthreads;
+                    final long lastIdx  = ((j + 1) * nElements) / nthreads;
+                    threads[j] = ConcurrencyUtils.submit(new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            for (long i = firstIdx; i < lastIdx; i++) {
+                                double[] args = new double[nData];
+                                for (int v = 0; v < nData; v++) 
+                                    args[v] = data.get(v).getDouble(i);
+                                res.setDouble(i, dblFun.apply(timeSeries, args));
+                            }
+                        }
+                    });
+                }
+                try {
+                    ConcurrencyUtils.waitForCompletion(threads);
+                } catch (InterruptedException | ExecutionException ex) {
+                    for (long i = 0; i < nElements; i++) {
+                        double[] args = new double[nData];
+                        for (int v = 0; v < nData; v++)
+                            args[v] = data.get(v).getDouble(i);
+                        res.setDouble(i, dblFun.apply(timeSeries, args));
+                    }
+                }
+            } 
+            return DataArray.create(res, 1, "max_data", outUnit, null);
+        }
+        else {
+            FloatLargeArray res = new FloatLargeArray(nElements);
+            if (nthreads < 2 || nElements < ConcurrencyUtils.getConcurrentThreshold()) 
+                for (long i = 0; i < nElements; i++) {
+                    float[] args = new float[nData];
+                    for (int v = 0; v < nData; v++)
+                        args[v] = data.get(v).getFloat(i);
+                    res.setFloat(i, floatFun.apply(timeSeries, args));
+                }
+            else {
+                Future[] threads = new Future[nthreads];
+                for (int j = 0; j < nthreads; j++) {
+                    final long firstIdx = (j       * nElements) / nthreads;
+                    final long lastIdx  = ((j + 1) * nElements) / nthreads;
+                    threads[j] = ConcurrencyUtils.submit(new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            for (long i = firstIdx; i < lastIdx; i++) {
+                                float[] args = new float[nData];
+                                for (int v = 0; v < nData; v++)
+                                    args[v] = data.get(v).getFloat(i);
+                                res.setFloat(i, floatFun.apply(timeSeries, args));
+                            }
+                        }
+                    });
+                }
+                try {
+                    ConcurrencyUtils.waitForCompletion(threads);
+                } catch (InterruptedException | ExecutionException ex) {
+                    for (long i = 0; i < nElements; i++) {
+                        float[] args = new float[nData];
+                        for (int v = 0; v < nData; v++)
+                            args[v] = data.get(v).getFloat(i);
+                        res.setFloat(i, floatFun.apply(timeSeries, args));
+                    }
+                }
+            }
+            return DataArray.create(res, 1, "max_data", outUnit, null);
+        }
     }
         //</editor-fold>
 }

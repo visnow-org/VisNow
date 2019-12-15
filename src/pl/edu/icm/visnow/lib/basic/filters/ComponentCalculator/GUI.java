@@ -104,6 +104,7 @@ public class GUI extends javax.swing.JPanel
     private final ArrayList<JButton> operatorButtons = new ArrayList<>();
     private final String[] constantDescriptions;
     private final String[] constantSymbols;
+    private String preamble = "";
     
     private FileNameExtensionFilter vncFilter = new FileNameExtensionFilter("Component calculator program files (*.vnc)", "vnc", "VNC");
     
@@ -126,7 +127,8 @@ public class GUI extends javax.swing.JPanel
         initControlListeners();
         for (Operator oper : opers) {
             String name = oper.toString();
-            JButton b = new JButton(name);
+            String label = oper.getLabel();
+            JButton b = new JButton(label);
             b.setToolTipText(oper.getTooltip());
             b.addActionListener(new java.awt.event.ActionListener()
             {
@@ -209,6 +211,8 @@ public class GUI extends javax.swing.JPanel
         saveFileChooser.setFileFilter(vncFilter);
         saveFileChooser.setDialogTitle("Save current program");
         saveFileChooser.setApproveButtonText("save");
+//        preamble = "// regular field 50 50 50 //\n";
+//        updatePreamble(preamble);
     }
 
     private void initControlListeners()
@@ -231,7 +235,14 @@ public class GUI extends javax.swing.JPanel
                     }
 
                     updateGeneratorInternalArrays(dims, extents);
-
+                    
+//                    StringBuilder preambleBuilder = new StringBuilder();
+//                    preambleBuilder.append("// regular field ");
+//                    for (int i = 0; i < dims.length; i++)
+//                        preambleBuilder.append(" " + dims[i]);
+//                    preambleBuilder.append(" //\n");
+//                    preamble = preambleBuilder.toString();
+//                    updatePreamble(preamble);
                     parameterProxy.set(GENERATOR_DIMENSION_LENGTHS, dims,
                                        GENERATOR_EXTENTS, extents);
                 }
@@ -318,7 +329,7 @@ public class GUI extends javax.swing.JPanel
         parameterProxy = runButton.getPlainProxy(targetParameterProxy, RUNNING_MESSAGE);
     }
 
-    public void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
+    public void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending, String preamble)
     {
 
         generatorPanel.setVisible(p.get(META_IS_GENERATOR));
@@ -345,7 +356,7 @@ public class GUI extends javax.swing.JPanel
             updatePseudoVarsTable(p.get(GENERATOR_DIMENSION_LENGTHS).length);
         else
             updatePseudoVarsTable(p.get(META_FIELD_DIMENSION));
-        
+//        updatePreamble(preamble);
         runButton.updateAutoState(p.get(RUNNING_MESSAGE));
         runButton.updatePendingState(setRunButtonPending);
     }
@@ -580,6 +591,7 @@ public class GUI extends javax.swing.JPanel
         generatorTablePanel.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 1, 0, 0, javax.swing.UIManager.getDefaults().getColor("ScrollBar.darkShadow")));
         generatorTablePanel.setLayout(new java.awt.BorderLayout());
 
+        generatorTable.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         generatorTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null,  new Integer(50),  new Float(-0.5),  new Float(0.5)}
@@ -603,9 +615,9 @@ public class GUI extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
-        generatorTable.setMaximumSize(new java.awt.Dimension(6016, 80));
-        generatorTable.setMinimumSize(new java.awt.Dimension(160, 60));
-        generatorTable.setPreferredSize(new java.awt.Dimension(200, 70));
+        generatorTable.setMaximumSize(new java.awt.Dimension(6016, 60));
+        generatorTable.setMinimumSize(new java.awt.Dimension(160, 55));
+        generatorTable.setPreferredSize(new java.awt.Dimension(200, 60));
         generatorTable.setRowSelectionAllowed(false);
         generatorTablePanel.add(generatorTable, java.awt.BorderLayout.CENTER);
 
@@ -849,7 +861,7 @@ public class GUI extends javax.swing.JPanel
         operatorsPanel.setMinimumSize(new java.awt.Dimension(200, 150));
         operatorsPanel.setOpaque(false);
         operatorsPanel.setPreferredSize(new java.awt.Dimension(200, 150));
-        operatorsPanel.setLayout(new java.awt.GridLayout(7, 5));
+        operatorsPanel.setLayout(new java.awt.GridLayout(6, 6));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
@@ -1064,7 +1076,6 @@ public class GUI extends javax.swing.JPanel
     private void generatorDimRBUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_generatorDimRBUserChangeAction
     {//GEN-HEADEREND:event_generatorDimRBUserChangeAction
         int dimNum = dim1RB.isSelected() ? 1 : dim2RB.isSelected() ? 2 : 3;
-
         int[] dims = Arrays.copyOf(generatorFullDims, dimNum);
         float[][] extents = new float[][]{Arrays.copyOf(generatorFullExtents[0], dimNum), Arrays.copyOf(generatorFullExtents[1], dimNum)};
 
@@ -1072,6 +1083,13 @@ public class GUI extends javax.swing.JPanel
         updatePseudoVarsTable(dims.length);
         parameterProxy.set(GENERATOR_DIMENSION_LENGTHS, dims,
                        GENERATOR_EXTENTS, extents);
+//        StringBuilder preambleBuilder = new StringBuilder();
+//        preambleBuilder.append("// regular field ");
+//        for (int i = 0; i < dims.length; i++)
+//            preambleBuilder.append(" " + dims[i]);
+//        preambleBuilder.append(" //\n");
+//        preamble = preambleBuilder.toString();
+//        updatePreamble(preamble);
     }//GEN-LAST:event_generatorDimRBUserChangeAction
 
     private void ignoreUnitsCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_ignoreUnitsCBActionPerformed
@@ -1081,9 +1099,10 @@ public class GUI extends javax.swing.JPanel
 
     private void componentTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_componentTableMouseClicked
     {//GEN-HEADEREND:event_componentTableMouseClicked
-        if (componentTable.getModel().getRowCount() < 1)
-            return;
         int row = componentTable.rowAtPoint(evt.getPoint());
+        if (componentTable.getModel().getRowCount() < 1 || row < 0 || 
+                row > componentTable.getModel().getRowCount())
+            return;
         int col = componentTable.columnAtPoint(evt.getPoint());
         if (col < 2) {
             int c = expressionsTA.getCaretPosition();
@@ -1201,7 +1220,7 @@ public class GUI extends javax.swing.JPanel
 
     public void setErrorText(String txt)
     {
-        errorMessage.setText(txt);
+        errorMessage.setText("<html>" + txt + "</html>");
         errorMessage.setVisible(txt != null && !txt.isEmpty());
         revalidate();
     }
@@ -1210,6 +1229,17 @@ public class GUI extends javax.swing.JPanel
     {
         CalculatorFrame.dispose();
     }
+    
+//    public void updatePreamble(String preamble)
+//    {
+//        String program = expressionsTA.getText();
+//        if (program.startsWith("// regular") || program.startsWith("// irrregular")) {
+//            int n = program.indexOf(" //\n");
+//            if (n > 0)
+//                program = program.substring(n + 7);
+//        }
+//        expressionsTA.setText(preamble + program);
+//    }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JFrame CalculatorFrame;

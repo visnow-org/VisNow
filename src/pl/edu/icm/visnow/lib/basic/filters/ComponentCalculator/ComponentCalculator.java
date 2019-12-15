@@ -92,6 +92,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
     private int runQueue = 0;
     private int[][] linesRemap; 
+    private String preamble = "";
 
     public ComponentCalculator()
     {
@@ -145,7 +146,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     @Override
     protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
-        computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
+        computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending, preamble);
     }
 
     private void validateParamsAndSetSmart(boolean resetParameters)
@@ -189,6 +190,37 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             }
 
             parameters.set(INPUT_ALIASES, aliasesToValidate);
+//            if (inField != null) {
+//                StringBuilder preambleBuilder = new StringBuilder();
+//                if (inField instanceof RegularField) {
+//                    int[] dims = ((RegularField)inField).getDims();
+//                    preambleBuilder.append("// regular field ");
+//                    for (int i = 0; i < dims.length; i++)
+//                        preambleBuilder.append(" " + dims[i]);
+//                }
+//                else 
+//                    preambleBuilder.append("// irregular field " + inField.getNNodes());
+//                preambleBuilder.append("\n");
+                int maxAliasLen = 0;
+                for (int i = 0; i < inField.getNComponents(); i++)
+                    if (aliasesToValidate[i].length() > maxAliasLen)
+                        maxAliasLen = aliasesToValidate[i].length();
+//                String filler = "                                                    "; 
+//                for (int i = 0; i < inField.getNComponents(); i++) {
+//                    preambleBuilder.append("// " + aliasesToValidate[i]);
+//                    preambleBuilder.append(filler.substring(0, maxAliasLen - aliasesToValidate[i].length() + 2));
+//                    preambleBuilder.append(inField.getComponent(i).getName());
+//                    preambleBuilder.append(i == inField.getNComponents() - 1 ? " ---//\n" : "\n");
+//                }
+//                preamble = preambleBuilder.toString();
+//            }
+                int[] dims = parameters.get(GENERATOR_DIMENSION_LENGTHS);
+//                StringBuilder preambleBuilder = new StringBuilder();
+//                preambleBuilder.append("// regular field ");
+//                for (int i = 0; i < dims.length; i++)
+//                    preambleBuilder.append(" " + dims[i]);
+//                preambleBuilder.append(" ---//\n");
+//                preamble = preambleBuilder.toString();
         }
 
         parameters.setParameterActive(true);
@@ -209,7 +241,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         for (String word : words) {
             aliasBuilder.append(word.charAt(0));
             String alias = aliasBuilder.toString().toLowerCase();
-            if (!reservedAliases.contains(alias))
+            if (!reservedAliases.contains(alias) && !(alias.length() == 1 && "ijknxyzt".contains(alias)))
                 return alias;
         }
         aliasBuilder = new StringBuilder();
@@ -273,7 +305,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
 
         notifyGUIs(p, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
-
+        
         if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
             runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
             try {
@@ -405,15 +437,19 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     
     private void displayError(ArrayList<String> expressions, int i, Exception e)
     {
-        String line = "<html>line " + linesRemap[i][0];
+        String line = "line " + linesRemap[i][0];
         if (linesRemap[i][0] != linesRemap[i][1])
             line = line + "-" + linesRemap[i][1];
+        String message = e.getMessage();
+        if (message.equals("The component already exists"))
+            try {
+                message = splitExpression(expressions.get(i))[1] + " is already added to the oufield<p>and can not be added twice ";
+            } catch (Exception ex) {
+            }
         if (expressions.get(i).length() > 30)
-            computeUI.setErrorText(line + ": <p>" + expressions.get(i).substring(0, 30) + "...<p>" +
-                    e.getMessage());
+            computeUI.setErrorText(line + ": <p>" + expressions.get(i).substring(0, 30) + "...<p>" + message);
         else
-            computeUI.setErrorText(line + ": <p>" + expressions.get(i) + "<p>" +
-                    e.getMessage());
+            computeUI.setErrorText(line + ": <p>" + expressions.get(i) + "<p>" + message);
         
     }
     
@@ -712,4 +748,5 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         list.toArray(out);
         return out;
     }
+    
 }
