@@ -413,13 +413,14 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
 
         else {
+            DataArray res = result.cloneShallow();
             if (!name.endsWith("@")) {
                 if (out.getComponent(name) != null)
                     out.removeComponent(name);
-                result.setName(name);
+                res.setName(name);
                 if (!unit.equals("1"))
-                    result.setUnit(unit);
-                out.addComponent(result);
+                    res.setUnit(unit);
+                out.addComponent(res);
             }
             else
                 name = name.substring(0, name.length() - 1);
@@ -428,10 +429,10 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             for (int j = 0; j < 100; j++)
                 if (vars.containsKey(name + "." + j))
                     vars.remove(name + "." + j);
-            vars.put(name, result);
-            if (result.getVectorLength() > 1)
+            vars.put(name, res);
+            if (res.getVectorLength() > 1)
                 for (int j = 0; j < result.getVectorLength(); j++)
-                    vars.put(name + "." + j, result);
+                    vars.put(name + "." + j, res);
         }
     }
     
