@@ -54,6 +54,7 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LongLargeArray;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
@@ -411,7 +412,8 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     out.setCoordsUnits(coordUnits);
             }
         }
-
+        else if (name.equals("mask") && result.getType() == DataArrayType.FIELD_DATA_LOGIC) 
+            out.setMask(result.getTimeData());
         else {
             DataArray res = result.cloneShallow();
             if (!name.endsWith("@")) {
