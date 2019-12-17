@@ -42,7 +42,6 @@ package pl.edu.icm.visnow.lib.utils.expressions;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Scanner;
 import java.util.Stack;
 import static pl.edu.icm.visnow.lib.utils.expressions.Operator.*;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -69,29 +68,29 @@ public class ArrayExpressionParser
     private static final Logger LOGGER = Logger.getLogger(ArrayExpressionParser.class);
     private final boolean doublePrecision;
     private final boolean ignoreUnits;
-    private final Map<String, DataArray> VARIABLES = new HashMap<>();
+    private final Map<String, DataArray> variables = new HashMap<>();
     private long dataSize;
 
-    public ArrayExpressionParser(long dataSize, boolean doublePrecision, boolean ignoreUnits, Map<String, DataArray> variables)
+    public ArrayExpressionParser(long dataSize, boolean doublePrecision, boolean ignoreUnits, Map<String, DataArray> localVariables)
     {
         this.dataSize = dataSize;
         this.doublePrecision = doublePrecision;
         this.ignoreUnits = ignoreUnits;
         ArrayList<String> vars = new ArrayList<>();
-        vars.addAll(variables.keySet());
-        VARIABLES.put("PI", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, PI));
-        VARIABLES.put("E",  DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
-        VARIABLES.put("I",  DataArray.createConstant(DataArrayType.FIELD_DATA_COMPLEX, dataSize, new float[] { 0f, 1f}));
+        vars.addAll(localVariables.keySet());
+        variables.put("PI", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, PI));
+        variables.put("E",  DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
+        variables.put("I",  DataArray.createConstant(DataArrayType.FIELD_DATA_COMPLEX, dataSize, new float[] { 0f, 1f}));
         for (PhysicalConstants var : PhysicalConstants.values()) {
-            VARIABLES.put("_" + var.getSymbol(), DataArray.createConstant(doublePrecision ? 
+            variables.put("_" + var.getSymbol(), DataArray.createConstant(doublePrecision ? 
                                                                     DataArrayType.FIELD_DATA_DOUBLE : 
                                                                     DataArrayType.FIELD_DATA_FLOAT, 
                                                      dataSize, var.getValue(), var.getSymbol(), var.getUnit(), null));
         }
-        VARIABLES.putAll(variables);
+        variables.putAll(localVariables);
     }
     
-    private static TOKEN tokenType(String s, Map<String, DataArray> VARIABLES)
+    private static TOKEN tokenType(String s, Map<String, DataArray> variables)
     {
         if (s.equals("("))
             return TOKEN.LEFT_PARENTHESIS;
@@ -108,7 +107,7 @@ public class ArrayExpressionParser
             s.equals("<=") || s.equals(">=") || 
             s.equals("==") || s.equals("!="))
             return TOKEN.OPERATOR;
-        if (VARIABLES.containsKey(s))
+        if (variables.containsKey(s))
             return TOKEN.VARIABLE;
         if (isOperator(s))
             return TOKEN.FUNCTION;
@@ -167,13 +166,13 @@ public class ArrayExpressionParser
         return output;
     }
 
-    public static String[] infixToRPN(String[] input, Map<String, DataArray> VARIABLES)
+    public static String[] infixToRPN(String[] input, Map<String, DataArray> variables)
     {
         String[] inputTokens = addArgumentsCounts(input);
         ArrayList<String> out = new ArrayList<>();
         Stack<String> stack = new Stack<>();
         for (String token : inputTokens) 
-            switch (tokenType(token, VARIABLES)) {
+            switch (tokenType(token, variables)) {
                 case NUMBER:
                 case VARIABLE:
                     out.add(token);
@@ -184,7 +183,7 @@ public class ArrayExpressionParser
                 case OPERATOR:
                     while (!stack.empty()) {
                         String tokenFromStack = stack.peek();
-                        TOKEN tokenFromStackType = tokenType(tokenFromStack, VARIABLES);
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, variables);
                         if (tokenFromStackType == TOKEN.FUNCTION ||
                             tokenFromStackType == TOKEN.OPERATOR &&
                                 (getPrecedence(token) < getPrecedence(tokenFromStack) ||
@@ -202,7 +201,7 @@ public class ArrayExpressionParser
                 case COMMA:
                     while (!stack.empty()) {
                         String tokenFromStack = stack.peek();
-                        TOKEN tokenFromStackType = tokenType(tokenFromStack, VARIABLES);
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, variables);
                         if (tokenFromStackType == TOKEN.LEFT_PARENTHESIS)
                             break;
                         out.add(stack.pop());
@@ -211,12 +210,12 @@ public class ArrayExpressionParser
                 case RIGHT_PARENTHESIS:
                     while (!stack.empty()) {
                         String tokenFromStack = stack.pop();
-                        TOKEN tokenFromStackType = tokenType(tokenFromStack, VARIABLES);
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, variables);
                         if (tokenFromStackType == TOKEN.LEFT_PARENTHESIS)
                             break;
                         out.add(tokenFromStack);
                     }
-                    if (!stack.empty() && tokenType(stack.peek(), VARIABLES) == TOKEN.FUNCTION)
+                    if (!stack.empty() && tokenType(stack.peek(), variables) == TOKEN.FUNCTION)
                         out.add(stack.pop());
                     break;
                 default:
@@ -238,17 +237,17 @@ public class ArrayExpressionParser
         }
     }
     
-    public static boolean isVariable(String token, Map<String, DataArray> VARIABLES)
+    public static boolean isVariable(String token, Map<String, DataArray> variables)
     {
-        return VARIABLES.containsKey(token);
+        return variables.containsKey(token);
     }
 
     public boolean isVariable(String token)
     {
-        return VARIABLES.containsKey(token);
+        return variables.containsKey(token);
     }
 
-    public DataArray RPNtoDataArray(String[] tokens)
+    public DataArray RPNtoDataArray(String[] tokens) throws Exception
     {
 
          Stack<Object> stack = new Stack<>();
@@ -318,8 +317,8 @@ public class ArrayExpressionParser
         if (remap && (name.contains(".") || name.equals("x") || name.equals("y") || name.equals("z")) &&
             !(name.equals("index.i") || name.equals("index.j") || name.equals("index.k"))) {
             DataArray data;
-            if (VARIABLES.containsKey(name)) 
-                data = (DataArray) VARIABLES.get(name);
+            if (variables.containsKey(name)) 
+                data = (DataArray) variables.get(name);
             else 
                 throw new IllegalArgumentException("ERROR: No such variable " + name);
             int veclen = data.getVectorLength();
@@ -330,42 +329,41 @@ public class ArrayExpressionParser
                 return null; //this should never happen
             return data.getSubcomponent(v);
 
-        } else if (VARIABLES.containsKey(name))
-            return (DataArray) VARIABLES.get(name);
+        } else if (variables.containsKey(name))
+            return (DataArray) variables.get(name);
         else
             throw new IllegalArgumentException("ERROR: No such variable " + name);
     }
 
-    public DataArray evaluateExpr(String expr)
+    public DataArray evaluateExpr(String expr) throws Exception
     {
         String str = preprocessExpr(expr);
         LOGGER.info("evaluating " + str);
         checkParentheses(str);
         String[] input = str.split(" +");
-        String[] output = infixToRPN(input, VARIABLES);
+        String[] output = infixToRPN(input, variables);
         return RPNtoDataArray(output);
     }
 
     public static String preprocessExpr(String input)
     {
-        String out = input.replaceAll("\\s", "").                   //remove white chars
-                           replaceAll("\\+-", "-").
-                           replaceAll("-\\+", "-").
-                           replaceAll("\\+\\+", "+").    
-                           replaceAll("--", "+").                   // clean -- +- -+ ++
-                           replaceAll("^-", "~").
-                           replaceAll("^\\+", "").                  // at the begining remove "+", change "-" to unary minus ("~")
-                           replaceAll("--", "-~").                  //
-                           replaceAll("([^A-Za-z0-9)])-", "$1~").   // change "-" to unary minus when not between arguments
-                           replaceAll("([^A-Za-z0-9)])\\+", "$1").  // remove "+" when not between arguments
-                           replaceAll("([+\\-*/<>!=^()~,])", " $1 "). // add spaces
-                           replaceAll("> +=", ">=").       
-                           replaceAll("< +=", "<=").       
-                           replaceAll("= +=", "==").
-                           replaceAll("! +=", "!=").                // remove spaces inside digraph comparators
-                           replaceAll(" +", " "). 
-                           replaceAll("^ ", ""); 
-        return out;
+        return input.replaceAll("\\s", "").                     //remove white chars
+                     replaceAll("\\+-", "-").
+                     replaceAll("-\\+", "-").
+                     replaceAll("\\+\\+", "+").    
+                     replaceAll("--", "+").                     // clean -- +- -+ ++
+                     replaceAll("^-", "~").
+                     replaceAll("^\\+", "").                    // at the begining remove "+", change "-" to unary minus ("~")
+                     replaceAll("--", "-~").                    //
+                     replaceAll("([^A-Za-z0-9)])-", "$1~").     // change "-" to unary minus when not between arguments
+                     replaceAll("([^A-Za-z0-9)])\\+", "$1").    // remove "+" when not between arguments
+                     replaceAll("([+\\-*/<>!=^()~,])", " $1 "). // add spaces between tokens
+                     replaceAll("> +=", ">=").       
+                     replaceAll("< +=", "<=").       
+                     replaceAll("= +=", "==").
+                     replaceAll("! +=", "!=").                  // remove spaces inside digraph comparators
+                     replaceAll(" +", " "). 
+                     replaceAll("^ ", ""); 
     }
     
     public static void checkParentheses(String s)
@@ -404,7 +402,6 @@ public class ArrayExpressionParser
                 return 2;
         }
         return -1;
-
     }
 
     public static String[] listVariablesInUse(String[] vars, String[] expressions)
@@ -430,31 +427,5 @@ public class ArrayExpressionParser
             tmp[i] = out.get(i);
         }
         return tmp;
-    }
-    
-    public static final void main(String[] args)
-    {
-        Map<String, DataArray> VARIABLES = new HashMap<>();
-        VARIABLES.put("a", null);
-        VARIABLES.put("b", null);
-        VARIABLES.put("c", null);
-        VARIABLES.put("d", null);
-        VARIABLES.put("u", null);    
-        do {
-            System.out.print("Enter expression: ");
-            Scanner scanner = new Scanner(System. in);
-            String in = scanner. nextLine(); 
-            if (in.isEmpty())
-                break;
-            System.out.println(in);
-            String str = preprocessExpr(in);
-            System.out.println(str);
-            String[] input = str.split(" +");
-            String[] output = infixToRPN(input, VARIABLES);
-            for (int i = 0; i < output.length; i++)
-                System.out.print(output[i] + " ");
-            System.out.println("");
-        }
-        while (true);
     }
 }

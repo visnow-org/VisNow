@@ -415,9 +415,9 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    AVG   ("avg",    "avg",                    15, Integer.MAX_VALUE,   0,   "<html>if one argument, generates a constant component<p>>" + 
-                                                                             "averaging all data for each timestep<p" + 
-                                                                             "else averages arguments pointwise</html>") 
+    AVG   ("avg",    "avg",                    15, Integer.MAX_VALUE,   0,   "<html>if one argument, generates a constant component<p>" + 
+                                                                             "averaging data for each timestep<p>" + 
+                                                                             "else averages the arguments pointwise</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
@@ -472,12 +472,22 @@ public enum Operator {
                 }
             },
             //</editor-fold>
-    STDDEV("stdev",  "<html>&sigma</html>",    15,        1,            0,   "<html>standard deviation of all data for each timestep<p>generates constant component</html>") 
+    STDDEV("stdev",  "<html>&sigma</html>",    15, Integer.MAX_VALUE,   0,   "<html>if one argument, generates a constant component<p>" + 
+                                                                             "computing standard deviation of data for each timestep<p>" +
+                                                                             "else computes standard deviation of the arguments pointwise</html>") 
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
+                    if (args.length > 1) 
+                        return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, 
+                                                     (in)-> {float y = 0; for (float  x : in) y += x;  y /= in.length;
+                                                             float s = 0; for (float  x : in) s += (x - y) * (x - y);  
+                                                             return (float)Math.sqrt(s / (in.length - 1));}, 
+                                                     (in)-> {double y = 0; for (double x : in) y += x;  y /= in.length;
+                                                             double s = 0; for (double  x : in) s += (x - y) * (x - y);  
+                                                             return Math.sqrt(s / (in.length - 1));});
                     double[][] std = DataArrayStatistics.std(args[0]);
                     ArrayList<Float> timeSeries = (ArrayList<Float>) args[0].getTimeData().getTimesAsList();
                     int size = timeSeries.size();
@@ -554,8 +564,12 @@ public enum Operator {
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
-                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args)
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args) throws Exception
                 {
+                    if (args[0] == null)
+                        throw new Exception("null argument");
+                    if (args[0].getVectorLength() > 1)
+                        throw new Exception("can not compute maximum of vector fields");
                     return evaluateTimeStatistics(args[0], doublePrecision, ignoreUnits, 
                                                  (times, in) -> {float y  = -Float.MAX_VALUE;  for (float  x : in) y = x > y ? x : y;  return y;}, 
                                                  (times, in) -> {double y = -Double.MAX_VALUE; for (double x : in) y = x > y ? x : y;  return y;});
@@ -566,8 +580,12 @@ public enum Operator {
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
-                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args)
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args) throws Exception
                 {
+                    if (args[0] == null)
+                        throw new Exception("null argument");
+                    if (args[0].getVectorLength() > 1)
+                        throw new Exception("can not compute minimum of vector fields");
                     return evaluateTimeStatistics(args[0], doublePrecision, ignoreUnits, 
                                                  (times, in) -> {float y  = Float.MAX_VALUE;  for (float  x : in) y = x < y ? x : y;  return y;}, 
                                                  (times, in) -> {double y = Double.MAX_VALUE; for (double x : in) y = x < y ? x : y;  return y;});
@@ -601,8 +619,12 @@ public enum Operator {
         //<editor-fold defaultstate="collapsed"> 
             {
                 @Override
-                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args)
+                public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray [] args) throws Exception
                 {
+                    if (args[0] == null)
+                        throw new Exception("null argument");
+                    if (args[0].getVectorLength() > 1)
+                        throw new Exception("can not compute average of vector fields");
                     return evaluateTimeStatistics(args[0], doublePrecision, ignoreUnits, 
                                                  (times, in) -> {int n = times.length - 1;
                                                                  float y  = in[0] * (times[1] - times[0]) / 2;  
@@ -638,7 +660,7 @@ public enum Operator {
     private final int associativity; 
     private final String tooltip;
 
-    abstract public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args);
+    abstract public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args) throws Exception;
 
     private Operator(String symbol, String label, int precedence, int nArguments, int associativity, String tooltip) {
         this.symbol = symbol;
@@ -734,24 +756,23 @@ public enum Operator {
 //<editor-fold defaultstate="collapsed" desc=" FUNCTION template ">//*
 /* To implement new function add to the Operator enum a new item:
     
-     FUNCTION ("name", label, precedence, nArguments, associativity 0 or 1, "tooltip") 
+     FUNCTION (name, label, precedence, nArguments, associativity, tooltip) 
              parameters are:
-             name or symbol identifying operator 
+             name or symbol identifying operator in the program
              label displayed on the operator button 
              operator precedence (operators with higher precedence are executed before operators of lower precedence)
              use Integer.MAX_VALUE to indicate variable arguments function like max(x,y,z,...)
              1 means right associative operation like x^y^z evaluated as x^(y^z) 0 means left (usual) associativity
              tooltip will be attached to the operator button
-     {
-             
+     {    
          @Override
-         public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args) 
+         public DataArray evaluate(long length, final boolean doublePrecision, boolean ignoreUnits, DataArray[] args) throws Exception 
              obligatory method evaluating operation
              first argument is data size
              second argument switches between float and double precision
              third argument checks if data physical units will be ignored (true) or correctly processed (false)
              array of DataArrays containing arguments
-             throws operatorException when evaluation is not possible
+             throws Exception when evaluation is not possible
          {
                  example implementation with lambdas:
             return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, 
@@ -1551,8 +1572,6 @@ public enum Operator {
                                                     BiFunction<float[], float[],  Float> floatFun, BiFunction<float[], double[], Double>  dblFun)
         //<editor-fold defaultstate="collapsed"> 
     {
-        if (arg == null || arg.getVectorLength() > 1)
-            return null;
         if (!arg.isTimeDependant())
             return arg;
         TimeData timeData = arg.getTimeData();
