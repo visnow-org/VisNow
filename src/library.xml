@@ -16,6 +16,7 @@
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadAVSField"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadCSV"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadImage"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadCDM4"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.VolumeReader"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadUnknownVolume"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.readRaw"/>
