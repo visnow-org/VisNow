@@ -54,6 +54,7 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LongLargeArray;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -513,6 +514,9 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         Field out = inField.cloneShallow();
         if (!p.get(RETAIN)) {
             out.removeComponents();
+            if (out instanceof IrregularField) 
+                for (CellSet cellSet : ((IrregularField)out).getCellSets())
+                    cellSet.removeComponents();
         } else if (p.get(IGNORE_UNITS)) {
             for (int i = 0; i < out.getNComponents(); i++) {
                 out.getComponent(i).setUnit("1");
