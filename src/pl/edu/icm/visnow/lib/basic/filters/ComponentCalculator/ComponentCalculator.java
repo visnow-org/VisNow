@@ -363,9 +363,8 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     private String[] splitExpression(String expression) throws Exception
     {
         String[] exprParts = new String[3];
-        String[] tmp = expression.split("=");
+        String[] tmp = expression.split("=", 2);
         if (tmp.length != 2)
-            throw new Exception("multiple or missing '=' character");
         if (tmp[0].startsWith("_") || 
             tmp[0].equals("E") || 
             tmp[0].equals("PI") || 
