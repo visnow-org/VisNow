@@ -2368,4 +2368,149 @@ public class ArrayExpressionParserTest
             }
         }
     }
+
+    /**
+     * Test of tokenType method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testTokenType() {
+        System.out.println("tokenType");
+        String s = "";
+        Map<String, DataArray> variables = null;
+        ArrayExpressionParser.TOKEN expResult = null;
+        ArrayExpressionParser.TOKEN result = ArrayExpressionParser.tokenType(s, variables);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of addArgumentsCounts method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testAddArgumentsCounts() {
+        System.out.println("addArgumentsCounts");
+        String[] inputTokens = null;
+        String[] expResult = null;
+        String[] result = ArrayExpressionParser.addArgumentsCounts(inputTokens);
+        assertArrayEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of infixToRPN method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testInfixToRPN() {
+        System.out.println("infixToRPN");
+        String[] input = null;
+        Map<String, DataArray> variables = null;
+        String[] expResult = null;
+        String[] result = ArrayExpressionParser.infixToRPN(input, variables);
+        assertArrayEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of isNumeric method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testIsNumeric() {
+        System.out.println("isNumeric");
+        String token = "";
+        boolean expResult = false;
+        boolean result = ArrayExpressionParser.isNumeric(token);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+
+    /**
+     * Test of isVariable method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testIsVariable_String() {
+        System.out.println("isVariable");
+        String token = "";
+        ArrayExpressionParser instance = null;
+        boolean expResult = false;
+        boolean result = instance.isVariable(token);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of RPNtoDataArray method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testRPNtoDataArray() throws Exception {
+        System.out.println("RPNtoDataArray");
+        String[] tokens = null;
+        ArrayExpressionParser instance = null;
+        DataArray expResult = null;
+        DataArray result = instance.RPNtoDataArray(tokens);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of evaluateExpr method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testEvaluateExpr() throws Exception {
+        System.out.println("evaluateExpr");
+        String expr = "";
+        ArrayExpressionParser instance = null;
+        DataArray expResult = null;
+        DataArray result = instance.evaluateExpr(expr);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of preprocessExpr method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testPreprocessExpr() {
+        System.out.println("preprocessExpr");
+        String input = "";
+        String expResult = "";
+        String result = ArrayExpressionParser.preprocessExpr(input);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of checkParentheses method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testCheckParentheses() {
+        System.out.println("checkParentheses");
+        String s = "";
+        ArrayExpressionParser.checkParentheses(s);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of listVariablesInUse method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testListVariablesInUse() {
+        System.out.println("listVariablesInUse");
+        String[] vars = null;
+        String[] expressions = null;
+        String[] expResult = null;
+        String[] result = ArrayExpressionParser.listVariablesInUse(vars, expressions);
+        assertArrayEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
 }
