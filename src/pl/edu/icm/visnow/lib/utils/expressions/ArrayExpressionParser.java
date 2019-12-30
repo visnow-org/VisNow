@@ -399,7 +399,7 @@ public class ArrayExpressionParser
                      replaceAll("([+\\-*/<>!=^()~,])", " $1 "). // add spaces between tokens
                      replaceAll(" +", " ").trim().              // replace multiple spaces with a single one
                      replaceAll("([<>!=]) +=", "$1=").          // remove spaces inside digraph comparators
-                     replaceAll("([0-9]\\.?) ?[Ee] ([+-]?) ?([0-9])", "$1e$2$3"); // remove spaces inserted into a float with a decimal exponent
+                     replaceAll("([0-9]\\.?) ?[Ee] ?([+-]?) ?([0-9])", "$1e$2$3"); // remove spaces inserted into a float with a decimal exponent
     }
     
  /**
