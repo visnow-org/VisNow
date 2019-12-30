@@ -397,13 +397,9 @@ public class ArrayExpressionParser
                      replaceAll("([^A-Za-z0-9)])-", "$1~").     // change "-" to unary minus when not between arguments
                      replaceAll("([^A-Za-z0-9)])\\+", "$1").    // remove "+" when not between arguments
                      replaceAll("([+\\-*/<>!=^()~,])", " $1 "). // add spaces between tokens
-                     replaceAll("> +=", ">=").       
-                     replaceAll("< +=", "<=").       
-                     replaceAll("= +=", "==").
-                     replaceAll("! +=", "!=").                  // remove spaces inside digraph comparators
-                     replaceAll(" +", " ").                     // replace multiple spaces with a single one
-                     replaceAll("^ ", "").                      // remove leading and trailing spaces
-                     replaceAll("([0-9]\\.?) ?[Ee] (-?) ?([0-9])", "$1e$2$3"); // remove spaces inserted into a float with a decimal exponent
+                     replaceAll(" +", " ").trim().              // replace multiple spaces with a single one
+                     replaceAll("([<>!=]) +=", "$1=").          // remove spaces inside digraph comparators
+                     replaceAll("([0-9]\\.?) ?[Ee] ([+-]?) ?([0-9])", "$1e$2$3"); // remove spaces inserted into a float with a decimal exponent
     }
     
  /**
