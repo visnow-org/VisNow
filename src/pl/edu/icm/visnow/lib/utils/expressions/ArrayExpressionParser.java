@@ -61,15 +61,18 @@ import pl.edu.icm.jscic.utils.PhysicalConstants;
  */
 public class ArrayExpressionParser
 {
-    private static enum TOKEN {VARIABLE, NUMBER, 
-                               LEFT_PARENTHESIS, RIGHT_PARENTHESIS, 
-                               FUNCTION, OPERATOR, COMMA, UNKNOWN};
+    /**
+     * enum containing acceptable types of tokens in an arithmetic expression
+     */
+    public static enum TOKEN {VARIABLE, NUMBER, 
+                              LEFT_PARENTHESIS, RIGHT_PARENTHESIS, 
+                              FUNCTION, OPERATOR, COMMA, UNKNOWN};
 
     private static final Logger LOGGER = Logger.getLogger(ArrayExpressionParser.class);
     private final boolean doublePrecision;
     private final boolean ignoreUnits;
     private final Map<String, DataArray> variables = new HashMap<>();
-    private long dataSize;
+    private final long dataSize;
 
     public ArrayExpressionParser(long dataSize, boolean doublePrecision, boolean ignoreUnits, Map<String, DataArray> localVariables)
     {
@@ -90,7 +93,13 @@ public class ArrayExpressionParser
         variables.putAll(localVariables);
     }
     
-    private static TOKEN tokenType(String s, Map<String, DataArray> variables)
+/**
+ * checks the input token type
+     * @param s          input token
+     * @param variables  a collection of all currently available variables
+     * @return the type of the input
+*/
+    public static TOKEN tokenType(String s, Map<String, DataArray> variables)
     {
         if (s.equals("("))
             return TOKEN.LEFT_PARENTHESIS;
@@ -152,7 +161,14 @@ public class ArrayExpressionParser
         return i;
     }
 
-    private static String[] addArgumentsCounts(String[] inputTokens)
+/**
+ * parses calls of multi-argument functions adding the arguments count at the end of the argument sequence
+ * @param inputTokens an arithmetic expression (in infix format) 
+ * @return The input expression with augmented multi-argument function calls, e.g.
+ * max(a,b,min(c,d)) submitted as {"max", "(", "a", ",", "b", ",", "min", "(", "c", ",", "d", ")", ")"} will return
+ * {"max", "(", "a", ",", "b", ",", "min", "(", "c", ",", "d" , ",", "2", ")", ",", "3", ")"}, that is max(a,b,min(c,d,2),3)
+ */
+    public static String[] addArgumentsCounts(String[] inputTokens)
     {
         ArrayList<String> out = new ArrayList<>();
         for (int i = 0; i < inputTokens.length; i++) {
@@ -165,8 +181,14 @@ public class ArrayExpressionParser
         out.toArray(output);
         return output;
     }
-
-    public static String[] infixToRPN(String[] input, Map<String, DataArray> variables)
+/**
+ * Converts an arithmetic expression to the RPN form
+ * @param input  an arithmetic expression in the form of an array of tokens
+ * @param variables a map of predefined variables 
+ * @return an RPN arithmetic expression in the form of an array of tokens
+ * throws IllegalArgumentException when unknown token is found in the input
+ */
+    public static String[] infixToRPN(String[] input, Map<String, DataArray> variables) throws IllegalArgumentException
     {
         String[] inputTokens = addArgumentsCounts(input);
         ArrayList<String> out = new ArrayList<>();
@@ -227,6 +249,11 @@ public class ArrayExpressionParser
         return out.toArray(output);
     }
 
+    /**
+     * Check if a string is a number literal
+     * @param token string to check
+     * @return true if token can be parsed as a (double) number, false otherwise
+     */
     public static boolean isNumeric(String token)
     {
         try {
@@ -237,19 +264,25 @@ public class ArrayExpressionParser
         }
     }
     
-    public static boolean isVariable(String token, Map<String, DataArray> variables)
-    {
-        return variables.containsKey(token);
-    }
 
+    /**
+     * Check if a string is a name of a currently available variable
+     * @param token string to check
+     * @return true if token is a name of a currently available variable, false otherwise
+     */
     public boolean isVariable(String token)
     {
         return variables.containsKey(token);
     }
-
+/**
+ * Evaluates an expression creating an output DataArray
+ * @param tokens An arithmetic expression parsed to the RPN form
+ * @return a Data array containing evaluated expression (the evaluation is done pointwise 
+ * with the exception of avg (average) and stddev (standard deviation) operators returning single-value DataArray
+ * @throws IllegalArgumentException in the case of an improperly formed expression or unknown variables
+ */
     public DataArray RPNtoDataArray(String[] tokens) throws Exception
     {
-
          Stack<Object> stack = new Stack<>();
 
         //TODO introduce chunks
@@ -344,7 +377,13 @@ public class ArrayExpressionParser
         String[] output = infixToRPN(input, variables);
         return RPNtoDataArray(output);
     }
-
+    
+/**
+ * Normalization of an expression string to a string of tokens (operators, parentheses, function names and numbers) separated by single spaces.
+ * In addition, ++ and -- are replaced by +, +- and -+ by -, unary - is changed to ~
+ * @param input raw expression string (as keyed in by the user)
+ * @return clean form of the input expression
+*/
     public static String preprocessExpr(String input)
     {
         return input.replaceAll("\\s", "").                     //remove white chars
@@ -362,11 +401,17 @@ public class ArrayExpressionParser
                      replaceAll("< +=", "<=").       
                      replaceAll("= +=", "==").
                      replaceAll("! +=", "!=").                  // remove spaces inside digraph comparators
-                     replaceAll(" +", " "). 
-                     replaceAll("^ ", ""); 
+                     replaceAll(" +", " ").                     // replace multiple spaces with a single one
+                     replaceAll("^ ", "").                      // remove leading and trailing spaces
+                     replaceAll("([0-9]\\.?) ?[Ee] (-?) ?([0-9])", "$1e$2$3"); // remove spaces inserted into a float with a decimal exponent
     }
     
-    public static void checkParentheses(String s)
+ /**
+  * Check for unbalanced parentheses 
+  * @param s expression to check
+  * returns silently if parentheses are correct, throws IllegalArgumentException otherwise
+  */   
+    public static void checkParentheses(String s) throws IllegalArgumentException
     {
         int level = 0;
         for (int i = 0; i < s.length(); i++) {
