@@ -173,6 +173,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         } else {
             coordsChanged = true;
         }
+        if (inField.getTrueNSpace() == 2)
+            renderingParams.setShadingMode(RenderingParams.UNSHADED);
         super.setField(inField);
         normals = inField.getNormals() == null ? null : inField.getNormals();
         return true;

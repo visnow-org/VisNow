@@ -87,6 +87,8 @@ public class FieldSample
 
     public static final Field randomSample(Field in, int sampleSize, boolean sampleComponents)
     {
+        if (in == null)
+            return null;
         if (sampleSize >= in.getNNodes())
             return in.cloneShallow();
         long nNodes = in.getNNodes();
