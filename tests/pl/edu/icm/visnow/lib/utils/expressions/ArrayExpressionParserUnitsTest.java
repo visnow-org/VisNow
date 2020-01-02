@@ -178,7 +178,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testVECTOR()
+    public void testVECTOR() throws Exception
     {
         String expr = "(a,b)";
         ArrayExpressionParser parser;
@@ -250,7 +250,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testSUM()
+    public void testSUM() throws Exception
     {
         String expr = "a+b";
         ArrayExpressionParser parser;
@@ -314,7 +314,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testDIFF()
+    public void testDIFF() throws Exception
     {
         String expr = "a-b";
         ArrayExpressionParser parser;
@@ -376,7 +376,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testMULT()
+    public void testMULT() throws Exception
     {
         String expr = "a*b";
         ArrayExpressionParser parser;
@@ -459,7 +459,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testDIV()
+    public void testDIV() throws Exception
     {
         String expr = "a/b";
         ArrayExpressionParser parser;
@@ -521,7 +521,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testPOW()
+    public void testPOW() throws Exception
     {
         String expr = "a^2";
         ArrayExpressionParser parser;
@@ -573,7 +573,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testNEG()
+    public void testNEG() throws Exception
     {
         String expr = "~a";
         ArrayExpressionParser parser;
@@ -624,7 +624,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testSQRT()
+    public void testSQRT() throws Exception
     {
         String expr = "sqrt(a)";
         ArrayExpressionParser parser;
@@ -652,7 +652,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testLOG()
+    public void testLOG() throws Exception
     {
         String expr = "log(a)";
         ArrayExpressionParser parser;
@@ -680,7 +680,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testLOG10()
+    public void testLOG10() throws Exception
     {
         String expr = "log10(a)";
         ArrayExpressionParser parser;
@@ -708,7 +708,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testEXP()
+    public void testEXP() throws Exception
     {
         String expr = "exp(a)";
         ArrayExpressionParser parser;
@@ -736,7 +736,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testABS()
+    public void testABS() throws Exception
     {
         String expr = "abs(a)";
         ArrayExpressionParser parser;
@@ -792,7 +792,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testSIN()
+    public void testSIN() throws Exception
     {
         String expr = "sin(a)";
         ArrayExpressionParser parser;
@@ -820,7 +820,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testCOS()
+    public void testCOS() throws Exception
     {
         String expr = "cos(a)";
         ArrayExpressionParser parser;
@@ -848,7 +848,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testTAN()
+    public void testTAN() throws Exception
     {
         String expr = "tan(a)";
         ArrayExpressionParser parser;
@@ -876,7 +876,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testASIN()
+    public void testASIN() throws Exception
     {
         String expr = "asin(a)";
         ArrayExpressionParser parser;
@@ -904,7 +904,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testACOS()
+    public void testACOS() throws Exception
     {
         String expr = "acos(a)";
         ArrayExpressionParser parser;
@@ -932,7 +932,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testATAN()
+    public void testATAN() throws Exception
     {
         String expr = "atan(a)";
         ArrayExpressionParser parser;
@@ -960,7 +960,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testSIG()
+    public void testSIG() throws Exception
     {
         String expr = "signum(a)";
         ArrayExpressionParser parser;
@@ -1013,7 +1013,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testGT()
+    public void testGT() throws Exception
     {
         String expr = "a>b";
         ArrayExpressionParser parser;
@@ -1075,7 +1075,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testLT()
+    public void testLT() throws Exception
     {
         String expr = "a<b";
         ArrayExpressionParser parser;
@@ -1137,7 +1137,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testGET()
+    public void testGET() throws Exception
     {
         String expr = "a>=b";
         ArrayExpressionParser parser;
@@ -1199,7 +1199,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testLET()
+    public void testLET() throws Exception
     {
         String expr = "a<=b";
         ArrayExpressionParser parser;
@@ -1261,7 +1261,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testEQ()
+    public void testEQ() throws Exception
     {
         String expr = "a==b";
         ArrayExpressionParser parser;
@@ -1323,7 +1323,7 @@ public class ArrayExpressionParserUnitsTest
     }
 
     @Test
-    public void testNEQ()
+    public void testNEQ() throws Exception
     {
         String expr = "a!=b";
         ArrayExpressionParser parser;

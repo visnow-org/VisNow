@@ -64,8 +64,9 @@ public class TestField2DCore
 {
     private final ProgressAgent progressAgent;
 
-    private FloatLargeArray dataGaussians, dataGaussians1, dataGaussiansSwirls, 
-                            dataGaussiansGradient, dataTime0, dataTime1, dataTime2, dataTime3;
+    private FloatLargeArray dataGaussians, dataGaussiansSwirls, 
+                            dataGaussiansGradient;
+    private FloatLargeArray[] scalarTimeData = new FloatLargeArray[50];
     private FloatLargeArray[] vectorDataTime = new FloatLargeArray[121];
     private UnsignedByteLargeArray dataByteGaussians;
     private ShortLargeArray dataShortGaussians;
@@ -76,7 +77,6 @@ public class TestField2DCore
     private LogicLargeArray dataLogicGaussians;
 
     private boolean gaussiansQ;
-    private boolean gaussians1Q;
     private boolean gaussiansSwirls;
     private boolean gaussiansGradientQ;
     private boolean byteGaussiansQ;
@@ -137,9 +137,6 @@ public class TestField2DCore
                     if (gaussiansQ || byteGaussiansQ) {
                         dataGaussians.setFloat(l, (float) s);
                     }
-                    if (gaussians1Q) {
-                        dataGaussians1.setFloat(l, (float) t);
-                    }
                     if (gaussiansSwirls) {
                         dataGaussiansSwirls.setFloat(2 * l, (float) sr[0]);
                         dataGaussiansSwirls.setFloat(2 * l + 1, (float) sr[1]);
@@ -166,15 +163,14 @@ public class TestField2DCore
                         dataLogicGaussians.setByte(l, s < 1.0 ? (byte) 1 : (byte) 0);
                     }
                     if (timeFieldQ) {
-                        double r0 = .1234567;
-                        double r000 = sqrt((u - r0) * (u - r0) + (v - r0) * (v - r0));
-                        double r010 = sqrt((u - r0) * (u - r0) + (v + r0) * (v + r0));
-                        double r100 = sqrt((u + r0) * (u + r0) + (v - r0) * (v - r0));
-                        double r110 = sqrt((u + r0) * (u + r0) + (v + r0) * (v + r0));
-                        dataTime0.setFloat(l, (float) (1 / (.5 + u * u + v * v)));
-                        dataTime1.setFloat(l, (float) (1 / (.5 + r000)));
-                        dataTime2.setFloat(l, (float) (1 / (.5 + r000) - 1 / (.5 + r010)));
-                        dataTime3.setFloat(l, (float) (1 / (.5 + r000) - 1 / (.5 + r010) - 1 / (.5 + r100) + 1 / (.5 + r110)));
+                        double r0 = .3;
+                        for (int k = 0; k < scalarTimeData.length; k++) {
+                            double r = k / (scalarTimeData.length - 1.);
+                            double x = r0 * (2 * r - 1);
+                            double y = r0 * (8 * (r - .5) * (r - .5) - 1);
+                            scalarTimeData[k].setFloat(l, (float)(Math.exp(-25 * ((u - x) * (u - x) + (v - x) * (v - x))) -
+                                                             .5 * Math.exp(-10 * ((u - x) * (u - x) + (v - y) * (v - y)))));
+                        }
                     }
                 }
             }
@@ -197,9 +193,6 @@ public class TestField2DCore
             switch (componentName) {
                 case GAUSSIANS:
                     gaussiansQ = true;
-                    break;
-                case GAUSSIANS1:
-                    gaussians1Q = true;
                     break;
                 case GAUSSIANS_SWIRLS:
                     gaussiansSwirls = true;
@@ -237,7 +230,6 @@ public class TestField2DCore
         }
 
         if (gaussiansQ) dataGaussians = new FloatLargeArray(n, false);
-        if (gaussians1Q) dataGaussians1 = new FloatLargeArray(n, false);
         if (gaussiansSwirls) dataGaussiansSwirls = new FloatLargeArray(2 * n, false);
         if (gaussiansGradientQ) dataGaussiansGradient = new FloatLargeArray(2 * n, false);
         if (byteGaussiansQ) {
@@ -253,12 +245,9 @@ public class TestField2DCore
         }
         if (stringGaussiansQ) dataStringGaussians = new StringLargeArray(n, DataArray.MAX_STRING_LENGTH, false);
         if (logicGaussiansQ) dataLogicGaussians = new LogicLargeArray(n);
-        if (timeFieldQ) {
-            dataTime0 = new FloatLargeArray(n, false);
-            dataTime1 = new FloatLargeArray(n, false);
-            dataTime2 = new FloatLargeArray(n, false);
-            dataTime3 = new FloatLargeArray(n, false);
-        }
+        if (timeFieldQ) 
+            for (int i = 0; i < scalarTimeData.length; i++)
+                scalarTimeData[i] = new FloatLargeArray(n, false);
         if (vectorTimeFieldQ)
             for (int i = 0; i < vectorDataTime.length; i++) 
                 vectorDataTime[i] = new FloatLargeArray(2 * n, false);
@@ -281,8 +270,6 @@ public class TestField2DCore
         List<DataArray> dataArrays = new ArrayList<>();
 
         if (gaussiansQ) dataArrays.add(DataArray.create(dataGaussians, 1, GAUSSIANS));
-
-        if (gaussians1Q) dataArrays.add(DataArray.create(dataGaussians1, 1, GAUSSIANS1));
         if (gaussiansSwirls) dataArrays.add(DataArray.create(dataGaussiansSwirls, 2, GAUSSIANS_SWIRLS));
         if (gaussiansGradientQ) dataArrays.add(DataArray.create(dataGaussiansGradient, 2, GAUSSIANS_GRADIENT));
 
@@ -308,11 +295,15 @@ public class TestField2DCore
             dataArrays.add(lda);
         }
         if (timeFieldQ) {
-            DataArray da = DataArray.create(dataTime3, 1, TIME_FIELD);
-            da.addRawArray(dataTime2, 1);
-            da.addRawArray(dataTime1, 2);
-            da.addRawArray(dataTime0, 3);
-            dataArrays.add(da);
+            int nTimesteps = scalarTimeData.length;
+            ArrayList<Float> timeSeries = new ArrayList<>();
+            ArrayList<LargeArray> dataSeries = new ArrayList<>();
+            for (int tStep = 0; tStep < nTimesteps; tStep++) {
+                timeSeries.add(new Float(tStep / 10f));
+                dataSeries.add(scalarTimeData[tStep]);
+            }
+            TimeData sTD = new TimeData(timeSeries, dataSeries, 0);
+            dataArrays.add(DataArray.create(sTD, 1, "scalarTimeData"));
         }
         if (vectorTimeFieldQ) {
             int nTimesteps = 300;

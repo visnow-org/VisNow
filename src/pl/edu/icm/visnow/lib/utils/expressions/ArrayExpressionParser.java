@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -14,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ along with GNU Classpath; see the file COPYING.  If not, write to the 
+ University of Warsaw, Interdisciplinary Centre for Mathematical and 
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -34,16 +35,15 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
+
 package pl.edu.icm.visnow.lib.utils.expressions;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Stack;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import static pl.edu.icm.visnow.lib.utils.expressions.ExpressionOperators.*;
+import static pl.edu.icm.visnow.lib.utils.expressions.Operator.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -52,73 +52,208 @@ import pl.edu.icm.jscic.utils.PhysicalConstants;
 
 /**
  *
- * @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM based
- * on:
+ * @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM 
+ * based on:
  * http://www.technical-recipes.com/2011/a-mathematical-expression-parser-in-java-and-cpp
+ * modified by:
+ * Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
  *
  */
 public class ArrayExpressionParser
 {
+    /**
+     * enum containing acceptable types of tokens in an arithmetic expression
+     */
+    public static enum TOKEN {VARIABLE, NUMBER, 
+                              LEFT_PARENTHESIS, RIGHT_PARENTHESIS, 
+                              FUNCTION, OPERATOR, COMMA, UNKNOWN};
 
     private static final Logger LOGGER = Logger.getLogger(ArrayExpressionParser.class);
-
     private final boolean doublePrecision;
     private final boolean ignoreUnits;
-    private final Map<String, DataArray> VARIABLES = new HashMap<>();
-    private long dataSize;
+    private final Map<String, DataArray> variables = new HashMap<>();
+    private final long dataSize;
 
-    public ArrayExpressionParser(long dataSize, boolean doublePrecision, boolean ignoreUnits, Map<String, DataArray> variables)
+    public ArrayExpressionParser(long dataSize, boolean doublePrecision, boolean ignoreUnits, Map<String, DataArray> localVariables)
     {
         this.dataSize = dataSize;
         this.doublePrecision = doublePrecision;
         this.ignoreUnits = ignoreUnits;
         ArrayList<String> vars = new ArrayList<>();
-        vars.addAll(variables.keySet());
-        VARIABLES.put("PI", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, PI));
-        VARIABLES.put("E", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
-        VARIABLES.put("I", DataArray.createConstant(DataArrayType.FIELD_DATA_COMPLEX, dataSize, new float[] { 0f, 1f}));
+        vars.addAll(localVariables.keySet());
+        variables.put("PI", DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, PI));
+        variables.put("E",  DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, E));
+        variables.put("I",  DataArray.createConstant(DataArrayType.FIELD_DATA_COMPLEX, dataSize, new float[] { 0f, 1f}));
         for (PhysicalConstants var : PhysicalConstants.values()) {
-            VARIABLES.put(var.getSymbol(), DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, var.getValue(), var.getSymbol(), var.getUnit(), null));
+            variables.put("_" + var.getSymbol(), DataArray.createConstant(doublePrecision ? 
+                                                                    DataArrayType.FIELD_DATA_DOUBLE : 
+                                                                    DataArrayType.FIELD_DATA_FLOAT, 
+                                                     dataSize, var.getValue(), var.getSymbol(), var.getUnit(), null));
         }
-        VARIABLES.putAll(variables);
+        variables.putAll(localVariables);
     }
-
-    public static String[] infixToRPN(String[] inputTokens)
+    
+/**
+ * checks the input token type
+     * @param s          input token
+     * @param variables  a collection of all currently available variables
+     * @return the type of the input
+*/
+    public static TOKEN tokenType(String s, Map<String, DataArray> variables)
     {
-        ArrayList<String> out = new ArrayList<>();
-        Stack<String> stack = new Stack<>();
-        Operator op;
-        for (String token : inputTokens) {
-            if (isOperator(token)) {
-                while (!stack.empty() && isOperator(stack.peek())) {
-                    if ((isAssociative(token, LEFT_ASSOC) &&
-                        cmpPrecedence(token, stack.peek()) <= 0) ||
-                        (isAssociative(token, RIGHT_ASSOC) &&
-                        cmpPrecedence(token, stack.peek()) < 0)) {
-                        out.add(stack.pop());
-                        continue;
-                    }
+        if (s.equals("("))
+            return TOKEN.LEFT_PARENTHESIS;
+        if (s.equals(")"))
+            return TOKEN.RIGHT_PARENTHESIS;
+        if (s.equals(","))
+            return TOKEN.COMMA;      
+        try {
+            Double.parseDouble(s);
+            return TOKEN.NUMBER;        
+        } catch (NumberFormatException e) {
+        }
+        if (s.length() == 1 && s.matches("[+\\-*/<>^~]") ||
+            s.equals("<=") || s.equals(">=") || 
+            s.equals("==") || s.equals("!="))
+            return TOKEN.OPERATOR;
+        if (variables.containsKey(s))
+            return TOKEN.VARIABLE;
+        if (isOperator(s))
+            return TOKEN.FUNCTION;
+        return TOKEN.UNKNOWN;
+    }
+    
+    
+    private static int countArguments(String[] inputTokens, int position, ArrayList<String> out)
+    {
+        int level = -1;
+        int count = 0;
+        int i;
+        for (i = position; i < inputTokens.length; i++) {
+            String inputToken = inputTokens[i];
+            if (inputToken.equals("(")) {
+                level += 1;
+                out.add(inputToken);
+            }
+            else if (inputToken.equals(",")) { 
+                if (level == 0)
+                    count += 1;
+                out.add(inputToken);
+            }
+            else if (inputToken.equals(")")) {
+                level -= 1;
+                if (level < 0) {
+                    out.add(",");
+                    out.add("" + (count + 1));
+                    out.add(")");
                     break;
                 }
-                stack.push(token);
-            } else if (token.equals("(")) {
-                stack.push(token); //
-            } else if (token.equals(")")) {
-                while (!stack.empty() && !stack.peek().equals("(")) {
-                    out.add(stack.pop());
-                }
-                stack.pop();
-            } else {
-                out.add(token);
+                else
+                    out.add(inputToken);
             }
+            else if (Operator.isOperator(inputToken) && Operator.getNArguments(inputToken) == Integer.MAX_VALUE) {
+                out.add(inputToken);
+                i = countArguments(inputTokens, i + 1, out);
+            }
+            else
+                out.add(inputToken);
         }
-        while (!stack.empty()) {
+        return i;
+    }
+
+/**
+ * parses calls of multi-argument functions adding the arguments count at the end of the argument sequence
+ * @param inputTokens an arithmetic expression (in infix format) 
+ * @return The input expression with augmented multi-argument function calls, e.g.
+ * max(a,b,min(c,d)) submitted as {"max", "(", "a", ",", "b", ",", "min", "(", "c", ",", "d", ")", ")"} will return
+ * {"max", "(", "a", ",", "b", ",", "min", "(", "c", ",", "d" , ",", "2", ")", ",", "3", ")"}, that is max(a,b,min(c,d,2),3)
+ */
+    public static String[] addArgumentsCounts(String[] inputTokens)
+    {
+        ArrayList<String> out = new ArrayList<>();
+        for (int i = 0; i < inputTokens.length; i++) {
+            String inputToken = inputTokens[i];
+            out.add(inputToken);
+            if (Operator.isOperator(inputToken) && Operator.getNArguments(inputToken) == Integer.MAX_VALUE)
+                i = countArguments(inputTokens, i + 1, out);
+        }
+        String[] output = new String[out.size()];
+        out.toArray(output);
+        return output;
+    }
+/**
+ * Converts an arithmetic expression to the RPN form
+ * @param input  an arithmetic expression in the form of an array of tokens
+ * @param variables a map of predefined variables 
+ * @return an RPN arithmetic expression in the form of an array of tokens
+ * throws IllegalArgumentException when unknown token is found in the input
+ */
+    public static String[] infixToRPN(String[] input, Map<String, DataArray> variables) throws IllegalArgumentException
+    {
+        String[] inputTokens = addArgumentsCounts(input);
+        ArrayList<String> out = new ArrayList<>();
+        Stack<String> stack = new Stack<>();
+        for (String token : inputTokens) 
+            switch (tokenType(token, variables)) {
+                case NUMBER:
+                case VARIABLE:
+                    out.add(token);
+                    break;
+                case FUNCTION:
+                    stack.push(token);
+                    break;
+                case OPERATOR:
+                    while (!stack.empty()) {
+                        String tokenFromStack = stack.peek();
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, variables);
+                        if (tokenFromStackType == TOKEN.FUNCTION ||
+                            tokenFromStackType == TOKEN.OPERATOR &&
+                                (getPrecedence(token) < getPrecedence(tokenFromStack) ||
+                                 getPrecedence(token) == getPrecedence(tokenFromStack) &&
+                                 Operator.isAssociative(tokenFromStack, LEFT_ASSOC))) 
+                            out.add(stack.pop());
+                        else
+                            break;
+                    }
+                    stack.push(token);
+                    break;
+                case LEFT_PARENTHESIS:
+                    stack.push(token);
+                    break;
+                case COMMA:
+                    while (!stack.empty()) {
+                        String tokenFromStack = stack.peek();
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, variables);
+                        if (tokenFromStackType == TOKEN.LEFT_PARENTHESIS)
+                            break;
+                        out.add(stack.pop());
+                    }
+                    break;
+                case RIGHT_PARENTHESIS:
+                    while (!stack.empty()) {
+                        String tokenFromStack = stack.pop();
+                        TOKEN tokenFromStackType = tokenType(tokenFromStack, variables);
+                        if (tokenFromStackType == TOKEN.LEFT_PARENTHESIS)
+                            break;
+                        out.add(tokenFromStack);
+                    }
+                    if (!stack.empty() && tokenType(stack.peek(), variables) == TOKEN.FUNCTION)
+                        out.add(stack.pop());
+                    break;
+                default:
+                    throw new IllegalArgumentException("unknown symbol " + token);
+            }
+        while (!stack.empty())
             out.add(stack.pop());
-        }
         String[] output = new String[out.size()];
         return out.toArray(output);
     }
 
+    /**
+     * Check if a string is a number literal
+     * @param token string to check
+     * @return true if token can be parsed as a (double) number, false otherwise
+     */
     public static boolean isNumeric(String token)
     {
         try {
@@ -128,24 +263,39 @@ public class ArrayExpressionParser
             return false;
         }
     }
+    
 
+    /**
+     * Check if a string is a name of a currently available variable
+     * @param token string to check
+     * @return true if token is a name of a currently available variable, false otherwise
+     */
     public boolean isVariable(String token)
     {
-        return VARIABLES.containsKey(token);
+        return variables.containsKey(token);
     }
-
-    public DataArray RPNtoDataArray(String[] tokens)
+/**
+ * Evaluates an expression creating an output DataArray
+ * @param tokens An arithmetic expression parsed to the RPN form
+ * @return a Data array containing evaluated expression (the evaluation is done pointwise 
+ * with the exception of avg (average) and stddev (standard deviation) operators returning single-value DataArray
+ * @throws IllegalArgumentException in the case of an improperly formed expression or unknown variables
+ */
+    public DataArray RPNtoDataArray(String[] tokens) throws Exception
     {
-
-        Stack<Object> stack = new Stack<>();
+         Stack<Object> stack = new Stack<>();
 
         //TODO introduce chunks
         for (String token : tokens) {
-            if (!isOperator(token)) {
+            if (!isOperator(token)) 
                 stack.push(token);
-            } else {
+            else {
                 Operator op = getOperator(token);
-                DataArray[] args = new DataArray[op.getNArgumetns()];
+                int nArguments = op.getNArguments();
+                if (op.getNArguments() == Integer.MAX_VALUE) 
+                    nArguments = Integer.parseInt((String)stack.pop());
+                    
+                DataArray[] args = new DataArray[nArguments];
                 Object tmp;
                 String var;
                 for (int i = 0; i < args.length; i++) {
@@ -154,13 +304,14 @@ public class ArrayExpressionParser
                         var = (String) tmp;
                         args[i] = getVariable(var, true);
                         if (args[i] == null)
-                            throw new IllegalArgumentException("ERROR evaluating expression");
+                            throw new IllegalArgumentException("variable " + var + "not found");
                     } else if (tmp instanceof DataArray) {
                         args[i] = (DataArray) tmp;
                     } else if (tmp instanceof String && isNumeric((String) tmp)) {
-                        args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) tmp));
+                        args[i] = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT,
+                                dataSize, Double.valueOf((String) tmp));
                     } else {
-                        throw new IllegalArgumentException("ERROR evaluating expression");
+                        throw new IllegalArgumentException("unknown symbol" + tmp);
                     }
                 }
 
@@ -171,29 +322,25 @@ public class ArrayExpressionParser
 
         Object obj = stack.pop();
         DataArray out = null;
-        if (!stack.isEmpty()) {
+        if (!stack.isEmpty()) 
             throw new IllegalArgumentException("ERROR evaluating expression");
-        }
-        if (obj instanceof DataArray) {
+        if (obj instanceof DataArray) 
             out = (DataArray) obj;
-        }
-        else if (obj instanceof String && isVariable((String) obj)) {
+        else if (obj instanceof String && isVariable((String) obj)) 
             out = getVariable((String) obj, true);
 
-        } else if (obj instanceof String && isNumeric((String) obj)) {
-            out = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, Double.valueOf((String) obj));
-        }
+        else if (obj instanceof String && isNumeric((String) obj)) 
+            out = DataArray.createConstant(doublePrecision ? DataArrayType.FIELD_DATA_DOUBLE : DataArrayType.FIELD_DATA_FLOAT, dataSize, 
+                                           Double.valueOf((String) obj));
         
         if (out instanceof DataArray) {
-            if(ignoreUnits) {
+            if(ignoreUnits) 
                 out.setUnit("1");
-            }
             return out;
         }
         //this is error code - you should not be here if everything is OK                
-        if (obj instanceof String) {
+        if (obj instanceof String) 
             throw new IllegalArgumentException("ERROR evaluating expression - wrong variable: " + ((String) obj));
-        }
 
         throw new IllegalArgumentException("ERROR evaluating expression");
     }
@@ -203,11 +350,10 @@ public class ArrayExpressionParser
         if (remap && (name.contains(".") || name.equals("x") || name.equals("y") || name.equals("z")) &&
             !(name.equals("index.i") || name.equals("index.j") || name.equals("index.k"))) {
             DataArray data;
-            if (VARIABLES.containsKey(name)) {
-                data = (DataArray) VARIABLES.get(name);
-            } else {
+            if (variables.containsKey(name)) 
+                data = (DataArray) variables.get(name);
+            else 
                 throw new IllegalArgumentException("ERROR: No such variable " + name);
-            }
             int veclen = data.getVectorLength();
             if (veclen == 1)
                 return data;
@@ -216,191 +362,68 @@ public class ArrayExpressionParser
                 return null; //this should never happen
             return data.getSubcomponent(v);
 
-        } else if (VARIABLES.containsKey(name))
-            return (DataArray) VARIABLES.get(name);
+        } else if (variables.containsKey(name))
+            return (DataArray) variables.get(name);
         else
             throw new IllegalArgumentException("ERROR: No such variable " + name);
     }
 
-    public DataArray evaluateExpr(String expr)
+    public DataArray evaluateExpr(String expr) throws Exception
     {
-
         String str = preprocessExpr(expr);
-        LOGGER.debug(str);
-        String[] input = str.split(" ");
-        String[] output = infixToRPN(input);
-
-        for (String token : output) {
-            LOGGER.debug(token + " ");
-        }
+        LOGGER.info("evaluating " + str);
+        checkParentheses(str);
+        String[] input = str.split(" +");
+        String[] output = infixToRPN(input, variables);
         return RPNtoDataArray(output);
     }
-
-    private String preprocessExpr(String input)
+    
+/**
+ * Normalization of an expression string to a string of tokens (operators, parentheses, function names and numbers) separated by single spaces.
+ * In addition, ++ and -- are replaced by +, +- and -+ by -, unary - is changed to ~
+ * @param input raw expression string (as keyed in by the user)
+ * @return clean form of the input expression
+*/
+    public static String preprocessExpr(String input)
     {
-        String str = input;
-        str = str.replaceAll("\\s", "");
-        //str = str.replaceAll(",", ".");
-        LOGGER.debug(str);
-
-        String strMask = "";
-        for (int i = 0; i < str.length(); i++) {
-            strMask += "0";
-        }
-
-        //case #1 - minus at the beginning
-        if (str.startsWith("-")) {
-            str = str.replaceFirst("-", "~");
-        }
-
-        //case #2 - minus after (
-        str = str.replaceAll("\\(-", "\\(~");
-
-        //case #3 - minus after operators
-//        str = fixUnaryMinus(str, "\\,-");
-//        str = fixUnaryMinus(str, "\\+-");
-//        str = fixUnaryMinus(str, "--");
-//        str = fixUnaryMinus(str, "\\*-");
-//        str = fixUnaryMinus(str, "/-");
-//        str = fixUnaryMinus(str, "\\^-");
-//        str = fixUnaryMinus(str, "\\>-");
-//        str = fixUnaryMinus(str, "\\<-");
-//        str = fixUnaryMinus(str, "\\>=-");
-//        str = fixUnaryMinus(str, "\\<=-");
-//        str = fixUnaryMinus(str, "\\==-");
-//        str = fixUnaryMinus(str, "\\!=-");
-        str = str.replaceAll("\\,-", "\\,~");
-        str = str.replaceAll("\\+-", "\\+~");
-        str = str.replaceAll("--", "-~");
-        str = str.replaceAll("\\*-", "\\*~");
-        str = str.replaceAll("/-", "/~");
-        str = str.replaceAll("\\^-", "\\^~");
-        str = str.replaceAll("\\>-", "\\>~");
-        str = str.replaceAll("\\<-", "\\<~");
-        str = str.replaceAll("\\>=-", "\\>=~");
-        str = str.replaceAll("\\<=-", "\\<=~");
-        str = str.replaceAll("\\==-", "\\==~");
-        str = str.replaceAll("\\!=-", "\\!=~");
-
-        //case #4 - plus at the beginning
-        if (str.startsWith("+")) {
-            str = str.replaceFirst("+", "");
-        }
-
-        //case #5 - plus after (
-        str = str.replaceAll("\\(+", "\\(");
-
-        //case #6 - plus after operators
-        str = str.replaceAll("\\,\\+", "\\,");
-        str = str.replaceAll("\\+\\+", "\\+");
-        str = str.replaceAll("-\\+", "-");
-        str = str.replaceAll("\\*\\+", "\\*");
-        str = str.replaceAll("/\\+", "/");
-        str = str.replaceAll("\\^\\+", "\\^");
-        str = str.replaceAll("\\>\\+", "\\>");
-        str = str.replaceAll("\\<\\+", "\\<");
-        str = str.replaceAll("\\>=\\+", "\\>=");
-        str = str.replaceAll("\\<=\\+", "\\<=");
-        str = str.replaceAll("\\==\\+", "\\==");
-        str = str.replaceAll("\\!=\\+", "\\!=+");
-
-        LOGGER.debug(str);
-
-        ArrayList<String> ops = new ArrayList<>();
-        Operator[] opsVals = Operator.values();
-        for (int i = 0; i < opsVals.length; i++) {
-            ops.add(opsVals[i].toString());
-        }
-        Collections.sort(ops, new StringLengthComparator());
-
-        ArrayList<String> vars = new ArrayList<>();
-        vars.addAll(VARIABLES.keySet());
-        Collections.sort(vars, new StringLengthComparator());
-
-        String tmp, tmpOp = "", tmpVar = "";
-        int j;
-        for (int i = 0; i < str.length(); i++) {
-            tmp = str.substring(i);
-            boolean op = false;
-            for (j = 0; j < ops.size(); j++) {
-                if (tmp.startsWith(ops.get(j))) {
-                    op = true;
-                    tmpOp = ops.get(j);
-                    break;
-                }
-            }
-
-            if (op) {
-                str = str.substring(0, i) + " " + str.substring(i, str.length());
-                strMask = strMask.substring(0, i) + "0";
-                for (int k = 0; k < tmpOp.length(); k++) {
-                    strMask += "1";
-                }
-                int tail = str.length() - strMask.length();
-                for (int k = 0; k < tail; k++) {
-                    strMask += "0";
-                }
-                i += ops.get(j).length();
-            } else {
-                boolean var = false;
-                for (j = 0; j < vars.size(); j++) {
-                    if (tmp.startsWith(vars.get(j))) {
-                        var = true;
-                        tmpVar = vars.get(j);
-                        break;
-                    }
-                }
-
-                if (var) {
-                    str = str.substring(0, i) + " " + str.substring(i, str.length());
-                    strMask = strMask.substring(0, i) + "0";
-                    for (int k = 0; k < tmpVar.length(); k++) {
-                        strMask += "1";
-                    }
-                    int tail = str.length() - strMask.length();
-                    for (int k = 0; k < tail; k++) {
-                        strMask += "0";
-                    }
-                    i += vars.get(j).length();
-                }
+        return input.replaceAll("\\s", "").                     //remove white chars
+                     replaceAll("\\+-", "-").
+                     replaceAll("-\\+", "-").
+                     replaceAll("\\+\\+", "+").    
+                     replaceAll("--", "+").                     // clean -- +- -+ ++
+                     replaceAll("^-", "~").
+                     replaceAll("^\\+", "").                    // at the begining remove "+", change "-" to unary minus ("~")
+                     replaceAll("--", "-~").                    //
+                     replaceAll("([^A-Za-z0-9)])-", "$1~").     // change "-" to unary minus when not between arguments
+                     replaceAll("([^A-Za-z0-9)])\\+", "$1").    // remove "+" when not between arguments
+                     replaceAll("([+\\-*/<>!=^()~,])", " $1 "). // add spaces between tokens
+                     replaceAll(" +", " ").trim().              // replace multiple spaces with a single one
+                     replaceAll("([<>!=]) +=", "$1=").          // remove spaces inside digraph comparators
+                     replaceAll("([0-9]\\.?) ?[Ee] ?([+-]?) ?([0-9])", "$1e$2$3"); // remove spaces inserted into a float with a decimal exponent
+    }
+    
+ /**
+  * Check for unbalanced parentheses 
+  * @param s expression to check
+  * returns silently if parentheses are correct, throws IllegalArgumentException otherwise
+  */   
+    public static void checkParentheses(String s) throws IllegalArgumentException
+    {
+        int level = 0;
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) == '(')
+                level += 1;
+            else if (s.charAt(i) == ')') {
+                level -= 1;
+                if (level < 0)
+                    throw new IllegalArgumentException("unbalanced parentheses");
             }
         }
-
-        //str = str.replace("(", " (");
-        Matcher m = Pattern.compile("\\(").matcher(str);
-        int c = 0;
-        while (m.find()) {
-            str = str.substring(0, m.start() + c) + " " + str.substring(m.start() + c, str.length());
-            strMask = strMask.substring(0, m.start() + c) + "0" + strMask.substring(m.start() + c, strMask.length());
-            c++;
-        }
-
-        //str = str.replace(")", " )");
-        m = Pattern.compile("\\)").matcher(str);
-        c = 0;
-        while (m.find()) {
-            str = str.substring(0, m.start() + c) + " " + str.substring(m.start() + c, str.length());
-            strMask = strMask.substring(0, m.start() + c) + "0" + strMask.substring(m.start() + c, strMask.length());
-            c++;
-        }
-
-        //TODO: change regexp to support scientific notation of numbers e.g. 1e-10
-        m = Pattern.compile("[\\.0-9]+").matcher(str);
-        c = 0;
-        while (m.find()) {
-            if (strMask.charAt(m.start()) == '1') {
-                continue;
-            }
-
-            str = str.substring(0, m.start() + c) + " " + str.substring(m.start() + c, str.length());
-            c++;
-        }
-
-        str = str.trim();
-        return str;
+        if (level > 0)
+            throw new IllegalArgumentException("unbalanced parentheses");
     }
 
-    private int interpretVindex(String var)
+    private static int interpretVindex(String var)
     {
         if (var.contains(".")) {
             String subVarName = var.substring(var.indexOf(".") + 1, var.length());
@@ -412,57 +435,32 @@ public class ArrayExpressionParser
             }
 
         } else {
-            if (var.equals("x"))
+            if (var.equals("_x"))
                 return 0;
-            if (var.equals("y"))
+            if (var.equals("_y"))
                 return 1;
-            if (var.equals("z"))
+            if (var.equals("_z"))
                 return 2;
         }
         return -1;
-
-    }
-
-    private class StringLengthComparator implements java.util.Comparator<String>
-    {
-
-        public StringLengthComparator()
-        {
-            super();
-        }
-
-        @Override
-        public int compare(String s1, String s2)
-        {
-            if (s1.length() == s2.length()) {
-                return s1.compareTo(s2);
-            }
-            return s2.length() - s1.length();
-        }
     }
 
     public static String[] listVariablesInUse(String[] vars, String[] expressions)
     {
         Map<String, DataArray> variables = new HashMap<>();
-        for (int i = 0; i < vars.length; i++) {
-            variables.put(vars[i], null);
-        }
-        ArrayExpressionParser parser = new ArrayExpressionParser(1, false, true, variables);
-
+        for (String var : vars) 
+            variables.put(var, null);
         ArrayList<String> out = new ArrayList<>();
-        for (int n = 0; n < expressions.length; n++) {
-            String expr = expressions[n];
-            String str = parser.preprocessExpr(expr);
+        for (String expr : expressions) {
+            String str = preprocessExpr(expr);
             String[] input = str.split(" ");
             Map<String, DataArray> tokens = new HashMap<>();
-            for (int i = 0; i < input.length; i++) {
-                tokens.put(input[i], null);
-            }
+            for (String input1 : input) 
+                tokens.put(input1, null);
 
-            for (int i = 0; i < vars.length; i++) {
-                if (tokens.containsKey(vars[i]))
-                    out.add(vars[i]);
-            }
+            for (String var : vars) 
+                if (tokens.containsKey(var)) 
+                    out.add(var);
         }
 
         String[] tmp = new String[out.size()];
@@ -471,5 +469,4 @@ public class ArrayExpressionParser
         }
         return tmp;
     }
-
 }
