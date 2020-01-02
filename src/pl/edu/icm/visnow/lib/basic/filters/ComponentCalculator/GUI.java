@@ -1182,7 +1182,7 @@ public class GUI extends javax.swing.JPanel
                                                   
         saveFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
 
-        if (saveFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+        if (saveFileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
             String fileName = saveFileChooser.getSelectedFile().getAbsolutePath();
             if (!fileName.endsWith(".vnc") && !fileName.endsWith(".VNC"))
                 fileName = fileName + ".vnc";
