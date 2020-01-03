@@ -109,6 +109,16 @@ public class LargeFieldDifferentialOperations
     {
         Field outField = inField.cloneShallow();
         long nData = inField.getNNodes();
+        String tUnit = inField.getTimeUnit();
+        String lUnit = inField.getCoordsUnit(0);
+        String dUnit = "", d2Unit = "";
+        if (lUnit.isEmpty() || lUnit.equals("1"))
+            lUnit = "";
+        for (int i = 1; i < 3; i++) {
+            String s = inField.getCoordsUnit(i);
+            if (s != null && !s.isEmpty() && !s.equals("1") && !s.equals(lUnit))
+                lUnit = "";
+        }
         if (inField instanceof RegularField) {
             RegularField regInField = (RegularField)inField;
             int[]dims = regInField.getDims();
@@ -124,35 +134,40 @@ public class LargeFieldDifferentialOperations
                     List<ScalarOperation> scalarOperations = Arrays.asList((ScalarOperation[]) entry.getValue());
                     if (scalarOperations.size() > 0) {
                         DataArray da = regInField.getComponent(entry.getKey());
+                        String unit = da.getUnit();
+                        if (!lUnit.isEmpty() && !unit.isEmpty() && !unit.equals("1")) {
+                            dUnit  = unit + "/" + lUnit;
+                            d2Unit = unit + "/" + lUnit + "^2";
+                        }
                         if (scalarOperations.contains(GRADIENT))
                             outGrad = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                    da.getName() + "_grad", da.getUnit() + "/m",
+                                    da.getName() + "_grad", dUnit,
                                     da.getUserData());
                         if (scalarOperations.contains(GRADIENT_NORM))
                             outGradNorm = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                    da.getName() + "_gradNorm", da.getUnit() + "/m",
+                                    da.getName() + "_gradNorm", dUnit,
                                     da.getUserData());
                         if (scalarOperations.contains(NORMALIZED_GRADIENT))
                             outNormalizedGradient = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                    da.getName() + "_normGrad", da.getUnit() + "/m",
+                                    da.getName() + "_normGrad", "",
                                     da.getUserData());
                         if (scalarOperations.contains(GRADIENT_COMPONENTS))
                             for (int coord = 0; coord < dim; coord++)
                                 outGradCmp[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                        da.getName() + "_d/d" + COORD_NAMES[coord], da.getUnit() + "/m",
+                                        da.getName() + "_d/d" + COORD_NAMES[coord], dUnit,
                                         da.getUserData());
                         if (scalarOperations.contains(LAPLACIAN))
                             outLaplacian = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                    da.getName() + "_lap", da.getUnit() + "/m^2",
+                                    da.getName() + "_lap", d2Unit,
                                     da.getUserData());
                         if (scalarOperations.contains(HESSIAN))
                             outHessian = DataArray.create(FIELD_DATA_FLOAT, nData,
                                     (dim * (dim + 1)) / 2, da.getName() + "_hessian",
-                                    da.getUnit() + "/m^2", da.getUserData());
+                                    d2Unit, da.getUserData());
                         if (scalarOperations.contains(HESSIAN_EIGEN))
                             for (int coord = 0; coord < dim; coord++) {
                                 outHessianEigval[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                        da.getName() + "_eigval" + COORD_NAMES[coord], "",
+                                        da.getName() + "_eigval" + COORD_NAMES[coord], d2Unit,
                                         da.getUserData());
                                 outHessianEigvec[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
                                         da.getName() + "_eigvec" + COORD_NAMES[coord], "",
@@ -291,21 +306,27 @@ public class LargeFieldDifferentialOperations
                     List<VectorOperation> vectorOperations = Arrays.asList((VectorOperation[]) entry.getValue());
                     if (vectorOperations.size() > 0) {
                         DataArray da = regInField.getComponent(entry.getKey());
+                        String unit = da.getUnit();
+                        dUnit = "";
+                        if (!lUnit.isEmpty() && !unit.isEmpty() && !unit.equals("1")) {
+                            dUnit = unit + "/" + lUnit;
+                            dUnit = unit + "/" + lUnit + "^2";
+                        }
                         int vLen = da.getVectorLength();
                         if (vLen != dim)
                             continue;
                         if (vectorOperations.contains(DERIV))
                             for (int coord = 0; coord < dim; coord++)
                                 outDerivCmp[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                        da.getName() + "_d" + coord, da.getUnit() + "/m",
+                                        da.getName() + "_d" + coord, dUnit,
                                         da.getUserData());
                         if (vectorOperations.contains(DIV))
                             outDiv = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                    da.getName() + "_div", da.getUnit() + "/m",
+                                    da.getName() + "_div", dUnit,
                                     da.getUserData());
                         if (vectorOperations.contains(ROT))
                             outRot = DataArray.create(FIELD_DATA_FLOAT, nData, dim == 3 ? 3 : 1,
-                                    da.getName() + "_rot", da.getUnit() + "/m",
+                                    da.getName() + "_rot", dUnit,
                                     da.getUserData());
                         
                         int nTimesteps = computeFully ? da.getNFrames() : 1;
@@ -373,14 +394,24 @@ public class LargeFieldDifferentialOperations
                 String name = entry.getKey();
                 int vLen, nTimesteps;
                 TimeData td;
+                dUnit = d2Unit = "";
                 if (timeOperations.size() > 0) {
                     if (name.equals("coords")) {
                         td = inField.getCoords();
+                        if (!lUnit.isEmpty() && !tUnit.isEmpty()) {
+                            dUnit  = lUnit + "/" + tUnit;
+                            d2Unit = lUnit + "/" + tUnit + "^2";
+                        }
                         vLen = 3;
                         nTimesteps = td.getNSteps();
                     }
                     else {
                         DataArray da = inField.getComponent(entry.getKey());
+                        String unit = da.getUnit();
+                        if (!unit.isEmpty() && !tUnit.isEmpty()) {
+                            dUnit  = unit + "/" + tUnit;
+                            d2Unit = unit + "/" + tUnit + "^2";
+                        }
                         td = da.getTimeData();
                         vLen = da.getVectorLength();
                         nTimesteps = da.getNFrames();
@@ -410,14 +441,14 @@ public class LargeFieldDifferentialOperations
                     }
                     if (timeOperations.contains(D_DT)) {
                         DataArray d_dt = DataArray.create(FIELD_DATA_FLOAT, nData, vLen,
-                                "d_" + name + "_dt", "", new String[] {});
+                                "d_" + name + "_dt", dUnit, new String[] {});
                         for (int i = 0; i < dOut.length; i++) 
                             d_dt.addRawArray(dOut[i], times[i]);
                         outField.addComponent(d_dt);
                     }
                     if (timeOperations.contains(D2_DT2)) {
                         DataArray d2_dt2 = DataArray.create(FIELD_DATA_FLOAT, nData, vLen,
-                                "d2_" + name + "_dt2", "", new String[] {});
+                                "d2_" + name + "_dt2", d2Unit, new String[] {});
                         FloatLargeArray[] dOut2 = new FloatLargeArray[nTimesteps]; 
                         if (times.length > 2)
                             computeD_Dt(times, dOut, dOut2);   
