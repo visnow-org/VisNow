@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -34,15 +35,25 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
+//</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.MouseEvent;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.swing.JButton;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
@@ -52,6 +63,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.utils.PhysicalConstants;
@@ -61,13 +74,15 @@ import pl.edu.icm.visnow.gui.widgets.RunButton;
 import pl.edu.icm.visnow.gui.widgets.SectionHeader;
 import static pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator.ComponentCalculatorShared.*;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
-import pl.edu.icm.visnow.lib.utils.expressions.ExpressionOperators.Operator;
+import pl.edu.icm.visnow.lib.utils.expressions.Operator;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.swing.UIStyle;
 
 /**
  *
  * @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM
+ * modified by:
+ * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
  *
  */
 public class GUI extends javax.swing.JPanel
@@ -89,6 +104,9 @@ public class GUI extends javax.swing.JPanel
     private final ArrayList<JButton> operatorButtons = new ArrayList<>();
     private final String[] constantDescriptions;
     private final String[] constantSymbols;
+    private String preamble = "";
+    
+    private FileNameExtensionFilter vncFilter = new FileNameExtensionFilter("Component calculator program files (*.vnc)", "vnc", "VNC");
     
     public enum FoldablePanel
     {
@@ -109,7 +127,9 @@ public class GUI extends javax.swing.JPanel
         initControlListeners();
         for (Operator oper : opers) {
             String name = oper.toString();
-            JButton b = new JButton(name);
+            String label = oper.getLabel();
+            JButton b = new JButton(label);
+            b.setToolTipText(oper.getTooltip());
             b.addActionListener(new java.awt.event.ActionListener()
             {
                 @Override
@@ -127,7 +147,7 @@ public class GUI extends javax.swing.JPanel
                 }
             });
             b.setMargin(new java.awt.Insets(1, 2, 1, 2));
-            b.setPreferredSize(new java.awt.Dimension(40, 16));
+            b.setPreferredSize(new java.awt.Dimension(40, 14));
             operatorButtons.add(b);
             operatorsPanel.add(b);
         }
@@ -165,7 +185,7 @@ public class GUI extends javax.swing.JPanel
         for (int i = 0; i < PhysicalConstants.values().length; i++) {
             PhysicalConstants value = PhysicalConstants.values()[i];
             constantsTableModel.addRow(new Object[]{value.getHtmlSymbol(), value.getDescription(), value.getUnit()});
-            constantSymbols[i + 4] = value.getSymbol();
+            constantSymbols[i + 4] = "_" + value.getSymbol();
             constantDescriptions[i + 4] = value.getDescription();
         }
         constantsTable.getColumnModel().getColumn(0).setPreferredWidth(20);
@@ -178,13 +198,21 @@ public class GUI extends javax.swing.JPanel
         componentTable.getColumnModel().getColumn(2).setPreferredWidth(40);
         componentTable.getTableHeader().setReorderingAllowed(false);
         
-        pseudoVarsTable.getColumnModel().getColumn(0).setPreferredWidth(150);
-        pseudoVarsTable.getColumnModel().getColumn(1).setPreferredWidth(40);
-        pseudoVarsTable.getColumnModel().getColumn(2).setPreferredWidth(40);
-        pseudoVarsTable.getColumnModel().getColumn(3).setPreferredWidth(40);
-        pseudoVarsTable.getTableHeader().setReorderingAllowed(false);
-        
+        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
+        rightRenderer.setHorizontalAlignment(JLabel.RIGHT);
+        for (int i = 1; i < 4; i++) {
+            pseudoVarsTable.getColumnModel().getColumn(i).setCellRenderer(rightRenderer);
+            pseudoVarsTable.getColumnModel().getColumn(i).setPreferredWidth(30);
+        }
         panelsUpdateExpandedState();
+        loadFileChooser.setFileFilter(vncFilter);
+        loadFileChooser.setDialogTitle("Load VisNow calculator program");
+        loadFileChooser.setApproveButtonText("load");
+        saveFileChooser.setFileFilter(vncFilter);
+        saveFileChooser.setDialogTitle("Save current program");
+        saveFileChooser.setApproveButtonText("save");
+//        preamble = "// regular field 50 50 50 //\n";
+//        updatePreamble(preamble);
     }
 
     private void initControlListeners()
@@ -207,7 +235,14 @@ public class GUI extends javax.swing.JPanel
                     }
 
                     updateGeneratorInternalArrays(dims, extents);
-
+                    
+//                    StringBuilder preambleBuilder = new StringBuilder();
+//                    preambleBuilder.append("// regular field ");
+//                    for (int i = 0; i < dims.length; i++)
+//                        preambleBuilder.append(" " + dims[i]);
+//                    preambleBuilder.append(" //\n");
+//                    preamble = preambleBuilder.toString();
+//                    updatePreamble(preamble);
                     parameterProxy.set(GENERATOR_DIMENSION_LENGTHS, dims,
                                        GENERATOR_EXTENTS, extents);
                 }
@@ -294,9 +329,8 @@ public class GUI extends javax.swing.JPanel
         parameterProxy = runButton.getPlainProxy(targetParameterProxy, RUNNING_MESSAGE);
     }
 
-    public void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
+    public void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending, String preamble)
     {
-        LOGGER.debug("");
 
         generatorPanel.setVisible(p.get(META_IS_GENERATOR));
         variablesPane.setVisible(!p.get(META_IS_GENERATOR));
@@ -322,7 +356,7 @@ public class GUI extends javax.swing.JPanel
             updatePseudoVarsTable(p.get(GENERATOR_DIMENSION_LENGTHS).length);
         else
             updatePseudoVarsTable(p.get(META_FIELD_DIMENSION));
-        
+//        updatePreamble(preamble);
         runButton.updateAutoState(p.get(RUNNING_MESSAGE));
         runButton.updatePendingState(setRunButtonPending);
     }
@@ -387,7 +421,9 @@ public class GUI extends javax.swing.JPanel
 
     private void updatePseudoVarsTable(int dim)
     {
-        String[] ind = {"i","j","k"};
+        String[] ind = {"_i","_j","_k"};
+        if (dim < 1)
+            dim = 1;
         DefaultTableModel pseudoVarsTableModel = (DefaultTableModel)pseudoVarsTable.getModel();
         for (int i = 0; i < ind.length; i++) 
             pseudoVarsTableModel.setValueAt(i >= dim ? "" : ind[i], 0, i + 1);
@@ -428,12 +464,15 @@ public class GUI extends javax.swing.JPanel
      * regenerated by the Form Editor.
      */
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         precisionRBG = new javax.swing.ButtonGroup();
         generatorRBG = new javax.swing.ButtonGroup();
+        CalculatorFrame = new javax.swing.JFrame();
+        loadFileChooser = new javax.swing.JFileChooser();
+        saveFileChooser = new javax.swing.JFileChooser();
+        calculatorPanel = new javax.swing.JPanel();
         generatorPanel = new javax.swing.JPanel();
         generatorLabel = new javax.swing.JLabel();
         dimPanel = new javax.swing.JPanel();
@@ -446,7 +485,6 @@ public class GUI extends javax.swing.JPanel
         varPanel = new javax.swing.JPanel();
         variablesPane = new javax.swing.JScrollPane();
         componentTable = new javax.swing.JTable();
-        pseudoVarsPane = new javax.swing.JScrollPane();
         pseudoVarsTable = new javax.swing.JTable();
         constHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
         constPanel = new javax.swing.JPanel();
@@ -458,12 +496,10 @@ public class GUI extends javax.swing.JPanel
                 String tip = null;
                 java.awt.Point p = e.getPoint();
                 int rowIndex = rowAtPoint(p);
-                try
-                {
+                try {
                     if(rowIndex != 0)
                     tip = constantDescriptions[rowIndex + 1];
-                } catch (RuntimeException e1)
-                {
+                } catch (RuntimeException e1) {
                 }
                 return tip;
             }
@@ -480,116 +516,115 @@ public class GUI extends javax.swing.JPanel
         jPanel1 = new javax.swing.JPanel();
         singlePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
         doublePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        errorMessage = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        saveButton = new javax.swing.JButton();
+        loadButton = new javax.swing.JButton();
         runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
         jPanel3 = new javax.swing.JPanel();
+        detachButton = new javax.swing.JToggleButton();
+
+        CalculatorFrame.setSize(new java.awt.Dimension(300, 800));
+        CalculatorFrame.addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                CalculatorFrameWindowClosing(evt);
+            }
+        });
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
+
+        calculatorPanel.setLayout(new java.awt.GridBagLayout());
 
         generatorPanel.setLayout(new java.awt.GridBagLayout());
 
         generatorLabel.setText("Generate field:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 26);
         generatorPanel.add(generatorLabel, gridBagConstraints);
 
-        dimPanel.setLayout(new java.awt.GridBagLayout());
+        dimPanel.setLayout(new java.awt.GridLayout(1, 0));
 
         generatorRBG.add(dim1RB);
         dim1RB.setText("1D");
-        dim1RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        dim1RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        dimPanel.add(dim1RB, gridBagConstraints);
+        dimPanel.add(dim1RB);
 
         generatorRBG.add(dim2RB);
         dim2RB.setText("2D");
-        dim2RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        dim2RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        dimPanel.add(dim2RB, gridBagConstraints);
+        dimPanel.add(dim2RB);
 
         generatorRBG.add(dim3RB);
         dim3RB.setText("3D");
-        dim3RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        dim3RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        dimPanel.add(dim3RB, gridBagConstraints);
+        dimPanel.add(dim3RB);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         generatorPanel.add(dimPanel, gridBagConstraints);
 
         generatorTablePanel.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 1, 0, 0, javax.swing.UIManager.getDefaults().getColor("ScrollBar.darkShadow")));
         generatorTablePanel.setLayout(new java.awt.BorderLayout());
 
+        generatorTable.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         generatorTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][]
-            {
+            new Object [][] {
                 {null,  new Integer(50),  new Float(-0.5),  new Float(0.5)}
             },
-            new String []
-            {
+            new String [] {
                 "dim", "size", "min", "max"
             }
-        )
-        {
-            Class[] types = new Class []
-            {
+        ) {
+            Class[] types = new Class [] {
                 java.lang.Integer.class, java.lang.Integer.class, java.lang.Float.class, java.lang.Float.class
             };
-            boolean[] canEdit = new boolean []
-            {
+            boolean[] canEdit = new boolean [] {
                 false, true, true, true
             };
 
-            public Class getColumnClass(int columnIndex)
-            {
+            public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
             }
 
-            public boolean isCellEditable(int rowIndex, int columnIndex)
-            {
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
-        generatorTable.setMaximumSize(new java.awt.Dimension(6016, 80));
-        generatorTable.setMinimumSize(new java.awt.Dimension(160, 60));
-        generatorTable.setPreferredSize(new java.awt.Dimension(200, 70));
+        generatorTable.setMaximumSize(new java.awt.Dimension(6016, 60));
+        generatorTable.setMinimumSize(new java.awt.Dimension(160, 55));
+        generatorTable.setPreferredSize(new java.awt.Dimension(200, 60));
         generatorTable.setRowSelectionAllowed(false);
         generatorTablePanel.add(generatorTable, java.awt.BorderLayout.CENTER);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         generatorPanel.add(generatorTablePanel, gridBagConstraints);
@@ -599,18 +634,15 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        add(generatorPanel, gridBagConstraints);
+        calculatorPanel.add(generatorPanel, gridBagConstraints);
 
         varHeader.setShowCheckBox(false);
         varHeader.setText("Variables and coordinates");
-        varHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        varHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 varHeaderUserAction(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 varHeaderUserChangeAction(evt);
             }
         });
@@ -619,39 +651,32 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(varHeader, gridBagConstraints);
+        calculatorPanel.add(varHeader, gridBagConstraints);
 
         varPanel.setMinimumSize(new java.awt.Dimension(150, 100));
-        varPanel.setPreferredSize(new java.awt.Dimension(200, 170));
+        varPanel.setPreferredSize(new java.awt.Dimension(220, 170));
         varPanel.setLayout(new java.awt.GridBagLayout());
 
         componentTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][]
-            {
+            new Object [][] {
                 {null, null, null}
             },
-            new String []
-            {
+            new String [] {
                 "Component name", "Vl", "Var "
             }
-        )
-        {
-            Class[] types = new Class []
-            {
+        ) {
+            Class[] types = new Class [] {
                 java.lang.String.class, java.lang.Integer.class, java.lang.String.class
             };
-            boolean[] canEdit = new boolean []
-            {
+            boolean[] canEdit = new boolean [] {
                 false, false, true
             };
 
-            public Class getColumnClass(int columnIndex)
-            {
+            public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
             }
 
-            public boolean isCellEditable(int rowIndex, int columnIndex)
-            {
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
@@ -665,10 +690,8 @@ public class GUI extends javax.swing.JPanel
         componentTable.setSelectionForeground(new java.awt.Color(51, 51, 51));
         componentTable.getTableHeader().setResizingAllowed(false);
         componentTable.getTableHeader().setReorderingAllowed(false);
-        componentTable.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        componentTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 componentTableMouseClicked(evt);
             }
         });
@@ -682,82 +705,64 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         varPanel.add(variablesPane, gridBagConstraints);
 
-        pseudoVarsPane.setMinimumSize(new java.awt.Dimension(160, 60));
-        pseudoVarsPane.setOpaque(false);
-        pseudoVarsPane.setPreferredSize(new java.awt.Dimension(200, 100));
-
         pseudoVarsTable.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        pseudoVarsTable.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
         pseudoVarsTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][]
-            {
-                {"index", "i", "j", "k"},
-                {"coords", "x", "y", "z"}
+            new Object [][] {
+                {"index", "_i", "_j", "_k"},
+                {"coords", "_x", "_y", "_z"}
             },
-            new String []
-            {
+            new String [] {
                 "vector", "", "", ""
             }
-        )
-        {
-            Class[] types = new Class []
-            {
+        ) {
+            Class[] types = new Class [] {
                 java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
             };
-            boolean[] canEdit = new boolean []
-            {
+            boolean[] canEdit = new boolean [] {
                 false, false, false, false
             };
 
-            public Class getColumnClass(int columnIndex)
-            {
+            public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
             }
 
-            public boolean isCellEditable(int rowIndex, int columnIndex)
-            {
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
-        pseudoVarsTable.setMaximumSize(new java.awt.Dimension(400, 70));
-        pseudoVarsTable.setMinimumSize(new java.awt.Dimension(145, 50));
+        pseudoVarsTable.setMaximumSize(new java.awt.Dimension(400, 45));
+        pseudoVarsTable.setMinimumSize(new java.awt.Dimension(145, 41));
         pseudoVarsTable.setName(""); // NOI18N
-        pseudoVarsTable.setPreferredSize(new java.awt.Dimension(225, 60));
-        pseudoVarsTable.setRequestFocusEnabled(false);
+        pseudoVarsTable.setPreferredSize(new java.awt.Dimension(225, 44));
+        pseudoVarsTable.setRowHeight(20);
         pseudoVarsTable.setRowSelectionAllowed(false);
-        pseudoVarsTable.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        pseudoVarsTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 pseudoVarsTableMouseClicked(evt);
             }
         });
-        pseudoVarsPane.setViewportView(pseudoVarsTable);
-
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        varPanel.add(pseudoVarsPane, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(6, 0, 6, 0);
+        varPanel.add(pseudoVarsTable, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(varPanel, gridBagConstraints);
+        calculatorPanel.add(varPanel, gridBagConstraints);
 
         constHeader.setExpanded(false);
         constHeader.setShowCheckBox(false);
         constHeader.setText("Mathematical and physical constants");
-        constHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        constHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 constHeaderUserAction(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 constHeaderUserChangeAction(evt);
             }
         });
@@ -766,7 +771,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(constHeader, gridBagConstraints);
+        calculatorPanel.add(constHeader, gridBagConstraints);
 
         constPanel.setLayout(new java.awt.BorderLayout());
 
@@ -776,8 +781,7 @@ public class GUI extends javax.swing.JPanel
 
         constantsTable.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         constantsTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][]
-            {
+            new Object [][] {
                 {null, null, null},
                 {null, null, null},
                 {null, null, null},
@@ -799,38 +803,30 @@ public class GUI extends javax.swing.JPanel
                 {null, null, null},
                 {null, null, null}
             },
-            new String []
-            {
+            new String [] {
                 "  ", "description", "unit"
             }
-        )
-        {
-            Class[] types = new Class []
-            {
+        ) {
+            Class[] types = new Class [] {
                 java.lang.String.class, java.lang.String.class, java.lang.String.class
             };
-            boolean[] canEdit = new boolean []
-            {
+            boolean[] canEdit = new boolean [] {
                 false, false, false
             };
 
-            public Class getColumnClass(int columnIndex)
-            {
+            public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
             }
 
-            public boolean isCellEditable(int rowIndex, int columnIndex)
-            {
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
         constantsTable.setMaximumSize(new java.awt.Dimension(400, 1000));
         constantsTable.setMinimumSize(new java.awt.Dimension(150, 350));
         constantsTable.setPreferredSize(new java.awt.Dimension(220, 350));
-        constantsTable.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        constantsTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 constantsTableMouseClicked(evt);
             }
         });
@@ -843,18 +839,15 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(constPanel, gridBagConstraints);
+        calculatorPanel.add(constPanel, gridBagConstraints);
 
         operatorHeader.setShowCheckBox(false);
         operatorHeader.setText("Operators and functions");
-        operatorHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        operatorHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 operatorHeaderUserAction(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 operatorHeaderUserChangeAction(evt);
             }
         });
@@ -863,18 +856,18 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(operatorHeader, gridBagConstraints);
+        calculatorPanel.add(operatorHeader, gridBagConstraints);
 
         operatorsPanel.setMinimumSize(new java.awt.Dimension(200, 150));
         operatorsPanel.setOpaque(false);
         operatorsPanel.setPreferredSize(new java.awt.Dimension(200, 150));
-        operatorsPanel.setLayout(new java.awt.GridLayout(5, 5));
+        operatorsPanel.setLayout(new java.awt.GridLayout(6, 6));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        add(operatorsPanel, gridBagConstraints);
+        calculatorPanel.add(operatorsPanel, gridBagConstraints);
 
         exprPanel.setFocusTraversalPolicyProvider(true);
         exprPanel.setMaximumSize(new java.awt.Dimension(2147483647, 500));
@@ -890,13 +883,15 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
         exprPanel.add(jLabel1, gridBagConstraints);
 
+        jScrollPane3.setAutoscrolls(true);
         jScrollPane3.setMinimumSize(new java.awt.Dimension(150, 50));
         jScrollPane3.setPreferredSize(new java.awt.Dimension(203, 203));
 
+        expressionsTA.setFont(new java.awt.Font("DialogInput", 0, 14)); // NOI18N
         expressionsTA.setText("result = expr");
-        expressionsTA.setMaximumSize(new java.awt.Dimension(2147483647, 460));
-        expressionsTA.setMinimumSize(new java.awt.Dimension(150, 300));
-        expressionsTA.setPreferredSize(new java.awt.Dimension(200, 400));
+        expressionsTA.setMaximumSize(new java.awt.Dimension(1000, 460));
+        expressionsTA.setMinimumSize(new java.awt.Dimension(300, 300));
+        expressionsTA.setPreferredSize(new java.awt.Dimension(600, 400));
         jScrollPane3.setViewportView(expressionsTA);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -910,10 +905,8 @@ public class GUI extends javax.swing.JPanel
 
         ignoreUnitsCB.setSelected(true);
         ignoreUnitsCB.setText("ignore units");
-        ignoreUnitsCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        ignoreUnitsCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 ignoreUnitsCBActionPerformed(evt);
             }
         });
@@ -925,10 +918,8 @@ public class GUI extends javax.swing.JPanel
         exprPanel.add(ignoreUnitsCB, gridBagConstraints);
 
         retainCB.setText("retain input components");
-        retainCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        retainCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 retainCBActionPerformed(evt);
             }
         });
@@ -950,10 +941,8 @@ public class GUI extends javax.swing.JPanel
         precisionRBG.add(singlePrecisionRB);
         singlePrecisionRB.setSelected(true);
         singlePrecisionRB.setText("single");
-        singlePrecisionRB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        singlePrecisionRB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 singlePrecisionRBActionPerformed(evt);
             }
         });
@@ -961,10 +950,8 @@ public class GUI extends javax.swing.JPanel
 
         precisionRBG.add(doublePrecisionRB);
         doublePrecisionRB.setText("double");
-        doublePrecisionRB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        doublePrecisionRB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 doublePrecisionRBActionPerformed(evt);
             }
         });
@@ -982,31 +969,84 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(8, 0, 0, 0);
-        add(exprPanel, gridBagConstraints);
+        calculatorPanel.add(exprPanel, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        errorMessage.setFont(new java.awt.Font("Dialog", 1, 13)); // NOI18N
+        errorMessage.setForeground(new java.awt.Color(204, 0, 51));
+        errorMessage.setInheritsPopupMenu(false);
+        errorMessage.setMaximumSize(new java.awt.Dimension(300, 70));
+        errorMessage.setMinimumSize(new java.awt.Dimension(200, 70));
+        errorMessage.setPreferredSize(new java.awt.Dimension(200, 70));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        calculatorPanel.add(errorMessage, gridBagConstraints);
+
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        saveButton.setText("save");
+        saveButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                saveButtonActionPerformed(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
+        });
+        jPanel2.add(saveButton, new java.awt.GridBagConstraints());
+
+        loadButton.setText("load");
+        loadButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                loadButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.insets = new java.awt.Insets(0, 16, 0, 16);
+        jPanel2.add(loadButton, gridBagConstraints);
+
+        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
-        add(runButton, gridBagConstraints);
+        jPanel2.add(runButton, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridy = 10;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        calculatorPanel.add(jPanel2, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(calculatorPanel, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 10;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel3, gridBagConstraints);
+
+        detachButton.setText("detach calculator to new window");
+        detachButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                detachButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(detachButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
 
@@ -1028,6 +1068,7 @@ public class GUI extends javax.swing.JPanel
         String[] aliases = new String[componentTable.getRowCount()];
         for (int i = 0; i < aliases.length; i++) 
             aliases[i] = (String)componentTable.getValueAt(i, 2);
+        setErrorText("");
         parameterProxy.set(INPUT_ALIASES, aliases);
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
@@ -1035,7 +1076,6 @@ public class GUI extends javax.swing.JPanel
     private void generatorDimRBUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_generatorDimRBUserChangeAction
     {//GEN-HEADEREND:event_generatorDimRBUserChangeAction
         int dimNum = dim1RB.isSelected() ? 1 : dim2RB.isSelected() ? 2 : 3;
-
         int[] dims = Arrays.copyOf(generatorFullDims, dimNum);
         float[][] extents = new float[][]{Arrays.copyOf(generatorFullExtents[0], dimNum), Arrays.copyOf(generatorFullExtents[1], dimNum)};
 
@@ -1043,6 +1083,13 @@ public class GUI extends javax.swing.JPanel
         updatePseudoVarsTable(dims.length);
         parameterProxy.set(GENERATOR_DIMENSION_LENGTHS, dims,
                        GENERATOR_EXTENTS, extents);
+//        StringBuilder preambleBuilder = new StringBuilder();
+//        preambleBuilder.append("// regular field ");
+//        for (int i = 0; i < dims.length; i++)
+//            preambleBuilder.append(" " + dims[i]);
+//        preambleBuilder.append(" //\n");
+//        preamble = preambleBuilder.toString();
+//        updatePreamble(preamble);
     }//GEN-LAST:event_generatorDimRBUserChangeAction
 
     private void ignoreUnitsCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_ignoreUnitsCBActionPerformed
@@ -1052,9 +1099,10 @@ public class GUI extends javax.swing.JPanel
 
     private void componentTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_componentTableMouseClicked
     {//GEN-HEADEREND:event_componentTableMouseClicked
-        if (componentTable.getModel().getRowCount() < 1)
-            return;
         int row = componentTable.rowAtPoint(evt.getPoint());
+        if (componentTable.getModel().getRowCount() < 1 || row < 0 || 
+                row > componentTable.getModel().getRowCount())
+            return;
         int col = componentTable.columnAtPoint(evt.getPoint());
         if (col < 2) {
             int c = expressionsTA.getCaretPosition();
@@ -1074,12 +1122,10 @@ public class GUI extends javax.swing.JPanel
 
     private void pseudoVarsTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_pseudoVarsTableMouseClicked
     {//GEN-HEADEREND:event_pseudoVarsTableMouseClicked
-        String[][] pseudoVarStrings = {{"index","i","j","k"},{"coords","x","y","z"}};
-        int row = pseudoVarsTable.rowAtPoint(evt.getPoint());
         int col = pseudoVarsTable.columnAtPoint(evt.getPoint());
+        int row = pseudoVarsTable.rowAtPoint(evt.getPoint());
         int c = expressionsTA.getCaretPosition();
-        String name =  pseudoVarStrings[row][col];
-//        String name =  (String)pseudoVarsTable.getModel().getValueAt(row, col);
+        String name =  (String)pseudoVarsTable.getModel().getValueAt(row, col);
         expressionsTA.insert(name, c);
         expressionsTA.setCaretPosition(c + name.length());
     }//GEN-LAST:event_pseudoVarsTableMouseClicked
@@ -1108,17 +1154,108 @@ public class GUI extends javax.swing.JPanel
         operatorsPanel.setVisible(operatorHeader.isExpanded());
     }//GEN-LAST:event_operatorHeaderUserChangeAction
 
+    private void moveCalcPanelToPanel()
+    {
+        CalculatorFrame.remove(calculatorPanel);
+        CalculatorFrame.setVisible(false);
+        java.awt.GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(calculatorPanel, gridBagConstraints);
+        revalidate();
+    }
+    
+    private void detachButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_detachButtonActionPerformed
+        if (detachButton.isSelected()) {
+            remove(calculatorPanel);
+            CalculatorFrame.add(calculatorPanel, BorderLayout.CENTER);
+            CalculatorFrame.setVisible(true);
+            revalidate();
+        }
+        else
+            moveCalcPanelToPanel();
+    }//GEN-LAST:event_detachButtonActionPerformed
+
+    private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
+                                                  
+        saveFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
+
+        if (saveFileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String fileName = saveFileChooser.getSelectedFile().getAbsolutePath();
+            if (!fileName.endsWith(".vnc") && !fileName.endsWith(".VNC"))
+                fileName = fileName + ".vnc";
+            VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
+            try (BufferedWriter br = new BufferedWriter(new FileWriter(fileName))) {
+                br.write(expressionsTA.getText());
+            }
+            catch(IOException e) {}
+        }
+    }//GEN-LAST:event_saveButtonActionPerformed
+
+    private void loadButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loadButtonActionPerformed
+                                                 
+        loadFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
+
+        if (loadFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String fileName = loadFileChooser.getSelectedFile().getAbsolutePath();
+            if (!fileName.endsWith(".vnc") && !fileName.endsWith(".VNC"))
+                fileName = fileName + ".vnc";
+            VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
+            expressionsTA.setText("");
+            try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+                String line;
+                while ((line = br.readLine()) != null)
+                    expressionsTA.append(line + "\n");
+            }
+            catch(IOException e) {}
+        }
+    }//GEN-LAST:event_loadButtonActionPerformed
+
+    private void CalculatorFrameWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_CalculatorFrameWindowClosing
+        detachButton.setSelected(false);
+        moveCalcPanelToPanel();// TODO add your handling code here:
+    }//GEN-LAST:event_CalculatorFrameWindowClosing
+
+    public void setErrorText(String txt)
+    {
+        errorMessage.setText("<html>" + txt + "</html>");
+        errorMessage.setVisible(txt != null && !txt.isEmpty());
+        revalidate();
+    }
+    
+    public void closeFrame()
+    {
+        CalculatorFrame.dispose();
+    }
+    
+//    public void updatePreamble(String preamble)
+//    {
+//        String program = expressionsTA.getText();
+//        if (program.startsWith("// regular") || program.startsWith("// irrregular")) {
+//            int n = program.indexOf(" //\n");
+//            if (n > 0)
+//                program = program.substring(n + 7);
+//        }
+//        expressionsTA.setText(preamble + program);
+//    }
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JFrame CalculatorFrame;
+    private javax.swing.JPanel calculatorPanel;
     private javax.swing.JTable componentTable;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader constHeader;
     private javax.swing.JScrollPane constPane;
     private javax.swing.JPanel constPanel;
     private javax.swing.JTable constantsTable;
+    private javax.swing.JToggleButton detachButton;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim1RB;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim2RB;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim3RB;
     private javax.swing.JPanel dimPanel;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton doublePrecisionRB;
+    private javax.swing.JLabel errorMessage;
     private javax.swing.JPanel exprPanel;
     private javax.swing.JTextArea expressionsTA;
     private javax.swing.JLabel generatorLabel;
@@ -1130,15 +1267,19 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JButton loadButton;
+    private javax.swing.JFileChooser loadFileChooser;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader operatorHeader;
     private javax.swing.JPanel operatorsPanel;
     private javax.swing.ButtonGroup precisionRBG;
-    private javax.swing.JScrollPane pseudoVarsPane;
     private javax.swing.JTable pseudoVarsTable;
     private javax.swing.JCheckBox retainCB;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
+    private javax.swing.JButton saveButton;
+    private javax.swing.JFileChooser saveFileChooser;
     private pl.edu.icm.visnow.gui.swingwrappers.RadioButton singlePrecisionRB;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader varHeader;
     private javax.swing.JPanel varPanel;
@@ -1157,11 +1298,14 @@ public class GUI extends javax.swing.JPanel
             public void run()
             {
                 JFrame f = new JFrame();
-                f.add(new GUI());
-                f.setSize(260, 500);
+                GUI gui = new GUI();
+                f.add(gui);
+                f.setSize(260, 900);
                 f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
                 f.setLocationRelativeTo(null);
                 f.setVisible(true);
+                gui.setErrorText("<html>line 1: some error<p>test error</html>");
+                 
             }
         });
     }
