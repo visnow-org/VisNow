@@ -77,7 +77,7 @@ public class DownsizeUI extends javax.swing.JPanel
         modeSelectorPanel = new javax.swing.JPanel();
         randomButton = new javax.swing.JRadioButton();
         regularButton = new javax.swing.JRadioButton();
-        noDownButton = new javax.swing.JButton();
+        minimalDownButton = new javax.swing.JButton();
         spinnerPanel = new javax.swing.JPanel();
         iLabel = new javax.swing.JLabel();
         iSpinner = new javax.swing.JSpinner();
@@ -115,18 +115,18 @@ public class DownsizeUI extends javax.swing.JPanel
         });
         modeSelectorPanel.add(regularButton, new java.awt.GridBagConstraints());
 
-        noDownButton.setText("no downsize");
-        noDownButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        noDownButton.addActionListener(new java.awt.event.ActionListener() {
+        minimalDownButton.setText("min downsize");
+        minimalDownButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
+        minimalDownButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                noDownButtonActionPerformed(evt);
+                minimalDownButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
-        modeSelectorPanel.add(noDownButton, gridBagConstraints);
+        modeSelectorPanel.add(minimalDownButton, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -252,14 +252,14 @@ public class DownsizeUI extends javax.swing.JPanel
         params.fireStateChanged();     
     }//GEN-LAST:event_kSpinnerStateChanged
 
-    private void noDownButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_noDownButtonActionPerformed
-    {//GEN-HEADEREND:event_noDownButtonActionPerformed
+    private void minimalDownButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_minimalDownButtonActionPerformed
+    {//GEN-HEADEREND:event_minimalDownButtonActionPerformed
         int[] down = params.getDown();
         if (down != null)
             Arrays.fill(down, 1);
         updateSpinners();
         params.fireStateChanged();     
-    }//GEN-LAST:event_noDownButtonActionPerformed
+    }//GEN-LAST:event_minimalDownButtonActionPerformed
 
     private void preferredNodeNumberSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preferredNodeNumberSliderUserChangeAction
     {//GEN-HEADEREND:event_preferredNodeNumberSliderUserChangeAction
@@ -282,6 +282,7 @@ public class DownsizeUI extends javax.swing.JPanel
         params.setRandom(random);
         center.setVisible(!random && params.getDown() != null);
         spinnerPanel.setVisible(!random);
+        params.fireStateChanged();
     }
     
     public void setParams(DownsizeParams params)
@@ -296,6 +297,8 @@ public class DownsizeUI extends javax.swing.JPanel
         int nDim = params.getnDims();
         for (int i = 0; i < 3; i++) 
             if (i < nDim) {
+                params.getDown()[i] = Math.max(params.getMinDown()[i], 
+                                               Math.min(params.getMaxDown()[i], params.getDown()[i]));
                 spinners[i].setModel(new SpinnerNumberModel(params.getDown()[i],
                                                             params.getMinDown()[i],
                                                             params.getMaxDown()[i], 1));
@@ -335,8 +338,8 @@ public class DownsizeUI extends javax.swing.JPanel
     private javax.swing.JSpinner jSpinner;
     private javax.swing.JLabel kLabel;
     private javax.swing.JSpinner kSpinner;
+    private javax.swing.JButton minimalDownButton;
     private javax.swing.JPanel modeSelectorPanel;
-    private javax.swing.JButton noDownButton;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider preferredNodeNumberSlider;
     private javax.swing.JRadioButton randomButton;
     private javax.swing.JRadioButton regularButton;
