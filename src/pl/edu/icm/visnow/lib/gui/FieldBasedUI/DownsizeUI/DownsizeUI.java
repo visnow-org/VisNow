@@ -39,10 +39,11 @@
 
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI;
 
-import java.util.Arrays;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
+import pl.edu.icm.visnow.gui.swingwrappers.UserActionListener;
+import pl.edu.icm.visnow.gui.swingwrappers.UserEvent;
 
 /**
  *
@@ -62,6 +63,17 @@ public class DownsizeUI extends javax.swing.JPanel
         initComponents();
         spinners = new JSpinner[]{iSpinner, jSpinner, kSpinner};
         spinnerLabels = new JLabel[]{iLabel, jLabel, kLabel};
+        preferredNodeNumberSlider.addUserActionListener(new UserActionListener() {
+            @Override
+            public void userChangeAction(UserEvent event) {               
+                updateSpinners();
+            }
+
+            @Override
+            public void userAction(UserEvent event) {
+            }
+        });
+        preferredNodeNumberSlider.setFireUserChangeOnMinMaxUpdate(true);
     }
 
     /**
@@ -253,18 +265,24 @@ public class DownsizeUI extends javax.swing.JPanel
     }//GEN-LAST:event_kSpinnerStateChanged
 
     private void minimalDownButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_minimalDownButtonActionPerformed
-    {//GEN-HEADEREND:event_minimalDownButtonActionPerformed
-        int[] down = params.getDown();
-        if (down != null)
-            Arrays.fill(down, 1);
-        updateSpinners();
+    {           
+        active = false;//GEN-HEADEREND:event_minimalDownButtonActionPerformed
+        for (int i = 0; i < params.getnDims(); i++) {
+            spinners[i].setModel(new SpinnerNumberModel(params.getMinDown()[i],
+                                                        params.getMinDown()[i],
+                                                        params.getMaxDown()[i], 1));
+            params.getDown()[i] = params.getMinDown()[i];
+        }
+        active = true;
         params.fireStateChanged();     
     }//GEN-LAST:event_minimalDownButtonActionPerformed
 
     private void preferredNodeNumberSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preferredNodeNumberSliderUserChangeAction
     {//GEN-HEADEREND:event_preferredNodeNumberSliderUserChangeAction
+        params.setMaxSize(preferredNodeNumberSlider.getMax().longValue());
         if (!preferredNodeNumberSlider.isAdjusting())
             params.setPreferredSize((int)preferredNodeNumberSlider.getValue());
+        params.fireStateChanged();  
     }//GEN-LAST:event_preferredNodeNumberSliderUserChangeAction
 
     private void randomButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_randomButtonActionPerformed
