@@ -925,45 +925,61 @@ public class GUI extends javax.swing.JPanel
 
     private void rRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_rRangeSliderStateChanged
     {//GEN-HEADEREND:event_rRangeSliderStateChanged
+        if (rRangeSlider.isAdjusting())
+            return;
         parameters.set(RADIUS_MIN, rRangeSlider.getLow(),
                        RADIUS_MAX, rRangeSlider.getUp());
     }//GEN-LAST:event_rRangeSliderStateChanged
 
     private void phiRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_phiRangeSliderStateChanged
     {//GEN-HEADEREND:event_phiRangeSliderStateChanged
+        if (phiRangeSlider.isAdjusting())
+            return;
         parameters.set(PHI_MIN, phiRangeSlider.getLow() * radianRatio,
                        PHI_MAX, phiRangeSlider.getUp() * radianRatio);
     }//GEN-LAST:event_phiRangeSliderStateChanged
 
     private void psiRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_psiRangeSliderStateChanged
     {//GEN-HEADEREND:event_psiRangeSliderStateChanged
+        if (psiRangeSlider.isAdjusting())
+            return;
         parameters.set(PSI_MIN, psiRangeSlider.getLow() * radianRatio,
                        PSI_MAX, psiRangeSlider.getUp() * radianRatio);
     }//GEN-LAST:event_psiRangeSliderStateChanged
 
     private void heightRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_heightRangeSliderStateChanged
     {//GEN-HEADEREND:event_heightRangeSliderStateChanged
+        if (heightRangeSlider.isAdjusting())
+            return;
         parameters.set(HEIGHT_MIN, heightRangeSlider.getLow(),
                        HEIGHT_MAX, heightRangeSlider.getUp());
     }//GEN-LAST:event_heightRangeSliderStateChanged
 
     private void rSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_rSliderStateChanged
     {//GEN-HEADEREND:event_rSliderStateChanged
+        if (rSlider.isAdjusting())
+            return;
         parameters.set(RADIUS_MIN, rSlider.getVal());
     }//GEN-LAST:event_rSliderStateChanged
 
     private void phiSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_phiSliderStateChanged
     {//GEN-HEADEREND:event_phiSliderStateChanged
+        if (phiSlider.isAdjusting())
+            return;
         parameters.set(PHI_MIN, phiSlider.getVal() * radianRatio);
     }//GEN-LAST:event_phiSliderStateChanged
 
     private void psiSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_psiSliderStateChanged
     {//GEN-HEADEREND:event_psiSliderStateChanged
+        if (psiSlider.isAdjusting())
+            return;
         parameters.set(PSI_MIN, psiSlider.getVal() * radianRatio);
     }//GEN-LAST:event_psiSliderStateChanged
 
     private void heightSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_heightSliderStateChanged
     {//GEN-HEADEREND:event_heightSliderStateChanged
+        if (heightSlider.isAdjusting())
+            return;
         parameters.set(HEIGHT_MIN, heightSlider.getVal());
     }//GEN-LAST:event_heightSliderStateChanged
 
