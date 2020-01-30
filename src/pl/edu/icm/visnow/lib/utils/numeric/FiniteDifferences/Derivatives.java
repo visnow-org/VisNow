@@ -309,13 +309,13 @@ public class Derivatives
         int d = (dim * (dim + 1)) / 2;
         FloatLargeArray h = new FloatLargeArray(nData * d);
         if (dim == 2)
-            for (int k = 0, l = 0, m = 0; k < nData; k++, l += 3, m += 4) {
+            for (long k = 0, l = 0, m = 0; k < nData; k++, l += 3, m += 4) {
                 h.setFloat(l, in.getFloat(m));
                 h.setFloat(l + 1, .5f * (in.getFloat(m + 1) + in.getFloat(m + 2)));
                 h.setFloat(l + 2, in.getFloat(m + 3));
             }
         else if (dim == 3)
-            for (int k = 0, l = 0, m = 0; k < nData; k++, l += 6, m += 9) {
+            for (long k = 0, l = 0, m = 0; k < nData; k++, l += 6, m += 9) {
                 h.setFloat(l, in.getFloat(m));
                 h.setFloat(l + 1, .5f * (in.getFloat(m + 1) + in.getFloat(m + 3)));
                 h.setFloat(l + 2, .5f * (in.getFloat(m + 2) + in.getFloat(m + 6)));

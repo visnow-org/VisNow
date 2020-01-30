@@ -201,7 +201,7 @@ public class LargeFieldDifferentialOperations
 
                             if (outNormalizedGradient != null) {
                                 FloatLargeArray normg = new FloatLargeArray(dim * nData);
-                                for (int k = 0, l = 0, n = 0; k < nData; k++) {
+                                for (long k = 0, l = 0, n = 0; k < nData; k++) {
                                     float s = 0;
                                     for (int m = 0; m < dim; m++, l++)
                                         s += grad.getFloat(l) * grad.getFloat(l);
@@ -222,7 +222,7 @@ public class LargeFieldDifferentialOperations
                             if (scalarOperations.contains(GRADIENT_COMPONENTS))
                                 for (int coord = 0; coord < dim; coord++) {
                                     FloatLargeArray cmp = new FloatLargeArray(nData);
-                                    for (int k = 0, l = coord; k < nData; k++, l += dim)
+                                    for (long k = 0, l = coord; k < nData; k++, l += dim)
                                         cmp.setFloat(k, grad.getFloat(l));
                                     if (outGradCmp[coord] != null)
                                         outGradCmp[coord].addRawArray(cmp, time);
