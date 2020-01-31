@@ -240,15 +240,15 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         resetRotationButton = new javax.swing.JButton();
         resetTranslationButton = new javax.swing.JButton();
         imageMoviePanel = new javax.swing.JPanel();
+        movieCreationPanel = new pl.edu.icm.visnow.geometries.viewer3d.controls.MovieCreationPanel();
+        jPanel10 = new javax.swing.JPanel();
+        imageOutputPanel = new javax.swing.JPanel();
         saveButton = new javax.swing.JButton();
         widthTF = new javax.swing.JTextField();
         heightTF = new javax.swing.JTextField();
         widthLabel = new javax.swing.JLabel();
         heightLabel = new javax.swing.JLabel();
         useWindowSizeCB = new javax.swing.JCheckBox();
-        movieCreationPanel = new pl.edu.icm.visnow.geometries.viewer3d.controls.MovieCreationPanel();
-        jLabel2 = new javax.swing.JLabel();
-        jPanel10 = new javax.swing.JPanel();
         j3dDebugPanel = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         j3dTree = new javax.swing.JTree();
@@ -1012,8 +1012,32 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         editorsPane.addTab("animate", animationPanel);
 
         imageMoviePanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        imageMoviePanel.setMinimumSize(new java.awt.Dimension(375, 435));
         imageMoviePanel.setName("imageMoviePanel"); // NOI18N
+        imageMoviePanel.setPreferredSize(new java.awt.Dimension(272, 445));
         imageMoviePanel.setLayout(new java.awt.GridBagLayout());
+
+        movieCreationPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Movie creation controls"));
+        movieCreationPanel.setName("movieCreationPanel"); // NOI18N
+        movieCreationPanel.setPreferredSize(new java.awt.Dimension(270, 342));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.insets = new java.awt.Insets(6, 0, 0, 0);
+        imageMoviePanel.add(movieCreationPanel, gridBagConstraints);
+
+        jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        jPanel10.setName("jPanel10"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        imageMoviePanel.add(jPanel10, gridBagConstraints);
+
+        imageOutputPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Image output controls"));
+        imageOutputPanel.setName("imageOutputPanel"); // NOI18N
+        imageOutputPanel.setLayout(new java.awt.GridBagLayout());
 
         saveButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         saveButton.setText("save as...");
@@ -1028,7 +1052,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        imageMoviePanel.add(saveButton, gridBagConstraints);
+        imageOutputPanel.add(saveButton, gridBagConstraints);
 
         widthTF.setEnabled(false);
         widthTF.setName("widthTF"); // NOI18N
@@ -1038,7 +1062,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
-        imageMoviePanel.add(widthTF, gridBagConstraints);
+        imageOutputPanel.add(widthTF, gridBagConstraints);
 
         heightTF.setEnabled(false);
         heightTF.setName("heightTF"); // NOI18N
@@ -1048,7 +1072,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
-        imageMoviePanel.add(heightTF, gridBagConstraints);
+        imageOutputPanel.add(heightTF, gridBagConstraints);
 
         widthLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         widthLabel.setText("width");
@@ -1060,7 +1084,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(2, 5, 0, 5);
-        imageMoviePanel.add(widthLabel, gridBagConstraints);
+        imageOutputPanel.add(widthLabel, gridBagConstraints);
 
         heightLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         heightLabel.setText("height");
@@ -1072,7 +1096,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(2, 5, 0, 5);
-        imageMoviePanel.add(heightLabel, gridBagConstraints);
+        imageOutputPanel.add(heightLabel, gridBagConstraints);
 
         useWindowSizeCB.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         useWindowSizeCB.setSelected(true);
@@ -1089,36 +1113,14 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
-        imageMoviePanel.add(useWindowSizeCB, gridBagConstraints);
+        imageOutputPanel.add(useWindowSizeCB, gridBagConstraints);
 
-        movieCreationPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Movie creation controls"));
-        movieCreationPanel.setMinimumSize(new java.awt.Dimension(373, 282));
-        movieCreationPanel.setName("movieCreationPanel"); // NOI18N
-        movieCreationPanel.setPreferredSize(new java.awt.Dimension(270, 282));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 4;
-        gridBagConstraints.insets = new java.awt.Insets(6, 0, 0, 0);
-        imageMoviePanel.add(movieCreationPanel, gridBagConstraints);
-
-        jLabel2.setText("Output image file");
-        jLabel2.setName("jLabel2"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 3;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        imageMoviePanel.add(jLabel2, gridBagConstraints);
-
-        jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        jPanel10.setName("jPanel10"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        imageMoviePanel.add(jPanel10, gridBagConstraints);
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        imageMoviePanel.add(imageOutputPanel, gridBagConstraints);
 
         editorsPane.addTab("output", imageMoviePanel);
 
@@ -1800,11 +1802,11 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JLabel heightLabel;
     private javax.swing.JTextField heightTF;
     private javax.swing.JPanel imageMoviePanel;
+    private javax.swing.JPanel imageOutputPanel;
     private javax.swing.JCheckBox isTrajectoryClosedCheckbox;
     private javax.swing.JPanel j3dDebugPanel;
     private javax.swing.JTree j3dTree;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
