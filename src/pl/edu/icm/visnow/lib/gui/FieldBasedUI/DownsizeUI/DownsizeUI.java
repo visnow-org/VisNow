@@ -127,7 +127,8 @@ public class DownsizeUI extends javax.swing.JPanel
         });
         modeSelectorPanel.add(regularButton, new java.awt.GridBagConstraints());
 
-        minimalDownButton.setText("min downsize");
+        minimalDownButton.setText("minimal downsize");
+        minimalDownButton.setToolTipText("<html>click this button to set downsized sample to maximum allowed size<p>\n(text glyphs admit by default 2000 glyphs, glyphs admit up to 100000 glyphs)<p>\nThis upper limit of sample size can be changed by editing <p>\nthe 'preferred sample size' slider upper bound field</html>\n");
         minimalDownButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
         minimalDownButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -137,7 +138,6 @@ public class DownsizeUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         modeSelectorPanel.add(minimalDownButton, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -225,7 +225,9 @@ public class DownsizeUI extends javax.swing.JPanel
         preferredNodeNumberSlider.setMin(1);
         preferredNodeNumberSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         preferredNodeNumberSlider.setSubmitOnAdjusting(false);
-        preferredNodeNumberSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("preferred node number"));
+        preferredNodeNumberSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("preferred sample size"));
+        preferredNodeNumberSlider.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        preferredNodeNumberSlider.setToolTipText("<html>set preferred number of sample nodes<p>\nIf the sampled field is regular and 'regular' option is chosen, <p>\neffective sample  size can be slightly different.<p>\nNote: The slider upper bound value is used when <p>\nthe 'minimal downsize' button is clicked.</html>"); // NOI18N
         preferredNodeNumberSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
                 preferredNodeNumberSliderUserChangeAction(evt);
