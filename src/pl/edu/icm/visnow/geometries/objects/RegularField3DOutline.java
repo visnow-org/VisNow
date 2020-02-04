@@ -110,30 +110,18 @@ public class RegularField3DOutline extends OpenBranchGroup
             // i0 axis edges
             for (int i = 0; i < lDims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i00" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * lDims[0] * (lDims[1] - 1);
             for (int i = 0; i < lDims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i01" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * lDims[0] * lDims[1] * (lDims[2] - 1);
             for (int i = 0; i < lDims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i02" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * lDims[0] * lDims[1] * (lDims[2] - 1) + 3 * lDims[0] * (lDims[1] - 1);
             for (int i = 0; i < lDims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i03" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
 
             // i1 axis edges
@@ -141,30 +129,18 @@ public class RegularField3DOutline extends OpenBranchGroup
             l = 0;
             for (int i = 0; i < lDims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i10" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * (lDims[0] - 1);
             for (int i = 0; i < lDims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i11" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * lDims[0] * lDims[1] * (lDims[2] - 1);
             for (int i = 0; i < lDims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i12" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * lDims[0] * lDims[1] * (lDims[2] - 1) + 3 * (lDims[0] - 1);
             for (int i = 0; i < lDims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i13" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
 
             // i2 axis edges
@@ -172,30 +148,18 @@ public class RegularField3DOutline extends OpenBranchGroup
             l = 0;
             for (int i = 0; i < lDims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i20" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * (lDims[0] - 1);
             for (int i = 0; i < lDims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i21" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * lDims[0] * (lDims[1] - 1);
             for (int i = 0; i < lDims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i22" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3 * lDims[0] * (lDims[1] - 1) + 3 * (lDims[0] - 1);
             for (int i = 0; i < lDims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    if (l > coords.length())
-                        System.out.println("i23" + i + "" + l);
-                    else
                     boxVerts[k] = coords.getFloat(l + j);
         }
         box.setCoordinates(0, boxVerts);
