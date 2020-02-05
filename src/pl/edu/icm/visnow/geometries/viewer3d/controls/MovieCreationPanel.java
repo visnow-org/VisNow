@@ -126,6 +126,8 @@ public class MovieCreationPanel extends javax.swing.JPanel
         jLabel3 = new javax.swing.JLabel();
         heightField = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        qualitySlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
 
         dirChooser.setCurrentDirectory(new java.io.File("C:\\tmp"));
         dirChooser.setDialogTitle("movie work directory");
@@ -199,8 +201,8 @@ public class MovieCreationPanel extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         mpegInfoFrame.getContentPane().add(jScrollPane2, gridBagConstraints);
 
-        setMinimumSize(new java.awt.Dimension(373, 262));
-        setPreferredSize(new java.awt.Dimension(567, 262));
+        setMinimumSize(new java.awt.Dimension(373, 300));
+        setPreferredSize(new java.awt.Dimension(567, 300));
         setLayout(new java.awt.GridBagLayout());
 
         storeToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
@@ -265,9 +267,10 @@ public class MovieCreationPanel extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTH;
         gridBagConstraints.weighty = 1.0;
         add(compileButton, gridBagConstraints);
 
@@ -428,6 +431,30 @@ public class MovieCreationPanel extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel1, gridBagConstraints);
+
+        jLabel1.setText("quality factor");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridheight = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 6);
+        add(jLabel1, gridBagConstraints);
+
+        qualitySlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.BYTE);
+        qualitySlider.setGlobalMax(51);
+        qualitySlider.setGlobalMin(0);
+        qualitySlider.setMax(51);
+        qualitySlider.setMin(0);
+        qualitySlider.setShowFieldsButtonVisible(false);
+        qualitySlider.setValue(28);
+        qualitySlider.setToolTipText("Constant Rate Factor (CRF) for H.265 encoder. The higher the rate factor the lower the quality. Use 0 for lossless compression.  ");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridheight = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(qualitySlider, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void clearTmpFiles()
@@ -457,18 +484,12 @@ public class MovieCreationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_compileButtonActionPerformed
         int mwidth = resolutions[resolutionsCombo.getSelectedIndex()][0];
         int mheight = resolutions[resolutionsCombo.getSelectedIndex()][1];
-        if (jpegToggle.isSelected()) {
-            cmdline = "ffmpeg -i " + baseWorkFileName + "%06d.jpg " +
-                "-c:v libx265 -crf 10 " +
-                "-vf scale=" + mwidth + "x" + mheight + " " +
-                "-y " + workDir + File.separator + movieNameField.getText();
-        }
-        else {
-            cmdline = "ffmpeg -i " + baseWorkFileName + "%06d.png " +
-                "-c:v libx265 -x265-params lossless=1 " +
-                "-vf scale=" + mwidth + "x" + mheight + " " +
-                "-y " + workDir + File.separator + movieNameField.getText();
-        }
+        int crf = qualitySlider.getValue().intValue();
+        String fileName = jpegToggle.isSelected() ? "%06d.jpg " : "%06d.png ";
+        cmdline = "ffmpeg -i " + baseWorkFileName + fileName +
+            "-c:v libx265 -crf " + crf + " " +
+            "-vf scale=" + mwidth + "x" + mheight + " " +
+            "-y " + workDir + File.separator + movieNameField.getText();
         mpegInfoFrame.setSize(500, 300);
         mpegInfoFrame.setVisible(true);
         new Thread(new Runnable()
@@ -648,6 +669,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
     private javax.swing.JFileChooser dirChooser;
     private javax.swing.ButtonGroup formatGroup;
     private javax.swing.JTextField heightField;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -663,6 +685,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
     private javax.swing.JLabel mpegSysErrLabel;
     private javax.swing.JLabel mpegSysOutLabel;
     private javax.swing.JRadioButton pngToggle;
+    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider qualitySlider;
     private javax.swing.JComboBox resolutionsCombo;
     private javax.swing.JToggleButton storeToggle;
     private javax.swing.JTextField widthField;
