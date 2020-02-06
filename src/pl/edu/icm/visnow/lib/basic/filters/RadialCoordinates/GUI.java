@@ -898,7 +898,11 @@ public class GUI extends javax.swing.JPanel
     private void rTypeRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rTypeRBAction
     {//GEN-HEADEREND:event_rTypeRBAction
         updateIJKPanels();
-        if (rConstantRadioButton.isSelected()) parameters.set(RADIUS_AXIS, CONSTANT_VALUE);
+        if (rConstantRadioButton.isSelected()) {
+            parameters.set(RADIUS_AXIS, CONSTANT_VALUE);
+            if (parameters.get(RADIUS_MIN) == 0)
+                parameters.set(RADIUS_MIN, .5f);
+        }
         else rRBAction(null);
     }//GEN-LAST:event_rTypeRBAction
 
