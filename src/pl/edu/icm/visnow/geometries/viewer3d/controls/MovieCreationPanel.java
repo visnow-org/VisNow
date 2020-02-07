@@ -447,7 +447,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
         qualitySlider.setMax(51);
         qualitySlider.setMin(0);
         qualitySlider.setShowFieldsButtonVisible(false);
-        qualitySlider.setValue(28);
+        qualitySlider.setValue(10);
         qualitySlider.setToolTipText("Constant Rate Factor (CRF) for H.265 encoder. The higher the rate factor the lower the quality. Use 0 for lossless compression.  ");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;

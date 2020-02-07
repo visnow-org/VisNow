@@ -447,7 +447,7 @@
         </Property>
         <Property name="showFieldsButtonVisible" type="boolean" value="false"/>
         <Property name="value" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
-          <Connection code="28" type="code"/>
+          <Connection code="10" type="code"/>
         </Property>
         <Property name="toolTipText" type="java.lang.String" value="Constant Rate Factor (CRF) for H.265 encoder. The higher the rate factor the lower the quality. Use 0 for lossless compression.  "/>
       </Properties>
