@@ -487,7 +487,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
         int crf = qualitySlider.getValue().intValue();
         String fileName = jpegToggle.isSelected() ? "%06d.jpg " : "%06d.png ";
         cmdline = "ffmpeg -i " + baseWorkFileName + fileName +
-            "-c:v libx265 -crf " + crf + " " +
+            "-c:v libx264 -crf " + crf + " " +
             "-vf scale=" + mwidth + "x" + mheight + " " +
             "-y " + workDir + File.separator + movieNameField.getText();
         mpegInfoFrame.setSize(500, 300);
