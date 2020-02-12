@@ -486,40 +486,38 @@ public class MovieCreationPanel extends javax.swing.JPanel
         int mheight = resolutions[resolutionsCombo.getSelectedIndex()][1];
         int crf = qualitySlider.getValue().intValue();
         String fileName = jpegToggle.isSelected() ? "%06d.jpg " : "%06d.png ";
-        cmdline = "ffmpeg -i " + baseWorkFileName + fileName +
-            "-c:v libx264 -crf " + crf + " " +
-            "-vf scale=" + mwidth + "x" + mheight + " " +
-            "-y " + workDir + File.separator + movieNameField.getText();
+        cmdline = "ffmpeg -i " + baseWorkFileName + fileName
+                + "-c:v libx264 -crf " + crf + " "
+                + "-vf scale=" + mwidth + "x" + mheight + " "
+                + "-y " + workDir + File.separator + movieNameField.getText();
         mpegInfoFrame.setSize(500, 300);
         mpegInfoFrame.setVisible(true);
-        new Thread(new Runnable()
-        {
-            public void run()
-            {
-                try {
-                    String line;
-                    StringBuilder outStr = new StringBuilder("<html><font color=\"blue\">executing </font> " + cmdline);
-                    StringBuilder errStr = new StringBuilder("<html>");
+        new Thread(() -> {
+            String line;
+            StringBuilder outStr = new StringBuilder("<html><font color=\"blue\">executing </font> " + cmdline);
+            StringBuilder errStr = new StringBuilder("<html>");
+            mpegSysOutLabel.setText(outStr.toString() + "</html>");
+            Process p;
+            try {
+                p = Runtime.getRuntime().exec(cmdline);
+            } catch (Throwable ex) {
+                mpegSysErrLabel.setText("<html>An exception occurred while executing " + cmdline + "</html>");
+                return;
+            }
+            try (BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+                    BufferedReader errorInput = new BufferedReader(new InputStreamReader(p.getErrorStream()))) {
+                while ((line = input.readLine()) != null) {
+                    outStr.append("<p>").append(line);
                     mpegSysOutLabel.setText(outStr.toString() + "</html>");
-                    Process p = Runtime.getRuntime().exec(cmdline);
-                    BufferedReader input
-                        = new BufferedReader(new InputStreamReader(p.getInputStream()));
-                    while ((line = input.readLine()) != null) {
-                        outStr.append("<p>" + line);
-                        mpegSysOutLabel.setText(outStr.toString() + "</html>");
-                    }
-                    input.close();
-                    BufferedReader errorInput
-                        = new BufferedReader(new InputStreamReader(p.getErrorStream()));
-                    while ((line = errorInput.readLine()) != null) {
-                        errStr.append("<p>" + line);
-                        mpegSysErrLabel.setText(errStr.toString() + "</html>");
-                    }
-                    input.close();
-                    outStr.append("<p><font color=\"blue\">exit " + p.exitValue() + "</font>");
-                    mpegSysOutLabel.setText(outStr.toString() + "</html>");
-                } catch (Exception err) {
                 }
+                while ((line = errorInput.readLine()) != null) {
+                    errStr.append("<p>").append(line);
+                    mpegSysErrLabel.setText(errStr.toString() + "</html>");
+                }
+                outStr.append("<p><font color=\"blue\">exit ").append(p.exitValue()).append("</font>");
+                mpegSysOutLabel.setText(outStr.toString() + "</html>");
+            } catch (Throwable err) {
+                mpegSysErrLabel.setText("<html>An exception occurred while executing " + cmdline + "</html>");
             }
         }).start();
     }//GEN-LAST:event_compileButtonActionPerformed
