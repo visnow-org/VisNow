@@ -150,10 +150,13 @@ public class RegularFieldHeaderParser extends HeaderParser
             }
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"time"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
-                if (res.get(0).length == 3 && res.get(0)[0].startsWith("time") && res.get(0)[1].startsWith("unit"))
-                    regularField.setTimeUnit(res.get(0)[2]);
-                LOGGER.info("time unit " + res.get(0)[2]);
+            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
+                FieldUnits units = parseUnitsEntry(line);
+                regularField.setTimeUnit(units.timeUnit);
+                String[] geomUnits = units.geomUnits;
+                if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))
+                    regularField.setCoordsUnit(geomUnits[0]);
+                regularField.setCoordsUnits(units.geomUnits);
                 line = nextLine();
             }
             extent_loop:

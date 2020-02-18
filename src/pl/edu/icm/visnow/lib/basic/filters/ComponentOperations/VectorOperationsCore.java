@@ -130,25 +130,24 @@ public class VectorOperationsCore
         Vector<VectorComponent> components = params.get(VECTOR_COMPONENTS);
         if (components != null) {
             for (VectorComponent component : components) {
-                int k = 0;
+                int vlen = 0;
                 for (int i = 0; i < component.getScalarComponentNames().length; i++) 
                     if (component.getScalarComponentNames()[i] != null && 
                         inField.getComponent(component.getScalarComponentNames()[i]) != null)
-                        k += 1;
-                TimeData[] inTimeData = new TimeData[k];
+                        vlen += 1;
+                TimeData[] inTimeData = new TimeData[vlen];
                 for (int i = 0; i < component.getScalarComponentNames().length; i++) 
                     if (component.getScalarComponentNames()[i] != null && 
                         inField.getComponent(component.getScalarComponentNames()[i]) != null)
                         inTimeData[i] = inField.getComponent(component.getScalarComponentNames()[i]).getTimeData(); 
                 TimeData data = combineVectorData(inTimeData);
-                outField.addComponent(DataArray.create(data, 3, component.getName()));
+                outField.addComponent(DataArray.create(data, vlen, component.getName()));
                 if (component.isComputeNorm()) {
                     TimeData norms = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-                    int vLen = inTimeData.length;
                     if (params.get(FIX3D))
-                        vLen = Math.max(vLen, 3);
+                        vlen = Math.max(vlen, 3);
                     for (int i = 0; i < data.getNSteps(); i++)
-                        norms.setValue(LargeArrayMath.vectorNorms(data.getValues().get(i), vLen), data.getTime(i));
+                        norms.setValue(LargeArrayMath.vectorNorms(data.getValues().get(i), vlen), data.getTime(i));
                     outField.addComponent(DataArray.create(norms, 1, component.getName() + "_norm"));
                 }
             }

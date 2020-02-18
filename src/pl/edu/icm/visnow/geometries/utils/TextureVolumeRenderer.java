@@ -60,6 +60,8 @@ import pl.edu.icm.jscic.utils.VectorMath;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
@@ -352,19 +354,9 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
 
     protected void computeTransparencyGradient()
     {
-        Thread[] workThreads;
-        workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            workThreads[iThread] = new Thread(new Derivatives.ComputeIntArrayGradient(nThreads, iThread, 
-                                                                                      dims, invJacobian, 
-                                                                                      transparency, gradient));
-            workThreads[iThread].start();
-        }
-        for (Thread workThread : workThreads)
-            try {
-                workThread.join();
-            } catch (InterruptedException e) {
-            }
+        Derivatives.computeLargeDerivatives(nThreads, dims, new IntLargeArray(transparency), 
+                                                            new FloatLargeArray(invJacobian), 
+                                                            new FloatLargeArray(gradient));
         normalizeGradient();
     }
     
@@ -373,12 +365,12 @@ public final class TextureVolumeRenderer extends OpenBranchGroup
         DataArray inDa = inField.getComponent(volumeShadingParams.getShadingComponent());
         if (inDa == null)
             return;
-        float[] inData;
+        FloatLargeArray inData;
         if (inDa.getVectorLength() == 1)
-            inData = inDa.getRawFloatArray().getData();
+            inData = inDa.getRawFloatArray();
         else
-            inData = inDa.getVectorNorms().getData();
-        Derivatives.computeDerivatives(nThreads, dims, inData, invJacobian, gradient);
+            inData = inDa.getVectorNorms();
+        Derivatives.computeLargeDerivatives(nThreads, dims, inData, new FloatLargeArray(invJacobian), new FloatLargeArray(gradient));
         normalizeGradient();
     }
     

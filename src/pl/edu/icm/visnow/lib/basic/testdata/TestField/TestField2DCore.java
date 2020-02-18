@@ -331,33 +331,36 @@ public class TestField2DCore
         return dataArrays;
     }
     
-    public static float[] createRadialCoords(int resolution, int[] dims)
+    public static FloatLargeArray createRadialCoords(int resolution, int[] dims)
     {
-        float[] crds = new float[3 * dims[0] * dims[1]];
-        for (int i = 0, l = 0; i < dims[1]; i++) {
+        FloatLargeArray crds = new FloatLargeArray((long)3 * dims[0] * dims[1]);
+        long l = 0;
+        for (int i = 0; i < dims[1]; i++) {
             float s = (float)Math.sin(PI * i / (4 * resolution));
             float c = (float)Math.cos(PI * i / (4 * resolution));
             for (int j = 0; j < dims[0]; j++, l += 3) {
                 float r = (j * .7f) / (resolution - 1.f) + .3f;
-                crds[l]     = c * r;
-                crds[l + 1] = s * r;
-                crds[l + 2] = 0;
+                crds.setFloat(l, c * r);
+                crds.setFloat(l + 1, s * r);
+                crds.setFloat(l + 2, 0);
             }
         }
         return crds;
     }
-    public static float[] createSphericalCoords(int resolution, int[] dims)
+    
+    public static FloatLargeArray createSphericalCoords(int resolution, int[] dims)
     {
-        float[] crds = new float[3 * dims[0] * dims[1]];
-        for (int i = 0, l = 0; i < dims[1]; i ++) {
+        FloatLargeArray crds = new FloatLargeArray((long)3 * dims[0] * dims[1]);
+        long l = 0;
+        for (int i = 0; i < dims[1]; i ++) {
             float s0 = (float)Math.sin(PI * i / (2 * resolution) - PI / 4);
             float c0 = (float)Math.cos(PI * i / (2 * resolution) - PI / 4);
             for (int j = 0; j < dims[0]; j++, l += 3) {
                 float s = (float)Math.sin(PI * j / (2 * resolution));
                 float c = (float)Math.cos(PI * j / (2 * resolution));
-                    crds[l]     = c0 * c;
-                    crds[l + 1] = c0 * s;
-                    crds[l + 2] = s0 ;
+                    crds.setFloat(l, c0 * c);
+                    crds.setFloat(l + 1, c0 * s);
+                    crds.setFloat(l + 2, s0);
                 }
             }
         return crds;
