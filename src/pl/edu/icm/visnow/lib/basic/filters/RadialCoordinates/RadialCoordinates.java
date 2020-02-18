@@ -588,28 +588,18 @@ public class RadialCoordinates extends OutFieldVisualizationModule
     public void updateField()
     {
         dims = inField.getDims();
-        outRegularField = new RegularField(dims);
-        outRegularField.setAffine(inField.getAffine());
-        outRegularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
-        outField = outRegularField;
+        outField = outRegularField = inField.cloneShallow();
    
         int nNodes = 1;
         for (int i = 0; i < dims.length; i++)
             nNodes *= dims[i];
         coords = new float[3 * nNodes];
-        for (int i = 0; i < inField.getNComponents(); i++)
-            outRegularField.addComponent(inField.getComponent(i).cloneShallow());
         if (transformVectors) {
             jacobian0 = new float[3 * (int) inField.getNNodes()];
             if (inField.getDims().length > 1)
                 jacobian1 = new float[3 * (int) inField.getNNodes()];
             if (inField.getDims().length > 2)
                 jacobian2 = new float[3 * (int) inField.getNNodes()];
-    //        outRegularField.addComponent(DataArray.create(jacobian0, 3, "d_di"));
-    //        if (dims.length > 1)
-    //            outRegularField.addComponent(DataArray.create(jacobian1, 3, "d_dj"));
-    //        if (dims.length > 2)
-    //            outRegularField.addComponent(DataArray.create(jacobian2, 3, "d_dk"));
             for (int i = 0; i < inField.getNComponents(); i++)
                 if (inField.getComponent(i).getVectorLength() == inField.getDimNum()) {
                     float[] outV = new float[3 * (int) inField.getNNodes()];
