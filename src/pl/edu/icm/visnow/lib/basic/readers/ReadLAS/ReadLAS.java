@@ -46,12 +46,16 @@ import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayArithmetics;
+import pl.edu.icm.jlargearrays.LargeArrayStatistics;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadLAS.ReadLASShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -115,17 +119,20 @@ public class ReadLAS extends OutFieldVisualizationModule
     public void onActive()
     {
 
+        ProgressAgent progressAgent = getProgressAgent(100);
         Parameters p;
         synchronized (parameters) {
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
+        progressAgent.setProgress(0.0);
         if (p.get(FILENAME).isEmpty()) {
             outField = null;
+            progressAgent.setProgress(1.0);
             show();
             setOutputValue("outField", null);
         } else {
-            outIrregularField = createLASGeometry(p.get(FILENAME));
+            outIrregularField = createLASGeometry(p.get(FILENAME), progressAgent);
 
             if (outIrregularField != null) {
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
@@ -133,13 +140,16 @@ public class ReadLAS extends OutFieldVisualizationModule
                 setOutputValue("outField", null);
             }
             outField = outIrregularField;
+            progressAgent.setProgress(0.9);
             prepareOutputGeometry();
+            progressAgent.setProgress(1.0);
+            show();
             irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
             show();
         }
     }
 
-    public IrregularField createLASGeometry(String path)
+    public IrregularField createLASGeometry(String path, ProgressAgent progressAgent)
     {
         if (path == null) {
             LOGGER.info("path == null");
@@ -152,14 +162,43 @@ public class ReadLAS extends OutFieldVisualizationModule
         IrregularField outFld = new IrregularField(nNodes);
         FloatLargeArray coord = new FloatLargeArray(nNodes * 3, false);
         int[] cells = new int[(int) nNodes];
-        UnsignedByteLargeArray classifications = new UnsignedByteLargeArray(nNodes);
+        UnsignedByteLargeArray classifications = new UnsignedByteLargeArray(nNodes, false);
+        IntLargeArray intensity = new IntLargeArray(nNodes, false);
+        IntLargeArray red = null;
+        IntLargeArray green = null;
+        IntLargeArray blue = null;
+        IntLargeArray nir = null;
         long idx = 0;
+        boolean hasRGB = false;
+        boolean hasNIR = false;
         for (LASPoint p : reader.getPoints()) {
+            if(idx == 0) {
+                if(p.hasRGB()) {
+                    red = new IntLargeArray(nNodes, false);
+                    green = new IntLargeArray(nNodes, false);
+                    blue = new IntLargeArray(nNodes, false);
+                    hasRGB = true;
+                }
+                if(p.hasNIR()) {
+                    nir = new IntLargeArray(nNodes, false);
+                    hasNIR = true;
+                }
+            }
             coord.setFloat(3 * idx, p.getX());
             coord.setFloat(3 * idx + 1, p.getY());
             coord.setFloat(3 * idx + 2, p.getZ());
             cells[(int) idx] = (int) idx;
+            if(hasRGB) {
+                red.setInt(idx, p.getRed());
+                green.setInt(idx, p.getGreen());
+                blue.setInt(idx, p.getBlue());
+            }
+            if(hasNIR) {
+                nir.setInt(idx, p.getNIR());
+            }
+            intensity.setInt(idx, p.getIntensity());
             classifications.setUnsignedByte(idx++, p.getClassification());
+            progressAgent.setProgress((idx / (double) nNodes) * 0.9);
         }
         outFld.setCurrentCoords(coord);
         CellArray ca = new CellArray(CellType.POINT, cells, null, null);
@@ -168,6 +207,15 @@ public class ReadLAS extends OutFieldVisualizationModule
         cs.generateDisplayData(coord);
         outFld.addCellSet(cs);
         outFld.addComponent(DataArray.create(classifications, 1, "classifications"));
+        outFld.addComponent(DataArray.create(intensity, 1, "intensity"));
+        if (hasRGB) {
+            outFld.addComponent(DataArray.create(red, 1, "red"));
+            outFld.addComponent(DataArray.create(green, 1, "green"));
+            outFld.addComponent(DataArray.create(blue, 1, "blue"));
+        }
+        if (hasNIR) {
+            outFld.addComponent(DataArray.create(nir, 1, "nir"));
+        }
         VisNow.get().userMessageSend(this, "File successfully loaded", "", pl.edu.icm.visnow.system.utils.usermessage.Level.INFO);
         return outFld;
     }
