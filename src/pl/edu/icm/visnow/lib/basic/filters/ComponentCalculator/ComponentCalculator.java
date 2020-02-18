@@ -479,7 +479,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             affine[i][i] = (extents[1][i] - extents[0][i]) / (dims[i] - 1);
         }
         out.setAffine(affine);
-        int nNodes = (int) out.getNNodes();
+        long nNodes = out.getNNodes();
 
         String[] fieldVariables = listAllFieldVariables(out, null, p.get(IGNORE_UNITS));
         String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, getRightSides(expressions));
@@ -524,7 +524,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             out.setTimeUnit("1");
         }
 
-        int nNodes = (int) inField.getNNodes();
+        long nNodes = inField.getNNodes();
         String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES), p.get(IGNORE_UNITS));
         String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, getRightSides(expressions));
         Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
