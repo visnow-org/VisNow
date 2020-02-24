@@ -323,7 +323,8 @@ public class MovieCreationPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(jPanel2, gridBagConstraints);
 
-        resolutionsCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "vga (640x480)", "svga (800x600)", "xga (1024x768)", "uxga (1600x1200)", "sxga (1280x1024)", "480p (852x480)", "720p (1280x720)", "1080p (1920x1080)", "1440p (2560x1440)", "4k (3840x2160)", " ", " " }));
+        resolutionsCombo.setMaximumRowCount(10);
+        resolutionsCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "vga (640x480)", "svga (800x600)", "xga (1024x768)", "uxga (1600x1200)", "sxga (1280x1024)", "480p (852x480)", "720p (1280x720)", "1080p (1920x1080)", "1440p (2560x1440)", "4k (3840x2160)" }));
         resolutionsCombo.setSelectedIndex(7);
         resolutionsCombo.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "movie resolution", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
         resolutionsCombo.setPreferredSize(new java.awt.Dimension(140, 48));
@@ -433,6 +434,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         jLabel1.setText("quality factor");
+        jLabel1.setToolTipText("Constant Rate Factor (CRF) for H.264 encoder. The higher the rate factor the lower the quality. Use 0 for lossless compression.  ");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
@@ -447,8 +449,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
         qualitySlider.setMax(51);
         qualitySlider.setMin(0);
         qualitySlider.setShowFieldsButtonVisible(false);
-        qualitySlider.setValue(10);
-        qualitySlider.setToolTipText("Constant Rate Factor (CRF) for H.265 encoder. The higher the rate factor the lower the quality. Use 0 for lossless compression.  ");
+        qualitySlider.setValue(17);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 6;
