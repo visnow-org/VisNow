@@ -55,6 +55,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LongLargeArray;
 import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -66,6 +67,7 @@ import static pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator.ComponentC
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.expressions.ArrayExpressionParser;
@@ -192,37 +194,11 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             }
 
             parameters.set(INPUT_ALIASES, aliasesToValidate);
-//            if (inField != null) {
-//                StringBuilder preambleBuilder = new StringBuilder();
-//                if (inField instanceof RegularField) {
-//                    int[] dims = ((RegularField)inField).getDims();
-//                    preambleBuilder.append("// regular field ");
-//                    for (int i = 0; i < dims.length; i++)
-//                        preambleBuilder.append(" " + dims[i]);
-//                }
-//                else 
-//                    preambleBuilder.append("// irregular field " + inField.getNNodes());
-//                preambleBuilder.append("\n");
                 int maxAliasLen = 0;
                 for (int i = 0; i < inField.getNComponents(); i++)
                     if (aliasesToValidate[i].length() > maxAliasLen)
                         maxAliasLen = aliasesToValidate[i].length();
-//                String filler = "                                                    "; 
-//                for (int i = 0; i < inField.getNComponents(); i++) {
-//                    preambleBuilder.append("// " + aliasesToValidate[i]);
-//                    preambleBuilder.append(filler.substring(0, maxAliasLen - aliasesToValidate[i].length() + 2));
-//                    preambleBuilder.append(inField.getComponent(i).getName());
-//                    preambleBuilder.append(i == inField.getNComponents() - 1 ? " ---//\n" : "\n");
-//                }
-//                preamble = preambleBuilder.toString();
-//            }
                 int[] dims = parameters.get(GENERATOR_DIMENSION_LENGTHS);
-//                StringBuilder preambleBuilder = new StringBuilder();
-//                preambleBuilder.append("// regular field ");
-//                for (int i = 0; i < dims.length; i++)
-//                    preambleBuilder.append(" " + dims[i]);
-//                preambleBuilder.append(" ---//\n");
-//                preamble = preambleBuilder.toString();
         }
 
         parameters.setParameterActive(true);
@@ -323,16 +299,20 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 }
                 else if (outField instanceof RegularField)   
                     outRegularField = (RegularField) outField;
-                else 
+                else if (outField instanceof IrregularField)
                     outIrregularField = (IrregularField) outField;
+                else if (outField instanceof PointField)
+                    outPointField = (PointField) outField;
 
-                setOutputValue("outRegularField", outRegularField == null ? null : new VNRegularField(outRegularField));
+                setOutputValue("outRegularField",   outRegularField   == null ? null : new VNRegularField(outRegularField));
                 setOutputValue("outIrregularField", outIrregularField == null ? null : new VNIrregularField(outIrregularField));
+                setOutputValue("outPointField",     outPointField     == null ? null : new VNPointField(outPointField));
 
             } catch (Exception ex) {
                 computeUI.setErrorText(ex.getMessage());
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", null);
             }
             prepareOutputGeometry();
             show();

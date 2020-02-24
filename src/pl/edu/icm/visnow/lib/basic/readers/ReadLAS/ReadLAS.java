@@ -48,16 +48,17 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
-import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadLAS.ReadLASShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -75,6 +76,7 @@ public class ReadLAS extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI computeUI;
+    private PointField outPointField;
 
     public ReadLAS()
     {
@@ -136,14 +138,23 @@ public class ReadLAS extends OutFieldVisualizationModule
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
             } else {
                 setOutputValue("outField", null);
+                setOutputValue("pointsField", null);
             }
             outField = outIrregularField;
             progressAgent.setProgress(0.9);
             prepareOutputGeometry();
             progressAgent.setProgress(1.0);
             show();
-            irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-            show();
+            if (outIrregularField != null) {
+                outPointField = new PointField(outField.getNNodes());
+                outPointField.setCoords(outField.getCoords());
+                for (DataArray component : outField.getComponents())
+                    outPointField.addComponent(component.cloneShallow());
+                outPointField.setCurrentTime(outField.getCurrentTime());
+                setOutputValue("pointsField", new VNPointField(outPointField));
+            }
+//            irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+//            show();
         }
     }
 

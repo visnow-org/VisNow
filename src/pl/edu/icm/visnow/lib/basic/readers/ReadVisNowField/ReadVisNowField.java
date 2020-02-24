@@ -48,6 +48,7 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -62,6 +63,7 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -218,13 +220,24 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             if (outField instanceof RegularField) {
                 outRegularField = (RegularField) outField;
                 outIrregularField = null;
+                outPointField = null;
                 setOutputValue("regularOutField", new VNRegularField(outRegularField));
                 setOutputValue("irregularOutField", null);
-            } else {
+                setOutputValue("pointOutField", null);
+            } else if (outField instanceof IrregularField){
                 outRegularField = null;
                 outIrregularField = (IrregularField) outField;
+                outPointField = null;
                 setOutputValue("regularOutField", null);
                 setOutputValue("irregularOutField", new VNIrregularField((outIrregularField)));
+                setOutputValue("pointOutField", null);
+            } else if (outField instanceof PointField){
+                outRegularField = null;
+                outIrregularField = null;
+                outPointField = (PointField) outField;
+                setOutputValue("regularOutField", null);
+                setOutputValue("irregularOutField", null);
+                setOutputValue("pointOutField", new VNPointField(outPointField));
             }
             prepareOutputGeometry();
             if (outField instanceof IrregularField) {

@@ -1970,6 +1970,49 @@ public class ColorMapper
         }
         return colors;
     }
+    
+    public static byte[] mapTransparencyIndexed(DataContainer data, TransparencyParams params, long[] indices, byte[] colors)
+    {
+        DataArray trData = data.getComponent(params.getComponentRange().getComponentName());
+        if (trData == null) {
+            for (int i = 3; i < colors.length; i += 4)
+                colors[i] = (byte) (0xff);
+            return colors;
+        }
+        int nInd = indices.length;
+        if (colors == null || colors.length != 4 * nInd)
+            colors = new byte[4 * nInd];
+        int[] transparencyMap = params.getMap();
+        byte[] tMap = new byte[transparencyMap.length];
+        for (int i = 0; i < tMap.length; i++)
+            tMap[i] = (byte) (0xff & transparencyMap[i]);
+        float low = params.getComponentRange().getLow();
+        float up = params.getComponentRange().getUp();
+        float d = 255 / (up - low);
+        switch (trData.getType()) {
+            case FIELD_DATA_COMPLEX:
+                FloatLargeArray reData = ((ComplexDataArray) trData).getFloatRealArray();
+                FloatLargeArray imData = ((ComplexDataArray) trData).getFloatImaginaryArray();
+                for (int i = 0; i < nInd; i++) {
+                    float[] cplx = new float[]{reData.getFloat(indices[i]), imData.getFloat(indices[i])};
+                    colors[4 * i + 3] = mapTransparency(cplx, d, low, tMap);
+                }
+                break;
+            case FIELD_DATA_OBJECT:
+                ObjectLargeArray oData = (ObjectLargeArray) trData.getRawArray();
+                for (int i = 0; i < nInd; i++) {
+                    float[] objvals = new float[trData.getVectorLength()];
+                    for (int j = 0; j < objvals.length; j++)
+                        objvals[j] = ((DataObjectInterface) oData.get(objvals.length * indices[i] + j)).toFloat();
+                    colors[4 * i + 3] = mapTransparency(objvals, d, low, tMap);
+                }
+                break;
+            default:
+                for (int i = 0; i < nInd; i++)
+                    colors[4 * i + 3] = mapTransparency(trData.getFloatElement(indices[i]), d, low, tMap);
+        }
+        return colors;
+    }
 
     public static byte[] mapTransparency(DataContainer data, TransparencyParams params, int start, int end, int tStart, byte[] colors)
     {

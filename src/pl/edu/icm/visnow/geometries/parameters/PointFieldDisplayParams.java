@@ -53,7 +53,7 @@ public class PointFieldDisplayParams
     }
 
     protected DataMappingParams mappingParams = new DataMappingParams();
-    protected RenderingParams renderingParams = new RenderingParams();
+    protected PointFieldRenderingParams renderingParams = new PointFieldRenderingParams();
     protected TransformParams transformParams = new TransformParams();
     protected int downsize = 1;
 
@@ -64,7 +64,7 @@ public class PointFieldDisplayParams
         mappingParams.setNodeData(field);
     }
 
-    public PointFieldDisplayParams(DataMappingParams mappingParams, RenderingParams displayParams, TransformParams transformParams)
+    public PointFieldDisplayParams(DataMappingParams mappingParams, PointFieldRenderingParams displayParams, TransformParams transformParams)
     {
         this.mappingParams = mappingParams;
         this.renderingParams = displayParams;
@@ -96,7 +96,7 @@ public class PointFieldDisplayParams
      *
      * @return the value of renderingParams
      */
-    public RenderingParams getRenderingParams()
+    public PointFieldRenderingParams getRenderingParams()
     {
         return renderingParams;
     }
@@ -106,7 +106,7 @@ public class PointFieldDisplayParams
      *
      * @param renderingParams new value of renderingParams
      */
-    public void setRenderingParams(RenderingParams renderingParams)
+    public void setRenderingParams(PointFieldRenderingParams renderingParams)
     {
         this.renderingParams = renderingParams;
     }

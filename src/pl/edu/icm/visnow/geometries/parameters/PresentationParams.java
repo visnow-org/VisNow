@@ -47,10 +47,12 @@ import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.RegularFieldSchema;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.geometries.gui.PresentationGUI;
+import pl.edu.icm.visnow.geometries.gui.RenderingGUI;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
 
@@ -76,6 +78,7 @@ public class PresentationParams
     protected RenderingParams renderingParams;
     protected TransformParams transformParams;
     protected RegularField3DParams content3DParams = new RegularField3DParams();
+    protected PointFieldRenderingParams pointFieldRenderingParams = new PointFieldRenderingParams();
 
     protected int dim = -1;
 
@@ -113,15 +116,8 @@ public class PresentationParams
 
     public PresentationParams(String name)
     {
-        dataMappingParams = new DataMappingParams();
-        renderingParams = new RenderingParams();
-        transformParams = new TransformParams();
+        this();
         setName(name);
-        dataMappingParams.getTransparencyParams().getComponentRange().addNull(true);
-        dataMappingParams.getTransparencyParams().getComponentRange().prefereNull(true);
-        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
-        dataMappingParams.setParentParams(this);
-        renderingParams.setParentParams(this);
     }
 
     public PresentationParams(DataMappingParams mappingParams,
@@ -178,6 +174,10 @@ public class PresentationParams
     public TransformParams getTransformParams()
     {
         return transformParams;
+    }
+
+    public PointFieldRenderingParams getPointFieldParams() {
+        return pointFieldRenderingParams;
     }
 
     /**
@@ -253,7 +253,7 @@ public class PresentationParams
                 @Override
                 public void run()
                 {
-                    ui.getRenderingGUI().setFieldType(true, dim);
+                    ui.getRenderingGUI().setFieldType(RenderingGUI.FieldType.REGULAR, dim);
                     ui.setPresentationParams(thisParams);
                     ui.updateParams();
                 }
@@ -308,7 +308,7 @@ public class PresentationParams
                 @Override
                 public void run()
                 {
-                    ui.getRenderingGUI().setFieldType(false, 3);
+                    ui.getRenderingGUI().setFieldType(RenderingGUI.FieldType.IRREGULAR, 3);
                     ui.setPresentationParams(PresentationParams.this);
                     PresentationParams.this.active = oldActive;
                     PresentationParams.this.renderingParams.setActive(active);
@@ -322,12 +322,46 @@ public class PresentationParams
         }        
     }
     
+    public void setInField(PointField field)
+    {
+        renderingParams.setInherited(false);
+        dataMappingParams.setInherited(false);
+        renderingInherited = mappingInherited = false;
+        childrenParams.clear();
+        setName(field.getName());
+        boolean oldActive = active;
+        renderingParams.setActive(false);
+        dataMappingParams.setActive(false);
+        dataMappingParams.getTransparencyParams().getComponentRange().addNull(true).prefereNull(dim != 3 || field.hasCoords());
+        dataMappingParams.setInData(field, (DataContainerSchema) null);
+        renderingParams.setObjectCharacteristics(field);
+
+        if (ui != null) {
+            final PresentationParams thisParams = this;
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    ui.getRenderingGUI().setFieldType(RenderingGUI.FieldType.POINT, dim);
+                    ui.setPresentationParams(thisParams);
+                    ui.updateParams();
+                }
+            });
+        }
+        active = oldActive;
+        renderingParams.setActive(active);
+        dataMappingParams.setActive(active);
+    }
+    
     public void setInField(Field field)
     {
         if (field instanceof IrregularField)
             setInField((IrregularField)field);
         if (field instanceof RegularField)
             setInField((RegularField)field);
+        if (field instanceof PointField)
+            setInField((PointField)field);
     }
 
     public DataContainer getCellData()

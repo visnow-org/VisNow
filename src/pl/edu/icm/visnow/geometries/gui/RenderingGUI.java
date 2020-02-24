@@ -42,8 +42,6 @@ package pl.edu.icm.visnow.geometries.gui;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import org.jogamp.java3d.LineAttributes;
 import org.jogamp.java3d.PolygonAttributes;
 import javax.swing.DefaultComboBoxModel;
@@ -56,6 +54,7 @@ import javax.swing.ListCellRenderer;
 import javax.swing.plaf.basic.BasicComboPopup;
 import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
+import pl.edu.icm.visnow.geometries.parameters.PointFieldRenderingParams;
 import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.gui.icons.IconsContainer;
@@ -68,12 +67,13 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class RenderingGUI extends javax.swing.JPanel
 {
-
+    public enum FieldType {POINT, REGULAR, IRREGULAR};
     private static final Logger LOGGER = Logger.getLogger(RenderingGUI.class);
     
     protected static ImageIcon[] modeIcons = null;
 
     protected RenderingParams renderingParams = new RenderingParams();
+    protected PointFieldRenderingParams pointFieldRenderingParams = new PointFieldRenderingParams();
     protected int nDims = 3;
     protected int cellDim = 2;
     protected boolean renderingRegularField = true;
@@ -346,9 +346,9 @@ public class RenderingGUI extends javax.swing.JPanel
         maskPanel.setVisible(!rf3d);
     }
     
-    public void setFieldType(boolean rf, int dim)
+    public void setFieldType(FieldType type, int dim)
     {
-        renderingRegularField = rf;
+        renderingRegularField = type == FieldType.REGULAR;
         if (renderingRegularField) {
            lineCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no lines", "lines" }));
            pointCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no points", "points" }));
@@ -360,14 +360,23 @@ public class RenderingGUI extends javax.swing.JPanel
         imageBox.setVisible(renderingRegularField);
         outlineBox.setVisible(!renderingRegularField);
         setCellDim(dim);
-        
-        setRegularField3D(rf && dim ==3);
+        displayContentPanel.setVisible(type == FieldType.IRREGULAR);
+        surfacePanel.setVisible(type == FieldType.IRREGULAR);
+        edgesPanel.setVisible(type == FieldType.IRREGULAR);
+        pointFieldPanel.setVisible(type == FieldType.POINT);
+        setRegularField3D(type == FieldType.REGULAR && dim ==3);
     }
     
     public void setRenderingParams(RenderingParams renderingParams)
     {
         this.renderingParams = renderingParams;
         updateDataValuesFromParams();
+    }
+    
+    public void setPointFieldRenderingParams(PointFieldRenderingParams renderingParams)
+    {
+        this.pointFieldRenderingParams = renderingParams;
+        pointFieldPanel.setParams(renderingParams);
     }
     
     public void setContent3DParams(RegularField3DParams params)
@@ -414,6 +423,7 @@ public class RenderingGUI extends javax.swing.JPanel
         omitMaskedNodesBox = new javax.swing.JRadioButton();
         transparentMaskedNodesBox = new javax.swing.JRadioButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        pointFieldPanel = new pl.edu.icm.visnow.geometries.gui.PointFieldMapPanel();
 
         helpFrame.setUndecorated(true);
 
@@ -803,9 +813,15 @@ public class RenderingGUI extends javax.swing.JPanel
         add(maskPanel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 99;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(pointFieldPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void setGeometryMode()
@@ -1038,6 +1054,7 @@ public class RenderingGUI extends javax.swing.JPanel
     protected javax.swing.JRadioButton omitMaskedNodesBox;
     protected javax.swing.JCheckBox outlineBox;
     protected javax.swing.JComboBox pointCombo;
+    protected pl.edu.icm.visnow.geometries.gui.PointFieldMapPanel pointFieldPanel;
     protected pl.edu.icm.visnow.geometries.gui.RegularField3DMapPanel regularField3DMapPanel;
     protected javax.swing.JButton resetButton;
     protected javax.swing.ButtonGroup shadingGroup;

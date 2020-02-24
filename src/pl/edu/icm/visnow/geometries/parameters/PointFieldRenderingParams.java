@@ -1,0 +1,310 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/* VisNow
+ Copyright (C) 2006-2013 University of Warsaw, ICM
+
+ This file is part of GNU Classpath.
+
+ GNU Classpath is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2, or (at your option)
+ any later version.
+
+ GNU Classpath is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+
+ Linking this library statically or dynamically with other modules is
+ making a combined work based on this library.  Thus, the terms and
+ conditions of the GNU General Public License cover the whole
+ combination.
+
+ As a special exception, the copyright holders of this library give you
+ permission to link this library with independent modules to produce an
+ executable, regardless of the license terms of these independent
+ modules, and to copy and distribute the resulting executable under
+ terms of your choice, provided that you also meet, for each linked
+ independent module, the terms and conditions of the license of that
+ module.  An independent module is a module which is not derived from
+ or based on this library.  If you modify this library, you may extend
+ this exception to your version of the library, but you are not
+ obligated to do so.  If you do not wish to do so, delete this
+ exception statement from your version. */
+//</editor-fold>
+
+package pl.edu.icm.visnow.geometries.parameters;
+
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.ConcurrentModificationException;
+import org.jogamp.vecmath.Color3f;
+import pl.edu.icm.visnow.geometries.gui.PointFieldMapPanel;
+import pl.edu.icm.visnow.geometries.objects.GeometryObject;
+import pl.edu.icm.visnow.geometries.objects.RegularFieldGeometry;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
+import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
+    import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+
+/**
+ *
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
+ * @author Bartosz Borucki, University of Warsaw, ICM
+ * <p>
+ */
+public class PointFieldRenderingParams
+{
+    
+    protected boolean outline     = false;
+    protected long    nNodes      = 0;
+    protected long    from        = 0;
+    protected long    to          = Long.MAX_VALUE;
+    protected int     maxRendered = 1000000;
+
+    protected static final Color   defColor = Color.WHITE;
+
+    protected String name = "";
+    
+    protected OpenAppearance appearance = new OpenAppearance();
+    protected Color color = null;
+    protected boolean active = true;
+    protected PointFieldMapPanel gui = null;
+    /**
+     * Creates a new instance of RenderingParams
+     */
+    public PointFieldRenderingParams()
+    {
+    }
+
+    
+    public String getName()
+    {
+        return name;
+    }
+
+    public void setName(String name)
+    {
+        this.name = name;
+    }
+
+    public PointFieldMapPanel getGui()
+    {
+        return gui;
+    }
+
+    public void setGui(PointFieldMapPanel gui)
+    {
+        this.gui = gui;
+    }
+    
+    @Override
+    public String toString()
+    {
+        StringBuilder s = new StringBuilder();
+        return s.toString();
+    }
+
+    /**
+     * Getter for property color.
+     * <p>
+     * @return Value of property color.
+     */
+    
+    public Color getColor()
+    {
+        if (color != null) {
+            Color3f c = new Color3f();
+            appearance.getColoringAttributes().getColor(c);
+            return c.get();
+        }
+        return defColor;
+    }
+
+    public boolean isOutline() {
+        return outline;
+    }
+
+    public void setOutline(boolean outline) {
+        this.outline = outline;
+        fireStateChanged(RenderEvent.GEOMETRY);
+    }
+    
+    public void setNNodes(long nNodes)
+    {
+        this.nNodes = nNodes;
+    }
+
+    public long getFrom() {
+        return from;
+    }
+
+    public void setFrom(long from) {
+        this.from = (from * nNodes) / 100;
+        fireStateChanged(RenderEvent.GEOMETRY);
+    }
+
+    public long getTo() {
+        return to;
+    }
+
+    public void setTo(long to) {
+        this.to = (to * nNodes) / 100;
+        fireStateChanged(RenderEvent.GEOMETRY);
+    }
+
+    public int getMaxRendered() {
+        return maxRendered;
+    }
+
+    public void setMaxRendered(int maxRendered) {
+        this.maxRendered = maxRendered;
+        fireStateChanged(RenderEvent.GEOMETRY);
+    }
+
+    
+    public OpenAppearance getAppearance()
+    {
+        return appearance;
+    }
+
+    /**
+     * Setter for property color.
+     * <p>
+     * @param color New value of property color.
+     */
+    
+    public void setColor(Color color)
+    {
+        float[] fC = new float[3];
+        color.getColorComponents(fC);
+        this.color = color;
+        Color3f color3f = new Color3f(fC);
+        appearance.getColoringAttributes().setColor(color3f);
+    }
+
+    public void resetColor()
+    {
+
+        this.color = null;
+    }
+
+    public float getPointSize()
+    {
+        return appearance.getPointAttributes().getPointSize();
+    }
+
+    
+    public void setPointSize(float pointSize)
+    {
+        boolean detach = detachUserData(appearance.getUserData());
+        appearance.getPointAttributes().setPointSize(pointSize);
+        if (detach)
+            attachUserData(appearance.getUserData());
+    }
+
+    /**
+     * Utility field holding list of RenderEventListeners.
+     */
+    private ArrayList<RenderEventListener> renderEventListenerList
+        = new ArrayList<>();
+
+    /**
+     * Registers RenderEventListener to receive events.
+     * <p>
+     * @param listener The listener to register.
+     */
+    
+    public synchronized void addRenderEventListener(RenderEventListener listener)
+    {
+        if (!renderEventListenerList.contains(listener))
+            renderEventListenerList.add(listener);
+    }
+
+    /**
+     * Removes RenderEventListener from the list of listeners.
+     * <p>
+     * @param listener The listener to remove.
+     */
+    
+    public synchronized void removeRenderEventListener(RenderEventListener listener)
+    {
+        renderEventListenerList.remove(listener);
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     * @param change
+     */
+    public final void fireStateChanged(int change)
+    {
+        if (!active)
+            return;
+        RenderEvent e = new RenderEvent(this, change);
+        try {
+            for (RenderEventListener renderEventListener : renderEventListenerList)
+                renderEventListener.renderExtentChanged(e);
+        } catch (ConcurrentModificationException exc) {
+//            VisNowCallTrace.trace();
+        }
+    }
+    private boolean detachUserData(Object obj)
+    {
+        if (obj != null) {
+            if (obj instanceof OpenBranchGroup) {
+                return ((OpenBranchGroup) obj).postdetach();
+            } else if (obj instanceof GeometryObject) {
+                return ((GeometryObject) obj).getGeometryObj().postdetach();
+            } else if (obj instanceof RegularFieldGeometry) {
+                return ((RegularFieldGeometry) obj).getGeometryObject().postdetach();
+            }
+        }
+        return false;
+    }
+
+    private void attachUserData(Object obj)
+    {
+        if (obj != null) {
+            if (obj instanceof OpenBranchGroup) {
+                ((OpenBranchGroup) obj).postattach();
+            } else if (obj instanceof GeometryObject) {
+                ((GeometryObject) obj).getGeometryObj().postattach();
+            } else if (obj instanceof RegularFieldGeometry) {
+                ((RegularFieldGeometry) obj).getGeometryObject().postattach();
+            }
+        }
+    }
+
+    public void setActive(boolean active)
+    {
+        this.active = active;
+    }
+    
+    public String[] valuesToStringArray()
+    {
+        ArrayList<String> res = new ArrayList<>();
+            res.add("lineThickness: " + appearance.getLineAttributes().getLineWidth());
+        
+        String[] r = new String[res.size()];
+        for (int i = 0; i < r.length; i++) 
+           r[i] = res.get(i);
+        return r;
+    }
+    
+    public void restoreValuesFrom(String[] saved)
+    {
+//                if (line.trim().startsWith("lineThickness:")) {
+//                    try {
+//                        appearance.getLineAttributes().setLineWidth(Float.parseFloat(line.trim().split(" *:* +")[1]));
+//                    }catch (Exception e) {}
+//                }
+        if (gui != null)
+            gui.updateDataValuesFromParams();
+    }
+
+}
