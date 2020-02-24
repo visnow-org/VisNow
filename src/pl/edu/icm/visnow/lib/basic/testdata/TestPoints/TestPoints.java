@@ -39,20 +39,17 @@
 package pl.edu.icm.visnow.lib.basic.testdata.TestPoints;
 
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.jscic.CellArray;
-import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.testdata.TestPoints.TestPointsShared.POINT_COUNT;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
@@ -108,19 +105,15 @@ public class TestPoints extends OutFieldVisualizationModule
     public void createTestPoints(Parameters p)
     {
         int nPoints = p.get(POINT_COUNT);
-        outField = new IrregularField(nPoints);
-        outIrregularField = (IrregularField) outField;
+        outField = new PointField(nPoints);
+        outPointField = (PointField) outField;
         FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
         IntLargeArray data = new IntLargeArray(nPoints, false);
         FloatLargeArray vData = new FloatLargeArray((long) nPoints * 3, false);
         String[] texts = new String[nPoints];
-        int[] cells = new int[nPoints];
-        byte[] orient = new byte[nPoints];
         for (int i = 0; i < nPoints; i++) {
             data.setInt(i, i + 1);
             texts[i] = "point " + i;
-            cells[i] = i;
-            orient[i] = 1;
         }
         for (long i = 0; i < nPoints; i++) {
             for (long j = 0; j < 3; j++)
@@ -129,14 +122,10 @@ public class TestPoints extends OutFieldVisualizationModule
             vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
             vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
         }
-        CellArray ca = new CellArray(CellType.POINT, cells, orient, null);
-        CellSet cs = new CellSet();
-        cs.setCellArray(ca);
-        outIrregularField.addCellSet(cs);
-        outIrregularField.setCurrentCoords(coords);
-        outIrregularField.addComponent(DataArray.create(data, 1, "points"));
-        outIrregularField.addComponent(DataArray.create(texts, 1, "texts"));
-        outIrregularField.addComponent(DataArray.create(vData, 3, "vectors"));
+        outPointField.setCurrentCoords(coords);
+        outPointField.addComponent(DataArray.create(data, 1, "points"));
+        outPointField.addComponent(DataArray.create(texts, 1, "texts"));
+        outPointField.addComponent(DataArray.create(vData, 3, "vectors"));
     }
 
     @Override
@@ -157,6 +146,6 @@ public class TestPoints extends OutFieldVisualizationModule
         createTestPoints(p);
         prepareOutputGeometry();
         show();
-        setOutputValue("outField", new VNIrregularField(outIrregularField));
+        setOutputValue("outField", new VNPointField(outPointField));
     }
 }
