@@ -125,6 +125,7 @@ public class PointFieldGeometry extends FieldGeometry
         this.dataMappingParams    = presentationParams.getDataMappingParams();
         this.transformParams      = presentationParams.getTransformParams();
         this.fieldRenderingParams = presentationParams.getPointFieldParams();
+        this.appearance           = fieldRenderingParams.getAppearance();
         this.fieldRenderingParams.addRenderEventListener(renderEventListener);
     }
 
@@ -152,8 +153,10 @@ public class PointFieldGeometry extends FieldGeometry
     {
         long nNodes = field.getNNodes();
         int maxNNodePoints = fieldRenderingParams.getMaxRendered();
-        if (maxNNodePoints < nNodes)
-            maxNNodePoints = (int)nNodes;
+        long from = (fieldRenderingParams.getFrom() * nNodes) / 100;
+        long to = (fieldRenderingParams.getTo() * nNodes) / 100;
+        if (maxNNodePoints > (to - from))
+            maxNNodePoints = (int)(to - from);
         long[] gl = new long[maxNNodePoints];
         nNodePoints = 0;
         Arrays.fill(gl, -1);
@@ -169,14 +172,14 @@ public class PointFieldGeometry extends FieldGeometry
             int drawnPoints = 0;
             ByteLargeArray drawn = new ByteLargeArray(nNodes, true);
             while (drawnPoints < nPointsToDraw) {
-                long d = (long)(nNodes * Math.random());
+                long d = from + (long)((to - from) * Math.random());
                 if (drawn.getByte(d) == 0) {
                     drawn.setByte(d, (byte)1);
                     drawnPoints += 1;
                 }
             }
             byte test = dense ? 0 : (byte)1;
-            for (long i = 0; i < nNodes && nNodePoints < gl.length; i++)
+            for (long i = from; i < to && nNodePoints < gl.length; i++)
                 if (drawn.getByte(i) == test) {
                     gl[nNodePoints] = i;
                     nNodePoints += 1;
@@ -469,8 +472,4 @@ public class PointFieldGeometry extends FieldGeometry
         return geometry;
     }
 
-    public PointFieldGeometry()
-    {
-        this("");
-    }
 }

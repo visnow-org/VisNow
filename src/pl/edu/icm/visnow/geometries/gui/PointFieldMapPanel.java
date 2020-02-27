@@ -41,6 +41,7 @@
 package pl.edu.icm.visnow.geometries.gui;
 
 import pl.edu.icm.visnow.geometries.parameters.PointFieldRenderingParams;
+import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeModel;
 
 /**
  *
@@ -49,7 +50,7 @@ import pl.edu.icm.visnow.geometries.parameters.PointFieldRenderingParams;
 public class PointFieldMapPanel extends javax.swing.JPanel
 {
 
-    protected PointFieldRenderingParams params = new PointFieldRenderingParams();
+    protected PointFieldRenderingParams params;
 
     /**
      * Creates new form RegularField3DMapPanel
@@ -136,6 +137,8 @@ public class PointFieldMapPanel extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         displayedRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createTitledBorder(null, "Displayed nodes range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 14)))); // NOI18N
+        displayedRangeSlider.setExtent(2);
+        displayedRangeSlider.setPolicy(SubRangeModel.PUSH);
         displayedRangeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 displayedRangeSliderStateChanged(evt);
@@ -169,27 +172,29 @@ public class PointFieldMapPanel extends javax.swing.JPanel
 
     private void colorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorEditorStateChanged
     {//GEN-HEADEREND:event_colorEditorStateChanged
-        params.setColor(colorEditor.getColor());
+        if (params != null) 
+            params.setColor(colorEditor.getColor());
     }//GEN-LAST:event_colorEditorStateChanged
 
     private void lineWidthSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lineWidthSliderStateChanged
     {//GEN-HEADEREND:event_lineWidthSliderStateChanged
-        params.setPointSize(
-                lineWidthSlider.getValue());
+        if (params != null) 
+            params.setPointSize(lineWidthSlider.getValue());
     }//GEN-LAST:event_lineWidthSliderStateChanged
 
     private void outlineBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_outlineBoxActionPerformed
     {//GEN-HEADEREND:event_outlineBoxActionPerformed
-        params.setOutline(outlineBox.isSelected());
+        if (params != null) 
+            params.setOutline(outlineBox.isSelected());
     }//GEN-LAST:event_outlineBoxActionPerformed
 
     private void renderedPointsSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_renderedPointsSliderUserAction
-        if (!renderedPointsSlider.isAdjusting())
+        if (params != null && !renderedPointsSlider.isAdjusting())
             params.setMaxRendered(renderedPointsSlider.getValue().intValue());
     }//GEN-LAST:event_renderedPointsSliderUserAction
 
     private void displayedRangeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_displayedRangeSliderStateChanged
-        if (!displayedRangeSlider.isAdjusting()) {
+        if (params != null && !displayedRangeSlider.isAdjusting()) {
             params.setFrom(displayedRangeSlider.getLow());
             params.setTo(displayedRangeSlider.getUp());
         }

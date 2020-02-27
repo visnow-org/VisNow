@@ -208,9 +208,16 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outIrregularField = null;
             outRegularField = null;
             pointFieldGeometry = new PointFieldGeometry("", presentationParams);
+            pointFieldGeometry.setIgnoreUpdate(true);
+            if (!presentationParamString.isEmpty()) 
+                presentationParams.restorePassivelyValuesFrom(presentationParamString);
+            pointFieldGeometry.setRenderingParams(renderingParams);
+            presentationParams.setInField(outPointField);
             pointFieldGeometry.setField(outPointField);
             pointFieldGeometry.createGeometry(outPointField);
             fieldGeometry = pointFieldGeometry;
+            ui.getPresentationGUI().getRenderingGUI().setPointFieldRenderingParams(presentationParams.getPointFieldParams());
+            pointFieldGeometry.setIgnoreUpdate(false);
         }
             
 //        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);

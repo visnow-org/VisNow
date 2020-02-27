@@ -104,6 +104,12 @@
             </TitledBorder>
           </Border>
         </Property>
+        <Property name="extent" type="int" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+          <Connection code="2" type="code"/>
+        </Property>
+        <Property name="policy" type="int" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+          <Connection code="SubRangeModel.PUSH" type="code"/>
+        </Property>
       </Properties>
       <Events>
         <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="displayedRangeSliderStateChanged"/>

@@ -176,7 +176,8 @@ public class PresentationParams
         return transformParams;
     }
 
-    public PointFieldRenderingParams getPointFieldParams() {
+    public PointFieldRenderingParams getPointFieldParams() 
+    {
         return pointFieldRenderingParams;
     }
 

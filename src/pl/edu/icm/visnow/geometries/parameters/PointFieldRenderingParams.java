@@ -63,7 +63,7 @@ public class PointFieldRenderingParams
     protected boolean outline     = false;
     protected long    nNodes      = 0;
     protected long    from        = 0;
-    protected long    to          = Long.MAX_VALUE;
+    protected long    to          = 100;
     protected int     maxRendered = 1000000;
 
     protected static final Color   defColor = Color.WHITE;
@@ -143,8 +143,8 @@ public class PointFieldRenderingParams
         return from;
     }
 
-    public void setFrom(long from) {
-        this.from = (from * nNodes) / 100;
+    public void setFrom(int from) {
+        this.from = from;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
@@ -152,8 +152,8 @@ public class PointFieldRenderingParams
         return to;
     }
 
-    public void setTo(long to) {
-        this.to = (to * nNodes) / 100;
+    public void setTo(int to) {
+        this.to = to;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
@@ -185,6 +185,7 @@ public class PointFieldRenderingParams
         this.color = color;
         Color3f color3f = new Color3f(fC);
         appearance.getColoringAttributes().setColor(color3f);
+        fireStateChanged(RenderEvent.COLORS);
     }
 
     public void resetColor()
@@ -201,10 +202,7 @@ public class PointFieldRenderingParams
     
     public void setPointSize(float pointSize)
     {
-        boolean detach = detachUserData(appearance.getUserData());
         appearance.getPointAttributes().setPointSize(pointSize);
-        if (detach)
-            attachUserData(appearance.getUserData());
     }
 
     /**

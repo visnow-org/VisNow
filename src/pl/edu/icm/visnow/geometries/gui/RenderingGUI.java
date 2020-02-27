@@ -360,8 +360,8 @@ public class RenderingGUI extends javax.swing.JPanel
         imageBox.setVisible(renderingRegularField);
         outlineBox.setVisible(!renderingRegularField);
         setCellDim(dim);
-        displayContentPanel.setVisible(type == FieldType.IRREGULAR);
-        surfacePanel.setVisible(type == FieldType.IRREGULAR);
+        generalRenderingPanel.setVisible(type == FieldType.IRREGULAR || type == FieldType.REGULAR && dim < 3);
+        surfacePanel.setVisible(type == FieldType.IRREGULAR || type == FieldType.REGULAR && dim == 2);
         edgesPanel.setVisible(type == FieldType.IRREGULAR);
         pointFieldPanel.setVisible(type == FieldType.POINT);
         setRegularField3D(type == FieldType.REGULAR && dim ==3);
@@ -370,6 +370,7 @@ public class RenderingGUI extends javax.swing.JPanel
     public void setRenderingParams(RenderingParams renderingParams)
     {
         this.renderingParams = renderingParams;
+        pointFieldPanel.setParams(pointFieldRenderingParams);
         updateDataValuesFromParams();
     }
     
@@ -396,6 +397,12 @@ public class RenderingGUI extends javax.swing.JPanel
         buttonGroup1 = new javax.swing.ButtonGroup();
         regularField3DMapPanel = new pl.edu.icm.visnow.geometries.gui.RegularField3DMapPanel();
         uIStyleFakeInitializer2 = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
+        maskPanel = new javax.swing.JPanel();
+        omitMaskedNodesBox = new javax.swing.JRadioButton();
+        transparentMaskedNodesBox = new javax.swing.JRadioButton();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        pointFieldPanel = new pl.edu.icm.visnow.geometries.gui.PointFieldMapPanel();
+        generalRenderingPanel = new javax.swing.JPanel();
         displayContentPanel = new javax.swing.JPanel();
         surfaceBox = new javax.swing.JCheckBox();
         imageBox = new javax.swing.JCheckBox();
@@ -419,11 +426,6 @@ public class RenderingGUI extends javax.swing.JPanel
         jLabel4 = new javax.swing.JLabel();
         featSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
         lineWidthSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        maskPanel = new javax.swing.JPanel();
-        omitMaskedNodesBox = new javax.swing.JRadioButton();
-        transparentMaskedNodesBox = new javax.swing.JRadioButton();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        pointFieldPanel = new pl.edu.icm.visnow.geometries.gui.PointFieldMapPanel();
 
         helpFrame.setUndecorated(true);
 
@@ -438,6 +440,47 @@ public class RenderingGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(regularField3DMapPanel, gridBagConstraints);
         add(uIStyleFakeInitializer2, new java.awt.GridBagConstraints());
+
+        maskPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("masked out nodes"));
+        maskPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 0));
+
+        buttonGroup1.add(omitMaskedNodesBox);
+        omitMaskedNodesBox.setSelected(true);
+        omitMaskedNodesBox.setText("not rendered");
+        omitMaskedNodesBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                omitMaskedNodesBoxActionPerformed(evt);
+            }
+        });
+        maskPanel.add(omitMaskedNodesBox);
+
+        buttonGroup1.add(transparentMaskedNodesBox);
+        transparentMaskedNodesBox.setText("transparent");
+        transparentMaskedNodesBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                transparentMaskedNodesBoxActionPerformed(evt);
+            }
+        });
+        maskPanel.add(transparentMaskedNodesBox);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(maskPanel, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(pointFieldPanel, gridBagConstraints);
+
+        generalRenderingPanel.setLayout(new java.awt.GridBagLayout());
 
         displayContentPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("show"));
         displayContentPanel.setName(""); // NOI18N
@@ -552,7 +595,7 @@ public class RenderingGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
-        add(displayContentPanel, gridBagConstraints);
+        generalRenderingPanel.add(displayContentPanel, gridBagConstraints);
 
         surfacePanel.setBorder(javax.swing.BorderFactory.createTitledBorder("surfaces"));
         surfacePanel.setLayout(new java.awt.GridBagLayout());
@@ -701,7 +744,7 @@ public class RenderingGUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 0, 5, 0);
-        add(surfacePanel, gridBagConstraints);
+        generalRenderingPanel.add(surfacePanel, gridBagConstraints);
 
         edgesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("points and lines"));
         edgesPanel.setRequestFocusEnabled(false);
@@ -782,46 +825,14 @@ public class RenderingGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
-        add(edgesPanel, gridBagConstraints);
-
-        maskPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("masked out nodes"));
-        maskPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 0));
-
-        buttonGroup1.add(omitMaskedNodesBox);
-        omitMaskedNodesBox.setSelected(true);
-        omitMaskedNodesBox.setText("not rendered");
-        omitMaskedNodesBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                omitMaskedNodesBoxActionPerformed(evt);
-            }
-        });
-        maskPanel.add(omitMaskedNodesBox);
-
-        buttonGroup1.add(transparentMaskedNodesBox);
-        transparentMaskedNodesBox.setText("transparent");
-        transparentMaskedNodesBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                transparentMaskedNodesBoxActionPerformed(evt);
-            }
-        });
-        maskPanel.add(transparentMaskedNodesBox);
+        generalRenderingPanel.add(edgesPanel, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        add(maskPanel, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(pointFieldPanel, gridBagConstraints);
+        add(generalRenderingPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void setGeometryMode()
@@ -1041,6 +1052,7 @@ public class RenderingGUI extends javax.swing.JPanel
     protected pl.edu.icm.visnow.gui.widgets.ExtendedSlider featSlider;
     protected javax.swing.Box.Filler filler1;
     protected javax.swing.JToggleButton flipToggle;
+    protected javax.swing.JPanel generalRenderingPanel;
     protected javax.swing.JFrame helpFrame;
     protected javax.swing.JLabel helpText;
     protected javax.swing.JCheckBox imageBox;
