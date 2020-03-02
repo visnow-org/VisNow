@@ -71,32 +71,16 @@ public class PointFieldMapPanel extends javax.swing.JPanel
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        colorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
-        indicesRangeSlider = new pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider();
         lineWidthSlider = new javax.swing.JSlider();
         outlineBox = new javax.swing.JCheckBox();
         jPanel1 = new javax.swing.JPanel();
         displayedRangeSlider = new pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider();
         renderedPointsSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        colorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
 
         setBorder(javax.swing.BorderFactory.createEtchedBorder());
         setRequestFocusEnabled(false);
         setLayout(new java.awt.GridBagLayout());
-
-        colorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                colorEditorStateChanged(evt);
-            }
-        });
-        colorEditor.add(indicesRangeSlider);
-        indicesRangeSlider.setBounds(0, -10, 202, 60);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 2, 0, 2);
-        add(colorEditor, gridBagConstraints);
 
         lineWidthSlider.setMajorTickSpacing(20);
         lineWidthSlider.setMinorTickSpacing(5);
@@ -115,7 +99,6 @@ public class PointFieldMapPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(lineWidthSlider, gridBagConstraints);
 
-        outlineBox.setSelected(true);
         outlineBox.setText("show outline");
         outlineBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -168,13 +151,17 @@ public class PointFieldMapPanel extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(renderedPointsSlider, gridBagConstraints);
-    }// </editor-fold>//GEN-END:initComponents
 
-    private void colorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorEditorStateChanged
-    {//GEN-HEADEREND:event_colorEditorStateChanged
-        if (params != null) 
-            params.setColor(colorEditor.getColor());
-    }//GEN-LAST:event_colorEditorStateChanged
+        colorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                colorEditorStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(colorEditor, gridBagConstraints);
+    }// </editor-fold>//GEN-END:initComponents
 
     private void lineWidthSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lineWidthSliderStateChanged
     {//GEN-HEADEREND:event_lineWidthSliderStateChanged
@@ -190,7 +177,7 @@ public class PointFieldMapPanel extends javax.swing.JPanel
 
     private void renderedPointsSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_renderedPointsSliderUserAction
         if (params != null && !renderedPointsSlider.isAdjusting())
-            params.setMaxRendered(renderedPointsSlider.getValue().intValue());
+            params.setNNodes(renderedPointsSlider.getValue().intValue());
     }//GEN-LAST:event_renderedPointsSliderUserAction
 
     private void displayedRangeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_displayedRangeSliderStateChanged
@@ -199,6 +186,11 @@ public class PointFieldMapPanel extends javax.swing.JPanel
             params.setTo(displayedRangeSlider.getUp());
         }
     }//GEN-LAST:event_displayedRangeSliderStateChanged
+
+    private void colorEditorStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_colorEditorStateChanged
+        if (params != null) 
+            params.setColor(colorEditor.getColor());
+    }//GEN-LAST:event_colorEditorStateChanged
 
     public void setParams(PointFieldRenderingParams params)
     {
@@ -216,11 +208,14 @@ public class PointFieldMapPanel extends javax.swing.JPanel
         
     }
 
+    public void setNodes(long nFieldNodes, long nNodes)
+    {
+        renderedPointsSlider.setAll(1, nFieldNodes, nNodes);
+    }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
     protected pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider displayedRangeSlider;
-    protected pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider indicesRangeSlider;
     protected javax.swing.JPanel jPanel1;
     protected javax.swing.JSlider lineWidthSlider;
     protected javax.swing.JCheckBox outlineBox;

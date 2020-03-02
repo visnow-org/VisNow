@@ -53,7 +53,6 @@ import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
@@ -123,6 +122,7 @@ public class PointFieldGeometry extends FieldGeometry
     {
         this(name);
         this.dataMappingParams    = presentationParams.getDataMappingParams();
+        this.dataMappingParams.addRenderEventListener(renderEventListener);
         this.transformParams      = presentationParams.getTransformParams();
         this.fieldRenderingParams = presentationParams.getPointFieldParams();
         this.appearance           = fieldRenderingParams.getAppearance();
@@ -146,13 +146,14 @@ public class PointFieldGeometry extends FieldGeometry
         if (inField == null)
             return false;
         field = inField;
+        fieldRenderingParams.setNFieldNodes(inField.getNNodes());
         return true;
     }
 
     private void generateNodeIndices()
     {
         long nNodes = field.getNNodes();
-        int maxNNodePoints = fieldRenderingParams.getMaxRendered();
+        int maxNNodePoints = (int)fieldRenderingParams.getNNodes();
         long from = (fieldRenderingParams.getFrom() * nNodes) / 100;
         long to = (fieldRenderingParams.getTo() * nNodes) / 100;
         if (maxNNodePoints > (to - from))
@@ -260,7 +261,7 @@ public class PointFieldGeometry extends FieldGeometry
         boolean detach = geometry.postdetach();
         if (colors == null || colors.length != 4 * nNodePoints)
             colors = new byte[4 * nNodePoints];
-        ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, renderingParams.getDiffuseColor(), colors);
+        ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, fieldRenderingParams.getColor3f(), colors);
         ColorMapper.mapTransparencyIndexed(field, dataMappingParams.getTransparencyParams(), indices, colors);
         if (nodeArr != null)
             nodeArr.setColors(0, colors);
@@ -273,8 +274,8 @@ public class PointFieldGeometry extends FieldGeometry
     {
         boolean detach = geometry.postdetach();
         if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
+            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
             updateColors();
         if (detach)
             geometry.postattach();
@@ -283,8 +284,7 @@ public class PointFieldGeometry extends FieldGeometry
     public void updateShapes()
     {
         boolean detach = geometry.postdetach();
-        updateGeometry((renderingParams.getDisplayMode() & RenderingParams.POINT_CELLS) != 0,
-                       (renderingParams.getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0);
+        updateGeometry(fieldRenderingParams.isOutline());
         if (geometries.getParent() == null)
             transformedGeometries.addChild(geometries);
         if (transformedGeometries.getParent() == null)
@@ -317,14 +317,14 @@ public class PointFieldGeometry extends FieldGeometry
         }
     }
 
-    public void updateGeometry(PointField inField, boolean showNodes, boolean showBox)
+    public void updateGeometry(PointField inField, boolean showBox)
     {
         if (field != inField && !setField(inField))
             return;
-        updateGeometry(showNodes, showBox);
+        updateGeometry(showBox);
     }
 
-    public void updateGeometry(boolean showNodes, boolean showBox)
+    public void updateGeometry(boolean showBox)
     {
         boolean detach = geometry.postdetach();
         if (pointShape != null)
@@ -334,24 +334,22 @@ public class PointFieldGeometry extends FieldGeometry
         nodeArr = null;
         boxArr = null;
 
-        if (showNodes) {
-            switch (dataMappingParams.getColorMode()) {
-                case DataMappingParams.COLORMAPPED:
-                case DataMappingParams.RGB:
-                    generateColoredNodes();
-                    break;
-                case DataMappingParams.UVTEXTURED:
-                case DataMappingParams.UNCOLORED:
-                    generateNodes();
-                    break;
-            }
-            pointShape.addGeometry(nodeArr);
+        switch (dataMappingParams.getColorMode()) {
+            case DataMappingParams.COLORMAPPED:
+            case DataMappingParams.RGB:
+                generateColoredNodes();
+                break;
+            case DataMappingParams.UVTEXTURED:
+            case DataMappingParams.UNCOLORED:
+                generateNodes();
+                break;
         }
+        pointShape.addGeometry(nodeArr);
         if (showBox) {
-            //updateExtents();
             float[][] ext = field.getPreferredExtents();
             float[] boxVerts = new float[24];
-            boxArr = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, new int[]{
+            boxArr = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, 
+            new int[]{
                 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
             });
             boxArr.setCoordinateIndices(0, new int[]{
@@ -368,6 +366,7 @@ public class PointFieldGeometry extends FieldGeometry
             boxArr.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
             boxArr.setCoordinates(0, boxVerts);
             frameShape.addGeometry(boxArr);
+            frameShape.setAppearance(appearance);
         }
 
         structureChanged = false;
@@ -382,9 +381,10 @@ public class PointFieldGeometry extends FieldGeometry
             case DataMappingParams.UNCOLORED:
                 break;
         }
-        appearance = renderingParams.getAppearance();
+        appearance = fieldRenderingParams.getAppearance();
         appearance.setUserData(this);
-        lineAppearance = renderingParams.getLineAppearance();
+        lineAppearance = appearance;
+        
         lineAppearance.setUserData(this);
         if (appearance.getMaterial() != null) {
             appearance.getMaterial().setAmbientColor(dataMappingParams.getDefaultColor());
@@ -392,8 +392,8 @@ public class PointFieldGeometry extends FieldGeometry
             appearance.getMaterial().setSpecularColor(dataMappingParams.getDefaultColor());
         }
 
-        lineAppearance.getColoringAttributes().setColor(renderingParams.getDiffuseColor());
-        lineAppearance.setLineAttributes(renderingParams.getLineAppearance().getLineAttributes());
+        lineAppearance.getColoringAttributes().setColor(fieldRenderingParams.getColor3f());
+        lineAppearance.setLineAttributes(fieldRenderingParams.getAppearance().getLineAttributes());
         if (dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED)
             updateColors();
         pointShape.setAppearance(lineAppearance);

@@ -59,12 +59,11 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
  */
 public class PointFieldRenderingParams
 {
-    
+    protected long    nFieldNodes = 1000;
     protected boolean outline     = false;
     protected long    nNodes      = 0;
     protected long    from        = 0;
     protected long    to          = 100;
-    protected int     maxRendered = 1000000;
 
     protected static final Color   defColor = Color.WHITE;
 
@@ -90,6 +89,13 @@ public class PointFieldRenderingParams
     public void setName(String name)
     {
         this.name = name;
+    }
+
+    public void setNFieldNodes(long nFieldNodes) {
+        this.nFieldNodes = nFieldNodes;
+        nNodes = (long)Math.min(1e6, nFieldNodes);
+        if (gui != null)
+            gui.setNodes(nFieldNodes, nNodes);
     }
 
     public PointFieldMapPanel getGui()
@@ -125,6 +131,13 @@ public class PointFieldRenderingParams
         return defColor;
     }
 
+    public Color3f getColor3f()
+    {
+        Color3f c = new Color3f();
+        appearance.getColoringAttributes().getColor(c);
+        return c;
+    }
+    
     public boolean isOutline() {
         return outline;
     }
@@ -133,10 +146,15 @@ public class PointFieldRenderingParams
         this.outline = outline;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
+
+    public long getNNodes() {
+        return nNodes;
+    }
     
     public void setNNodes(long nNodes)
     {
         this.nNodes = nNodes;
+        fireStateChanged(RenderEvent.GEOMETRY);
     }
 
     public long getFrom() {
@@ -157,14 +175,6 @@ public class PointFieldRenderingParams
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-    public int getMaxRendered() {
-        return maxRendered;
-    }
-
-    public void setMaxRendered(int maxRendered) {
-        this.maxRendered = maxRendered;
-        fireStateChanged(RenderEvent.GEOMETRY);
-    }
 
     
     public OpenAppearance getAppearance()
@@ -202,7 +212,9 @@ public class PointFieldRenderingParams
     
     public void setPointSize(float pointSize)
     {
-        appearance.getPointAttributes().setPointSize(pointSize);
+        appearance.getLineAttributes().setLineWidth(pointSize / 10f);
+        appearance.getPointAttributes().setPointSize(pointSize / 10f);
+        fireStateChanged(RenderEvent.APPEARANCE);
     }
 
     /**
@@ -249,32 +261,6 @@ public class PointFieldRenderingParams
                 renderEventListener.renderExtentChanged(e);
         } catch (ConcurrentModificationException exc) {
 //            VisNowCallTrace.trace();
-        }
-    }
-    private boolean detachUserData(Object obj)
-    {
-        if (obj != null) {
-            if (obj instanceof OpenBranchGroup) {
-                return ((OpenBranchGroup) obj).postdetach();
-            } else if (obj instanceof GeometryObject) {
-                return ((GeometryObject) obj).getGeometryObj().postdetach();
-            } else if (obj instanceof RegularFieldGeometry) {
-                return ((RegularFieldGeometry) obj).getGeometryObject().postdetach();
-            }
-        }
-        return false;
-    }
-
-    private void attachUserData(Object obj)
-    {
-        if (obj != null) {
-            if (obj instanceof OpenBranchGroup) {
-                ((OpenBranchGroup) obj).postattach();
-            } else if (obj instanceof GeometryObject) {
-                ((GeometryObject) obj).getGeometryObj().postattach();
-            } else if (obj instanceof RegularFieldGeometry) {
-                ((RegularFieldGeometry) obj).getGeometryObject().postattach();
-            }
         }
     }
 

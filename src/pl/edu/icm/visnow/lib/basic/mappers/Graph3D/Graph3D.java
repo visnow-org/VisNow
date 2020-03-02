@@ -283,6 +283,7 @@ public class Graph3D extends OutFieldVisualizationModule
             outRegularField.setAxesNames(null);
         }
         outField = outRegularField;
+        outField.setCurrentTime(inField.getCurrentTime());
     }
 
     /**
