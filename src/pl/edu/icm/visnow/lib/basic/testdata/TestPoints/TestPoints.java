@@ -108,22 +108,27 @@ public class TestPoints extends OutFieldVisualizationModule
         outField = new PointField(nPoints);
         outPointField = (PointField) outField;
         FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
-        IntLargeArray data = new IntLargeArray(nPoints, false);
-        FloatLargeArray vData = new FloatLargeArray((long) nPoints * 3, false);
+        FloatLargeArray data   = new FloatLargeArray(nPoints, false);
+        FloatLargeArray rData  = new FloatLargeArray(nPoints, false);
+        FloatLargeArray vData  = new FloatLargeArray((long) nPoints * 3, false);
         String[] texts = new String[nPoints];
         for (int i = 0; i < nPoints; i++) {
-            data.setInt(i, i + 1);
+            data.setFloat(i, (float)i / nPoints);
             texts[i] = "point " + i;
         }
         for (long i = 0; i < nPoints; i++) {
             for (long j = 0; j < 3; j++)
                 coords.setFloat(3 * i + j, (float) random() - .5f);
+            rData.setFloat(i, 4 * (coords.getFloat(3 * i)     * coords.getFloat(3 * i) +
+                                   coords.getFloat(3 * i + 1) * coords.getFloat(3 * i + 1) +
+                                   coords.getFloat(3 * i + 2) * coords.getFloat(3 * i + 2)));
             vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
             vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
             vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
         }
         outPointField.setCurrentCoords(coords);
         outPointField.addComponent(DataArray.create(data, 1, "points"));
+        outPointField.addComponent(DataArray.create(rData, 1, "r"));
         outPointField.addComponent(DataArray.create(texts, 1, "texts"));
         outPointField.addComponent(DataArray.create(vData, 3, "vectors"));
     }
