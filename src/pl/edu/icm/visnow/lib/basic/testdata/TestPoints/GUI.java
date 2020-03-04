@@ -83,6 +83,7 @@ public class GUI extends javax.swing.JPanel
         jLabel1 = new javax.swing.JLabel();
         pointSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        subsetsBox = new javax.swing.JCheckBox();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 2));
         setLayout(new java.awt.GridBagLayout());
@@ -97,19 +98,20 @@ public class GUI extends javax.swing.JPanel
 
         pointSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
         pointSlider.setGlobalMin(1);
-        pointSlider.setMax(10000);
+        pointSlider.setMax(10000000);
         pointSlider.setMin(1);
-        pointSlider.setName("pointSlider"); // NOI18N
         pointSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         pointSlider.setSubmitOnAdjusting(false);
+        pointSlider.setValue(100000);
+        pointSlider.setName("pointSlider"); // NOI18N
         pointSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 pointSliderUserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -121,8 +123,24 @@ public class GUI extends javax.swing.JPanel
         filler1.setName("filler1"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        subsetsBox.setText("Create subsets map");
+        subsetsBox.setName("subsetsBox"); // NOI18N
+        subsetsBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                subsetsBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        add(subsetsBox, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void pointSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_pointSliderUserChangeAction
@@ -130,9 +148,15 @@ public class GUI extends javax.swing.JPanel
         parameters.set(POINT_COUNT, (Integer) pointSlider.getValue());
     }//GEN-LAST:event_pointSliderUserChangeAction
 
+    private void subsetsBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_subsetsBoxActionPerformed
+    {//GEN-HEADEREND:event_subsetsBoxActionPerformed
+        parameters.set(SUBSETS, (Boolean)subsetsBox.isSelected());
+    }//GEN-LAST:event_subsetsBoxActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
     private javax.swing.JLabel jLabel1;
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider pointSlider;
+    private javax.swing.JCheckBox subsetsBox;
     // End of variables declaration//GEN-END:variables
 }

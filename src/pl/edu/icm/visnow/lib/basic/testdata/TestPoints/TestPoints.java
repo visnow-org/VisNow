@@ -38,16 +38,19 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.testdata.TestPoints;
 
+import java.util.ArrayList;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jscic.PointField;
+import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.lib.basic.testdata.TestPoints.TestPointsShared.POINT_COUNT;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestPoints.TestPointsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
@@ -93,7 +96,8 @@ public class TestPoints extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(POINT_COUNT, 50),};
+            new Parameter<>(POINT_COUNT, 100000),
+            new Parameter<>(SUBSETS, true),};
     }
 
     @Override
@@ -111,25 +115,45 @@ public class TestPoints extends OutFieldVisualizationModule
         FloatLargeArray data   = new FloatLargeArray(nPoints, false);
         FloatLargeArray rData  = new FloatLargeArray(nPoints, false);
         FloatLargeArray vData  = new FloatLargeArray((long) nPoints * 3, false);
-        String[] texts = new String[nPoints];
-        for (int i = 0; i < nPoints; i++) {
-            data.setFloat(i, (float)i / nPoints);
-            texts[i] = "point " + i;
+        if (p.get(SUBSETS)) {
+            UnsignedByteLargeArray sArray = new UnsignedByteLargeArray(nPoints);
+            for (long i = 0; i < nPoints; i++) {
+                float r = 0;
+                for (long j = 0; j < 3; j++) {
+                    float t = (float) random() - .5f;
+                    coords.setFloat(3 * i + j, t);
+                    r += t * t;
+                }
+                rData.setFloat(i, 4 * r);
+                vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
+                vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
+                vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
+                sArray.setInt(i, Math.min(4, (int)(40 * r)));
         }
-        for (long i = 0; i < nPoints; i++) {
-            for (long j = 0; j < 3; j++)
-                coords.setFloat(3 * i + j, (float) random() - .5f);
-            rData.setFloat(i, 4 * (coords.getFloat(3 * i)     * coords.getFloat(3 * i) +
-                                   coords.getFloat(3 * i + 1) * coords.getFloat(3 * i + 1) +
-                                   coords.getFloat(3 * i + 2) * coords.getFloat(3 * i + 2)));
-            vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
-            vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
-            vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
+        String[] dataMap = new String[5];
+        for (int i = 0; i < dataMap.length; i++)
+            dataMap[i] = "subset" + i;
+        outPointField.addComponent(DataArray.create(sArray, 1, "subsets", "", dataMap).preferredRange(0, dataMap.length));
         }
-        outPointField.setCurrentCoords(coords);
+        ArrayList<Float> timeMoments = new ArrayList<>();
+        ArrayList<LargeArray> timeCrds = new ArrayList<>();
+        timeMoments.add(0f);
+        timeCrds.add(coords);
+        for (int i = 1; i < 50; i++) {
+            FloatLargeArray ncrds = new FloatLargeArray((long) nPoints * 3, false);
+            for (long j = 0; j < nPoints; j++) {
+                ncrds.setFloat(3 * j, .98f * coords.getFloat(3 * j));
+                ncrds.setFloat(3 * j + 1, .9848f * coords.getFloat(3 * j + 1) - .1736f * coords.getFloat(3 * j + 2));
+                ncrds.setFloat(3 * j + 2, .9848f * coords.getFloat(3 * j + 2) + .1736f * coords.getFloat(3 * j + 1));
+            }
+            timeMoments.add((float)i);
+            timeCrds.add(ncrds);
+            coords = ncrds;
+        }
+        TimeData crds = new TimeData(timeMoments, timeCrds, 0);
+        outPointField.setCoords(crds);
         outPointField.addComponent(DataArray.create(data, 1, "points"));
         outPointField.addComponent(DataArray.create(rData, 1, "r"));
-        outPointField.addComponent(DataArray.create(texts, 1, "texts"));
         outPointField.addComponent(DataArray.create(vData, 3, "vectors"));
     }
 

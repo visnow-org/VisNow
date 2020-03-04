@@ -41,15 +41,16 @@ package pl.edu.icm.visnow.geometries.parameters;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import org.jogamp.vecmath.Color3f;
-import pl.edu.icm.visnow.geometries.gui.PointFieldMapPanel;
-import pl.edu.icm.visnow.geometries.objects.GeometryObject;
-import pl.edu.icm.visnow.geometries.objects.RegularFieldGeometry;
+import pl.edu.icm.jscic.DataContainerSchema;
+import pl.edu.icm.jscic.PointFieldSchema;
+import pl.edu.icm.visnow.geometries.gui.PointFieldRenderingGUI;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
     import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 
 /**
  *
@@ -59,53 +60,127 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
  */
 public class PointFieldRenderingParams
 {
-    protected long    nFieldNodes = 1000;
-    protected boolean outline     = false;
-    protected long    nNodes      = 0;
-    protected long    from        = 0;
-    protected long    to          = 100;
-
-    protected static final Color   defColor = Color.WHITE;
-
-    protected String name = "";
+    public enum Selection {INDEX, SUBSET, COMPONENT};
     
-    protected OpenAppearance appearance = new OpenAppearance();
-    protected Color color = null;
+    
+    protected long              nFieldNodes  = 1000;
+    protected long              nNodes       = 0;
+
+    protected Selection         selectBy     = Selection.INDEX;
+    
+    protected long              from         = 0;
+    protected long              to           = 100;
+    
+    protected String[]          subsetNames  = null;
+    protected long[]            subsetSizes  = null;
+    protected boolean[]         subsetActive = null;
+    
+    protected ComponentSubrange valRange     = new ComponentSubrange();
+    
+    protected boolean           outline      = false;
+
+    protected String            name = "";
+    
+    protected OpenAppearance    appearance = new OpenAppearance();
+    protected Color             color = null;
+    
     protected boolean active = true;
-    protected PointFieldMapPanel gui = null;
+    
+    protected PointFieldRenderingGUI gui = null;
     /**
      * Creates a new instance of RenderingParams
      */
     public PointFieldRenderingParams()
     {
+        appearance.getPointAttributes().setPointSize(1);
     }
 
-    
-    public String getName()
+    public void setFieldSchema(DataContainerSchema schema) 
     {
-        return name;
-    }
-
-    public void setName(String name)
-    {
-        this.name = name;
-    }
-
-    public void setNFieldNodes(long nFieldNodes) {
-        this.nFieldNodes = nFieldNodes;
+        nFieldNodes = schema.getNElements();
+        valRange.setContainerSchema(schema);
         nNodes = (long)Math.min(1e6, nFieldNodes);
         if (gui != null)
             gui.setNodes(nFieldNodes, nNodes);
     }
+    
+    public void setMap(String[] subsetNames, long[] subsetSizes)
+    {
+        if (subsetNames != null) {
+            this.subsetNames  = subsetNames;
+            this.subsetSizes  = subsetSizes;
+            this.subsetActive = new boolean[subsetNames.length];
+            Arrays.fill(subsetActive, true);
+        }
+        else {
+            this.subsetNames  = null;
+            this.subsetSizes  = null;
+            this.subsetActive = null;
+        }
+            
+        if (gui != null)
+            gui.updateDataValuesFromParams();
+    }
 
-    public PointFieldMapPanel getGui()
+    public String[] getSubsetNames()
+    {
+        return subsetNames;
+    }
+
+    public long[] getSubsetSizes()
+    {
+        return subsetSizes;
+    }
+
+    public Selection getSelectBy()
+    {
+        return selectBy;
+    }
+
+    public void setSelectBy(Selection selectBy)
+    {
+        this.selectBy = selectBy;
+    }
+
+    public long getFrom() {
+        return from;
+    }
+
+    public void setFrom(int from) {
+        this.from = from;
+        if (from < to)
+            fireStateChanged(RenderEvent.GEOMETRY);
+    }
+
+    public long getTo() {
+        return to;
+    }
+
+    public void setTo(int to) {
+        this.to = to;
+        if (from < to)
+            fireStateChanged(RenderEvent.GEOMETRY);
+    }
+    
+    public boolean[] getSubsetActive()
+    {
+        return subsetActive;
+    }
+
+    public ComponentSubrange getValRange()
+    {
+        return valRange;
+    }
+
+    public PointFieldRenderingGUI getGui()
     {
         return gui;
     }
 
-    public void setGui(PointFieldMapPanel gui)
+    public void setGui(PointFieldRenderingGUI gui)
     {
         this.gui = gui;
+        gui.setParams(this);
     }
     
     @Override
@@ -128,7 +203,7 @@ public class PointFieldRenderingParams
             appearance.getColoringAttributes().getColor(c);
             return c.get();
         }
-        return defColor;
+        return Color.LIGHT_GRAY;
     }
 
     public Color3f getColor3f()
@@ -156,27 +231,6 @@ public class PointFieldRenderingParams
         this.nNodes = nNodes;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
-
-    public long getFrom() {
-        return from;
-    }
-
-    public void setFrom(int from) {
-        this.from = from;
-        fireStateChanged(RenderEvent.GEOMETRY);
-    }
-
-    public long getTo() {
-        return to;
-    }
-
-    public void setTo(int to) {
-        this.to = to;
-        fireStateChanged(RenderEvent.GEOMETRY);
-    }
-
-
-    
     public OpenAppearance getAppearance()
     {
         return appearance;
@@ -196,12 +250,6 @@ public class PointFieldRenderingParams
         Color3f color3f = new Color3f(fC);
         appearance.getColoringAttributes().setColor(color3f);
         fireStateChanged(RenderEvent.COLORS);
-    }
-
-    public void resetColor()
-    {
-
-        this.color = null;
     }
 
     public float getPointSize()

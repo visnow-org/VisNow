@@ -336,7 +336,6 @@ public class PresentationParams
         dataMappingParams.getTransparencyParams().getComponentRange().addNull(true).prefereNull(dim != 3 || field.hasCoords());
         dataMappingParams.setInData(field, (DataContainerSchema) null);
         renderingParams.setObjectCharacteristics(field);
-
         if (ui != null) {
             final PresentationParams thisParams = this;
             SwingInstancer.swingRunAndWait(new Runnable()

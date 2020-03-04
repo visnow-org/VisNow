@@ -52,4 +52,5 @@ public class TestPointsShared
     //Specification:
     //integer: >= 1
     static final ParameterName<Integer> POINT_COUNT = new ParameterName("Number of points");
+    static final ParameterName<Boolean> SUBSETS = new ParameterName("create subsets component");
 }

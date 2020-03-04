@@ -50,6 +50,7 @@ import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
@@ -146,11 +147,47 @@ public class PointFieldGeometry extends FieldGeometry
         if (inField == null)
             return false;
         field = inField;
-        fieldRenderingParams.setNFieldNodes(inField.getNNodes());
+        fieldRenderingParams.setFieldSchema(field.getSchema());
+        if (inField.getComponent("subsets") != null && inField.getComponent("subsets").getUserData() != null) {
+            int nSubsets = inField.getComponent("subsets").getUserData().length;
+            String[] subsetNames = inField.getComponent("subsets").getUserData();
+            long[]   subsetSizes = new long[nSubsets];
+            Arrays.fill(subsetSizes, 0);
+            UnsignedByteLargeArray subsets = inField.getComponent("subsets").getRawByteArray();
+            for (long i = 0; i < inField.getNNodes(); i++) 
+                subsetSizes[subsets.getInt(i)] += 1;
+            fieldRenderingParams.setMap(subsetNames, subsetSizes);
+        }
+        else 
+            fieldRenderingParams.setMap(null, null);
         return true;
     }
 
-    private void generateNodeIndices()
+    private void generateNodeIndicesBySubsets()
+    {
+        long nNodes = field.getNNodes();
+        int maxNNodePoints = (int)fieldRenderingParams.getNNodes();
+        boolean[] activeSubsets = fieldRenderingParams.getSubsetActive();
+        long[]    subsetSizes   = fieldRenderingParams.getSubsetSizes();
+        UnsignedByteLargeArray sets = field.getComponent("subsets") .getRawByteArray();
+        boolean selectedSubsets = false;
+        if (activeSubsets != null)
+            for (int i = 0; i < activeSubsets.length; i++) 
+                if (activeSubsets[i])
+                    selectedSubsets = true;
+        long selNodes = 0;
+        if (selectedSubsets) {
+            for (int i = 0; i < activeSubsets.length; i++) 
+                selNodes += subsetSizes[i];
+            if (maxNNodePoints > selNodes)
+                maxNNodePoints = (int)selNodes;
+        }
+        else
+            selNodes = nNodes;
+        
+    }
+    
+    private void generateNodeIndicesByRange()
     {
         long nNodes = field.getNNodes();
         int maxNNodePoints = (int)fieldRenderingParams.getNNodes();
@@ -162,7 +199,67 @@ public class PointFieldGeometry extends FieldGeometry
         nNodePoints = 0;
         Arrays.fill(gl, -1);
         if (maxNNodePoints >= nNodes) {
-            for (long i = 0; i < nNodes; i ++) {
+            for (int i = 0; i < nNodes; i ++) 
+                gl[i] = i;
+            nNodePoints = (int)nNodes;
+        }
+        else {
+            boolean dense = maxNNodePoints >  nNodes / 2;
+            long nPointsToDraw = dense ? nNodes - maxNNodePoints : maxNNodePoints;
+            int drawnPoints = 0;
+            ByteLargeArray drawn = new ByteLargeArray(nNodes, true);
+            while (drawnPoints < nPointsToDraw) {
+                long d = from + (long)((to - from) * Math.random());
+                if (drawn.getByte(d) == 0) {
+                    drawn.setByte(d, (byte)1);
+                    drawnPoints += 1;
+                }
+            }
+            byte test = dense ? 0 : (byte)1;
+            for (long i = from; i < to && nNodePoints < gl.length; i++)
+                if (drawn.getByte(i) == test) {
+                    gl[nNodePoints] = i;
+                    nNodePoints += 1;
+                }
+        }
+        indices = new long[nNodePoints];
+        System.arraycopy(gl, 0, indices, 0, nNodePoints);
+        
+    }
+    
+    private void generateNodeIndices()
+    {
+        long nNodes = field.getNNodes();
+        int maxNNodePoints = (int)fieldRenderingParams.getNNodes();
+        long from = (fieldRenderingParams.getFrom() * nNodes) / 100;
+        long to = (fieldRenderingParams.getTo() * nNodes) / 100;
+        if (maxNNodePoints > (to - from))
+            maxNNodePoints = (int)(to - from);
+        boolean[] activeSubsets = fieldRenderingParams.getSubsetActive();
+        long[]    subsetSizes   = fieldRenderingParams.getSubsetSizes();
+        UnsignedByteLargeArray sets = field.getComponent("subsets") != null ? 
+                                      field.getComponent("subsets").getRawByteArray() :
+                                      null;
+        boolean selectedSubsets = false;
+        if (activeSubsets != null)
+            for (int i = 0; i < activeSubsets.length; i++) 
+                if (activeSubsets[i])
+                    selectedSubsets = true;
+        long selNodes = 0;
+        if (selectedSubsets) {
+            for (int i = 0; i < activeSubsets.length; i++) 
+                selNodes += subsetSizes[i];
+            if (maxNNodePoints > selNodes)
+                maxNNodePoints = (int)selNodes;
+        }
+        else
+            selNodes = nNodes;
+        long[] gl = new long[maxNNodePoints];
+        nNodePoints = 0;
+        Arrays.fill(gl, -1);
+        if (maxNNodePoints >= selNodes) {
+            for (long i = 0; i < nNodes; i ++) 
+                if (!selectedSubsets || activeSubsets[sets.getInt(i)]) {
                 gl[nNodePoints] = i;
                 nNodePoints += 1;
             }
@@ -171,7 +268,7 @@ public class PointFieldGeometry extends FieldGeometry
             boolean dense = maxNNodePoints >  nNodes / 2;
             long nPointsToDraw = dense ? nNodes - maxNNodePoints : maxNNodePoints;
             int drawnPoints = 0;
-            ByteLargeArray drawn = new ByteLargeArray(nNodes, true);
+            ByteLargeArray drawn = new ByteLargeArray(selNodes, true);
             while (drawnPoints < nPointsToDraw) {
                 long d = from + (long)((to - from) * Math.random());
                 if (drawn.getByte(d) == 0) {
