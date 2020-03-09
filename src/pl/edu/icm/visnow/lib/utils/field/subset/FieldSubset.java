@@ -542,8 +542,11 @@ public class FieldSubset
     
     private static Field createSubset(PointField inField, GeometricSubsetParams params)
     {
-        LogicLargeArray mask = generateMask(params, inField.getNNodes(), inField.getCoords(0));
-        return createSubset(inField, mask, params.getSubsetType(), params.getProcessingDepth());
+        return createSubset(inField, 
+                            params.geometricCrop ? 
+                                    generateMask(params, inField.getNNodes(), inField.getCoords(0)) :
+                                    generateMask(params, inField), 
+                            params.getSubsetType(), params.getProcessingDepth());
     }
     
     public static Field createSubset(RegularField inField, LogicLargeArray mask, Position position, Depth depth)

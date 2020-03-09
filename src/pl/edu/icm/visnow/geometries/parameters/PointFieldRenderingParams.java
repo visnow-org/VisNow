@@ -43,9 +43,10 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
+import javax.swing.event.ChangeEvent;
 import org.jogamp.vecmath.Color3f;
-import pl.edu.icm.jscic.DataContainerSchema;
-import pl.edu.icm.jscic.PointFieldSchema;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
+import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.geometries.gui.PointFieldRenderingGUI;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
@@ -55,7 +56,6 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
- * @author Bartosz Borucki, University of Warsaw, ICM
  * <p>
  */
 public class PointFieldRenderingParams
@@ -92,36 +92,41 @@ public class PointFieldRenderingParams
      */
     public PointFieldRenderingParams()
     {
+        valRange.addChangeListener((ChangeEvent e) -> {
+            fireStateChanged(RenderEvent.GEOMETRY);
+        });
         appearance.getPointAttributes().setPointSize(1);
     }
 
-    public void setFieldSchema(DataContainerSchema schema) 
+    public void setField(Field inField) 
     {
-        nFieldNodes = schema.getNElements();
-        valRange.setContainerSchema(schema);
+        
+        nFieldNodes = inField.getNNodes();
         nNodes = (long)Math.min(1e6, nFieldNodes);
-        if (gui != null)
-            gui.setNodes(nFieldNodes, nNodes);
+        valRange.setContainerSchema(inField.getSchema());
+        if (inField.getComponent("subsets") != null && inField.getComponent("subsets").getUserData() != null) {
+            int nSubsets = inField.getComponent("subsets").getUserData().length;
+            subsetNames = inField.getComponent("subsets").getUserData();
+            subsetSizes = new long[nSubsets];
+            subsetActive = new boolean[subsetNames.length];
+            Arrays.fill(subsetSizes, 0);
+            Arrays.fill(subsetActive, true);
+            UnsignedByteLargeArray subsets = inField.getComponent("subsets").getRawByteArray();
+            for (long i = 0; i < inField.getNNodes(); i++) 
+                subsetSizes[subsets.getInt(i)] += 1;
+            setSelectBy(Selection.SUBSET);
+        }
+        else  {
+            setSelectBy(Selection.INDEX);
+            subsetNames  = null;
+            subsetSizes  = null;
+            subsetActive = null;
+        }
+        if (gui != null) {
+            gui.updateDataValuesFromParams();
+        }
     }
     
-    public void setMap(String[] subsetNames, long[] subsetSizes)
-    {
-        if (subsetNames != null) {
-            this.subsetNames  = subsetNames;
-            this.subsetSizes  = subsetSizes;
-            this.subsetActive = new boolean[subsetNames.length];
-            Arrays.fill(subsetActive, true);
-        }
-        else {
-            this.subsetNames  = null;
-            this.subsetSizes  = null;
-            this.subsetActive = null;
-        }
-            
-        if (gui != null)
-            gui.updateDataValuesFromParams();
-    }
-
     public String[] getSubsetNames()
     {
         return subsetNames;
@@ -140,6 +145,7 @@ public class PointFieldRenderingParams
     public void setSelectBy(Selection selectBy)
     {
         this.selectBy = selectBy;
+        fireStateChanged(RenderEvent.GEOMETRY);
     }
 
     public long getFrom() {
@@ -179,8 +185,11 @@ public class PointFieldRenderingParams
 
     public void setGui(PointFieldRenderingGUI gui)
     {
+        if (gui != null)
+            return;
         this.gui = gui;
         gui.setParams(this);
+        gui.updateDataValuesFromParams();
     }
     
     @Override
@@ -222,6 +231,11 @@ public class PointFieldRenderingParams
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
+    public long getnFieldNodes()
+    {
+        return nFieldNodes;
+    }
+   
     public long getNNodes() {
         return nNodes;
     }
@@ -268,7 +282,7 @@ public class PointFieldRenderingParams
     /**
      * Utility field holding list of RenderEventListeners.
      */
-    private ArrayList<RenderEventListener> renderEventListenerList
+    private final ArrayList<RenderEventListener> renderEventListenerList
         = new ArrayList<>();
 
     /**

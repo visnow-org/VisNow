@@ -57,7 +57,6 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
 
     protected PointFieldRenderingParams params;
 
-    private boolean selectBySubsets;
     private static final String[] tableHeader = new String[]{"subset name", "size", "show"};
     private final DefaultTableModel subsetModel;
     private Object[][] tableContent = null;
@@ -82,6 +81,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
                 }
             }
         });
+        subsetSelectorPane.setVisible(false);
+        componentSubrangeUI.setVisible(false);
     }
 
     /**
@@ -357,8 +358,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
             params.setSelectBy(SUBSET);
         else if (byCmpRangeBtn.isSelected())
             params.setSelectBy(COMPONENT);
-        
         updateSelectionWidgets();    
+        params.fireStateChanged(RenderEvent.GEOMETRY);
     }
     
     private void updateSelectionWidgets()
@@ -371,6 +372,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     public void setParams(PointFieldRenderingParams params)
     {
         this.params = params;
+        updateDataValuesFromParams();
+        params.setGui(this);
         componentSubrangeUI.setComponentValue(params.getValRange());
     }
 
@@ -381,9 +384,9 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     
     public void updateDataValuesFromParams()
     {
-        selectBySubsets = params.getSubsetNames() != null && params.getSubsetNames().length > 0;
-        bySubsetsBtn.setVisible(selectBySubsets);
-        if (selectBySubsets) {
+        renderedPointsSlider.setAll(1, params.getnFieldNodes(), params.getNNodes());
+        if (params.getSubsetNames() != null && params.getSubsetNames().length > 0) {
+            bySubsetsBtn.setVisible(true);
             int nSubsets = params.getSubsetNames().length;
             tableContent = new Object[nSubsets][3];
             for (int i = 0; i < nSubsets; i++) {
@@ -392,18 +395,17 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
                 tableContent[i][2] = params.getSubsetActive()[i];
             }
             subsetModel.setDataVector(tableContent, tableHeader);
-            subsetTable.repaint();
-            selectorPanel.setVisible(true);
-            updateSelectionWidgets();    
+            subsetTable.setModel(subsetModel);
+            subsetSelectorPane.repaint();
             bySubsetsBtn.setSelected(params.getSelectBy() == SUBSET);
         }
+        else {
+            if (params.getSelectBy() == SUBSET)
+                params.setSelectBy(INDEX);
+            bySubsetsBtn.setVisible(false);
+        }
+        updateSelectionWidgets();    
     }
-
-    public void setNodes(long nFieldNodes, long nNodes)
-    {
-        renderedPointsSlider.setAll(1, nFieldNodes, nNodes);
-    }
-    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.ButtonGroup buttonGroup1;
     protected javax.swing.JRadioButton byCmpRangeBtn;

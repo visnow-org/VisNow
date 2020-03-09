@@ -135,11 +135,11 @@ public class ReadLAS extends OutFieldVisualizationModule
             outIrregularField = createLASGeometry(p.get(FILENAME), progressAgent);
 
             if (outIrregularField != null) {
-                outPointField = new PointField(outField.getNNodes());
-                outPointField.setCoords(outField.getCoords());
-                for (DataArray component : outField.getComponents())
+                outPointField = new PointField(outIrregularField.getNNodes());
+                outPointField.setCoords(outIrregularField.getCoords());
+                for (DataArray component : outIrregularField.getComponents())
                     outPointField.addComponent(component.cloneShallow());
-                outPointField.setCurrentTime(outField.getCurrentTime());
+                outPointField.setCurrentTime(outIrregularField.getCurrentTime());
                 setOutputValue("pointsField", new VNPointField(outPointField));
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
             } else {

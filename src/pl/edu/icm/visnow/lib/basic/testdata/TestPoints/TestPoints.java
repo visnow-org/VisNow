@@ -96,7 +96,7 @@ public class TestPoints extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(POINT_COUNT, 100000),
+            new Parameter<>(POINT_COUNT, 100000L),
             new Parameter<>(SUBSETS, true),};
     }
 
@@ -108,23 +108,25 @@ public class TestPoints extends OutFieldVisualizationModule
 
     public void createTestPoints(Parameters p)
     {
-        int nPoints = p.get(POINT_COUNT);
+        long nPoints = p.get(POINT_COUNT);
         outField = new PointField(nPoints);
         outPointField = (PointField) outField;
         FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
         FloatLargeArray data   = new FloatLargeArray(nPoints, false);
         FloatLargeArray rData  = new FloatLargeArray(nPoints, false);
         FloatLargeArray vData  = new FloatLargeArray((long) nPoints * 3, false);
+        float[] c = {1, 1, -1};
         if (p.get(SUBSETS)) {
             UnsignedByteLargeArray sArray = new UnsignedByteLargeArray(nPoints);
             for (long i = 0; i < nPoints; i++) {
-                float r = 0;
-                for (long j = 0; j < 3; j++) {
+                float r = 0, s = 0;
+                for (int j = 0; j < 3; j++) {
                     float t = (float) random() - .5f;
                     coords.setFloat(3 * i + j, t);
                     r += t * t;
+                    s += c[j] * t * t;
                 }
-                rData.setFloat(i, 4 * r);
+                rData.setFloat(i, 4 * s);
                 vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);

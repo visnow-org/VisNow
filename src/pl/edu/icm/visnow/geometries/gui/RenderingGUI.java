@@ -54,6 +54,7 @@ import javax.swing.ListCellRenderer;
 import javax.swing.plaf.basic.BasicComboPopup;
 import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.FieldType;
 import pl.edu.icm.visnow.geometries.parameters.PointFieldRenderingParams;
 import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
@@ -67,13 +68,13 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class RenderingGUI extends javax.swing.JPanel
 {
-    public enum FieldType {POINT, REGULAR, IRREGULAR};
     private static final Logger LOGGER = Logger.getLogger(RenderingGUI.class);
     
     protected static ImageIcon[] modeIcons = null;
 
     protected RenderingParams renderingParams = new RenderingParams();
     protected PointFieldRenderingParams pointFieldRenderingParams = new PointFieldRenderingParams();
+    protected FieldType type;
     protected int nDims = 3;
     protected int cellDim = 2;
     protected boolean renderingRegularField = true;
@@ -343,12 +344,13 @@ public class RenderingGUI extends javax.swing.JPanel
         displayContentPanel.setVisible(!rf3d);
         surfacePanel.setVisible(!rf3d);
         edgesPanel.setVisible(!rf3d);
-        maskPanel.setVisible(!rf3d);
+        maskPanel.setVisible(!rf3d && type != FieldType.FIELD_POINT);
     }
     
     public void setFieldType(FieldType type, int dim)
     {
-        renderingRegularField = type == FieldType.REGULAR;
+        this.type = type;
+        renderingRegularField = type == FieldType.FIELD_REGULAR;
         if (renderingRegularField) {
            lineCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no lines", "lines" }));
            pointCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "no points", "points" }));
@@ -360,18 +362,17 @@ public class RenderingGUI extends javax.swing.JPanel
         imageBox.setVisible(renderingRegularField);
         outlineBox.setVisible(!renderingRegularField);
         setCellDim(dim);
-        generalRenderingPanel.setVisible(type == FieldType.IRREGULAR || type == FieldType.REGULAR && dim < 3);
-        surfacePanel.setVisible(type == FieldType.IRREGULAR || type == FieldType.REGULAR && dim == 2);
-        edgesPanel.setVisible(type == FieldType.IRREGULAR);
-        pointFieldPanel.setVisible(type == FieldType.POINT);
-        maskPanel.setVisible(type != FieldType.POINT);
-        setRegularField3D(type == FieldType.REGULAR && dim ==3);
+        generalRenderingPanel.setVisible(type == FieldType.FIELD_IRREGULAR || type == FieldType.FIELD_REGULAR && dim < 3);
+        surfacePanel.setVisible(type == FieldType.FIELD_IRREGULAR || type == FieldType.FIELD_REGULAR && dim == 2);
+        edgesPanel.setVisible(type == FieldType.FIELD_IRREGULAR);
+        pointFieldPanel.setVisible(type == FieldType.FIELD_POINT);
+        maskPanel.setVisible(type != FieldType.FIELD_POINT);
+        setRegularField3D(type == FieldType.FIELD_REGULAR && dim ==3);
     }
     
     public void setRenderingParams(RenderingParams renderingParams)
     {
         this.renderingParams = renderingParams;
-        pointFieldPanel.setParams(pointFieldRenderingParams);
         updateDataValuesFromParams();
     }
     

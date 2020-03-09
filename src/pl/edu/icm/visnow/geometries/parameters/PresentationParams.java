@@ -46,13 +46,13 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.FieldType;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.RegularFieldSchema;
 import pl.edu.icm.visnow.engine.core.ParameterName;
 import pl.edu.icm.visnow.geometries.gui.PresentationGUI;
-import pl.edu.icm.visnow.geometries.gui.RenderingGUI;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
 
@@ -254,7 +254,7 @@ public class PresentationParams
                 @Override
                 public void run()
                 {
-                    ui.getRenderingGUI().setFieldType(RenderingGUI.FieldType.REGULAR, dim);
+                    ui.getRenderingGUI().setFieldType(FieldType.FIELD_REGULAR, dim);
                     ui.setPresentationParams(thisParams);
                     ui.updateParams();
                 }
@@ -309,7 +309,7 @@ public class PresentationParams
                 @Override
                 public void run()
                 {
-                    ui.getRenderingGUI().setFieldType(RenderingGUI.FieldType.IRREGULAR, 3);
+                    ui.getRenderingGUI().setFieldType(FieldType.FIELD_IRREGULAR, 3);
                     ui.setPresentationParams(PresentationParams.this);
                     PresentationParams.this.active = oldActive;
                     PresentationParams.this.renderingParams.setActive(active);
@@ -343,7 +343,7 @@ public class PresentationParams
                 @Override
                 public void run()
                 {
-                    ui.getRenderingGUI().setFieldType(RenderingGUI.FieldType.POINT, dim);
+                    ui.getRenderingGUI().setFieldType(FieldType.FIELD_POINT, 0);
                     ui.setPresentationParams(thisParams);
                     ui.updateParams();
                 }

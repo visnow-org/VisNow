@@ -44,13 +44,14 @@ import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
 import org.jogamp.java3d.PointArray;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
@@ -78,11 +79,15 @@ public class PointFieldGeometry extends FieldGeometry
     protected long[] indices;
     protected float[] coords;
     protected byte[] colors;
-    protected PointFieldRenderingParams fieldRenderingParams;
+    protected PointFieldRenderingParams dispParams;
     protected RenderEventListener renderEventListener;
     protected PointArray nodeArr = null;
     protected IndexedLineStripArray boxArr = null;
 
+    private long nPoints;
+    private int preferredNNodes = 1;
+    private double ratio = 1;
+    
     public PointFieldGeometry(String name)
     {
         super(name);
@@ -125,9 +130,9 @@ public class PointFieldGeometry extends FieldGeometry
         this.dataMappingParams    = presentationParams.getDataMappingParams();
         this.dataMappingParams.addRenderEventListener(renderEventListener);
         this.transformParams      = presentationParams.getTransformParams();
-        this.fieldRenderingParams = presentationParams.getPointFieldParams();
-        this.appearance           = fieldRenderingParams.getAppearance();
-        this.fieldRenderingParams.addRenderEventListener(renderEventListener);
+        this.dispParams = presentationParams.getPointFieldParams();
+        this.appearance           = dispParams.getAppearance();
+        this.dispParams.addRenderEventListener(renderEventListener);
     }
 
     @Override
@@ -136,156 +141,113 @@ public class PointFieldGeometry extends FieldGeometry
         return field;
     }
 
-    public boolean setField(Field inField, boolean createParams)
-    {
-        return setField(inField);
-    }
-
     @Override
     public boolean setField(Field inField)
     {
         if (inField == null)
             return false;
         field = inField;
-        fieldRenderingParams.setFieldSchema(field.getSchema());
-        if (inField.getComponent("subsets") != null && inField.getComponent("subsets").getUserData() != null) {
-            int nSubsets = inField.getComponent("subsets").getUserData().length;
-            String[] subsetNames = inField.getComponent("subsets").getUserData();
-            long[]   subsetSizes = new long[nSubsets];
-            Arrays.fill(subsetSizes, 0);
-            UnsignedByteLargeArray subsets = inField.getComponent("subsets").getRawByteArray();
-            for (long i = 0; i < inField.getNNodes(); i++) 
-                subsetSizes[subsets.getInt(i)] += 1;
-            fieldRenderingParams.setMap(subsetNames, subsetSizes);
-        }
-        else 
-            fieldRenderingParams.setMap(null, null);
+        dispParams.setField(field);
         return true;
     }
-
-    private void generateNodeIndicesBySubsets()
-    {
-        long nNodes = field.getNNodes();
-        int maxNNodePoints = (int)fieldRenderingParams.getNNodes();
-        boolean[] activeSubsets = fieldRenderingParams.getSubsetActive();
-        long[]    subsetSizes   = fieldRenderingParams.getSubsetSizes();
-        UnsignedByteLargeArray sets = field.getComponent("subsets") .getRawByteArray();
-        boolean selectedSubsets = false;
-        if (activeSubsets != null)
-            for (int i = 0; i < activeSubsets.length; i++) 
-                if (activeSubsets[i])
-                    selectedSubsets = true;
-        long selNodes = 0;
-        if (selectedSubsets) {
-            for (int i = 0; i < activeSubsets.length; i++) 
-                selNodes += subsetSizes[i];
-            if (maxNNodePoints > selNodes)
-                maxNNodePoints = (int)selNodes;
-        }
-        else
-            selNodes = nNodes;
-        
-    }
     
-    private void generateNodeIndicesByRange()
+    
+    private void estimateDisplayRatio()
     {
-        long nNodes = field.getNNodes();
-        int maxNNodePoints = (int)fieldRenderingParams.getNNodes();
-        long from = (fieldRenderingParams.getFrom() * nNodes) / 100;
-        long to = (fieldRenderingParams.getTo() * nNodes) / 100;
-        if (maxNNodePoints > (to - from))
-            maxNNodePoints = (int)(to - from);
-        long[] gl = new long[maxNNodePoints];
-        nNodePoints = 0;
-        Arrays.fill(gl, -1);
-        if (maxNNodePoints >= nNodes) {
-            for (int i = 0; i < nNodes; i ++) 
-                gl[i] = i;
-            nNodePoints = (int)nNodes;
-        }
-        else {
-            boolean dense = maxNNodePoints >  nNodes / 2;
-            long nPointsToDraw = dense ? nNodes - maxNNodePoints : maxNNodePoints;
-            int drawnPoints = 0;
-            ByteLargeArray drawn = new ByteLargeArray(nNodes, true);
-            while (drawnPoints < nPointsToDraw) {
-                long d = from + (long)((to - from) * Math.random());
-                if (drawn.getByte(d) == 0) {
-                    drawn.setByte(d, (byte)1);
-                    drawnPoints += 1;
+        nPoints = field.getNNodes();
+        preferredNNodes = (int)dispParams.getNNodes();
+        ratio = 1;
+        long n = 0;
+        switch (dispParams.getSelectBy()) {
+        case INDEX:
+            n = ((dispParams.getTo() - dispParams.getFrom()) * nPoints) / 100;
+            ratio = (double)preferredNNodes / n;
+            break;
+        case SUBSET:
+            boolean[] activeSubsets = dispParams.getSubsetActive();
+            long[] subsetSizes   = dispParams.getSubsetSizes();
+            for (int i = 0; i < activeSubsets.length; i++) 
+                n += subsetSizes[i];
+            ratio = (double)preferredNNodes / n;
+            break;
+        case COMPONENT:
+            DataArray da = field.getComponent(dispParams.getValRange().getComponentName());
+            int vlen = da.getVectorLength();
+            n = 0;
+            LargeArray data = da.getRawArray();
+            float low = dispParams.getValRange().getLow();
+            float up  = dispParams.getValRange().getUp();
+            for (long i = 0; i < nPoints; i++) {
+                float val = 0;
+                if (vlen == 1)
+                    val = data.getFloat(i);
+                else {
+                    for (int j = 0; j < vlen; j++) 
+                        val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
+                    val = (float)Math.sqrt(val);
                 }
+                if (val <= up && val >= low)
+                    n += 1;
             }
-            byte test = dense ? 0 : (byte)1;
-            for (long i = from; i < to && nNodePoints < gl.length; i++)
-                if (drawn.getByte(i) == test) {
-                    gl[nNodePoints] = i;
-                    nNodePoints += 1;
-                }
+            ratio = (double)preferredNNodes / n;
         }
-        indices = new long[nNodePoints];
-        System.arraycopy(gl, 0, indices, 0, nNodePoints);
-        
+        if (ratio > 1) {
+            ratio = 1;
+            preferredNNodes = (int)n;
+        }
     }
     
     private void generateNodeIndices()
     {
-        long nNodes = field.getNNodes();
-        int maxNNodePoints = (int)fieldRenderingParams.getNNodes();
-        long from = (fieldRenderingParams.getFrom() * nNodes) / 100;
-        long to = (fieldRenderingParams.getTo() * nNodes) / 100;
-        if (maxNNodePoints > (to - from))
-            maxNNodePoints = (int)(to - from);
-        boolean[] activeSubsets = fieldRenderingParams.getSubsetActive();
-        long[]    subsetSizes   = fieldRenderingParams.getSubsetSizes();
-        UnsignedByteLargeArray sets = field.getComponent("subsets") != null ? 
-                                      field.getComponent("subsets").getRawByteArray() :
-                                      null;
-        boolean selectedSubsets = false;
-        if (activeSubsets != null)
-            for (int i = 0; i < activeSubsets.length; i++) 
-                if (activeSubsets[i])
-                    selectedSubsets = true;
-        long selNodes = 0;
-        if (selectedSubsets) {
-            for (int i = 0; i < activeSubsets.length; i++) 
-                selNodes += subsetSizes[i];
-            if (maxNNodePoints > selNodes)
-                maxNNodePoints = (int)selNodes;
-        }
-        else
-            selNodes = nNodes;
-        long[] gl = new long[maxNNodePoints];
+        estimateDisplayRatio();
+        
+        long[] gl = new long[preferredNNodes];
         nNodePoints = 0;
         Arrays.fill(gl, -1);
-        if (maxNNodePoints >= selNodes) {
-            for (long i = 0; i < nNodes; i ++) 
-                if (!selectedSubsets || activeSubsets[sets.getInt(i)]) {
-                gl[nNodePoints] = i;
-                nNodePoints += 1;
-            }
-        }
-        else {
-            boolean dense = maxNNodePoints >  nNodes / 2;
-            long nPointsToDraw = dense ? nNodes - maxNNodePoints : maxNNodePoints;
-            int drawnPoints = 0;
-            ByteLargeArray drawn = new ByteLargeArray(selNodes, true);
-            while (drawnPoints < nPointsToDraw) {
-                long d = from + (long)((to - from) * Math.random());
-                if (drawn.getByte(d) == 0) {
-                    drawn.setByte(d, (byte)1);
-                    drawnPoints += 1;
-                }
-            }
-            byte test = dense ? 0 : (byte)1;
-            for (long i = from; i < to && nNodePoints < gl.length; i++)
-                if (drawn.getByte(i) == test) {
+        
+        switch (dispParams.getSelectBy()) {
+        case INDEX:
+            for (long i = (long)(dispParams.getFrom() * nPoints) /100; 
+                      i < (long)(dispParams.getTo() * nPoints) / 100 && nNodePoints < gl.length; 
+                      i++)
+                if (Math.random() < ratio) {
                     gl[nNodePoints] = i;
                     nNodePoints += 1;
                 }
+            break;
+        case SUBSET:
+            UnsignedByteLargeArray sets = field.getComponent("subsets").getRawByteArray();
+            boolean[] activeSubsets = dispParams.getSubsetActive();
+            for (long i = 0; i < nPoints && nNodePoints < gl.length; i++) 
+                if (activeSubsets[sets.getInt(i)] && Math.random() < ratio) {
+                    gl[nNodePoints] = i;
+                    nNodePoints += 1;
+                }
+            break;
+        case COMPONENT:
+            DataArray da = field.getComponent(dispParams.getValRange().getComponentName());
+            int vlen = da.getVectorLength();
+            LargeArray data = da.getRawArray();
+            float low = dispParams.getValRange().getLow();
+            float up  = dispParams.getValRange().getUp();
+            for (long i = 0; i < nPoints; i++) {
+                float val = 0;
+                if (vlen == 1)
+                    val = data.getFloat(i);
+                else {
+                    for (int j = 0; j < vlen; j++) 
+                        val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
+                    val = (float)Math.sqrt(val);
+                }
+                if (val <= up && val >= low && nNodePoints < gl.length) {
+                    gl[nNodePoints] = i;
+                    nNodePoints += 1;
+                }
+             }
+             break;
         }
         indices = new long[nNodePoints];
         System.arraycopy(gl, 0, indices, 0, nNodePoints);
-        
     }
 
     public void generateColoredNodes()
@@ -308,7 +270,7 @@ public class PointFieldGeometry extends FieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new PointArray((int) nNodes,
+        nodeArr = new PointArray((int) nPoints,
                                  GeometryArray.COORDINATES);
         setStandardCapabilities(nodeArr);
         if (detach)
@@ -358,7 +320,7 @@ public class PointFieldGeometry extends FieldGeometry
         boolean detach = geometry.postdetach();
         if (colors == null || colors.length != 4 * nNodePoints)
             colors = new byte[4 * nNodePoints];
-        ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, fieldRenderingParams.getColor3f(), colors);
+        ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, dispParams.getColor3f(), colors);
         ColorMapper.mapTransparencyIndexed(field, dataMappingParams.getTransparencyParams(), indices, colors);
         if (nodeArr != null)
             nodeArr.setColors(0, colors);
@@ -381,7 +343,7 @@ public class PointFieldGeometry extends FieldGeometry
     public void updateShapes()
     {
         boolean detach = geometry.postdetach();
-        updateGeometry(fieldRenderingParams.isOutline());
+        updateGeometry(dispParams.isOutline());
         if (geometries.getParent() == null)
             transformedGeometries.addChild(geometries);
         if (transformedGeometries.getParent() == null)
@@ -478,7 +440,7 @@ public class PointFieldGeometry extends FieldGeometry
             case DataMappingParams.UNCOLORED:
                 break;
         }
-        appearance = fieldRenderingParams.getAppearance();
+        appearance = dispParams.getAppearance();
         appearance.setUserData(this);
         lineAppearance = appearance;
         
@@ -489,8 +451,8 @@ public class PointFieldGeometry extends FieldGeometry
             appearance.getMaterial().setSpecularColor(dataMappingParams.getDefaultColor());
         }
 
-        lineAppearance.getColoringAttributes().setColor(fieldRenderingParams.getColor3f());
-        lineAppearance.setLineAttributes(fieldRenderingParams.getAppearance().getLineAttributes());
+        lineAppearance.getColoringAttributes().setColor(dispParams.getColor3f());
+        lineAppearance.setLineAttributes(dispParams.getAppearance().getLineAttributes());
         if (dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED)
             updateColors();
         pointShape.setAppearance(lineAppearance);
@@ -559,7 +521,7 @@ public class PointFieldGeometry extends FieldGeometry
     {
         if (ignoreUpdate)
             return;
-        dataMappingParams.setParentObjectSize((int) nNodes);
+        dataMappingParams.setParentObjectSize((int) nPoints);
         updateShapes();
     }
 
