@@ -65,7 +65,8 @@ public class MovieCreationPanel extends javax.swing.JPanel
     private int height = 0;
     private String currentFrameFileName = null;
     private int[][] resolutions
-        = {{640, 480},
+        = {{-1, -1}, //dummy values corresponding to "choose resolution ..." entry
+           {640, 480},
            {800, 600},
            {1024, 768},
            {1600, 1200},
@@ -122,14 +123,10 @@ public class MovieCreationPanel extends javax.swing.JPanel
         jPanel1 = new javax.swing.JPanel();
         jpegToggle = new javax.swing.JRadioButton();
         pngToggle = new javax.swing.JRadioButton();
-        widthField = new javax.swing.JTextField();
-        jLabel3 = new javax.swing.JLabel();
-        heightField = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         qualitySlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
 
-        dirChooser.setCurrentDirectory(new java.io.File("C:\\tmp"));
+        dirChooser.setCurrentDirectory(new java.io.File("/tmp"));
         dirChooser.setDialogTitle("movie work directory");
         dirChooser.setFileSelectionMode(javax.swing.JFileChooser.DIRECTORIES_ONLY);
 
@@ -139,7 +136,6 @@ public class MovieCreationPanel extends javax.swing.JPanel
         jPanel3.setLayout(new java.awt.BorderLayout());
 
         mpegSysOutLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        mpegSysOutLabel.setText("jLabel5");
         mpegSysOutLabel.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         mpegSysOutLabel.setMaximumSize(new java.awt.Dimension(300, 400));
         jPanel3.add(mpegSysOutLabel, java.awt.BorderLayout.CENTER);
@@ -186,7 +182,6 @@ public class MovieCreationPanel extends javax.swing.JPanel
 
         mpegSysErrLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         mpegSysErrLabel.setForeground(new java.awt.Color(153, 0, 0));
-        mpegSysErrLabel.setText("jLabel5");
         mpegSysErrLabel.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         mpegSysErrLabel.setMaximumSize(new java.awt.Dimension(300, 400));
         jPanel4.add(mpegSysErrLabel, java.awt.BorderLayout.CENTER);
@@ -201,12 +196,11 @@ public class MovieCreationPanel extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         mpegInfoFrame.getContentPane().add(jScrollPane2, gridBagConstraints);
 
-        setMinimumSize(new java.awt.Dimension(373, 300));
-        setPreferredSize(new java.awt.Dimension(567, 300));
         setLayout(new java.awt.GridBagLayout());
 
         storeToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         storeToggle.setText("store frames");
+        storeToggle.setEnabled(false);
         storeToggle.setMargin(new java.awt.Insets(2, 2, 2, 2));
         storeToggle.addActionListener(new java.awt.event.ActionListener()
         {
@@ -258,6 +252,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
 
         compileButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         compileButton.setText("compile movie");
+        compileButton.setEnabled(false);
         compileButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -323,9 +318,8 @@ public class MovieCreationPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(jPanel2, gridBagConstraints);
 
-        resolutionsCombo.setMaximumRowCount(10);
-        resolutionsCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "vga (640x480)", "svga (800x600)", "xga (1024x768)", "uxga (1600x1200)", "sxga (1280x1024)", "480p (852x480)", "720p (1280x720)", "1080p (1920x1080)", "1440p (2560x1440)", "4k (3840x2160)" }));
-        resolutionsCombo.setSelectedIndex(7);
+        resolutionsCombo.setMaximumRowCount(11);
+        resolutionsCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "choose resolution ...", "vga (640x480)", "svga (800x600)", "xga (1024x768)", "uxga (1600x1200)", "sxga (1280x1024)", "480p (852x480)", "720p (1280x720)", "1080p (1920x1080)", "1440p (2560x1440)", "4k (3840x2160)" }));
         resolutionsCombo.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "movie resolution", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
         resolutionsCombo.setPreferredSize(new java.awt.Dimension(140, 48));
         resolutionsCombo.addActionListener(new java.awt.event.ActionListener()
@@ -348,83 +342,26 @@ public class MovieCreationPanel extends javax.swing.JPanel
         jpegToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jpegToggle.setSelected(true);
         jpegToggle.setText("jpeg");
+        jpegToggle.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(4, 25, 0, 0);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 3, 0);
         jPanel1.add(jpegToggle, gridBagConstraints);
 
         pngToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         pngToggle.setText("png");
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(4, 25, 0, 0);
-        jPanel1.add(pngToggle, gridBagConstraints);
-
-        widthField.setText("1920");
-        widthField.addFocusListener(new java.awt.event.FocusAdapter()
-        {
-            public void focusLost(java.awt.event.FocusEvent evt)
-            {
-                widthFieldFocusLost(evt);
-            }
-        });
-        widthField.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                widthFieldActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
-        jPanel1.add(widthField, gridBagConstraints);
-
-        jLabel3.setText("width");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 4);
-        jPanel1.add(jLabel3, gridBagConstraints);
-
-        heightField.setText("1080");
-        heightField.addFocusListener(new java.awt.event.FocusAdapter()
-        {
-            public void focusLost(java.awt.event.FocusEvent evt)
-            {
-                heightFieldFocusLost(evt);
-            }
-        });
-        heightField.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                heightFieldActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
-        jPanel1.add(heightField, gridBagConstraints);
-
-        jLabel4.setText("height");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 4);
-        jPanel1.add(jLabel4, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 3, 0);
+        jPanel1.add(pngToggle, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -483,44 +420,45 @@ public class MovieCreationPanel extends javax.swing.JPanel
 
     private void compileButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_compileButtonActionPerformed
     {//GEN-HEADEREND:event_compileButtonActionPerformed
-        int mwidth = resolutions[resolutionsCombo.getSelectedIndex()][0];
-        int mheight = resolutions[resolutionsCombo.getSelectedIndex()][1];
-        int crf = qualitySlider.getValue().intValue();
-        String fileName = jpegToggle.isSelected() ? "%06d.jpg " : "%06d.png ";
-        cmdline = "ffmpeg -i " + baseWorkFileName + fileName
-                + "-c:v libx264 -crf " + crf + " "
-                + "-vf scale=" + mwidth + "x" + mheight + " "
-                + "-y " + workDir + File.separator + movieNameField.getText();
-        mpegInfoFrame.setSize(500, 300);
-        mpegInfoFrame.setVisible(true);
-        new Thread(() -> {
-            String line;
-            StringBuilder outStr = new StringBuilder("<html><font color=\"blue\">executing </font> " + cmdline);
-            StringBuilder errStr = new StringBuilder("<html>");
-            mpegSysOutLabel.setText(outStr.toString() + "</html>");
-            Process p;
-            try {
-                p = Runtime.getRuntime().exec(cmdline);
-            } catch (Throwable ex) {
-                mpegSysErrLabel.setText("<html>An exception occurred while executing " + cmdline + "</html>");
-                return;
-            }
-            try (BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-                    BufferedReader errorInput = new BufferedReader(new InputStreamReader(p.getErrorStream()))) {
-                while ((line = input.readLine()) != null) {
-                    outStr.append("<p>").append(line);
-                    mpegSysOutLabel.setText(outStr.toString() + "</html>");
-                }
-                while ((line = errorInput.readLine()) != null) {
-                    errStr.append("<p>").append(line);
-                    mpegSysErrLabel.setText(errStr.toString() + "</html>");
-                }
-                outStr.append("<p><font color=\"blue\">exit ").append(p.exitValue()).append("</font>");
+        int idx = resolutionsCombo.getSelectedIndex();
+        if(idx > 0) {
+            int crf = qualitySlider.getValue().intValue();
+            String fileName = jpegToggle.isSelected() ? "%06d.jpg " : "%06d.png ";
+            cmdline = "ffmpeg -i " + baseWorkFileName + fileName
+                    + "-c:v libx264 -crf " + crf + " "
+                    + "-vf scale=" + width + "x" + height + " "
+                    + "-y " + workDir + File.separator + movieNameField.getText();
+            mpegInfoFrame.setSize(500, 300);
+            mpegInfoFrame.setVisible(true);
+            new Thread(() -> {
+                String line;
+                StringBuilder outStr = new StringBuilder("<html><font color=\"blue\">executing </font> " + cmdline);
+                StringBuilder errStr = new StringBuilder("<html>");
                 mpegSysOutLabel.setText(outStr.toString() + "</html>");
-            } catch (Throwable err) {
-                mpegSysErrLabel.setText("<html>An exception occurred while executing " + cmdline + "</html>");
-            }
-        }).start();
+                Process p;
+                try {
+                    p = Runtime.getRuntime().exec(cmdline);
+                } catch (Throwable ex) {
+                    mpegSysErrLabel.setText("<html>An exception occurred while executing " + cmdline + "</html>");
+                    return;
+                }
+                try (BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+                        BufferedReader errorInput = new BufferedReader(new InputStreamReader(p.getErrorStream()))) {
+                    while ((line = input.readLine()) != null) {
+                        outStr.append("<p>").append(line);
+                        mpegSysOutLabel.setText(outStr.toString() + "</html>");
+                    }
+                    while ((line = errorInput.readLine()) != null) {
+                        errStr.append("<p>").append(line);
+                        mpegSysErrLabel.setText(errStr.toString() + "</html>");
+                    }
+                    outStr.append("<p><font color=\"blue\">exit ").append(p.exitValue()).append("</font>");
+                    mpegSysOutLabel.setText(outStr.toString() + "</html>");
+                } catch (Throwable err) {
+                    mpegSysErrLabel.setText("<html>An exception occurred while executing " + cmdline + "</html>");
+                }
+            }).start();
+        }
     }//GEN-LAST:event_compileButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_clearButtonActionPerformed
@@ -531,17 +469,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
     private void storeToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_storeToggleActionPerformed
     {//GEN-HEADEREND:event_storeToggleActionPerformed
         if (storeToggle.isSelected()) {
-            int w = 800, h = 600;
-            try {
-                w = Integer.parseInt(widthField.getText());
-                h = Integer.parseInt(heightField.getText());
-            } catch (Exception exception) {
-            }
-
-            if (width != w || height != h)
-                currentFrame = 0;
-            width = w;
-            height = h;
+            currentFrame = 0;
             Dimension size = new Dimension(width, height);
             panel.setMinimumSize(size);
             panel.setMaximumSize(size);
@@ -578,26 +506,21 @@ public class MovieCreationPanel extends javax.swing.JPanel
 
     private void resolutionsComboActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resolutionsComboActionPerformed
     {//GEN-HEADEREND:event_resolutionsComboActionPerformed
-        widthField.setText("" + resolutions[resolutionsCombo.getSelectedIndex()][0]);
-        heightField.setText("" + resolutions[resolutionsCombo.getSelectedIndex()][1]);
-        updatePanelSize();
+        int idx = resolutionsCombo.getSelectedIndex();
+        if (idx > 0) {
+            width = resolutions[idx][0];
+            height = resolutions[idx][1];
+            updatePanelSize();
+            storeToggle.setEnabled(true);
+            compileButton.setEnabled(true);
+        }
+        else {
+            width = -1;
+            height = -1;
+            storeToggle.setEnabled(false);
+            compileButton.setEnabled(false);
+        }
     }//GEN-LAST:event_resolutionsComboActionPerformed
-
-    private void widthFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_widthFieldActionPerformed
-        updatePanelSize();
-    }//GEN-LAST:event_widthFieldActionPerformed
-
-    private void heightFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_heightFieldActionPerformed
-        updatePanelSize();
-    }//GEN-LAST:event_heightFieldActionPerformed
-
-    private void widthFieldFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_widthFieldFocusLost
-        updatePanelSize();
-    }//GEN-LAST:event_widthFieldFocusLost
-
-    private void heightFieldFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_heightFieldFocusLost
-        updatePanelSize();
-    }//GEN-LAST:event_heightFieldFocusLost
 
     private void clearAndCloseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_clearAndCloseButtonActionPerformed
     {//GEN-HEADEREND:event_clearAndCloseButtonActionPerformed
@@ -667,11 +590,8 @@ public class MovieCreationPanel extends javax.swing.JPanel
     private javax.swing.JLabel currentFileLabel;
     private javax.swing.JFileChooser dirChooser;
     private javax.swing.ButtonGroup formatGroup;
-    private javax.swing.JTextField heightField;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
@@ -687,36 +607,21 @@ public class MovieCreationPanel extends javax.swing.JPanel
     private pl.edu.icm.visnow.gui.widgets.ExtendedSlider qualitySlider;
     private javax.swing.JComboBox resolutionsCombo;
     private javax.swing.JToggleButton storeToggle;
-    private javax.swing.JTextField widthField;
     private javax.swing.JButton workDirButton;
     // End of variables declaration//GEN-END:variables
     private void updatePanelSize()
     {
-        int w = width;
-        int h = height;
-        try {
-            w = Integer.parseInt(widthField.getText());
-            h = Integer.parseInt(heightField.getText());
-        } catch (Exception exception) {
-            widthField.setText("" + width);
-            heightField.setText("" + height);
+        if(width > 0 && height > 0) {
+            Dimension size = new Dimension(width, height);
+            panel.setMinimumSize(size);
+            panel.setMaximumSize(size);
+            panel.setPreferredSize(size);
+            panel.setSize(size);
+            Container p = panel.getParent();
+            while (!(p instanceof Window)) {
+                p = p.getParent();
+            }
+            ((Window) p).pack();
         }
-
-        if (width == w && height == h) {
-            return;
-        }
-        width = w;
-        height = h;
-        Dimension size = new Dimension(width, height);
-        panel.setMinimumSize(size);
-        panel.setMaximumSize(size);
-        panel.setPreferredSize(size);
-        panel.setSize(size);
-        Container p = panel.getParent();
-        while (!(p instanceof Window)) {
-            p = p.getParent();
-        }
-        ;
-        ((Window) p).pack();
     }
 }
