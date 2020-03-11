@@ -42,13 +42,19 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
+import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
+import pl.edu.icm.visnow.lib.utils.field.PointToIrregular;
+import pl.edu.icm.visnow.lib.utils.field.RegularToIrregular;
 
 /**
  *
@@ -60,12 +66,13 @@ public class FieldAccumulator extends OutFieldVisualizationModule
 {
 
     private GUI computeUI = null;
-    protected IrregularField inField = null;
+    protected IrregularField inIrregularField = null;
     protected Params params;
     protected boolean fromGUI = false;
     protected int current = 0;
     protected boolean separate = false;
     protected int[][] outSNDS;
+    protected VNField input = null;
 
     public FieldAccumulator()
     {
@@ -110,31 +117,41 @@ public class FieldAccumulator extends OutFieldVisualizationModule
             }
         return sNDS;
     }
+    
+    private IrregularField convertToIrregular(VNField input)
+    {
+        if (input instanceof VNIrregularField)
+            return(IrregularField) input.getField();
+        else if (input instanceof VNPointField)
+            return PointToIrregular.convert((PointField)input.getField());
+        else if (input instanceof VNRegularField)
+            return RegularToIrregular.convert((RegularField)input.getField());
+        else
+            return null;
+    }
    
     @Override
     public void onActive()
     {
         if (getInputFirstValue("inField") == null || !params.accumulating())
             return;
+        inIrregularField = convertToIrregular((VNField) getInputFirstValue("inField"));
         if (outIrregularField == null || params.resetting()) {
             params.setReset(false);
-            VNField input = ((VNField) getInputFirstValue("inField"));
-            inField = (IrregularField) input.getField();
-            if (inField != null) {
-                outIrregularField = inField.cloneDeep();
+            if (inIrregularField != null) {
+                outIrregularField = inIrregularField.cloneDeep();
                 outIrregularField.removeComponents();
-                for (int i = 0; i < inField.getNComponents(); i++)
-                    if (inField.getComponent(i).isNumeric())
-                        outIrregularField.addComponent(inField.getComponent(i).cloneShallow());
+                for (int i = 0; i < inIrregularField.getNComponents(); i++)
+                    if (inIrregularField.getComponent(i).isNumeric())
+                        outIrregularField.addComponent(inIrregularField.getComponent(i).cloneShallow());
                 outSNDS = getNumericDataSchema(outIrregularField);
             }
             current = 0;
-        } else {
-            VNField input = ((VNField) getInputFirstValue("inField"));
-            IrregularField newInField = (IrregularField) input.getField();
-            if (newInField == null || newInField.getNNodes() < 1)
+        } else if (input != ((VNField) getInputFirstValue("inField"))) {
+            inIrregularField = convertToIrregular(input);
+            if (inIrregularField == null || inIrregularField.getNNodes() < 1)
                 return;
-            int[][] inSNDS = getNumericDataSchema(newInField);
+            int[][] inSNDS = getNumericDataSchema(inIrregularField);
             if (outSNDS != null) {
                 if (outSNDS.length != inSNDS.length)
                     return;
@@ -143,11 +160,14 @@ public class FieldAccumulator extends OutFieldVisualizationModule
                         return;
             }
             current += 1;
-            if (newInField != null && inField != newInField)
-                outIrregularField = MergeIrregularField.merge(outIrregularField, newInField, current, params.separateCellSets());
+            outIrregularField = MergeIrregularField.merge(outIrregularField, inIrregularField, current, params.separateCellSets());
         }
-        setOutputValue("outField", new VNIrregularField(outIrregularField));
+        else
+            return;
+        input = ((VNField) getInputFirstValue("inField"));
         outField = outIrregularField;
+        outPointField = null;
+        setOutputValue("outIrregularField", new VNIrregularField(outIrregularField));
         prepareOutputGeometry();
         try {
             Thread.sleep(500);

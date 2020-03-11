@@ -8,5 +8,7 @@
     <outputs>
         <output name="outRegularField" type="pl.edu.icm.visnow.lib.types.VNRegularField"/>
         <output name="outIrregularField" type="pl.edu.icm.visnow.lib.types.VNIrregularField"/>
+        <output name="outPointField" type="pl.edu.icm.visnow.lib.types.VNPointField"/>
+        <geometryOutput/>
     </outputs>
 </module>

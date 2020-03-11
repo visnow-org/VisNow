@@ -320,7 +320,7 @@ public class PointFieldGeometry extends FieldGeometry
         boolean detach = geometry.postdetach();
         if (colors == null || colors.length != 4 * nNodePoints)
             colors = new byte[4 * nNodePoints];
-        ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, dispParams.getColor3f(), colors);
+        ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, dataMappingParams.getDefaultColor(), colors);
         ColorMapper.mapTransparencyIndexed(field, dataMappingParams.getTransparencyParams(), indices, colors);
         if (nodeArr != null)
             nodeArr.setColors(0, colors);
