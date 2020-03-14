@@ -39,9 +39,11 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 
+import java.io.BufferedReader;
 import org.apache.log4j.Logger;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.LineNumberReader;
 import java.util.Vector;
 import pl.edu.icm.jscic.PointField;
@@ -50,8 +52,6 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
-import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
@@ -78,7 +78,7 @@ public class PointFieldHeaderParser extends HeaderParser
     
     public PointFieldIOSchema parseHeader()
     {
-        PointFieldIOSchema schema = null;
+        PointFieldIOSchema schema;
         Vector<String[]> res = new Vector<>();
         String name = "";
         try {
@@ -96,16 +96,15 @@ public class PointFieldHeaderParser extends HeaderParser
                                 outputError("no nodes count specified after \"nnodes\"", fileName, r.getLineNumber(), null);
                                 return null;
                             }
-                            int nnodes = 0;
+                            long nnodes = 0;
                             try {
-                                nnodes = Integer.parseInt(strings[1]);
+                                nnodes = Long.parseLong(strings[1]);
                             } catch (NumberFormatException e) {
                                 outputError(strings[1] + " is not integer ", fileName, r.getLineNumber(), null);
                                 return null;
                             }
                             pointField = new PointField(nnodes);
                             pointField.setName(name);
-                            pointField.setCurrentCoords(new FloatLargeArray(new float[3 * (int) pointField.getNNodes()]));
                         } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
                             LogicLargeArray mask = new LogicLargeArray(pointField.getNNodes(), true);
                             pointField.setCurrentMask(mask);
@@ -186,7 +185,7 @@ public class PointFieldHeaderParser extends HeaderParser
             Vector<Integer> tVlens = new Vector<>();
             DataArray currentComponent = null;
             component_loop:
-            while ((currentComponent = parseComponentEntry(line, (int) pointField.getNNodes(),
+            while ((currentComponent = parseComponentEntry(line, pointField.getNNodes(),
                                                            fileName, errorFrame, r.getLineNumber())) != null) {
                 for (int i = 0; i < tNames.size(); i++)
                     if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
@@ -252,94 +251,38 @@ public class PointFieldHeaderParser extends HeaderParser
             else if (strings[0].startsWith("separator") && strings.length > 1)
                 separator = strings[1];
             else
-                cOffset = parseComponentSchema(strings, fileType, compSchemas, cOffset);
+                cOffset = parseComponentSchema(pointField, strings, fileType, compSchemas, cOffset);
         }
         if (stride == -1)
             stride = cOffset;
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
+            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || 
+                                                                          fileType == DataFileSchema.BIG_ENDIAN || 
+                                                                          fileType == DataFileSchema.LITTLE_ENDIAN));
         else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
-        if (tile != null)
-            secSchema.setTile(tile);
+            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || 
+                                                                           fileType == DataFileSchema.BIG_ENDIAN || 
+                                                                           fileType == DataFileSchema.LITTLE_ENDIAN));
         return secSchema;
     }
 
-    @Override
-    protected int parseComponentSchema(String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
-    {
-        int crd = 0, cmp = -1;
-        int[] offsets = {-1, -1};
-        cOffset = parseOffset(strings, fileType, cOffset, offsets);
-        String[] keyData = strings[0].split("\\.");
-        if (keyData.length == 1)
-            crd = -1;
-        else {
-            try {
-                crd = Integer.parseInt(keyData[keyData.length - 1]);
-            } catch (NumberFormatException e) {
-                crd = -1;
-            }
-        }
-        String elementName = keyData[0];
-        for (int i = 0; i < pointField.getNComponents(); i++)
-            if (elementName.equalsIgnoreCase(pointField.getComponent(i).getName())) {
-                DataArray da = pointField.getComponent(i);
-                cmp = i;
-                ComponentIOSchema cmpSchema = new ComponentIOSchema(pointField, cmp, crd, da.getType(),
-                                                                    da.getVectorLength(), (int) pointField.getNNodes(), offsets[0], offsets[1]);
-                cmpSchema.setCmpName(da.getName());
-                compSchemas.add(cmpSchema);
-                int offUnit = 1;
-                if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
-                    offUnit = typeLengths[types[cmp].getValue()];
-                if (crd == -1)
-                    return cOffset + offUnit * vlens[cmp];
-                else
-                    return cOffset + offUnit;
-            }
-        if (elementName.startsWith("coord")) {
-            cmp = pointField.getNComponents();
-            ComponentIOSchema cmpSchema = new ComponentIOSchema(pointField, cmp, crd, DataArrayType.FIELD_DATA_FLOAT,
-                                                                3, (int) pointField.getNNodes(), offsets[0], offsets[1]);
-            cmpSchema.setCmpName("coords");
-            compSchemas.add(cmpSchema);
-            int offUnit = 1;
-            if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
-                offUnit = 4;
-            if (crd == -1)
-                return cOffset + 3 * offUnit;
-            else
-                return cOffset + offUnit;
-        }
-        if (pointField.hasMask() && elementName.startsWith("mask")) {
-            cmp = pointField.getNComponents();
-            ComponentIOSchema cmpSchema = new ComponentIOSchema(pointField, cmp, crd, DataArrayType.FIELD_DATA_LOGIC,
-                                                                1, (int) pointField.getNNodes(), offsets[0], offsets[1]);
-            cmpSchema.setCmpName("mask");
-            compSchemas.add(cmpSchema);
-            return cOffset + 1;
-        }
-        LOGGER.info("warning: no proper component name in line: ");
-        return cOffset;
-    }
 
     public static void main(String[] args)
     {
         boolean[] x = new boolean[]{true,false,true,false};
         LogicLargeArray xx = new LogicLargeArray(x);
-        LOGGER.info("");
-//        FileErrorFrame errorFrame = new FileErrorFrame();
-//        try {
-//            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-//            LOGGER.info("Enter path");
-//            String fName = br.readLine();
-//            Parser parser = new Parser(fName, false, errorFrame);
-//            PointFieldIrregularFieldIOSchema schema = (PointFieldIrregularFieldIOSchema) parser.parseFieldHeader();
-//            LOGGER.info("" + schema);
-//        } catch (IOException ex) {
-//            Logger.getLogger(IrregularFieldHeaderParser.class.getName()).log(Level.SEVERE, null, ex);
-//        }
+        System.out.println("");
+        FileErrorFrame errorFrame = new FileErrorFrame();
+        try {
+            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+            System.out.println("Enter path ");
+            String fName = br.readLine();
+            Parser parser = new Parser(fName, false, errorFrame);
+            PointFieldIOSchema schema = (PointFieldIOSchema) parser.parseFieldHeader();
+            System.out.println("" + schema);
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
     }
 }

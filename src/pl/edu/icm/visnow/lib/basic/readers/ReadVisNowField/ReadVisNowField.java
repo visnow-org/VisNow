@@ -165,7 +165,8 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 return;
             }
             if (isSerializedField) {
-                try (BufferedInputStream bin = new BufferedInputStream(new FileInputStream(fileName)); ObjectInputStream in = new ObjectInputStream(bin)) {
+                try (BufferedInputStream bin = new BufferedInputStream(new FileInputStream(fileName)); 
+                     ObjectInputStream in = new ObjectInputStream(bin)) {
                     outField = (Field) in.readObject();
                     in.close();
                 } catch (IOException | ClassNotFoundException ex) {

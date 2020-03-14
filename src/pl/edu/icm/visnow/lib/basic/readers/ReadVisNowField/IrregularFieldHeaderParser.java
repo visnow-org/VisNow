@@ -53,14 +53,13 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.IrregularFieldIOSchema;
 
@@ -338,38 +337,9 @@ public class IrregularFieldHeaderParser extends HeaderParser
     }
 
     @Override
-    protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
+    protected int parseComponentSchema(DataContainer field, String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
     {
-        int stride = -1;
-        int[][] tile = null;
-        String separator = "";
-        int cOffset = 0;
-        Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
-
-        for (int i = 0; i < tokens.size(); i++) {
-            String[] strings = tokens.get(i); // parsing i-th item with file part description line
-            if (strings[0].startsWith("stride") && strings.length > 1)
-                stride = Integer.parseInt(strings[1]);
-            else if (strings[0].startsWith("separator") && strings.length > 1)
-                separator = strings[1];
-            else
-                cOffset = parseComponentSchema(strings, fileType, compSchemas, cOffset);
-        }
-        if (stride == -1)
-            stride = cOffset;
-        FileSectionSchema secSchema;
-        if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
-        else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
-        if (tile != null)
-            secSchema.setTile(tile);
-        return secSchema;
-    }
-
-    @Override
-    protected int parseComponentSchema(String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
-    {
+        IrregularField irregularField = (IrregularField)field;
         int crd = 0, cmp = -1;
         int[] offsets = {-1, -1};
         cOffset = parseOffset(strings, fileType, cOffset, offsets);
