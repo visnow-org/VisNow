@@ -236,11 +236,14 @@ public class IrregularFieldHeaderParser extends HeaderParser
             }
             schema = new IrregularFieldIOSchema(irregularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"time"}, new String[]{"c"}, res) == ParseResult.ACCEPTED) {
-                if (res.get(0).length == 3 && res.get(0)[0].startsWith("time") && res.get(0)[1].startsWith("unit"))
-                    irregularField.setTimeUnit(res.get(0)[2]);
-                LOGGER.info("time unit " + res.get(0)[2]);
-                nextLine();
+            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
+                FieldUnits units = parseUnitsEntry(line);
+                irregularField.setTimeUnit(units.timeUnit);
+                String[] geomUnits = units.geomUnits;
+                if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))
+                    irregularField.setCoordsUnit(geomUnits[0]);
+                irregularField.setCoordsUnits(units.geomUnits);
+                line = nextLine();
             }
             boolean isUserExtent = false;
             float[][] user_extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};

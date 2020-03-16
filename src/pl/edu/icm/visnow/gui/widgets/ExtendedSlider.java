@@ -129,6 +129,7 @@ public class ExtendedSlider extends javax.swing.JPanel
     //
     private boolean showingFields = false;
     private boolean showFieldsButtonVisible = true;
+    private boolean fireUserChangeOnMinMaxUpdate = false;
 
     //used in non-submitOnAdjusting mode to avoid fireUserChange only in one case: if slider goes back to initial position!
     private Object valueOnBeginSlide = null;
@@ -422,14 +423,16 @@ public class ExtendedSlider extends javax.swing.JPanel
      */
     private enum RecalculateReason
     {
-
         FONT_CHANGED, MODEL_CHANGED, RESIZE, SCALE_TYPE_CHANGED;
     }
 
     public enum ScaleType
     {
-
         LINEAR, LOGARITHMIC;
+    }
+
+    public void setFireUserChangeOnMinMaxUpdate(boolean fireUserChangeOnMinMaxUpdate) {
+        this.fireUserChangeOnMinMaxUpdate = fireUserChangeOnMinMaxUpdate;
     }
 
     private void formAncestorAdded(javax.swing.event.AncestorEvent evt) {//GEN-FIRST:event_formAncestorAdded
@@ -445,9 +448,8 @@ public class ExtendedSlider extends javax.swing.JPanel
         Object prevVal = valNF.getValue();
         validateModelAndUpdateUI(ModelChangeSource.MAX, true);
         recalcSliderIfNeeded(RecalculateReason.MODEL_CHANGED);
-
         //fire state changed if userVal was changed (adjusted to range) (because it's fired by user action - type into max field)
-        if (valNF.compareTo(prevVal) != 0) {
+        if (valNF.compareTo(prevVal) != 0 || fireUserChangeOnMinMaxUpdate) {
             fireValueChanged(); //real value change -> notify listeners
             fireUserAction();
         }
@@ -459,7 +461,7 @@ public class ExtendedSlider extends javax.swing.JPanel
         recalcSliderIfNeeded(RecalculateReason.MODEL_CHANGED);
 
         //fire state changed if userVal was changed (adjusted to range) (because it's fired by user action - type into max field)
-        if (valNF.compareTo(prevVal) != 0) {
+        if (valNF.compareTo(prevVal) != 0 || fireUserChangeOnMinMaxUpdate) {
             fireValueChanged(); //real value change -> notify listeners
             fireUserAction();
         }
