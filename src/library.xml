@@ -25,6 +25,7 @@
         <folder name="irregular data readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html" open="yes">
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadUCD"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadOBJ"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadLAS"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ExtendedReadGADGET2"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadEnSightGoldCase"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadFluent"/>            
