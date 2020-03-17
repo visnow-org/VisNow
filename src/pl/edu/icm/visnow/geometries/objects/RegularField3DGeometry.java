@@ -484,61 +484,63 @@ public class RegularField3DGeometry extends RegularFieldGeometry
         } else {
             int k = 0;
             long l = 0;
-            int s = 3;
-            for (int i = 0; i < dims[0]; i++, l += s)
+            long s = 3;
+            for (int i = 0; i < dims[0]; i++, l += s) 
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * dims[0] * (dims[1] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s)
+            System.out.println("i1");
+            l = 3L * dims[0] * (dims[1] - 1);
+            for (int i = 0; i < dims[0]; i++, l += s) 
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * dims[0] * dims[1] * (dims[2] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s)
+            l = 3L * dims[0] * dims[1] * (dims[2] - 1);
+            for (int i = 0; i < dims[0]; i++, l += s) 
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * dims[0] * dims[1] * (dims[2] - 1) + 3 * dims[0] * (dims[1] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s)
+            l = 3L * dims[0] * dims[1] * (dims[2] - 1) + 3 * dims[0] * (dims[1] - 1);
+            for (int i = 0; i < dims[0]; i++, l += s) 
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
 
             // i1 axis edges
-            s = 3 * dims[0];
+            s = 3L * dims[0];
             l = 0;
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * (dims[0] - 1);
+            l = 3L * (dims[0] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * dims[0] * dims[1] * (dims[2] - 1);
+            l = 3L * dims[0] * dims[1] * (dims[2] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * dims[0] * dims[1] * (dims[2] - 1) + 3 * (dims[0] - 1);
+            l = 3L * dims[0] * dims[1] * (dims[2] - 1) + 3 * (dims[0] - 1);
             for (int i = 0; i < dims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
 
             // i2 axis edges
-            s = 3 * dims[0] * dims[1];
+            s = 3L * dims[0] * dims[1];
             l = 0;
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * (dims[0] - 1);
+            l = 3L * (dims[0] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * dims[0] * (dims[1] - 1);
+            l = 3L * dims[0] * (dims[1] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            l = 3 * dims[0] * (dims[1] - 1) + 3 * (dims[0] - 1);
+            l = 3L * dims[0] * (dims[1] - 1) + 3 * (dims[0] - 1);
             for (int i = 0; i < dims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
         }
+            
         box.setCoordinates(0, boxVerts);
         if (detach)
             geometry.postattach();

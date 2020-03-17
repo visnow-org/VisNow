@@ -46,42 +46,18 @@ package pl.edu.icm.visnow.lib.basic.writers.FieldWriter;
  */
 public enum FieldWriterFileFormat
 {
-    SERIALIZED
-    {
-        @Override
-        public String getDataFileExtension()
-        {
-            return "vns";
-        }
-    },
-    VNF_BINARY
-    {
-        @Override
-        public String getHeaderFileExtension()
-        {
-            return "vnf";
-        }
-        
-        @Override
-        public String getDataFileExtension()
-        {
-            return "vnd";
-        }
-    },
-    VNF_ASCII {
-        @Override
-        public String getHeaderFileExtension()
-        {
-            return "vnf";
-        }
-        
-        @Override
-        public String getDataFileExtension()
-        {
-            return "txt";
-        }
-    };
+    //          header file extension  data file extension
+    SERIALIZED ("",                    "vns"),
+    VNF_BINARY ("vnf",                 "vnd"),
+    VNF_ASCII  ("vnf",                 "txt");
+    
+    private final String headerFileExtension;
+    private final String dataFileExtension;
 
+    private FieldWriterFileFormat(String headerFileExtension, String dataFileExtension) {
+        this.headerFileExtension = headerFileExtension;
+        this.dataFileExtension = dataFileExtension;
+    }
     /**
      * Returns the extension of a header file.
      *
@@ -89,7 +65,7 @@ public enum FieldWriterFileFormat
      */
     public String getHeaderFileExtension()
     {
-        return "";
+        return headerFileExtension;
     }
 
     /**
@@ -99,7 +75,7 @@ public enum FieldWriterFileFormat
      */
     public String getDataFileExtension()
     {
-        return "";
+        return dataFileExtension;
     }
 
 }

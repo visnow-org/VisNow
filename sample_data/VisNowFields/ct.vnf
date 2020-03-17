@@ -1,9 +1,10 @@
 #VisNow regular field
 field CT_sample, dim 156 366 170
-x -77 78
+units geom mm
+x -77 77
 y -182 183
 z -84 85
-component density byte
+component density byte, unit Hu, min 0.0, max 255, phys_min -1000,  phys_max 3000.0
 file=../volume/CTsample.dat binary 
 skip=13
 density

@@ -45,6 +45,7 @@ import java.util.List;
 import java.util.Map;
 import static java.lang.Math.*;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
@@ -67,14 +68,14 @@ import pl.edu.icm.visnow.system.main.VisNow;
  * <p>
  * University of Warsaw, ICM
  */
-public class DifferentialOperations
+public class LargeFieldDifferentialOperations
 {
 
     private static final String[] COORD_NAMES = {"x", "y", "z"};
 
-    private static void computeD_Dt(float[] times, float[][] dIn, float[][] dOut)
+    private static void computeD_Dt(float[] times, LargeArray[] f, FloatLargeArray[] df_dt)
     {
-        int nTimesteps = dIn.length;
+        int nTimesteps = f.length;
         for (int timestep = 0; timestep < nTimesteps; timestep++) {
             int tstep0 = timestep;
             int tstep1 = timestep > 0 ? timestep - 1: timestep + 2;
@@ -82,20 +83,20 @@ public class DifferentialOperations
             float t0 = times[tstep0];
             float t1 = times[tstep1];
             float t2 = times[tstep2];
-            float[] v0 = dIn[tstep0];
-            float[] v1 = dIn[tstep1];
-            float[] v2 = dIn[tstep2];
-            float[] dv = dOut[timestep];
+            LargeArray v0 = f[tstep0];
+            LargeArray v1 = f[tstep1];
+            LargeArray v2 = f[tstep2];
+            LargeArray dv = df_dt[timestep];
             float a1 = 1 / ((t2 - t1) * (t1 - t0));
             float a2 = 1 / ((t2 - t1) * (t2 - t0));
             float b1 = (t2 + t0) / ((t1 - t2) * (t1 - t0));
             float b2 = (t1 + t0) / ((t1 - t2) * (t2 - t0));
-            for (int j = 0; j < dv.length; j++) {
-                float u1 = v1[j] - v0[j];
-                float u2 = v2[j] - v0[j];
+            for (long j = 0; j < dv.length(); j++) {
+                float u1 = v1.getFloat(j) - v0.getFloat(j);
+                float u2 = v2.getFloat(j) - v0.getFloat(j);
                 float a = u2 * a2 - u1 * a1;
                 float b = u2 * b2 - u1 * b1;
-                dv[j] = 2 * a * t0 + b;
+                dv.setFloat(j, 2 * a * t0 + b);
             }
         }
     }
@@ -107,12 +108,22 @@ public class DifferentialOperations
             boolean computeFully, ProgressAgent progressAgent, int nThreads)
     {
         Field outField = inField.cloneShallow();
-        int nData = (int)inField.getNNodes();
+        long nData = inField.getNNodes();
+        String tUnit = inField.getTimeUnit();
+        String lUnit = inField.getCoordsUnit(0);
+        String dUnit = "", d2Unit = "";
+        if (lUnit.isEmpty() || lUnit.equals("1"))
+            lUnit = "";
+        for (int i = 1; i < 3; i++) {
+            String s = inField.getCoordsUnit(i);
+            if (s != null && !s.isEmpty() && !s.equals("1") && !s.equals(lUnit))
+                lUnit = "";
+        }
         if (inField instanceof RegularField) {
             RegularField regInField = (RegularField)inField;
             int[]dims = regInField.getDims();
             int dim = dims.length;
-            float[] invJacobian = InvertedJacobian.computeInvertedJacobian(VisNow.availableProcessors(), regInField);
+            FloatLargeArray invJacobian = InvertedJacobian.computeLargeInvertedJacobian(VisNow.availableProcessors(), regInField);
             if (scalarOps != null) {
                 for (Map.Entry<String, ScalarOperation[]> entry : scalarOps.entrySet()) {
                     DataArray outGrad = null, outGradNorm = null, outNormalizedGradient = null,
@@ -123,35 +134,40 @@ public class DifferentialOperations
                     List<ScalarOperation> scalarOperations = Arrays.asList((ScalarOperation[]) entry.getValue());
                     if (scalarOperations.size() > 0) {
                         DataArray da = regInField.getComponent(entry.getKey());
+                        String unit = da.getUnit();
+                        if (!lUnit.isEmpty() && !unit.isEmpty() && !unit.equals("1")) {
+                            dUnit  = unit + "/" + lUnit;
+                            d2Unit = unit + "/" + lUnit + "^2";
+                        }
                         if (scalarOperations.contains(GRADIENT))
                             outGrad = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                    da.getName() + "_grad", da.getUnit() + "/m",
+                                    da.getName() + "_grad", dUnit,
                                     da.getUserData());
                         if (scalarOperations.contains(GRADIENT_NORM))
                             outGradNorm = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                    da.getName() + "_gradNorm", da.getUnit() + "/m",
+                                    da.getName() + "_gradNorm", dUnit,
                                     da.getUserData());
                         if (scalarOperations.contains(NORMALIZED_GRADIENT))
                             outNormalizedGradient = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                    da.getName() + "_normGrad", da.getUnit() + "/m",
+                                    da.getName() + "_normGrad", "",
                                     da.getUserData());
                         if (scalarOperations.contains(GRADIENT_COMPONENTS))
                             for (int coord = 0; coord < dim; coord++)
                                 outGradCmp[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                        da.getName() + "_d/d" + COORD_NAMES[coord], da.getUnit() + "/m",
+                                        da.getName() + "_d/d" + COORD_NAMES[coord], dUnit,
                                         da.getUserData());
                         if (scalarOperations.contains(LAPLACIAN))
                             outLaplacian = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                    da.getName() + "_lap", da.getUnit() + "/m^2",
+                                    da.getName() + "_lap", d2Unit,
                                     da.getUserData());
                         if (scalarOperations.contains(HESSIAN))
                             outHessian = DataArray.create(FIELD_DATA_FLOAT, nData,
                                     (dim * (dim + 1)) / 2, da.getName() + "_hessian",
-                                    da.getUnit() + "/m^2", da.getUserData());
+                                    d2Unit, da.getUserData());
                         if (scalarOperations.contains(HESSIAN_EIGEN))
                             for (int coord = 0; coord < dim; coord++) {
                                 outHessianEigval[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                        da.getName() + "_eigval" + COORD_NAMES[coord], "",
+                                        da.getName() + "_eigval" + COORD_NAMES[coord], d2Unit,
                                         da.getUserData());
                                 outHessianEigvec[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
                                         da.getName() + "_eigvec" + COORD_NAMES[coord], "",
@@ -161,98 +177,98 @@ public class DifferentialOperations
                         int nTimesteps = computeFully ? da.getNFrames() : 1;
                         for (int timestep = 0; timestep < nTimesteps; timestep++) {
                             float time = da.getTime(timestep);
-                            float[] fda = computeFully
-                                    ? da.getRawArray(time).getFloatData()
-                                    : da.getRawArray().getFloatData();
+                            LargeArray fda = computeFully ? da.getRawArray(time): da.getRawArray();
 
                             //first derivative must be computed and stored
-                            float[] grad = computeDerivatives(nThreads, regInField.getDims(), fda, invJacobian);
+                            FloatLargeArray grad = computeLargeDerivatives(nThreads, regInField.getDims(), fda, invJacobian);
                             if (progressAgent != null)
                                 progressAgent.increase();
                             if (outGrad != null)
-                                outGrad.addRawArray(new FloatLargeArray(grad), time);
+                                outGrad.addRawArray(grad, time);
 
                             if (outGradNorm != null) {
-                                float[] gnorm = new float[nData];
-                                for (int k = 0, l = 0; k < nData; k++) {
+                                FloatLargeArray gnorm = new FloatLargeArray(nData);
+                                for (long k = 0, l = 0; k < nData; k++) {
                                     double s = 0;
                                     for (int m = 0; m < dim; m++, l++)
-                                        s += grad[l] * grad[l];
-                                    gnorm[k] = (float) sqrt(s);
+                                        s += grad.getFloat(l) * grad.getFloat(l);
+                                    gnorm.setFloat(k,(float) sqrt(s));
                                 }
-                                outGradNorm.addRawArray(new FloatLargeArray(gnorm), time);
+                                outGradNorm.addRawArray(gnorm, time);
                                 if (progressAgent != null)
                                     progressAgent.increase();
                             }
 
                             if (outNormalizedGradient != null) {
-                                float[] normg = new float[dim * nData];
-                                for (int k = 0, l = 0, n = 0; k < nData; k++) {
+                                FloatLargeArray normg = new FloatLargeArray(dim * nData);
+                                for (long k = 0, l = 0, n = 0; k < nData; k++) {
                                     float s = 0;
                                     for (int m = 0; m < dim; m++, l++)
-                                        s += grad[l] * grad[l];
+                                        s += grad.getFloat(l) * grad.getFloat(l);
                                     if (s == 0)
                                         for (int m = 0; m < dim; m++, n++)
-                                            normg[n] = 0;
+                                            normg.setFloat(n, 0);
                                     else {
                                         s = 1 / (float) sqrt(s);
                                         for (int m = 0; m < dim; m++, n++)
-                                            normg[n] = grad[n] * s;
+                                            normg.setFloat(n, grad.getFloat(n) * s);
                                     }
                                 }
-                                outNormalizedGradient.addRawArray(new FloatLargeArray(normg), time);
+                                outNormalizedGradient.addRawArray(normg, time);
                                 if (progressAgent != null)
                                     progressAgent.increase();
                             }
 
                             if (scalarOperations.contains(GRADIENT_COMPONENTS))
                                 for (int coord = 0; coord < dim; coord++) {
-                                    float[] cmp = new float[nData];
-                                    for (int k = 0, l = coord; k < nData; k++, l += dim)
-                                        cmp[k] = grad[l];
+                                    FloatLargeArray cmp = new FloatLargeArray(nData);
+                                    for (long k = 0, l = coord; k < nData; k++, l += dim)
+                                        cmp.setFloat(k, grad.getFloat(l));
                                     if (outGradCmp[coord] != null)
-                                        outGradCmp[coord].addRawArray(new FloatLargeArray(cmp), time);
+                                        outGradCmp[coord].addRawArray(cmp, time);
                                     if (progressAgent != null)
                                         progressAgent.increase();
                                 }
 
                             //second derivatives
-                            if (scalarOperations.contains(LAPLACIAN)
-                                    || scalarOperations.contains(HESSIAN)
-                                    || scalarOperations.contains(HESSIAN_EIGEN)) {
-                                float[] d2 = computeDerivatives(nThreads, regInField.getDims(), grad, invJacobian);
-                                float[] h = symmetrize(dim, d2);
+                            if (scalarOperations.contains(LAPLACIAN) ||
+                                scalarOperations.contains(HESSIAN) ||
+                                scalarOperations.contains(HESSIAN_EIGEN)) {
+                                FloatLargeArray d2 = computeLargeDerivatives(nThreads, regInField.getDims(), grad, invJacobian);
+                                FloatLargeArray h  = symmetrize(dim, d2);
 
                                 if (outLaplacian != null) {
-                                    float[] lapl = new float[nData];
+                                    FloatLargeArray lapl = new FloatLargeArray(nData);
                                     if (dim == 3)
-                                        for (int k = 0, l = 0; k < nData; k++, l += 6)
-                                            lapl[k] = h[l] + h[l + 3] + h[l + 5];
+                                        for (long k = 0, l = 0; k < nData; k++, l += 6)
+                                            lapl.setFloat(k, h.getFloat(l) + h.getFloat(l + 3) + h.getFloat(l + 5));
                                     else if (dim == 2)
-                                        for (int k = 0, l = 0; k < nData; k++, l += 3)
-                                            lapl[k] = h[l] + h[l + 2];
-                                    outLaplacian.addRawArray(new FloatLargeArray(lapl), time);
+                                        for (long k = 0, l = 0; k < nData; k++, l += 3)
+                                            lapl.setFloat(k, h.getFloat(l) + h.getFloat(l + 2));
+                                    outLaplacian.addRawArray(lapl, time);
                                     if (progressAgent != null)
                                         progressAgent.increase();
                                 }
-
                                 if (outHessian != null) {
-                                    outHessian.addRawArray(new FloatLargeArray(h), time);
+                                    outHessian.addRawArray(h, time);
                                     if (progressAgent != null)
                                         progressAgent.increase();
                                 }
-
                                 if (scalarOperations.contains(HESSIAN_EIGEN)) {
-                                    float[][] hEigV = new float[dim][nData];
-                                    float[][] hEigR = new float[dim][nData * dim];
+                                    FloatLargeArray[] hEigV = new FloatLargeArray[dim];
+                                    FloatLargeArray[] hEigR = new FloatLargeArray[dim];
+                                    for (int i = 0; i < dim; i++) {
+                                        hEigV[i] = new FloatLargeArray(nData);
+                                        hEigR[i] = new FloatLargeArray(nData * dim);
+                                    }
                                     if (dim == 3)
                                         PointwiseLinearAlgebra3D.symEigen(nThreads, h, hEigV, hEigR);
                                     else
                                         PointwiseLinearAlgebra2D.symEigen(nThreads, h, hEigV, hEigR);
                                     for (int coord = 0; coord < dim; coord++) {
                                         if (outHessianEigval[coord] != null) {
-                                            outHessianEigval[coord].addRawArray(new FloatLargeArray(hEigV[coord]), time);
-                                            outHessianEigvec[coord].addRawArray(new FloatLargeArray(hEigR[coord]), time);
+                                            outHessianEigval[coord].addRawArray(hEigV[coord], time);
+                                            outHessianEigvec[coord].addRawArray(hEigR[coord], time);
                                         }
                                         if (progressAgent != null)
                                             progressAgent.increase();
@@ -260,6 +276,7 @@ public class DifferentialOperations
                                 }
                             }
                         }
+                        
                         if (outGrad != null)
                             outField.addComponent(outGrad);
                         if (outGradNorm != null)
@@ -289,79 +306,77 @@ public class DifferentialOperations
                     List<VectorOperation> vectorOperations = Arrays.asList((VectorOperation[]) entry.getValue());
                     if (vectorOperations.size() > 0) {
                         DataArray da = regInField.getComponent(entry.getKey());
+                        String unit = da.getUnit();
+                        dUnit = "";
+                        if (!lUnit.isEmpty() && !unit.isEmpty() && !unit.equals("1")) {
+                            dUnit = unit + "/" + lUnit;
+                            dUnit = unit + "/" + lUnit + "^2";
+                        }
                         int vLen = da.getVectorLength();
                         if (vLen != dim)
                             continue;
                         if (vectorOperations.contains(DERIV))
                             for (int coord = 0; coord < dim; coord++)
                                 outDerivCmp[coord] = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                        da.getName() + "_d" + coord, da.getUnit() + "/m",
+                                        da.getName() + "_d" + coord, dUnit,
                                         da.getUserData());
                         if (vectorOperations.contains(DIV))
                             outDiv = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                    da.getName() + "_div", da.getUnit() + "/m",
+                                    da.getName() + "_div", dUnit,
                                     da.getUserData());
                         if (vectorOperations.contains(ROT))
-                            if (dim == 3)
-                                outRot = DataArray.create(FIELD_DATA_FLOAT, nData, dim,
-                                        da.getName() + "_rot", da.getUnit() + "/m",
-                                        da.getUserData());
-                            else if (dim == 2)
-                                outRot = DataArray.create(FIELD_DATA_FLOAT, nData, 1,
-                                        da.getName() + "_rot", da.getUnit() + "/m",
-                                        da.getUserData());
+                            outRot = DataArray.create(FIELD_DATA_FLOAT, nData, dim == 3 ? 3 : 1,
+                                    da.getName() + "_rot", dUnit,
+                                    da.getUserData());
+                        
                         int nTimesteps = computeFully ? da.getNFrames() : 1;
                         for (int timestep = 0; timestep < nTimesteps; timestep++) {
                             float time = da.getTime(timestep);
-                            float[] fda = computeFully
-                                    ? da.getRawArray(time).getFloatData()
-                                    : da.getRawArray().getFloatData();
-                            float[] h = computeDerivatives(nThreads, regInField.getDims(), fda, invJacobian);
+                            LargeArray fda = computeFully ? da.getRawArray(time) : da.getRawArray();
+                            FloatLargeArray h = computeLargeDerivatives(nThreads, regInField.getDims(), fda, invJacobian);
                             if (vectorOperations.contains(DERIV)) {
                                 for (int k = 0; k < dim; k++) {
-                                    float[] dta = new float[dim * nData];
+                                    FloatLargeArray dta = new FloatLargeArray(dim * nData);
                                     for (int l = 0, m = 0; l < nData; l++)
-                                        for (int p = 0, n = dim * (dim * l + k); p < dim; p++, m++, n++)
-                                            dta[m] = h[n];
-                                    outDerivCmp[k].addRawArray(new FloatLargeArray(dta), time);
+                                        for (long p = 0, n = dim * (dim * l + k); p < dim; p++, m++, n++)
+                                            dta.setFloat(m, h.getFloat(n));
+                                    outDerivCmp[k].addRawArray(dta, time);
                                 }
                                 if (progressAgent != null)
                                     progressAgent.increase();
                             }
-
                             if (outDiv != null) {
-
-                                float[] div = new float[nData];
-                                for (int k = 0, l = 0; k < nData; k++, l += dim * dim) {
+                                FloatLargeArray div = new FloatLargeArray(nData);
+                                for (long k = 0, l = 0; k < nData; k++, l += dim * dim) {
                                     float s = 0;
                                     for (int m = 0; m < dim; m++)
-                                        s += h[l + m * (dim + 1)];
-                                    div[k] = s;
+                                        s += h.getFloat(l + m * (dim + 1));
+                                    div.setFloat(k, s);
                                 }
-                                outDiv.addRawArray(new FloatLargeArray(div), time);
+                                outDiv.addRawArray(div, time);
                                 if (progressAgent != null)
                                     progressAgent.increase();
                             }
-
                             if (outRot != null) {
-                                float[] rot;
+                                FloatLargeArray rot;
                                 if (dim == 3) {
-                                    rot = new float[dim * nData];
-                                    for (int k = 0, l = 0, n = 0; k < nData; k++, l += 3, n += 9) {
-                                        rot[l] = h[n + 7] - h[n + 5];
-                                        rot[l + 1] = h[n + 2] - h[n + 6];
-                                        rot[l + 2] = h[n + 3] - h[n + 1];
+                                    rot = new FloatLargeArray(dim * nData);
+                                    for (long k = 0, l = 0, n = 0; k < nData; k++, l += 3, n += 9) {
+                                        rot.setFloat(l,     h.getFloat(n + 7) - h.getFloat(n + 5));
+                                        rot.setFloat(l + 1, h.getFloat(n + 2) - h.getFloat(n + 6));
+                                        rot.setFloat(l + 2, h.getFloat(n + 3) - h.getFloat(n + 1));
                                     }
                                 } else {
-                                    rot = new float[nData];
-                                    for (int k = 0, n = 0; k < nData; k++, n += 4)
-                                        rot[k] = h[n + 2] - h[n + 1];
+                                    rot = new FloatLargeArray(nData);
+                                    for (long k = 0, n = 0; k < nData; k++, n += 4)
+                                        rot.setFloat(k, h.getFloat(n + 2) - h.getFloat(n + 1));
                                 }
-                                outRot.addRawArray(new FloatLargeArray(rot), time);
+                                outRot.addRawArray(rot, time);
                                 if (progressAgent != null)
                                     progressAgent.increase();
                             }
                         }
+                        
                         if (vectorOperations.contains(DERIV))
                             for (int coord = 0; coord < dim; coord++)
                                 outField.addComponent(outDerivCmp[coord]);
@@ -379,14 +394,24 @@ public class DifferentialOperations
                 String name = entry.getKey();
                 int vLen, nTimesteps;
                 TimeData td;
+                dUnit = d2Unit = "";
                 if (timeOperations.size() > 0) {
                     if (name.equals("coords")) {
                         td = inField.getCoords();
+                        if (!lUnit.isEmpty() && !tUnit.isEmpty()) {
+                            dUnit  = lUnit + "/" + tUnit;
+                            d2Unit = lUnit + "/" + tUnit + "^2";
+                        }
                         vLen = 3;
                         nTimesteps = td.getNSteps();
                     }
                     else {
                         DataArray da = inField.getComponent(entry.getKey());
+                        String unit = da.getUnit();
+                        if (!unit.isEmpty() && !tUnit.isEmpty()) {
+                            dUnit  = unit + "/" + tUnit;
+                            d2Unit = unit + "/" + tUnit + "^2";
+                        }
                         td = da.getTimeData();
                         vLen = da.getVectorLength();
                         nTimesteps = da.getNFrames();
@@ -395,40 +420,48 @@ public class DifferentialOperations
                     if (nTimesteps < 2)
                         continue;
                     //first derivative must be computed and stored
-                    float[][] dIn  = new float[nTimesteps][];
+                    LargeArray[] dIn  = new LargeArray[nTimesteps];
                     float[] times  = td.getTimesAsArray();
                     for (int i = 0; i < nTimesteps; i++) {
                         float time = times[i];
-                        dIn[i] = td.getValue(time).getFloatData();
+                        dIn[i] = td.getValue(time);
                     }
-                    float[][] dOut = new float[nTimesteps][nData * vLen];
+                    FloatLargeArray[] dOut = new FloatLargeArray[nTimesteps];
+                    for (int i = 0; i < dOut.length; i++) 
+                        dOut[i] = new FloatLargeArray(nData * vLen);
                     if (times.length > 2) // if three or more time moments are available, quadratic interpolation is used
                         computeD_Dt(times, dIn, dOut);
                     else {
                         float dt = times[1] - times[0];
-                        for (int i = 0; i < dOut[0].length; i++) 
-                            dOut[0][i] = dOut[1][i] = (dIn[1][i] - dIn[0][i]) / dt;
+                        for (long i = 0; i < dOut[0].length(); i++) {
+                            float d = (dIn[1].getFloat(i) - dIn[0].getFloat(i)) / dt;
+                            dOut[0].setFloat(i, d);
+                            dOut[1].setFloat(i, d);
+                        }
                     }
                     if (timeOperations.contains(D_DT)) {
                         DataArray d_dt = DataArray.create(FIELD_DATA_FLOAT, nData, vLen,
-                                "d_" + name + "_dt", "", new String[] {});
+                                "d_" + name + "_dt", dUnit, new String[] {});
                         for (int i = 0; i < dOut.length; i++) 
-                            d_dt.addRawArray(new FloatLargeArray(dOut[i]), times[i]);
+                            d_dt.addRawArray(dOut[i], times[i]);
                         outField.addComponent(d_dt);
                     }
                     if (timeOperations.contains(D2_DT2)) {
                         DataArray d2_dt2 = DataArray.create(FIELD_DATA_FLOAT, nData, vLen,
-                                "d2_" + name + "_dt2", "", new String[] {});
-                        float[][] dOut2 = new float[nTimesteps][nData * vLen]; 
+                                "d2_" + name + "_dt2", d2Unit, new String[] {});
+                        FloatLargeArray[] dOut2 = new FloatLargeArray[nTimesteps]; 
                         if (times.length > 2)
                             computeD_Dt(times, dOut, dOut2);   
                         else {
                             float dt = times[1] - times[0];
-                            for (int i = 0; i < dOut[0].length; i++) 
-                                dOut2[0][i] = dOut2[1][i] = (dOut[1][i] - dOut[0][i]) / dt;
+                            for (long i = 0; i < dOut[0].length(); i++) {
+                                float d = (dOut[1].getFloat(i) - dOut[0].getFloat(i)) / dt;
+                                dOut2[0].setFloat(i, d);
+                                dOut2[1].setFloat(i, d);
+                            }
                         }
                         for (int i = 0; i < dOut2.length; i++) 
-                            d2_dt2.addRawArray(new FloatLargeArray(dOut2[i]), times[i]);
+                            d2_dt2.addRawArray(dOut2[i], times[i]);
                         outField.addComponent(d2_dt2);
                     }
                 }

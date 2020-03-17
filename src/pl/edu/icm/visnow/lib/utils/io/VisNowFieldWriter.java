@@ -56,7 +56,44 @@ import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
  */
 public class VisNowFieldWriter
 {
-
+    public static String createUnitString(Field field)
+    {
+        String[] coordNames = {"x ", "y ", "z "};
+        String[] coordUnits = field.getCoordsUnits();
+        String timeUnit     = field.getTimeUnit();
+        String xUnit = "";
+        int coordUnitType = 0;
+        if (coordUnits != null && coordUnits.length > 0) {
+            xUnit = coordUnits[0];
+            if (!xUnit.isEmpty() && !xUnit.equals("1"))
+                coordUnitType = 1;
+            for (int i = 1; i < coordUnits.length; i++)
+                if (!coordUnits[i].equals(xUnit))
+                    coordUnitType = 2;
+        }
+        boolean isTimeUnit = timeUnit != null && !timeUnit.isEmpty() && !timeUnit.equals("1");
+        if (coordUnitType == 0 && !isTimeUnit) 
+            return (null);
+        StringBuilder unitBuilder = new StringBuilder("units ");
+        if (isTimeUnit)
+            unitBuilder.append("time ").append(timeUnit);
+        if (coordUnitType == 1) {
+            if (isTimeUnit)
+                unitBuilder.append(", ");
+            unitBuilder.append("coords ").append(xUnit);
+        }
+        else if (coordUnitType == 2) {
+            if (isTimeUnit)
+                unitBuilder.append(", ");
+            for (int i = 0; i < coordUnits.length; i++) {
+                unitBuilder.append(coordNames[i]).append(coordUnits[i]);
+                if (i < coordUnits.length - 1)
+                    unitBuilder.append(", ");
+            }
+        }
+        return unitBuilder.toString();
+    }
+    
     /**
      * Writes field to a file.
      *

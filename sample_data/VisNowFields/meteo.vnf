@@ -1,8 +1,9 @@
 #VisNow regular field
 field "Field_name", dims  63 91 35, coords
-user extent x -3.9624e+12 3.7622e+12 1
-user extent y -1.0724e+13 1.9278e+13 1
-user extent z 1.7344e+08 2.1440e+11 1
+units time h, coords m
+user extent x -3.9624e+12 3.7622e+12 
+user extent y -1.0724e+13 1.9278e+13 
+user extent z 1.7344e+08 2.1440e+11 
 component bulk_cloud_fraction   float, unit %, preferred_min 0.0, preferred_max 1.0, preferred_phys_min 0.0, preferred_phys_max 100.0
 component         temperature   float, unit °C, preferred_min 193.16, preferred_max 293.16, preferred_phys_min -80.00000000000003, preferred_phys_max 19.999999999999943
 component                wind   float, vector 3, unit m/s, preferred_min 0.0, preferred_max 60.0, preferred_phys_min 0.0, preferred_phys_max 60.0

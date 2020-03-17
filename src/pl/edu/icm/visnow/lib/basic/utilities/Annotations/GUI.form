@@ -42,7 +42,7 @@
           <Color blue="0" green="0" red="0" type="rgb"/>
         </Property>
         <Property name="horizontalAlignment" type="int" value="0"/>
-        <Property name="text" type="java.lang.String" value="&lt;html&gt; Select point to annotate by ctrl-click on any visible obiect&lt;p&gt;or use click-drag-click point positioning&lt;/html&gt;&#xa;"/>
+        <Property name="text" type="java.lang.String" value="&lt;html&gt; Select point to annotate by ctrl-shift-click on any visible obiect&lt;p&gt;or use click-drag-shift-click point positioning&lt;/html&gt; "/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
