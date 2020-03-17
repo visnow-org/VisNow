@@ -46,11 +46,18 @@ import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
+import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.PointField;
+import pl.edu.icm.jscic.dataarrays.ByteDataArray;
+import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.geometries.gui.PointFieldRenderingGUI;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-    import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 
 /**
@@ -62,9 +69,12 @@ public class PointFieldRenderingParams
 {
     public enum Selection {INDEX, SUBSET, COMPONENT};
     
+    protected PointField        inField;
     
     protected long              nFieldNodes  = 1000;
     protected long              nNodes       = 0;
+    
+    protected ComponentFeature  byteComponentsParam = new ComponentFeature();
 
     protected Selection         selectBy     = Selection.INDEX;
     
@@ -95,23 +105,47 @@ public class PointFieldRenderingParams
         valRange.addChangeListener((ChangeEvent e) -> {
             fireStateChanged(RenderEvent.GEOMETRY);
         });
+        byteComponentsParam.addChangeListener((ChangeEvent e) -> {
+            setSubsetComponent();
+        });
         appearance.getPointAttributes().setPointSize(1);
     }
 
     public void setField(Field inField) 
     {
-        
+        this.inField = (PointField)inField;
+        valRange.setContainer(inField);
         nFieldNodes = inField.getNNodes();
+        DataContainerSchema availableByteComponents = new DataContainerSchema("available");
+        if (inField.getComponent("subsets") != null && inField.getComponent("subsets").
+                                                       getType() == DataArrayType.FIELD_DATA_BYTE)
+            availableByteComponents.addDataArraySchema(inField.getComponent("subsets").getSchema());
+        for (DataArray component : inField.getComponents()) {
+            if (component.getType() == DataArrayType.FIELD_DATA_BYTE &&
+                !component.getName().equalsIgnoreCase("subsets"))
+                availableByteComponents.addDataArraySchema(component.getSchema());
+        }
         nNodes = (long)Math.min(1e6, nFieldNodes);
-        valRange.setContainerSchema(inField.getSchema());
-        if (inField.getComponent("subsets") != null && inField.getComponent("subsets").getUserData() != null) {
-            int nSubsets = inField.getComponent("subsets").getUserData().length;
-            subsetNames = inField.getComponent("subsets").getUserData();
+        byteComponentsParam.setContainerSchema(availableByteComponents);
+        if (availableByteComponents != null) {
+            DataArraySchema subsetComponentSchema = byteComponentsParam.getComponentSchema();
+            String[] sNames = subsetComponentSchema.getUserData();
+            if (sNames == null)
+                sNames = new String[0];
+            int nSubsets = sNames.length;
+            UnsignedByteLargeArray subsets = 
+                inField.getComponent(subsetComponentSchema.getName()).getRawByteArray();
+            for (long i = 0; i < inField.getNNodes(); i++) 
+                if (subsets.getInt(i) >= nSubsets)
+                    nSubsets = subsets.getInt(i) + 1;
+            subsetNames = new String[nSubsets];
             subsetSizes = new long[nSubsets];
-            subsetActive = new boolean[subsetNames.length];
+            subsetActive = new boolean[nSubsets];
+            System.arraycopy(sNames, 0, subsetNames, 0, sNames.length);
+            for (int i = sNames.length; i < nSubsets; i++)
+                subsetNames[i] = "subset" + i;
             Arrays.fill(subsetSizes, 0);
             Arrays.fill(subsetActive, true);
-            UnsignedByteLargeArray subsets = inField.getComponent("subsets").getRawByteArray();
             for (long i = 0; i < inField.getNNodes(); i++) 
                 subsetSizes[subsets.getInt(i)] += 1;
             setSelectBy(Selection.SUBSET);
@@ -125,6 +159,48 @@ public class PointFieldRenderingParams
         if (gui != null) {
             gui.updateDataValuesFromParams();
         }
+    }
+    
+    public void setSubsetComponent()
+    {
+        DataArraySchema subsetComponentSchema = byteComponentsParam.getComponentSchema();
+        if (subsetComponentSchema == null)
+            return;
+        String[] sNames = new String[0];
+        int nSubsets = 0;
+        if (subsetComponentSchema.getUserData() != null) {
+            sNames = subsetComponentSchema.getUserData();
+            nSubsets = sNames.length;
+        }
+        UnsignedByteLargeArray subsets = 
+                inField.getComponent(subsetComponentSchema.getName()).getRawByteArray();
+        for (long i = 0; i < inField.getNNodes(); i++) 
+            if (subsets.getInt(i) >= nSubsets)
+                nSubsets = subsets.getInt(i) + 1;
+        subsetNames = new String[nSubsets];
+        subsetSizes = new long[nSubsets];
+        subsetActive = new boolean[nSubsets];
+        System.arraycopy(sNames, 0, subsetNames, 0, sNames.length);
+        for (int i = sNames.length; i < nSubsets; i++)
+            subsetNames[i] = "subset" + i;
+        Arrays.fill(subsetSizes, 0);
+        Arrays.fill(subsetActive, true);
+        for (long i = 0; i < inField.getNNodes(); i++) 
+            subsetSizes[subsets.getInt(i)] += 1;
+        if (gui != null)
+            gui.updateDataValuesFromParams();
+    }
+
+    public ComponentFeature getByteComponentsParam() {
+        return byteComponentsParam;
+    }
+    
+    public ByteDataArray getSubsetDataArray()
+    {
+        String name = byteComponentsParam.getComponentName();
+        if (name == null)
+            return null;
+        return (ByteDataArray)inField.getComponent(name);
     }
     
     public String[] getSubsetNames()

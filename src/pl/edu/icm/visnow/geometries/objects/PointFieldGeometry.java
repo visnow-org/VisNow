@@ -216,7 +216,7 @@ public class PointFieldGeometry extends FieldGeometry
                 }
             break;
         case SUBSET:
-            UnsignedByteLargeArray sets = field.getComponent("subsets").getRawByteArray();
+            UnsignedByteLargeArray sets = dispParams.getSubsetDataArray().getRawByteArray();
             boolean[] activeSubsets = dispParams.getSubsetActive();
             for (long i = 0; i < nPoints && nNodePoints < gl.length; i++) 
                 if (activeSubsets[sets.getInt(i)] && Math.random() < ratio) {

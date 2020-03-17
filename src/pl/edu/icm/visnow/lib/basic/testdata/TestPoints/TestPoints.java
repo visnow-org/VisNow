@@ -113,7 +113,7 @@ public class TestPoints extends OutFieldVisualizationModule
         outPointField = (PointField) outField;
         FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
         FloatLargeArray data   = new FloatLargeArray(nPoints, false);
-        FloatLargeArray rData  = new FloatLargeArray(nPoints, false);
+        UnsignedByteLargeArray rData  = new UnsignedByteLargeArray(nPoints, false);
         FloatLargeArray vData  = new FloatLargeArray((long) nPoints * 3, false);
         float[] c = {1, 1, -1};
         if (p.get(SUBSETS)) {
@@ -126,16 +126,15 @@ public class TestPoints extends OutFieldVisualizationModule
                     r += t * t;
                     s += c[j] * t * t;
                 }
-                rData.setFloat(i, 4 * s);
+                rData.setFloat(i, 40 * Math.abs(s));
                 vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
-                sArray.setInt(i, Math.min(4, (int)(40 * r)));
+                sArray.setInt(i, Math.min(4, (int)(30 * r)));
         }
-        String[] dataMap = new String[5];
-        for (int i = 0; i < dataMap.length; i++)
-            dataMap[i] = "subset" + i;
-        outPointField.addComponent(DataArray.create(sArray, 1, "subsets", "", dataMap).preferredRange(0, dataMap.length));
+        outPointField.addComponent(DataArray.create(sArray, 1, "subsets", "", 
+                                   new String[] {"core", "layer 1", "layer 2", "layer 3", "extern"}).
+                                   preferredRange(0, 4));
         }
         ArrayList<Float> timeMoments = new ArrayList<>();
         ArrayList<LargeArray> timeCrds = new ArrayList<>();
