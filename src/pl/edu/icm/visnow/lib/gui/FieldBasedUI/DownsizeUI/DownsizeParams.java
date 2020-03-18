@@ -125,13 +125,13 @@ public class DownsizeParams
         this.adjusting = adjusting;
     }
     
-    public void setFieldData(long nNodes, int[] dims)
+    public void setFieldData(long nodes, int[] dims)
     {
         if (dims != null)
             nDims =dims.length;
         else
             nDims = -1;
-        this.nNodes = nNodes;
+        this.nNodes = nodes;
             setDefaultDownsize();
         this.dims = dims;
         if (dims != null) {
@@ -270,6 +270,14 @@ public class DownsizeParams
         if (dims != null)
             setDown(preferredSize);
         fireStateChanged();
+    }
+
+    public void setMaxSize(long maxSize)
+    {
+        this.maxSize = maxSize;
+        double dfMin = Math.pow(nNodes / (double)maxSize, 1./dims.length);
+        for (int i = 0; i < dims.length; i++)
+            minDown[i] = (int)Math.max(dfMin, 1);
     }
 
     public void setSizes(long minSize, long maxSize, long preferredSize)

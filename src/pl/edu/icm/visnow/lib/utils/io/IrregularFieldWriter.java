@@ -193,17 +193,13 @@ public class IrregularFieldWriter extends FieldWriter
                 }
             }
             headerWriter.println();
+            String unitString = VisNowFieldWriter.createUnitString(irregularField);
+            if (unitString != null)
+                headerWriter.println(unitString);
             float[][] userExtents = irregularField.getPreferredPhysicalExtents();
-            if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
-                String[] cu = inField.getCoordsUnits();
-                headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
-                headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
-                headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
-            } else {
-                headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
-                headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
-                headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
-            }
+            headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
+            headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
+            headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
             WriteContainer.writeHeader(inField, headerWriter);
             if (ascii) {
                 fileDescriptionWriter.println("file \"" + dataFile.getName() + "\" ascii col");

@@ -255,23 +255,24 @@ public class TestField3DCore
     }
     
     
-    public static float[] createCurvilinearCoords(int resolution, int[] dims)
+    public static FloatLargeArray createCurvilinearCoords(int resolution, int[] dims)
     {
-        float[] crds = new float[3 * dims[0] * dims[1] * dims[2]];
-            for (int k = 0, l = 0; k < dims[2]; k ++) {
-                float s0 = (float)Math.sin(PI * k / (2 * resolution) - PI / 4);
-                float c0 = (float)Math.cos(PI * k / (2 * resolution) - PI / 4);
-                for (int i = 0; i < dims[1]; i++) {
-                    float s = (float)Math.sin(PI * i / (2 * resolution));
-                    float c = (float)Math.cos(PI * i / (2 * resolution));
-                    for (int j = 0; j < dims[0]; j++, l += 3) {
-                        float r = (j * .7f) / (resolution - 1.f) + .3f;
-                        crds[l]     = c0 * c * r;
-                        crds[l + 1] = c0 * s * r;
-                        crds[l + 2] = s0 * r;
-                    }
+        FloatLargeArray crds = new FloatLargeArray((long)3 * dims[0] * dims[1] * dims[2]);
+        long l = 0;
+        for (int k = 0; k < dims[2]; k ++) {
+            float s0 = (float)Math.sin(PI * k / (2 * resolution) - PI / 4);
+            float c0 = (float)Math.cos(PI * k / (2 * resolution) - PI / 4);
+            for (int i = 0; i < dims[1]; i++) {
+                float s = (float)Math.sin(PI * i / (2 * resolution));
+                float c = (float)Math.cos(PI * i / (2 * resolution));
+                for (int j = 0; j < dims[0]; j++, l += 3) {
+                    float r = (j * .7f) / (resolution - 1.f) + .3f;
+                    crds.setFloat(l, c0 * c * r);
+                    crds.setFloat(l + 1, c0 * s * r);
+                    crds.setFloat(l + 2, s0 * r);
                 }
             }
-            return crds;
         }
+        return crds;
+    }
 }

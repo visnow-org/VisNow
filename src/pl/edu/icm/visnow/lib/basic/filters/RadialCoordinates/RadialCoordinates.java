@@ -47,6 +47,7 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
@@ -67,12 +68,13 @@ public class RadialCoordinates extends OutFieldVisualizationModule
     protected RegularField3DParams regularField3DmapParams = new RegularField3DParams();
     protected RegularField inField = null;
     protected RegularField lastInField = null;
-    protected float[] coords = null;
+    protected FloatLargeArray coords = null;
+    protected long nNodes;
     protected int[] dims = null;
     protected boolean transformVectors = true;
-    protected float[] jacobian0 = null;
-    protected float[] jacobian1 = null;
-    protected float[] jacobian2 = null;
+    protected FloatLargeArray jacobian0 = null;
+    protected FloatLargeArray jacobian1 = null;
+    protected FloatLargeArray jacobian2 = null;
     static Logger logger = Logger.getLogger(RadialCoordinates.class);
 
     public RadialCoordinates()
@@ -135,13 +137,12 @@ public class RadialCoordinates extends OutFieldVisualizationModule
             if (ipsi >= dims.length)
                 ipsi = CONSTANT_VALUE;
             float dr = 0;
-            double dphi = 0, dpsi = 0;
-            double drdi, drdj, drdk, dcphidi, dcphidj, dcphidk, dsphidi, dsphidj, dsphidk, dcpsidi, dcpsidj, dcpsidk, dspsidi, dspsidj, dspsidk;
-            drdi = drdj = drdk
-                    = dcphidi = dcphidj = dcphidk
-                    = dsphidi = dsphidj = dsphidk
-                    = dcpsidi = dcpsidj = dcpsidk
-                    = dspsidi = dspsidj = dspsidk = 0;
+            double dphi = 0,    dpsi = 0,    
+                   drdi = 0,    drdj = 0,    drdk = 0, 
+                   dcphidi = 0, dcphidj = 0, dcphidk = 0, 
+                   dsphidi = 0, dsphidj = 0, dsphidk = 0, 
+                   dcpsidi = 0, dcpsidj = 0, dcpsidk = 0, 
+                   dspsidi = 0, dspsidj = 0, dspsidk = 0;
             float r0 = p.get(RADIUS_MIN);
             if (ir == CONSTANT_VALUE) {
                 dr = 0;
@@ -167,163 +168,128 @@ public class RadialCoordinates extends OutFieldVisualizationModule
             double cpsi = cos(psi);
             double spsi = sin(psi);
             float r = r0;
+            long l;
             switch (dims.length) {
-                case 3:
-                    for (int i = 0, l = 0; i < dims[2]; i++) {
-                        if (ir == 2) {
-                            r = r0 + i * dr;
-                            drdi = dr;
-                            drdj = drdk = 0;
-                        }
-                        if (iphi == 2) {
-                            phi = phi0 + i * dphi;
-                            cphi = cos(phi);
-                            sphi = sin(phi);
-                            dcphidi = -dphi * sphi;
-                            dcphidj = dcphidk = 0;
-                            dsphidi = dphi * cphi;
-                            dsphidj = dsphidk = 0;
-                        }
-                        if (ipsi == 2) {
-                            psi = psi0 + i * dpsi;
-                            cpsi = cos(psi);
-                            spsi = sin(psi);
-                            dcpsidi = -dpsi * spsi;
-                            dcphidj = dcpsidk = 0;
-                            dspsidi = dpsi * cpsi;
-                            dspsidj = dspsidk = 0;
-                        }
-                        for (int j = 0; j < dims[1]; j++) {
-                            if (ir == 1) {
-                                r = r0 + j * dr;
-                                drdj = dr;
-                                drdi = drdk = 0;
-                            }
-                            if (iphi == 1) {
-                                phi = phi0 + j * dphi;
-                                cphi = cos(phi);
-                                sphi = sin(phi);
-                                dcphidj = -dphi * sphi;
-                                dcphidi = dcphidk = 0;
-                                dsphidj = dphi * cphi;
-                                dsphidi = dsphidk = 0;
-                            }
-                            if (ipsi == 1) {
-                                psi = psi0 + j * dpsi;
-                                cpsi = cos(psi);
-                                spsi = sin(psi);
-                                dcpsidj = -dpsi * spsi;
-                                dcpsidi = dcpsidk = 0;
-                                dspsidj = dpsi * cpsi;
-                                dspsidi = dspsidk = 0;
-                            }
-
-                            for (int k = 0; k < dims[0]; k++) {
-                                if (ir == 0) {
-                                    r = r0 + k * dr;
-                                    drdk = dr;
-                                    drdi = drdj = 0;
-                                }
-                                if (iphi == 0) {
-                                    phi = phi0 + k * dphi;
-                                    cphi = cos(phi);
-                                    sphi = sin(phi);
-                                    dcphidk = -dphi * sphi;
-                                    dcphidi = dcphidj = 0;
-                                    dsphidk = dphi * cphi;
-                                    dsphidi = dsphidj = 0;
-                                }
-                                if (ipsi == 0) {
-                                    psi = psi0 + k * dpsi;
-                                    cpsi = cos(psi);
-                                    spsi = sin(psi);
-                                    dcpsidk = -dpsi * spsi;
-                                    dcpsidi = dcpsidi = 0;
-                                    dspsidk = dpsi * cpsi;
-                                    dspsidi = dspsidi = 0;
-                                }
-                                coords[l] = (float) (r * cphi * cpsi);
-                                coords[l + 1] = (float) (r * cphi * spsi);
-                                coords[l + 2] = (float) (r * sphi);
-                                if (transformVectors) {
-                                    jacobian0[l] = (float) (drdk * cphi * cpsi + r * dcphidk * cpsi + r * cphi * dcpsidk);
-                                    jacobian0[l + 1] = (float) (drdk * cphi * spsi + r * dcphidk * spsi + r * cphi * dspsidk);
-                                    jacobian0[l + 2] = (float) (drdk * sphi + r * dsphidk);
-                                    jacobian1[l] = (float) (drdj * cphi * cpsi + r * dcphidj * cpsi + r * cphi * dcpsidj);
-                                    jacobian1[l + 1] = (float) (drdj * cphi * spsi + r * dcphidj * spsi + r * cphi * dspsidj);
-                                    jacobian1[l + 2] = (float) (drdj * sphi + r * dsphidj);
-                                    jacobian2[l] = (float) (drdi * cphi * cpsi + r * dcphidi * cpsi + r * cphi * dcpsidi);
-                                    jacobian2[l + 1] = (float) (drdi * cphi * spsi + r * dcphidi * spsi + r * cphi * dspsidi);
-                                    jacobian2[l + 2] = (float) (drdi * sphi + r * dsphidi);
-                                }
-                                l += 3;
-                            }
-                        }
+            case 3:
+                l = 0;
+                for (int i = 0; i < dims[2]; i++) {
+                    if (ir == 2) {
+                        r = r0 + i * dr;
+                        drdi = dr;
+                        drdj = drdk = 0;
                     }
-                    break;
-                case 2:
-                    for (int j = 0, l = 0; j < dims[1]; j++) {
+                    if (iphi == 2) {
+                        phi = phi0 + i * dphi;
+                        cphi = cos(phi);
+                        sphi = sin(phi);
+                        dcphidi = -dphi * sphi;
+                        dcphidj = dcphidk = 0;
+                        dsphidi = dphi * cphi;
+                        dsphidj = dsphidk = 0;
+                    }
+                    if (ipsi == 2) {
+                        psi = psi0 + i * dpsi;
+                        cpsi = cos(psi);
+                        spsi = sin(psi);
+                        dcpsidi = -dpsi * spsi;
+                        dcphidj = dcpsidk = 0;
+                        dspsidi = dpsi * cpsi;
+                        dspsidj = dspsidk = 0;
+                    }
+                    for (int j = 0; j < dims[1]; j++) {
                         if (ir == 1) {
                             r = r0 + j * dr;
                             drdj = dr;
-                            drdk = 0;
+                            drdi = drdk = 0;
                         }
                         if (iphi == 1) {
                             phi = phi0 + j * dphi;
                             cphi = cos(phi);
                             sphi = sin(phi);
                             dcphidj = -dphi * sphi;
+                            dcphidi = dcphidk = 0;
                             dsphidj = dphi * cphi;
-                            dcphidk = dsphidk = 0;
+                            dsphidi = dsphidk = 0;
                         }
                         if (ipsi == 1) {
                             psi = psi0 + j * dpsi;
                             cpsi = cos(psi);
                             spsi = sin(psi);
                             dcpsidj = -dpsi * spsi;
+                            dcpsidi = dcpsidk = 0;
                             dspsidj = dpsi * cpsi;
-                            dcpsidk = dspsidk = 0;
+                            dspsidi = dspsidk = 0;
                         }
 
                         for (int k = 0; k < dims[0]; k++) {
                             if (ir == 0) {
                                 r = r0 + k * dr;
                                 drdk = dr;
-                                drdj = 0;
+                                drdi = drdj = 0;
                             }
                             if (iphi == 0) {
                                 phi = phi0 + k * dphi;
                                 cphi = cos(phi);
                                 sphi = sin(phi);
                                 dcphidk = -dphi * sphi;
+                                dcphidi = dcphidj = 0;
                                 dsphidk = dphi * cphi;
-                                dcphidj = dsphidj = 0;
+                                dsphidi = dsphidj = 0;
                             }
                             if (ipsi == 0) {
                                 psi = psi0 + k * dpsi;
                                 cpsi = cos(psi);
                                 spsi = sin(psi);
                                 dcpsidk = -dpsi * spsi;
+                                dcpsidi = dcpsidi = 0;
                                 dspsidk = dpsi * cpsi;
-                                dcpsidj = dspsidj = 0;
+                                dspsidi = dspsidi = 0;
                             }
-                            coords[l] = (float) (r * cphi * cpsi);
-                            coords[l + 1] = (float) (r * cphi * spsi);
-                            coords[l + 2] = (float) (r * sphi);
+                            coords.setFloat(l, (float) (r * cphi * cpsi));
+                            coords.setFloat(l + 1, (float) (r * cphi * spsi));
+                            coords.setFloat(l + 2, (float) (r * sphi));
                             if (transformVectors) {
-                                jacobian0[l] = (float) (drdk * cphi * cpsi + r * dcphidk * cpsi + r * cphi * dcpsidk);
-                                jacobian0[l + 1] = (float) (drdk * cphi * spsi + r * dcphidk * spsi + r * cphi * dspsidk);
-                                jacobian0[l + 2] = (float) (drdk * sphi + r * dsphidk);
-                                jacobian1[l] = (float) (drdj * cphi * cpsi + r * dcphidj * cpsi + r * cphi * dcpsidj);
-                                jacobian1[l + 1] = (float) (drdj * cphi * spsi + r * dcphidj * spsi + r * cphi * dspsidj);
-                                jacobian1[l + 2] = (float) (drdj * sphi + r * dsphidj);
+                                jacobian0.setFloat(l, (float) (drdk * cphi * cpsi + r * dcphidk * cpsi + r * cphi * dcpsidk));
+                                jacobian0.setFloat(l + 1, (float) (drdk * cphi * spsi + r * dcphidk * spsi + r * cphi * dspsidk));
+                                jacobian0.setFloat(l + 2, (float) (drdk * sphi + r * dsphidk));
+                                jacobian1.setFloat(l, (float) (drdj * cphi * cpsi + r * dcphidj * cpsi + r * cphi * dcpsidj));
+                                jacobian1.setFloat(l + 1, (float) (drdj * cphi * spsi + r * dcphidj * spsi + r * cphi * dspsidj));
+                                jacobian1.setFloat(l + 2, (float) (drdj * sphi + r * dsphidj));
+                                jacobian2.setFloat(l, (float) (drdi * cphi * cpsi + r * dcphidi * cpsi + r * cphi * dcpsidi));
+                                jacobian2.setFloat(l + 1, (float) (drdi * cphi * spsi + r * dcphidi * spsi + r * cphi * dspsidi));
+                                jacobian2.setFloat(l + 2, (float) (drdi * sphi + r * dsphidi));
                             }
                             l += 3;
                         }
                     }
-                    break;
-                case 1:
-                    for (int k = 0, l = 0; k < dims[0]; k++) {
+                }
+                break;
+            case 2:
+                l = 0;
+                for (int j = 0; j < dims[1]; j++) {
+                    if (ir == 1) {
+                        r = r0 + j * dr;
+                        drdj = dr;
+                        drdk = 0;
+                    }
+                    if (iphi == 1) {
+                        phi = phi0 + j * dphi;
+                        cphi = cos(phi);
+                        sphi = sin(phi);
+                        dcphidj = -dphi * sphi;
+                        dsphidj = dphi * cphi;
+                        dcphidk = dsphidk = 0;
+                    }
+                    if (ipsi == 1) {
+                        psi = psi0 + j * dpsi;
+                        cpsi = cos(psi);
+                        spsi = sin(psi);
+                        dcpsidj = -dpsi * spsi;
+                        dspsidj = dpsi * cpsi;
+                        dcpsidk = dspsidk = 0;
+                    }
+
+                    for (int k = 0; k < dims[0]; k++) {
                         if (ir == 0) {
                             r = r0 + k * dr;
                             drdk = dr;
@@ -335,6 +301,7 @@ public class RadialCoordinates extends OutFieldVisualizationModule
                             sphi = sin(phi);
                             dcphidk = -dphi * sphi;
                             dsphidk = dphi * cphi;
+                            dcphidj = dsphidj = 0;
                         }
                         if (ipsi == 0) {
                             psi = psi0 + k * dpsi;
@@ -342,190 +309,194 @@ public class RadialCoordinates extends OutFieldVisualizationModule
                             spsi = sin(psi);
                             dcpsidk = -dpsi * spsi;
                             dspsidk = dpsi * cpsi;
+                            dcpsidj = dspsidj = 0;
                         }
-                        coords[l] = (float) (r * cphi * cpsi);
-                        coords[l + 1] = (float) (r * cphi * spsi);
-                        coords[l + 2] = (float) (r * sphi);
+                        coords.setFloat(l, (float) (r * cphi * cpsi));
+                        coords.setFloat(l + 1, (float) (r * cphi * spsi));
+                        coords.setFloat(l + 2, (float) (r * sphi));
                         if (transformVectors) {
-                            jacobian0[l] = (float) (drdk * cphi * cpsi + r * dcphidk * cpsi + r * cphi * dcpsidk);
-                            jacobian0[l + 1] = (float) (drdk * cphi * spsi + r * dcphidk * spsi + r * cphi * dspsidk);
-                            jacobian0[l + 2] = (float) (drdk * sphi + r * dsphidk);
+                            jacobian0.setFloat(l, (float) (drdk * cphi * cpsi + r * dcphidk * cpsi + r * cphi * dcpsidk));
+                            jacobian0.setFloat(l + 1, (float) (drdk * cphi * spsi + r * dcphidk * spsi + r * cphi * dspsidk));
+                            jacobian0.setFloat(l + 2, (float) (drdk * sphi + r * dsphidk));
+                            jacobian1.setFloat(l, (float) (drdj * cphi * cpsi + r * dcphidj * cpsi + r * cphi * dcpsidj));
+                            jacobian1.setFloat(l + 1, (float) (drdj * cphi * spsi + r * dcphidj * spsi + r * cphi * dspsidj));
+                            jacobian1.setFloat(l + 2, (float) (drdj * sphi + r * dsphidj));
                         }
                         l += 3;
                     }
-                    break;
-            }
-        } else {
-            int ir = p.get(RADIUS_AXIS);
-            int iphi = p.get(PHI_AXIS);
-            int iz = p.get(HEIGHT_AXIS);
-            if (ir >= dims.length)
-                ir = CONSTANT_VALUE;
-            if (iphi >= dims.length)
-                iphi = CONSTANT_VALUE;
-            if (iz >= dims.length)
-                iz = CONSTANT_VALUE;
-            float dr = 0, dz = 0;
-            double dphi = 0;
-            double drdi, drdj, drdk, dcphidi, dcphidj, dcphidk, dsphidi, dsphidj, dsphidk, dzdi, dzdj, dzdk;
-            drdi = drdj = drdk
-                    = dcphidi = dcphidj = dcphidk
-                    = dsphidi = dsphidj = dsphidk
-                    = dzdi = dzdj = dzdk = 0;
-            float r0 = p.get(RADIUS_MIN);
-            if (ir != CONSTANT_VALUE)
-                dr = (p.get(RADIUS_MAX) - r0) / (dims[ir] - 1);
-            double phi0 = (float)p.get(PHI_MIN);
-            if (iphi != CONSTANT_VALUE)
-                dphi = (p.get(PHI_MAX) - phi0) / (dims[iphi] - 1);
-            float z0 = p.get(HEIGHT_MIN);
-            if (iz != CONSTANT_VALUE)
-                dz = (p.get(HEIGHT_MAX) - z0) / (dims[iz] - 1);
-            double phi = phi0;
-            double cphi = cos(phi);
-            double sphi = sin(phi);
-            float r = r0;
-            float z = z0;
-            switch (dims.length) {
-                case 3:
-                    for (int i = 0, l = 0; i < dims[2]; i++) {
-                        if (ir == 2) {
-                            r = r0 + i * dr;
-                            drdi = dr;
-                            drdj = drdk = 0;
-                        }
-                        if (iphi == 2) {
-                            phi = phi0 + i * dphi;
-                            cphi = cos(phi);
-                            sphi = sin(phi);
-                            dcphidi = -dphi * sphi;
-                            dcphidj = dcphidk = 0;
-                            dsphidi = dphi * cphi;
-                            dsphidj = dsphidk = 0;
-                        }
-                        if (iz == 2) {
-                            z = z0 + i * dz;
-                            dzdi = dz;
-                            dzdj = dzdk = 0;
-                        }
-                        for (int j = 0; j < dims[1]; j++) {
-                            if (ir == 1) {
-                                r = r0 + j * dr;
-                                drdj = dr;
-                                drdi = drdk = 0;
-                            }
-                            if (iphi == 1) {
-                                phi = phi0 + j * dphi;
-                                cphi = cos(phi);
-                                sphi = sin(phi);
-                                dcphidj = -dphi * sphi;
-                                dcphidi = dcphidk = 0;
-                                dsphidj = dphi * cphi;
-                                dsphidi = dsphidk = 0;
-                            }
-                            if (iz == 1) {
-                                z = z0 + j * dz;
-                                dzdj = dz;
-                                dzdi = dzdk = 0;
-                            }
-                            for (int k = 0; k < dims[0]; k++) {
-                                if (ir == 0) {
-                                    r = r0 + k * dr;
-                                    drdk = dr;
-                                    drdi = drdj = 0;
-                                }
-                                if (iphi == 0) {
-                                    phi = phi0 + k * dphi;
-                                    cphi = cos(phi);
-                                    sphi = sin(phi);
-                                    dcphidk = -dphi * sphi;
-                                    dcphidi = dcphidj = 0;
-                                    dsphidk = dphi * cphi;
-                                    dsphidi = dsphidj = 0;
-                                }
-                                if (iz == 0) {
-                                    z = z0 + k * dz;
-                                    dzdk = dr;
-                                    dzdi = dzdj = 0;
-                                }
-                                coords[l] = (float) (r * cphi);
-                                coords[l + 1] = (float) (r * sphi);
-                                coords[l + 2] = z;
-                                if (transformVectors) {
-                                    jacobian0[l] = (float) (drdk * cphi + r * dcphidk);
-                                    jacobian0[l + 1] = (float) (drdk * sphi + r * dsphidk);
-                                    jacobian0[l + 2] = (float) (dzdk);
-                                    jacobian1[l] = (float) (drdj * cphi + r * dcphidj);
-                                    jacobian1[l + 1] = (float) (drdj * sphi + r * dsphidj);
-                                    jacobian1[l + 2] = (float) (dzdj);
-                                    jacobian2[l] = (float) (drdi * cphi + r * dcphidi);
-                                    jacobian2[l + 1] = (float) (drdi * sphi + r * dsphidi);
-                                    jacobian2[l + 2] = (float) (dzdi);
-                                }
-                                l += 3;
-                            }
-                        }
+                }
+                break;
+            case 1:
+                l = 0;
+                for (int k = 0; k < dims[0]; k++) {
+                    if (ir == 0) {
+                        r = r0 + k * dr;
+                        drdk = dr;
+                        drdj = 0;
                     }
-                    break;
-                case 2:
-                    for (int j = 0, l = 0; j < dims[1]; j++) {
+                    if (iphi == 0) {
+                        phi = phi0 + k * dphi;
+                        cphi = cos(phi);
+                        sphi = sin(phi);
+                        dcphidk = -dphi * sphi;
+                        dsphidk = dphi * cphi;
+                    }
+                    if (ipsi == 0) {
+                        psi = psi0 + k * dpsi;
+                        cpsi = cos(psi);
+                        spsi = sin(psi);
+                        dcpsidk = -dpsi * spsi;
+                        dspsidk = dpsi * cpsi;
+                    }
+                    coords.setFloat(l, (float) (r * cphi * cpsi));
+                    coords.setFloat(l + 1, (float) (r * cphi * spsi));
+                    coords.setFloat(l + 2, (float) (r * sphi));
+                    if (transformVectors) {
+                        jacobian0.setFloat(l, (float) (drdk * cphi * cpsi + r * dcphidk * cpsi + r * cphi * dcpsidk));
+                        jacobian0.setFloat(l + 1, (float) (drdk * cphi * spsi + r * dcphidk * spsi + r * cphi * dspsidk));
+                        jacobian0.setFloat(l + 2, (float) (drdk * sphi + r * dsphidk));
+                    }
+                    l += 3;
+                }
+                break;
+        }
+    } else {
+        int ir = p.get(RADIUS_AXIS);
+        int iphi = p.get(PHI_AXIS);
+        int iz = p.get(HEIGHT_AXIS);
+        if (ir >= dims.length)
+            ir = CONSTANT_VALUE;
+        if (iphi >= dims.length)
+            iphi = CONSTANT_VALUE;
+        if (iz >= dims.length)
+            iz = CONSTANT_VALUE;
+        float dr = 0, dz = 0;
+        double dphi = 0;
+        double drdi, drdj, drdk, dcphidi, dcphidj, dcphidk, dsphidi, dsphidj, dsphidk, dzdi, dzdj, dzdk;
+        drdi = drdj = drdk
+                = dcphidi = dcphidj = dcphidk
+                = dsphidi = dsphidj = dsphidk
+                = dzdi = dzdj = dzdk = 0;
+        float r0 = p.get(RADIUS_MIN);
+        if (ir != CONSTANT_VALUE)
+            dr = (p.get(RADIUS_MAX) - r0) / (dims[ir] - 1);
+        double phi0 = (float)p.get(PHI_MIN);
+        if (iphi != CONSTANT_VALUE)
+            dphi = (p.get(PHI_MAX) - phi0) / (dims[iphi] - 1);
+        float z0 = p.get(HEIGHT_MIN);
+        if (iz != CONSTANT_VALUE)
+            dz = (p.get(HEIGHT_MAX) - z0) / (dims[iz] - 1);
+        double phi = phi0;
+        double cphi = cos(phi);
+        double sphi = sin(phi);
+        float r = r0;
+        float z = z0;
+        switch (dims.length) {
+            case 3:
+                for (int i = 0, l = 0; i < dims[2]; i++) {
+                    if (ir == 2) {
+                        r = r0 + i * dr;
+                        drdi = dr;
+                        drdj = drdk = 0;
+                    }
+                    if (iphi == 2) {
+                        phi = phi0 + i * dphi;
+                        cphi = cos(phi);
+                        sphi = sin(phi);
+                        dcphidi = -dphi * sphi;
+                        dcphidj = dcphidk = 0;
+                        dsphidi = dphi * cphi;
+                        dsphidj = dsphidk = 0;
+                    }
+                    if (iz == 2) {
+                        z = z0 + i * dz;
+                        dzdi = dz;
+                        dzdj = dzdk = 0;
+                    }
+                    for (int j = 0; j < dims[1]; j++) {
                         if (ir == 1) {
                             r = r0 + j * dr;
                             drdj = dr;
-                            drdk = 0;
+                            drdi = drdk = 0;
                         }
                         if (iphi == 1) {
                             phi = phi0 + j * dphi;
                             cphi = cos(phi);
                             sphi = sin(phi);
                             dcphidj = -dphi * sphi;
+                            dcphidi = dcphidk = 0;
                             dsphidj = dphi * cphi;
-                            dcphidk = dsphidk = 0;
+                            dsphidi = dsphidk = 0;
                         }
                         if (iz == 1) {
                             z = z0 + j * dz;
                             dzdj = dz;
-                            dzdk = 0;
+                            dzdi = dzdk = 0;
                         }
                         for (int k = 0; k < dims[0]; k++) {
                             if (ir == 0) {
                                 r = r0 + k * dr;
                                 drdk = dr;
-                                drdj = 0;
+                                drdi = drdj = 0;
                             }
                             if (iphi == 0) {
                                 phi = phi0 + k * dphi;
                                 cphi = cos(phi);
                                 sphi = sin(phi);
                                 dcphidk = -dphi * sphi;
+                                dcphidi = dcphidj = 0;
                                 dsphidk = dphi * cphi;
-                                dcphidj = dsphidj = 0;
+                                dsphidi = dsphidj = 0;
                             }
                             if (iz == 0) {
                                 z = z0 + k * dz;
                                 dzdk = dr;
                                 dzdi = dzdj = 0;
                             }
-                            coords[l] = (float) (r * cphi);
-                            coords[l + 1] = (float) (r * sphi);
-                            coords[l + 2] = z;
+                            coords.setFloat(l, (float) (r * cphi));
+                            coords.setFloat(l + 1, (float) (r * sphi));
+                            coords.setFloat(l + 2, z);
                             if (transformVectors) {
-                                jacobian0[l] = (float) (drdk * cphi + r * dcphidk);
-                                jacobian0[l + 1] = (float) (drdk * sphi + r * dsphidk);
-                                jacobian0[l + 2] = (float) (dzdk);
-                                jacobian1[l] = (float) (drdj * cphi + r * dcphidj);
-                                jacobian1[l + 1] = (float) (drdj * sphi + r * dsphidj);
-                                jacobian1[l + 2] = (float) (dzdj);
+                                jacobian0.setFloat(l, (float) (drdk * cphi + r * dcphidk));
+                                jacobian0.setFloat(l + 1, (float) (drdk * sphi + r * dsphidk));
+                                jacobian0.setFloat(l + 2, (float) (dzdk));
+                                jacobian1.setFloat(l, (float) (drdj * cphi + r * dcphidj));
+                                jacobian1.setFloat(l + 1, (float) (drdj * sphi + r * dsphidj));
+                                jacobian1.setFloat(l + 2, (float) (dzdj));
+                                jacobian2.setFloat(l, (float) (drdi * cphi + r * dcphidi));
+                                jacobian2.setFloat(l + 1, (float) (drdi * sphi + r * dsphidi));
+                                jacobian2.setFloat(l + 2, (float) (dzdi));
                             }
                             l += 3;
                         }
                     }
-                    break;
-                case 1:
-                    for (int k = 0, l = 0; k < dims[0]; k++) {
+                }
+                break;
+            case 2:
+                for (int j = 0, l = 0; j < dims[1]; j++) {
+                    if (ir == 1) {
+                        r = r0 + j * dr;
+                        drdj = dr;
+                        drdk = 0;
+                    }
+                    if (iphi == 1) {
+                        phi = phi0 + j * dphi;
+                        cphi = cos(phi);
+                        sphi = sin(phi);
+                        dcphidj = -dphi * sphi;
+                        dsphidj = dphi * cphi;
+                        dcphidk = dsphidk = 0;
+                    }
+                    if (iz == 1) {
+                        z = z0 + j * dz;
+                        dzdj = dz;
+                        dzdk = 0;
+                    }
+                    for (int k = 0; k < dims[0]; k++) {
                         if (ir == 0) {
                             r = r0 + k * dr;
                             drdk = dr;
+                            drdj = 0;
                         }
                         if (iphi == 0) {
                             phi = phi0 + k * dphi;
@@ -533,25 +504,59 @@ public class RadialCoordinates extends OutFieldVisualizationModule
                             sphi = sin(phi);
                             dcphidk = -dphi * sphi;
                             dsphidk = dphi * cphi;
+                            dcphidj = dsphidj = 0;
                         }
                         if (iz == 0) {
                             z = z0 + k * dz;
-                            dzdk = dz;
+                            dzdk = dr;
+                            dzdi = dzdj = 0;
                         }
-                        coords[l] = (float) (r * cphi);
-                        coords[l + 1] = (float) (r * sphi);
-                        coords[l + 2] = z;
+                        coords.setFloat(l, (float) (r * cphi));
+                        coords.setFloat(l + 1, (float) (r * sphi));
+                        coords.setFloat(l + 2, z);
                         if (transformVectors) {
-                            jacobian0[l] = (float) (drdk * cphi + r * dcphidk);
-                            jacobian0[l + 1] = (float) (drdk * sphi + r * dsphidk);
-                            jacobian0[l + 2] = (float) (dzdk);
+                            jacobian0.setFloat(l, (float) (drdk * cphi + r * dcphidk));
+                            jacobian0.setFloat(l + 1, (float) (drdk * sphi + r * dsphidk));
+                            jacobian0.setFloat(l + 2, (float) (dzdk));
+                            jacobian1.setFloat(l, (float) (drdj * cphi + r * dcphidj));
+                            jacobian1.setFloat(l + 1, (float) (drdj * sphi + r * dsphidj));
+                            jacobian1.setFloat(l + 2, (float) (dzdj));
                         }
                         l += 3;
                     }
-                    break;
+                }
+                break;
+            case 1:
+                for (int k = 0, l = 0; k < dims[0]; k++) {
+                    if (ir == 0) {
+                        r = r0 + k * dr;
+                        drdk = dr;
+                    }
+                    if (iphi == 0) {
+                        phi = phi0 + k * dphi;
+                        cphi = cos(phi);
+                        sphi = sin(phi);
+                        dcphidk = -dphi * sphi;
+                        dsphidk = dphi * cphi;
+                    }
+                    if (iz == 0) {
+                        z = z0 + k * dz;
+                        dzdk = dz;
+                    }
+                    coords.setFloat(l, (float) (r * cphi));
+                    coords.setFloat(l + 1, (float) (r * sphi));
+                    coords.setFloat(l + 2, z);
+                    if (transformVectors) {
+                        jacobian0.setFloat(l, (float) (drdk * cphi + r * dcphidk));
+                        jacobian0.setFloat(l + 1, (float) (drdk * sphi + r * dsphidk));
+                        jacobian0.setFloat(l + 2, (float) (dzdk));
+                    }
+                    l += 3;
+                }
+                break;
             }
         }
-        outRegularField.setCurrentCoords(new FloatLargeArray(coords));
+        outRegularField.setCurrentCoords(coords);
         
         if (transformVectors) {
             float[][] invAffine = inField.getInvAffine();
@@ -562,7 +567,7 @@ public class RadialCoordinates extends OutFieldVisualizationModule
                     DataArray inDA = inField.getComponent(i);
                     outVdata = (float[])outRegularField.getComponent("rad_" + inDA.getName()).getRawArray().getData();
                     float[] outV = new float[3];
-                    for (int j = 0; j < outRegularField.getNNodes(); j++) {
+                    for (long j = 0; j < outRegularField.getNNodes(); j++) {
                         float[] inV = inDA.getFloatElement(j);
                         for (int k = 0; k < 3; k++)
                             outV[k] = 0;
@@ -571,14 +576,14 @@ public class RadialCoordinates extends OutFieldVisualizationModule
                             for (int l = 0; l < inV.length; l++)
                                 u[k] += invAffine[k][l] * inV[l];
                         for (int k = 0; k < 3; k++)
-                            outV[k] = jacobian0[3 * j + k] * u[0];
+                            outV[k] = jacobian0.getFloat(3 * j + k) * u[0];
                         if (inV.length > 1)
                             for (int k = 0; k < 3; k++)
-                                outV[k] += jacobian1[3 * j + k] * u[1];
+                                outV[k] += jacobian1.getFloat(3 * j + k) * u[1];
                         if (inV.length > 2)
                             for (int k = 0; k < 3; k++)
-                                outV[k] += jacobian2[3 * j + k] * u[2];
-                        System.arraycopy(outV, 0, outVdata, 3 * j, 3);
+                                outV[k] += jacobian2.getFloat(3 * j + k) * u[2];
+                        LargeArrayUtils.arraycopy(outV, 0, outVdata, 3 * j, 3);
                     }
                     outRegularField.getComponent("rad_" + inDA.getName()).recomputeStatistics();
             }
@@ -587,32 +592,18 @@ public class RadialCoordinates extends OutFieldVisualizationModule
 
     public void updateField()
     {
-        dims = inField.getDims();
-        outRegularField = new RegularField(dims);
-        outRegularField.setAffine(inField.getAffine());
-        outRegularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
+        outRegularField = inField.cloneShallow();
         outField = outRegularField;
-   
-        int nNodes = 1;
-        for (int i = 0; i < dims.length; i++)
-            nNodes *= dims[i];
-        coords = new float[3 * nNodes];
-        for (int i = 0; i < inField.getNComponents(); i++)
-            outRegularField.addComponent(inField.getComponent(i).cloneShallow());
+        coords = new FloatLargeArray(3 * inField.getNNodes());
         if (transformVectors) {
-            jacobian0 = new float[3 * (int) inField.getNNodes()];
+            jacobian0 = new FloatLargeArray(3 * inField.getNNodes());
             if (inField.getDims().length > 1)
-                jacobian1 = new float[3 * (int) inField.getNNodes()];
+                jacobian1 = new FloatLargeArray(3 * inField.getNNodes());
             if (inField.getDims().length > 2)
-                jacobian2 = new float[3 * (int) inField.getNNodes()];
-    //        outRegularField.addComponent(DataArray.create(jacobian0, 3, "d_di"));
-    //        if (dims.length > 1)
-    //            outRegularField.addComponent(DataArray.create(jacobian1, 3, "d_dj"));
-    //        if (dims.length > 2)
-    //            outRegularField.addComponent(DataArray.create(jacobian2, 3, "d_dk"));
+                jacobian2 = new FloatLargeArray(3 * inField.getNNodes());
             for (int i = 0; i < inField.getNComponents(); i++)
                 if (inField.getComponent(i).getVectorLength() == inField.getDimNum()) {
-                    float[] outV = new float[3 * (int) inField.getNNodes()];
+                    FloatLargeArray outV = new FloatLargeArray(3 * inField.getNNodes());
                     outRegularField.addComponent(DataArray.create(outV, 3, "rad_" + inField.getComponent(i).getName()));
                 }
         }
@@ -681,6 +672,8 @@ public class RadialCoordinates extends OutFieldVisualizationModule
 
             //4. run computation and propagate
             transformVectors = p.get(TRANSFORM_VECTORS);
+            nNodes = inField.getNNodes();
+            dims = inField.getDims();
             updateField();
             updateCoords(p);
             if (regularFieldGeometry != null)

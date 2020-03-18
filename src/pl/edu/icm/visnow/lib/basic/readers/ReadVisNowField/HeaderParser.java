@@ -202,6 +202,51 @@ abstract public class HeaderParser
         }
     }
     
+    public class FieldUnits
+    {
+        public final String[] geomUnits;
+        public final String timeUnit;
+
+        public FieldUnits(String[] geomUnits, String timeUnit) {
+            this.geomUnits = geomUnits;
+            this.timeUnit = timeUnit;
+        }
+    }
+    
+    protected FieldUnits parseUnitsEntry(String line)
+    {
+        if (!line.startsWith("unit"))
+            return null;
+        Vector<String> substrings = new Vector<>();
+        Vector<String[]> result = new Vector<>();
+        splitLine(line, substrings, result);
+        String[] res0 = result.get(0);
+        String[] res0s = new String[res0.length - 1];
+        for (int i = 0; i < res0.length - 1; i++)
+            res0s[i] = res0[i + 1];
+        result.set(0, res0s);
+        String timeUnit = "";
+        String geomUnit = "";
+        String xUnit = "", yUnit = "", zUnit = "";
+        for (String[] res : result)
+            if (res.length > 1) {
+                if (res[0].startsWith("time"))
+                    timeUnit = res[1];
+                else if (res[0].startsWith("x"))
+                    xUnit = res[1];  
+                else if (res[0].startsWith("y"))
+                    yUnit = res[1];  
+                else if (res[0].startsWith("z"))
+                    zUnit = res[1];  
+                else if (res[0].startsWith("geom") || res[0].startsWith("coords") || res[0].startsWith("len") || res[0].startsWith("dist"))
+                    geomUnit = res[1];  
+            }
+        if (!geomUnit.isEmpty())
+            return new FieldUnits(new String[]{geomUnit, geomUnit, geomUnit}, timeUnit);
+        else 
+            return new FieldUnits(new String[]{xUnit, yUnit, zUnit}, timeUnit);
+    }
+    
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, FileErrorFrame errorFrame, int lineNumber)
     {
         DataArray dataArr = null;
