@@ -183,6 +183,7 @@ public class PointFieldRenderingParams
             }
         if (gui != null)
             gui.updateDataValuesFromParams();
+        fireStateChanged(RenderEvent.GEOMETRY);
     }
 
     public ComponentFeature getByteComponentsParam() {
