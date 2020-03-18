@@ -217,9 +217,10 @@ public class PointFieldGeometry extends FieldGeometry
             break;
         case SUBSET:
             UnsignedByteLargeArray sets = dispParams.getSubsetDataArray().getRawByteArray();
+            int[] reverseIndices = dispParams.getReverseIndices();
             boolean[] activeSubsets = dispParams.getSubsetActive();
             for (long i = 0; i < nPoints && nNodePoints < gl.length; i++) 
-                if (activeSubsets[sets.getInt(i)] && Math.random() < ratio) {
+                if (activeSubsets[reverseIndices[sets.getInt(i)]] && Math.random() < ratio) {
                     gl[nNodePoints] = i;
                     nNodePoints += 1;
                 }

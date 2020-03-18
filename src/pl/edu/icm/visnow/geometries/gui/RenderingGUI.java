@@ -73,7 +73,7 @@ public class RenderingGUI extends javax.swing.JPanel
     protected static ImageIcon[] modeIcons = null;
 
     protected RenderingParams renderingParams = new RenderingParams();
-    protected PointFieldRenderingParams pointFieldRenderingParams = new PointFieldRenderingParams();
+    protected PointFieldRenderingParams pointFieldRenderingParams = null;
     protected FieldType type;
     protected int nDims = 3;
     protected int cellDim = 2;
