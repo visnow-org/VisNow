@@ -200,6 +200,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 outputNullField();
                 return;
             }
+            
             ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
 
             for (int i = 0; i < schema.getFileSchemas().size(); i++) {

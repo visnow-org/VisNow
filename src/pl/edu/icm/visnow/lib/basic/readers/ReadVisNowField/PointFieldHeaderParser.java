@@ -50,7 +50,6 @@ import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
@@ -221,8 +220,7 @@ public class PointFieldHeaderParser extends HeaderParser
             for (int i = 0; i < vlens.length; i++)
                 vlens[i] = tVlens.get(i);
             DataFileSchema dataFileSchema;
-            //         for (int i = 0; i < names.length; i++)
-            //            LOGGER.info(names[i]);
+            
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)
                 schema.addFileSchema(dataFileSchema);

@@ -50,6 +50,7 @@ import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
 import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
 import pl.edu.icm.jscic.dataarrays.FloatDataArray;
@@ -62,6 +63,7 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ComponentIOSche
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ErrorMessage;
+import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.SkipSchema;
@@ -190,7 +192,7 @@ abstract public class HeaderParser
         result.clear();
         for (String entry : entries) {
             String[] res = entry.split("[=\\s]+");
-            res[0] = res[0].toLowerCase();
+//            res[0] = res[0].toLowerCase();
             for (int i = 0; i < res.length; i++)
                 if (res[i].startsWith("__"))
                     try {
@@ -200,6 +202,16 @@ abstract public class HeaderParser
                     }
             result.add(res);
         }
+    }
+    
+    protected int getComponentIndex(DataContainer d, String s)
+    {
+        if (s == null || s.isEmpty() || d == null || d.isEmpty())
+            return -1;
+        for (int i = 0; i < d.getNComponents(); i++)
+            if (s.equalsIgnoreCase(d.getComponent(i).getName()))
+                return i;
+        return -1;
     }
     
     public class FieldUnits
@@ -249,7 +261,6 @@ abstract public class HeaderParser
     
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, FileErrorFrame errorFrame, int lineNumber)
     {
-        DataArray dataArr = null;
         Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
         if (result == ParseResult.ERROR) {
@@ -269,7 +280,8 @@ abstract public class HeaderParser
                         type = allowed;
                         break parse_type;
                     }
-        } else {
+        }
+        if (type == DataArrayType.FIELD_DATA_UNKNOWN)  {
             outputError("data type specification missing ", fileName, lineNumber, null);
             errorFlag = true;
             return null;
@@ -283,6 +295,7 @@ abstract public class HeaderParser
         boolean isPreferredMin = false, isPreferredMax = false;
         double preferredMin = 0, preferredMax = 1;
         String[] userData = null;
+        DataOutsideRangeAction dataOutsideRange = DataOutsideRangeAction.LEAVE;
         for (int i = 1; i < res.size(); i++) {
             String[] strings = res.get(i);
             dims[0] = -1;
@@ -354,34 +367,6 @@ abstract public class HeaderParser
         }
 
         DataArraySchema schema = new DataArraySchema(name, unit, userData, type, nNodes, veclen, false);
-        
-
-        switch (type) {
-            case FIELD_DATA_BYTE:
-                dataArr = new ByteDataArray(schema);
-                break;
-            case FIELD_DATA_SHORT:
-                dataArr = new ShortDataArray(schema);
-                break;
-            case FIELD_DATA_INT:
-                dataArr = new IntDataArray(schema);
-                break;
-            case FIELD_DATA_FLOAT:
-                dataArr = new FloatDataArray(schema);
-                break;
-            case FIELD_DATA_DOUBLE:
-                dataArr = new DoubleDataArray(schema);
-                break;
-            case FIELD_DATA_STRING:
-                dataArr = new StringDataArray(schema);
-                break;
-            default:
-                outputError("data type not specified", fileName, lineNumber, null);
-                return null;
-        }
-        if (dataArr == null)
-            return null;
-        schema = dataArr.getSchema();
         rangesSet = false;
         if (isPreferredMin && isPreferredMax && isPreferredPhysMin && isPreferredPhysMax) {
             schema.setPreferredRanges(preferredMin, preferredMax, preferredPhysMin, preferredPhysMax);
@@ -390,8 +375,8 @@ abstract public class HeaderParser
             schema.setPreferredRange(preferredMin, preferredMax);
             rangesSet = true;
         }
-        dataArr.setMatrixProperties(dims, symmetric);
-        return dataArr;
+        schema.setMatrixProperties(dims, symmetric);
+        return DataArray.create(schema);
     }
 
     protected SkipSchema parseSkipSection(String[] items)
@@ -694,5 +679,18 @@ abstract public class HeaderParser
      */
     public boolean isRangesSet() {
         return rangesSet;
+    }
+    
+    public static void main(String[] args)
+    {
+        try {
+            Parser  headerParser = new Parser("/home/know/sample_data/VisNowFields/flow.vnf", false, null);
+            FieldIOSchema schema = headerParser.parseFieldHeader();
+            for (String string : schema.getDescription()) {
+                System.out.println(string);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
