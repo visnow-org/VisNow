@@ -47,7 +47,7 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
  *
  * @author Krzysztof S. Nowinski (know@icm.edu.pl), University of Warsaw ICM
  */
-public class CleanField
+public class RemoveEmptyComponents
 {
     /**
      * Removes components with no data (TimeData null or empty)
@@ -68,7 +68,7 @@ public class CleanField
         return outField;
     }
     
-    private CleanField()
+    private RemoveEmptyComponents()
     {
     }
 

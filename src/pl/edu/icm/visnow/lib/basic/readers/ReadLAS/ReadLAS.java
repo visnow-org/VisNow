@@ -152,8 +152,6 @@ public class ReadLAS extends OutFieldVisualizationModule
             prepareOutputGeometry();
             progressAgent.setProgress(1.0);
             show();
-//            irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-//            show();
         }
     }
 

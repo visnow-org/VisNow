@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<module name="LAS reader" class="ReadLAS">
+<module name="LAS reader" class="ReadLASPoints">
     <reader datatype="LAS and LAZ"/>
     <outputs>
+    <!--
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
             <schema>
                 <param name="IRREGULAR" value="true"/>
             </schema>
         </output>
-        <output name="pointsField" type="pl.edu.icm.visnow.lib.types.VNPointField">
-            <schema>
-                <param name="IRREGULAR" value="true"/>
-            </schema>
+    -->
+        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNPointField">
         </output>
         <geometryOutput/>
     </outputs>

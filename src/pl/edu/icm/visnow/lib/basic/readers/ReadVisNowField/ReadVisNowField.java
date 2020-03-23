@@ -64,7 +64,7 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.types.VNPointField;
-import pl.edu.icm.visnow.lib.utils.field.CleanField;
+import pl.edu.icm.visnow.lib.utils.field.RemoveEmptyComponents;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -210,7 +210,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 rf.run();
                 setProgress((float) i / schema.getFileSchemas().size());
             }
-            outField = CleanField.removeEmptyData(outField);
+            outField = RemoveEmptyComponents.removeEmptyData(outField);
             outField.setCurrentTime(0);
             if (outField.hasCoords())
                 outField.updatePreferredExtents();
