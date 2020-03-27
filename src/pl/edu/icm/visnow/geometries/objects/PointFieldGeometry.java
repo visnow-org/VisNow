@@ -141,6 +141,7 @@ public class PointFieldGeometry extends FieldGeometry
         this.dispParams = presentationParams.getPointFieldParams();
         this.appearance           = dispParams.getAppearance();
         this.dispParams.addRenderEventListener(renderEventListener);
+        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
     }
 
     @Override
