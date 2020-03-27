@@ -68,35 +68,35 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 public class PointFieldRenderingParams
 {
     public enum Selection {INDEX, SUBSET, COMPONENT};
-    
+
     protected PointField        inField;
-    
+
     protected long              nFieldNodes    = 1000;
     protected long              nNodes         = 0;
-    
+
     protected ComponentFeature  byteComponents = new ComponentFeature();
 
     protected Selection         selectBy       = Selection.INDEX;
-    
+
     protected long              from           = 0;
     protected long              to             = 100;
-    
+
     protected int[]             reverseIndices = new int[256];
     protected String[]          subsetNames    = null;
     protected long[]            subsetSizes    = null;
     protected boolean[]         subsetActive   = null;
-    
+
     protected ComponentSubrange valRange       = new ComponentSubrange();
-    
+
     protected boolean           outline        = false;
 
     protected String            name           = "";
-    
+
     protected OpenAppearance    appearance     = new OpenAppearance();
     protected Color             color          = null;
-    
+
     protected boolean           active         = true;
-    
+
     protected PointFieldRenderingGUI gui       = null;
     /**
      * Creates a new instance of RenderingParams
@@ -112,7 +112,12 @@ public class PointFieldRenderingParams
         appearance.getPointAttributes().setPointSize(1);
     }
 
-    public void setField(Field inField) 
+    public PointField getInField()
+    {
+        return inField;
+    }
+
+    public void setField(Field inField)
     {
         this.inField = (PointField)inField;
         valRange.setContainer(inField);
@@ -128,7 +133,7 @@ public class PointFieldRenderingParams
         }
         nNodes = (long)Math.min(1e6, nFieldNodes);
         byteComponents.setContainerSchema(availableByteComponents);
-        if (availableByteComponents != null) 
+        if (availableByteComponents != null)
             setSubsetComponent();
         if (subsetNames != null)
             setSelectBy(Selection.SUBSET);
@@ -142,7 +147,7 @@ public class PointFieldRenderingParams
             gui.updateDataValuesFromParams();
         }
     }
-    
+
     public void setSubsetComponent()
     {
         subsetNames  = null;
@@ -151,19 +156,19 @@ public class PointFieldRenderingParams
         Arrays.fill(reverseIndices, -1);
         DataArraySchema subsetComponentSchema = byteComponents.getComponentSchema();
         if (subsetComponentSchema == null)
-            return;   
+            return;
         String[] sNames = new String[0];
         int nSubsets = 0;
         if (subsetComponentSchema.getUserData() != null) {
             sNames = subsetComponentSchema.getUserData();
         }
-        UnsignedByteLargeArray subsets = 
+        UnsignedByteLargeArray subsets =
                 inField.getComponent(subsetComponentSchema.getName()).getRawByteArray();
         long[] sizes = new long[256];
         Arrays.fill(sizes, 0L);
-        for (long i = 0; i < inField.getNNodes(); i++) 
+        for (long i = 0; i < inField.getNNodes(); i++)
             sizes[subsets.getInt(i)] += 1;
-        
+
         for (int i = 0; i < sizes.length; i++)
             if (sizes[i] > 0)
                 nSubsets += 1;
@@ -171,7 +176,7 @@ public class PointFieldRenderingParams
         subsetSizes = new long[nSubsets];
         subsetActive = new boolean[nSubsets];
         Arrays.fill(subsetActive, true);
-        for (int i = 0, k = 0; i < sizes.length; i++) 
+        for (int i = 0, k = 0; i < sizes.length; i++)
             if (sizes[i] > 0) {
                 subsetSizes[k] = sizes[i];
                 if (i < sNames.length)
@@ -189,7 +194,7 @@ public class PointFieldRenderingParams
     public ComponentFeature getByteComponentsParam() {
         return byteComponents;
     }
-    
+
     public ByteDataArray getSubsetDataArray()
     {
         String name = byteComponents.getComponentName();
@@ -197,7 +202,7 @@ public class PointFieldRenderingParams
             return null;
         return (ByteDataArray)inField.getComponent(name);
     }
-    
+
     public String[] getSubsetNames()
     {
         return subsetNames;
@@ -216,7 +221,7 @@ public class PointFieldRenderingParams
     public int[] getReverseIndices() {
         return reverseIndices;
     }
-    
+
 
     public void setSelectBy(Selection selectBy)
     {
@@ -243,7 +248,7 @@ public class PointFieldRenderingParams
         if (from < to)
             fireStateChanged(RenderEvent.GEOMETRY);
     }
-    
+
     public boolean[] getSubsetActive()
     {
         return subsetActive;
@@ -259,7 +264,7 @@ public class PointFieldRenderingParams
         return gui;
     }
 
-    
+
     public void setGui(PointFieldRenderingGUI gui)
     {
         this.gui = gui;
@@ -278,7 +283,7 @@ public class PointFieldRenderingParams
      * <p>
      * @return Value of property color.
      */
-    
+
     public Color getColor()
     {
         if (color != null) {
@@ -295,7 +300,7 @@ public class PointFieldRenderingParams
         appearance.getColoringAttributes().getColor(c);
         return c;
     }
-    
+
     public boolean isOutline() {
         return outline;
     }
@@ -309,11 +314,11 @@ public class PointFieldRenderingParams
     {
         return nFieldNodes;
     }
-   
+
     public long getNNodes() {
         return nNodes;
     }
-    
+
     public void setNNodes(long nNodes)
     {
         this.nNodes = nNodes;
@@ -329,7 +334,7 @@ public class PointFieldRenderingParams
      * <p>
      * @param color New value of property color.
      */
-    
+
     public void setColor(Color color)
     {
         float[] fC = new float[3];
@@ -345,7 +350,7 @@ public class PointFieldRenderingParams
         return appearance.getPointAttributes().getPointSize();
     }
 
-    
+
     public void setPointSize(float pointSize)
     {
         appearance.getLineAttributes().setLineWidth(pointSize / 10f);
@@ -364,7 +369,7 @@ public class PointFieldRenderingParams
      * <p>
      * @param listener The listener to register.
      */
-    
+
     public synchronized void addRenderEventListener(RenderEventListener listener)
     {
         if (!renderEventListenerList.contains(listener))
@@ -376,7 +381,7 @@ public class PointFieldRenderingParams
      * <p>
      * @param listener The listener to remove.
      */
-    
+
     public synchronized void removeRenderEventListener(RenderEventListener listener)
     {
         renderEventListenerList.remove(listener);
@@ -404,18 +409,18 @@ public class PointFieldRenderingParams
     {
         this.active = active;
     }
-    
+
     public String[] valuesToStringArray()
     {
         ArrayList<String> res = new ArrayList<>();
             res.add("lineThickness: " + appearance.getLineAttributes().getLineWidth());
-        
+
         String[] r = new String[res.size()];
-        for (int i = 0; i < r.length; i++) 
+        for (int i = 0; i < r.length; i++)
            r[i] = res.get(i);
         return r;
     }
-    
+
     public void restoreValuesFrom(String[] saved)
     {
 //                if (line.trim().startsWith("lineThickness:")) {

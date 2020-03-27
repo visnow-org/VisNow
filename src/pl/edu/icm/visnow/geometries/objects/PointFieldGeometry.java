@@ -40,10 +40,13 @@
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.util.Arrays;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
 import org.jogamp.java3d.PointArray;
 import org.apache.log4j.Logger;
+import org.jogamp.java3d.Transform3D;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -87,8 +90,8 @@ public class PointFieldGeometry extends FieldGeometry
     private long nPoints;
     private int preferredNNodes = 1;
     private double ratio = 1;
-    
-    public PointFieldGeometry(String name)
+
+    protected PointFieldGeometry(String name)
     {
         super(name);
         geometries.removeAllChildren();
@@ -101,6 +104,8 @@ public class PointFieldGeometry extends FieldGeometry
             public void renderExtentChanged(RenderEvent e)
             {
                 if (ignoreUpdate)
+                    return;
+                if (field != dispParams.getInField())
                     return;
                 int extent = e.getUpdateExtent();
                 int cMode = dataMappingParams.getColorMode();
@@ -123,13 +128,16 @@ public class PointFieldGeometry extends FieldGeometry
             }
         };
     }
-    
+
     public PointFieldGeometry(String name, PresentationParams presentationParams)
     {
         this(name);
         this.dataMappingParams    = presentationParams.getDataMappingParams();
         this.dataMappingParams.addRenderEventListener(renderEventListener);
         this.transformParams      = presentationParams.getTransformParams();
+        this.transformParams.addChangeListener((ChangeEvent e) -> {
+            transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
+        });
         this.dispParams = presentationParams.getPointFieldParams();
         this.appearance           = dispParams.getAppearance();
         this.dispParams.addRenderEventListener(renderEventListener);
@@ -148,32 +156,32 @@ public class PointFieldGeometry extends FieldGeometry
             return false;
         field = inField;
         dispParams.setField(field);
+        nPoints = field.getNNodes();
         return true;
     }
-    
-    
+
+
     private void estimateDisplayRatio()
     {
-        nPoints = field.getNNodes();
         preferredNNodes = (int)dispParams.getNNodes();
         ratio = 1;
-        long n = 0;
+        long nEligiblePoints = 0;
         switch (dispParams.getSelectBy()) {
         case INDEX:
-            n = ((dispParams.getTo() - dispParams.getFrom()) * nPoints) / 100;
-            ratio = (double)preferredNNodes / n;
+            nEligiblePoints = ((dispParams.getTo() - dispParams.getFrom()) * nPoints) / 100;
+            ratio = (double)preferredNNodes / nEligiblePoints;
             break;
         case SUBSET:
             boolean[] activeSubsets = dispParams.getSubsetActive();
             long[] subsetSizes   = dispParams.getSubsetSizes();
-            for (int i = 0; i < activeSubsets.length; i++) 
-                n += subsetSizes[i];
-            ratio = (double)preferredNNodes / n;
+            for (int i = 0; i < activeSubsets.length; i++)
+                nEligiblePoints += subsetSizes[i];
+            ratio = (double)preferredNNodes / nEligiblePoints;
             break;
         case COMPONENT:
             DataArray da = field.getComponent(dispParams.getValRange().getComponentName());
             int vlen = da.getVectorLength();
-            n = 0;
+            nEligiblePoints = 0;
             LargeArray data = da.getRawArray();
             float low = dispParams.getValRange().getLow();
             float up  = dispParams.getValRange().getUp();
@@ -182,33 +190,33 @@ public class PointFieldGeometry extends FieldGeometry
                 if (vlen == 1)
                     val = data.getFloat(i);
                 else {
-                    for (int j = 0; j < vlen; j++) 
+                    for (int j = 0; j < vlen; j++)
                         val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
                     val = (float)Math.sqrt(val);
                 }
                 if (val <= up && val >= low)
-                    n += 1;
+                    nEligiblePoints += 1;
             }
-            ratio = (double)preferredNNodes / n;
+            ratio = (double)preferredNNodes / nEligiblePoints;
         }
         if (ratio > 1) {
             ratio = 1;
-            preferredNNodes = (int)n;
+            preferredNNodes = (int)nEligiblePoints;
         }
     }
-    
+
     private void generateNodeIndices()
     {
         estimateDisplayRatio();
-        
+
         long[] gl = new long[preferredNNodes];
         nNodePoints = 0;
         Arrays.fill(gl, -1);
-        
+
         switch (dispParams.getSelectBy()) {
         case INDEX:
-            for (long i = (long)(dispParams.getFrom() * nPoints) /100; 
-                      i < (long)(dispParams.getTo() * nPoints) / 100 && nNodePoints < gl.length; 
+            for (long i = (long)(dispParams.getFrom() * nPoints) /100;
+                      i < (long)(dispParams.getTo() * nPoints) / 100 && nNodePoints < gl.length;
                       i++)
                 if (Math.random() < ratio) {
                     gl[nNodePoints] = i;
@@ -219,8 +227,12 @@ public class PointFieldGeometry extends FieldGeometry
             UnsignedByteLargeArray sets = dispParams.getSubsetDataArray().getRawByteArray();
             int[] reverseIndices = dispParams.getReverseIndices();
             boolean[] activeSubsets = dispParams.getSubsetActive();
-            for (long i = 0; i < nPoints && nNodePoints < gl.length; i++) 
-                if (activeSubsets[reverseIndices[sets.getInt(i)]] && Math.random() < ratio) {
+            for (long i = 0; i < sets.length() && nNodePoints < gl.length; i++)
+                if (i < sets.length() &&
+                    sets.getInt(i) < reverseIndices.length &&
+                    reverseIndices[sets.getInt(i)] < activeSubsets.length &&
+                    activeSubsets[reverseIndices[sets.getInt(i)]] &&
+                    Math.random() < ratio) {
                     gl[nNodePoints] = i;
                     nNodePoints += 1;
                 }
@@ -236,7 +248,7 @@ public class PointFieldGeometry extends FieldGeometry
                 if (vlen == 1)
                     val = data.getFloat(i);
                 else {
-                    for (int j = 0; j < vlen; j++) 
+                    for (int j = 0; j < vlen; j++)
                         val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
                     val = (float)Math.sqrt(val);
                 }
@@ -408,7 +420,7 @@ public class PointFieldGeometry extends FieldGeometry
         if (showBox) {
             float[][] ext = field.getPreferredExtents();
             float[] boxVerts = new float[24];
-            boxArr = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24, 
+            boxArr = new IndexedLineStripArray(8, GeometryArray.COORDINATES, 24,
             new int[]{
                 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
             });
@@ -444,7 +456,7 @@ public class PointFieldGeometry extends FieldGeometry
         appearance = dispParams.getAppearance();
         appearance.setUserData(this);
         lineAppearance = appearance;
-        
+
         lineAppearance.setUserData(this);
         if (appearance.getMaterial() != null) {
             appearance.getMaterial().setAmbientColor(dataMappingParams.getDefaultColor());
