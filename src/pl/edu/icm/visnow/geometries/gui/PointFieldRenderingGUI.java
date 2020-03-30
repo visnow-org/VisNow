@@ -60,7 +60,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     private static final String[] tableHeader = new String[]{"subset name", "size", "show"};
     private final DefaultTableModel subsetModel;
     private Object[][] tableContent = null;
-    
+
     /**
      * Creates new form RegularField3DMapPanel
      */
@@ -74,10 +74,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
             public void tableChanged(TableModelEvent e)
             {
                 int row = e.getFirstRow();
-                if (row >= 0 && row < subsetTable.getRowCount() && params.getSubsetNames().length == subsetTable.getRowCount()) { 
+                if (row >= 0 && row < subsetTable.getRowCount() && params.getSubsetNames().length == subsetTable.getRowCount()) {
                     boolean[] modifiedSelection = params.getSubsetActive();
                     modifiedSelection[row] = (boolean) subsetTable.getValueAt(row, 2);
-                    params.fireStateChanged(RenderEvent.GEOMETRY);
+                    params.updateSubsetActive();
                 }
             }
         });
@@ -93,7 +93,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -122,8 +123,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         lineWidthSlider.setPaintTicks(true);
         lineWidthSlider.setValue(10);
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("line/point width"));
-        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 lineWidthSliderStateChanged(evt);
             }
         });
@@ -135,8 +138,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         add(lineWidthSlider, gridBagConstraints);
 
         outlineBox.setText("show outline");
-        outlineBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        outlineBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 outlineBoxActionPerformed(evt);
             }
         });
@@ -157,8 +162,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         displayedRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createTitledBorder(null, "Displayed nodes range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 14)))); // NOI18N
         displayedRangeSlider.setExtent(2);
         displayedRangeSlider.setPolicy(SubRangeModel.PUSH);
-        displayedRangeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        displayedRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 displayedRangeSliderStateChanged(evt);
             }
         });
@@ -169,14 +176,17 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(displayedRangeSlider, gridBagConstraints);
 
-        renderedPointsSlider.setMax(10000000);
-        renderedPointsSlider.setMin(1);
+        renderedPointsSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.LONG);
         renderedPointsSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        renderedPointsSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "preferred number of displayed nodes", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 14))); // NOI18N
-        renderedPointsSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        renderedPointsSlider.setValue(1000000);
+        renderedPointsSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "displayed nodes ", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 14))); // NOI18N
+        renderedPointsSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
                 renderedPointsSliderUserAction(evt);
             }
         });
@@ -187,8 +197,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(renderedPointsSlider, gridBagConstraints);
 
-        colorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        colorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 colorEditorStateChanged(evt);
             }
         });
@@ -205,8 +217,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         buttonGroup1.add(bySubsetsBtn);
         bySubsetsBtn.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         bySubsetsBtn.setText("choose subsets");
-        bySubsetsBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        bySubsetsBtn.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 bySubsetsBtnActionPerformed(evt);
             }
         });
@@ -216,8 +230,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         byRangeBtn.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         byRangeBtn.setSelected(true);
         byRangeBtn.setText("point index range");
-        byRangeBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        byRangeBtn.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 byRangeBtnActionPerformed(evt);
             }
         });
@@ -226,8 +242,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         buttonGroup1.add(byCmpRangeBtn);
         byCmpRangeBtn.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         byCmpRangeBtn.setText("component values range");
-        byCmpRangeBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        byCmpRangeBtn.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 byCmpRangeBtnActionPerformed(evt);
             }
         });
@@ -251,28 +269,35 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         subsetSelectorPane.setPreferredSize(new java.awt.Dimension(200, 200));
 
         subsetTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
+            new Object [][]
+            {
                 {null, null, null},
                 {null, null, null},
                 {null, null, null},
                 {null, null, null}
             },
-            new String [] {
+            new String []
+            {
                 "name", "size", "show"
             }
-        ) {
-            Class[] types = new Class [] {
+        )
+        {
+            Class[] types = new Class []
+            {
                 java.lang.String.class, java.lang.Long.class, java.lang.Boolean.class
             };
-            boolean[] canEdit = new boolean [] {
+            boolean[] canEdit = new boolean []
+            {
                 false, false, true
             };
 
-            public Class getColumnClass(int columnIndex) {
+            public Class getColumnClass(int columnIndex)
+            {
                 return types [columnIndex];
             }
 
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
+            public boolean isCellEditable(int rowIndex, int columnIndex)
+            {
                 return canEdit [columnIndex];
             }
         });
@@ -290,19 +315,20 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
 
     private void lineWidthSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lineWidthSliderStateChanged
     {//GEN-HEADEREND:event_lineWidthSliderStateChanged
-        if (params != null) 
+        if (params != null)
             params.setPointSize(lineWidthSlider.getValue());
     }//GEN-LAST:event_lineWidthSliderStateChanged
 
     private void outlineBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_outlineBoxActionPerformed
     {//GEN-HEADEREND:event_outlineBoxActionPerformed
-        if (params != null) 
+        colorEditor.setEnabled(outlineBox.isSelected());
+        if (params != null)
             params.setOutline(outlineBox.isSelected());
     }//GEN-LAST:event_outlineBoxActionPerformed
 
     private void renderedPointsSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_renderedPointsSliderUserAction
         if (params != null && !renderedPointsSlider.isAdjusting())
-            params.setNNodes(renderedPointsSlider.getValue().intValue());
+            params.setNDisplayedNodes(renderedPointsSlider.getValue().longValue());
     }//GEN-LAST:event_renderedPointsSliderUserAction
 
     private void displayedRangeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_displayedRangeSliderStateChanged
@@ -313,7 +339,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     }//GEN-LAST:event_displayedRangeSliderStateChanged
 
     private void colorEditorStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_colorEditorStateChanged
-        if (params != null) 
+        if (params != null)
             params.setColor(colorEditor.getColor());
     }//GEN-LAST:event_colorEditorStateChanged
 
@@ -340,17 +366,25 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
             params.setSelectBy(SUBSET);
         else if (byCmpRangeBtn.isSelected())
             params.setSelectBy(COMPONENT);
-        updateSelectionWidgets();    
+        updateSelectionWidgets();
         params.fireStateChanged(RenderEvent.GEOMETRY);
     }
-    
+
+    public void setPreselectedNodes()
+    {
+        long nPreselectedNodes = Math.min(100000000L, params.getNPreselectedNodes());
+        renderedPointsSlider.setAll(Math.max(10, nPreselectedNodes / 100000), nPreselectedNodes, nPreselectedNodes);
+        renderedPointsSlider.setAllMinMax(Math.max(10, nPreselectedNodes / 100000), nPreselectedNodes,
+                                          Math.max(10, nPreselectedNodes / 100000), nPreselectedNodes);
+    }
+
     private void updateSelectionWidgets()
     {
         displayedRangeSlider.setVisible(params.getSelectBy() == INDEX);
         subsetPanel.setVisible(params.getSelectBy()   == SUBSET);
         componentSubrangeUI.setVisible(params.getSelectBy()  == COMPONENT);
     }
-    
+
     public void setParams(PointFieldRenderingParams params)
     {
         this.params = params;
@@ -360,14 +394,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         subsetComponentChooser.setComponentFeature(params.getByteComponentsParam());
     }
 
-    @Override
-    public void setEnabled(boolean enabled)
-    {
-    }
-    
     public void updateDataValuesFromParams()
     {
-        renderedPointsSlider.setAll(1, params.getnFieldNodes(), params.getNNodes());
         if (params.getSubsetNames() != null && params.getSubsetNames().length > 0) {
             bySubsetsBtn.setVisible(true);
             int nSubsets = params.getSubsetNames().length;
@@ -387,7 +415,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
                 params.setSelectBy(INDEX);
             bySubsetsBtn.setVisible(false);
         }
-        updateSelectionWidgets();    
+        setPreselectedNodes();
+        updateSelectionWidgets();
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.ButtonGroup buttonGroup1;

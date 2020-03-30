@@ -45,6 +45,7 @@ import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.vecmath.Color3f;
+import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
@@ -71,39 +72,42 @@ public class PointFieldRenderingParams
 
     protected PointField        inField;
 
-    protected long              nFieldNodes    = 1000;
-    protected long              nNodes         = 0;
+    protected long              nFieldNodes       = 1000;
+    protected double            displayRatio      = 1;
+    protected long              nNodes            = 0;
 
-    protected ComponentFeature  byteComponents = new ComponentFeature();
+    protected ComponentFeature  byteComponents    = new ComponentFeature();
 
-    protected Selection         selectBy       = Selection.INDEX;
+    protected Selection         selectBy          = Selection.INDEX;
 
-    protected long              from           = 0;
-    protected long              to             = 100;
+    protected long              nPreselectedNodes = 1000;
+    protected long              from              = 0;
+    protected long              to                = 100;
 
-    protected int[]             reverseIndices = new int[256];
-    protected String[]          subsetNames    = null;
-    protected long[]            subsetSizes    = null;
-    protected boolean[]         subsetActive   = null;
+    protected int[]             reverseIndices    = new int[256];
+    protected String[]          subsetNames       = null;
+    protected long[]            subsetSizes       = new long[0];
+    protected boolean[]         subsetActive      = null;
 
-    protected ComponentSubrange valRange       = new ComponentSubrange();
+    protected ComponentSubrange valRange          = new ComponentSubrange();
 
-    protected boolean           outline        = false;
+    protected boolean           outline           = false;
 
-    protected String            name           = "";
+    protected String            name              = "";
 
-    protected OpenAppearance    appearance     = new OpenAppearance();
-    protected Color             color          = null;
+    protected OpenAppearance    appearance        = new OpenAppearance();
+    protected Color             color             = null;
 
-    protected boolean           active         = true;
+    protected boolean           active            = true;
 
-    protected PointFieldRenderingGUI gui       = null;
+    protected PointFieldRenderingGUI gui          = null;
     /**
      * Creates a new instance of RenderingParams
      */
     public PointFieldRenderingParams()
     {
         valRange.addChangeListener((ChangeEvent e) -> {
+            updatePointSelection();
             fireStateChanged(RenderEvent.GEOMETRY);
         });
         byteComponents.addChangeListener((ChangeEvent e) -> {
@@ -143,9 +147,45 @@ public class PointFieldRenderingParams
             subsetSizes  = null;
             subsetActive = null;
         }
+        nPreselectedNodes = inField.getNNodes();
         if (gui != null) {
             gui.updateDataValuesFromParams();
         }
+    }
+
+    private void updatePointSelection()
+    {
+        switch (selectBy) {
+        case INDEX:
+            nPreselectedNodes = ((to - from) * nNodes) / 100;
+            break;
+        case SUBSET:
+            boolean[] activeSubsets = subsetActive;
+            for (int i = 0; i < activeSubsets.length; i++)
+                nPreselectedNodes += subsetSizes[i];
+            break;
+        case COMPONENT:
+            DataArray da = inField.getComponent(valRange.getComponentName());
+            int vlen = da.getVectorLength();
+            nPreselectedNodes = 0;
+            LargeArray data = da.getRawArray();
+            float low = valRange.getLow();
+            float up  = valRange.getUp();
+            for (long i = 0; i < nNodes; i++) {
+                float val = 0;
+                if (vlen == 1)
+                    val = data.getFloat(i);
+                else {
+                    for (int j = 0; j < vlen; j++)
+                        val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
+                    val = (float)Math.sqrt(val);
+                }
+                if (val <= up && val >= low)
+                    nPreselectedNodes += 1;
+            }
+        }
+        if (gui != null)
+            gui.setPreselectedNodes();
     }
 
     public void setSubsetComponent()
@@ -186,6 +226,7 @@ public class PointFieldRenderingParams
                 reverseIndices[i] = k;
                 k += 1;
             }
+        updatePointSelection();
         if (gui != null)
             gui.updateDataValuesFromParams();
         fireStateChanged(RenderEvent.GEOMETRY);
@@ -222,10 +263,10 @@ public class PointFieldRenderingParams
         return reverseIndices;
     }
 
-
     public void setSelectBy(Selection selectBy)
     {
         this.selectBy = selectBy;
+        updatePointSelection();
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
@@ -235,6 +276,7 @@ public class PointFieldRenderingParams
 
     public void setFrom(int from) {
         this.from = from;
+        updatePointSelection();
         if (from < to)
             fireStateChanged(RenderEvent.GEOMETRY);
     }
@@ -245,6 +287,7 @@ public class PointFieldRenderingParams
 
     public void setTo(int to) {
         this.to = to;
+        updatePointSelection();
         if (from < to)
             fireStateChanged(RenderEvent.GEOMETRY);
     }
@@ -252,6 +295,12 @@ public class PointFieldRenderingParams
     public boolean[] getSubsetActive()
     {
         return subsetActive;
+    }
+
+    public void updateSubsetActive()
+    {
+        updatePointSelection();
+        fireStateChanged(RenderEvent.GEOMETRY);
     }
 
     public ComponentSubrange getValRange()
@@ -319,9 +368,20 @@ public class PointFieldRenderingParams
         return nNodes;
     }
 
-    public void setNNodes(long nNodes)
+    public long getNPreselectedNodes()
+    {
+        return nPreselectedNodes;
+    }
+
+    public void setNDisplayedNodes(long nNodes)
     {
         this.nNodes = nNodes;
+        fireStateChanged(RenderEvent.GEOMETRY);
+    }
+
+    public void setDisplayRatio(double ratio)
+    {
+        nNodes = (int)(1 + ratio * nPreselectedNodes);
         fireStateChanged(RenderEvent.GEOMETRY);
     }
     public OpenAppearance getAppearance()

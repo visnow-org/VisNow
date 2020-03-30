@@ -41,7 +41,6 @@ package pl.edu.icm.visnow.geometries.objects;
 
 import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
 import org.jogamp.java3d.PointArray;
