@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -71,7 +71,6 @@ public class ReadLASPoints extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI computeUI;
-    private PointField outPointField;
 
     public ReadLASPoints()
     {
@@ -155,7 +154,6 @@ public class ReadLASPoints extends OutFieldVisualizationModule
         long nNodes = reader.getHeader().getLegacyNumberOfPointRecords();
         PointField outFld = new PointField(nNodes);
         FloatLargeArray coord = new FloatLargeArray(nNodes * 3, false);
-        int[] cells = new int[(int) nNodes];
         UnsignedByteLargeArray classifications = new UnsignedByteLargeArray(nNodes, false);
         IntLargeArray intensity = new IntLargeArray(nNodes, false);
         IntLargeArray red = null;
@@ -169,24 +167,23 @@ public class ReadLASPoints extends OutFieldVisualizationModule
         for (LASPoint p : reader.getPoints()) {
             if(idx == 0) {
                 if(p.hasRGB()) {
-                    red = new IntLargeArray(nNodes, false);
-                    green = new IntLargeArray(nNodes, false);
-                    blue = new IntLargeArray(nNodes, false);
+                    red    = new IntLargeArray(nNodes, false);
+                    green  = new IntLargeArray(nNodes, false);
+                    blue   = new IntLargeArray(nNodes, false);
                     hasRGB = true;
                 }
                 if(p.hasNIR()) {
-                    nir = new IntLargeArray(nNodes, false);
+                    nir    = new IntLargeArray(nNodes, false);
                     hasNIR = true;
                 }
             }
-            coord.setFloat(3 * idx, p.getX());
+            coord.setFloat(3 * idx,     p.getX());
             coord.setFloat(3 * idx + 1, p.getY());
             coord.setFloat(3 * idx + 2, p.getZ());
-            cells[(int) idx] = (int) idx;
             if(hasRGB) {
-                red.setInt(idx, p.getRed());
+                red.setInt(idx,   p.getRed());
                 green.setInt(idx, p.getGreen());
-                blue.setInt(idx, p.getBlue());
+                blue.setInt(idx,  p.getBlue());
             }
             if(hasNIR) {
                 nir.setInt(idx, p.getNIR());
@@ -198,12 +195,13 @@ public class ReadLASPoints extends OutFieldVisualizationModule
             progressAgent.setProgress((idx / (double) nNodes) * 0.9);
         }
         outFld.setCurrentCoords(coord);
-        outFld.addComponent(DataArray.create(classifications, 1, "classifications").preferredRange(0, maxClass));
+        if (maxClass > 0)
+            outFld.addComponent(DataArray.create(classifications, 1, "classifications").preferredRange(0, maxClass));
         outFld.addComponent(DataArray.create(intensity, 1, "intensity"));
         if (hasRGB) {
-            outFld.addComponent(DataArray.create(red, 1, "red"));
+            outFld.addComponent(DataArray.create(red,   1, "red"));
             outFld.addComponent(DataArray.create(green, 1, "green"));
-            outFld.addComponent(DataArray.create(blue, 1, "blue"));
+            outFld.addComponent(DataArray.create(blue,  1, "blue"));
         }
         if (hasNIR) {
             outFld.addComponent(DataArray.create(nir, 1, "nir"));
