@@ -52,12 +52,6 @@ import java.nio.file.FileSystemException;
 import java.util.Locale;
 import java.util.logging.Level;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.IntLargeArray;
-import pl.edu.icm.jscic.CellArray;
-import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.cells.Cell;
-import pl.edu.icm.jscic.cells.CellType;
-import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jscic.PointField;
 
 /**
@@ -97,7 +91,7 @@ public class PointFieldWriter extends FieldWriter
                  replaceAll("\\.", "").replaceAll("=", "").
                  replaceAll(":", "");
     }
-    
+
 
     @Override
     public boolean writeField()
@@ -144,7 +138,7 @@ public class PointFieldWriter extends FieldWriter
                 fileDescriptionWriter.println("file \"" + dataFile.getName() + "\" ascii col");
                 contentWriter = new PrintWriter(new FileOutputStream(dataFile));
                 if (!WriteContainer.writeASCII(inField, "", fileDescriptionWriter, contentWriter)) {
-                    if (headerWriter != null) 
+                    if (headerWriter != null)
                         headerWriter.close();
                     fileDescriptionWriter.close();
                     contentWriter.close();
@@ -153,15 +147,15 @@ public class PointFieldWriter extends FieldWriter
             } else {
                 fileDescriptionWriter.println("file \"" + dataFile.getName() + "\" binary");
                 largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(dataFile, "rw"));
-                if (!WriteContainer.writeBinary(inField, null, fileDescriptionWriter, largeContentOutput)) {
-                    if (headerWriter != null) 
+                if (!WriteContainer.writeBinary(inField, "", fileDescriptionWriter, largeContentOutput)) {
+                    if (headerWriter != null)
                         headerWriter.close();
                     fileDescriptionWriter.close();
                     largeContentOutput.close();
                     return false;
                 }
             }
-            
+
             fileDescriptionWriter.close();
             ByteArrayInputStream is = new ByteArrayInputStream(fileDescriptionBuffer.toByteArray());
             BufferedReader fileDescriptionReader = new BufferedReader(new InputStreamReader(is));
