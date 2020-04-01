@@ -39,14 +39,12 @@
 package pl.edu.icm.visnow.lib.utils.field;
 
 import java.util.Arrays;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.PointField;
-import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
@@ -56,20 +54,18 @@ import pl.edu.icm.visnow.lib.utils.field.subset.FieldSubset;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class PointToIrregular
+public class PointFldToIrregularFld
 {
-    private PointToIrregular()
+    private PointFldToIrregularFld()
     {
     }
-    
+
     public static IrregularField convert(PointField inField)
     {
         if (inField.getNNodes() > 2L << 31)
             throw new IllegalArgumentException("large point field can not be converted to irregular field");
         int nNodes = (int) inField.getNNodes();
-        FloatLargeArray coords;
         boolean isMask = inField.hasMask();
-        int[] indices = null;
         int nOutNodes = 0;
         IrregularField outIrregularField;
         if (isMask) {
@@ -89,16 +85,16 @@ public class PointToIrregular
             for (DataArray inDa : inField.getComponents())
                 outIrregularField.addComponent(inDa.cloneShallow());
         }
-        if (outIrregularField.getComponent("subsets") != null && 
+        if (outIrregularField.getComponent("subsets") != null &&
             outIrregularField.getComponent("subsets").getType() == DataArrayType.FIELD_DATA_BYTE) {
             String[] names = outIrregularField.getComponent("subsets").getUserData();
             UnsignedByteLargeArray sets = outIrregularField.getComponent("subsets").getRawByteArray();
             int[] nodesInSet = new int[255];
             Arrays.fill(nodesInSet, 0);
-            for (long i = 0; i < nOutNodes; i++) 
+            for (long i = 0; i < nOutNodes; i++)
                 nodesInSet[sets.getInt(i)] += 1;
             int[][] pts = new int[255][];
-            for (int i = 0; i < nodesInSet.length; i++) 
+            for (int i = 0; i < nodesInSet.length; i++)
                 if (nodesInSet[i] > 0) {
                     pts[i] = new int[nodesInSet[i]];
                     nodesInSet[i] = 0;
@@ -108,14 +104,14 @@ public class PointToIrregular
                 pts[k][nodesInSet[k]] = (int)i;
                 nodesInSet[k] += 1;
             }
-            for (int i = 0; i < nodesInSet.length; i++) 
+            for (int i = 0; i < nodesInSet.length; i++)
                 if (nodesInSet[i] > 0) {
                     CellArray ptsArr = new CellArray(CellType.POINT, pts[i], null, null);
                     CellSet cs = new CellSet(names != null && names.length >= i ?
                                              names[i] :
                                              "subset" + i);
                     cs.addCells(ptsArr);
-                    outIrregularField.addCellSet(cs);   
+                    outIrregularField.addCellSet(cs);
                 }
         }
         else {

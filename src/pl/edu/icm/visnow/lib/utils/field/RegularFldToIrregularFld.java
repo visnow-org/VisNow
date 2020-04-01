@@ -54,9 +54,9 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class RegularToIrregular
+public class RegularFldToIrregularFld
 {
-    private RegularToIrregular()
+    private RegularFldToIrregularFld()
     {
     }
     

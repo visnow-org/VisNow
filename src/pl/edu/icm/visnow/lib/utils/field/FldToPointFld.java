@@ -53,9 +53,9 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class FieldToPointField
+public class FldToPointFld
 {
-    private FieldToPointField()
+    private FldToPointFld()
     {
     }
 

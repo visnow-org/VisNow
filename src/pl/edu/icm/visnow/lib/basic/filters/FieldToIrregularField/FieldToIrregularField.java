@@ -36,30 +36,36 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.RegularToIrregularField;
+package pl.edu.icm.visnow.lib.basic.filters.FieldToIrregularField;
 
+import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
+import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
+import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
-import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.utils.field.RegularToIrregular;
+import pl.edu.icm.visnow.lib.utils.field.PointFldToIrregularFld;
+import pl.edu.icm.visnow.lib.utils.field.RegularFldToIrregularFld;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class RegularToIrregularField extends OutFieldVisualizationModule
+public class FieldToIrregularField extends OutFieldVisualizationModule
 {
+
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
+    private Field inField = null;
 
     /**
      * Creates a new instance of RegularToIrregularField
      */
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
-
-    public RegularToIrregularField()
+    public FieldToIrregularField()
     {
         setPanel(ui);
     }
@@ -67,11 +73,20 @@ public class RegularToIrregularField extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") == null || ((VNRegularField) getInputFirstValue("inField")).getField() == null)
-            return;
-        outField = outIrregularField = RegularToIrregular.convert(((VNRegularField) getInputFirstValue("inField")).getField());
-        setOutputValue("outField", new VNIrregularField(outIrregularField));
-        prepareOutputGeometry();
-        show();
+        if (getInputFirstValue("inField") != null) {
+            Field in = ((VNField) getInputFirstValue("inField")).getField();
+            if (in != null && in != inField) {
+                if (in instanceof IrregularField)
+                    outField = outIrregularField = ((IrregularField)in).cloneShallow();
+                else if (in instanceof RegularField)
+                    outField = outIrregularField = RegularFldToIrregularFld.convert((RegularField)in);
+                else
+                    outField = outIrregularField = PointFldToIrregularFld.convert((PointField)in);
+                setOutputValue("outField", new VNIrregularField(outIrregularField));
+                prepareOutputGeometry();
+                show();
+            }
+            inField = ((VNField) getInputFirstValue("inField")).getField();
+        }
     }
 }

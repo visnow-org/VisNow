@@ -53,8 +53,8 @@ import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.field.MergeIrregularField;
-import pl.edu.icm.visnow.lib.utils.field.PointToIrregular;
-import pl.edu.icm.visnow.lib.utils.field.RegularToIrregular;
+import pl.edu.icm.visnow.lib.utils.field.PointFldToIrregularFld;
+import pl.edu.icm.visnow.lib.utils.field.RegularFldToIrregularFld;
 
 /**
  *
@@ -123,9 +123,9 @@ public class FieldAccumulator extends OutFieldVisualizationModule
         if (input instanceof VNIrregularField)
             return(IrregularField) input.getField();
         else if (input instanceof VNPointField)
-            return PointToIrregular.convert((PointField)input.getField());
+            return PointFldToIrregularFld.convert((PointField)input.getField());
         else if (input instanceof VNRegularField)
-            return RegularToIrregular.convert((RegularField)input.getField());
+            return RegularFldToIrregularFld.convert((RegularField)input.getField());
         else
             return null;
     }

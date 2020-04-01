@@ -38,11 +38,14 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.filters.FieldToPointField;
 
+import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNPointField;
+import pl.edu.icm.visnow.lib.utils.field.FldToPointFld;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -54,6 +57,8 @@ public class FieldToPointField extends OutFieldVisualizationModule
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
+
+    private Field inField = null;
 
     /**
      * Creates a new instance of FieldToPointField
@@ -67,12 +72,18 @@ public class FieldToPointField extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") != null && ((VNField) getInputFirstValue("inField")).getField() == null) {
-            outField = outPointField = pl.edu.icm.visnow.lib.utils.field.FieldToPointField.convert(
-                                              ((VNField) getInputFirstValue("inField")).getField());
-            setOutputValue("outField", new VNPointField(outPointField));
-            prepareOutputGeometry();
-            show();
+        if (getInputFirstValue("inField") != null) {
+            Field in = ((VNField) getInputFirstValue("inField")).getField();
+            if (in != null && in != inField) {
+                if (in instanceof PointField)
+                    outField = outPointField = ((PointField)in).cloneShallow();
+                else
+                    outField = outPointField = FldToPointFld.convert(in);
+                setOutputValue("outField", new VNPointField(outPointField));
+                prepareOutputGeometry();
+                show();
+            }
+            inField = ((VNField) getInputFirstValue("inField")).getField();
         }
     }
 }
