@@ -234,7 +234,7 @@ public class StringUtils
     public static final int[] findRGB(String[] in)
     {
         if (in.length < 3)
-            return null;
+            return new int[0];
         String[] low = new String[in.length];
         for (int i = 0; i < in.length; i++)
             low[i] = in[i].toLowerCase().trim();

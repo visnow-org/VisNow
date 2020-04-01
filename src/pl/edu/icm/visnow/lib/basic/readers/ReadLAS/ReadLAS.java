@@ -210,11 +210,11 @@ public class ReadLAS extends OutFieldVisualizationModule
             progressAgent.setProgress((idx / (double) nNodes) * 0.9);
         }
         outFld.setCurrentCoords(coord);
-        outFld.addComponent(DataArray.create(classifications, 1, "classifications").preferredRange(0, maxClass));
+        outFld.addComponent(DataArray.create(classifications, 1, "classifications").preferredRange(0, Math.max(1, maxClass)));
         if  (maxInt < 256 && minInt >= 0)
             outFld.addComponent(DataArray.create(
                         (UnsignedByteLargeArray)LargeArrayUtils.convert(intensity, LargeArrayType.UNSIGNED_BYTE), 1, "intensity").
-                        preferredRange(0, maxInt));
+                        preferredRange(0, Math.max(1, maxInt)));
         else
             outFld.addComponent(DataArray.create(intensity, 1, "intensity"));
         if (hasRGB) {

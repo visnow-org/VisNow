@@ -177,6 +177,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         add(displayedRangeSlider, gridBagConstraints);
 
         renderedPointsSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.LONG);
+        renderedPointsSlider.setGlobalMax(64000000);
+        renderedPointsSlider.setMax(64000000);
         renderedPointsSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         renderedPointsSlider.setValue(1000000);
         renderedPointsSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "displayed nodes ", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 14))); // NOI18N
