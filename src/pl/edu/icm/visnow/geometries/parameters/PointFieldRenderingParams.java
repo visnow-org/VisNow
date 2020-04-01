@@ -160,9 +160,10 @@ public class PointFieldRenderingParams
             nPreselectedNodes = ((to - from) * nNodes) / 100;
             break;
         case SUBSET:
-            boolean[] activeSubsets = subsetActive;
-            for (int i = 0; i < activeSubsets.length; i++)
-                nPreselectedNodes += subsetSizes[i];
+            nPreselectedNodes = 0;
+            for (int i = 0; i < subsetActive.length; i++)
+                if (subsetActive[i])
+                    nPreselectedNodes += subsetSizes[i];
             break;
         case COMPONENT:
             DataArray da = inField.getComponent(valRange.getComponentName());

@@ -373,9 +373,10 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     public void setPreselectedNodes()
     {
         long nPreselectedNodes = Math.min(100000000L, params.getNPreselectedNodes());
-        renderedPointsSlider.setAll(Math.max(10, nPreselectedNodes / 100000), nPreselectedNodes, nPreselectedNodes);
         renderedPointsSlider.setAllMinMax(Math.max(10, nPreselectedNodes / 100000), nPreselectedNodes,
                                           Math.max(10, nPreselectedNodes / 100000), nPreselectedNodes);
+        params.setNDisplayedNodes(Math.min(params.getNNodes(), nPreselectedNodes));
+        renderedPointsSlider.setValue(params.getNNodes());
     }
 
     private void updateSelectionWidgets()
