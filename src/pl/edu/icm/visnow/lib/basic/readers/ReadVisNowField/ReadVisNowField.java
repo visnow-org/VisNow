@@ -84,9 +84,6 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     protected FieldIOSchema schema = null;
     protected String fileName = null;
     protected int nCurrentThreads;
-    protected int continuousColorAdjustingLimit
-        = Integer.parseInt(VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit"));
-
     /**
      * Creates a new instance of CreateGrid
      */
@@ -175,7 +172,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             return;
         }
         if (isSerializedField) {
-            try (BufferedInputStream bin = new BufferedInputStream(new FileInputStream(fileName)); 
+            try (BufferedInputStream bin = new BufferedInputStream(new FileInputStream(fileName));
                  ObjectInputStream in = new ObjectInputStream(bin)) {
                 outField = (Field) in.readObject();
                 in.close();
@@ -200,7 +197,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 outputNullField();
                 return;
             }
-            
+
             ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
 
             for (int i = 0; i < schema.getFileSchemas().size(); i++) {
@@ -230,32 +227,35 @@ public class ReadVisNowField extends OutFieldVisualizationModule
 
         }
         if (outField != null) {
-            if (outField instanceof RegularField) {
+            outRegularField = null;
+            outIrregularField = null;
+            outPointField = null;
+            switch (outField.getType()) {
+            case FIELD_REGULAR:
                 outRegularField = (RegularField) outField;
-                outIrregularField = null;
-                outPointField = null;
                 setOutputValue("regularOutField", new VNRegularField(outRegularField));
                 setOutputValue("irregularOutField", null);
                 setOutputValue("pointOutField", null);
-            } else if (outField instanceof IrregularField){
-                outRegularField = null;
+                break;
+            case FIELD_IRREGULAR:
                 outIrregularField = (IrregularField) outField;
-                outPointField = null;
                 setOutputValue("regularOutField", null);
                 setOutputValue("irregularOutField", new VNIrregularField((outIrregularField)));
                 setOutputValue("pointOutField", null);
-            } else if (outField instanceof PointField){
-                outRegularField = null;
-                outIrregularField = null;
+                break;
+            case FIELD_POINT:
                 outPointField = (PointField) outField;
                 setOutputValue("regularOutField", null);
                 setOutputValue("irregularOutField", null);
                 setOutputValue("pointOutField", new VNPointField(outPointField));
+                break;
+            default:
+                outputNullField();
             }
             prepareOutputGeometry();
             if (outField instanceof IrregularField) {
                 renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+                for (PresentationParams csParams : presentationParams.getChildrenParams())
                     csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
                 if (VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
                     ui.getPresentationGUI().getRenderingGUI().setOutlineMode(true);

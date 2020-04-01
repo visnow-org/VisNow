@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -59,7 +59,7 @@ public class StringUtils
         for (int i = 0; i < arr2.length; i++) {
             if(arr1[i] == null || arr2[i] == null)
                 return false;
-            
+
             if (!arr1[i].equals(arr2[i]))
                 return false;
         }
@@ -167,7 +167,7 @@ public class StringUtils
 
         return null;
     }
-    
+
     /**
      * Replaces all chars special to .vnf syntax by underscores
      * @param s modified string
@@ -177,7 +177,7 @@ public class StringUtils
     {
         return s.replaceAll("\\s", "_").replaceAll(",", "_").replaceAll("\\.", "_").replaceAll("=", "_").replaceAll(":", "_");
     }
-    
+
     public static final String[] findBlock(String[] src, int start)
     {
         if (src.length - start <2)
@@ -200,7 +200,7 @@ public class StringUtils
         }
         return null;
     }
-    
+
 
     /**
      * finds all quote enclosed substrings in processedLine and replaces each such
@@ -223,44 +223,151 @@ public class StringUtils
         }
         return processedLine;
     }
-    
+
+    /**
+     * finds a triple of strings prefix+"red", prefix+"green", prefix+"blue" or prefix+"r", prefix+"g", prefix+"b"
+     * or "red"+suffix, "green"+suffix, "blue"+suffix or "r"+suffix, "g"+suffix, "b"+suffix as candidates for RGB
+     * coloring components names.
+     * @param in an array of strings (component names)
+     * @return an array of 3 selected indices or an empty array otherwise
+     */
+    public static final int[] findRGB(String[] in)
+    {
+        if (in.length < 3)
+            return null;
+        String[] low = new String[in.length];
+        for (int i = 0; i < in.length; i++)
+            low[i] = in[i].toLowerCase().trim();
+
+        String rRem = "", gRem = "", bRem = "";
+        for (int i = 0; i < low.length; i++) {
+            if (!low[i].startsWith("red"))
+                continue;
+            rRem = low[i].substring(3);
+            for (int j = 0; j < low.length; j++) {
+                if (!low[j].startsWith("green"))
+                    continue;
+                gRem = low[j].substring(5);
+                for (int k = 0; k < low.length; k++) {
+                    if (!low[k].startsWith("blue"))
+                        continue;
+                    bRem = low[k].substring(4);
+                    if (rRem.equals(gRem) && rRem.equals(bRem))
+                        return new int[] {i, j, k};
+                }
+            }
+        }
+        rRem = ""; gRem = ""; bRem = "";
+        for (int i = 0; i < low.length; i++) {
+            if (!low[i].startsWith("r"))
+                continue;
+            rRem = low[i].substring(1);
+            for (int j = 0; j < low.length; j++) {
+                if (!low[j].startsWith("g"))
+                    continue;
+                gRem = low[j].substring(1);
+                for (int k = 0; k < low.length; k++) {
+                    if (!low[k].startsWith("b"))
+                        continue;
+                    bRem = low[k].substring(1);
+                    if (rRem.equals(gRem) && rRem.equals(bRem))
+                        return new int[] {i, j, k};
+                }
+            }
+        }
+        rRem = ""; gRem = ""; bRem = "";
+        for (int i = 0; i < low.length; i++) {
+            if (!low[i].endsWith("red"))
+                continue;
+            rRem = low[i].substring(0, low[i].length() - 3);
+            for (int j = 0; j < low.length; j++) {
+                if (!low[j].endsWith("green"))
+                    continue;
+                gRem = low[j].substring(0, low[j].length() - 5);
+                for (int k = 0; k < low.length; k++) {
+                    if (!low[k].endsWith("blue"))
+                        continue;
+                    bRem = low[k].substring(0, low[k].length() - 4);
+                    if (rRem.equals(gRem) && rRem.equals(bRem))
+                        return new int[] {i, j, k};
+                }
+            }
+        }
+        rRem = ""; gRem = ""; bRem = "";
+        for (int i = 0; i < low.length; i++) {
+            if (!low[i].endsWith("r"))
+                continue;
+            rRem = low[i].substring(0, low[i].length() - 1);
+            for (int j = 0; j < low.length; j++) {
+                if (!low[j].endsWith("g"))
+                    continue;
+                gRem = low[j].substring(0, low[j].length() - 1);
+                for (int k = 0; k < low.length; k++) {
+                    if (!low[k].endsWith("b"))
+                        continue;
+                    bRem = low[k].substring(0, low[k].length() - 1);
+                    if (rRem.equals(gRem) && rRem.equals(bRem))
+                        return new int[] {i, j, k};
+                }
+            }
+        }
+
+        return new int[0];
+    }
+
+
     private StringUtils()
     {
-        
+
     }
-    
+
+
     public static final void main(String[] args)
     {
-        String[] src = {"public static final String[] findBlock(String[] src, int start){"
-                , "        if (src.length - start <2)"
-                , "            return null;"
-                , "        int depth = 0;"
-                , "        for (int i = start + 1, j = 0; i < src.length; i++, j++) {"
-                , "            String s = src[i];"
-                , "            if (s.contains(x))"
-                , "                depth += 1;"
-                , "            else if (s.contains(y)) {"
-                , "                depth -= 1;"
-                , "                    if (j == 0)"
-                , "                        return null;"
-                , "                    String[] block = new String[j];"
-                , "                    System.arraycopy(src, start + 1, block, 0, j);"
-                , "                    return block;"
-                , "                }"
-                , "            }"
-                , "        }"
-                , "       return null;"};
-        String[] res = findBlock(src,0);
-        for (int i = 0; i < res.length; i++) 
-            System.out.println(res[i ]);
+//        String[] src = {"public static final String[] findBlock(String[] src, int start){"
+//                , "        if (src.length - start <2)"
+//                , "            return null;"
+//                , "        int depth = 0;"
+//                , "        for (int i = start + 1, j = 0; i < src.length; i++, j++) {"
+//                , "            String s = src[i];"
+//                , "            if (s.contains(x))"
+//                , "                depth += 1;"
+//                , "            else if (s.contains(y)) {"
+//                , "                depth -= 1;"
+//                , "                    if (j == 0)"
+//                , "                        return null;"
+//                , "                    String[] block = new String[j];"
+//                , "                    System.arraycopy(src, start + 1, block, 0, j);"
+//                , "                    return block;"
+//                , "                }"
+//                , "            }"
+//                , "        }"
+//                , "       return null;"};
+//        String[] res = findBlock(src,0);
+//        for (int i = 0; i < res.length; i++)
+//            System.out.println(res[i ]);
+//        System.out.println("");
+//        res = findBlock(src,4);
+//        for (int i = 0; i < res.length; i++)
+//            System.out.println(res[i ]);
+//        String s = "test \"aa bb cc dd\" and \"foo bar\"";
+//        Vector<String> f = new Vector<>();
+//        System.out.println(findSubstrings(s, f));
+//        for (String string : f)
+//            System.out.println(string);
+        String[] in = {
+            "aaared","aqqblue", "aaagreen","aaablue","aaarrr"
+        };
+        int[] out = findRGB(in);
+        for (int i = 0; i < out.length; i++)
+            System.out.println(in[out[i]]);
         System.out.println("");
-        res = findBlock(src,4);
-        for (int i = 0; i < res.length; i++) 
-            System.out.println(res[i ]);
-        String s = "test \"aa bb cc dd\" and \"foo bar\"";
-        Vector<String> f = new Vector<>();
-        System.out.println(findSubstrings(s, f));
-        for (String string : f) 
-            System.out.println(string);
+        in = new String[] {
+            "aabr","aqq", "aaag","aaab","aaar"
+        };
+        out = findRGB(in);
+        for (int i = 0; i < out.length; i++)
+            System.out.println(in[out[i]]);
+        System.out.println("");
     }
 }

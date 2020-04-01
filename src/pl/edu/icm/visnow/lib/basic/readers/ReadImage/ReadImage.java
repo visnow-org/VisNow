@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -124,7 +124,7 @@ public class ReadImage extends OutFieldVisualizationModule
             new Parameter<>(META_FIELD_TIME_DEPENDENT, false)
         };
     }
-    
+
     private void validateParamsAndSetSmart(boolean resetParameters)
     {
         parameters.setParameterActive(false);
@@ -416,14 +416,7 @@ public class ReadImage extends OutFieldVisualizationModule
         if (names.indexOf("image_data_gray") == 0) {
             dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
             dataMappingParams.getColorMap0().setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
-        } else if (names.indexOf("image_data_red") == 0 && names.indexOf("image_data_green") > 0 && names.indexOf("image_data_blue") > 0) {
-            dataMappingParams.setColorMode(DataMappingParams.RGB);
-            dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_red"), 0, 255);
-            dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_green"), 0, 255);
-            dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_blue"), 0, 255);
-        } else {
-            dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
-        }
+        } 
         ui.getPresentationGUI().getRenderingGUI().updateDataValuesFromParams();
         ui.getPresentationGUI().getDataMappingGUI().updateDataValuesFromParams();
         ui.getPresentationGUI().getDataMappingGUI().panelsUpdate();
@@ -449,7 +442,7 @@ public class ReadImage extends OutFieldVisualizationModule
         affine[0][0] = scalingFactors[0];
         affine[1][1] = scalingFactors[1];
         affine[2][2] = scalingFactors[2];
-        f.setAffine(affine);        
+        f.setAffine(affine);
         f.setCoordsUnits(p.get(AFFINE_UNITS));
     }
 
