@@ -208,7 +208,8 @@ public class PointFieldGeometry extends FieldGeometry
     private void generateNodeIndices()
     {
         estimateDisplayRatio();
-
+        if (preferredNNodes <= 0)
+            return;
         long[] gl = new long[preferredNNodes];
         nNodePoints = 0;
         Arrays.fill(gl, -1);

@@ -83,6 +83,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         });
         subsetPanel.setVisible(false);
         componentSubrangeUI.setVisible(false);
+        emptyPreselectionWarningLabel.setVisible(false);
     }
 
     /**
@@ -113,6 +114,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         subsetComponentChooser = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI();
         subsetSelectorPane = new javax.swing.JScrollPane();
         subsetTable = new javax.swing.JTable();
+        emptyPreselectionWarningLabel = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEtchedBorder());
         setRequestFocusEnabled(false);
@@ -132,7 +134,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(lineWidthSlider, gridBagConstraints);
@@ -147,12 +149,12 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(outlineBox, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
@@ -160,8 +162,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         displayedRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createTitledBorder(null, "Displayed nodes range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 14)))); // NOI18N
-        displayedRangeSlider.setExtent(2);
-        displayedRangeSlider.setPolicy(SubRangeModel.PUSH);
+        displayedRangeSlider.setExtent(10);
+        displayedRangeSlider.setPolicy(SubRangeModel.STOP);
         displayedRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -194,7 +196,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(renderedPointsSlider, gridBagConstraints);
@@ -208,7 +210,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.7;
         gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
@@ -313,6 +315,21 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(subsetPanel, gridBagConstraints);
+
+        emptyPreselectionWarningLabel.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        emptyPreselectionWarningLabel.setForeground(new java.awt.Color(153, 0, 51));
+        emptyPreselectionWarningLabel.setText("<html>Warning: no nodes satisfying <p>this selection</html>");
+        emptyPreselectionWarningLabel.setMaximumSize(new java.awt.Dimension(1000, 40));
+        emptyPreselectionWarningLabel.setMinimumSize(new java.awt.Dimension(100, 40));
+        emptyPreselectionWarningLabel.setName(""); // NOI18N
+        emptyPreselectionWarningLabel.setOpaque(true);
+        emptyPreselectionWarningLabel.setPreferredSize(new java.awt.Dimension(200, 40));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(emptyPreselectionWarningLabel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void lineWidthSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lineWidthSliderStateChanged
@@ -374,10 +391,14 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
 
     public void setPreselectedNodes()
     {
+        boolean atMax = params.getNNodes() >= .99 * (long)renderedPointsSlider.getMax();
         long nPreselectedNodes = Math.min(100000000L, params.getNPreselectedNodes());
         renderedPointsSlider.setAllMinMax(Math.max(10, nPreselectedNodes / 100000), nPreselectedNodes,
                                           Math.max(10, nPreselectedNodes / 100000), nPreselectedNodes);
-        params.setNDisplayedNodes(Math.min(params.getNNodes(), nPreselectedNodes));
+
+        params.setNDisplayedNodes(atMax ?
+                                  nPreselectedNodes :
+                                  Math.min(params.getNNodes(), nPreselectedNodes));
         renderedPointsSlider.setValue(params.getNNodes());
     }
 
@@ -395,6 +416,11 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         params.setGui(this);
         componentSubrangeUI.setComponentValue(params.getValRange());
         subsetComponentChooser.setComponentFeature(params.getByteComponentsParam());
+    }
+
+    public void setWarning(boolean show)
+    {
+        emptyPreselectionWarningLabel.setVisible(show);
     }
 
     public void updateDataValuesFromParams()
@@ -429,6 +455,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     protected pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
     protected pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI componentSubrangeUI;
     protected pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider displayedRangeSlider;
+    protected javax.swing.JLabel emptyPreselectionWarningLabel;
     protected javax.swing.JPanel jPanel1;
     protected javax.swing.JSlider lineWidthSlider;
     protected javax.swing.JCheckBox outlineBox;

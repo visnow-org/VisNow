@@ -79,18 +79,25 @@ public class PointFieldRenderingParams
     protected ComponentFeature  byteComponents    = new ComponentFeature();
 
     protected Selection         selectBy          = Selection.INDEX;
-
     protected long              nPreselectedNodes = 1000;
     protected long              from              = 0;
     protected long              to                = 100;
+    protected boolean[]         subsetActive      = null;
+    protected ComponentSubrange valRange          = new ComponentSubrange();
+
+    protected Selection         lastSelectBy      = Selection.INDEX;
+    protected long              lastFrom          = 0;
+    protected long              lastTo            = 100;
+    protected int               lastSubsetComponent = 0;
+    protected boolean[]         lastSubsetActive  = null;
+    protected int               lastComponent     = 0;
+    protected float             lastLow           = 0;
+    protected float             lastUp            = 100;
+    protected long              lastPreselectedNodes = 1000;
 
     protected int[]             reverseIndices    = new int[256];
     protected String[]          subsetNames       = null;
     protected long[]            subsetSizes       = new long[0];
-    protected boolean[]         subsetActive      = null;
-
-    protected ComponentSubrange valRange          = new ComponentSubrange();
-
     protected boolean           outline           = false;
 
     protected String            name              = "";
@@ -99,19 +106,24 @@ public class PointFieldRenderingParams
     protected Color             color             = null;
 
     protected boolean           active            = true;
+    protected boolean           silent            = false;
 
     protected PointFieldRenderingGUI gui          = null;
+
+
     /**
      * Creates a new instance of RenderingParams
      */
     public PointFieldRenderingParams()
     {
         valRange.addChangeListener((ChangeEvent e) -> {
-            updatePointSelection();
+            if (!silent)
+                updatePointSelection();
             fireStateChanged(RenderEvent.GEOMETRY);
         });
         byteComponents.addChangeListener((ChangeEvent e) -> {
-            setSubsetComponent();
+            if (!silent)
+                setSubsetComponent();
         });
         appearance.getPointAttributes().setPointSize(1);
     }
@@ -153,6 +165,34 @@ public class PointFieldRenderingParams
         }
     }
 
+    private void saveSelection()
+    {
+        lastSelectBy         = selectBy;
+        lastFrom             = from;
+        lastTo               = to;
+        lastSubsetComponent  = byteComponents.getComponentIndex();
+        lastSubsetActive     = Arrays.copyOf(subsetActive, subsetActive.length);
+        lastComponent        = valRange.getComponentIndex();
+        lastLow              = valRange.getLow();
+        lastUp               = valRange.getUp();
+        lastPreselectedNodes = nPreselectedNodes;
+        silent = false;
+    }
+
+    private void restoreSelection()
+    {
+        silent = true;
+        selectBy      = lastSelectBy;
+        from          = lastFrom;
+        to            = lastTo;
+        byteComponents.setComponentSchema(lastSubsetComponent);
+        if (lastSubsetActive != null)
+            subsetActive  = Arrays.copyOf(lastSubsetActive, subsetActive.length);
+        valRange.setComponentSchema(lastComponent);
+        valRange.setLowUp(lastLow, lastUp);
+        nPreselectedNodes = lastPreselectedNodes;
+    }
+
     private void updatePointSelection()
     {
         switch (selectBy) {
@@ -181,12 +221,24 @@ public class PointFieldRenderingParams
                         val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
                     val = (float)Math.sqrt(val);
                 }
-                if (val <= up && val >= low)
+                if (low <= val && val <= up)
                     nPreselectedNodes += 1;
             }
         }
-        if (gui != null)
-            gui.setPreselectedNodes();
+        if (nPreselectedNodes > 0) {
+            saveSelection();
+            if (gui != null) {
+                gui.setPreselectedNodes();
+                gui.setWarning(false);
+            }
+        }
+        else {
+            restoreSelection();
+            if (gui != null) {
+                gui.updateDataValuesFromParams();
+                gui.setWarning(true);
+            }
+        }
     }
 
     public void setSubsetComponent()
