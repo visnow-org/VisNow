@@ -84,7 +84,7 @@ public class PointFieldGeometry extends FieldGeometry
     protected PointArray nodeArr = null;
     protected IndexedLineStripArray boxArr = null;
 
-    private long nPoints;
+    private long nFieldPoints;
     private int preferredNNodes = 1;
     private double ratio = 1;
 
@@ -154,7 +154,7 @@ public class PointFieldGeometry extends FieldGeometry
             return false;
         field = inField;
         dispParams.setField(field);
-        nPoints = field.getNNodes();
+        nFieldPoints = field.getNNodes();
         return true;
     }
 
@@ -180,8 +180,8 @@ public class PointFieldGeometry extends FieldGeometry
 
         switch (dispParams.getSelectBy()) {
         case INDEX:
-            for (long i = (long)(dispParams.getFrom() * nPoints) /100;
-                      i < (long)(dispParams.getTo() * nPoints) / 100 && nNodePoints < gl.length;
+            for (long i = (long)(dispParams.getFrom() * nFieldPoints) /100;
+                      i < (long)(dispParams.getTo() * nFieldPoints) / 100 && nNodePoints < gl.length;
                       i++)
                 if (Math.random() < ratio) {
                     gl[nNodePoints] = i;
@@ -193,10 +193,7 @@ public class PointFieldGeometry extends FieldGeometry
             int[] reverseIndices = dispParams.getReverseIndices();
             boolean[] activeSubsets = dispParams.getSubsetActive();
             for (long i = 0; i < sets.length() && nNodePoints < gl.length; i++)
-                if (
-//                    sets.getInt(i) < reverseIndices.length &&
-//                    reverseIndices[sets.getInt(i)] < activeSubsets.length &&
-                    activeSubsets[reverseIndices[sets.getInt(i)]] &&
+                if (activeSubsets[reverseIndices[sets.getInt(i)]] &&
                     Math.random() < ratio) {
                     gl[nNodePoints] = i;
                     nNodePoints += 1;
@@ -208,7 +205,7 @@ public class PointFieldGeometry extends FieldGeometry
             LargeArray data = da.getRawArray();
             float low = dispParams.getValRange().getLow();
             float up  = dispParams.getValRange().getUp();
-            for (long i = 0; i < nPoints; i++) {
+            for (long i = 0; i < nFieldPoints; i++) {
                 float val = 0;
                 if (vlen == 1)
                     val = data.getFloat(i);
@@ -217,7 +214,7 @@ public class PointFieldGeometry extends FieldGeometry
                         val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
                     val = (float)Math.sqrt(val);
                 }
-                if (val <= up && val >= low && nNodePoints < gl.length) {
+                if (val <= up && val >= low && Math.random() < ratio && nNodePoints < gl.length) {
                     gl[nNodePoints] = i;
                     nNodePoints += 1;
                 }
@@ -248,7 +245,7 @@ public class PointFieldGeometry extends FieldGeometry
         generateNodeIndices();
         if (nNodePoints == 0)
             return;
-        nodeArr = new PointArray((int) nPoints,
+        nodeArr = new PointArray((int) nFieldPoints,
                                  GeometryArray.COORDINATES);
         setStandardCapabilities(nodeArr);
         if (detach)
@@ -499,7 +496,7 @@ public class PointFieldGeometry extends FieldGeometry
     {
         if (ignoreUpdate)
             return;
-        dataMappingParams.setParentObjectSize((int) nPoints);
+        dataMappingParams.setParentObjectSize((int) nFieldPoints);
         updateShapes();
     }
 
