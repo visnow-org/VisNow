@@ -44,7 +44,6 @@ import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
 import org.jogamp.java3d.PointArray;
-import org.apache.log4j.Logger;
 import org.jogamp.java3d.Transform3D;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.PointField;
@@ -71,7 +70,6 @@ import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 public class PointFieldGeometry extends FieldGeometry
 {
 
-    private static final Logger LOGGER = Logger.getLogger(PointFieldGeometry.class);
     protected OpenShape3D pointShape = new OpenShape3D();
     protected OpenShape3D frameShape = new OpenShape3D();
     protected LogicLargeArray lastMask = null;
@@ -164,44 +162,10 @@ public class PointFieldGeometry extends FieldGeometry
     private void estimateDisplayRatio()
     {
         preferredNNodes = (int)dispParams.getNNodes();
-        ratio = 1;
-        long nEligiblePoints = 0;
-        switch (dispParams.getSelectBy()) {
-        case INDEX:
-            nEligiblePoints = ((dispParams.getTo() - dispParams.getFrom()) * nPoints) / 100;
-            ratio = (double)preferredNNodes / nEligiblePoints;
-            break;
-        case SUBSET:
-            boolean[] activeSubsets = dispParams.getSubsetActive();
-            long[] subsetSizes   = dispParams.getSubsetSizes();
-            for (int i = 0; i < activeSubsets.length; i++)
-                nEligiblePoints += subsetSizes[i];
-            ratio = (double)preferredNNodes / nEligiblePoints;
-            break;
-        case COMPONENT:
-            DataArray da = field.getComponent(dispParams.getValRange().getComponentName());
-            int vlen = da.getVectorLength();
-            nEligiblePoints = 0;
-            LargeArray data = da.getRawArray();
-            float low = dispParams.getValRange().getLow();
-            float up  = dispParams.getValRange().getUp();
-            for (long i = 0; i < nPoints; i++) {
-                float val = 0;
-                if (vlen == 1)
-                    val = data.getFloat(i);
-                else {
-                    for (int j = 0; j < vlen; j++)
-                        val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
-                    val = (float)Math.sqrt(val);
-                }
-                if (val <= up && val >= low)
-                    nEligiblePoints += 1;
-            }
-            ratio = (double)preferredNNodes / nEligiblePoints;
-        }
+        ratio = (float)dispParams.getNNodes() / dispParams.getNPreselectedNodes();
         if (ratio > 1) {
             ratio = 1;
-            preferredNNodes = (int)nEligiblePoints;
+            preferredNNodes = (int)dispParams.getNPreselectedNodes();
         }
     }
 
@@ -229,9 +193,9 @@ public class PointFieldGeometry extends FieldGeometry
             int[] reverseIndices = dispParams.getReverseIndices();
             boolean[] activeSubsets = dispParams.getSubsetActive();
             for (long i = 0; i < sets.length() && nNodePoints < gl.length; i++)
-                if (i < sets.length() &&
-                    sets.getInt(i) < reverseIndices.length &&
-                    reverseIndices[sets.getInt(i)] < activeSubsets.length &&
+                if (
+//                    sets.getInt(i) < reverseIndices.length &&
+//                    reverseIndices[sets.getInt(i)] < activeSubsets.length &&
                     activeSubsets[reverseIndices[sets.getInt(i)]] &&
                     Math.random() < ratio) {
                     gl[nNodePoints] = i;

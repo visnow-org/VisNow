@@ -55,12 +55,13 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
+import pl.edu.icm.visnow.geometries.gui.DataMappingGUI.MappingType;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -329,9 +330,14 @@ public class DataMappingParams
         if (StringUtils.findRGB(cNames).length == 3) {
             colorMode = RGB;
             int[] col = StringUtils.findRGB(cNames);
-            redParams.setDataComponent(col[0]);
-            greenParams.setDataComponent(col[1]);
-            blueParams.setDataComponent(col[2]);
+            DataArraySchema rSchema = dataContainerSchema.getComponentSchema(col[0]);
+            redParams.setDataComponent(col[0],   (float)rSchema.getPhysMinValue(), (float)rSchema.getPhysMaxValue());
+            DataArraySchema gSchema = dataContainerSchema.getComponentSchema(col[1]);
+            greenParams.setDataComponent(col[1], (float)gSchema.getPhysMinValue(), (float)gSchema.getPhysMaxValue());
+            DataArraySchema bSchema = dataContainerSchema.getComponentSchema(col[2]);
+            blueParams.setDataComponent(col[2],  (float)bSchema.getPhysMinValue(), (float)bSchema.getPhysMaxValue() );
+            if (gui != null)
+                gui.panelsUpdateMappingTypeSelection(MappingType.RGB);
         }
         setActive(true);
     }

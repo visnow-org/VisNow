@@ -149,8 +149,7 @@ public class PointFieldRenderingParams
         }
         nNodes = (long)Math.min(1e6, nFieldNodes);
         byteComponents.setContainerSchema(availableByteComponents);
-        if (availableByteComponents != null)
-            setSubsetComponent();
+        setSubsetComponent();
         if (subsetNames != null)
             setSelectBy(Selection.SUBSET);
         else {
@@ -171,7 +170,10 @@ public class PointFieldRenderingParams
         lastFrom             = from;
         lastTo               = to;
         lastSubsetComponent  = byteComponents.getComponentIndex();
-        lastSubsetActive     = Arrays.copyOf(subsetActive, subsetActive.length);
+        if (subsetActive != null)
+            lastSubsetActive  = Arrays.copyOf(subsetActive, subsetActive.length);
+        else
+            lastSubsetActive  = null;
         lastComponent        = valRange.getComponentIndex();
         lastLow              = valRange.getLow();
         lastUp               = valRange.getUp();
@@ -197,7 +199,7 @@ public class PointFieldRenderingParams
     {
         switch (selectBy) {
         case INDEX:
-            nPreselectedNodes = ((to - from) * nNodes) / 100;
+            nPreselectedNodes = ((to - from) * nFieldNodes) / 100;
             break;
         case SUBSET:
             nPreselectedNodes = 0;
@@ -212,7 +214,7 @@ public class PointFieldRenderingParams
             LargeArray data = da.getRawArray();
             float low = valRange.getLow();
             float up  = valRange.getUp();
-            for (long i = 0; i < nNodes; i++) {
+            for (long i = 0; i < nFieldNodes; i++) {
                 float val = 0;
                 if (vlen == 1)
                     val = data.getFloat(i);
@@ -259,7 +261,7 @@ public class PointFieldRenderingParams
                 inField.getComponent(subsetComponentSchema.getName()).getRawByteArray();
         long[] sizes = new long[256];
         Arrays.fill(sizes, 0L);
-        for (long i = 0; i < inField.getNNodes(); i++)
+        for (long i = 0; i < nFieldNodes; i++)
             sizes[subsets.getInt(i)] += 1;
 
         for (int i = 0; i < sizes.length; i++)
@@ -327,22 +329,15 @@ public class PointFieldRenderingParams
         return from;
     }
 
-    public void setFrom(int from) {
+    public void setFromTo(int from, int to) {
         this.from = from;
+        this.to = to;
         updatePointSelection();
-        if (from < to)
-            fireStateChanged(RenderEvent.GEOMETRY);
+        fireStateChanged(RenderEvent.GEOMETRY);
     }
 
     public long getTo() {
         return to;
-    }
-
-    public void setTo(int to) {
-        this.to = to;
-        updatePointSelection();
-        if (from < to)
-            fireStateChanged(RenderEvent.GEOMETRY);
     }
 
     public boolean[] getSubsetActive()

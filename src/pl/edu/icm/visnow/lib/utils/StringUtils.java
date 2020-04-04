@@ -235,82 +235,75 @@ public class StringUtils
     {
         if (in.length < 3)
             return new int[0];
+        String[] trm = new String[in.length];
         String[] low = new String[in.length];
-        for (int i = 0; i < in.length; i++)
-            low[i] = in[i].toLowerCase().trim();
+        for (int i = 0; i < in.length; i++) {
+            trm[i] = in[i].trim();
+            low[i] = trm[i].toLowerCase();
+        }
 
-        String rRem = "", gRem = "", bRem = "";
+        int ir = -1, ig = -1, ib = -1;    // trying "red"+suffix, "green"+suffix, "blue"+suffix
         for (int i = 0; i < low.length; i++) {
-            if (!low[i].startsWith("red"))
-                continue;
-            rRem = low[i].substring(3);
-            for (int j = 0; j < low.length; j++) {
-                if (!low[j].startsWith("green"))
-                    continue;
-                gRem = low[j].substring(5);
-                for (int k = 0; k < low.length; k++) {
-                    if (!low[k].startsWith("blue"))
-                        continue;
-                    bRem = low[k].substring(4);
-                    if (rRem.equals(gRem) && rRem.equals(bRem))
-                        return new int[] {i, j, k};
+            if (low[i].startsWith("red")) {
+                ir = i;
+                String suffix = trm[i].substring(3);
+                for (int j = 0; j < low.length; j++) {
+                    if (low[j].startsWith("green") && suffix.equals(trm[j].substring(5)))
+                        ig = j;
+                    if (low[j].startsWith("blue")  && suffix.equals(trm[j].substring(4)))
+                        ib = j;
                 }
             }
         }
-        rRem = ""; gRem = ""; bRem = "";
+        if (ir >= 0 && ig >= 0 && ib >= 0)
+            return new int[] {ir, ig, ib};
+        ir = ig = ib = -1;              // trying "r"+suffix, "g"+suffix, "b"+suffix
         for (int i = 0; i < low.length; i++) {
-            if (!low[i].startsWith("r"))
-                continue;
-            rRem = low[i].substring(1);
-            for (int j = 0; j < low.length; j++) {
-                if (!low[j].startsWith("g"))
-                    continue;
-                gRem = low[j].substring(1);
-                for (int k = 0; k < low.length; k++) {
-                    if (!low[k].startsWith("b"))
-                        continue;
-                    bRem = low[k].substring(1);
-                    if (rRem.equals(gRem) && rRem.equals(bRem))
-                        return new int[] {i, j, k};
+            if (low[i].startsWith("r")) {
+                ir = i;
+                String suffix = trm[i].substring(1);
+                for (int j = 0; j < low.length; j++) {
+                    if (low[j].startsWith("g") && suffix.equals(trm[j].substring(1)))
+                        ig = j;
+                    if (low[j].startsWith("b") && suffix.equals(trm[j].substring(1)))
+                        ib = j;
                 }
             }
         }
-        rRem = ""; gRem = ""; bRem = "";
+        if (ir >= 0 && ig >= 0 && ib >= 0)
+            return new int[] {ir, ig, ib};
+
+        ir = ig = ib = -1;              // trying prefix+"red,  prefix+"green", prefix+"blue"
         for (int i = 0; i < low.length; i++) {
-            if (!low[i].endsWith("red"))
-                continue;
-            rRem = low[i].substring(0, low[i].length() - 3);
-            for (int j = 0; j < low.length; j++) {
-                if (!low[j].endsWith("green"))
-                    continue;
-                gRem = low[j].substring(0, low[j].length() - 5);
-                for (int k = 0; k < low.length; k++) {
-                    if (!low[k].endsWith("blue"))
-                        continue;
-                    bRem = low[k].substring(0, low[k].length() - 4);
-                    if (rRem.equals(gRem) && rRem.equals(bRem))
-                        return new int[] {i, j, k};
+            if (low[i].endsWith("red")) {
+                ir = i;
+                String prefix = trm[i].substring(0, trm[i].length() - 3);
+                for (int j = 0; j < low.length; j++) {
+                    if (low[j].endsWith("green") && prefix.equals(trm[j].substring(0, trm[j].length() - 5)))
+                        ig = j;
+                    if (low[j].endsWith("blue")  && prefix.equals(trm[j].substring(0, trm[j].length() - 4)))
+                        ib = j;
                 }
             }
         }
-        rRem = ""; gRem = ""; bRem = "";
+        if (ir >= 0 && ig >= 0 && ib >= 0)
+            return new int[] {ir, ig, ib};
+        ir = ig = ib = -1;              // trying prefix+"r,  prefix+"g", prefix+"b"
         for (int i = 0; i < low.length; i++) {
-            if (!low[i].endsWith("r"))
-                continue;
-            rRem = low[i].substring(0, low[i].length() - 1);
-            for (int j = 0; j < low.length; j++) {
-                if (!low[j].endsWith("g"))
-                    continue;
-                gRem = low[j].substring(0, low[j].length() - 1);
-                for (int k = 0; k < low.length; k++) {
-                    if (!low[k].endsWith("b"))
-                        continue;
-                    bRem = low[k].substring(0, low[k].length() - 1);
-                    if (rRem.equals(gRem) && rRem.equals(bRem))
-                        return new int[] {i, j, k};
+            if (low[i].endsWith("r")) {
+                ir = i;
+                String prefix = trm[i].substring(0, trm[i].length() - 1);
+                for (int j = 0; j < low.length; j++) {
+                    if (low[j].endsWith("g") && prefix.equals(trm[j].substring(0, trm[j].length() - 1)))
+                        ig = j;
+                    if (low[j].endsWith("b") && prefix.equals(trm[j].substring(0, trm[j].length() - 1)))
+                        ib = j;
                 }
             }
         }
+        if (ir >= 0 && ig >= 0 && ib >= 0)
+            return new int[] {ir, ig, ib};
+
 
         return new int[0];
     }

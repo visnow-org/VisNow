@@ -57,7 +57,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
 
     protected PointFieldRenderingParams params;
 
-    private static final String[] tableHeader = new String[]{"subset name", "size", "show"};
+    private static final String[] TABLE_HEADER = new String[]{"subset name", "size", "show"};
     private final DefaultTableModel subsetModel;
     private Object[][] tableContent = null;
 
@@ -352,8 +352,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
 
     private void displayedRangeSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_displayedRangeSliderStateChanged
         if (params != null && !displayedRangeSlider.isAdjusting()) {
-            params.setFrom(displayedRangeSlider.getLow());
-            params.setTo(displayedRangeSlider.getUp());
+            params.setFromTo(displayedRangeSlider.getLow(), displayedRangeSlider.getUp());
         }
     }//GEN-LAST:event_displayedRangeSliderStateChanged
 
@@ -434,7 +433,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
                 tableContent[i][1] = params.getSubsetSizes()[i];
                 tableContent[i][2] = params.getSubsetActive()[i];
             }
-            subsetModel.setDataVector(tableContent, tableHeader);
+            subsetModel.setDataVector(tableContent, TABLE_HEADER);
             subsetTable.setModel(subsetModel);
             subsetSelectorPane.repaint();
             bySubsetsBtn.setSelected(params.getSelectBy() == SUBSET);
