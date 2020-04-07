@@ -87,9 +87,9 @@ public class ScaleCells extends OutFieldVisualizationModule
             {
                 if (parameters.get(ADJUSTING)) {
                     scale = parameters.get(SCALE);
-                    updateOutCoords(outIrregularField.getCurrentCoords() == null ? null : 
-                                    outIrregularField.getCurrentCoords().getData(), 
-                                    outIrregularField.getNormals() == null ? null : 
+                    updateOutCoords(outIrregularField.getCurrentCoords() == null ? null :
+                                    outIrregularField.getCurrentCoords().getData(),
+                                    outIrregularField.getNormals() == null ? null :
                                     outIrregularField.getNormals().getData());
                 }
                 else
@@ -253,7 +253,7 @@ public class ScaleCells extends OutFieldVisualizationModule
             //3. update GUI
             notifyGUIs(p, isFromVNA() || isDifferentField, false);
 
-            //4. compute 
+            //4. compute
             if (inField instanceof RegularField) {
                 RegularField regularInField = (RegularField) inField;
                 int[] dims = regularInField.getDims();
@@ -352,9 +352,11 @@ public class ScaleCells extends OutFieldVisualizationModule
                 inIrregularField.addCellSet(cs);
                 for (DataArray da : inField.getComponents())
                     inIrregularField.addComponent(da.cloneShallow());
-            } else {
-                inIrregularField = (IrregularField) inField;
             }
+            else if (inField instanceof IrregularField)
+                inIrregularField = (IrregularField) inField;
+            else
+                return;
             outObj.clearAllGeometry();
             outGroup = null;
             inField = newInField;

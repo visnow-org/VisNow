@@ -50,6 +50,7 @@ public class Params extends Parameters
 
     protected static final String START_FRAME = "startframe";
     protected static final String END_FRAME = "endframe";
+    protected static final String PREFERRED_SIZE = "preferredSize";
 
     public Params()
     {
@@ -58,7 +59,8 @@ public class Params extends Parameters
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>(START_FRAME, ParameterType.dependent, 1),
-        new ParameterEgg<Integer>(END_FRAME, ParameterType.dependent, 100),};
+        new ParameterEgg<Integer>(END_FRAME, ParameterType.dependent, 100),
+        new ParameterEgg<Integer>(PREFERRED_SIZE, ParameterType.dependent, 1000),};
 
     public int getStartFrame()
     {
@@ -86,6 +88,17 @@ public class Params extends Parameters
     {
         this.setValue(START_FRAME, startValue);
         this.setValue(END_FRAME, endValue);
+        fireStateChanged();
+    }
+    
+    public int getPreferredSize()
+    {
+        return (Integer) getValue(PREFERRED_SIZE);
+    }
+
+    public void setPreferredSize(int value)
+    {
+        this.setValue(PREFERRED_SIZE, value);
         fireStateChanged();
     }
 

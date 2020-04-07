@@ -42,12 +42,14 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.field.MergeTimesteps;
@@ -127,12 +129,19 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         if (outField != null && outField instanceof RegularField) {
             setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
             setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
         } else if (outField != null && outField instanceof IrregularField) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+            setOutputValue("outPointField", null);
+        } else if (outField != null && outField instanceof PointField) {
+            setOutputValue("outRegularField", null);
+            setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", new VNPointField((PointField) outField));
         } else {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
         }
         fromGUI = false;
     }
