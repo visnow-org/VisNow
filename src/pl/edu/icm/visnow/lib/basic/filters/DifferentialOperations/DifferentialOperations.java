@@ -44,6 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -58,6 +59,7 @@ import static pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.Differe
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -121,14 +123,14 @@ public class DifferentialOperations extends OutFieldVisualizationModule
             new Parameter<>(RUNNING_MESSAGE, NO_RUN)
         };
     }
-    
+
 
     private void validateParamsAndSetSmart(boolean resetParameters)
     {
         parameters.setParameterActive(false);
 
         if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) parameters.set(RUNNING_MESSAGE, NO_RUN);
-     
+
         String[] newScalarComponentNames = new String[0];
         String[] newVectorComponentNames = new String[0];
         if (inField instanceof RegularField) {
@@ -136,9 +138,9 @@ public class DifferentialOperations extends OutFieldVisualizationModule
             newVectorComponentNames = inField.getVectorComponentNames();
         }
         int nTimeDependentComponents     = 0;
-        if (inField.hasCoords() && inField.getCoords().getNSteps() > 1) 
+        if (inField.hasCoords() && inField.getCoords().getNSteps() > 1)
             nTimeDependentComponents += 1;
-        for (DataArray da : inField.getComponents()) 
+        for (DataArray da : inField.getComponents())
             if (da.isTimeDependant())
                 nTimeDependentComponents += 1;
         String[] newTimeComponentNames = new String[nTimeDependentComponents];
@@ -147,7 +149,7 @@ public class DifferentialOperations extends OutFieldVisualizationModule
             newTimeComponentNames[nTimeDependentComponents] = "coords";
             nTimeDependentComponents += 1;
         }
-        for (DataArray da : inField.getComponents()) 
+        for (DataArray da : inField.getComponents())
             if (da.isTimeDependant()) {
                 newTimeComponentNames[nTimeDependentComponents] = da.getName();
                 nTimeDependentComponents += 1;
@@ -208,7 +210,7 @@ public class DifferentialOperations extends OutFieldVisualizationModule
         parameters.set(META_SCALAR_COMPONENT_NAMES, newScalarComponentNames);
         parameters.set(META_VECTOR_COMPONENT_NAMES, newVectorComponentNames);
         parameters.set(META_TIME_COMPONENT_NAMES,   newTimeComponentNames);
-        
+
         parameters.setParameterActive(true);
     }
 
@@ -225,9 +227,9 @@ public class DifferentialOperations extends OutFieldVisualizationModule
             Field newField = ((VNField) getInputFirstValue("inField")).getField();
             boolean isDifferentType = (((inField == null) != (newField == null)) ||
                                       ((inField instanceof RegularField) != (newField instanceof RegularField)));
-            boolean bothRegular = (inField != null) && (newField != null) && 
+            boolean bothRegular = (inField != null) && (newField != null) &&
                                    inField instanceof RegularField && newField instanceof RegularField;
-            
+
             boolean isDifferentDimNum = !isFromVNA() && (inField == null || isDifferentType ||
                     bothRegular && ((RegularField)inField).getDimNum() != ((RegularField)newField).getDimNum());
             boolean isNewField = !isFromVNA() && newField != inField;
@@ -246,7 +248,7 @@ public class DifferentialOperations extends OutFieldVisualizationModule
 
             if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
                 runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
-                
+
                 HashMap<String, ScalarOperation[]> scalarOps = new HashMap<>();
                 HashMap<String, VectorOperation[]> vectorOps = new HashMap<>();
                 HashMap<String, TimeOperation[]> timeOps = new HashMap<>();
@@ -255,10 +257,10 @@ public class DifferentialOperations extends OutFieldVisualizationModule
 
                 if (inField instanceof RegularField){
                     String[] scn = p.get(META_SCALAR_COMPONENT_NAMES);
-                    for (int i = 0; i < scn.length; i++) 
+                    for (int i = 0; i < scn.length; i++)
                         scalarOps.put(scn[i], p.get(SCALAR_OPERATIONS)[i]);
                     String[] vcn = p.get(META_VECTOR_COMPONENT_NAMES);
-                    for (int i = 0; i < vcn.length; i++) 
+                    for (int i = 0; i < vcn.length; i++)
                         vectorOps.put(vcn[i], p.get(VECTOR_OPERATIONS)[i]);
                 }
                 int totalSteps = 1; // 1 for prepare geometry :)
@@ -268,17 +270,25 @@ public class DifferentialOperations extends OutFieldVisualizationModule
                 boolean compute_Fully = p.get(COMPUTE_FULLY);
                 ProgressAgent progressAgent = getProgressAgent(totalSteps);
 
-                outField = computeDifferentialOperators(inField, scalarOps, vectorOps, timeOps, compute_Fully, 
+                outField = computeDifferentialOperators(inField, scalarOps, vectorOps, timeOps, compute_Fully,
                                                    progressAgent, VisNow.availableProcessors());
-                if (inField instanceof RegularField) {
-                    setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
+                if (outField != null && outField instanceof RegularField) {
+                    setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
                     setOutputValue("outIrregularField", null);
-                }
-                else {
+                    setOutputValue("outPointField", null);
+                } else if (outField != null && outField instanceof IrregularField) {
                     setOutputValue("outRegularField", null);
-                    setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
+                    setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+                    setOutputValue("outPointField", null);
+                } else if (outField != null && outField instanceof PointField) {
+                    setOutputValue("outRegularField", null);
+                    setOutputValue("outIrregularField", null);
+                    setOutputValue("outPointField", new VNPointField((PointField) outField));
+                } else {
+                    setOutputValue("outRegularField", null);
+                    setOutputValue("outIrregularField", null);
+                    setOutputValue("outPointField", null);
                 }
-                    
                 prepareOutputGeometry();
                 show();
                 progressAgent.increase();
