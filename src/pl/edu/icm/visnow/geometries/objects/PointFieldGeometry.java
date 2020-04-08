@@ -261,7 +261,7 @@ public class PointFieldGeometry extends FieldGeometry
     @Override
     public void updateCoords(boolean force)
     {
-        if (!force || field == null)
+        if (!force || field == null || indices.length != nNodePoints)
             return;
         boolean detach = geometry.postdetach();
         FloatLargeArray crds = field.getCurrentCoords();

@@ -85,6 +85,8 @@ public class ScaleCells extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
+                if (inIrregularField == null)
+                    return;
                 if (parameters.get(ADJUSTING)) {
                     scale = parameters.get(SCALE);
                     updateOutCoords(outIrregularField.getCurrentCoords() == null ? null :
@@ -244,7 +246,8 @@ public class ScaleCells extends OutFieldVisualizationModule
             //1. get new field
             VNField input = ((VNField) getInputFirstValue("inField"));
             Field newInField = input.getField();
-            boolean isDifferentField = !isFromVNA() && (inField == null || inField.getTimestamp() != newInField.getTimestamp());
+            boolean isDifferentField = !isFromVNA() && (inField == null ||
+                    inField.getTimestamp() != newInField.getTimestamp());
             inField = newInField;
 
             //2. validate parameters
@@ -355,8 +358,9 @@ public class ScaleCells extends OutFieldVisualizationModule
             }
             else if (inField instanceof IrregularField)
                 inIrregularField = (IrregularField) inField;
-            else
+            else {
                 return;
+            }
             outObj.clearAllGeometry();
             outGroup = null;
             inField = newInField;
