@@ -1,3 +1,5 @@
+
+
 //<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
@@ -171,6 +173,7 @@ public class PointFieldGeometry extends FieldGeometry
 
     private void generateNodeIndices()
     {
+
         estimateDisplayRatio();
         if (preferredNNodes <= 0)
             return;
@@ -321,6 +324,7 @@ public class PointFieldGeometry extends FieldGeometry
         updateGeometry(dispParams.isOutline());
         if (geometries.getParent() == null)
             transformedGeometries.addChild(geometries);
+        transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
         if (transformedGeometries.getParent() == null)
             geometry.addChild(transformedGeometries);
         if (detach)
@@ -432,6 +436,7 @@ public class PointFieldGeometry extends FieldGeometry
             updateColors();
         pointShape.setAppearance(lineAppearance);
         frameShape.setAppearance(lineAppearance);
+        transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
         if (detach)
             geometry.postattach();
     }

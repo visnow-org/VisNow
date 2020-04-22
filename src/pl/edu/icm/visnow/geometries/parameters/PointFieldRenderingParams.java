@@ -68,7 +68,25 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
  */
 public class PointFieldRenderingParams
 {
-    public enum Selection {INDEX, SUBSET, COMPONENT};
+    public enum Selection
+    {
+        INDEX    ("index"),
+        SUBSET   ("subset"),
+        COMPONENT("component");
+
+         private final String name;
+
+        private Selection(String name)
+        {
+            this.name = name;
+        }
+
+        @Override
+        public String toString()
+        {
+            return name;
+        }
+    };
 
     protected PointField        inField;
 
@@ -193,6 +211,7 @@ public class PointFieldRenderingParams
         valRange.setComponentSchema(lastComponent);
         valRange.setLowUp(lastLow, lastUp);
         nPreselectedNodes = lastPreselectedNodes;
+        silent = false;
     }
 
     private void updatePointSelection()

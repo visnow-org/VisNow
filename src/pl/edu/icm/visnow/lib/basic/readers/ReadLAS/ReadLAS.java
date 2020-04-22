@@ -45,6 +45,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayType;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
@@ -164,8 +165,8 @@ public class ReadLAS extends OutFieldVisualizationModule
         long idx = 0;
         boolean hasRGB = false;
         boolean hasNIR = false;
-        int maxRGB = 0,   maxInt = 0,   maxNIR = 0;
-        int minRGB = 255, minInt = 255, minNIR = 255;
+        int maxRGB = Integer.MIN_VALUE, maxInt = Integer.MIN_VALUE, maxNIR = Integer.MIN_VALUE;
+        int minRGB = Integer.MAX_VALUE, minInt = Integer.MAX_VALUE, minNIR = Integer.MAX_VALUE;
         int maxClass = 0;
         for (LASPoint p : reader.getPoints()) {
             if(idx == 0) {
@@ -215,8 +216,13 @@ public class ReadLAS extends OutFieldVisualizationModule
             outFld.addComponent(DataArray.create(
                         (UnsignedByteLargeArray)LargeArrayUtils.convert(intensity, LargeArrayType.UNSIGNED_BYTE), 1, "intensity").
                         preferredRange(0, Math.max(1, maxInt)));
+        else if (minInt >= Short.MIN_VALUE && maxInt < Short.MAX_VALUE)
+            outFld.addComponent(DataArray.create(
+                        (ShortLargeArray)LargeArrayUtils.convert(intensity, LargeArrayType.SHORT), 1, "intensity").
+                        preferredRange(minInt, maxInt));
         else
-            outFld.addComponent(DataArray.create(intensity, 1, "intensity"));
+            outFld.addComponent(DataArray.create(intensity, 1, "intensity").
+                        preferredRange(minInt, maxInt));
         if (hasRGB) {
             if (maxRGB < 256 && minRGB >= 0) {
                 outFld.addComponent(DataArray.create(
@@ -230,9 +236,9 @@ public class ReadLAS extends OutFieldVisualizationModule
                         preferredRange(0, maxRGB));
             }
             else {
-                outFld.addComponent(DataArray.create(red, 1, "red"));
+                outFld.addComponent(DataArray.create(red,   1, "red"));
                 outFld.addComponent(DataArray.create(green, 1, "green"));
-                outFld.addComponent(DataArray.create(blue, 1, "blue"));
+                outFld.addComponent(DataArray.create(blue,  1, "blue"));
             }
         }
         if (hasNIR) {
