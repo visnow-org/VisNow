@@ -56,6 +56,7 @@ import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI.MappingType;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
@@ -339,6 +340,15 @@ public class DataMappingParams
             if (gui != null)
                 gui.panelsUpdateMappingTypeSelection(MappingType.RGB);
         }
+        else
+            for (int i = 0; i < cNames.length; i++)
+                if (cNames[i].toLowerCase().contains("gray") || cNames[i].toLowerCase().contains("grey")) {
+                    colorMode = COLORMAPPED;
+                    colorMap0.setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
+                    colorMap0.getComponentRange().setComponentSchema(i);
+                    colorMap0.getComponentRange().setLowUp(0, 255);
+                }
+
         setActive(true);
     }
 

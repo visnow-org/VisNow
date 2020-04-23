@@ -547,10 +547,10 @@ public final class GUI extends FixedGridBagLayoutPanel
                 row[Arrays.asList(TIME_TABLE_COLUMN_ORDER).indexOf(timeOperation)] = true;
             timeComponentTableModel.addRow(row);
         }
-        noOpLabel.setVisible(p.get(META_TIME_COMPONENT_NAMES).length   == 0 &&
+        noOpLabel.setVisible(p.get(META_SCALAR_COMPONENT_NAMES).length == 0 &&
                              p.get(META_VECTOR_COMPONENT_NAMES).length == 0);
-        noOpLabel1.setVisible(p.get(META_TIME_COMPONENT_NAMES).length   == 0);
-        runButton.setVisible(p.get(META_TIME_COMPONENT_NAMES).length   != 0 ||
+        noOpLabel1.setVisible(p.get(META_TIME_COMPONENT_NAMES).length  == 0);
+        runButton.setVisible(p.get(META_SCALAR_COMPONENT_NAMES).length != 0 ||
                              p.get(META_VECTOR_COMPONENT_NAMES).length != 0 ||
                              p.get(META_TIME_COMPONENT_NAMES).length   != 0);
         tableActive = true;
