@@ -36,23 +36,48 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
 
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+import javax.swing.DefaultCellEditor;
 import javax.swing.JFileChooser;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.JTable;
+import javax.swing.event.TableModelEvent;
+import javax.swing.event.TableModelListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
+import javax.swing.table.TableColumn;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.swingwrappers.TextField;
+import pl.edu.icm.visnow.gui.widgets.RunButton;
+import pl.edu.icm.visnow.gui.widgets.SteppedComboBox;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadCSV.ReadCSVShared.*;
-import pl.edu.icm.visnow.lib.basic.readers.readRaw.ReadRaw;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
- * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
- * Interdisciplinary Centre for Mathematical and Computational Modelling
- * 19 July 2013
+ * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University, Interdisciplinary Centre for Mathematical and Computational Modelling
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class ReadCSVGUI extends javax.swing.JPanel
 {
+
+    private int nColumns = 0;
+    private static final String[] actionTableHeader = new String[]{
+        "headers", "first row", "action", "import", "timedata"
+    };
+    private static final Class[] actionTableTypes = new Class[]{
+        String.class, String.class, Object.class, Boolean.class, Boolean.class
+    };
+    private static final int[] actionColumnWidth = new int[]{130, 80, 50, 20, 20};
+    private JPopupMenu importColumnPopup;
+    private boolean importColumnSelectionInProgress = false;
     private Parameters parameters;
     private FileNameExtensionFilter nfdFilter = new FileNameExtensionFilter("CSV files (*.csv)", "csv", "CSV");
     private JFileChooser fileChooser = new JFileChooser();
@@ -64,6 +89,67 @@ public class ReadCSVGUI extends javax.swing.JPanel
     {
         initComponents();
         fileChooser.addChoosableFileFilter(nfdFilter);
+        actionTable.setRowHeight(22);
+        for (int i = 1; i < actionColumnWidth.length; i++)
+            actionTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
+        actionTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        actionTable.getTableHeader().setReorderingAllowed(false);
+
+        //create import column popup menu        
+        JMenuItem importColumnPopupSelectAll = new JMenuItem("select all");
+        importColumnPopupSelectAll.addActionListener(new java.awt.event.ActionListener()
+        {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                importColumnSelectAll();
+            }
+        });
+        JMenuItem importColumnPopupUnselectAll = new JMenuItem("unselect all");
+        importColumnPopupUnselectAll.addActionListener(new java.awt.event.ActionListener()
+        {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                importColumnUnselectAll();
+            }
+        });
+        JMenuItem importColumnPopupInvert = new JMenuItem("invert selection");
+        importColumnPopupInvert.addActionListener(new java.awt.event.ActionListener()
+        {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                importColumnInvert();
+            }
+        });
+
+        importColumnPopup = new JPopupMenu();
+        importColumnPopup.add(importColumnPopupSelectAll);
+        importColumnPopup.add(importColumnPopupUnselectAll);
+        importColumnPopup.add(importColumnPopupInvert);
+        actionTable.getTableHeader().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseReleased(MouseEvent e)
+            {
+                int c = actionTable.getTableHeader().columnAtPoint(e.getPoint());
+                if (e.getButton() == MouseEvent.BUTTON3 && (e.getComponent() instanceof JTableHeader) && c == 3) {
+                    importColumnPopup.show(e.getComponent(), e.getX(), e.getY());
+                }
+            }
+        });
+        actionTable.addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseReleased(MouseEvent e)
+            {
+                int c = actionTable.columnAtPoint(e.getPoint());
+                if (e.getButton() == MouseEvent.BUTTON3 && c == 3) {
+                    importColumnPopup.show(e.getComponent(), e.getX(), e.getY());
+                }
+            }
+        });
     }
 
     public void setParameters(Parameters parameters)
@@ -76,7 +162,150 @@ public class ReadCSVGUI extends javax.swing.JPanel
         separatorTF.setText(p.get(FIELD_SEPARATOR));
         headerCB.setSelected(p.get(HAS_HEADER_LINE));
         filePathTF.setText(p.get(FILENAME));
+
+        String[] headerNames = p.get(HEADER_NAMES);
+        String[] firstRow = p.get(FIRST_ROW);
+        nColumns = headerNames.length;
+
+        Object[][] actionTableContent = new Object[nColumns][5];
+        for (int i = 0; i < nColumns; i++) {
+            actionTableContent[i][0] = headerNames[i];
+            actionTableContent[i][1] = firstRow[i];
+            for (int j = 0; j < ReadCSVShared.actionCodes.length; j++)
+                if (ReadCSVShared.actionCodes[j] == p.get(ACTIONS)[i]) {
+                    actionTableContent[i][2] = ReadCSVShared.actionNames[j];
+                    break;
+                }
+            actionTableContent[i][3] = p.get(COLUMN_SELECTION)[i];
+            actionTableContent[i][4] = p.get(TIMEDATA_COLUMN_INDEX) == i;
+        }
+
+        DefaultTableModel tm = new javax.swing.table.DefaultTableModel(actionTableContent, actionTableHeader)
+        {
+            @Override
+            public Class getColumnClass(int columnIndex)
+            {
+                return actionTableTypes[columnIndex];
+            }
+
+        };
+        tm.addTableModelListener(new TableModelListener()
+        {
+
+            @Override
+            public void tableChanged(TableModelEvent e)
+            {
+                if (importColumnSelectionInProgress)
+                    return;
+                updateParameters();
+                parameters.fireParameterChanged(null);
+                runButton1.setPendingIfNoAuto();
+            }
+        });
+        actionTable.setModel(tm);
+        for (int i = 1; i < 5; i++)
+            actionTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
+        SteppedComboBox comboBox = new SteppedComboBox(ReadCSVShared.actionNames);
+        comboBox.setFont(new java.awt.Font("Dialog", 0, 12));
+        setUpActionsColumn(comboBox, actionTable.getColumnModel().getColumn(2));
+
     }
+
+    private void updateParameters()
+    {
+        parameters.setParameterActive(false);
+        int[] actions = new int[nColumns];
+        boolean[] columnSelection = new boolean[nColumns];
+        int timedataColumnIndex = -1;
+        for (int i = 0; i < nColumns; i++) {
+            String s = (String) (actionTable.getValueAt(i, 2));
+            for (int j = 0; j < ReadCSVShared.actionNames.length; j++)
+                if (s.equalsIgnoreCase(ReadCSVShared.actionNames[j])) {
+                    actions[i] = ReadCSVShared.actionCodes[j];
+                    break;
+                }
+            columnSelection[i] = (Boolean) (actionTable.getValueAt(i, 3));
+            if(((Boolean)actionTable.getValueAt(i, 4)) == true) {
+                timedataColumnIndex = i;
+            }
+        }
+        parameters.set(ACTIONS, actions);
+        parameters.set(COLUMN_SELECTION, columnSelection);
+        parameters.set(TIMEDATA_COLUMN_INDEX, timedataColumnIndex);
+        parameters.setParameterActive(true);
+    }
+
+    public void setUpActionsColumn(SteppedComboBox comboBox,
+                             TableColumn actionsColumn)
+    {
+        actionsColumn.setCellEditor(new DefaultCellEditor(comboBox));
+        DefaultTableCellRenderer renderer
+            = new DefaultTableCellRenderer();
+        actionsColumn.setCellRenderer(renderer);
+    }
+
+    private void importColumnSelectAll()
+    {
+        importColumnSelectionInProgress = true;
+        boolean change = false;
+        for (int i = 0; i < actionTable.getModel().getRowCount(); i++) {
+            if (!(Boolean) actionTable.getModel().getValueAt(i, 3))
+                change = true;
+            actionTable.getModel().setValueAt(true, i, 3);
+        }
+        importColumnSelectionInProgress = false;
+        if (change)
+            ((DefaultTableModel) actionTable.getModel()).fireTableChanged(null);
+    }
+
+    private void importColumnUnselectAll()
+    {
+        importColumnSelectionInProgress = true;
+        boolean change = false;
+        for (int i = 0; i < actionTable.getModel().getRowCount(); i++) {
+            if ((Boolean) actionTable.getModel().getValueAt(i, 3))
+                change = true;
+            actionTable.getModel().setValueAt(false, i, 3);
+        }
+        importColumnSelectionInProgress = false;
+        if (change)
+            ((DefaultTableModel) actionTable.getModel()).fireTableChanged(null);
+    }
+
+    private void importColumnInvert()
+    {
+        importColumnSelectionInProgress = true;
+        for (int i = 0; i < actionTable.getModel().getRowCount(); i++) {
+            actionTable.getModel().setValueAt(!(Boolean) actionTable.getModel().getValueAt(i, 3), i, 3);
+        }
+        importColumnSelectionInProgress = false;
+        ((DefaultTableModel) actionTable.getModel()).fireTableChanged(null);
+    }
+    
+    private void readFirstTwoRowsAndUpdateGUI() {
+        List<String[]> firstTwoRows = CsvFieldReader.readCsvFirstTwoRows(filePathTF.getText(), parameters.get(FIELD_SEPARATOR), parameters.get(HAS_HEADER_LINE));
+        if (firstTwoRows != null) {
+            parameters.setParameterActive(false);
+            parameters.set(FILENAME, filePathTF.getText());
+            parameters.set(HEADER_NAMES, firstTwoRows.get(0));
+            parameters.set(FIRST_ROW, firstTwoRows.get(1));
+            int length = firstTwoRows.get(0).length;
+            if(parameters.get(ACTIONS).length != length) {
+                int[] actions = new int[length];
+                Arrays.fill(actions, ReadCSVShared.NOOP);
+                parameters.set(ACTIONS, actions);
+            }
+            if(parameters.get(COLUMN_SELECTION).length != length) {
+                boolean[] columnSelection = new boolean[length];
+                Arrays.fill(columnSelection, true);
+                parameters.set(COLUMN_SELECTION, columnSelection);
+            }
+            parameters.set(TIMEDATA_COLUMN_INDEX, -1);
+            parameters.setParameterActive(true);
+            updateGUI(parameters.getReadOnlyClone());
+        }
+    }
+    
 
     /**
      * This method is called from within the constructor to
@@ -97,7 +326,10 @@ public class ReadCSVGUI extends javax.swing.JPanel
         jLabel2 = new javax.swing.JLabel();
         customSizePanel1 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
         separatorTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jScrollPane1 = new javax.swing.JScrollPane();
+        actionTable = new javax.swing.JTable();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
@@ -122,6 +354,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         browsePanel.add(filePathTF, gridBagConstraints);
@@ -141,12 +374,17 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(browsePanel, gridBagConstraints);
 
         headerCB.setText("Has header line");
+        headerCB.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         headerCB.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        headerCB.setMargin(new java.awt.Insets(0, 0, 0, 0));
         headerCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -156,7 +394,10 @@ public class ReadCSVGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(headerCB, gridBagConstraints);
 
         jPanel2.setLayout(new java.awt.GridBagLayout());
@@ -165,7 +406,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
         jLabel2.setText("Field separator:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 2);
         jPanel2.add(jLabel2, gridBagConstraints);
 
         customSizePanel1.setCustomWidth(40);
@@ -201,13 +441,76 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(4, 0, 4, 0);
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(jPanel2, gridBagConstraints);
+
+        runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                runButton1UserChangeAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        add(runButton1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(200, 200));
+
+        actionTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][]
+            {
+                {null, null, null, null, null}
+            },
+            new String []
+            {
+                "header", "first row", "action", "import", "timedata"
+            }
+        )
+        {
+            Class[] types = new Class []
+            {
+                java.lang.String.class, java.lang.String.class, java.lang.Object.class, java.lang.Boolean.class, java.lang.Boolean.class
+            };
+            boolean[] canEdit = new boolean []
+            {
+                false, false, true, true, true
+            };
+
+            public Class getColumnClass(int columnIndex)
+            {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex)
+            {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(actionTable);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        add(jScrollPane1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void browseButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_browseButtonActionPerformed
@@ -215,20 +518,25 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             String fileName = fileChooser.getSelectedFile().getAbsolutePath();
-            VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
-            parameters.set(FILENAME, fileName);
             filePathTF.setText(fileName);
+            VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
+            readFirstTwoRowsAndUpdateGUI();
         }
     }//GEN-LAST:event_browseButtonActionPerformed
 
     private void headerCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_headerCBActionPerformed
+        parameters.setParameterActive(false);
         parameters.set(HAS_HEADER_LINE, headerCB.isSelected());
+        parameters.setParameterActive(true);
+        readFirstTwoRowsAndUpdateGUI(); 
     }//GEN-LAST:event_headerCBActionPerformed
 
     private void separatorTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_separatorTFUserChangeAction
     {//GEN-HEADEREND:event_separatorTFUserChangeAction
-        if (separatorTF.getText().isEmpty()) separatorTF.setText(";");
+        parameters.setParameterActive(false);
         parameters.set(FIELD_SEPARATOR, separatorTF.getText());
+        parameters.setParameterActive(true);
+        readFirstTwoRowsAndUpdateGUI(); 
     }//GEN-LAST:event_separatorTFUserChangeAction
 
     private void selectAllOnFocus(java.awt.event.FocusEvent evt)//GEN-FIRST:event_selectAllOnFocus
@@ -238,11 +546,22 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     private void filePathTFUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_filePathTFUserAction
     {//GEN-HEADEREND:event_filePathTFUserAction
-        if (evt.getEventType() == TextField.EVENT_CHANGE_VALUE || evt.getEventType() == TextField.EVENT_NO_CHANGE_ENTER_KEY)
-            parameters.set(FILENAME, filePathTF.getText());
+        if (evt.getEventType() == TextField.EVENT_CHANGE_VALUE || evt.getEventType() == TextField.EVENT_NO_CHANGE_ENTER_KEY) {
+            String fileName = filePathTF.getText();
+            VisNow.get().getMainConfig().setLastDataPath(fileName.substring(0, fileName.lastIndexOf(File.separator)), this.getClass());
+            readFirstTwoRowsAndUpdateGUI();
+        }
     }//GEN-LAST:event_filePathTFUserAction
 
+    private void runButton1UserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButton1UserChangeAction
+    {//GEN-HEADEREND:event_runButton1UserChangeAction
+        updateParameters();
+        parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
+        runButton1.setPendingIfNoAuto();
+    }//GEN-LAST:event_runButton1UserChangeAction
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTable actionTable;
     private javax.swing.JButton browseButton;
     private javax.swing.JPanel browsePanel;
     private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel1;
@@ -251,6 +570,8 @@ public class ReadCSVGUI extends javax.swing.JPanel
     private javax.swing.JCheckBox headerCB;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JScrollPane jScrollPane1;
+    private pl.edu.icm.visnow.gui.widgets.RunButton runButton1;
     private pl.edu.icm.visnow.gui.swingwrappers.TextField separatorTF;
     // End of variables declaration//GEN-END:variables
     void activateOpenDialog()

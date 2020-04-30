@@ -38,18 +38,45 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
 
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.ParameterName;
+import pl.edu.icm.visnow.gui.widgets.RunButton;
 
 /**
- *
  * @author Marcin Szpak, University of Warsaw, ICM
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class ReadCSVShared
 {
-     //not null (may be empty)
+    
+    public static final int NOOP = -1;
+    public static final int LOGIC = DataArrayType.FIELD_DATA_LOGIC.getValue();
+    public static final int BYTE = DataArrayType.FIELD_DATA_BYTE.getValue();
+    public static final int SHORT = DataArrayType.FIELD_DATA_SHORT.getValue();
+    public static final int INT = DataArrayType.FIELD_DATA_INT.getValue();
+    public static final int LONG = DataArrayType.FIELD_DATA_LONG.getValue();
+    public static final int FLOAT = DataArrayType.FIELD_DATA_FLOAT.getValue();
+    public static final int DOUBLE = DataArrayType.FIELD_DATA_DOUBLE.getValue();
+    
+    public static final int[] actionCodes = new int[]{NOOP, LOGIC, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE};
+    
+    public static final String[] actionNames = new String[]{"", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double"};
+    
     static final ParameterName<String> FILENAME = new ParameterName("File name");
-    //non-empty string
+
     static final ParameterName<String> FIELD_SEPARATOR = new ParameterName("Field separator");
 
     static final ParameterName<Boolean> HAS_HEADER_LINE = new ParameterName("Has header line");
+
+    static final ParameterName<String[]> HEADER_NAMES = new ParameterName("Header names");
+
+    static final ParameterName<String[]> FIRST_ROW = new ParameterName("First row");
+
+    static final ParameterName<int[]> ACTIONS = new ParameterName("Actions");
+
+    static final ParameterName<boolean[]> COLUMN_SELECTION = new ParameterName("Column selection");
+
+    static final ParameterName<Integer> TIMEDATA_COLUMN_INDEX = new ParameterName("Timedata column index");
+
+    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
 }

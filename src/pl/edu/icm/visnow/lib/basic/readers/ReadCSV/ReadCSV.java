@@ -36,32 +36,31 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
 
-import java.io.File;
 import javax.swing.SwingUtilities;
-import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_ONCE;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadCSV.ReadCSVShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
- * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
- * Interdisciplinary Centre for Mathematical and Computational Modelling
- * 19 July 2013
+ * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University, Interdisciplinary Centre for Mathematical and Computational Modelling
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * 
  */
 public class ReadCSV extends OutFieldVisualizationModule
 {
 
-    private static final Logger LOGGER = Logger.getLogger(ReadCSV.class);
     public static OutputEgg[] outputEggs = null;
     private ReadCSVGUI computeUI = null;
+    private int runQueue = 0;
 
     public ReadCSV()
     {
@@ -70,19 +69,22 @@ public class ReadCSV extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                startAction();
+                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                    runQueue++;
+                    startAction();
+                } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                    startAction();
             }
         });
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
                 computeUI = new ReadCSVGUI();
-                computeUI.setParameters(parameters);
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
+                computeUI.setParameters(parameters);
             }
         });
     }
@@ -92,8 +94,14 @@ public class ReadCSV extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
-            new Parameter<>(FIELD_SEPARATOR, ";"),
-            new Parameter<>(HAS_HEADER_LINE, true)
+            new Parameter<>(FIELD_SEPARATOR, ","),
+            new Parameter<>(HAS_HEADER_LINE, true),
+            new Parameter<>(HEADER_NAMES, new String[]{}),
+            new Parameter<>(FIRST_ROW, new String[]{}),
+            new Parameter<>(ACTIONS, new int[]{0}),
+            new Parameter<>(COLUMN_SELECTION, new boolean[0]),
+            new Parameter<>(TIMEDATA_COLUMN_INDEX, -1),
+            new Parameter<>(RUNNING_MESSAGE, NO_RUN)
         };
     }
 
@@ -109,24 +117,23 @@ public class ReadCSV extends OutFieldVisualizationModule
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, isFromVNA(), false);
         ProgressAgent progressAgent = getProgressAgent(120); //100 for read, 20 for geometry
-        if (p.get(FILENAME).isEmpty()) {
-            outRegularField = null;
-        } else {
-            File f = new File(p.get(ReadCSVShared.FILENAME));
-            outRegularField = CsvFieldReader.readCsvField1D(f, p.get(FIELD_SEPARATOR), p.get(HAS_HEADER_LINE));
+        if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
+            runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
+            if (p.get(FILENAME).isEmpty()) {
+                outRegularField = null;
+            } else {
+                outRegularField = CsvFieldReader.readCsvField1D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_SEPARATOR), p.get(HAS_HEADER_LINE), p.get(ACTIONS), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
+            }
+            outField = outRegularField;
+            if (outRegularField == null) {
+                setOutputValue("outField", null);
+            } else {
+                setOutputValue("outField", new VNRegularField(outRegularField));
+            }
+            progressAgent.setProgressStep(100);
+            prepareOutputGeometry();
+            show();
         }
-
-        outField = outRegularField;
-        if (outRegularField == null) {
-            setOutputValue("outField", null);
-        }
-        else {
-            setOutputValue("outField", new VNRegularField(outRegularField));
-        }
-        progressAgent.setProgressStep(100);
-        prepareOutputGeometry();
-        show();
-
     }
 
     @Override
