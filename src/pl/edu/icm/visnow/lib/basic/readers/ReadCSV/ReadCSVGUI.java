@@ -599,13 +599,16 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     private void autoCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_autoCBActionPerformed
     {//GEN-HEADEREND:event_autoCBActionPerformed
-       if(autoCB.isSelected()) {
-           delimiterTF.setEnabled(false);
-       }
-       else {
-           delimiterTF.setEnabled(true);
-       }
-       
+        if (autoCB.isSelected()) {
+            delimiterTF.setEnabled(false);
+            parameters.setParameterActive(false);
+            parameters.set(FIELD_DELIMITER, null);
+            parameters.setParameterActive(true);
+            readFirstTwoRowsAndUpdateGUI();
+        } else {
+            delimiterTF.setEnabled(true);
+        }
+
     }//GEN-LAST:event_autoCBActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
