@@ -159,7 +159,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     void updateGUI(ParameterProxy p)
     {
-        separatorTF.setText(p.get(FIELD_SEPARATOR));
+        delimiterTF.setText(p.get(FIELD_DELIMITER));
         headerCB.setSelected(p.get(HAS_HEADER_LINE));
         filePathTF.setText(p.get(FILENAME));
 
@@ -226,7 +226,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
                     break;
                 }
             columnSelection[i] = (Boolean) (actionTable.getValueAt(i, 3));
-            if(((Boolean)actionTable.getValueAt(i, 4)) == true) {
+            if (((Boolean) actionTable.getValueAt(i, 4)) == true) {
                 timedataColumnIndex = i;
             }
         }
@@ -237,7 +237,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
     }
 
     public void setUpActionsColumn(SteppedComboBox comboBox,
-                             TableColumn actionsColumn)
+                                   TableColumn actionsColumn)
     {
         actionsColumn.setCellEditor(new DefaultCellEditor(comboBox));
         DefaultTableCellRenderer renderer
@@ -282,13 +282,13 @@ public class ReadCSVGUI extends javax.swing.JPanel
         importColumnSelectionInProgress = false;
         ((DefaultTableModel) actionTable.getModel()).fireTableChanged(null);
     }
-    
+
     private void timeDataColumnChangeAction()
     {
         importColumnSelectionInProgress = true;
-        if(parameters.get(TIMEDATA_COLUMN_INDEX) >= 0) {
+        if (parameters.get(TIMEDATA_COLUMN_INDEX) >= 0) {
             for (int i = 0; i < actionTable.getModel().getRowCount(); i++) {
-                if(i != parameters.get(TIMEDATA_COLUMN_INDEX) && ((Boolean) actionTable.getModel().getValueAt(i, 4)) == true) {
+                if (i != parameters.get(TIMEDATA_COLUMN_INDEX) && ((Boolean) actionTable.getModel().getValueAt(i, 4)) == true) {
                     actionTable.getModel().setValueAt(false, parameters.get(TIMEDATA_COLUMN_INDEX), 4);
                     importColumnSelectionInProgress = false;
                     return;
@@ -298,31 +298,34 @@ public class ReadCSVGUI extends javax.swing.JPanel
         importColumnSelectionInProgress = false;
 
     }
-    
-    private void readFirstTwoRowsAndUpdateGUI() {
-        List<String[]> firstTwoRows = CsvFieldReader.readCsvFirstTwoRows(filePathTF.getText(), parameters.get(FIELD_SEPARATOR), parameters.get(HAS_HEADER_LINE));
+
+    private void readFirstTwoRowsAndUpdateGUI()
+    {
+        List<String[]> firstTwoRows = CsvFieldReader.readCsvFirstTwoRows(filePathTF.getText(), autoCB.isSelected() ? null : parameters.get(FIELD_DELIMITER), parameters.get(HAS_HEADER_LINE));
         if (firstTwoRows != null) {
             parameters.setParameterActive(false);
             parameters.set(FILENAME, filePathTF.getText());
             parameters.set(HEADER_NAMES, firstTwoRows.get(0));
             parameters.set(FIRST_ROW, firstTwoRows.get(1));
             int length = firstTwoRows.get(0).length;
-            if(parameters.get(ACTIONS).length != length) {
+            if (parameters.get(ACTIONS).length != length) {
                 int[] actions = new int[length];
                 Arrays.fill(actions, ReadCSVShared.NOOP);
                 parameters.set(ACTIONS, actions);
             }
-            if(parameters.get(COLUMN_SELECTION).length != length) {
+            if (parameters.get(COLUMN_SELECTION).length != length) {
                 boolean[] columnSelection = new boolean[length];
                 Arrays.fill(columnSelection, true);
                 parameters.set(COLUMN_SELECTION, columnSelection);
             }
             parameters.set(TIMEDATA_COLUMN_INDEX, -1);
+            if (firstTwoRows.size() == 3) {
+                parameters.set(FIELD_DELIMITER, firstTwoRows.get(2)[0]);
+            }
             parameters.setParameterActive(true);
             updateGUI(parameters.getReadOnlyClone());
         }
     }
-    
 
     /**
      * This method is called from within the constructor to
@@ -342,7 +345,8 @@ public class ReadCSVGUI extends javax.swing.JPanel
         jPanel2 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         customSizePanel1 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
-        separatorTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        delimiterTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        autoCB = new javax.swing.JCheckBox();
         runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -429,18 +433,20 @@ public class ReadCSVGUI extends javax.swing.JPanel
         customSizePanel1.setOverrideMinSize(true);
         customSizePanel1.setLayout(new java.awt.GridBagLayout());
 
-        separatorTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
-        separatorTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        delimiterTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
+        delimiterTF.setEnabled(false);
+        delimiterTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
+        delimiterTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
             }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
-                separatorTFUserChangeAction(evt);
+                delimiterTFUserChangeAction(evt);
             }
         });
-        separatorTF.addFocusListener(new java.awt.event.FocusAdapter()
+        delimiterTF.addFocusListener(new java.awt.event.FocusAdapter()
         {
             public void focusGained(java.awt.event.FocusEvent evt)
             {
@@ -450,11 +456,25 @@ public class ReadCSVGUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        customSizePanel1.add(separatorTF, gridBagConstraints);
+        customSizePanel1.add(delimiterTF, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridy = 0;
         jPanel2.add(customSizePanel1, gridBagConstraints);
+
+        autoCB.setSelected(true);
+        autoCB.setText("auto");
+        autoCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                autoCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 0;
+        jPanel2.add(autoCB, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -545,16 +565,16 @@ public class ReadCSVGUI extends javax.swing.JPanel
         parameters.setParameterActive(false);
         parameters.set(HAS_HEADER_LINE, headerCB.isSelected());
         parameters.setParameterActive(true);
-        readFirstTwoRowsAndUpdateGUI(); 
+        readFirstTwoRowsAndUpdateGUI();
     }//GEN-LAST:event_headerCBActionPerformed
 
-    private void separatorTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_separatorTFUserChangeAction
-    {//GEN-HEADEREND:event_separatorTFUserChangeAction
+    private void delimiterTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_delimiterTFUserChangeAction
+    {//GEN-HEADEREND:event_delimiterTFUserChangeAction
         parameters.setParameterActive(false);
-        parameters.set(FIELD_SEPARATOR, separatorTF.getText());
+        parameters.set(FIELD_DELIMITER, delimiterTF.getText());
         parameters.setParameterActive(true);
-        readFirstTwoRowsAndUpdateGUI(); 
-    }//GEN-LAST:event_separatorTFUserChangeAction
+        readFirstTwoRowsAndUpdateGUI();
+    }//GEN-LAST:event_delimiterTFUserChangeAction
 
     private void selectAllOnFocus(java.awt.event.FocusEvent evt)//GEN-FIRST:event_selectAllOnFocus
     {//GEN-HEADEREND:event_selectAllOnFocus
@@ -577,11 +597,24 @@ public class ReadCSVGUI extends javax.swing.JPanel
         runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_runButton1UserChangeAction
 
+    private void autoCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_autoCBActionPerformed
+    {//GEN-HEADEREND:event_autoCBActionPerformed
+       if(autoCB.isSelected()) {
+           delimiterTF.setEnabled(false);
+       }
+       else {
+           delimiterTF.setEnabled(true);
+       }
+       
+    }//GEN-LAST:event_autoCBActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable actionTable;
+    private javax.swing.JCheckBox autoCB;
     private javax.swing.JButton browseButton;
     private javax.swing.JPanel browsePanel;
     private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel1;
+    private pl.edu.icm.visnow.gui.swingwrappers.TextField delimiterTF;
     private pl.edu.icm.visnow.gui.swingwrappers.TextField filePathTF;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JCheckBox headerCB;
@@ -589,7 +622,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton1;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField separatorTF;
     // End of variables declaration//GEN-END:variables
     void activateOpenDialog()
     {

@@ -94,7 +94,8 @@ public class ReadCSV extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
-            new Parameter<>(FIELD_SEPARATOR, ","),
+            new Parameter<>(AUTO_FIELD_DELIMITER, true),
+            new Parameter<>(FIELD_DELIMITER, ","),
             new Parameter<>(HAS_HEADER_LINE, true),
             new Parameter<>(HEADER_NAMES, new String[]{}),
             new Parameter<>(FIRST_ROW, new String[]{}),
@@ -122,7 +123,7 @@ public class ReadCSV extends OutFieldVisualizationModule
             if (p.get(FILENAME).isEmpty()) {
                 outRegularField = null;
             } else {
-                outRegularField = CsvFieldReader.readCsvField1D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_SEPARATOR), p.get(HAS_HEADER_LINE), p.get(ACTIONS), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
+                outRegularField = CsvFieldReader.readCsvField1D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(HAS_HEADER_LINE), p.get(ACTIONS), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
             }
             outField = outRegularField;
             if (outRegularField == null) {

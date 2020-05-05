@@ -141,7 +141,7 @@ public class CsvFieldReader
         if (filepath == null)
             return null;
 
-        List<String[]> result = new ArrayList<>(2);
+        List<String[]> result = new ArrayList<>(3);
 
         CsvParserSettings parserSettings = generateCsvSettings(fieldDelimiter, false, EMPTY_STRING_VALUE);
         CsvParser parser = new CsvParser(parserSettings);
@@ -156,6 +156,9 @@ public class CsvFieldReader
             result.add(parser.parseNext());
         }
         parser.stopParsing();
+        if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
+            result.add(new String[]{parser.getDetectedFormat().getDelimiterString()});
+        }
         return result;
     }
 
@@ -196,12 +199,12 @@ public class CsvFieldReader
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actions[i]);
                 }
-                if(i == timedataColumnIndex && columnSelection[i] == false) {
+                if (i == timedataColumnIndex && columnSelection[i] == false) {
                     importTimedataColumn = false;
                 }
             }
         }
-        if(timedataColumnIndex >= 0) {
+        if (timedataColumnIndex >= 0) {
             selectedTimedataColumnIndex = columnSelectionList.indexOf(timedataColumnIndex);
         }
         parserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
@@ -274,12 +277,12 @@ public class CsvFieldReader
                 }
                 if (i == selectedTimedataColumnIndex) {
                     timedataColumn = columns.get(i);
-                    if(importTimedataColumn == false) {
+                    if (importTimedataColumn == false) {
                         columns.remove(i);
                     }
                 }
             }
-            if(importTimedataColumn == false) {
+            if (importTimedataColumn == false) {
                 actionsList.remove(selectedTimedataColumnIndex);
                 headerList.remove(selectedTimedataColumnIndex);
                 nSelectedColumns--;
