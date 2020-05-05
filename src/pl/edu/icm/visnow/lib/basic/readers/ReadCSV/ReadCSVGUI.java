@@ -75,7 +75,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
     private static final Class[] actionTableTypes = new Class[]{
         String.class, String.class, Object.class, Boolean.class, Boolean.class
     };
-    private static final int[] actionColumnWidth = new int[]{130, 80, 50, 20, 20};
+    private static final int[] actionColumnWidth = new int[]{80, 80, 50, 20, 20};
     private JPopupMenu importColumnPopup;
     private boolean importColumnSelectionInProgress = false;
     private Parameters parameters;
@@ -359,12 +359,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         filePathTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 filePathTFUserAction(evt);
-            }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         filePathTF.addFocusListener(new java.awt.event.FocusAdapter()
@@ -438,12 +438,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
         delimiterTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
         delimiterTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 delimiterTFUserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         delimiterTF.addFocusListener(new java.awt.event.FocusAdapter()
@@ -486,12 +486,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 runButton1UserChangeAction(evt);
+            }
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -506,7 +506,8 @@ public class ReadCSVGUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
-        jScrollPane1.setPreferredSize(new java.awt.Dimension(200, 200));
+        jScrollPane1.setMinimumSize(new java.awt.Dimension(300, 400));
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(300, 400));
 
         actionTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][]
