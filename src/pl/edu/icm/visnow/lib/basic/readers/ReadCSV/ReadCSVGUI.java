@@ -197,6 +197,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
             {
                 if (importColumnSelectionInProgress)
                     return;
+                timeDataColumnChangeAction();
                 updateParameters();
                 parameters.fireParameterChanged(null);
                 runButton1.setPendingIfNoAuto();
@@ -280,6 +281,22 @@ public class ReadCSVGUI extends javax.swing.JPanel
         }
         importColumnSelectionInProgress = false;
         ((DefaultTableModel) actionTable.getModel()).fireTableChanged(null);
+    }
+    
+    private void timeDataColumnChangeAction()
+    {
+        importColumnSelectionInProgress = true;
+        if(parameters.get(TIMEDATA_COLUMN_INDEX) >= 0) {
+            for (int i = 0; i < actionTable.getModel().getRowCount(); i++) {
+                if(i != parameters.get(TIMEDATA_COLUMN_INDEX) && ((Boolean) actionTable.getModel().getValueAt(i, 4)) == true) {
+                    actionTable.getModel().setValueAt(false, parameters.get(TIMEDATA_COLUMN_INDEX), 4);
+                    importColumnSelectionInProgress = false;
+                    return;
+                }
+            }
+        }
+        importColumnSelectionInProgress = false;
+
     }
     
     private void readFirstTwoRowsAndUpdateGUI() {

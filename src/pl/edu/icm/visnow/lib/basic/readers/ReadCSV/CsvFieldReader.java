@@ -171,11 +171,12 @@ public class CsvFieldReader
         List<Integer> columnSelectionList = new ArrayList<>();
         List<Integer> actionsList = new ArrayList<>();
         int selectedTimedataColumnIndex = -1;
+        boolean importTimedataColumn = true;
 
         CsvParserSettings parserSettings = generateCsvSettings(fieldDelimiter, headersLine, EMPTY_STRING_VALUE);
         ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
         for (int i = 0; i < nColumns; i++) {
-            if (columnSelection[i] == true) {
+            if (columnSelection[i] == true || i == timedataColumnIndex) {
                 columnSelectionList.add(i);
                 actionsList.add(actions[i]);
                 if (actions[i] == ReadCSVShared.NOOP) {
@@ -194,6 +195,9 @@ public class CsvFieldReader
                     columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actions[i]);
+                }
+                if(i == timedataColumnIndex && columnSelection[i] == false) {
+                    importTimedataColumn = false;
                 }
             }
         }
@@ -270,22 +274,27 @@ public class CsvFieldReader
                 }
                 if (i == selectedTimedataColumnIndex) {
                     timedataColumn = columns.get(i);
-                    columns.remove(i);
+                    if(importTimedataColumn == false) {
+                        columns.remove(i);
+                    }
                 }
             }
-            actionsList.remove(selectedTimedataColumnIndex);
-            headerList.remove(selectedTimedataColumnIndex);
+            if(importTimedataColumn == false) {
+                actionsList.remove(selectedTimedataColumnIndex);
+                headerList.remove(selectedTimedataColumnIndex);
+                nSelectedColumns--;
+            }
             for (long i = 0; i < timedataColumn.length(); i++) {
                 Object elem = timedataColumn.get(i);
                 if (dataSeriesMap.containsKey(elem)) {
                     List[] values = dataSeriesMap.get(elem);
-                    for (int j = 0; j < nSelectedColumns - 1; j++) {
+                    for (int j = 0; j < nSelectedColumns; j++) {
                         List value = values[j];
                         value.add(columns.get(j).get(i));
                     }
                 } else {
-                    List[] values = new ArrayList[nSelectedColumns - 1];
-                    for (int j = 0; j < nSelectedColumns - 1; j++) {
+                    List[] values = new ArrayList[nSelectedColumns];
+                    for (int j = 0; j < nSelectedColumns; j++) {
                         List value = new ArrayList<>();
                         value.add(columns.get(j).get(i));
                         values[j] = value;
@@ -295,9 +304,9 @@ public class CsvFieldReader
             }
             int nSteps = dataSeriesMap.size();
             Collection<List[]> values = dataSeriesMap.values();
-            ArrayList<Float>[] timeSeries = new ArrayList[nSelectedColumns - 1];
-            ArrayList<LargeArray>[] dataSeries = new ArrayList[nSelectedColumns - 1];
-            for (int i = 0; i < nSelectedColumns - 1; i++) {
+            ArrayList<Float>[] timeSeries = new ArrayList[nSelectedColumns];
+            ArrayList<LargeArray>[] dataSeries = new ArrayList[nSelectedColumns];
+            for (int i = 0; i < nSelectedColumns; i++) {
                 timeSeries[i] = new ArrayList<>(nSteps);
                 for (int j = 0; j < nSteps; j++) {
                     timeSeries[i].add((float) j);
@@ -306,7 +315,7 @@ public class CsvFieldReader
             }
             for (Iterator<List[]> iterator = values.iterator(); iterator.hasNext();) {
                 List[] next = iterator.next();
-                for (int i = 0; i < nSelectedColumns - 1; i++) {
+                for (int i = 0; i < nSelectedColumns; i++) {
                     if (actionsList.get(i) == ReadCSVShared.NOOP) {
                         dataSeries[i].add(new StringLargeArray((String[]) (next[i].toArray(new String[0]))));
                     } else if (actionsList.get(i) == ReadCSVShared.LOGIC) {
@@ -330,7 +339,7 @@ public class CsvFieldReader
             }
             dims[0] = dataSeries[0].get(0).length();
             field = new RegularField(dims);
-            for (int i = 0; i < nSelectedColumns - 1; i++) {
+            for (int i = 0; i < nSelectedColumns; i++) {
                 TimeData td = new TimeData(timeSeries[i], dataSeries[i], 0);
                 DataArray da = DataArray.create(td, 1, headerList.get(i));
                 field.addComponent(da);
