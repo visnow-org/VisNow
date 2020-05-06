@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <module name="CSV reader" class="ReadCSV">
-    <description value="Reads field components from CSV columns."/>
+    <description value="Reads field components from CSV and TSV columns."/>
     <outputs>
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
             <schema>

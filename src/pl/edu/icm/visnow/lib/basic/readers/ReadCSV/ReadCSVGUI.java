@@ -79,7 +79,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
     private JPopupMenu importColumnPopup;
     private boolean importColumnSelectionInProgress = false;
     private Parameters parameters;
-    private FileNameExtensionFilter nfdFilter = new FileNameExtensionFilter("CSV files (*.csv)", "csv", "CSV");
+    private FileNameExtensionFilter nfdFilter = new FileNameExtensionFilter("CSV and TSV files (*.csv, *.tsv, *.txt)", "csv", "CSV", "tsv", "TSV", "txt", "TXT");
     private JFileChooser fileChooser = new JFileChooser();
 
     /**
@@ -88,7 +88,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
     public ReadCSVGUI()
     {
         initComponents();
-        fileChooser.addChoosableFileFilter(nfdFilter);
+        fileChooser.setFileFilter(nfdFilter);
         actionTable.setRowHeight(22);
         for (int i = 1; i < actionColumnWidth.length; i++)
             actionTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
@@ -159,7 +159,11 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     void updateGUI(ParameterProxy p)
     {
-        delimiterTF.setText(p.get(FIELD_DELIMITER));
+        if (p.get(FIELD_DELIMITER).equals("\t")) {
+            delimiterTF.setText("\\t");
+        } else {
+            delimiterTF.setText(p.get(FIELD_DELIMITER));
+        }
         headerCB.setSelected(p.get(HAS_HEADER_LINE));
         filePathTF.setText(p.get(FILENAME));
 
@@ -301,7 +305,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     private void readFirstTwoRowsAndUpdateGUI()
     {
-        List<String[]> firstTwoRows = CsvFieldReader.readCsvFirstTwoRows(filePathTF.getText(), autoCB.isSelected() ? null : parameters.get(FIELD_DELIMITER), parameters.get(HAS_HEADER_LINE));
+        List<String[]> firstTwoRows = CsvFieldReader.readFirstTwoRows(filePathTF.getText(), autoCB.isSelected() ? null : parameters.get(FIELD_DELIMITER), parameters.get(HAS_HEADER_LINE));
         if (firstTwoRows != null) {
             parameters.setParameterActive(false);
             parameters.set(FILENAME, filePathTF.getText());

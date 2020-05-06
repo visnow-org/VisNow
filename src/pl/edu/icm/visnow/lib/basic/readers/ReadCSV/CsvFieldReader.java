@@ -46,6 +46,8 @@ import com.univocity.parsers.conversions.ShortConversion;
 import com.univocity.parsers.conversions.ToStringConversion;
 import com.univocity.parsers.csv.CsvParser;
 import com.univocity.parsers.csv.CsvParserSettings;
+import com.univocity.parsers.tsv.TsvParser;
+import com.univocity.parsers.tsv.TsvParserSettings;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -94,6 +96,14 @@ public class CsvFieldReader
         return parserSettings;
     }
 
+    public static TsvParserSettings generateTsvSettings(boolean headersLine)
+    {
+        TsvParserSettings parserSettings = new TsvParserSettings();
+        parserSettings.setLineSeparatorDetectionEnabled(true);
+        parserSettings.setHeaderExtractionEnabled(headersLine);
+        return parserSettings;
+    }
+
     public static String[] generateHeaderNames(int ncolumns)
     {
         if (ncolumns <= 0) {
@@ -136,28 +146,81 @@ public class CsvFieldReader
      *
      * @return
      */
-    public static List<String[]> readCsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
+    public static List<String[]> readFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
     {
-        if (filepath == null)
+        if (filepath == null || filepath.isEmpty())
             return null;
 
+        List<String[]> result;
+
+        if (fieldDelimiter != null && fieldDelimiter.equals("\t")) {
+            result = readTsvFirstTwoRows(filepath, fieldDelimiter, headersLine);
+        } else if (fieldDelimiter != null && !fieldDelimiter.isEmpty()) {
+            result = readCsvFirstTwoRows(filepath, fieldDelimiter, headersLine);
+        } else {
+            //Try reading as TSV first
+            result = readTsvFirstTwoRows(filepath, fieldDelimiter, headersLine);
+            // Try reading as CSV
+            if (result != null && result.get(0).length <= 1) {
+                result = readCsvFirstTwoRows(filepath, fieldDelimiter, headersLine);
+            }
+        }
+        return result;
+    }
+
+    /**
+     *
+     * @param filepath not null filePath
+     *
+     * @return
+     */
+    public static List<String[]> readTsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
+    {
+      
         List<String[]> result = new ArrayList<>(3);
 
-        CsvParserSettings parserSettings = generateCsvSettings(fieldDelimiter, false, EMPTY_STRING_VALUE);
-        CsvParser parser = new CsvParser(parserSettings);
-
-        parser.beginParsing(new File(filepath));
-        String[] row = parser.parseNext();
+        TsvParserSettings tsvParserSettings = generateTsvSettings(headersLine);
+        TsvParser tsvParser = new TsvParser(tsvParserSettings);
+        tsvParser.beginParsing(new File(filepath));
+        String[] row = tsvParser.parseNext();
         if (headersLine == false) {
             result.add(generateHeaderNames(row.length));
             result.add(row);
         } else {
             result.add(row);
-            result.add(parser.parseNext());
+            result.add(tsvParser.parseNext());
         }
-        parser.stopParsing();
+        tsvParser.stopParsing();
         if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
-            result.add(new String[]{parser.getDetectedFormat().getDelimiterString()});
+            result.add(new String[]{"\t"});
+        }
+        return result;
+    }
+
+    /**
+     *
+     * @param filepath not null filePath
+     *
+     * @return
+     */
+    private static List<String[]> readCsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
+    {
+
+        List<String[]> result = new ArrayList<>(3);
+        CsvParserSettings csvParserSettings = generateCsvSettings(fieldDelimiter, false, EMPTY_STRING_VALUE);
+        CsvParser csvParser = new CsvParser(csvParserSettings);
+        csvParser.beginParsing(new File(filepath));
+        String[] row = csvParser.parseNext();
+        if (headersLine == false) {
+            result.add(generateHeaderNames(row.length));
+            result.add(row);
+        } else {
+            result.add(row);
+            result.add(csvParser.parseNext());
+        }
+        csvParser.stopParsing();
+        if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
+            result.add(new String[]{csvParser.getDetectedFormat().getDelimiterString()});
         }
         return result;
     }
@@ -175,8 +238,16 @@ public class CsvFieldReader
         List<Integer> actionsList = new ArrayList<>();
         int selectedTimedataColumnIndex = -1;
         boolean importTimedataColumn = true;
+        CsvParserSettings csvParserSettings = null;
+        TsvParserSettings tsvParserSettings = null;
 
-        CsvParserSettings parserSettings = generateCsvSettings(fieldDelimiter, headersLine, EMPTY_STRING_VALUE);
+        if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
+            return null;
+        } else if (fieldDelimiter.equals("\t")) {
+            tsvParserSettings = generateTsvSettings(headersLine);
+        } else {
+            csvParserSettings = generateCsvSettings(fieldDelimiter, headersLine, EMPTY_STRING_VALUE);
+        }
         ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
         for (int i = 0; i < nColumns; i++) {
             if (columnSelection[i] == true || i == timedataColumnIndex) {
@@ -207,11 +278,18 @@ public class CsvFieldReader
         if (timedataColumnIndex >= 0) {
             selectedTimedataColumnIndex = columnSelectionList.indexOf(timedataColumnIndex);
         }
-        parserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
-        parserSettings.setProcessor(columnProcessor);
-
-        CsvParser parser = new CsvParser(parserSettings);
-        parser.parse(new File(filepath));
+        if (csvParserSettings != null) {
+            csvParserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
+            csvParserSettings.setProcessor(columnProcessor);
+            CsvParser parser = new CsvParser(csvParserSettings);
+            parser.parse(new File(filepath));
+        }
+        else {
+            tsvParserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
+            tsvParserSettings.setProcessor(columnProcessor);
+            TsvParser parser = new TsvParser(tsvParserSettings);
+            parser.parse(new File(filepath));
+        }
         List<String> headerList;
         if (headersLine == true) {
             headerList = new ArrayList<>(Arrays.asList(replaceNullEmptyHeaders(columnProcessor.getHeaders(), NULL_STRING_VALUE, EMPTY_STRING_VALUE)));
