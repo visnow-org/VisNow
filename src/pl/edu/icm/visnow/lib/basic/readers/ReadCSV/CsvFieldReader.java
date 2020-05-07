@@ -315,7 +315,9 @@ public class CsvFieldReader
                     field.addComponent(DataArray.create(columnProcessor.getColumn(i, String.class).toArray(new String[0]), 1, headerList.get(i)));
                 } else if (actionsList.get(i) == ReadCSVShared.LOGIC) {
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Byte.class).toArray(new Byte[0])), 1, headerList.get(i)));
-                } else if (actionsList.get(i) == ReadCSVShared.BYTE || actions[i] == ReadCSVShared.SHORT) {
+                } else if (actionsList.get(i) == ReadCSVShared.BYTE) {
+                    field.addComponent(DataArray.create(new UnsignedByteLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]))), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.SHORT) {
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0])), 1, headerList.get(i)));
                 } else if (actionsList.get(i) == ReadCSVShared.INT) {
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Integer.class).toArray(new Integer[0])), 1, headerList.get(i)));
