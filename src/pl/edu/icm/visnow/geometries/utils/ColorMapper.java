@@ -38,6 +38,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.utils;
 
+import java.awt.Color;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
@@ -578,10 +579,11 @@ public class ColorMapper
             modParams = dataMappingParams.getValParams();
         DataArray colData = data.getComponent(cMap.getDataComponentName());
         if (colData == null || !colData.isNumeric()) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             byte[] bc = new byte[]{
-                (byte) (0xff & col.get().getRed()),
-                (byte) (0xff & col.get().getGreen()),
-                (byte) (0xff & col.get().getBlue()),
+                (byte) (0xff & ccol.getRed()),
+                (byte) (0xff & ccol.getGreen()),
+                (byte) (0xff & ccol.getBlue()),
                 (byte) 100
             };
             for (int i = 0; i < colors.length;)
@@ -718,10 +720,11 @@ public class ColorMapper
             modParams = dataMappingParams.getValParams();
         DataArray colData = data.getComponent(cMap.getDataComponentName());
         if (colData == null || !colData.isNumeric()) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             byte[] bc = new byte[]{
-                (byte) (0xff & col.get().getRed()),
-                (byte) (0xff & col.get().getGreen()),
-                (byte) (0xff & col.get().getBlue()),
+                (byte) (0xff & ccol.getRed()),
+                (byte) (0xff & ccol.getGreen()),
+                (byte) (0xff & ccol.getBlue()),
                 (byte) 100
             };
             for (int i = 0; i < colors.length;)
@@ -865,10 +868,11 @@ public class ColorMapper
         if ((components[0] == null || !components[0].isNumeric()) &&
             (components[1] == null || !components[1].isNumeric()) &&
             (components[1] == null || !components[1].isNumeric())) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             byte[] bc = new byte[]{
-                (byte) (0xff & col.get().getRed()),
-                (byte) (0xff & col.get().getGreen()),
-                (byte) (0xff & col.get().getBlue())
+                (byte) (0xff & ccol.getRed()),
+                (byte) (0xff & ccol.getGreen()),
+                (byte) (0xff & ccol.getBlue())
             };
             for (int i = 0; i < colors.length;)
                 for (int j = 0; j < bc.length; j++, i++)
@@ -977,10 +981,11 @@ public class ColorMapper
         if ((components[0] == null || !components[0].isNumeric()) &&
             (components[1] == null || !components[1].isNumeric()) &&
             (components[1] == null || !components[1].isNumeric())) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             byte[] bc = new byte[]{
-                (byte) (0xff & col.get().getRed()),
-                (byte) (0xff & col.get().getGreen()),
-                (byte) (0xff & col.get().getBlue())
+                (byte) (0xff & ccol.getRed()),
+                (byte) (0xff & ccol.getGreen()),
+                (byte) (0xff & ccol.getBlue())
             };
             for (int i = 0; i < colors.length;)
                 for (int j = 0; j < bc.length; j++, i++)
@@ -1128,10 +1133,11 @@ public class ColorMapper
                 throw new UnsupportedOperationException("Unsupported type of colormap modification.");
         }
         if (colData == null) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             byte[] bc = new byte[]{
-                (byte) (0xff & col.get().getRed()),
-                (byte) (0xff & col.get().getGreen()),
-                (byte) (0xff & col.get().getBlue()),
+                (byte) (0xff & ccol.getRed()),
+                (byte) (0xff & ccol.getGreen()),
+                (byte) (0xff & ccol.getBlue()),
                 (byte) 255
             };
             for (int i = 4 * tStart; i < 4 * (tStart + end - start);)
@@ -1188,10 +1194,11 @@ public class ColorMapper
         if (cMap.getDataComponentName() != null)
             colData = data.getComponent(cMap.getDataComponentName());
         if (colData == null) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             byte[] bc = new byte[]{
-                (byte) (0xff & col.get().getRed()),
-                (byte) (0xff & col.get().getGreen()),
-                (byte) (0xff & col.get().getBlue()),
+                (byte) (0xff & ccol.getRed()),
+                (byte) (0xff & ccol.getGreen()),
+                (byte) (0xff & ccol.getBlue()),
                 (byte) 255
             };
             for (int i = 4 * tStart; i < 4 * (tStart + end - start);)
@@ -1337,10 +1344,11 @@ public class ColorMapper
         if ((components[0] == null || !components[0].isNumeric()) &&
             (components[1] == null || !components[1].isNumeric()) &&
             (components[1] == null || !components[1].isNumeric())) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             byte[] bc = new byte[]{
-                (byte) (0xff & col.get().getRed()),
-                (byte) (0xff & col.get().getGreen()),
-                (byte) (0xff & col.get().getBlue())
+                (byte) (0xff & ccol.getRed()),
+                (byte) (0xff & ccol.getGreen()),
+                (byte) (0xff & ccol.getBlue())
             };
             for (int i = 0; i < colors.length;)
                 for (int j = 0; j < bc.length; j++, i++)
@@ -1687,11 +1695,12 @@ public class ColorMapper
         boolean wrapCMap = cMap.isWrap();
         DataArray colData = data.getComponent(cMap.getDataComponentName());
         if (colData == null) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             for (int i = 0; i < n; i++)
                 colors[i] = 0xff << 24 |
-                    ((0xff & col.get().getRed()) << 16) |
-                    ((0xff & col.get().getGreen()) << 8) |
-                    (0xff & col.get().getBlue());
+                    ((0xff & ccol.getRed()) << 16) |
+                    ((0xff & ccol.getGreen()) << 8) |
+                    (0xff & ccol.getBlue());
             return colors;
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
@@ -1831,10 +1840,11 @@ public class ColorMapper
         if ((components[0] == null || !components[0].isNumeric()) &&
             (components[1] == null || !components[1].isNumeric()) &&
             (components[1] == null || !components[1].isNumeric())) {
+            Color ccol = ColorMapper.convertColor3fToColor(col);
             int bc = (0xff << 24) |
-                ((0xff & col.get().getRed()) << 16) |
-                ((0xff & col.get().getGreen()) << 8) |
-                ((0xff & col.get().getBlue()));
+                ((0xff & ccol.getRed()) << 16) |
+                ((0xff & ccol.getGreen()) << 8) |
+                ((0xff & ccol.getBlue()));
             for (int i = 0; i < colors.length; i++)
                 colors[i] = bc;
             return colors;
@@ -2143,5 +2153,15 @@ public class ColorMapper
 
     private ColorMapper()
     {
+    }
+    
+    public static Color3f convertColorToColor3f(Color c) {
+        return new Color3f((float)c.getRed() / 255.0f,
+                              (float)c.getGreen() / 255.0f,
+                              (float)c.getBlue() / 255.0f);    
+    }
+    
+    public static Color convertColor3fToColor(Color3f c) {
+        return new Color(c.x, c.y, c.z);    
     }
 }
