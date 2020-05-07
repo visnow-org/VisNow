@@ -230,23 +230,6 @@ public class CsvFieldReader
         return result;
     }
 
-    private static String nanActionToReplaceString(NaNAction action)
-    {
-        switch (action) {
-            case NAN_AS_MAX_NUMBER_VAL:
-            case NAN_AS_MAX_DATA_VAL:                
-                return Float.toString(FloatingPointUtils.MAX_NUMBER_FLOAT);
-            case NAN_AS_MIN_NUMBER_VAL:
-            case NAN_AS_MIN_DATA_VAL:
-                return Float.toString(FloatingPointUtils.MIN_NUMBER_FLOAT);
-            case EXCEPTION_AT_NAN:
-                return "";
-            case NAN_AS_0:
-            default:
-                return "0.0";
-        }
-    }
-
     public static RegularField readCsvField1D(String filepath, String fieldDelimiter, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
     {
         if (filepath == null)
@@ -295,14 +278,14 @@ public class CsvFieldReader
                         columnProcessor.convertIndexes(new FloatConversion(0f, "0.0")).set(i);
                     }
                     else {
-                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, nanActionToReplaceString(FloatingPointUtils.defaultNanAction)), new FloatConversion(0f, "0.0")).set(i);
+                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Float.toString(Float.NaN)), new FloatConversion(0f, "0.0")).set(i);
                     }
                 } else if (actions[i] == ReadCSVShared.DOUBLE_WITH_NAN) {
                     if(FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
                         columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
                     }
                     else {
-                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, nanActionToReplaceString(FloatingPointUtils.defaultNanAction)), new DoubleConversion(0.0, "0.0")).set(i);
+                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Double.toString(Double.NaN)), new DoubleConversion(0.0, "0.0")).set(i);
                     }
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actions[i]);
