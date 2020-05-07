@@ -42,6 +42,7 @@ import com.univocity.parsers.conversions.DoubleConversion;
 import com.univocity.parsers.conversions.FloatConversion;
 import com.univocity.parsers.conversions.IntegerConversion;
 import com.univocity.parsers.conversions.LongConversion;
+import com.univocity.parsers.conversions.RegexConversion;
 import com.univocity.parsers.conversions.ShortConversion;
 import com.univocity.parsers.conversions.ToStringConversion;
 import com.univocity.parsers.csv.CsvParser;
@@ -69,6 +70,10 @@ import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.jscic.utils.FloatingPointUtils;
+import pl.edu.icm.jscic.utils.NaNAction;
+import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
@@ -176,7 +181,7 @@ public class CsvFieldReader
      */
     public static List<String[]> readTsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
     {
-      
+
         List<String[]> result = new ArrayList<>(3);
 
         TsvParserSettings tsvParserSettings = generateTsvSettings(headersLine);
@@ -225,6 +230,23 @@ public class CsvFieldReader
         return result;
     }
 
+    private static String nanActionToReplaceString(NaNAction action)
+    {
+        switch (action) {
+            case NAN_AS_MAX_NUMBER_VAL:
+            case NAN_AS_MAX_DATA_VAL:                
+                return Float.toString(FloatingPointUtils.MAX_NUMBER_FLOAT);
+            case NAN_AS_MIN_NUMBER_VAL:
+            case NAN_AS_MIN_DATA_VAL:
+                return Float.toString(FloatingPointUtils.MIN_NUMBER_FLOAT);
+            case EXCEPTION_AT_NAN:
+                return "";
+            case NAN_AS_0:
+            default:
+                return "0.0";
+        }
+    }
+
     public static RegularField readCsvField1D(String filepath, String fieldDelimiter, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
     {
         if (filepath == null)
@@ -240,6 +262,7 @@ public class CsvFieldReader
         boolean importTimedataColumn = true;
         CsvParserSettings csvParserSettings = null;
         TsvParserSettings tsvParserSettings = null;
+        String noDigitsRegex = "\\A\\D*\\Z";
 
         if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
             return null;
@@ -267,6 +290,20 @@ public class CsvFieldReader
                     columnProcessor.convertIndexes(new FloatConversion(0f, "0.0")).set(i);
                 } else if (actions[i] == ReadCSVShared.DOUBLE) {
                     columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
+                } else if (actions[i] == ReadCSVShared.FLOAT_WITH_NAN) {
+                    if(FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                        columnProcessor.convertIndexes(new FloatConversion(0f, "0.0")).set(i);
+                    }
+                    else {
+                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, nanActionToReplaceString(FloatingPointUtils.defaultNanAction)), new FloatConversion(0f, "0.0")).set(i);
+                    }
+                } else if (actions[i] == ReadCSVShared.DOUBLE_WITH_NAN) {
+                    if(FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                        columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
+                    }
+                    else {
+                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, nanActionToReplaceString(FloatingPointUtils.defaultNanAction)), new DoubleConversion(0.0, "0.0")).set(i);
+                    }
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actions[i]);
                 }
@@ -278,18 +315,23 @@ public class CsvFieldReader
         if (timedataColumnIndex >= 0) {
             selectedTimedataColumnIndex = columnSelectionList.indexOf(timedataColumnIndex);
         }
-        if (csvParserSettings != null) {
-            csvParserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
-            csvParserSettings.setProcessor(columnProcessor);
-            CsvParser parser = new CsvParser(csvParserSettings);
-            parser.parse(new File(filepath));
+        try {
+            if (csvParserSettings != null) {
+                csvParserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
+                csvParserSettings.setProcessor(columnProcessor);
+                CsvParser parser = new CsvParser(csvParserSettings);
+                parser.parse(new File(filepath));
+            } else {
+                tsvParserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
+                tsvParserSettings.setProcessor(columnProcessor);
+                TsvParser parser = new TsvParser(tsvParserSettings);
+                parser.parse(new File(filepath));
+            }
+        } catch (Exception ex) {
+            VisNow.get().userMessageSend(null, "Parsing error", ex.getMessage(), Level.ERROR);
+            return null;
         }
-        else {
-            tsvParserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
-            tsvParserSettings.setProcessor(columnProcessor);
-            TsvParser parser = new TsvParser(tsvParserSettings);
-            parser.parse(new File(filepath));
-        }
+
         List<String> headerList;
         if (headersLine == true) {
             headerList = new ArrayList<>(Arrays.asList(replaceNullEmptyHeaders(columnProcessor.getHeaders(), NULL_STRING_VALUE, EMPTY_STRING_VALUE)));
@@ -323,9 +365,9 @@ public class CsvFieldReader
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Integer.class).toArray(new Integer[0])), 1, headerList.get(i)));
                 } else if (actionsList.get(i) == ReadCSVShared.LONG) {
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Long.class).toArray(new Long[0])), 1, headerList.get(i)));
-                } else if (actionsList.get(i) == ReadCSVShared.FLOAT) {
+                } else if (actionsList.get(i) == ReadCSVShared.FLOAT || actionsList.get(i) == ReadCSVShared.FLOAT_WITH_NAN) {
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0])), 1, headerList.get(i)));
-                } else if (actionsList.get(i) == ReadCSVShared.DOUBLE) {
+                } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0])), 1, headerList.get(i)));
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
@@ -348,9 +390,9 @@ public class CsvFieldReader
                     columns.add(new IntLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Integer.class).toArray(new Integer[0]))));
                 } else if (actionsList.get(i) == ReadCSVShared.LONG) {
                     columns.add(new LongLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Long.class).toArray(new Long[0]))));
-                } else if (actionsList.get(i) == ReadCSVShared.FLOAT) {
+                } else if (actionsList.get(i) == ReadCSVShared.FLOAT || actionsList.get(i) == ReadCSVShared.FLOAT_WITH_NAN) {
                     columns.add(new FloatLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0]))));
-                } else if (actionsList.get(i) == ReadCSVShared.DOUBLE) {
+                } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
                     columns.add(new DoubleLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0]))));
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
@@ -411,9 +453,9 @@ public class CsvFieldReader
                         dataSeries[i].add(new IntLargeArray(ArrayUtils.toPrimitive((Integer[]) (next[i].toArray(new Integer[0])))));
                     } else if (actionsList.get(i) == ReadCSVShared.LONG) {
                         dataSeries[i].add(new LongLargeArray(ArrayUtils.toPrimitive((Long[]) (next[i].toArray(new Long[0])))));
-                    } else if (actionsList.get(i) == ReadCSVShared.FLOAT) {
+                    } else if (actionsList.get(i) == ReadCSVShared.FLOAT || actionsList.get(i) == ReadCSVShared.FLOAT_WITH_NAN) {
                         dataSeries[i].add(new FloatLargeArray(ArrayUtils.toPrimitive((Float[]) (next[i].toArray(new Float[0])))));
-                    } else if (actionsList.get(i) == ReadCSVShared.DOUBLE) {
+                    } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
                         dataSeries[i].add(new DoubleLargeArray(ArrayUtils.toPrimitive((Double[]) (next[i].toArray(new Double[0])))));
                     } else {
                         throw new IllegalArgumentException("Invalid action " + actionsList.get(i));

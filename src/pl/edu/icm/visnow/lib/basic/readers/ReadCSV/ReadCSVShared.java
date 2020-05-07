@@ -57,10 +57,12 @@ public class ReadCSVShared
     public static final int LONG = DataArrayType.FIELD_DATA_LONG.getValue();
     public static final int FLOAT = DataArrayType.FIELD_DATA_FLOAT.getValue();
     public static final int DOUBLE = DataArrayType.FIELD_DATA_DOUBLE.getValue();
+    public static final int FLOAT_WITH_NAN = 2 * DataArrayType.getMaxValue() + 1;
+    public static final int DOUBLE_WITH_NAN = 2 * DataArrayType.getMaxValue() + 2;
     
-    public static final int[] actionCodes = new int[]{NOOP, LOGIC, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE};
+    public static final int[] actionCodes = new int[]{NOOP, LOGIC, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE, FLOAT_WITH_NAN, DOUBLE_WITH_NAN};
     
-    public static final String[] actionNames = new String[]{"", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double"};
+    public static final String[] actionNames = new String[]{"", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double", "to float with nan", "to double with nan"};
     
     static final ParameterName<String> FILENAME = new ParameterName("File name");
 
