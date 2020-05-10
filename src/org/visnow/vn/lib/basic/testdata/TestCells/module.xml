@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="test cells" class="TestCells">
+    <testdata/>
+    <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <description value="Provides example 3D irregular field."/>
+</module>
+

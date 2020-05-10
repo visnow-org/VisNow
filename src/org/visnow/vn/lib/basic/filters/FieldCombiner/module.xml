@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="combine field components" class="FieldCombiner">
+
+    <inputs>
+        <input name="inFields" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING"  maxConnections="-1"/>
+    </inputs>
+    <outputs>
+        <output name="outRegularField" type="org.visnow.vn.lib.types.VNRegularField"/>
+        <output name="outIrregularField" type="org.visnow.vn.lib.types.VNIrregularField"/>
+    </outputs>
+</module>

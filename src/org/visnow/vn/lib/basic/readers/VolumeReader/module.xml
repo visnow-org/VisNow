@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="byte volume reader" class="VolumeReader">
+    <reader datatype="Binary volume"/>
+    <description value="Reads simple volumetric binary files (raw, byte data)"/>
+    <outputs>
+        <output name="volume" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="3"/>
+                <param name="AFFINE" value="true"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+</module>
+

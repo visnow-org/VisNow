@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="text glyphs" class="TextGlyphs">
+
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="LARGE" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="IRREGULAR" value="true"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <geometryOutput/>
+    </outputs>
+</module>

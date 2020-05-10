@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="differential operations" class="DifferentialOperations">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        </input>
+    </inputs>
+
+    <outputs>
+        <output name="outRegularField" type="org.visnow.vn.lib.types.VNRegularField">
+        </output>
+        <output name="outIrregularField" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
+        <geometryOutput/>    
+    </outputs>
+    <description value="Differential operations (gradient, rot, div) computed for regular field by central differences. Time derivatives for both regular and irregular fields"/>
+</module>
