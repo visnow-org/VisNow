@@ -98,7 +98,7 @@ import org.visnow.vn.lib.basic.filters.PeronaMalikDiffusion.PeronaMalikDiffusion
 import org.visnow.vn.lib.basic.filters.RadialCoordinates.RadialCoordinates;
 import org.visnow.vn.lib.basic.filters.RegionComponents.RegionComponents;
 import org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperations;
-import org.visnow.vn.lib.basic.filters.FieldToIrregularField.FieldToIrregularField;
+import org.visnow.vn.lib.basic.filters.RegularToIrregularField.RegularToIrregularField;
 import org.visnow.vn.lib.basic.filters.SimpleProjection.SimpleProjection;
 import org.visnow.vn.lib.basic.filters.SmoothDown.SmoothDown;
 import org.visnow.vn.lib.basic.filters.SplineInterpolation.SplineInterpolation;
@@ -212,9 +212,9 @@ public class GenericFilterTest
             {new Argument(RegionComponents.class, "inField", FieldType.FIELD_REGULAR, 3)},
             {new Argument(DifferentialOperations.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(DifferentialOperations.class, "inField", FieldType.FIELD_REGULAR, 3)},
-            {new Argument(FieldToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 1)},
-            {new Argument(FieldToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 2)},
-            {new Argument(FieldToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 3)},
+            {new Argument(RegularToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 1)},
+            {new Argument(RegularToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 2)},
+            {new Argument(RegularToIrregularField.class, "inField", FieldType.FIELD_REGULAR, 3)},
             // {new Argument(ReindexRegularField.class, "inField", FieldType.FIELD_REGULAR)}, // No geometry output.
             // {new Argument(SegmentationMask.class, "inField", FieldType.FIELD_REGULAR)}, // No geometry output.
             {new Argument(SimpleProjection.class, "inField", FieldType.FIELD_REGULAR, 2)},
