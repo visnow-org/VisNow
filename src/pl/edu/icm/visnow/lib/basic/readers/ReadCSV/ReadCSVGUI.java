@@ -62,25 +62,25 @@ import static pl.edu.icm.visnow.lib.basic.readers.ReadCSV.ReadCSVShared.*;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
+ * GUI for CSV reader.
+ *
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University, Interdisciplinary Centre for Mathematical and Computational Modelling
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class ReadCSVGUI extends javax.swing.JPanel
 {
 
+    private static final long serialVersionUID = 9213869686282169136L;
+
     private int nColumns = 0;
-    private static final String[] actionTableHeader = new String[]{
-        "headers", "first row", "action", "import", "timedata"
-    };
-    private static final Class[] actionTableTypes = new Class[]{
-        String.class, String.class, Object.class, Boolean.class, Boolean.class
-    };
-    private static final int[] actionColumnWidth = new int[]{80, 80, 50, 20, 20};
+    private static final String[] ACTION_TABLE_HEADER = new String[]{"headers", "first row", "action", "import", "timedata"};
+    private static final Class[] ACTION_TABLE_TYPES = new Class[]{String.class, String.class, Object.class, Boolean.class, Boolean.class};
+    private static final int[] ACTION_TABLE_COLUMN_WIDTH = new int[]{80, 80, 50, 20, 20};
     private JPopupMenu importColumnPopup;
     private boolean importColumnSelectionInProgress = false;
     private Parameters parameters;
-    private FileNameExtensionFilter nfdFilter = new FileNameExtensionFilter("CSV and TSV files (*.csv, *.tsv, *.txt)", "csv", "CSV", "tsv", "TSV", "txt", "TXT");
-    private JFileChooser fileChooser = new JFileChooser();
+    private final FileNameExtensionFilter nfdFilter = new FileNameExtensionFilter("CSV and TSV files (*.csv, *.tsv, *.txt)", "csv", "CSV", "tsv", "TSV", "txt", "TXT");
+    private final JFileChooser fileChooser = new JFileChooser();
 
     /**
      * Creates new form GUI
@@ -90,38 +90,23 @@ public class ReadCSVGUI extends javax.swing.JPanel
         initComponents();
         fileChooser.setFileFilter(nfdFilter);
         actionTable.setRowHeight(22);
-        for (int i = 1; i < actionColumnWidth.length; i++)
-            actionTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
+        for (int i = 1; i < ACTION_TABLE_COLUMN_WIDTH.length; i++)
+            actionTable.getColumnModel().getColumn(i).setWidth(ACTION_TABLE_COLUMN_WIDTH[i]);
         actionTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         actionTable.getTableHeader().setReorderingAllowed(false);
 
         //create import column popup menu        
         JMenuItem importColumnPopupSelectAll = new JMenuItem("select all");
-        importColumnPopupSelectAll.addActionListener(new java.awt.event.ActionListener()
-        {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                importColumnSelectAll();
-            }
+        importColumnPopupSelectAll.addActionListener((java.awt.event.ActionEvent evt) -> {
+            importColumnSelectAll();
         });
         JMenuItem importColumnPopupUnselectAll = new JMenuItem("unselect all");
-        importColumnPopupUnselectAll.addActionListener(new java.awt.event.ActionListener()
-        {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                importColumnUnselectAll();
-            }
+        importColumnPopupUnselectAll.addActionListener((java.awt.event.ActionEvent evt) -> {
+            importColumnUnselectAll();
         });
         JMenuItem importColumnPopupInvert = new JMenuItem("invert selection");
-        importColumnPopupInvert.addActionListener(new java.awt.event.ActionListener()
-        {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                importColumnInvert();
-            }
+        importColumnPopupInvert.addActionListener((java.awt.event.ActionEvent evt) -> {
+            importColumnInvert();
         });
 
         importColumnPopup = new JPopupMenu();
@@ -175,42 +160,38 @@ public class ReadCSVGUI extends javax.swing.JPanel
         for (int i = 0; i < nColumns; i++) {
             actionTableContent[i][0] = headerNames[i];
             actionTableContent[i][1] = firstRow[i];
-            for (int j = 0; j < ReadCSVShared.actionCodes.length; j++)
-                if (ReadCSVShared.actionCodes[j] == p.get(ACTIONS)[i]) {
-                    actionTableContent[i][2] = ReadCSVShared.actionNames[j];
+            for (int j = 0; j < ReadCSVShared.ACTION_CODES.length; j++)
+                if (ReadCSVShared.ACTION_CODES[j] == p.get(ACTIONS)[i]) {
+                    actionTableContent[i][2] = ReadCSVShared.ACTION_NAMES[j];
                     break;
                 }
             actionTableContent[i][3] = p.get(COLUMN_SELECTION)[i];
             actionTableContent[i][4] = p.get(TIMEDATA_COLUMN_INDEX) == i;
         }
 
-        DefaultTableModel tm = new javax.swing.table.DefaultTableModel(actionTableContent, actionTableHeader)
+        DefaultTableModel tm = new DefaultTableModel(actionTableContent, ACTION_TABLE_HEADER)
         {
+            private static final long serialVersionUID = -8548704006864930491L;
+
             @Override
             public Class getColumnClass(int columnIndex)
             {
-                return actionTableTypes[columnIndex];
+                return ACTION_TABLE_TYPES[columnIndex];
             }
 
         };
-        tm.addTableModelListener(new TableModelListener()
-        {
-
-            @Override
-            public void tableChanged(TableModelEvent e)
-            {
-                if (importColumnSelectionInProgress)
-                    return;
-                timeDataColumnChangeAction();
-                updateParameters();
-                parameters.fireParameterChanged(null);
-                runButton1.setPendingIfNoAuto();
-            }
+        tm.addTableModelListener((TableModelEvent e) -> {
+            if (importColumnSelectionInProgress)
+                return;
+            timeDataColumnChangeAction();
+            updateParameters();
+            parameters.fireParameterChanged(null);
+            runButton1.setPendingIfNoAuto();
         });
         actionTable.setModel(tm);
         for (int i = 1; i < 5; i++)
-            actionTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
-        SteppedComboBox comboBox = new SteppedComboBox(ReadCSVShared.actionNames);
+            actionTable.getColumnModel().getColumn(i).setWidth(ACTION_TABLE_COLUMN_WIDTH[i]);
+        SteppedComboBox comboBox = new SteppedComboBox(ReadCSVShared.ACTION_NAMES);
         comboBox.setFont(new java.awt.Font("Dialog", 0, 12));
         setUpActionsColumn(comboBox, actionTable.getColumnModel().getColumn(2));
 
@@ -224,9 +205,9 @@ public class ReadCSVGUI extends javax.swing.JPanel
         int timedataColumnIndex = -1;
         for (int i = 0; i < nColumns; i++) {
             String s = (String) (actionTable.getValueAt(i, 2));
-            for (int j = 0; j < ReadCSVShared.actionNames.length; j++)
-                if (s.equalsIgnoreCase(ReadCSVShared.actionNames[j])) {
-                    actions[i] = ReadCSVShared.actionCodes[j];
+            for (int j = 0; j < ReadCSVShared.ACTION_NAMES.length; j++)
+                if (s.equalsIgnoreCase(ReadCSVShared.ACTION_NAMES[j])) {
+                    actions[i] = ReadCSVShared.ACTION_CODES[j];
                     break;
                 }
             columnSelection[i] = (Boolean) (actionTable.getValueAt(i, 3));

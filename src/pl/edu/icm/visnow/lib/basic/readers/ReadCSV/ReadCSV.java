@@ -39,7 +39,6 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
 import javax.swing.SwingUtilities;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
@@ -51,6 +50,8 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
+ * CSV reader - allows to read columns from CSV and TSV files into components of 1D RegularField.
+ * 
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University, Interdisciplinary Centre for Mathematical and Computational Modelling
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * 
@@ -64,28 +65,18 @@ public class ReadCSV extends OutFieldVisualizationModule
 
     public ReadCSV()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
-                    runQueue++;
-                    startAction();
-                } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
-                    startAction();
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                runQueue++;
+                startAction();
+            } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new ReadCSVGUI();
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-                computeUI.setParameters(parameters);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new ReadCSVGUI();
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
+            computeUI.setParameters(parameters);
         });
     }
 
@@ -115,7 +106,10 @@ public class ReadCSV extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        Parameters p = parameters.getReadOnlyClone();
+        Parameters p;
+        synchronized (parameters) {
+            p = parameters.getReadOnlyClone();
+        }
         notifyGUIs(p, isFromVNA(), false);
         ProgressAgent progressAgent = getProgressAgent(120); //100 for read, 20 for geometry
         if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
@@ -123,7 +117,7 @@ public class ReadCSV extends OutFieldVisualizationModule
             if (p.get(FILENAME).isEmpty()) {
                 outRegularField = null;
             } else {
-                outRegularField = CsvFieldReader.readCsvField1D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(HAS_HEADER_LINE), p.get(ACTIONS), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
+                outRegularField = CsvFieldReader.readCsvField(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(HAS_HEADER_LINE), p.get(ACTIONS), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
             }
             outField = outRegularField;
             if (outRegularField == null) {
@@ -134,6 +128,7 @@ public class ReadCSV extends OutFieldVisualizationModule
             progressAgent.setProgressStep(100);
             prepareOutputGeometry();
             show();
+            progressAgent.setProgress(1.0);
         }
     }
 
@@ -141,14 +136,8 @@ public class ReadCSV extends OutFieldVisualizationModule
     public void onInitFinishedLocal()
     {
         if (isForceFlag()) {
-            SwingUtilities.invokeLater(new Runnable()
-            {
-
-                @Override
-                public void run()
-                {
-                    computeUI.activateOpenDialog();
-                }
+            SwingUtilities.invokeLater(() -> {
+                computeUI.activateOpenDialog();
             });
         }
     }

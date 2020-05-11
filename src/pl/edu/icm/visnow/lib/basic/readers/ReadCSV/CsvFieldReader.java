@@ -54,7 +54,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang3.ArrayUtils;
@@ -76,6 +75,8 @@ import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
+ * Reads field components from CSV and TSV columns.
+ *
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
@@ -83,9 +84,9 @@ public class CsvFieldReader
 {
 
     private static final String NULL_STRING_VALUE = "_NULL_";
-    private static final String EMPTY_STRING_VALUE = "";
+    private static final String EMPTY_STRING_VALUE = "_EMPTY_";
 
-    public static CsvParserSettings generateCsvSettings(String fieldDelimiter, boolean headersLine, String emptyValue)
+    private static CsvParserSettings generateCsvSettings(String fieldDelimiter, boolean headersLine, String emptyValue)
     {
         CsvParserSettings parserSettings = new CsvParserSettings();
         parserSettings.setLineSeparatorDetectionEnabled(true);
@@ -96,12 +97,12 @@ public class CsvFieldReader
         }
         parserSettings.setHeaderExtractionEnabled(headersLine);
         if (emptyValue != null && !emptyValue.isEmpty()) {
-            parserSettings.setEmptyValue(emptyValue); // for CSV only
+            parserSettings.setEmptyValue(emptyValue);
         }
         return parserSettings;
     }
 
-    public static TsvParserSettings generateTsvSettings(boolean headersLine)
+    private static TsvParserSettings generateTsvSettings(boolean headersLine)
     {
         TsvParserSettings parserSettings = new TsvParserSettings();
         parserSettings.setLineSeparatorDetectionEnabled(true);
@@ -109,7 +110,7 @@ public class CsvFieldReader
         return parserSettings;
     }
 
-    public static String[] generateHeaderNames(int ncolumns)
+    private static String[] generateHeaderNames(int ncolumns)
     {
         if (ncolumns <= 0) {
             return null;
@@ -131,7 +132,7 @@ public class CsvFieldReader
         return result;
     }
 
-    public static String[] replaceNullEmptyHeaders(String[] headers, String nullValue, String emptyValue)
+    private static String[] replaceNullEmptyHeaders(String[] headers, String nullValue, String emptyValue)
     {
         if (headers != null && nullValue != null && emptyValue != null) {
             for (int j = 0; j < headers.length; j++) {
@@ -146,10 +147,15 @@ public class CsvFieldReader
     }
 
     /**
+     * Reads the first two rows from CSV and TSV files.
      *
-     * @param filepath not null filePath
+     * @param filepath       file path, cannot be null or empty
+     * @param fieldDelimiter field delimeter, if null or empty, then it is determined automatically and returned as the third element of the result
+     * @param headersLine    if true, then the first non-commented row in a file is used as a header line, otherwise the header line is generated using
+     *                       <code>generateHeaderNames</code>
      *
-     * @return
+     *
+     * @return {header line, first row} or {header line, first row, field delimeter}
      */
     public static List<String[]> readFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
     {
@@ -173,13 +179,7 @@ public class CsvFieldReader
         return result;
     }
 
-    /**
-     *
-     * @param filepath not null filePath
-     *
-     * @return
-     */
-    public static List<String[]> readTsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
+    private static List<String[]> readTsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
     {
 
         List<String[]> result = new ArrayList<>(3);
@@ -202,12 +202,6 @@ public class CsvFieldReader
         return result;
     }
 
-    /**
-     *
-     * @param filepath not null filePath
-     *
-     * @return
-     */
     private static List<String[]> readCsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
     {
 
@@ -230,9 +224,22 @@ public class CsvFieldReader
         return result;
     }
 
-    public static RegularField readCsvField1D(String filepath, String fieldDelimiter, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
+    /**
+     * Reads and parses columns from CSV and TSV files and converts them to components of 1D RegularField.
+     *
+     * @param filepath            file path, cannot be null or empty
+     * @param fieldDelimiter      field delimeter, cannot be null or empty
+     * @param headersLine         if true, then the first non-commented row in a file is used as a header line, otherwise the header line is generated using
+     *                            <code>generateHeaderNames</code>
+     * @param actions             list of actions performed on each column during parsing, cannot be null
+     * @param columnSelection     list of columns to be parsed, cannot be null
+     * @param timedataColumnIndex index of a column that is uded to generate time data
+     *
+     * @return 1D RegularField containing columns of TSV and CSV files as components
+     */
+    public static RegularField readCsvField(String filepath, String fieldDelimiter, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
     {
-        if (filepath == null)
+        if (filepath == null || filepath.isEmpty() ||fieldDelimiter == null || fieldDelimiter.isEmpty() || actions == null || columnSelection == null || actions.length != columnSelection.length)
             return null;
 
         RegularField field = null;
@@ -247,9 +254,7 @@ public class CsvFieldReader
         TsvParserSettings tsvParserSettings = null;
         String noDigitsRegex = "\\A\\D*\\Z";
 
-        if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
-            return null;
-        } else if (fieldDelimiter.equals("\t")) {
+        if (fieldDelimiter.equals("\t")) {
             tsvParserSettings = generateTsvSettings(headersLine);
         } else {
             csvParserSettings = generateCsvSettings(fieldDelimiter, headersLine, EMPTY_STRING_VALUE);
@@ -274,18 +279,16 @@ public class CsvFieldReader
                 } else if (actions[i] == ReadCSVShared.DOUBLE) {
                     columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
                 } else if (actions[i] == ReadCSVShared.FLOAT_WITH_NAN) {
-                    if(FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                    if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
                         columnProcessor.convertIndexes(new FloatConversion(0f, "0.0")).set(i);
-                    }
-                    else {
-                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Float.toString(Float.NaN)), new FloatConversion(0f, "0.0")).set(i);
+                    } else {
+                        columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Float.toString(Float.NaN)), new FloatConversion(0f, "0.0")).set(i);
                     }
                 } else if (actions[i] == ReadCSVShared.DOUBLE_WITH_NAN) {
-                    if(FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                    if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
                         columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
-                    }
-                    else {
-                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Double.toString(Double.NaN)), new DoubleConversion(0.0, "0.0")).set(i);
+                    } else {
+                        columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Double.toString(Double.NaN)), new DoubleConversion(0.0, "0.0")).set(i);
                     }
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actions[i]);
@@ -421,8 +424,7 @@ public class CsvFieldReader
                 }
                 dataSeries[i] = new ArrayList<>(nSteps);
             }
-            for (Iterator<List[]> iterator = values.iterator(); iterator.hasNext();) {
-                List[] next = iterator.next();
+            for (List[] next : values) {
                 for (int i = 0; i < nSelectedColumns; i++) {
                     if (actionsList.get(i) == ReadCSVShared.NOOP) {
                         dataSeries[i].add(new StringLargeArray((String[]) (next[i].toArray(new String[0]))));
