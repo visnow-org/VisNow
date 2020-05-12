@@ -42,7 +42,9 @@ import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.ObjectInputStream;
+import java.io.ObjectStreamClass;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellSet;
@@ -143,6 +145,33 @@ public class ReadVisNowField extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy);
     }
 
+    public static ObjectInputStream substituteOISClassNames(InputStream in ,String fromClass,String toClass)
+        throws IOException ,ClassNotFoundException {
+        final String from="^"+fromClass,fromArray="^\\[L"+fromClass,toArray="[L"+toClass;
+        return new ObjectInputStream(in) {
+            @Override
+            protected Class<?> resolveClass(ObjectStreamClass desc)
+                throws IOException, ClassNotFoundException
+            {
+                String name = desc.getName().replaceFirst(from, toClass);
+                name = name.replaceFirst(fromArray, toArray);
+                return Class.forName(name);
+            }
+            @Override
+            protected ObjectStreamClass readClassDescriptor()
+                throws IOException, ClassNotFoundException
+            {
+                ObjectStreamClass cd = super.readClassDescriptor();
+                String name = cd.getName().replaceFirst(from, toClass);
+                name = name.replaceFirst(fromArray, toArray);
+                if(!name.equals(cd.getName())) {
+                    cd = ObjectStreamClass.lookup(Class.forName(name));
+                }
+                return cd;
+            }
+        };
+    }
+
     @Override
     public void onActive()
     {
@@ -173,11 +202,21 @@ public class ReadVisNowField extends OutFieldVisualizationModule
         }
         if (isSerializedField) {
             try (BufferedInputStream bin = new BufferedInputStream(new FileInputStream(fileName));
-                 ObjectInputStream in = new ObjectInputStream(bin)) {
+                    ObjectInputStream in = new ObjectInputStream(bin)) {
                 outField = (Field) in.readObject();
                 in.close();
-            } catch (IOException | ClassNotFoundException ex) {
+            } catch (IOException ex) {
                 outputNullField();
+                return;
+            } catch (ClassNotFoundException ex) {
+                try (ObjectInputStream ois = substituteOISClassNames(new BufferedInputStream(new FileInputStream(fileName)),
+                                                                     "pl.edu.icm",
+                                                                     "org.visnow")) {
+                    outField = (Field) ois.readObject();
+                    ois.close();
+                } catch (Exception e) {
+                    outputNullField();
+                }
                 return;
             }
         } else {

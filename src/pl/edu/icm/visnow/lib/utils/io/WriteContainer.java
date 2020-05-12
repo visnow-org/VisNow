@@ -74,7 +74,7 @@ public class WriteContainer
             int maxCmpNameLen = 0;
             int maxUnitLen = 0;
             int maxVectorDesLen = 0;
-            for (DataArray da: container.getComponents()) 
+            for (DataArray da: container.getComponents())
                 if (da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING) {
                     if (da.getName().length() > maxCmpNameLen)
                         maxCmpNameLen = da.getName().length();
@@ -100,27 +100,27 @@ public class WriteContainer
                 DataArray da = container.getComponent(i);
                 if (!(da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING))
                     continue;
-                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s,", 
+                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s,",
                                     da.getName().replace(' ', '_').replace('.', '_'), (da.getType().toString()));
                 if (da.getVectorLength() > 1) {
                     if (da.getMatrixDims()[0] != da.getVectorLength()) {
-                        headerWriter.print(" array " + da.getMatrixDims()[0]); 
+                        headerWriter.print(" array " + da.getMatrixDims()[0]);
                         if (da.isSymmetric())
                             headerWriter.printf(" %" + (maxVectorDesLen - 9) + "s,", "sym");
                         else
                             headerWriter.printf(" " + da.getMatrixDims()[1] + " %" + (maxVectorDesLen - 7) + "s,", "");
-                    } else 
+                    } else
                         headerWriter.printf("%" + (maxVectorDesLen - 1)  + "s,", "vector " + da.getVectorLength());
                 }
-                else 
+                else
                     headerWriter.printf("%" + (maxVectorDesLen + 1) + "s", " ");
                 if (maxUnitLen > 0) { // nontrivial units present
                     if (da.getUnit() != null && !da.getUnit().isEmpty() && !da.getUnit().equals("1"))
                         headerWriter.printf(" unit %" + maxUnitLen + "s, ", da.getUnit());
-                    else 
+                    else
                         headerWriter.printf("%" + (maxUnitLen + 7) + "s ", " ");
                 }
-                headerWriter.printf("min %10.5f, max %10.5f, phys_min %10.5f, phys_max %10.5f",      
+                headerWriter.printf("min %10.5f, max %10.5f, phys_min %10.5f, phys_max %10.5f",
                                      da.getPreferredMinValue(),     da.getPreferredMaxValue(),
                                      da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
                 if (da.getUserData() != null) {
@@ -137,7 +137,7 @@ public class WriteContainer
         } catch (Exception e) {
         }
     }
-    
+
     public static final boolean writeBinary(DataContainer container, String prefix,
                                             PrintWriter headerWriter, MemoryMappedFileWriter largeContentOutput)
     {
@@ -206,7 +206,7 @@ public class WriteContainer
                 }
             }
         } catch (IOException e) {
-            if (largeContentOutput != null) 
+            if (largeContentOutput != null)
                 try {
                     largeContentOutput.close();
                 } catch (IOException ex) {
@@ -216,7 +216,7 @@ public class WriteContainer
         }
         return true;
     }
-    
+
     public static final boolean writeBinary(DataContainer container, String prefix,
                                             PrintWriter headerWriter, File dataFile)
     {
@@ -232,14 +232,14 @@ public class WriteContainer
             return false;
         }
     }
-    
-    public static final boolean writeBinary(DataContainer container, 
+
+    public static final boolean writeBinary(DataContainer container,
                                             PrintWriter headerWriter, File dataFile)
-    { 
+    {
         return writeBinary(container, "", headerWriter, dataFile);
     }
-    
-    public static final boolean writeASCII(DataContainer container, String prefix, 
+
+    public static final boolean writeASCII(DataContainer container, String prefix,
                                            PrintWriter headerWriter,
                                            PrintWriter contentWriter)
     {
@@ -333,7 +333,7 @@ public class WriteContainer
                             }
                             break;
                         default:
-                            if (contentWriter != null) 
+                            if (contentWriter != null)
                                 contentWriter.close();
                             LOGGER.error("Error writing field: invalid field type");
                             return false;
@@ -420,7 +420,7 @@ public class WriteContainer
                                 }
                                 break;
                             default:
-                                if (contentWriter != null) 
+                                if (contentWriter != null)
                                     contentWriter.close();
                                 LOGGER.error("Error writing field: invalid field type");
                                 return false;
@@ -429,7 +429,6 @@ public class WriteContainer
                         contentWriter.println();
                     }
                     headerWriter.println("end");
-                    contentWriter.println();
                 }
             }
         } catch (Exception e) {
@@ -441,9 +440,9 @@ public class WriteContainer
         }
         return true;
     }
-    
-    
-    public static final boolean writeASCII(DataContainer container, 
+
+
+    public static final boolean writeASCII(DataContainer container,
                                            PrintWriter headerWriter, File dataFile)
     {
         try {
