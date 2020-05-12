@@ -41,12 +41,13 @@
 package pl.edu.icm.visnow.lib.utils.io;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.RandomAccessFile;
+import java.util.ArrayList;
 import java.util.Locale;
-import java.util.Vector;
 import org.apache.commons.lang3.StringUtils;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
@@ -220,7 +221,7 @@ public class WriteContainer
     public static final boolean writeBinary(DataContainer container, String prefix,
                                             PrintWriter headerWriter, File dataFile)
     {
-        MemoryMappedFileWriter largeContentOutput = null;
+        MemoryMappedFileWriter largeContentOutput;
         try {
             headerWriter.println("file \"" + dataFile.getName() + "\" binary");
             largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(dataFile, "rw"));
@@ -249,9 +250,9 @@ public class WriteContainer
             else
                 prefix = "";
             float[] timeSteps = container.getTimesteps();
-            Vector<LargeArray> dataArrs = new Vector<>();
-            Vector<DataArrayType> dataTypes = new Vector<>();
-            Vector<Integer> dataVlens = new Vector<>();
+            ArrayList<LargeArray> dataArrs = new ArrayList<>();
+            ArrayList<DataArrayType> dataTypes = new ArrayList<>();
+            ArrayList<Integer> dataVlens = new ArrayList<>();
             if (timeSteps.length == 1) {
                 headerWriter.println("skip 1");
                 if (container instanceof Field) {
@@ -333,8 +334,7 @@ public class WriteContainer
                             }
                             break;
                         default:
-                            if (contentWriter != null)
-                                contentWriter.close();
+                            contentWriter.close();
                             LOGGER.error("Error writing field: invalid field type");
                             return false;
                         }
@@ -420,8 +420,7 @@ public class WriteContainer
                                 }
                                 break;
                             default:
-                                if (contentWriter != null)
-                                    contentWriter.close();
+                                contentWriter.close();
                                 LOGGER.error("Error writing field: invalid field type");
                                 return false;
                             }
@@ -448,10 +447,8 @@ public class WriteContainer
         try {
             headerWriter.println("file \"" + dataFile.getName() + "\" ascii col");
             PrintWriter contentWriter = new PrintWriter(new FileOutputStream(dataFile));
-            boolean status = writeASCII(container, "", headerWriter, contentWriter);
-            contentWriter.close();
-            return status;
-        } catch (Exception e) {
+            return  writeASCII(container, "", headerWriter, contentWriter);
+        } catch (FileNotFoundException e) {
             return false;
         }
     }

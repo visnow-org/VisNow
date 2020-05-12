@@ -55,7 +55,6 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
@@ -91,24 +90,13 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      */
     public ReadVisNowField()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-
-            @Override
-            public void parameterChanged(String name)
-            {
-                startAction();
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new GUI();
-                computeUI.setParameters(parameters);
-                ui.addComputeGUI(computeUI);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+            computeUI.setParameters(parameters);
+            ui.addComputeGUI(computeUI);
         });
         setPanel(ui);
     }
@@ -314,14 +302,9 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     public void onInitFinishedLocal()
     {
         if (isForceFlag())
-            SwingUtilities.invokeLater(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    computeUI.activateOpenDialog();
-                }
-            });
+            SwingUtilities.invokeLater(() -> {
+                computeUI.activateOpenDialog();
+        });
     }
 
     /**
@@ -343,9 +326,6 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      */
     public Field readVnfFromURL(String url)
     {
-        FieldIOSchema schema;
-        Field outField;
-        Parser headerParser;
         try {
             headerParser = new Parser(url, true, null);
             schema = headerParser.parseFieldHeader();
