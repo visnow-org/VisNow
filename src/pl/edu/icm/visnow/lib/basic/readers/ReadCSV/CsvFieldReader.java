@@ -452,28 +452,35 @@ public class CsvFieldReader
             }
             for (List[] next : values) {
                 for (int i = 0; i < nSelectedColumns; i++) {
+                    LargeArray la = null;
+                    if (!dataSeries[i].isEmpty() && dims[0] <= 0) {
+                        dims[0] = dataSeries[i].get(0).length();
+                    }
                     if (actionsList.get(i) == ReadCSVShared.NOOP) {
-                        dataSeries[i].add(new StringLargeArray((String[]) (next[i].toArray(new String[0]))));
+                        la = new StringLargeArray((String[]) (next[i].toArray(new String[0])));
                     } else if (actionsList.get(i) == ReadCSVShared.LOGIC) {
-                        dataSeries[i].add(new LogicLargeArray(ArrayUtils.toPrimitive((Byte[]) (next[i].toArray(new Byte[0])))));
+                        la = new LogicLargeArray(ArrayUtils.toPrimitive((Byte[]) (next[i].toArray(new Byte[0]))));
                     } else if (actionsList.get(i) == ReadCSVShared.BYTE) {
-                        dataSeries[i].add(new UnsignedByteLargeArray(ArrayUtils.toPrimitive((Short[]) (next[i].toArray(new Short[0])))));
+                        la = new UnsignedByteLargeArray(ArrayUtils.toPrimitive((Short[]) (next[i].toArray(new Short[0]))));
                     } else if (actionsList.get(i) == ReadCSVShared.SHORT) {
-                        dataSeries[i].add(new ShortLargeArray(ArrayUtils.toPrimitive((Short[]) (next[i].toArray(new Short[0])))));
+                        la = new ShortLargeArray(ArrayUtils.toPrimitive((Short[]) (next[i].toArray(new Short[0]))));
                     } else if (actionsList.get(i) == ReadCSVShared.INT) {
-                        dataSeries[i].add(new IntLargeArray(ArrayUtils.toPrimitive((Integer[]) (next[i].toArray(new Integer[0])))));
+                        la = new IntLargeArray(ArrayUtils.toPrimitive((Integer[]) (next[i].toArray(new Integer[0]))));
                     } else if (actionsList.get(i) == ReadCSVShared.LONG) {
-                        dataSeries[i].add(new LongLargeArray(ArrayUtils.toPrimitive((Long[]) (next[i].toArray(new Long[0])))));
+                        la = new LongLargeArray(ArrayUtils.toPrimitive((Long[]) (next[i].toArray(new Long[0]))));
                     } else if (actionsList.get(i) == ReadCSVShared.FLOAT || actionsList.get(i) == ReadCSVShared.FLOAT_WITH_NAN) {
-                        dataSeries[i].add(new FloatLargeArray(ArrayUtils.toPrimitive((Float[]) (next[i].toArray(new Float[0])))));
+                        la = new FloatLargeArray(ArrayUtils.toPrimitive((Float[]) (next[i].toArray(new Float[0]))));
                     } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
-                        dataSeries[i].add(new DoubleLargeArray(ArrayUtils.toPrimitive((Double[]) (next[i].toArray(new Double[0])))));
+                        la = new DoubleLargeArray(ArrayUtils.toPrimitive((Double[]) (next[i].toArray(new Double[0]))));
                     } else {
                         throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
                     }
+                    if (dims[0] > 0 && la.length() != dims[0]) {
+                        throw new IllegalArgumentException("Invalid length " + la.length() + " of data series. Expected length: " + dims[0] + ".");
+                    }
+                    dataSeries[i].add(la);
                 }
             }
-            dims[0] = dataSeries[0].get(0).length();
             field = new RegularField(dims);
             for (int i = 0; i < nSelectedColumns; i++) {
                 TimeData td = new TimeData(timeSeries[i], dataSeries[i], 0);
