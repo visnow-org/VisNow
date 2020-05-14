@@ -71,8 +71,6 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.utils.FloatingPointUtils;
 import pl.edu.icm.jscic.utils.NaNAction;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
  * Reads field components from CSV and TSV columns.
@@ -86,7 +84,7 @@ public class CsvFieldReader
     private static final String NULL_STRING_VALUE = "_NULL_";
     private static final String EMPTY_STRING_VALUE = "_EMPTY_";
 
-    private static CsvParserSettings generateCsvSettings(String fieldDelimiter, boolean headersLine, String emptyValue)
+    private static CsvParserSettings generateCsvSettings(String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine, String emptyValue)
     {
         CsvParserSettings parserSettings = new CsvParserSettings();
         parserSettings.setLineSeparatorDetectionEnabled(true);
@@ -95,6 +93,9 @@ public class CsvFieldReader
         } else {
             parserSettings.getFormat().setDelimiter(fieldDelimiter);
         }
+        if (numberOfRowsToSkip > 0) {
+            parserSettings.setNumberOfRowsToSkip(numberOfRowsToSkip);
+        }
         parserSettings.setHeaderExtractionEnabled(headersLine);
         if (emptyValue != null && !emptyValue.isEmpty()) {
             parserSettings.setEmptyValue(emptyValue);
@@ -102,10 +103,13 @@ public class CsvFieldReader
         return parserSettings;
     }
 
-    private static TsvParserSettings generateTsvSettings(boolean headersLine)
+    private static TsvParserSettings generateTsvSettings(int numberOfRowsToSkip, boolean headersLine)
     {
         TsvParserSettings parserSettings = new TsvParserSettings();
         parserSettings.setLineSeparatorDetectionEnabled(true);
+        if (numberOfRowsToSkip > 0) {
+            parserSettings.setNumberOfRowsToSkip(numberOfRowsToSkip);
+        }
         parserSettings.setHeaderExtractionEnabled(headersLine);
         return parserSettings;
     }
@@ -149,15 +153,16 @@ public class CsvFieldReader
     /**
      * Reads the first two rows from CSV and TSV files.
      *
-     * @param filepath       file path, cannot be null or empty
-     * @param fieldDelimiter field delimeter, if null or empty, then it is determined automatically and returned as the third element of the result
-     * @param headersLine    if true, then the first non-commented row in a file is used as a header line, otherwise the header line is generated using
-     *                       <code>generateHeaderNames</code>
+     * @param filepath           file path, cannot be null or empty
+     * @param fieldDelimiter     field delimeter, if null or empty, then it is determined automatically and returned as the third element of the result
+     * @param numberOfRowsToSkip number of rows to skip
+     * @param headersLine        if true, then the first non-commented row in a file is used as a header line, otherwise the header line is generated using
+     *                           <code>generateHeaderNames</code>
      *
      *
      * @return {header line, first row} or {header line, first row, field delimeter}
      */
-    public static List<String[]> readFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
+    public static List<String[]> readFirstTwoRows(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine)
     {
         if (filepath == null || filepath.isEmpty())
             return null;
@@ -165,63 +170,84 @@ public class CsvFieldReader
         List<String[]> result;
 
         if (fieldDelimiter != null && fieldDelimiter.equals("\t")) {
-            result = readTsvFirstTwoRows(filepath, fieldDelimiter, headersLine);
+            result = readTsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
         } else if (fieldDelimiter != null && !fieldDelimiter.isEmpty()) {
-            result = readCsvFirstTwoRows(filepath, fieldDelimiter, headersLine);
+            result = readCsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
         } else {
             //Try reading as TSV first
-            result = readTsvFirstTwoRows(filepath, fieldDelimiter, headersLine);
+            result = readTsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
             // Try reading as CSV
-            if (result != null && result.get(0).length <= 1) {
-                result = readCsvFirstTwoRows(filepath, fieldDelimiter, headersLine);
+            if (result == null || result.get(0).length <= 1) {
+                result = readCsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
             }
         }
         return result;
     }
 
-    private static List<String[]> readTsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
+    private static List<String[]> readTsvFirstTwoRows(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine)
     {
+        try {
+            List<String[]> result = new ArrayList<>(3);
 
-        List<String[]> result = new ArrayList<>(3);
-
-        TsvParserSettings tsvParserSettings = generateTsvSettings(headersLine);
-        TsvParser tsvParser = new TsvParser(tsvParserSettings);
-        tsvParser.beginParsing(new File(filepath));
-        String[] row = tsvParser.parseNext();
-        if (headersLine == false) {
-            result.add(generateHeaderNames(row.length));
-            result.add(row);
-        } else {
-            result.add(row);
-            result.add(tsvParser.parseNext());
+            TsvParserSettings tsvParserSettings = generateTsvSettings(numberOfRowsToSkip, false);
+            TsvParser tsvParser = new TsvParser(tsvParserSettings);
+            tsvParser.beginParsing(new File(filepath));
+            String[] row = tsvParser.parseNext();
+            if (row == null) {
+                return null;
+            }
+            if (headersLine == false) {
+                result.add(generateHeaderNames(row.length));
+                result.add(row);
+            } else {
+                result.add(row);
+                row = tsvParser.parseNext();
+                if (row == null) {
+                    return null;
+                }
+                result.add(row);
+            }
+            tsvParser.stopParsing();
+            if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
+                result.add(new String[]{"\t"});
+            }
+            return result;
+        } catch (Exception ex) {
+            return null;
         }
-        tsvParser.stopParsing();
-        if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
-            result.add(new String[]{"\t"});
-        }
-        return result;
     }
 
-    private static List<String[]> readCsvFirstTwoRows(String filepath, String fieldDelimiter, boolean headersLine)
+    private static List<String[]> readCsvFirstTwoRows(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine)
     {
+        try {
 
-        List<String[]> result = new ArrayList<>(3);
-        CsvParserSettings csvParserSettings = generateCsvSettings(fieldDelimiter, false, EMPTY_STRING_VALUE);
-        CsvParser csvParser = new CsvParser(csvParserSettings);
-        csvParser.beginParsing(new File(filepath));
-        String[] row = csvParser.parseNext();
-        if (headersLine == false) {
-            result.add(generateHeaderNames(row.length));
-            result.add(row);
-        } else {
-            result.add(row);
-            result.add(csvParser.parseNext());
+            List<String[]> result = new ArrayList<>(3);
+            CsvParserSettings csvParserSettings = generateCsvSettings(fieldDelimiter, numberOfRowsToSkip, false, EMPTY_STRING_VALUE);
+            CsvParser csvParser = new CsvParser(csvParserSettings);
+            csvParser.beginParsing(new File(filepath));
+            String[] row = csvParser.parseNext();
+            if (row == null) {
+                return null;
+            }
+            if (headersLine == false) {
+                result.add(generateHeaderNames(row.length));
+                result.add(row);
+            } else {
+                result.add(row);
+                row = csvParser.parseNext();
+                if (row == null) {
+                    return null;
+                }
+                result.add(row);
+            }
+            csvParser.stopParsing();
+            if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
+                result.add(new String[]{csvParser.getDetectedFormat().getDelimiterString()});
+            }
+            return result;
+        } catch (Exception ex) {
+            return null;
         }
-        csvParser.stopParsing();
-        if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
-            result.add(new String[]{csvParser.getDetectedFormat().getDelimiterString()});
-        }
-        return result;
     }
 
     /**
@@ -229,17 +255,18 @@ public class CsvFieldReader
      *
      * @param filepath            file path, cannot be null or empty
      * @param fieldDelimiter      field delimeter, cannot be null or empty
+     * @param numberOfRowsToSkip  number of rows to oskip
      * @param headersLine         if true, then the first non-commented row in a file is used as a header line, otherwise the header line is generated using
      *                            <code>generateHeaderNames</code>
      * @param actions             list of actions performed on each column during parsing, cannot be null
      * @param columnSelection     list of columns to be parsed, cannot be null
-     * @param timedataColumnIndex index of a column that is uded to generate time data
+     * @param timedataColumnIndex index of a column that is used to generate time data
      *
      * @return 1D RegularField containing columns of TSV and CSV files as components
      */
-    public static RegularField readCsvField(String filepath, String fieldDelimiter, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
+    public static RegularField readCsvField(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
     {
-        if (filepath == null || filepath.isEmpty() ||fieldDelimiter == null || fieldDelimiter.isEmpty() || actions == null || columnSelection == null || actions.length != columnSelection.length)
+        if (filepath == null || filepath.isEmpty() || fieldDelimiter == null || fieldDelimiter.isEmpty() || actions == null || columnSelection == null || actions.length != columnSelection.length)
             return null;
 
         RegularField field = null;
@@ -255,9 +282,9 @@ public class CsvFieldReader
         String noDigitsRegex = "\\A\\D*\\Z";
 
         if (fieldDelimiter.equals("\t")) {
-            tsvParserSettings = generateTsvSettings(headersLine);
+            tsvParserSettings = generateTsvSettings(numberOfRowsToSkip, headersLine);
         } else {
-            csvParserSettings = generateCsvSettings(fieldDelimiter, headersLine, EMPTY_STRING_VALUE);
+            csvParserSettings = generateCsvSettings(fieldDelimiter, numberOfRowsToSkip, headersLine, EMPTY_STRING_VALUE);
         }
         ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
         for (int i = 0; i < nColumns; i++) {
@@ -314,8 +341,7 @@ public class CsvFieldReader
                 parser.parse(new File(filepath));
             }
         } catch (Exception ex) {
-            VisNow.get().userMessageSend(null, "Parsing error", ex.getMessage(), Level.ERROR);
-            return null;
+            throw new IllegalArgumentException("Parsing error: " + ex.getMessage());
         }
 
         List<String> headerList;

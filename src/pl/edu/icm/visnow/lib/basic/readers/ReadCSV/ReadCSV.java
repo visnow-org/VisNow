@@ -48,13 +48,15 @@ import static pl.edu.icm.visnow.lib.basic.readers.ReadCSV.ReadCSVShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
  * CSV reader - allows to read columns from CSV and TSV files into components of 1D RegularField.
- * 
+ *
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University, Interdisciplinary Centre for Mathematical and Computational Modelling
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
- * 
+ *
  */
 public class ReadCSV extends OutFieldVisualizationModule
 {
@@ -87,6 +89,7 @@ public class ReadCSV extends OutFieldVisualizationModule
             new Parameter<>(FILENAME, ""),
             new Parameter<>(AUTO_FIELD_DELIMITER, true),
             new Parameter<>(FIELD_DELIMITER, ","),
+            new Parameter<>(NUMBER_OF_ROWS_TO_SKIP, 0),
             new Parameter<>(HAS_HEADER_LINE, true),
             new Parameter<>(HEADER_NAMES, new String[]{}),
             new Parameter<>(FIRST_ROW, new String[]{}),
@@ -117,7 +120,11 @@ public class ReadCSV extends OutFieldVisualizationModule
             if (p.get(FILENAME).isEmpty()) {
                 outRegularField = null;
             } else {
-                outRegularField = CsvFieldReader.readCsvField(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(HAS_HEADER_LINE), p.get(ACTIONS), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
+                try {
+                    outRegularField = CsvFieldReader.readCsvField(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(HAS_HEADER_LINE), p.get(ACTIONS), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
+                } catch (Exception ex) {
+                    VisNow.get().userMessageSend(null, "Cannot create output field", ex.getMessage(), Level.ERROR);
+                }
             }
             outField = outRegularField;
             if (outRegularField == null) {

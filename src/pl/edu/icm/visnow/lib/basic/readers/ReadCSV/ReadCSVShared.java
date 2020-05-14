@@ -72,6 +72,8 @@ public class ReadCSVShared
     
     static final ParameterName<String> FIELD_DELIMITER = new ParameterName("Field delimiter");
 
+    static final ParameterName<Integer> NUMBER_OF_ROWS_TO_SKIP = new ParameterName("Number of rows to skip");
+
     static final ParameterName<Boolean> HAS_HEADER_LINE = new ParameterName("Has header line");
 
     static final ParameterName<String[]> HEADER_NAMES = new ParameterName("Header names");
