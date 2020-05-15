@@ -61,6 +61,8 @@ import pl.edu.icm.jlargearrays.DoubleLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.LongLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
@@ -247,6 +249,51 @@ public class CsvFieldReader
             return result;
         } catch (Exception ex) {
             return null;
+        }
+    }
+
+    private static LargeArray padWithEmpty(StringLargeArray la, long paddedLength, String emptyValue)
+    {
+        if (la == null) {
+            return null;
+        }
+        if (la.length() == paddedLength) {
+            return la;
+        } else if (la.length() < paddedLength) {
+            LargeArray paddedLa = new StringLargeArray(paddedLength, LargeArray.DEFAULT_MAX_STRING_LENGTH, false);
+            LargeArrayUtils.arraycopy(la, 0, paddedLa, 0, la.length());
+            for (long i = la.length(); i < paddedLength; i++) {
+                paddedLa.set(i, emptyValue);
+            }
+            return paddedLa;
+        } else {
+            LargeArray paddedLa = new StringLargeArray(paddedLength, LargeArray.DEFAULT_MAX_STRING_LENGTH, false);
+            LargeArrayUtils.arraycopy(la, 0, paddedLa, 0, paddedLa.length());
+            return paddedLa;
+        }
+    }
+
+    private static LargeArray padWithZero(LargeArray la, long paddedLength)
+    {
+        if (la == null) {
+            return null;
+        }
+        if (!la.isNumeric()) {
+            throw new IllegalArgumentException("Expected LargeArray of numberic type.");
+        }
+        if (la.length() == paddedLength) {
+            return la;
+        } else if (la.length() < paddedLength) {
+            LargeArray paddedLa = LargeArrayUtils.create(la.getType(), paddedLength, false);
+            LargeArrayUtils.arraycopy(la, 0, paddedLa, 0, la.length());
+            for (long i = la.length(); i < paddedLength; i++) {
+                paddedLa.set(i, 0);
+            }
+            return paddedLa;
+        } else {
+            LargeArray paddedLa = LargeArrayUtils.create(la.getType(), paddedLength, false);
+            LargeArrayUtils.arraycopy(la, 0, paddedLa, 0, paddedLa.length());
+            return paddedLa;
         }
     }
 
@@ -450,12 +497,23 @@ public class CsvFieldReader
                 }
                 dataSeries[i] = new ArrayList<>(nSteps);
             }
+            long minLength = Long.MAX_VALUE;
+            long maxLength = 0;
+            for (List[] next : values) {
+                for (int i = 0; i < nSelectedColumns; i++) {
+                    int length = next[i].size();
+                    if (length < minLength) {
+                        minLength = length;
+                    }
+                    if (length > maxLength) {
+                        maxLength = length;
+                    }
+                }
+            }
+            dims[0] = maxLength;
             for (List[] next : values) {
                 for (int i = 0; i < nSelectedColumns; i++) {
                     LargeArray la = null;
-                    if (!dataSeries[i].isEmpty() && dims[0] <= 0) {
-                        dims[0] = dataSeries[i].get(0).length();
-                    }
                     if (actionsList.get(i) == ReadCSVShared.NOOP) {
                         la = new StringLargeArray((String[]) (next[i].toArray(new String[0])));
                     } else if (actionsList.get(i) == ReadCSVShared.LOGIC) {
@@ -475,8 +533,12 @@ public class CsvFieldReader
                     } else {
                         throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
                     }
-                    if (dims[0] > 0 && la.length() != dims[0]) {
-                        throw new IllegalArgumentException("Invalid length " + la.length() + " of data series. Expected length: " + dims[0] + ".");
+                    if (minLength != maxLength && la.length() != maxLength) {
+                        if (la.getType() == LargeArrayType.STRING) {
+                            la = padWithEmpty((StringLargeArray)la, maxLength, EMPTY_STRING_VALUE);
+                        } else {
+                            la = padWithZero(la, maxLength);
+                        }
                     }
                     dataSeries[i].add(la);
                 }
