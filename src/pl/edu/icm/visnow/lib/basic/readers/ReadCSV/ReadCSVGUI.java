@@ -47,7 +47,6 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 import javax.swing.event.TableModelEvent;
-import javax.swing.event.TableModelListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
@@ -295,7 +294,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
             int length = firstTwoRows.get(0).length;
             if (parameters.get(ACTIONS).length != length) {
                 int[] actions = new int[length];
-                Arrays.fill(actions, ReadCSVShared.NOOP);
+                Arrays.fill(actions, ReadCSVShared.FLOAT_WITH_NAN);
                 parameters.set(ACTIONS, actions);
             }
             if (parameters.get(COLUMN_SELECTION).length != length) {

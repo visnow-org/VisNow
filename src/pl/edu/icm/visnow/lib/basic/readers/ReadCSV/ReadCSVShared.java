@@ -64,7 +64,7 @@ public class ReadCSVShared
     
     public static final int[] ACTION_CODES = new int[]{NOOP, LOGIC, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE, FLOAT_WITH_NAN, DOUBLE_WITH_NAN};
     
-    public static final String[] ACTION_NAMES = new String[]{"", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double", "to float with nan", "to double with nan"};
+    public static final String[] ACTION_NAMES = new String[]{"to string", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double", "to float with nan", "to double with nan"};
     
     static final ParameterName<String> FILENAME = new ParameterName("File name");
 

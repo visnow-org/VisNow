@@ -326,7 +326,7 @@ public class CsvFieldReader
         boolean importTimedataColumn = true;
         CsvParserSettings csvParserSettings = null;
         TsvParserSettings tsvParserSettings = null;
-        String noDigitsRegex = "\\A\\D*\\Z";
+        String noDigitsRegex = "^(?!(\\-|\\+)?\\d+(\\.|\\,)?\\d*).*$";
 
         if (fieldDelimiter.equals("\t")) {
             tsvParserSettings = generateTsvSettings(numberOfRowsToSkip, headersLine);
