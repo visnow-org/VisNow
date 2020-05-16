@@ -71,67 +71,52 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     protected Field outField = null;
     protected Field alternateField = null;
     protected FieldSchema lastOutFieldSchema = null;
-    
+
     protected FieldGeometry fieldGeometry            = null;
     protected RegularField outRegularField           = null;
     protected RegularFieldGeometry regularFieldGeometry;
     protected IrregularField outIrregularField       = null;
     protected IrregularFieldGeometry irregularFieldGeometry;
-    
+
     protected FieldGeometry alternateFieldGeometry   = null;
     protected RegularField alternateRegularField     = null;
     protected RegularFieldGeometry alternateRegularFieldGeometry;
     protected IrregularField alternateIrregularField = null;
     protected IrregularFieldGeometry alternateIrregularFieldGeometry;
-    
+
     protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
     protected OpenBranchGroup alternateGroup = null;
     protected LocalToWindow locToWin = null;
-    
+
 
     /**
      * Creates a new instance of VisualizationModule
      */
     public OutFieldVisualizationModule()
     {
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new FieldVisualizationGUI();
-                ui.getPresentationGUI().setPresentationParams(presentationParams);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new FieldVisualizationGUI();
+            ui.getPresentationGUI().setPresentationParams(presentationParams);
         });
         presentationParams.getDataMappingParams().getColorMap0().getComponentRange().setPrefereNull(false);
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            setPanel(ui);
         });
         irregularFieldGeometry          = new IrregularFieldGeometry(presentationParams);
         alternateIrregularFieldGeometry = new IrregularFieldGeometry(presentationParams);
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
-        
-        projectionListener = new ProjectionListener()
-        {
-            @Override
-            public void projectionChanged(ProjectionEvent e)
-            {
-                locToWin = e.getLocalToWindow();
-                if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
-                    ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
-                if (alternateFieldGeometry != null && alternateFieldGeometry instanceof RegularField3DGeometry)
-                    ((RegularField3DGeometry) alternateFieldGeometry).updateProjection(locToWin);
-            }
+
+        projectionListener = (ProjectionEvent e) -> {
+            locToWin = e.getLocalToWindow();
+            if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
+                ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
+            if (alternateFieldGeometry != null && alternateFieldGeometry instanceof RegularField3DGeometry)
+                ((RegularField3DGeometry) alternateFieldGeometry).updateProjection(locToWin);
         };
     }
-    
+
     protected synchronized void show()
     {
         if (fieldGeometry == null)
@@ -160,14 +145,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.clearGeometries2D();
         if (outField == null)
         {
-            SwingInstancer.swingRunLater(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    ui.hidePresentation();
-                }
-            });
+            SwingInstancer.swingRunLater(() -> {ui.hidePresentation();});
             return;
         }
         presentationParams.setActive(false);
@@ -211,25 +189,18 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != dimCount)
                 regularFieldGeometry = RegularFieldGeometry.create(outRegularField, presentationParams);
             regularFieldGeometry.setIgnoreUpdate(true);
-            if (!presentationParamString.isEmpty()) 
+            if (!presentationParamString.isEmpty())
                 presentationParams.restorePassivelyValuesFrom(presentationParamString);
             regularFieldGeometry.setFieldDisplayParams(presentationParams);
             regularFieldGeometry.setField(outRegularField);
             regularFieldGeometry.setIgnoreUpdate(false);
             if (isVolumeRenderable && regularFieldGeometry instanceof RegularField3DGeometry)
-                lightDirectionListener = 
+                lightDirectionListener =
                         ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
-            
-        SwingInstancer.swingRunLater(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui.showPresentation();
-            }
-        });
+
+        SwingInstancer.swingRunLater(() -> {ui.showPresentation();});
         presentationParams.setActive(true);
         outGroup = fieldGeometry.getGeometry();
         outObj.addNode(outGroup);

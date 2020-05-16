@@ -40,7 +40,6 @@
 package pl.edu.icm.visnow.lib.basic.mappers.Isovolume;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -88,29 +87,23 @@ public class Isovolume extends OutFieldVisualizationModule {
     public Isovolume() {
         parameters = params = new Params();
         threshold = params.getThreshold();
-        SwingInstancer.swingRunAndWait(new Runnable() {
-            @Override
-            public void run() {
-                computeUI = new GUI();
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
             computeUI.setParams(params);
             ui.addComputeGUI(computeUI);
-            }
         });
         outObj.setName("isovolume");
-        params.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent evt) {
-                if (ignoreUI || params.getRunState() == NO_RUN) {
-                    ignoreUI = false;
-                    return;
-                }
-                fromGUI = true;
-                startAction();
+        params.addChangeListener((ChangeEvent evt) -> {
+            if (ignoreUI || params.getRunState() == NO_RUN) {
+                ignoreUI = false;
+                return;
             }
+            fromGUI = true;
+            startAction();
         });
         setPanel(ui);
     }
-    
+
     @Override
     public void onActive() {
         if (getInputFirstValue("inField") != null) {
@@ -139,10 +132,10 @@ public class Isovolume extends OutFieldVisualizationModule {
             if (params.getRunState() == NO_RUN)
                 return;
             params.setRunState(NO_RUN);
-            
+
             DataArray isoDataArray = inField.getComponent(threshold.getComponentName());
             float thr = threshold.getValue();
-            if (inField instanceof IrregularField) 
+            if (inField instanceof IrregularField)
                 outIrregularField = IrregularFieldSplitter.splitField((IrregularField)inField, isoDataArray.getRawFloatArray(), isoDataArray.getVectorLength(),
                                                                      thr, params.getType() > 0);
             else

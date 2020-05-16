@@ -94,11 +94,11 @@ public class GeometryObject implements GeometryParent, Comparable
     protected static final int SHININESS = 32;
     protected static final int LINEWIDTH = 64;
     protected static final int LINESTYLE = 128;
-    
+
     protected static final int SCENE_TREE_BEING_ADDED = 1;       // the GeometryObject is being added to Java3D scene
     protected static final int SCENE_ADDED = 2;                  // the GeometryObject has been just added to Java3D scene.
     protected static final int SCENE_TREE_ABOUT_TO_REMOVE = -1;  // the GeometryObject is about to be removed from Java3D scene
-    
+
     protected int id                = 0;
     protected static int timeStamp  = 0;
     protected String name           = null;
@@ -112,15 +112,15 @@ public class GeometryObject implements GeometryParent, Comparable
     protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
     protected boolean needToKnowProjection = false;
     protected int currentSwitchPosition = 0;
-    
+
     protected RenderingParams renderingParams     = new RenderingParams(this);
     protected DataMappingParams dataMappingParams = null;
     protected OpenAppearance appearance           = null;
     protected OpenAppearance lineAppearance       = null;
     protected Texture2D texture = null;
     protected TextureAttributes ta = new TextureAttributes();
-    
-    
+
+
     protected RenderingWindowInterface renderingWindow = null;
     protected RenderWindowListeningModule creator      = null;
     protected float[][] ownExtents =
@@ -129,17 +129,17 @@ public class GeometryObject implements GeometryParent, Comparable
     protected float[][] extents =
         {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
-    protected float[][] maxExtents = 
+    protected float[][] maxExtents =
         {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
-    
-    protected SortedSet<GeometryObject> geomChildren = Collections.synchronizedSortedSet(new TreeSet<GeometryObject>());
-    protected Vector<Geometry2D> geometries2D        = new Vector<Geometry2D>();
-    
+
+    protected SortedSet<GeometryObject> geomChildren = Collections.synchronizedSortedSet(new TreeSet<>());
+    protected Vector<Geometry2D> geometries2D        = new Vector<>();
+
     protected SignalingTransform3D currentTransform = new SignalingTransform3D();
     protected LocalToWindow localToWindow           = null;
     protected TransformListener currentTransformListener;
-    
+
     protected LightDirectionListener lightDirectionListener;
     protected ColorListener backgroundColorListener = new ColorListener()
         {
@@ -184,14 +184,7 @@ public class GeometryObject implements GeometryParent, Comparable
         outObj.setName(name);
         outObj2DStruct.setName(name);
 
-        currentTransformListener = new TransformListener()
-        {
-            @Override
-            public void transformChanged(TransformEvent e)
-            {
-                updateExtents();
-            }
-        };
+        currentTransformListener = (TransformEvent e) -> {updateExtents();};
         currentTransform.addTransformListener(currentTransformListener);
     }
 
@@ -341,7 +334,7 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         return baseGroup;
     }
-    
+
     public GeometryObject2DStruct getGeometryObj2DStruct()
     {
         return outObj2DStruct;
@@ -414,17 +407,9 @@ public class GeometryObject implements GeometryParent, Comparable
     public void removeNode(Node node)
     {
         baseGroup.removeChild(node);
-    }    
-    
-    public synchronized void addAlternateObject(GeometryObject alternateObject)
-    {
-        synchronized (alternateGroup) {
-            this.alternateObject = alternateObject;
-//            addAlternateNode(this.alternateObject.getGeometryObj());
-        }
     }
-    
-    public synchronized void addAlternateNode(Node node)
+
+    public void addAlternateNode(Node node)
     {
         synchronized (alternateGroup) {
             alternateGroup.removeAllChildren();
@@ -433,7 +418,7 @@ public class GeometryObject implements GeometryParent, Comparable
         }
     }
 
-    public synchronized void clearAlternate()
+    public void clearAlternate()
     {
         synchronized (alternateGroup) {
             alternateGroup.removeAllChildren();
@@ -604,11 +589,11 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         printDebugInfo(0);
     }
-    
+
     public void printDebugInfo(int level)
     {
         System.out.println("");
-        for (int i = 0; i < level; i++) 
+        for (int i = 0; i < level; i++)
             System.out.print("  ");
         System.out.println((name + ": " + this).
                 replaceFirst("pl.edu.icm.visnow.geometries.", ""));
@@ -882,16 +867,16 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         return myViewer;
     }
-    
+
     public void setLocalToWindow(LocalToWindow localToWindow)
     {
         this.localToWindow = localToWindow;
     }
-    
+
     public void updateGeometry()
     {
     }
-    
+
     public void switchVisibleGeometry(int val)
     {
         if (val != currentSwitchPosition && (val == 0 || alternateGroup.numChildren() > 0)) {
