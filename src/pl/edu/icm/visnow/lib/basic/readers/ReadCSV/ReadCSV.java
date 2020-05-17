@@ -90,10 +90,13 @@ public class ReadCSV extends OutFieldVisualizationModule
             new Parameter<>(AUTO_FIELD_DELIMITER, true),
             new Parameter<>(FIELD_DELIMITER, ","),
             new Parameter<>(NUMBER_OF_ROWS_TO_SKIP, 0),
+            new Parameter<>(NUMBER_OF_COLUMNS_TO_SKIP, 0),
             new Parameter<>(HAS_HEADER_LINE, true),
             new Parameter<>(HEADER_NAMES, new String[]{}),
             new Parameter<>(FIRST_ROW, new String[]{}),
-            new Parameter<>(ACTIONS, new int[]{0}),
+            new Parameter<>(MODE_1D, true),
+            new Parameter<>(ACTIONS_1D, new int[]{0}),
+            new Parameter<>(ACTION_2D, -1),
             new Parameter<>(COLUMN_SELECTION, new boolean[0]),
             new Parameter<>(TIMEDATA_COLUMN_INDEX, -1),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN)
@@ -121,7 +124,12 @@ public class ReadCSV extends OutFieldVisualizationModule
                 outRegularField = null;
             } else {
                 try {
-                    outRegularField = CsvFieldReader.readCsvField(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(HAS_HEADER_LINE), p.get(ACTIONS), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
+                    if(p.get(MODE_1D)) {
+                        outRegularField = CsvFieldReader.readCsvField1D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(HAS_HEADER_LINE), p.get(ACTIONS_1D), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
+                    }
+                    else {
+                        outRegularField = CsvFieldReader.readCsvField2D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(ACTIONS_1D).length, p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(NUMBER_OF_COLUMNS_TO_SKIP), p.get(ACTION_2D));                        
+                    }
                 } catch (Exception ex) {
                     VisNow.get().userMessageSend(null, "Cannot create output field", ex.getMessage(), Level.ERROR);
                 }

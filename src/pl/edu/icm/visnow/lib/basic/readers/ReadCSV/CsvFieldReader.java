@@ -302,7 +302,7 @@ public class CsvFieldReader
      *
      * @param filepath            file path, cannot be null or empty
      * @param fieldDelimiter      field delimeter, cannot be null or empty
-     * @param numberOfRowsToSkip  number of rows to oskip
+     * @param numberOfRowsToSkip  number of rows to skip
      * @param headersLine         if true, then the first non-commented row in a file is used as a header line, otherwise the header line is generated using
      *                            <code>generateHeaderNames</code>
      * @param actions             list of actions performed on each column during parsing, cannot be null
@@ -311,7 +311,7 @@ public class CsvFieldReader
      *
      * @return 1D RegularField containing columns of TSV and CSV files as components
      */
-    public static RegularField readCsvField(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
+    public static RegularField readCsvField1D(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
     {
         if (filepath == null || filepath.isEmpty() || fieldDelimiter == null || fieldDelimiter.isEmpty() || actions == null || columnSelection == null || actions.length != columnSelection.length)
             return null;
@@ -535,7 +535,7 @@ public class CsvFieldReader
                     }
                     if (minLength != maxLength && la.length() != maxLength) {
                         if (la.getType() == LargeArrayType.STRING) {
-                            la = padWithEmpty((StringLargeArray)la, maxLength, EMPTY_STRING_VALUE);
+                            la = padWithEmpty((StringLargeArray) la, maxLength, EMPTY_STRING_VALUE);
                         } else {
                             la = padWithZero(la, maxLength);
                         }
@@ -550,6 +550,163 @@ public class CsvFieldReader
                 field.addComponent(da);
             }
         }
+        return field;
+    }
+
+    /**
+     * Reads and parses columns from CSV and TSV files and converts them to a 2D RegularField.
+     *
+     * @param filepath              file path, cannot be null or empty
+     * @param fieldDelimiter        field delimeter, cannot be null or empty
+     * @param nColumns              number of columns in a file
+     * @param numberOfRowsToSkip    number of rows to skip
+     * @param numberOfColumnsToSkip number of rows to skip
+     * @param action                actions performed on each column during parsing
+     *
+     * @return 2D RegularField
+     */
+    public static RegularField readCsvField2D(String filepath, String fieldDelimiter, int nColumns, int numberOfRowsToSkip, int numberOfColumnsToSkip, int action)
+    {
+        if (filepath == null || filepath.isEmpty() || fieldDelimiter == null || fieldDelimiter.isEmpty())
+            return null;
+
+        RegularField field = null;
+        long[] dims = new long[2];
+        Integer[] excludedIndices;
+        CsvParserSettings csvParserSettings = null;
+        TsvParserSettings tsvParserSettings = null;
+        String noDigitsRegex = "^(?!(\\-|\\+)?\\d+(\\.|\\,)?\\d*).*$";
+
+        if (fieldDelimiter.equals("\t")) {
+            tsvParserSettings = generateTsvSettings(numberOfRowsToSkip, false);
+        } else {
+            csvParserSettings = generateCsvSettings(fieldDelimiter, numberOfRowsToSkip, false, EMPTY_STRING_VALUE);
+        }
+        ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
+        if (action == ReadCSVShared.NOOP) {
+            columnProcessor.convertAll(new ToStringConversion(NULL_STRING_VALUE, NULL_STRING_VALUE));
+        } else if (action == ReadCSVShared.LOGIC) {
+            columnProcessor.convertAll(new ByteConversion((byte) 0, "0"));
+        } else if (action == ReadCSVShared.BYTE || action == ReadCSVShared.SHORT) {
+            columnProcessor.convertAll(new ShortConversion((short) 0, "0"));
+        } else if (action == ReadCSVShared.INT) {
+            columnProcessor.convertAll(new IntegerConversion(0, "0"));
+        } else if (action == ReadCSVShared.LONG) {
+            columnProcessor.convertAll(new LongConversion(0l, "0"));
+        } else if (action == ReadCSVShared.FLOAT) {
+            columnProcessor.convertAll(new FloatConversion(0f, "0.0"));
+        } else if (action == ReadCSVShared.DOUBLE) {
+            columnProcessor.convertAll(new DoubleConversion(0.0, "0.0"));
+        } else if (action == ReadCSVShared.FLOAT_WITH_NAN) {
+            if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                columnProcessor.convertAll(new FloatConversion(0f, "0.0"));
+            } else {
+                columnProcessor.convertAll(new RegexConversion(noDigitsRegex, Float.toString(Float.NaN)), new FloatConversion(0f, "0.0"));
+            }
+        } else if (action == ReadCSVShared.DOUBLE_WITH_NAN) {
+            if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                columnProcessor.convertAll(new DoubleConversion(0.0, "0.0"));
+            } else {
+                columnProcessor.convertAll(new RegexConversion(noDigitsRegex, Double.toString(Double.NaN)), new DoubleConversion(0.0, "0.0"));
+            }
+        } else {
+            throw new IllegalArgumentException("Invalid action " + action);
+        }
+
+        excludedIndices = new Integer[numberOfColumnsToSkip];
+        for (int i = 0; i < numberOfColumnsToSkip; i++) {
+            excludedIndices[i] = i;
+        }
+
+        try {
+            if (csvParserSettings != null) {
+                csvParserSettings.excludeIndexes(excludedIndices);
+                csvParserSettings.setProcessor(columnProcessor);
+                CsvParser parser = new CsvParser(csvParserSettings);
+                parser.parse(new File(filepath));
+            } else {
+                tsvParserSettings.excludeIndexes(excludedIndices);
+                tsvParserSettings.setProcessor(columnProcessor);
+                TsvParser parser = new TsvParser(tsvParserSettings);
+                parser.parse(new File(filepath));
+            }
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Parsing error: " + ex.getMessage());
+        }
+
+        nColumns = nColumns - numberOfColumnsToSkip;
+        dims[0] = columnProcessor.getColumn(0).size();
+        dims[1] = nColumns;
+        field = new RegularField(dims);
+        LargeArray la;
+        if (action == ReadCSVShared.NOOP) {
+            la = new StringLargeArray(dims[0] * dims[1], LargeArray.DEFAULT_MAX_STRING_LENGTH, false);
+            for (int i = 0; i < nColumns; i++) {
+                String[] column = columnProcessor.getColumn(i, String.class).toArray(new String[0]);
+                for (int j = 0; j < column.length; j++) {
+                    la.set(j * dims[1] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.LOGIC) {
+            la = new LogicLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                byte[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Byte.class).toArray(new Byte[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setByte(j * dims[1] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.BYTE) {
+            la = new UnsignedByteLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                short[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setUnsignedByte(j * dims[1] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.SHORT) {
+            la = new ShortLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                short[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setShort(j * dims[1] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.INT) {
+            la = new IntLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                int[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Integer.class).toArray(new Integer[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setInt(j * dims[1] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.LONG) {
+            la = new LongLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                long[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Long.class).toArray(new Long[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setLong(j * dims[1] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.FLOAT || action == ReadCSVShared.FLOAT_WITH_NAN) {
+            la = new FloatLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                float[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setFloat(j * dims[1] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.DOUBLE || action == ReadCSVShared.DOUBLE_WITH_NAN) {
+            la = new DoubleLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                double[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setDouble(j * dims[1] + i, column[j]);
+                }
+            }
+        } else {
+            throw new IllegalArgumentException("Invalid action " + action);
+        }
+        field.addComponent(DataArray.create(la, 1, "data"));
         return field;
     }
 

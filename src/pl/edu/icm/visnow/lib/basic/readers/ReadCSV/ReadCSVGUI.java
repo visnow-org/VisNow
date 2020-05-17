@@ -160,7 +160,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
             actionTableContent[i][0] = headerNames[i];
             actionTableContent[i][1] = firstRow[i];
             for (int j = 0; j < ReadCSVShared.ACTION_CODES.length; j++)
-                if (ReadCSVShared.ACTION_CODES[j] == p.get(ACTIONS)[i]) {
+                if (ReadCSVShared.ACTION_CODES[j] == p.get(ACTIONS_1D)[i]) {
                     actionTableContent[i][2] = ReadCSVShared.ACTION_NAMES[j];
                     break;
                 }
@@ -193,7 +193,10 @@ public class ReadCSVGUI extends javax.swing.JPanel
         SteppedComboBox comboBox = new SteppedComboBox(ReadCSVShared.ACTION_NAMES);
         comboBox.setFont(new java.awt.Font("Dialog", 0, 12));
         setUpActionsColumn(comboBox, actionTable.getColumnModel().getColumn(2));
-
+        for (String action : ReadCSVShared.ACTION_NAMES) {
+            action_2DCB.addItem(action);
+        }
+        action_2DCB.setSelectedIndex(8);
     }
 
     private void updateParameters()
@@ -214,9 +217,11 @@ public class ReadCSVGUI extends javax.swing.JPanel
                 timedataColumnIndex = i;
             }
         }
-        parameters.set(ACTIONS, actions);
+        parameters.set(ACTIONS_1D, actions);
+        parameters.set(ACTION_2D, ReadCSVShared.ACTION_CODES[action_2DCB.getSelectedIndex()]);
         parameters.set(COLUMN_SELECTION, columnSelection);
         parameters.set(TIMEDATA_COLUMN_INDEX, timedataColumnIndex);
+        parameters.set(MODE_1D, jTabbedPane1.getSelectedIndex() == 0);
         parameters.setParameterActive(true);
     }
 
@@ -292,10 +297,10 @@ public class ReadCSVGUI extends javax.swing.JPanel
             parameters.set(HEADER_NAMES, firstTwoRows.get(0));
             parameters.set(FIRST_ROW, firstTwoRows.get(1));
             int length = firstTwoRows.get(0).length;
-            if (parameters.get(ACTIONS).length != length) {
+            if (parameters.get(ACTIONS_1D).length != length) {
                 int[] actions = new int[length];
                 Arrays.fill(actions, ReadCSVShared.FLOAT_WITH_NAN);
-                parameters.set(ACTIONS, actions);
+                parameters.set(ACTIONS_1D, actions);
             }
             if (parameters.get(COLUMN_SELECTION).length != length) {
                 boolean[] columnSelection = new boolean[length];
@@ -308,8 +313,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
             }
             parameters.setParameterActive(true);
             updateGUI(parameters.getReadOnlyClone());
-        }
-        else {
+        } else {
             rowsToSkipTF.setText("0");
         }
     }
@@ -328,20 +332,31 @@ public class ReadCSVGUI extends javax.swing.JPanel
         browsePanel = new javax.swing.JPanel();
         filePathTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
         browseButton = new javax.swing.JButton();
-        headerCB = new javax.swing.JCheckBox();
         jPanel2 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         customSizePanel1 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
         delimiterTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
         autoCB = new javax.swing.JCheckBox();
-        runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        jScrollPane1 = new javax.swing.JScrollPane();
-        actionTable = new javax.swing.JTable();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         customSizePanel2 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
         rowsToSkipTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        jPanel3 = new javax.swing.JPanel();
+        headerCB = new javax.swing.JCheckBox();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        actionTable = new javax.swing.JTable();
+        jPanel4 = new javax.swing.JPanel();
+        jPanel5 = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
+        customSizePanel3 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
+        columnsToSkipTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        jPanel6 = new javax.swing.JPanel();
+        jLabel4 = new javax.swing.JLabel();
+        action_2DCB = new javax.swing.JComboBox<>();
+        filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
@@ -350,12 +365,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         filePathTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 filePathTFUserAction(evt);
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         filePathTF.addFocusListener(new java.awt.event.FocusAdapter()
@@ -393,25 +408,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(browsePanel, gridBagConstraints);
 
-        headerCB.setText("Has header line");
-        headerCB.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        headerCB.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        headerCB.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        headerCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                headerCBActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
-        add(headerCB, gridBagConstraints);
-
         jPanel2.setLayout(new java.awt.GridBagLayout());
 
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
@@ -429,12 +425,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
         delimiterTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
         delimiterTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 delimiterTFUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         delimiterTF.addFocusListener(new java.awt.event.FocusAdapter()
@@ -469,34 +465,113 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(jPanel2, gridBagConstraints);
 
+        jPanel1.setLayout(new java.awt.GridBagLayout());
+
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        jLabel1.setText("Number of rows ro skip:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        jPanel1.add(jLabel1, gridBagConstraints);
+
+        customSizePanel2.setCustomWidth(40);
+        customSizePanel2.setOverrideMinSize(true);
+        customSizePanel2.setLayout(new java.awt.GridBagLayout());
+
+        rowsToSkipTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
+        rowsToSkipTF.setText("0");
+        rowsToSkipTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
+        rowsToSkipTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                rowsToSkipTFUserChangeAction(evt);
+            }
+        });
+        rowsToSkipTF.addFocusListener(new java.awt.event.FocusAdapter()
+        {
+            public void focusGained(java.awt.event.FocusEvent evt)
+            {
+                rowsToSkipTFselectAllOnFocus(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        customSizePanel2.add(rowsToSkipTF, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        jPanel1.add(customSizePanel2, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        add(jPanel1, gridBagConstraints);
+
         runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 runButton1UserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-            }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(runButton1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        jTabbedPane1.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                jTabbedPane1StateChanged(evt);
+            }
+        });
+
+        jPanel3.setLayout(new java.awt.GridBagLayout());
+
+        headerCB.setText("Has header line");
+        headerCB.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        headerCB.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        headerCB.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        headerCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                headerCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        jPanel3.add(headerCB, gridBagConstraints);
 
         jScrollPane1.setMinimumSize(new java.awt.Dimension(300, 400));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(300, 400));
@@ -535,61 +610,106 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
-        add(jScrollPane1, gridBagConstraints);
+        jPanel3.add(jScrollPane1, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.GridBagLayout());
+        jTabbedPane1.addTab("1D", jPanel3);
 
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
-        jLabel1.setText("Number of rows ro skip:");
+        jPanel4.setLayout(new java.awt.GridBagLayout());
+
+        jPanel5.setLayout(new java.awt.GridBagLayout());
+
+        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        jLabel3.setText("Number of columns to skip:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridy = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        jPanel1.add(jLabel1, gridBagConstraints);
+        jPanel5.add(jLabel3, gridBagConstraints);
 
-        customSizePanel2.setCustomWidth(40);
-        customSizePanel2.setOverrideMinSize(true);
-        customSizePanel2.setLayout(new java.awt.GridBagLayout());
+        customSizePanel3.setCustomWidth(40);
+        customSizePanel3.setOverrideMinSize(true);
+        customSizePanel3.setLayout(new java.awt.GridBagLayout());
 
-        rowsToSkipTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
-        rowsToSkipTF.setText("0");
-        rowsToSkipTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        rowsToSkipTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        columnsToSkipTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
+        columnsToSkipTF.setText("0");
+        columnsToSkipTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
+        columnsToSkipTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
-                rowsToSkipTFUserChangeAction(evt);
-            }
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
             }
+            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+                columnsToSkipTFUserChangeAction(evt);
+            }
         });
-        rowsToSkipTF.addFocusListener(new java.awt.event.FocusAdapter()
+        columnsToSkipTF.addFocusListener(new java.awt.event.FocusAdapter()
         {
             public void focusGained(java.awt.event.FocusEvent evt)
             {
-                rowsToSkipTFselectAllOnFocus(evt);
+                columnsToSkipTFselectAllOnFocus(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        customSizePanel2.add(rowsToSkipTF, gridBagConstraints);
+        customSizePanel3.add(columnsToSkipTF, gridBagConstraints);
 
+        jPanel5.add(customSizePanel3, new java.awt.GridBagConstraints());
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        jPanel4.add(jPanel5, gridBagConstraints);
+
+        jPanel6.setLayout(new java.awt.GridBagLayout());
+
+        jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        jLabel4.setText("Action:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        jPanel6.add(jLabel4, gridBagConstraints);
+
+        action_2DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                action_2DCBActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
-        jPanel1.add(customSizePanel2, gridBagConstraints);
+        jPanel6.add(action_2DCB, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        add(jPanel1, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        jPanel4.add(jPanel6, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.weighty = 1.0;
+        jPanel4.add(filler3, gridBagConstraints);
+
+        jTabbedPane1.addTab("2D", jPanel4);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jTabbedPane1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void browseButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_browseButtonActionPerformed
@@ -678,22 +798,68 @@ public class ReadCSVGUI extends javax.swing.JPanel
         ((TextField) evt.getSource()).selectAll();
     }//GEN-LAST:event_rowsToSkipTFselectAllOnFocus
 
+    private void columnsToSkipTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_columnsToSkipTFUserChangeAction
+    {//GEN-HEADEREND:event_columnsToSkipTFUserChangeAction
+        int nColumnsToSkip = 0;
+        try {
+            nColumnsToSkip = Integer.parseInt(columnsToSkipTF.getText());
+        } catch (Exception ex) {
+            columnsToSkipTF.setText("0");
+            return;
+        }
+        if (nColumnsToSkip < 0) {
+            columnsToSkipTF.setText("0");
+            return;
+        }
+        parameters.setParameterActive(false);
+        parameters.set(NUMBER_OF_COLUMNS_TO_SKIP, nColumnsToSkip);
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_columnsToSkipTFUserChangeAction
+
+    private void columnsToSkipTFselectAllOnFocus(java.awt.event.FocusEvent evt)//GEN-FIRST:event_columnsToSkipTFselectAllOnFocus
+    {//GEN-HEADEREND:event_columnsToSkipTFselectAllOnFocus
+        ((TextField) evt.getSource()).selectAll();
+    }//GEN-LAST:event_columnsToSkipTFselectAllOnFocus
+
+    private void action_2DCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_action_2DCBActionPerformed
+    {//GEN-HEADEREND:event_action_2DCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(ACTION_2D, ReadCSVShared.ACTION_CODES[action_2DCB.getSelectedIndex()]);
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_action_2DCBActionPerformed
+
+    private void jTabbedPane1StateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jTabbedPane1StateChanged
+    {//GEN-HEADEREND:event_jTabbedPane1StateChanged
+       
+    }//GEN-LAST:event_jTabbedPane1StateChanged
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable actionTable;
+    private javax.swing.JComboBox<String> action_2DCB;
     private javax.swing.JCheckBox autoCB;
     private javax.swing.JButton browseButton;
     private javax.swing.JPanel browsePanel;
+    private pl.edu.icm.visnow.gui.swingwrappers.TextField columnsToSkipTF;
     private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel1;
     private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel2;
+    private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel3;
     private pl.edu.icm.visnow.gui.swingwrappers.TextField delimiterTF;
     private pl.edu.icm.visnow.gui.swingwrappers.TextField filePathTF;
     private javax.swing.Box.Filler filler1;
+    private javax.swing.Box.Filler filler3;
     private javax.swing.JCheckBox headerCB;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTabbedPane jTabbedPane1;
     private pl.edu.icm.visnow.gui.swingwrappers.TextField rowsToSkipTF;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton1;
     // End of variables declaration//GEN-END:variables
