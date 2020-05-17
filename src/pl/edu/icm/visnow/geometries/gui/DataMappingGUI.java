@@ -95,7 +95,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         }
 
         @Override
-        public String toString()
+        public final String toString()
         {
             return text;
         }
@@ -110,7 +110,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     {
         initComponents();
         colormappingPanels = new ComponentColormappingPanel[] {
-            blendingAlphaMapPanel, indexedPanel}; 
+            blendingAlphaMapPanel, indexedPanel};
         colorComponentPanels = new ColorComponentPanel[]{
             redComponentPanel, greenComponentPanel, blueComponentPanel,blendingSBColorComponentPanel};
         redComponentPanel.setSampleColors(Color.black, Color.RED);
@@ -118,10 +118,10 @@ public class DataMappingGUI extends javax.swing.JPanel
         blueComponentPanel.setSampleColors(Color.black, Color.BLUE);
         blendingSBColorComponentPanel.setSampleColors(Color.GRAY, Color.RED);
         transparencyEditor.setStartNullTransparencyComponent(true);
-        FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files", "jpg", "jpeg", "gif", "png", "JPG", "JPEG", "GIF", "PNG");
+        FileNameExtensionFilter allImagesFilter  = new FileNameExtensionFilter("All image files", "jpg", "jpeg", "gif", "png", "JPG", "JPEG", "GIF", "PNG");
         FileNameExtensionFilter jpegImagesFilter = new FileNameExtensionFilter("JPEG images (*.jpg, *.jpeg)", "jpg", "jpeg", "JPG", "JPEG");
-        FileNameExtensionFilter gifImagesFilter = new FileNameExtensionFilter("GIF images (*.gif)", "gif", "GIF");
-        FileNameExtensionFilter pngImagesFilter = new FileNameExtensionFilter("PNG images (*.png)", "png", "PNG");
+        FileNameExtensionFilter gifImagesFilter  = new FileNameExtensionFilter("GIF images (*.gif)", "gif", "GIF");
+        FileNameExtensionFilter pngImagesFilter  = new FileNameExtensionFilter("PNG images (*.png)", "png", "PNG");
         textureFileChooser.addChoosableFileFilter(jpegImagesFilter);
         textureFileChooser.addChoosableFileFilter(gifImagesFilter);
         textureFileChooser.addChoosableFileFilter(pngImagesFilter);
@@ -331,7 +331,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         else
             textureFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getDefaultDataPath()));
     }
-    
+
     public void setNodeCellData(boolean isNodeData, boolean isCellData)
     {
         nodeCellPanel.setVisible(isNodeData && isCellData);
@@ -352,7 +352,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         colormapLegendGUI.setParams(params.getColormapLegendParameters());
         updateDataValuesFromParams();
     }
-    
+
     public final void setInData(Field inField, DataMappingParams params)
     {
         if (params == null || inField == null)
@@ -360,7 +360,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         boolean hasCellData = false;
         if (inField instanceof IrregularField) {
             IrregularField iIF = (IrregularField)inField;
-            hasCellData = (iIF.getCellDataSchema() != null) && 
+            hasCellData = (iIF.getCellDataSchema() != null) &&
                           (iIF.getCellDataSchema().getComponentSchemas() != null) &&
                           !iIF.getCellDataSchema().getComponentSchemas().isEmpty();
         nodeCellPanel.setVisible(!(inField.getSchema().getPseudoComponentSchemas().isEmpty() &&
@@ -372,7 +372,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         setParams(params);
         if (!inField.getSchema().getComponentSchemas().isEmpty())
              params.setCellDataMapped(false);
-        else 
+        else
              params.setCellDataMapped(hasCellData);
         if (lastFieldDataSchema != null && inField.getSchema().isCompatibleWith(lastFieldDataSchema, true))
             return;
@@ -391,7 +391,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         nodeCellPanel.setVisible((inField.getSchema().getPseudoComponentSchemas().isEmpty() &&
                                   inField.getSchema().getComponentSchemas().isEmpty()) &&
                                   !inCellSet.getSchema().getComponentSchemas().isEmpty());
-        
+
         if (!inField.getSchema().getPseudoComponentSchemas().isEmpty())
            nodeCellPanel.setVisible(true);
         this.inCellSet = inCellSet;
@@ -406,7 +406,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         for (int i = 0; i < inField.getNComponents(); i++)
             if (inField.getComponent(i).isNumeric())
                 nComponents += 1;
-        
+
         for (int i = 0; i < inCellSet.getNComponents(); i++)
             if (inCellSet.getComponent(i).isNumeric())
                 nCellComps += 1;
@@ -969,7 +969,7 @@ public class DataMappingGUI extends javax.swing.JPanel
             textureFileChooser.setCurrentDirectory(new File(lastTexturePath));
         else if (VisNow.get() != null)
             textureFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(DataMappingGUI.class)));
-        
+
         if (textureFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             String path = textureFileChooser.getSelectedFile().getAbsolutePath();
             lastTexturePath = path.substring(0, path.lastIndexOf(File.separator));
@@ -1039,7 +1039,7 @@ public class DataMappingGUI extends javax.swing.JPanel
                 default:
                     throw new IllegalStateException("Mapping type: " + mappingTypeComboBox.getSelectedItem() + " not supported");
             }
-            
+
         }
     }//GEN-LAST:event_mappingTypeComboBoxUserChangeAction
 
@@ -1074,7 +1074,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         return transparencyEditor.getColorListener();
     }
 
-    public DataMappingParams getDataMappingParams() 
+    public DataMappingParams getDataMappingParams()
     {
         return params;
     }
@@ -1097,7 +1097,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         active = false;
         active = true;
     }
-    
+
     public void updateDataValuesFromParams()
     {
         params.setActive(false);
@@ -1139,7 +1139,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingAlphaMapPanel.updateDataValuesFromParams();
         params.setActive(true);
     }
-    
+
 
     @Override
     public void setEnabled(boolean enabled)
@@ -1209,5 +1209,5 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected pl.edu.icm.visnow.geometries.gui.TextureComponentPanel uComponentPanel;
     protected pl.edu.icm.visnow.geometries.gui.TextureComponentPanel vComponentPanel;
     // End of variables declaration//GEN-END:variables
-   
+
 }

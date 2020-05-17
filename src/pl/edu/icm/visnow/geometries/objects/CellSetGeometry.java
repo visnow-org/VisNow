@@ -181,7 +181,7 @@ public class CellSetGeometry extends OpenBranchGroup
     protected Color3f bgrColor = new Color3f(0, 0, 0);
     protected int[] timeRange = null;
     protected float currentT = 0;
-    private static final org.apache.log4j.Logger log = org.apache.log4j.Logger.getLogger(CellSetGeometry.class);
+    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(CellSetGeometry.class);
     protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
     protected LocalToWindow localToWindow = null;
 
@@ -202,9 +202,9 @@ public class CellSetGeometry extends OpenBranchGroup
                 return;
             }
             if (extent == RenderEvent.COLORS ||
-                    extent == RenderEvent.TRANSPARENCY ||
-                    extent == RenderEvent.TEXTURE ||
-                    extent == RenderEvent.DATA_MAP) {
+                extent == RenderEvent.TRANSPARENCY ||
+                extent == RenderEvent.TEXTURE ||
+                extent == RenderEvent.DATA_MAP) {
                 validateColorMode();
                 if (resetGeometry[currentColorMode][cMode])
                     updateGeometry();
@@ -256,7 +256,7 @@ public class CellSetGeometry extends OpenBranchGroup
 
     protected void createBoundaryNodeNormals()
     {
-        
+
         if (inField.getNormals() != null) {
             normals = inField.getNormals().getData();
             return;
@@ -319,7 +319,7 @@ public class CellSetGeometry extends OpenBranchGroup
         }
         this.cellSet = cellSet;
         nNodes = (int) inField.getNNodes();
-        
+
         if (inField.hasCells2D() || inField.hasCells3D()) {
             createBoundaryCellNormals();
             createBoundaryNodeNormals();
@@ -340,7 +340,7 @@ public class CellSetGeometry extends OpenBranchGroup
         dataMappingParams.addRenderEventListener(renderEventListener);
         updateColors();
     }
-    
+
     /**
      * Edges with dihedral angles below threshold level are removed from display,
      * nTriangles, nSegments, nPoints and n*Indices are updated.
@@ -369,7 +369,7 @@ public class CellSetGeometry extends OpenBranchGroup
                 }
             }
             else {
-                Arrays.fill(shownSegments, true);        
+                Arrays.fill(shownSegments, true);
                 nSegments = segCellArray.getNCells();
             }
         }
@@ -412,7 +412,7 @@ public class CellSetGeometry extends OpenBranchGroup
                     }
                     k += 3;
                 } catch (Exception e) {
-                    log.error("" + k + "<" + coordIndices.length + "  " + (3 * i) + "<" + nodes.length);
+                    LOGGER.error("" + k + "<" + coordIndices.length + "  " + (3 * i) + "<" + nodes.length);
                 }
             }
         }
@@ -1132,7 +1132,7 @@ public class CellSetGeometry extends OpenBranchGroup
             structureChanged = false;
         }
         updateCoords();
-        
+
         if (isPicked && params.getPickIndicator() == PresentationParams.BOX_PICK_INDICATOR ||
                        (params.getRenderingParams().getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0) {
             updateExtents();
@@ -1153,7 +1153,7 @@ public class CellSetGeometry extends OpenBranchGroup
                     }
             boxArr.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
             boxArr.setCoordinates(0, boxVerts);
-           
+
             frameShape.addGeometry(boxArr);
         }
         switch (colorMode) {

@@ -42,14 +42,15 @@ package pl.edu.icm.visnow.geometries.parameters;
 import static com.pixelmed.dicom.DicomDirectoryRecordType.image;
 import org.jogamp.java3d.utils.image.TextureLoader;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.imageio.ImageIO;
 import org.jogamp.java3d.ImageComponent2D;
 import org.jogamp.java3d.Texture;
 import org.jogamp.java3d.Texture2D;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainer;
@@ -600,6 +601,7 @@ public class DataMappingParams
         texture = (Texture2D) (tl.getTexture());
         texture.setMinFilter(Texture.NICEST);
         texture.setMagFilter(Texture.NICEST);
+        setTexture(texture);
         if (colorMode == UVTEXTURED)
             fireStateChanged(RenderEvent.TEXTURE);
     }
@@ -608,13 +610,13 @@ public class DataMappingParams
     {
         this.textureFileName = textureFileName;
         try {
-            textureImage = ImageUtils.readImage(textureFileName);
+//            textureImage = ImageUtils.readImage(textureFileName);
+            textureImage = ImageIO.read(new File(textureFileName));
         } catch (IOException ex) {
             throw new IllegalArgumentException(ex);
         }
-        if (image == null) {
+        if (textureImage == null) {
             texture = null;
-            textureImage = null;
             return;
         }
         updateTextureImage();
@@ -630,7 +632,7 @@ public class DataMappingParams
     {
         this.texture = texture;
         if (colorMode == UVTEXTURED) {
-            LOGGER.info("renderExtentChanged texture");
+            LOGGER.info("texture changed");
             fireStateChanged(RenderEvent.TEXTURE);
         }
     }
