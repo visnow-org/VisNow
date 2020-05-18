@@ -200,14 +200,14 @@ public class CsvFieldReader
             }
             if (headersLine == false) {
                 result.add(generateHeaderNames(row.length));
-                result.add(row);
+                result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             } else {
                 result.add(row);
                 row = tsvParser.parseNext();
                 if (row == null) {
                     return null;
                 }
-                result.add(row);
+                result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             }
             tsvParser.stopParsing();
             if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
@@ -233,20 +233,147 @@ public class CsvFieldReader
             }
             if (headersLine == false) {
                 result.add(generateHeaderNames(row.length));
-                result.add(row);
+                result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             } else {
                 result.add(row);
                 row = csvParser.parseNext();
                 if (row == null) {
                     return null;
                 }
-                result.add(row);
+                result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             }
             csvParser.stopParsing();
             if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
                 result.add(new String[]{csvParser.getDetectedFormat().getDelimiterString()});
             }
             return result;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Reads selected row from CSV and TSV files.
+     *
+     * @param filepath       file path, cannot be null or empty
+     * @param fieldDelimiter field delimeter, if null or empty, then it is determined automatically
+     * @param rowIndex       index of the row to read
+     *
+     *
+     * @return selected row
+     */
+    public static String[] readSelectedRow(String filepath, String fieldDelimiter, int rowIndex)
+    {
+        if (filepath == null || filepath.isEmpty())
+            return null;
+
+        String[] result;
+
+        if (fieldDelimiter != null && fieldDelimiter.equals("\t")) {
+            result = readTsvSelectedRow(filepath, rowIndex);
+        } else if (fieldDelimiter != null && !fieldDelimiter.isEmpty()) {
+            result = readCsvSelectedRow(filepath, fieldDelimiter, rowIndex);
+        } else {
+            //Try reading as TSV first
+            result = readTsvSelectedRow(filepath, rowIndex);
+            // Try reading as CSV
+            if (result == null || result.length <= 1) {
+                result = readCsvSelectedRow(filepath, fieldDelimiter, rowIndex);
+            }
+        }
+        return result;
+    }
+
+    private static String[] readTsvSelectedRow(String filepath, int rowIndex)
+    {
+        try {
+            TsvParserSettings tsvParserSettings = generateTsvSettings(Math.max(0, rowIndex), false);
+            TsvParser tsvParser = new TsvParser(tsvParserSettings);
+            tsvParser.beginParsing(new File(filepath));
+            String[] row = tsvParser.parseNext();
+            tsvParser.stopParsing();
+            if (row == null) {
+                return null;
+            }
+            return replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static String[] readCsvSelectedRow(String filepath, String fieldDelimiter, int rowIndex)
+    {
+        try {
+            CsvParserSettings csvParserSettings = generateCsvSettings(fieldDelimiter, Math.max(0, rowIndex), false, EMPTY_STRING_VALUE);
+            CsvParser csvParser = new CsvParser(csvParserSettings);
+            csvParser.beginParsing(new File(filepath));
+            String[] row = csvParser.parseNext();
+            csvParser.stopParsing();
+            if (row == null) {
+                return null;
+            }
+            return replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Reads selected column from CSV and TSV files.
+     *
+     * @param filepath       file path, cannot be null or empty
+     * @param fieldDelimiter field delimeter, if null or empty, then it is determined automatically
+     * @param columnIndex    index of the column to read
+     *
+     *
+     * @return selected column
+     */
+    public static String[] readSelectedColumn(String filepath, String fieldDelimiter, int columnIndex)
+    {
+        if (filepath == null || filepath.isEmpty())
+            return null;
+
+        String[] result;
+
+        if (fieldDelimiter != null && fieldDelimiter.equals("\t")) {
+            result = readTsvSelectedColumn(filepath, columnIndex);
+        } else if (fieldDelimiter != null && !fieldDelimiter.isEmpty()) {
+            result = readCsvSelectedColumn(filepath, fieldDelimiter, columnIndex);
+        } else {
+            //Try reading as TSV first
+            result = readTsvSelectedColumn(filepath, columnIndex);
+            // Try reading as CSV
+            if (result == null || result.length <= 1) {
+                result = readCsvSelectedColumn(filepath, fieldDelimiter, columnIndex);
+            }
+        }
+        return result;
+    }
+
+    private static String[] readTsvSelectedColumn(String filepath, int columnIndex)
+    {
+        try {
+            TsvParserSettings tsvParserSettings = generateTsvSettings(0, false);
+            ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
+            tsvParserSettings.selectIndexes(new Integer[]{columnIndex});
+            TsvParser tsvParser = new TsvParser(tsvParserSettings);
+            tsvParser.parse(new File(filepath));
+            return replaceNullEmptyHeaders(columnProcessor.getColumn(0, String.class).toArray(new String[0]), NULL_STRING_VALUE, EMPTY_STRING_VALUE);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static String[] readCsvSelectedColumn(String filepath, String fieldDelimiter, int columnIndex)
+    {
+        try {
+            CsvParserSettings csvParserSettings = generateCsvSettings(fieldDelimiter, 0, false, EMPTY_STRING_VALUE);
+            ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
+            csvParserSettings.selectIndexes(new Integer[]{columnIndex});
+            csvParserSettings.setProcessor(columnProcessor);
+            CsvParser csvParser = new CsvParser(csvParserSettings);
+            csvParser.parse(new File(filepath));
+            return replaceNullEmptyHeaders(columnProcessor.getColumn(0, String.class).toArray(new String[0]), NULL_STRING_VALUE, EMPTY_STRING_VALUE);
         } catch (Exception ex) {
             return null;
         }
@@ -635,8 +762,8 @@ public class CsvFieldReader
         }
 
         nColumns = nColumns - numberOfColumnsToSkip;
-        dims[0] = columnProcessor.getColumn(0).size();
-        dims[1] = nColumns;
+        dims[0] = nColumns;
+        dims[1] = columnProcessor.getColumn(0).size();
         field = new RegularField(dims);
         LargeArray la;
         if (action == ReadCSVShared.NOOP) {
@@ -644,7 +771,7 @@ public class CsvFieldReader
             for (int i = 0; i < nColumns; i++) {
                 String[] column = columnProcessor.getColumn(i, String.class).toArray(new String[0]);
                 for (int j = 0; j < column.length; j++) {
-                    la.set(j * dims[1] + i, column[j]);
+                    la.set(j * dims[0] + i, column[j]);
                 }
             }
         } else if (action == ReadCSVShared.LOGIC) {
@@ -652,7 +779,7 @@ public class CsvFieldReader
             for (int i = 0; i < nColumns; i++) {
                 byte[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Byte.class).toArray(new Byte[0]));
                 for (int j = 0; j < column.length; j++) {
-                    la.setByte(j * dims[1] + i, column[j]);
+                    la.setByte(j * dims[0] + i, column[j]);
                 }
             }
         } else if (action == ReadCSVShared.BYTE) {
@@ -660,7 +787,7 @@ public class CsvFieldReader
             for (int i = 0; i < nColumns; i++) {
                 short[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]));
                 for (int j = 0; j < column.length; j++) {
-                    la.setUnsignedByte(j * dims[1] + i, column[j]);
+                    la.setUnsignedByte(j * dims[0] + i, column[j]);
                 }
             }
         } else if (action == ReadCSVShared.SHORT) {
@@ -668,7 +795,7 @@ public class CsvFieldReader
             for (int i = 0; i < nColumns; i++) {
                 short[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]));
                 for (int j = 0; j < column.length; j++) {
-                    la.setShort(j * dims[1] + i, column[j]);
+                    la.setShort(j * dims[0] + i, column[j]);
                 }
             }
         } else if (action == ReadCSVShared.INT) {
@@ -676,7 +803,7 @@ public class CsvFieldReader
             for (int i = 0; i < nColumns; i++) {
                 int[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Integer.class).toArray(new Integer[0]));
                 for (int j = 0; j < column.length; j++) {
-                    la.setInt(j * dims[1] + i, column[j]);
+                    la.setInt(j * dims[0] + i, column[j]);
                 }
             }
         } else if (action == ReadCSVShared.LONG) {
@@ -684,7 +811,7 @@ public class CsvFieldReader
             for (int i = 0; i < nColumns; i++) {
                 long[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Long.class).toArray(new Long[0]));
                 for (int j = 0; j < column.length; j++) {
-                    la.setLong(j * dims[1] + i, column[j]);
+                    la.setLong(j * dims[0] + i, column[j]);
                 }
             }
         } else if (action == ReadCSVShared.FLOAT || action == ReadCSVShared.FLOAT_WITH_NAN) {
@@ -692,7 +819,7 @@ public class CsvFieldReader
             for (int i = 0; i < nColumns; i++) {
                 float[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0]));
                 for (int j = 0; j < column.length; j++) {
-                    la.setFloat(j * dims[1] + i, column[j]);
+                    la.setFloat(j * dims[0] + i, column[j]);
                 }
             }
         } else if (action == ReadCSVShared.DOUBLE || action == ReadCSVShared.DOUBLE_WITH_NAN) {
@@ -700,7 +827,7 @@ public class CsvFieldReader
             for (int i = 0; i < nColumns; i++) {
                 double[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0]));
                 for (int j = 0; j < column.length; j++) {
-                    la.setDouble(j * dims[1] + i, column[j]);
+                    la.setDouble(j * dims[0] + i, column[j]);
                 }
             }
         } else {

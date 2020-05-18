@@ -36,7 +36,11 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
 
+import java.util.Arrays;
+import java.util.List;
 import javax.swing.SwingUtilities;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.Parameters;
@@ -97,6 +101,8 @@ public class ReadCSV extends OutFieldVisualizationModule
             new Parameter<>(MODE_1D, true),
             new Parameter<>(ACTIONS_1D, new int[]{0}),
             new Parameter<>(ACTION_2D, -1),
+            new Parameter<>(ROW_LABELS_INDEX, -1),
+            new Parameter<>(COLUMN_LABELS_INDEX, -1),
             new Parameter<>(COLUMN_SELECTION, new boolean[0]),
             new Parameter<>(TIMEDATA_COLUMN_INDEX, -1),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN)
@@ -112,6 +118,9 @@ public class ReadCSV extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
+        RegularField rowLabels = null;
+        RegularField columnLabels = null;
+
         Parameters p;
         synchronized (parameters) {
             p = parameters.getReadOnlyClone();
@@ -124,11 +133,24 @@ public class ReadCSV extends OutFieldVisualizationModule
                 outRegularField = null;
             } else {
                 try {
-                    if(p.get(MODE_1D)) {
+                    if (p.get(MODE_1D)) {
                         outRegularField = CsvFieldReader.readCsvField1D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(HAS_HEADER_LINE), p.get(ACTIONS_1D), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
-                    }
-                    else {
-                        outRegularField = CsvFieldReader.readCsvField2D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(ACTIONS_1D).length, p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(NUMBER_OF_COLUMNS_TO_SKIP), p.get(ACTION_2D));                        
+                    } else {
+                        outRegularField = CsvFieldReader.readCsvField2D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(ACTIONS_1D).length, p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(NUMBER_OF_COLUMNS_TO_SKIP), p.get(ACTION_2D));
+                        String[] selectedRow = CsvFieldReader.readSelectedRow(p.get(FILENAME), p.get(FIELD_DELIMITER), p.get(ROW_LABELS_INDEX));
+                        if (selectedRow != null) {
+                            long[] dims = new long[]{selectedRow.length - p.get(NUMBER_OF_COLUMNS_TO_SKIP)};
+                            rowLabels = new RegularField(dims);
+                            DataArray da = DataArray.create(Arrays.copyOfRange(selectedRow, p.get(NUMBER_OF_COLUMNS_TO_SKIP), selectedRow.length), 1, "rowLabels");
+                            rowLabels.addComponent(da);
+                        }
+                        String[] selectedColumn = CsvFieldReader.readSelectedColumn(p.get(FILENAME), p.get(FIELD_DELIMITER), p.get(COLUMN_LABELS_INDEX));
+                        if (selectedColumn != null) {
+                            long[] dims = new long[]{selectedColumn.length - p.get(NUMBER_OF_ROWS_TO_SKIP)};
+                            columnLabels = new RegularField(dims);
+                            DataArray da = DataArray.create(Arrays.copyOfRange(selectedColumn, p.get(NUMBER_OF_ROWS_TO_SKIP), selectedColumn.length), 1, "columnLabels");
+                            columnLabels.addComponent(da);
+                        }
                     }
                 } catch (Exception ex) {
                     VisNow.get().userMessageSend(null, "Cannot create output field", ex.getMessage(), Level.ERROR);
@@ -139,6 +161,16 @@ public class ReadCSV extends OutFieldVisualizationModule
                 setOutputValue("outField", null);
             } else {
                 setOutputValue("outField", new VNRegularField(outRegularField));
+            }
+            if (rowLabels == null) {
+                setOutputValue("rowLabels", null);
+            } else {
+                setOutputValue("rowLabels", new VNRegularField(rowLabels));
+            }
+            if (columnLabels == null) {
+                setOutputValue("columnLabels", null);
+            } else {
+                setOutputValue("columnLabels", new VNRegularField(columnLabels));
             }
             progressAgent.setProgressStep(100);
             prepareOutputGeometry();

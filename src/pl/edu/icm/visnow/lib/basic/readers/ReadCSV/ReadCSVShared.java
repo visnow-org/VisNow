@@ -88,6 +88,10 @@ public class ReadCSVShared
 
     static final ParameterName<Integer> ACTION_2D = new ParameterName("Action 2D");
 
+    static final ParameterName<Integer> ROW_LABELS_INDEX = new ParameterName("Row labels index");
+
+    static final ParameterName<Integer> COLUMN_LABELS_INDEX = new ParameterName("Column labels index");
+
     static final ParameterName<boolean[]> COLUMN_SELECTION = new ParameterName("Column selection");
 
     static final ParameterName<Integer> TIMEDATA_COLUMN_INDEX = new ParameterName("Timedata column index");
