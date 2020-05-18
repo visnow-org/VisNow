@@ -54,7 +54,6 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterProxy;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
@@ -111,6 +110,8 @@ public class Isosurface extends OutFieldVisualizationModule
     protected SmoothTriangulation smoother = new SmoothTriangulation();
     protected IsosurfaceEngine isosurfaceEngine;
     protected int stateStatus = 0;
+    protected int fastRenderLimit = 1000;
+//    protected int fastRenderLimit = 2 << (2 * VisNow.get().getMainConfig().getPerformance() + 13);
 
     private int runQueue = 0;
 
@@ -226,7 +227,6 @@ public class Isosurface extends OutFieldVisualizationModule
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
             alternateField = null;
-            int fastRenderLimit = 2 << (2 * VisNow.get().getMainConfig().getPerformance() + 13);
             if (inField instanceof RegularField &&
                 outIrregularField.getNNodes() > fastRenderLimit) {
                 int d = (int)(Math.sqrt((float)outIrregularField.getNNodes() / fastRenderLimit));

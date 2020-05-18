@@ -75,12 +75,14 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     protected FieldGeometry fieldGeometry            = null;
     protected RegularField outRegularField           = null;
     protected RegularFieldGeometry regularFieldGeometry;
+
     protected IrregularField outIrregularField       = null;
     protected IrregularFieldGeometry irregularFieldGeometry;
 
     protected FieldGeometry alternateFieldGeometry   = null;
     protected RegularField alternateRegularField     = null;
     protected RegularFieldGeometry alternateRegularFieldGeometry;
+
     protected IrregularField alternateIrregularField = null;
     protected IrregularFieldGeometry alternateIrregularFieldGeometry;
 
@@ -178,15 +180,12 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 
         presentationParams.setInField(outField);
         if (outField instanceof RegularField) {
-            boolean isVolumeRenderable = false;
+            boolean isVolumeRenderable = outRegularField.getDimNum() == 3 && !outRegularField.hasCoords();
             outIrregularField = null;
             outRegularField = (RegularField) outField;
-            int dimCount = outRegularField.getDimNum();
-            if (dimCount == 3 && !outRegularField.hasCoords()) {
+            if (isVolumeRenderable)
                 dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
-                isVolumeRenderable = true;
-            }
-            if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != dimCount)
+            if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != outRegularField.getDimNum())
                 regularFieldGeometry = RegularFieldGeometry.create(outRegularField, presentationParams);
             regularFieldGeometry.setIgnoreUpdate(true);
             if (!presentationParamString.isEmpty())
