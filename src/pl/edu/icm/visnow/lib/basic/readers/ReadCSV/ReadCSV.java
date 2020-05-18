@@ -150,6 +150,11 @@ public class ReadCSV extends OutFieldVisualizationModule
                             columnLabels = new RegularField(dims);
                             DataArray da = DataArray.create(Arrays.copyOfRange(selectedColumn, p.get(NUMBER_OF_ROWS_TO_SKIP), selectedColumn.length), 1, "columnLabels");
                             columnLabels.addComponent(da);
+                            float[][] affine = columnLabels.getAffine();
+                            affine[0][0] = 0;
+                            affine[0][1] = 1;
+                            affine[0][2] = 0;
+                            columnLabels.setAffine(affine);
                         }
                     }
                 } catch (Exception ex) {
