@@ -402,11 +402,8 @@ public class PointFieldRenderingParams
 
     public Color getColor()
     {
-        if (color != null) {
-            Color3f c = new Color3f();
-            appearance.getColoringAttributes().getColor(c);
-            return c.get();
-        }
+        if (color != null)
+            return color;
         return Color.LIGHT_GRAY;
     }
 
