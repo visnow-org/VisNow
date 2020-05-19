@@ -121,10 +121,10 @@ public class ComponentFeature implements Cloneable
     {
         this(false, false, false, false, false, false);
     }
-    
-    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames, 
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, 
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate, 
+
+    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
         this.preferedItemNames = preferedItemNames;
@@ -137,13 +137,13 @@ public class ComponentFeature implements Cloneable
         this.continuousUpdate = continuousUpdate;
         this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
     }
-    
-    public ComponentFeature(boolean pseudoComponentsAllowed, 
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly, 
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate, 
+
+    public ComponentFeature(boolean pseudoComponentsAllowed,
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly, 
+        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
 
@@ -151,30 +151,30 @@ public class ComponentFeature implements Cloneable
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly, 
+        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
-    
+
     public ComponentFeature(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
-        this(false, numericsOnly, scalarsOnly, vectorsOnly, 
+        this(false, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate);
     }
-    
+
     public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
-        this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly, 
+        this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
     public ComponentFeature clone()
     {
-        ComponentFeature cloned = new ComponentFeature(pseudoComponentsAllowed, preferedItemNames, 
+        ComponentFeature cloned = new ComponentFeature(pseudoComponentsAllowed, preferedItemNames,
                                                        numericsOnly, scalarsOnly, vectorsOnly,
-                                                       addNull, prefereNull, continuousUpdate, 
+                                                       addNull, prefereNull, continuousUpdate,
                                                        preferredExtentChangeBehavior);
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);
@@ -335,7 +335,7 @@ public class ComponentFeature implements Cloneable
     {
        this.preferredExtentChangeBehavior = policy;
     }
-    
+
     public ComponentFeature policy(PreferredExtentChangeBehavior policy)
     {
        this.preferredExtentChangeBehavior = policy;
@@ -377,7 +377,7 @@ public class ComponentFeature implements Cloneable
         this.containerSchema = containerSchema;
         int nNewAcceptableComponents = 0;
 
-// generating new list of acceptable components and pseudocomponents names (see isSchemaAcceptable() condition        
+// generating new list of acceptable components and pseudocomponents names (see isSchemaAcceptable() condition
         String[] newAcceptableComponentNames
             = new String[containerSchema.getNComponents() +
             containerSchema.getNPseudoComponents() + 1];
@@ -471,8 +471,9 @@ public class ComponentFeature implements Cloneable
             componentMin = componentPhysMin = 0;
             componentMax = componentPhysMax = 1;
         } else {
-            if (ui != null)
+            if (ui != null) {
                 ui.setSelectedName(daSchema.getName());
+            }
             componentSchema = daSchema;
             componentMin = (float) daSchema.getPreferredMinValue();
             componentMax = (float) daSchema.getPreferredMaxValue();

@@ -159,17 +159,11 @@ public class TestField extends OutFieldVisualizationModule
         outRegularField.setName("Test regular field");
         GeometryType geometryType = parameters.get(GEOMETRY);
         if (geometryType == CURVILINEAR_GEOM && dimNum == 3) 
-            outRegularField.setCoords(
-                    new FloatLargeArray(
-                            TestField3DCore.createCurvilinearCoords(resolution, dims)), 0);
+            outRegularField.setCoords(TestField3DCore.createCurvilinearCoords(resolution, dims), 0);
         else if (geometryType == RADIAL_GEOM && dimNum == 2)
-            outRegularField.setCoords(
-                    new FloatLargeArray(
-                            TestField2DCore.createRadialCoords(resolution, dims)), 0);
+            outRegularField.setCoords(TestField2DCore.createRadialCoords(resolution, dims), 0);
         else if (geometryType == SPHERICAL_GEOM && dimNum == 2)
-            outRegularField.setCoords(
-                    new FloatLargeArray(
-                            TestField2DCore.createSphericalCoords(resolution, dims)), 0);
+            outRegularField.setCoords(TestField2DCore.createSphericalCoords(resolution, dims), 0);
         else {
             float[][] affine = new float[4][3];
             for (float[] aff : affine)

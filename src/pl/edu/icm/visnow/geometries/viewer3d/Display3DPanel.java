@@ -87,11 +87,11 @@ import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRendere
 import pl.edu.icm.visnow.geometries.viewer3d.lights.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
-import pl.edu.icm.visnow.lib.utils.YUVSaver;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.objects.generics.Switchable;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.Camera;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
@@ -260,8 +260,7 @@ public class Display3DPanel
     protected boolean storingJPEG = false;
     protected boolean storingPNG = false;
     protected boolean storingFrames = false;
-    protected boolean yuv = false;
-    protected YUVSaver yuvSaver = null;
+
     /**
      * Display control UI
      */
@@ -467,11 +466,9 @@ public class Display3DPanel
                     fireFrameRendered();
                 }
                 if (storingFrames) {
-                    if (storingJPEG) {
+                    if (storingJPEG || storingPNG) {
                         writeImage(new File(controlsPanel.getMovieCreationPanel().getCurrentFrameFileName()));
-                    } else {
-                        writeYUV(controlsPanel.getMovieCreationPanel().getGenericFrameFileName());
-                    }
+                    } 
                 }
             }
         };
@@ -1350,7 +1347,7 @@ public class Display3DPanel
 
     public void setBackgroundColor(Color c)
     {
-        bgColor = new Color3f(c);
+        bgColor = ColorMapper.convertColorToColor3f(c);
         bg.setImage(null);
         bg.setColor(bgColor);
         myFog.setColor(bgColor);
@@ -1429,7 +1426,7 @@ public class Display3DPanel
     @Override
     public Color getBackgroundColor()
     {
-        return bgColor.get();
+        return ColorMapper.convertColor3fToColor(bgColor);
     }
 
     public void reset()
@@ -1667,41 +1664,6 @@ public class Display3DPanel
         fireFrameRendered();
     }
 
-    public void writeYUV(String genericFileName)
-    {
-        if (offScreenCanvas == null) {
-            fireFrameRendered();
-            return;
-        }
-        offScreenRenderDone = false;
-        offScreenCanvas.renderOffScreenBuffer();
-        if (!storingFrames)
-            offScreenCanvas.waitForOffScreenRendering();
-        while (!offScreenRenderDone)
-            try {
-                wait(10);
-            } catch (InterruptedException c) {
-            }
-        int[] content = null;
-        content = im.getData().getPixels(0, 0, im.getWidth(), im.getHeight(), content);
-        boolean doWrite = false;
-        testcol:
-        for (int k = 0; k < 3; k++) {
-            int cont = content[k];
-            for (int i = k; i < content.length; i += 3)
-                if (content[i] != cont) {
-                    doWrite = true;
-                    break testcol;
-                }
-        }
-        if (doWrite) {
-            if (yuvSaver == null || yuvSaver.getHeight() != im.getHeight() || yuvSaver.getWidth() != im.getWidth())
-                yuvSaver = new YUVSaver(im.getWidth(), im.getHeight(), genericFileName);
-            yuvSaver.saveEncoded(im, controlsPanel.getMovieCreationPanel().getCurrentFrameNumber());
-        }
-        fireFrameRendered();
-    }
-
     public void setFogActive(boolean active)
     {
         if (active) {
@@ -1883,10 +1845,6 @@ public class Display3DPanel
         }
     }
 
-    public void setSaveYUV(boolean saveYUV)
-    {
-        yuv = saveYUV;
-    }
 
     public void setTitles(ArrayList<Title> titles)
     {
@@ -2774,7 +2732,7 @@ public class Display3DPanel
 
     protected void fireBgrColorChanged()
     {
-        ColorEvent e = new ColorEvent(this, bgColor.get());
+        ColorEvent e = new ColorEvent(this, ColorMapper.convertColor3fToColor(bgColor));
         for (ColorListener l : bgrColorListeners) {
             l.colorChoosen(e);
         }

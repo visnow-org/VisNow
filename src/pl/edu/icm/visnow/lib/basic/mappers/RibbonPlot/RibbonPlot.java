@@ -212,8 +212,8 @@ public class RibbonPlot extends OutFieldVisualizationModule
             normalVector[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
             normalVector[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
             normalVector[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];
-            float r = (float) (sqrt(normalVector[0] * normalVector[0] + 
-                                    normalVector[1] * normalVector[1] + 
+            float r = (float) (sqrt(normalVector[0] * normalVector[0] +
+                                    normalVector[1] * normalVector[1] +
                                     normalVector[2] * normalVector[2]));
             for (int i = 0; i < normalVector.length; i++)
                 normalVector[i] *= params.getScale() / r;
@@ -222,7 +222,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
                 transverseDir = affine[1];
             else
                 transverseDir = affine[0];
-            
+
             for (int i = 0, m = 0; i < inDims[1]; i++) {
                 dataRow = inField.getComponent(params.getComponent()).getCurrent1DFloatSlice(i * inDims[0], inDims[0], 1).getData();
                 for (int j = 0, k = 0; j < inDims[0]; j++)
@@ -230,13 +230,13 @@ public class RibbonPlot extends OutFieldVisualizationModule
                         baseCoords[k] = affine[3][l] + i * affine[1][l] + j * affine[0][l];
                         tCoords[k] = baseCoords[k] + normalVector[l] * (dataRow[j] - base);
                     }
-                if (ribbon) 
-                    for (int j = 0, k = 0; j < inDims[0]; j++, m += 6) 
+                if (ribbon)
+                    for (int j = 0, k = 0; j < inDims[0]; j++, m += 6)
                         for (int l = 0; l < 3; l++, k++) {
                             coords[m +     l] = tCoords[k] - .5f * transverseDir[l];
                             coords[m + 3 + l] = tCoords[k] + .5f * transverseDir[l];
                     }
-                else 
+                else
                     for (int j = 0, l = 0; j < inDims[0]; j++, m += 6, l += 3) {
                         System.arraycopy(baseCoords, l, coords, m,     3);
                         System.arraycopy(tCoords,    l, coords, m + 3, 3);
@@ -281,20 +281,20 @@ public class RibbonPlot extends OutFieldVisualizationModule
                     for (int l = 0; l < 3; l++, k++) {
                         tCoords[3 * j + l] = baseCoords[k] + s * normals[k];
                         if (ribbon)
-                            uCoords[3 * j + l] = scale * (baseCoords[k + plusOff] - baseCoords[k + minusOff] + 
+                            uCoords[3 * j + l] = scale * (baseCoords[k + plusOff] - baseCoords[k + minusOff] +
                                                      s *    (normals[k + plusOff] -    normals[k + minusOff]));
                     }
                 }
                 if (ribbon) {
-                    for (int j = 0; j < 3 * inDims[0]; m += 6) 
+                    for (int j = 0; j < 3 * inDims[0]; m += 6)
                         for (int l = 0; l < 3; l++, j++) {
                             coords[m +     l] = tCoords[j] - .5f * uCoords[j];
                             coords[m + 3 + l] = tCoords[j] + .5f * uCoords[j];
                         }
-                } else 
-                    for (int j = 0, l = 0; j < inDims[0]; j++,  m += 6, l += 3) 
+                } else
+                    for (int j = 0, l = 0; j < inDims[0]; j++,  m += 6, l += 3)
                         System.arraycopy(tCoords, l, coords, m + 3, 3);
-                    
+
             }
             if (!ribbon)
                 for (int i = 0; i < baseCoords.length; i += 3)
@@ -351,7 +351,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
         outField = outIrregularField;
         float[][] phExts = new float[2][3];
-        float[][] exts = outField.getPreferredExtents();
+        float[][] exts = outField.getExtents();
         float[][] boxAffine = new float[4][3];
         for (int i = 0; i < 3; i++) {
             boxAffine[3][i] = exts[0][i];
@@ -361,12 +361,11 @@ public class RibbonPlot extends OutFieldVisualizationModule
             }
         }
         outBox.setAffine(boxAffine);
-        
         for (int i = 0; i < 2; i++)
             System.arraycopy(exts[i], 0, phExts[i], 0, 2);
         phExts[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMinValue();
         phExts[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMaxValue();
-        outBox.setPreferredExtents(outBox.getPreferredExtents(), phExts);
+        outBox.setPreferredExtents(exts, phExts);
         if (outBox.getNComponents() == 0) {
             outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
         }

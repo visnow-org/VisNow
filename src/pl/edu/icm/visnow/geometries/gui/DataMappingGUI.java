@@ -83,7 +83,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected boolean showNodeCellPanel = true;
     private static final String TEXTURE_FILE_PROPERTY = "visnow.paths.data.last.pl.edu.icm.visnow.geometries.gui.DataMappingGUI";
 
-    private static enum MappingType
+    public static enum MappingType
     {
         INDEXED("Indexed"), RGB("RGB"), Textured("Textured");
 
@@ -187,6 +187,13 @@ public class DataMappingGUI extends javax.swing.JPanel
     {
         panelsUpdateMappingTypeSelection();
         panelsUpdateBlendingSelection();
+    }
+
+    public void panelsUpdateMappingTypeSelection(MappingType mapping_type)
+    {
+        indexedPanel.setVisible(mapping_type == MappingType.INDEXED);
+        rgbPanel.setVisible(mapping_type == MappingType.RGB);
+        texturePanel.setVisible(mapping_type == MappingType.Textured);
     }
 
     private void panelsUpdateMappingTypeSelection()
@@ -1140,6 +1147,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         params.setActive(true);
     }
 
+    public void setTransparencyControlsVisible(boolean visible)
+    {
+        transparencyEditor.setVisible(visible);
+        transparencySectionHeader.setVisible(visible);
+    }
 
     @Override
     public void setEnabled(boolean enabled)

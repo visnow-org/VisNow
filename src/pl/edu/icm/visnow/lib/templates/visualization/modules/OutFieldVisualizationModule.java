@@ -39,15 +39,16 @@
 package pl.edu.icm.visnow.lib.templates.visualization.modules;
 
 import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.FieldSchema;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.visnow.engine.core.Output;
 import pl.edu.icm.visnow.engine.main.ModuleSaturation;
 import pl.edu.icm.visnow.geometries.events.ProjectionEvent;
-import pl.edu.icm.visnow.geometries.events.ProjectionListener;
 import pl.edu.icm.visnow.geometries.objects.*;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
@@ -78,6 +79,9 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 
     protected IrregularField outIrregularField       = null;
     protected IrregularFieldGeometry irregularFieldGeometry;
+
+    protected PointField outPointField               = null;
+    protected PointFieldGeometry pointFieldGeometry;
 
     protected FieldGeometry alternateFieldGeometry   = null;
     protected RegularField alternateRegularField     = null;
@@ -151,6 +155,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             return;
         }
         presentationParams.setActive(false);
+        presentationParams.setInField(outField);
         String presentationParamString = "";
         if (parameters.getParameter(PresentationParams.VNA_PARAMETER_NAME.getName()) != null)
             presentationParamString = parameters.get(PresentationParams.VNA_PARAMETER_NAME);
@@ -161,7 +166,9 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         if (outField instanceof IrregularField) {
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
-            IrregularFieldGeometryUtilities.generateDisplayData(outIrregularField);
+            outPointField = null;
+            for (CellSet cs : outIrregularField.getCellSets())
+                cs.generateDisplayData(outIrregularField.getCurrentCoords());
             irregularFieldGeometry.setIgnoreUpdate(true);
             irregularFieldGeometry.setData(outIrregularField, presentationParamString);
             irregularFieldGeometry.setIgnoreUpdate(false);
@@ -198,6 +205,27 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                         ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
+
+        if (outField instanceof PointField) {
+            outPointField = (PointField)outField;
+            outIrregularField = null;
+            outRegularField = null;
+            pointFieldGeometry = new PointFieldGeometry("", presentationParams);
+            pointFieldGeometry.setIgnoreUpdate(true);
+            if (!presentationParamString.isEmpty())
+                presentationParams.restorePassivelyValuesFrom(presentationParamString);
+            pointFieldGeometry.setRenderingParams(renderingParams);
+            presentationParams.setInField(outPointField);
+            pointFieldGeometry.setField(outPointField);
+            pointFieldGeometry.createGeometry(outPointField);
+            fieldGeometry = pointFieldGeometry;
+            ui.getPresentationGUI().getRenderingGUI().setPointFieldRenderingParams(presentationParams.getPointFieldParams());
+            pointFieldGeometry.setIgnoreUpdate(false);
+        }
+
+        ui.getPresentationGUI().getDataMappingGUI().setTransparencyControlsVisible(!(outField instanceof PointField));
+
+//        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
 
         SwingInstancer.swingRunLater(() -> {ui.showPresentation();});
         presentationParams.setActive(true);
@@ -268,6 +296,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                     presentationParams.getRenderingParams().setDisplayMode(RenderingParams.EDGES);
                     break;
             }
+        } else if (outField instanceof PointField) {
+            presentationParams.getRenderingParams().setDisplayMode(RenderingParams.NODES);
         }
 
     }

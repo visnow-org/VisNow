@@ -97,7 +97,7 @@ public class IrregularFieldWriter extends FieldWriter
                  replaceAll("\\.", "").replaceAll("=", "").
                  replaceAll(":", "");
     }
-    
+
     private void writeCellSetBinary(CellSet cellSet, PrintWriter headerWriter, MemoryMappedFileWriter largeContentOutput) throws Exception
     {
         String setName = clean(cellSet.getName());
@@ -130,7 +130,7 @@ public class IrregularFieldWriter extends FieldWriter
         headerWriter.println("skip 1");
         contentWriter.println(setName);
         CellType[] cellTypes = Cell.getProperCellTypes();
-        for (CellType cellType : cellTypes) 
+        for (CellType cellType : cellTypes)
             if (cellSet.getCellArray(cellType) != null) {
                 headerWriter.println("skip 2");
                 CellArray cellArray = cellSet.getCellArray(cellType);
@@ -162,7 +162,7 @@ public class IrregularFieldWriter extends FieldWriter
             }
         if (cellSet.getNComponents() > 0)
             WriteContainer.writeASCII(cellSet, setName, headerWriter, contentWriter);
-    } 
+    }
 
     @Override
     public boolean writeField()
@@ -193,23 +193,19 @@ public class IrregularFieldWriter extends FieldWriter
                 }
             }
             headerWriter.println();
+            String unitString = VisNowFieldWriter.createUnitString(irregularField);
+            if (unitString != null)
+                headerWriter.println(unitString);
             float[][] userExtents = irregularField.getPreferredPhysicalExtents();
-            if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3) {
-                String[] cu = inField.getCoordsUnits();
-                headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
-                headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
-                headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
-            } else {
-                headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
-                headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
-                headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
-            }
+            headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
+            headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
+            headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
             WriteContainer.writeHeader(inField, headerWriter);
             if (ascii) {
                 fileDescriptionWriter.println("file \"" + dataFile.getName() + "\" ascii col");
                 contentWriter = new PrintWriter(new FileOutputStream(dataFile));
                 if (!WriteContainer.writeASCII(inField, "", fileDescriptionWriter, contentWriter)) {
-                    if (headerWriter != null) 
+                    if (headerWriter != null)
                         headerWriter.close();
                     fileDescriptionWriter.close();
                     contentWriter.close();
@@ -218,15 +214,15 @@ public class IrregularFieldWriter extends FieldWriter
             } else {
                 fileDescriptionWriter.println("file \"" + dataFile.getName() + "\" binary");
                 largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(dataFile, "rw"));
-                if (!WriteContainer.writeBinary(inField, null, fileDescriptionWriter, largeContentOutput)) {
-                    if (headerWriter != null) 
+                if (!WriteContainer.writeBinary(inField, "", fileDescriptionWriter, largeContentOutput)) {
+                    if (headerWriter != null)
                         headerWriter.close();
                     fileDescriptionWriter.close();
                     largeContentOutput.close();
                     return false;
                 }
             }
-            
+
             for (CellSet cellSet : irregularField.getCellSets()) {
                 int nData = 0;
                 if (cellSet.getNComponents() > 0)
@@ -251,11 +247,11 @@ public class IrregularFieldWriter extends FieldWriter
                                                 cellArray.getNCells());
                     }
                 }
-                if (nData != 0) 
+                if (nData != 0)
                     WriteContainer.writeHeader(cellSet, headerWriter);
-                    if (ascii) 
+                    if (ascii)
                         writeCellSetASCII(cellSet, fileDescriptionWriter, contentWriter);
-                    else 
+                    else
                         writeCellSetBinary(cellSet, fileDescriptionWriter, largeContentOutput);
             }
             fileDescriptionWriter.close();

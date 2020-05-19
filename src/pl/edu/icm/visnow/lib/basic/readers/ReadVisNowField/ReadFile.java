@@ -226,10 +226,11 @@ public class ReadFile implements Runnable
                             FilePartSchema fps = timestepSchema.getSection(section);
                             if (fps instanceof SkipSchema)
                                 Skip.skip((SkipSchema) fps, input);
-                            if (fps instanceof FileSectionSchema)
+                            if (fps instanceof FileSectionSchema) {
                                 sectionReader.setSectionSchema((FileSectionSchema) fps, stime + iStep * dt, fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
-                            if (sectionReader.readSection() > 1)
-                                break time_loop;
+                                if (sectionReader.readSection() > 1)
+                                    break time_loop;
+                            }
                             currentPart += 1;
                             if(progressAgent != null) progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
                         }

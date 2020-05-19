@@ -3,7 +3,7 @@
 <module name="test points" class="TestPoints">
     <testdata/>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNPointField">
         </output>
         <geometryOutput/>
     </outputs>

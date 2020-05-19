@@ -92,11 +92,13 @@ public class ScaleCells extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
+                if (inIrregularField == null)
+                    return;
                 if (parameters.get(ADJUSTING)) {
                     scale = parameters.get(SCALE);
-                    updateOutCoords(outIrregularField.getCurrentCoords() == null ? null : 
-                                    outIrregularField.getCurrentCoords().getData(), 
-                                    outIrregularField.getNormals() == null ? null : 
+                    updateOutCoords(outIrregularField.getCurrentCoords() == null ? null :
+                                    outIrregularField.getCurrentCoords().getData(),
+                                    outIrregularField.getNormals() == null ? null :
                                     outIrregularField.getNormals().getData());
                 }
                 else
@@ -251,7 +253,8 @@ public class ScaleCells extends OutFieldVisualizationModule
             //1. get new field
             VNField input = ((VNField) getInputFirstValue("inField"));
             Field newInField = input.getField();
-            boolean isDifferentField = !isFromVNA() && (inField == null || inField.getTimestamp() != newInField.getTimestamp());
+            boolean isDifferentField = !isFromVNA() && (inField == null ||
+                    inField.getTimestamp() != newInField.getTimestamp());
             inField = newInField;
 
             //2. validate parameters
@@ -260,7 +263,7 @@ public class ScaleCells extends OutFieldVisualizationModule
             //3. update GUI
             notifyGUIs(p, isFromVNA() || isDifferentField, false);
 
-            //4. compute 
+            //4. compute
             if (inField instanceof RegularField) {
                 RegularField regularInField = (RegularField) inField;
                 int[] dims = regularInField.getDims();
@@ -359,8 +362,11 @@ public class ScaleCells extends OutFieldVisualizationModule
                 inIrregularField.addCellSet(cs);
                 for (DataArray da : inField.getComponents())
                     inIrregularField.addComponent(da.cloneShallow());
-            } else {
+            }
+            else if (inField instanceof IrregularField)
                 inIrregularField = (IrregularField) inField;
+            else {
+                return;
             }
             outObj.clearAllGeometry();
             outGroup = null;

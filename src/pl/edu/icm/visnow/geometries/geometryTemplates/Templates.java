@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -316,11 +316,11 @@ public class Templates
                 verts[i] = normals[i] = 0;
             for (int i = 0; i < n + 1; i++) {
                 double phi = -2. * (PI * i) / n;
-                verts[6 * i] = verts[6 * i + 3] = (float) (cos(phi));
+                verts[6 * i]     = verts[6 * i + 3] = (float) (cos(phi));
                 verts[6 * i + 1] = verts[6 * i + 4] = (float) (sin(phi));
                 verts[6 * i + 2] = 0;
                 verts[6 * i + 5] = 1;
-                normals[6 * i] = normals[6 * i + 1] = (float) (cos(phi));
+                normals[6 * i]     = normals[6 * i + 3] = (float) (cos(phi));
                 normals[6 * i + 1] = normals[6 * i + 4] = (float) (sin(phi));
                 normals[6 * i + 2] = normals[6 * i + 5] = 0;
             }

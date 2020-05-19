@@ -190,7 +190,7 @@ public class GUI extends javax.swing.JPanel
         infoLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         infoLabel.setForeground(new java.awt.Color(0, 0, 0));
         infoLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        infoLabel.setText("<html> Select point to annotate by ctrl-click on any visible obiect<p>or use click-drag-click point positioning</html>\n");
+        infoLabel.setText("<html> Select point to annotate by ctrl-shift-click on any visible obiect<p>or use click-drag-shift-click point positioning</html> ");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;

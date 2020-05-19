@@ -39,6 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.gui;
 
+import java.awt.Color;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.swing.JFrame;
@@ -47,6 +48,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 
 /**
@@ -180,7 +182,7 @@ public class ComponentColormappingPanel extends javax.swing.JPanel
 
     private void colorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorEditorStateChanged
     {//GEN-HEADEREND:event_colorEditorStateChanged
-        map.setDefaultColor(new Color3f(colorEditor.getColor()));
+        map.setDefaultColor(ColorMapper.convertColorToColor3f(colorEditor.getColor()));
     }//GEN-LAST:event_colorEditorStateChanged
 
     public void updateComponent()

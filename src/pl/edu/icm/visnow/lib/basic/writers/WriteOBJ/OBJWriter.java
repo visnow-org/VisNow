@@ -300,9 +300,9 @@ public class OBJWriter extends FilterWriter
     {
         if (node instanceof Group) {
             // Write all children
-            Enumeration enumeration = ((Group) node).getAllChildren();
-            while (enumeration.hasMoreElements()) {
-                writeNode(parent, (Node) enumeration.nextElement(), nodeName);
+            Iterator<Node> enumeration = ((Group) node).getAllChildren();
+            while (enumeration.hasNext()) {
+                writeNode(parent, (Node) enumeration.next(), nodeName);
             }
         } else if (node instanceof Shape3D) {
             Shape3D shape = (Shape3D) node;

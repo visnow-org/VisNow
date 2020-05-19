@@ -40,6 +40,7 @@ package pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow;
 
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -52,6 +53,7 @@ import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizati
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNGeometryObject;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
@@ -260,15 +262,22 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 if (outField instanceof RegularField) {
                     setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
                     setOutputValue("outIrregularField", null);
-                } else {
+                    setOutputValue("outPointField", null);
+                } else if (outField instanceof IrregularField) {
                     setOutputValue("outRegularField", null);
                     setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+                    setOutputValue("outPointField", null);
+                } else if (outField instanceof PointField) {
+                    setOutputValue("outRegularField", null);
+                    setOutputValue("outIrregularField", null);
+                    setOutputValue("outPointField", new VNPointField((PointField)outField));
                 }
 
             } else {
                 outField = null;
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", null);
             }
 
             //create default presentation of outField

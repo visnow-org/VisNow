@@ -1313,7 +1313,7 @@ public class CellSetGeometry extends OpenBranchGroup
         @Override
         public void colorChoosen(ColorEvent e)
         {
-            bgrColor = new Color3f(e.getSelectedColor());
+            bgrColor = ColorMapper.convertColorToColor3f(e.getSelectedColor());
             if (renderingParams.getShadingMode() == RenderingParams.BACKGROUND) {
                 boolean detach = CellSetGeometry.this.postdetach();
                 renderingParams.setDiffuseColor(bgrColor);

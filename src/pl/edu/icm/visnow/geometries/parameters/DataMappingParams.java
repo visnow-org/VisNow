@@ -56,7 +56,10 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
+import pl.edu.icm.visnow.geometries.gui.DataMappingGUI.MappingType;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
@@ -314,6 +317,30 @@ public class DataMappingParams
         else
             transparencyParams.setContainerSchema(dataContainerSchema);
         transparencyParams.setActive(true);
+        String[] cNames = new String[dataContainerSchema.getNComponents()];
+        for (int i = 0; i < cNames.length; i++)
+            cNames[i] = dataContainerSchema.getComponentSchema(i).getName();
+        if (StringUtils.findRGB(cNames).length == 3) {
+            colorMode = RGB;
+            int[] col = StringUtils.findRGB(cNames);
+            DataArraySchema rSchema = dataContainerSchema.getComponentSchema(col[0]);
+            redParams.setDataComponent(col[0],   (float)rSchema.getPhysMinValue(), (float)rSchema.getPhysMaxValue());
+            DataArraySchema gSchema = dataContainerSchema.getComponentSchema(col[1]);
+            greenParams.setDataComponent(col[1], (float)gSchema.getPhysMinValue(), (float)gSchema.getPhysMaxValue());
+            DataArraySchema bSchema = dataContainerSchema.getComponentSchema(col[2]);
+            blueParams.setDataComponent(col[2],  (float)bSchema.getPhysMinValue(), (float)bSchema.getPhysMaxValue() );
+            if (gui != null)
+                gui.panelsUpdateMappingTypeSelection(MappingType.RGB);
+        }
+        else
+            for (int i = 0; i < cNames.length; i++)
+                if (cNames[i].toLowerCase().contains("gray") || cNames[i].toLowerCase().contains("grey")) {
+                    colorMode = COLORMAPPED;
+                    colorMap0.setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
+                    colorMap0.getComponentRange().setComponentSchema(i);
+                    colorMap0.getComponentRange().setLowUp(0, 255);
+                }
+
         setActive(true);
     }
 

@@ -15,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -55,6 +55,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LongLargeArray;
 import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -66,6 +67,7 @@ import static pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator.ComponentC
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.utils.expressions.ArrayExpressionParser;
@@ -77,7 +79,7 @@ import pl.edu.icm.visnow.system.utils.usermessage.Level;
  *
  ** @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM
  * modified by:
- * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
+ * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM
  *
  */
 public class ComponentCalculator extends OutFieldVisualizationModule
@@ -93,7 +95,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     public static OutputEgg[] outputEggs = null;
 
     private int runQueue = 0;
-    private int[][] linesRemap; 
+    private int[][] linesRemap;
     private String preamble = "";
 
     public ComponentCalculator()
@@ -192,37 +194,11 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             }
 
             parameters.set(INPUT_ALIASES, aliasesToValidate);
-//            if (inField != null) {
-//                StringBuilder preambleBuilder = new StringBuilder();
-//                if (inField instanceof RegularField) {
-//                    int[] dims = ((RegularField)inField).getDims();
-//                    preambleBuilder.append("// regular field ");
-//                    for (int i = 0; i < dims.length; i++)
-//                        preambleBuilder.append(" " + dims[i]);
-//                }
-//                else 
-//                    preambleBuilder.append("// irregular field " + inField.getNNodes());
-//                preambleBuilder.append("\n");
                 int maxAliasLen = 0;
                 for (int i = 0; i < inField.getNComponents(); i++)
                     if (aliasesToValidate[i].length() > maxAliasLen)
                         maxAliasLen = aliasesToValidate[i].length();
-//                String filler = "                                                    "; 
-//                for (int i = 0; i < inField.getNComponents(); i++) {
-//                    preambleBuilder.append("// " + aliasesToValidate[i]);
-//                    preambleBuilder.append(filler.substring(0, maxAliasLen - aliasesToValidate[i].length() + 2));
-//                    preambleBuilder.append(inField.getComponent(i).getName());
-//                    preambleBuilder.append(i == inField.getNComponents() - 1 ? " ---//\n" : "\n");
-//                }
-//                preamble = preambleBuilder.toString();
-//            }
                 int[] dims = parameters.get(GENERATOR_DIMENSION_LENGTHS);
-//                StringBuilder preambleBuilder = new StringBuilder();
-//                preambleBuilder.append("// regular field ");
-//                for (int i = 0; i < dims.length; i++)
-//                    preambleBuilder.append(" " + dims[i]);
-//                preambleBuilder.append(" ---//\n");
-//                preamble = preambleBuilder.toString();
         }
 
         parameters.setParameterActive(true);
@@ -232,15 +208,25 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     {
         return name.matches("[a-zA-Z][a-zA-Z0-9]*");
     }
-    
+
     private static String findSmartAlias(Set<String> reservedAliases, String name)
     {
         if (name.startsWith("image_data_"))                //this is a convebtion used by image reader causing spurious aliases
             name = name.substring("image_data_".length()); // stripping leading repeated part
-        String[] words = name.split("[ _]+");
+        String[] twords = name.split("[ _]+");
+        int n = 0;
+        for (int i = 0; i < twords.length; i++)
+            if (twords[i] != null && !twords[i].isEmpty()) {
+                twords[n] = twords[i].replaceAll("_","").replaceAll("^(([0-9]))", "data$1");
+                n+= 1;
+            }
+        String[] words = new String[n];
+        System.arraycopy(twords, 0, words, 0, n);
         String vowelsPattern = "[AEIOUYaeiouy]";
         StringBuilder aliasBuilder = new StringBuilder();
         for (String word : words) {
+            if (word == null || word.isEmpty())
+                continue;
             aliasBuilder.append(word.charAt(0));
             String alias = aliasBuilder.toString().toLowerCase();
             if (!reservedAliases.contains(alias) && !(alias.length() == 1 && "ijknxyzt".contains(alias)))
@@ -266,7 +252,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             }
         }
         aliasBuilder = new StringBuilder();
-        for (String word : words) 
+        for (String word : words)
             aliasBuilder.append(word.charAt(0));
         for (int i = 0; i < 1000; i++) {
             String alias = String.format(aliasBuilder.toString().toLowerCase() + "%d", i);
@@ -275,7 +261,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
         return name;
     }
-    
+
     @Override
     public void onDelete()
     {
@@ -307,12 +293,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
 
         notifyGUIs(p, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
-        
+
         if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
             runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
             try {
                 outField = null;
-                
+
                 ArrayList<String> expressions = splitInput(p.get(EXPRESSION_LINES));
                 outField = (inField == null) ? generateOutField(expressions, p) :
                                                calculateOutField(expressions, p);
@@ -321,24 +307,28 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     outRegularField = null;
                     outIrregularField = null;
                 }
-                else if (outField instanceof RegularField)   
+                else if (outField instanceof RegularField)
                     outRegularField = (RegularField) outField;
-                else 
+                else if (outField instanceof IrregularField)
                     outIrregularField = (IrregularField) outField;
+                else if (outField instanceof PointField)
+                    outPointField = (PointField) outField;
 
-                setOutputValue("outRegularField", outRegularField == null ? null : new VNRegularField(outRegularField));
+                setOutputValue("outRegularField",   outRegularField   == null ? null : new VNRegularField(outRegularField));
                 setOutputValue("outIrregularField", outIrregularField == null ? null : new VNIrregularField(outIrregularField));
+                setOutputValue("outPointField",     outPointField     == null ? null : new VNPointField(outPointField));
 
             } catch (Exception ex) {
                 computeUI.setErrorText(ex.getMessage());
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", null);
             }
             prepareOutputGeometry();
             show();
         }
     }
-    
+
     ArrayList<String> splitInput(String[] tmpexpr)
     {
         linesRemap = new int[tmpexpr.length][2];
@@ -347,7 +337,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             linesRemap[l][0] = i + 1;
             String tmp = tmpexpr[i].replaceAll("//.*$", "").replaceAll(" +","");  //skipping comment
             while (tmp.contains("\\") && i < tmpexpr.length - 1) {
-                tmp = tmp.substring(0, tmp.indexOf("\\")) + 
+                tmp = tmp.substring(0, tmp.indexOf("\\")) +
                       tmpexpr[i + 1].replaceAll("//.*$", "").replaceAll(" +",""); // joining next line on \ as continuation
                 i += 1;
             }
@@ -365,9 +355,9 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         String[] exprParts = new String[3];
         String[] tmp = expression.split("=", 2);
         if (tmp.length != 2)
-        if (tmp[0].startsWith("_") || 
-            tmp[0].equals("E") || 
-            tmp[0].equals("PI") || 
+        if (tmp[0].startsWith("_") ||
+            tmp[0].equals("E") ||
+            tmp[0].equals("PI") ||
             tmp[0].equals("I"))
             throw new Exception("predefined variable " + tmp[0] + "<p>can not be modified");
         exprParts[0] = tmp[0];
@@ -376,7 +366,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         exprParts[2] = expr.length > 1 ? expr[1] : "1";
         return exprParts;
     }
-    
+
     private String[]  getRightSides(ArrayList<String> expressions) throws Exception
     {
         String[] exprRightSides = new String[expressions.size()];
@@ -389,7 +379,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
         return exprRightSides;
     }
-    
+
     private void setResult(String name, Field out, DataArray result,
                            Parameters p, String unit, Map<String, DataArray> vars) throws Exception
     {
@@ -397,7 +387,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             if (result.getVectorLength() != 3)
                 throw new Exception("coords must be a length 3 vector");
             out.removeCoords();
-            if (p.get(PRECISION) == Precision.SINGLE) 
+            if (p.get(PRECISION) == Precision.SINGLE)
                 out.setCoords(result.getTimeData());
             else {
                 ArrayList<Float> timeList = result.getTimeSeries();
@@ -412,7 +402,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     out.setCoordsUnits(coordUnits);
             }
         }
-        else if (name.equals("mask") && result.getType() == DataArrayType.FIELD_DATA_LOGIC) 
+        else if (name.equals("mask") && result.getType() == DataArrayType.FIELD_DATA_LOGIC)
             out.setMask(result.getTimeData());
         else {
             DataArray res = result.cloneShallow();
@@ -437,7 +427,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     vars.put(name + "." + j, res);
         }
     }
-    
+
     private void displayError(ArrayList<String> expressions, int i, Exception e)
     {
         String line = "line " + linesRemap[i][0];
@@ -453,9 +443,9 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             computeUI.setErrorText(line + ": <p>" + expressions.get(i).substring(0, 30) + "...<p>" + message);
         else
             computeUI.setErrorText(line + ": <p>" + expressions.get(i) + "<p>" + message);
-        
+
     }
-    
+
     private Field generateOutField(ArrayList<String> expressions, Parameters p) throws Exception
     {
         if (expressions.isEmpty()) {
@@ -464,11 +454,11 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
 
         int[] dims = p.get(GENERATOR_DIMENSION_LENGTHS);
-        if (dims == null) 
+        if (dims == null)
             return null;
         int dim = dims.length;
         float[][] extents = p.get(GENERATOR_EXTENTS);
-        if (extents == null) 
+        if (extents == null)
             return null;
         RegularField out = new RegularField(dims);
         out.setName("Generated field");
@@ -479,7 +469,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             affine[i][i] = (extents[1][i] - extents[0][i]) / (dims[i] - 1);
         }
         out.setAffine(affine);
-        int nNodes = (int) out.getNNodes();
+        long nNodes = out.getNNodes();
 
         String[] fieldVariables = listAllFieldVariables(out, null, p.get(IGNORE_UNITS));
         String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, getRightSides(expressions));
@@ -489,14 +479,14 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             try {
                 String[] exprParts = splitExpression(expressions.get(i));
                 if (exprParts[0] == null || exprParts[0].isEmpty() ||
-                    exprParts[1] == null || exprParts[1].isEmpty()) 
+                    exprParts[1] == null || exprParts[1].isEmpty())
                     continue;
                 String name = exprParts[0];
                 String expr = exprParts[1];
                 String unit = exprParts[2];
                 ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
                 DataArray result = parser.evaluateExpr(expr);
-                if (result != null) 
+                if (result != null)
                     setResult(name, out, result, p, unit, vars);
             } catch (Exception e) {
                 displayError(expressions, i, e);
@@ -513,7 +503,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         Field out = inField.cloneShallow();
         if (!p.get(RETAIN)) {
             out.removeComponents();
-            if (out instanceof IrregularField) 
+            if (out instanceof IrregularField)
                 for (CellSet cellSet : ((IrregularField)out).getCellSets())
                     cellSet.removeComponents();
         } else if (p.get(IGNORE_UNITS)) {
@@ -524,7 +514,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             out.setTimeUnit("1");
         }
 
-        int nNodes = (int) inField.getNNodes();
+        long nNodes = inField.getNNodes();
         String[] fieldVariables = listAllFieldVariables(inField, p.get(INPUT_ALIASES), p.get(IGNORE_UNITS));
         String[] variablesInUse = ArrayExpressionParser.listVariablesInUse(fieldVariables, getRightSides(expressions));
         Map<String, DataArray> vars = prepareVariables(inField, variablesInUse, p);
@@ -533,18 +523,18 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             try {
                 String[] exprParts = splitExpression(expressions.get(i));
                 if (exprParts[0] == null || exprParts[0].isEmpty() ||
-                    exprParts[1] == null || exprParts[1].isEmpty()) 
+                    exprParts[1] == null || exprParts[1].isEmpty())
                     continue;
                 String name = exprParts[0];
                 String expr = exprParts[1];
                 String unit = exprParts[2];
-                if (inField.getComponent(name) != null) 
+                if (inField.getComponent(name) != null)
                     throw new Exception("wrong result variable name!");
 
                 ArrayExpressionParser parser = new ArrayExpressionParser(nNodes, p.get(PRECISION) == Precision.DOUBLE, p.get(IGNORE_UNITS), vars);
                 DataArray result = parser.evaluateExpr(expr);
                 if (result != null) {
-                    if (result.hasParent()) 
+                    if (result.hasParent())
                         result = result.cloneShallow();
                     setResult(name, out, result, p, unit, vars);
                 }
@@ -558,12 +548,12 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
     private boolean isVariableInUse(String var, String[] variablesInUse)
     {
-        for (String varInUse : variablesInUse) 
-            if (varInUse.equals(var) || varInUse.startsWith(var + ".")) 
+        for (String varInUse : variablesInUse)
+            if (varInUse.equals(var) || varInUse.startsWith(var + "."))
                 return true;
         return false;
     }
-    
+
     private DataArray extractCoordinateData(FloatLargeArray coords, String unit, int i)
     {
         long n = coords.length() / 3;
@@ -572,7 +562,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             crd.setFloat(j, coords.getFloat(3 * j + i));
         return DataArray.create(crd, 1, "coords." + i, unit, null);
     }
-    
+
     private DataArray createCoordinateData(RegularField field, int i)
     {
         long[] dims       = field.getLDims();
@@ -603,7 +593,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         }
         return DataArray.create(coord, 1, "coords." + i, field.getCoordsUnits()[i], null);
     }
-    
+
     private Map<String, DataArray> prepareVariables(Field field, String[] variablesInUse, Parameters p)
     {
         Map<String, DataArray> vars = new HashMap<>();
@@ -628,19 +618,19 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 vars.put("mask", mask);
             }
         }
-        
+
         if (field.hasCoords()) {
             if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords"))
                 vars.put("coords", DataArray.create(field.getCoords(), 3, "coords"));
             for (int i = 0; i < 3; i++) {
                 if (isVariableInUse("coords." + i, variablesInUse) && !vars.containsKey("coords." + i)) {
-                    if (vars.containsKey(COORD_SYMBOLS[i])) 
+                    if (vars.containsKey(COORD_SYMBOLS[i]))
                         vars.put("coords." + i, vars.get(COORD_SYMBOLS[i]));
                     else
                         vars.put("coords." + i, extractCoordinateData(field.getCurrentCoords(), field.getCoordsUnits()[i], i));
                 }
                 if (isVariableInUse(COORD_SYMBOLS[i], variablesInUse) && !vars.containsKey(COORD_SYMBOLS[i])) {
-                    if (vars.containsKey("coords." + i)) 
+                    if (vars.containsKey("coords." + i))
                         vars.put(COORD_SYMBOLS[i], vars.get("coords." + i));
                     else
                         vars.put(COORD_SYMBOLS[i], extractCoordinateData(field.getCurrentCoords(), field.getCoordsUnits()[i], i));
@@ -662,16 +652,16 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 vars.put("index", DataArray.create(indices, dims.length, "index"));
 
             }
-            
+
             for (int i = 0; i < 3; i++) {
                 if (isVariableInUse("index." + i, variablesInUse) && !vars.containsKey("index." + i)) {
-                    if (vars.containsKey(INDEX_SYMBOLS[i])) 
+                    if (vars.containsKey(INDEX_SYMBOLS[i]))
                         vars.put("index." + i, vars.get(INDEX_SYMBOLS[i]));
                     else
                         vars.put("index." + i, DataArray.create(field.getIndices(i), 1, "index." + i));
                 }
                 if (isVariableInUse(INDEX_SYMBOLS[i], variablesInUse) && !vars.containsKey(INDEX_SYMBOLS[i])) {
-                    if (vars.containsKey("index." + i)) 
+                    if (vars.containsKey("index." + i))
                         vars.put(INDEX_SYMBOLS[i], vars.get("index." + i));
                     else
                         vars.put(INDEX_SYMBOLS[i], DataArray.create(field.getIndices(i), 1, "index." + i));
@@ -684,19 +674,19 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 }
                 for (int i = 0; i < 3; i++) {
                     if (isVariableInUse("coords." + i, variablesInUse) && !vars.containsKey("coords." + i)) {
-                        if (vars.containsKey(COORD_SYMBOLS[i])) 
+                        if (vars.containsKey(COORD_SYMBOLS[i]))
                             vars.put("coords." + i, vars.get(COORD_SYMBOLS[i]));
                         else
                             vars.put("coords." + i, createCoordinateData((RegularField) field, i));
                     }
                     if (isVariableInUse(COORD_SYMBOLS[i], variablesInUse) && !vars.containsKey(COORD_SYMBOLS[i])) {
-                        if (vars.containsKey("coords." + i)) 
+                        if (vars.containsKey("coords." + i))
                             vars.put(COORD_SYMBOLS[i], vars.get("coords." + i));
                         else
                             vars.put(COORD_SYMBOLS[i], createCoordinateData((RegularField) field, i));
                     }
                 }
-            } 
+            }
         } //end regular field
 
         if (field instanceof IrregularField) {
@@ -712,7 +702,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                 else
                     vars.put("_i", DataArray.create(field.getIndices(0), 1, "_i"));
             }
-            
+
         } //end irregular field
 
         return vars;
@@ -733,7 +723,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             list.add("index");
             list.add("_i");
         }
-        
+
         for (int i = 0; i < 3;  i++) {
                 list.add(COORD_SYMBOLS[i]);
                 if (ignoreUnits || field.hasCoordsUnitsEqual())
@@ -754,5 +744,5 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         list.toArray(out);
         return out;
     }
-    
+
 }

@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -36,6 +36,7 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.filters.MulticomponentHistogram;
 
+import java.util.Arrays;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
@@ -110,39 +111,29 @@ public class HistogramBuilder
             case COUNT:
             case SUM:
                 hist = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
                 break;
             case MIN:
                 hist = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = Float.POSITIVE_INFINITY;
-                }
+                Arrays.fill(hist, Float.POSITIVE_INFINITY);
                 break;
             case MAX:
                 hist = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = Float.NEGATIVE_INFINITY;
-                }
+                Arrays.fill(hist, Float.NEGATIVE_INFINITY);
                 break;
             case AVG:
                 hist = new float[nData];
                 count = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = 0;
-                    count[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
                 break;
             case STD:
                 hist = new float[nData];
                 count = new float[nData];
                 sum = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = 0;
-                    count[i] = 0;
-                    sum[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
+                Arrays.fill(sum, 0f);
                 break;
             default:
                 return null;
@@ -263,7 +254,7 @@ public class HistogramBuilder
                 hist[i] = (float) log(hist[i] - histMin + logConst);
             }
         }
-                
+
         DataArray out = DataArray.create(hist, 1, operation.toString());
         return out;
     }
@@ -324,62 +315,41 @@ public class HistogramBuilder
 
         float[] hist = null, count = null, sum = null;
         switch (operation.getOperation()) {
+            case COUNT:
             case SUM:
                 hist = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
                 break;
             case MIN:
                 hist = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = Float.POSITIVE_INFINITY;
-                }
+                Arrays.fill(hist, Float.POSITIVE_INFINITY);
                 break;
             case MAX:
-                hist = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = Float.NEGATIVE_INFINITY;
-                }
+                hist = new float[nData];
+                Arrays.fill(hist, Float.NEGATIVE_INFINITY);
                 break;
             case AVG:
                 hist = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                }
                 count = new float[nData];
-                for (int i = 0; i < count.length; i++) {
-                    count[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
                 break;
             case STD:
                 hist = new float[nData * veclen];
-                sum = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                    sum[i] = 0;
-                }
-                count = new float[nData];
-                for (int i = 0; i < count.length; i++) {
-                    count[i] = 0;
-                }
+                count = new float[nData * veclen];
+                sum = new float[nData];
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
+                Arrays.fill(sum, 0f);
                 break;
             case VSTD:
                 hist = new float[nData * veclen * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                }
                 sum = new float[nData * veclen];
-                for (int i = 0; i < sum.length; i++) {
-                    sum[i] = 0;
-                }
                 count = new float[nData];
-                for (int i = 0; i < count.length; i++) {
-                    count[i] = 0;
-                }
-
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
+                Arrays.fill(sum, 0f);
                 break;
-
             default:
                 return null;
         }
@@ -593,8 +563,8 @@ public class HistogramBuilder
                 hist[i] = (float) log(hist[i] - histMin + logConst);
             }
         }
-        
-        
+
+
         DataArray out = null;
         if(operation.getOperation() == HistogramOperation.Operation.VSTD) {
             out = DataArray.create(hist, operation.getComponent().getVectorLength()*operation.getComponent().getVectorLength(), operation.toString());
@@ -607,19 +577,19 @@ public class HistogramBuilder
                 float[][] e = new float[vl][vl];
                 for (int j = 0; j < vl; j++) {
                     for (int i = 0; i < vl; i++) {
-                        e[i][j] = hist[vvl*n + j*vl + i];                        
+                        e[i][j] = hist[vvl*n + j*vl + i];
                     }
                 }
 
                 boolean symmetric = true;
                 for (int i = 0; i < vl; i++) {
                     for (int j = i+1; j < vl; j++) {
-                        if(e[i][j] != e[j][i])                    
-                            symmetric = false;                                                
+                        if(e[i][j] != e[j][i])
+                            symmetric = false;
                     }
                 }
                 if(!symmetric)
-                    System.out.println("not symmetric at "+n);                                
+                    System.out.println("not symmetric at "+n);
             }
             */
         } else {
@@ -654,39 +624,29 @@ public class HistogramBuilder
             case COUNT:
             case SUM:
                 hist = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
                 break;
             case MIN:
                 hist = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = Float.POSITIVE_INFINITY;
-                }
+                Arrays.fill(hist, Float.POSITIVE_INFINITY);
                 break;
             case MAX:
                 hist = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = Float.NEGATIVE_INFINITY;
-                }
+                Arrays.fill(hist, Float.NEGATIVE_INFINITY);
                 break;
             case AVG:
                 hist = new float[nData];
                 count = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = 0;
-                    count[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
                 break;
             case STD:
                 hist = new float[nData];
                 count = new float[nData];
                 sum = new float[nData];
-                for (int i = 0; i < nData; i++) {
-                    hist[i] = 0;
-                    count[i] = 0;
-                    sum[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
+                Arrays.fill(sum, 0f);
                 break;
             default:
                 return null;
@@ -1058,65 +1018,42 @@ public class HistogramBuilder
         switch (operation.getOperation()) {
             case COUNT:
                 hist = new float[nData];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
                 break;
             case SUM:
                 hist = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
                 break;
             case MIN:
                 hist = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = Float.POSITIVE_INFINITY;
-                }
+                Arrays.fill(hist, Float.POSITIVE_INFINITY);
                 break;
             case MAX:
                 hist = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = Float.NEGATIVE_INFINITY;
-                }
+                Arrays.fill(hist, Float.NEGATIVE_INFINITY);
                 break;
             case AVG:
                 hist = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                }
                 count = new float[nData];
-                for (int i = 0; i < count.length; i++) {
-                    count[i] = 0;
-                }
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
                 break;
             case STD:
                 hist = new float[nData * veclen];
-                sum = new float[nData * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                    sum[i] = 0;
-                }
                 count = new float[nData];
-                for (int i = 0; i < count.length; i++) {
-                    count[i] = 0;
-                }
-
+                sum = new float[nData * veclen];
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
+                Arrays.fill(sum, 0f);
                 break;
+
             case VSTD:
                 hist = new float[nData * veclen * veclen];
-                for (int i = 0; i < hist.length; i++) {
-                    hist[i] = 0;
-                }
                 sum = new float[nData * veclen];
-                for (int i = 0; i < sum.length; i++) {
-                    sum[i] = 0;
-                }
                 count = new float[nData];
-                for (int i = 0; i < count.length; i++) {
-                    count[i] = 0;
-                }
-
+                Arrays.fill(hist, 0f);
+                Arrays.fill(count, 0f);
+                Arrays.fill(sum, 0f);
                 break;
             default:
                 return null;

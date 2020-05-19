@@ -36,407 +36,805 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
 
+import com.univocity.parsers.common.processor.ObjectColumnProcessor;
+import com.univocity.parsers.conversions.ByteConversion;
+import com.univocity.parsers.conversions.DoubleConversion;
+import com.univocity.parsers.conversions.FloatConversion;
+import com.univocity.parsers.conversions.IntegerConversion;
+import com.univocity.parsers.conversions.LongConversion;
+import com.univocity.parsers.conversions.RegexConversion;
+import com.univocity.parsers.conversions.ShortConversion;
+import com.univocity.parsers.conversions.ToStringConversion;
+import com.univocity.parsers.csv.CsvParser;
+import com.univocity.parsers.csv.CsvParserSettings;
+import com.univocity.parsers.tsv.TsvParser;
+import com.univocity.parsers.tsv.TsvParserSettings;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.LineNumberReader;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.apache.commons.lang3.ArrayUtils;
+import pl.edu.icm.jlargearrays.DoubleLargeArray;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
+import pl.edu.icm.jlargearrays.LongLargeArray;
+import pl.edu.icm.jlargearrays.ShortLargeArray;
+import pl.edu.icm.jlargearrays.StringLargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.TimeData;
+import pl.edu.icm.jscic.utils.FloatingPointUtils;
+import pl.edu.icm.jscic.utils.NaNAction;
 
 /**
- * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
- * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * Reads field components from CSV and TSV columns.
+ *
+ * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class CsvFieldReader
 {
 
-//    public static RegularField readCsvFloatField1D(String filePath, String fieldDelimiter, boolean headersLine)
-//    {
-//        return readCsvFloatField1D(filePath, fieldDelimiter, headersLine, 0, 0);
-//    }
-//
-    public static RegularField readCsvFloatField1D(String filePath, String fieldDelimiter, boolean headersLine, int linesToSkip, int linesToSkipAtTheEnd)
+    private static final String NULL_STRING_VALUE = "_NULL_";
+    private static final String EMPTY_STRING_VALUE = "_EMPTY_";
+
+    private static CsvParserSettings generateCsvSettings(String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine, String emptyValue)
     {
-        return readCsvField1D(filePath, fieldDelimiter, headersLine, linesToSkip, linesToSkipAtTheEnd, false, false);
+        CsvParserSettings parserSettings = new CsvParserSettings();
+        parserSettings.setLineSeparatorDetectionEnabled(true);
+        if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
+            parserSettings.setDelimiterDetectionEnabled(true);
+        } else {
+            parserSettings.getFormat().setDelimiter(fieldDelimiter);
+        }
+        if (numberOfRowsToSkip > 0) {
+            parserSettings.setNumberOfRowsToSkip(numberOfRowsToSkip);
+        }
+        parserSettings.setHeaderExtractionEnabled(headersLine);
+        if (emptyValue != null && !emptyValue.isEmpty()) {
+            parserSettings.setEmptyValue(emptyValue);
+        }
+        return parserSettings;
     }
 
-    public static RegularField readCsvField1D(File file, String fieldDelimiter, boolean headersLine)
+    private static TsvParserSettings generateTsvSettings(int numberOfRowsToSkip, boolean headersLine)
     {
-        return readCsvField1D(file.getAbsolutePath(), fieldDelimiter, headersLine, 0, 0, true, false);
+        TsvParserSettings parserSettings = new TsvParserSettings();
+        parserSettings.setLineSeparatorDetectionEnabled(true);
+        if (numberOfRowsToSkip > 0) {
+            parserSettings.setNumberOfRowsToSkip(numberOfRowsToSkip);
+        }
+        parserSettings.setHeaderExtractionEnabled(headersLine);
+        return parserSettings;
     }
-//
-//    public static RegularField readCsvField1D(String filePath, String fieldDelimiter, boolean headersLine, boolean doublePrecision)
-//    {
-//        return readCsvField1D(filePath, fieldDelimiter, headersLine, 0, 0, true, doublePrecision);
-//    }
-//    
-//    public static RegularField readCsvField1D(File file, String fieldDelimiter, boolean headersLine, int linesToSkip, int linesToSkipAtTheEnd, boolean allowStrings, boolean doublePrecision)
-//    {
-//        return readCsvField1D(file.getAbsolutePath(), fieldDelimiter,  headersLine, linesToSkip, linesToSkipAtTheEnd, allowStrings, doublePrecision);
-//    }
-    /**
-     * 
-     * @param filepath not null filePath
-     * @return 
-     */
-    public static RegularField readCsvField1D(String filepath, String fieldDelimiter, boolean headersLine, int linesToSkip, int linesToSkipAtTheEnd, boolean allowStrings, boolean doublePrecision)
+
+    private static String[] generateHeaderNames(int ncolumns)
     {
-        if(filepath == null)
+        if (ncolumns <= 0) {
             return null;
-        
-        RegularField field = null;
-        String modifiedFieldDelimiter = new String(fieldDelimiter);
+        }
+        String alphabet[] = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
+        StringBuilder sb = new StringBuilder();
+        String[] result = new String[ncolumns];
+        for (int j = 0; j < ncolumns; j++) {
+            int index = j / 26;
+            char ch = (char) (j % 26 + 'A');
+            sb.append(ch);
+            String item = "";
+            if (index > 0) {
+                item += alphabet[index - 1];
+            }
+            item += alphabet[j % 26];
+            result[j] = item;
+        }
+        return result;
+    }
 
-        String line = null;
-        int[] dims = new int[1];
-        FileReader in;
-        ArrayList<String> lines = new ArrayList<String>();
+    private static String[] replaceNullEmptyHeaders(String[] headers, String nullValue, String emptyValue)
+    {
+        if (headers != null && nullValue != null && emptyValue != null) {
+            for (int j = 0; j < headers.length; j++) {
+                if (headers[j] == null) {
+                    headers[j] = nullValue;
+                } else if (headers[j].isEmpty()) {
+                    headers[j] = emptyValue;
+                }
+            }
+        }
+        return headers;
+    }
 
+    /**
+     * Reads the first two rows from CSV and TSV files.
+     *
+     * @param filepath           file path, cannot be null or empty
+     * @param fieldDelimiter     field delimeter, if null or empty, then it is determined automatically and returned as the third element of the result
+     * @param numberOfRowsToSkip number of rows to skip
+     * @param headersLine        if true, then the first non-commented row in a file is used as a header line, otherwise the header line is generated using
+     *                           <code>generateHeaderNames</code>
+     *
+     *
+     * @return {header line, first row} or {header line, first row, field delimeter}
+     */
+    public static List<String[]> readFirstTwoRows(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine)
+    {
+        if (filepath == null || filepath.isEmpty())
+            return null;
+
+        List<String[]> result;
+
+        if (fieldDelimiter != null && fieldDelimiter.equals("\t")) {
+            result = readTsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
+        } else if (fieldDelimiter != null && !fieldDelimiter.isEmpty()) {
+            result = readCsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
+        } else {
+            //Try reading as TSV first
+            result = readTsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
+            // Try reading as CSV
+            if (result == null || result.get(0).length <= 1) {
+                result = readCsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
+            }
+        }
+        return result;
+    }
+
+    private static List<String[]> readTsvFirstTwoRows(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine)
+    {
         try {
-            in = new FileReader(filepath);
-            LineNumberReader lr = new LineNumberReader(in);
-            try {
-                if (linesToSkip > 0) {
-                    while (linesToSkip-- != 0) {
-                        lr.readLine();
-                    }
-                }
-                while ((line = lr.readLine()) != null) {
-                    if (!line.isEmpty())
-                        lines.add(line);
-                }
-            } catch (IOException ex) {
-                ex.printStackTrace();
+            List<String[]> result = new ArrayList<>(3);
+
+            TsvParserSettings tsvParserSettings = generateTsvSettings(numberOfRowsToSkip, false);
+            TsvParser tsvParser = new TsvParser(tsvParserSettings);
+            tsvParser.beginParsing(new File(filepath));
+            String[] row = tsvParser.parseNext();
+            if (row == null) {
                 return null;
             }
-        } catch (FileNotFoundException ex) {
-            ex.printStackTrace();
-            return null;
-        }
-
-        int nLines = lines.size();
-        if (headersLine) {
-            nLines--;
-        }
-        nLines -= linesToSkipAtTheEnd;
-
-        dims[0] = nLines;
-        field = new RegularField(dims);
-
-        line = lines.get(0);
-        boolean quotesPresent = (line.startsWith("\"") && line.endsWith("\""));
-        if (quotesPresent) {
-            line = line.substring(1, line.length() - 1);
-            modifiedFieldDelimiter = "\"" + fieldDelimiter + "\"";
-        }
-        String[] tmp = line.split(modifiedFieldDelimiter);
-        int nFields = tmp.length;
-        String[] headers = new String[nFields];
-        ArrayList data = new ArrayList();
-        ArrayList<Integer> dataVeclens = new ArrayList();
-
-        if (headersLine) {
-            //treat first line as headers
-            for (int i = 0; i < nFields; i++) {
-                headers[i] = tmp[i];
-            }
-            lines.remove(0);
-        } else {
-            for (int i = 0; i < nFields; i++) {
-                headers[i] = "field" + i;
-            }
-        }
-
-        double v;
-        for (int l = 0; l < nLines; l++) {
-            line = lines.get(l);
-            if (l == 0) {
-                quotesPresent = (line.startsWith("\"") && line.endsWith("\""));
-                if (quotesPresent) {
-                    modifiedFieldDelimiter = "\"" + fieldDelimiter + "\"";
-                } else {
-                    modifiedFieldDelimiter = "" + fieldDelimiter;
-                }
-            }
-            if (quotesPresent) {
-                line = line.substring(1, line.length() - 1);
-            }
-
-            tmp = line.split(modifiedFieldDelimiter);
-            if(tmp.length != nFields) {
-                //wrong number of fields
-                if(quotesPresent) {
-                    //means first or last field is empty - fix it
-                    String[] ttmp = new String[tmp.length+1];
-                    if(line.startsWith("\"")) {
-                        ttmp[0] = "";
-                        for (int i = 0; i < tmp.length; i++) {
-                            ttmp[i+1] = tmp[i];                            
-                        }                        
-                    } else if(line.endsWith("\"")) {
-                        for (int i = 0; i < tmp.length; i++) {
-                            ttmp[i] = tmp[i];                            
-                        }                        
-                        ttmp[ttmp.length-1] = "";
-                    }
-                    tmp = ttmp;
-                } else {
-                    System.err.println("ERROR in line "+(headersLine?(l+1):l)+" - wrong number of fields");
+            if (headersLine == false) {
+                result.add(generateHeaderNames(row.length));
+                result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
+            } else {
+                result.add(row);
+                row = tsvParser.parseNext();
+                if (row == null) {
                     return null;
                 }
-                
+                result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             }
-
-            if (l == 0) {
-                if (!allowStrings) {
-                    for (int i = 0; i < nFields; i++) {
-                        if(doublePrecision) {
-                            double[] dData = new double[nLines];
-                            data.add(dData);
-                        } else {
-                            float[] fData = new float[nLines];
-                            data.add(fData);
-                        }
-                        dataVeclens.add(1);
-                    }                    
-                } else {
-                    for (int i = 0; i < nFields; i++) {
-                        if (tmp[i].startsWith("[") && tmp[i].endsWith("]")) {
-                            //this is vector component
-                            //TODO define in params vector delimiters and separator
-                            tmp[i] = tmp[i].substring(1, tmp[i].length() - 1);
-                            String[] tmp2 = tmp[i].split(fieldDelimiter);
-                            int veclen = tmp2.length;
-                            
-                            if(doublePrecision) {
-                                boolean alldoubles = false;
-                                try {
-                                    for (int j = 0; j < tmp2.length; j++) {
-                                        Double.parseDouble(tmp2[j]);
-                                    }
-                                    alldoubles = true;
-                                } catch (NumberFormatException ex) {
-                                    alldoubles = false;
-                                }
-
-                                if (alldoubles) {
-                                    double[] dData = new double[nLines * veclen];
-                                    data.add(dData);                                
-                                } else {
-                                    String[] sData = new String[nLines * veclen];
-                                    data.add(sData);
-                                }
-                            } else {
-                                boolean allfloats = false;
-                                try {
-                                    for (int j = 0; j < tmp2.length; j++) {
-                                        Float.parseFloat(tmp2[j]);
-                                    }
-                                    allfloats = true;
-                                } catch (NumberFormatException ex) {
-                                    allfloats = false;
-                                }
-
-                                if (allfloats) {
-                                    float[] fData = new float[nLines * veclen];
-                                    data.add(fData);                                
-                                } else {
-                                    String[] sData = new String[nLines * veclen];
-                                    data.add(sData);
-                                }
-                            }
-                            dataVeclens.add(veclen);
-                        } else {
-                            //this is scalar component
-                            try {
-                                if(doublePrecision) {
-                                    v = Double.parseDouble(tmp[i]);
-                                    double[] dData = new double[nLines];
-                                    data.add(dData);
-                                } else {
-                                    v = Float.parseFloat(tmp[i]);
-                                    float[] fData = new float[nLines];
-                                    data.add(fData);
-                                }
-                            } catch (NumberFormatException ex) {
-                                String[] sData = new String[nLines];
-                                data.add(sData);
-                            }
-                            dataVeclens.add(1);
-                        }
-                    }
-                }
+            tsvParser.stopParsing();
+            if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
+                result.add(new String[]{"\t"});
             }
-
-            int vlen;
-            for (int i = 0; i < nFields; i++) {
-                if (data.get(i) instanceof String[]) {
-                    String[] sData = ((String[]) data.get(i));
-                    vlen = dataVeclens.get(i);
-                    if (vlen == 1) {
-                        sData[l] = tmp[i];
-                    } else {
-                        if (tmp[i].startsWith("[") && tmp[i].endsWith("]"))
-                            tmp[i] = tmp[i].substring(1, tmp[i].length() - 1);
-                        String[] tmp2 = tmp[i].split(fieldDelimiter);                        
-                        for (int j = 0; j < tmp2.length; j++) {
-                            sData[l*vlen + j] = tmp2[j];
-                        }
-                    }
-                } else if (data.get(i) instanceof double[]) {
-                    double[] dData = ((double[]) data.get(i));
-                    vlen = dataVeclens.get(i);
-                    if (vlen == 1) {
-                        try {
-                            v = Double.parseDouble(tmp[i]);
-                        } catch (NumberFormatException ex) {
-                            v = 0.0;
-                        }
-                        dData[l] = v;
-                    } else {
-                        if (tmp[i].startsWith("[") && tmp[i].endsWith("]"))
-                            tmp[i] = tmp[i].substring(1, tmp[i].length() - 1);
-                        String[] tmp2 = tmp[i].split(fieldDelimiter);
-                        for (int j = 0; j < tmp2.length; j++) {
-                            try {
-                                v = Double.parseDouble(tmp2[j]);
-                            } catch (NumberFormatException ex) {
-                                v = 0.0;
-                            }
-                            dData[l*vlen+j] = v;
-                        }
-                    }
-                } else {
-                    float[] fData = ((float[]) data.get(i));
-                    vlen = dataVeclens.get(i);
-                    if (vlen == 1) {
-                        try {
-                            v = Float.parseFloat(tmp[i]);
-                        } catch (NumberFormatException ex) {
-                            v = 0.0f;
-                        }
-                        fData[l] = (float) v;
-                    } else {
-                        if (tmp[i].startsWith("[") && tmp[i].endsWith("]"))
-                            tmp[i] = tmp[i].substring(1, tmp[i].length() - 1);
-                        String[] tmp2 = tmp[i].split(fieldDelimiter);
-                        for (int j = 0; j < tmp2.length; j++) {
-                            try {
-                                v = Float.parseFloat(tmp2[j]);
-                            } catch (NumberFormatException ex) {
-                                v = 0.0f;
-                            }
-                            fData[l*vlen+j] = (float) v;
-                        }
-                    }
-                }
-            }
-        }
-
-        for (int i = 0; i < nFields; i++) {
-            field.addComponent(DataArray.create(data.get(i), dataVeclens.get(i), headers[i]));
-        }
-        return field;
-    }
-
-    public static RegularField readCsvQuotedFloatField1D(String filePath, String quoteString, char comma, boolean headersLine)
-    {
-        if (filePath == null) {
-            System.out.println("[readCsvQuotedFloatField1D] filePath is null");
+            return result;
+        } catch (Exception ex) {
             return null;
         }
+    }
 
-        RegularField field = null;
-
-        String line = null;
-        int[] dims = new int[1];
-        FileReader in;
-        ArrayList<String> lines = new ArrayList<String>();
-
+    private static List<String[]> readCsvFirstTwoRows(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine)
+    {
         try {
-            in = new FileReader(filePath);
-            LineNumberReader lr = new LineNumberReader(in);
-            try {
-                while ((line = lr.readLine()) != null) {
-                    lines.add(line);
-                }
-            } catch (IOException ex) {
-                ex.printStackTrace();
+
+            List<String[]> result = new ArrayList<>(3);
+            CsvParserSettings csvParserSettings = generateCsvSettings(fieldDelimiter, numberOfRowsToSkip, false, EMPTY_STRING_VALUE);
+            CsvParser csvParser = new CsvParser(csvParserSettings);
+            csvParser.beginParsing(new File(filepath));
+            String[] row = csvParser.parseNext();
+            if (row == null) {
                 return null;
             }
-        } catch (FileNotFoundException ex) {
-            ex.printStackTrace();
+            if (headersLine == false) {
+                result.add(generateHeaderNames(row.length));
+                result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
+            } else {
+                result.add(row);
+                row = csvParser.parseNext();
+                if (row == null) {
+                    return null;
+                }
+                result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
+            }
+            csvParser.stopParsing();
+            if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
+                result.add(new String[]{csvParser.getDetectedFormat().getDelimiterString()});
+            }
+            return result;
+        } catch (Exception ex) {
             return null;
         }
+    }
 
-        int nLines = lines.size();
-        if (headersLine) {
-            nLines--;
+    /**
+     * Reads selected row from CSV and TSV files.
+     *
+     * @param filepath       file path, cannot be null or empty
+     * @param fieldDelimiter field delimeter, if null or empty, then it is determined automatically
+     * @param rowIndex       index of the row to read
+     *
+     *
+     * @return selected row
+     */
+    public static String[] readSelectedRow(String filepath, String fieldDelimiter, int rowIndex)
+    {
+        if (filepath == null || filepath.isEmpty())
+            return null;
+
+        String[] result;
+
+        if (fieldDelimiter != null && fieldDelimiter.equals("\t")) {
+            result = readTsvSelectedRow(filepath, rowIndex);
+        } else if (fieldDelimiter != null && !fieldDelimiter.isEmpty()) {
+            result = readCsvSelectedRow(filepath, fieldDelimiter, rowIndex);
+        } else {
+            //Try reading as TSV first
+            result = readTsvSelectedRow(filepath, rowIndex);
+            // Try reading as CSV
+            if (result == null || result.length <= 1) {
+                result = readCsvSelectedRow(filepath, fieldDelimiter, rowIndex);
+            }
+        }
+        return result;
+    }
+
+    private static String[] readTsvSelectedRow(String filepath, int rowIndex)
+    {
+        try {
+            TsvParserSettings tsvParserSettings = generateTsvSettings(Math.max(0, rowIndex), false);
+            TsvParser tsvParser = new TsvParser(tsvParserSettings);
+            tsvParser.beginParsing(new File(filepath));
+            String[] row = tsvParser.parseNext();
+            tsvParser.stopParsing();
+            if (row == null) {
+                return null;
+            }
+            return replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static String[] readCsvSelectedRow(String filepath, String fieldDelimiter, int rowIndex)
+    {
+        try {
+            CsvParserSettings csvParserSettings = generateCsvSettings(fieldDelimiter, Math.max(0, rowIndex), false, EMPTY_STRING_VALUE);
+            CsvParser csvParser = new CsvParser(csvParserSettings);
+            csvParser.beginParsing(new File(filepath));
+            String[] row = csvParser.parseNext();
+            csvParser.stopParsing();
+            if (row == null) {
+                return null;
+            }
+            return replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Reads selected column from CSV and TSV files.
+     *
+     * @param filepath       file path, cannot be null or empty
+     * @param fieldDelimiter field delimeter, if null or empty, then it is determined automatically
+     * @param columnIndex    index of the column to read
+     *
+     *
+     * @return selected column
+     */
+    public static String[] readSelectedColumn(String filepath, String fieldDelimiter, int columnIndex)
+    {
+        if (filepath == null || filepath.isEmpty())
+            return null;
+
+        String[] result;
+
+        if (fieldDelimiter != null && fieldDelimiter.equals("\t")) {
+            result = readTsvSelectedColumn(filepath, columnIndex);
+        } else if (fieldDelimiter != null && !fieldDelimiter.isEmpty()) {
+            result = readCsvSelectedColumn(filepath, fieldDelimiter, columnIndex);
+        } else {
+            //Try reading as TSV first
+            result = readTsvSelectedColumn(filepath, columnIndex);
+            // Try reading as CSV
+            if (result == null || result.length <= 1) {
+                result = readCsvSelectedColumn(filepath, fieldDelimiter, columnIndex);
+            }
+        }
+        return result;
+    }
+
+    private static String[] readTsvSelectedColumn(String filepath, int columnIndex)
+    {
+        try {
+            TsvParserSettings tsvParserSettings = generateTsvSettings(0, false);
+            ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
+            tsvParserSettings.selectIndexes(new Integer[]{columnIndex});
+            TsvParser tsvParser = new TsvParser(tsvParserSettings);
+            tsvParser.parse(new File(filepath));
+            return replaceNullEmptyHeaders(columnProcessor.getColumn(0, String.class).toArray(new String[0]), NULL_STRING_VALUE, EMPTY_STRING_VALUE);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static String[] readCsvSelectedColumn(String filepath, String fieldDelimiter, int columnIndex)
+    {
+        try {
+            CsvParserSettings csvParserSettings = generateCsvSettings(fieldDelimiter, 0, false, EMPTY_STRING_VALUE);
+            ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
+            csvParserSettings.selectIndexes(new Integer[]{columnIndex});
+            csvParserSettings.setProcessor(columnProcessor);
+            CsvParser csvParser = new CsvParser(csvParserSettings);
+            csvParser.parse(new File(filepath));
+            return replaceNullEmptyHeaders(columnProcessor.getColumn(0, String.class).toArray(new String[0]), NULL_STRING_VALUE, EMPTY_STRING_VALUE);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static LargeArray padWithEmpty(StringLargeArray la, long paddedLength, String emptyValue)
+    {
+        if (la == null) {
+            return null;
+        }
+        if (la.length() == paddedLength) {
+            return la;
+        } else if (la.length() < paddedLength) {
+            LargeArray paddedLa = new StringLargeArray(paddedLength, LargeArray.DEFAULT_MAX_STRING_LENGTH, false);
+            LargeArrayUtils.arraycopy(la, 0, paddedLa, 0, la.length());
+            for (long i = la.length(); i < paddedLength; i++) {
+                paddedLa.set(i, emptyValue);
+            }
+            return paddedLa;
+        } else {
+            LargeArray paddedLa = new StringLargeArray(paddedLength, LargeArray.DEFAULT_MAX_STRING_LENGTH, false);
+            LargeArrayUtils.arraycopy(la, 0, paddedLa, 0, paddedLa.length());
+            return paddedLa;
+        }
+    }
+
+    private static LargeArray padWithZero(LargeArray la, long paddedLength)
+    {
+        if (la == null) {
+            return null;
+        }
+        if (!la.isNumeric()) {
+            throw new IllegalArgumentException("Expected LargeArray of numberic type.");
+        }
+        if (la.length() == paddedLength) {
+            return la;
+        } else if (la.length() < paddedLength) {
+            LargeArray paddedLa = LargeArrayUtils.create(la.getType(), paddedLength, false);
+            LargeArrayUtils.arraycopy(la, 0, paddedLa, 0, la.length());
+            for (long i = la.length(); i < paddedLength; i++) {
+                paddedLa.set(i, 0);
+            }
+            return paddedLa;
+        } else {
+            LargeArray paddedLa = LargeArrayUtils.create(la.getType(), paddedLength, false);
+            LargeArrayUtils.arraycopy(la, 0, paddedLa, 0, paddedLa.length());
+            return paddedLa;
+        }
+    }
+
+    /**
+     * Reads and parses columns from CSV and TSV files and converts them to components of 1D RegularField.
+     *
+     * @param filepath            file path, cannot be null or empty
+     * @param fieldDelimiter      field delimeter, cannot be null or empty
+     * @param numberOfRowsToSkip  number of rows to skip
+     * @param headersLine         if true, then the first non-commented row in a file is used as a header line, otherwise the header line is generated using
+     *                            <code>generateHeaderNames</code>
+     * @param actions             list of actions performed on each column during parsing, cannot be null
+     * @param columnSelection     list of columns to be parsed, cannot be null
+     * @param timedataColumnIndex index of a column that is used to generate time data
+     *
+     * @return 1D RegularField containing columns of TSV and CSV files as components
+     */
+    public static RegularField readCsvField1D(String filepath, String fieldDelimiter, int numberOfRowsToSkip, boolean headersLine, int[] actions, boolean[] columnSelection, int timedataColumnIndex)
+    {
+        if (filepath == null || filepath.isEmpty() || fieldDelimiter == null || fieldDelimiter.isEmpty() || actions == null || columnSelection == null || actions.length != columnSelection.length)
+            return null;
+
+        RegularField field = null;
+        long[] dims = new long[1];
+        int nColumns = actions.length;
+        int nSelectedColumns = 0;
+        List<Integer> columnSelectionList = new ArrayList<>();
+        List<Integer> actionsList = new ArrayList<>();
+        int selectedTimedataColumnIndex = -1;
+        boolean importTimedataColumn = true;
+        CsvParserSettings csvParserSettings = null;
+        TsvParserSettings tsvParserSettings = null;
+        String noDigitsRegex = "^(?!(\\-|\\+)?\\d+(\\.|\\,)?\\d*).*$";
+
+        if (fieldDelimiter.equals("\t")) {
+            tsvParserSettings = generateTsvSettings(numberOfRowsToSkip, headersLine);
+        } else {
+            csvParserSettings = generateCsvSettings(fieldDelimiter, numberOfRowsToSkip, headersLine, EMPTY_STRING_VALUE);
+        }
+        ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
+        for (int i = 0; i < nColumns; i++) {
+            if (columnSelection[i] == true || i == timedataColumnIndex) {
+                columnSelectionList.add(i);
+                actionsList.add(actions[i]);
+                if (actions[i] == ReadCSVShared.NOOP) {
+                    columnProcessor.convertIndexes(new ToStringConversion(NULL_STRING_VALUE, NULL_STRING_VALUE)).set(i);
+                } else if (actions[i] == ReadCSVShared.LOGIC) {
+                    columnProcessor.convertIndexes(new ByteConversion((byte) 0, "0")).set(i);
+                } else if (actions[i] == ReadCSVShared.BYTE || actions[i] == ReadCSVShared.SHORT) {
+                    columnProcessor.convertIndexes(new ShortConversion((short) 0, "0")).set(i);
+                } else if (actions[i] == ReadCSVShared.INT) {
+                    columnProcessor.convertIndexes(new IntegerConversion(0, "0")).set(i);
+                } else if (actions[i] == ReadCSVShared.LONG) {
+                    columnProcessor.convertIndexes(new LongConversion(0l, "0")).set(i);
+                } else if (actions[i] == ReadCSVShared.FLOAT) {
+                    columnProcessor.convertIndexes(new FloatConversion(0f, "0.0")).set(i);
+                } else if (actions[i] == ReadCSVShared.DOUBLE) {
+                    columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
+                } else if (actions[i] == ReadCSVShared.FLOAT_WITH_NAN) {
+                    if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                        columnProcessor.convertIndexes(new FloatConversion(0f, "0.0")).set(i);
+                    } else {
+                        columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Float.toString(Float.NaN)), new FloatConversion(0f, "0.0")).set(i);
+                    }
+                } else if (actions[i] == ReadCSVShared.DOUBLE_WITH_NAN) {
+                    if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                        columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
+                    } else {
+                        columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Double.toString(Double.NaN)), new DoubleConversion(0.0, "0.0")).set(i);
+                    }
+                } else {
+                    throw new IllegalArgumentException("Invalid action " + actions[i]);
+                }
+                if (i == timedataColumnIndex && columnSelection[i] == false) {
+                    importTimedataColumn = false;
+                }
+            }
+        }
+        if (timedataColumnIndex >= 0) {
+            selectedTimedataColumnIndex = columnSelectionList.indexOf(timedataColumnIndex);
+        }
+        try {
+            if (csvParserSettings != null) {
+                csvParserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
+                csvParserSettings.setProcessor(columnProcessor);
+                CsvParser parser = new CsvParser(csvParserSettings);
+                parser.parse(new File(filepath));
+            } else {
+                tsvParserSettings.selectIndexes(columnSelectionList.toArray(new Integer[0]));
+                tsvParserSettings.setProcessor(columnProcessor);
+                TsvParser parser = new TsvParser(tsvParserSettings);
+                parser.parse(new File(filepath));
+            }
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Parsing error: " + ex.getMessage());
         }
 
-        dims[0] = nLines;
-        field = new RegularField(dims);
-
-        String[] tmp = Decode(lines.get(0), quoteString);
-        int nFields = tmp.length;
-        String[] headers = new String[nFields];
-        float[][] data = new float[nFields][nLines];
-
-        if (headersLine) {
-            //treat first line as headers
-            for (int i = 0; i < nFields; i++) {
-                headers[i] = tmp[i];
+        List<String> headerList;
+        if (headersLine == true) {
+            headerList = new ArrayList<>(Arrays.asList(replaceNullEmptyHeaders(columnProcessor.getHeaders(), NULL_STRING_VALUE, EMPTY_STRING_VALUE)));
+        } else {
+            String[] headers = generateHeaderNames(nColumns);
+            if (columnSelectionList.size() != headers.length) {
+                headerList = new ArrayList<>(columnSelectionList.size());
+                for (int i = 0; i < nColumns; i++) {
+                    if (columnSelectionList.contains(i)) {
+                        headerList.add(headers[i]);
+                    }
+                }
+            } else {
+                headerList = new ArrayList<>(Arrays.asList(headers));
+            }
+        }
+        nSelectedColumns = columnSelectionList.size();
+        if (selectedTimedataColumnIndex < 0) {
+            dims[0] = columnProcessor.getColumn(0).size();
+            field = new RegularField(dims);
+            for (int i = 0; i < nSelectedColumns; i++) {
+                if (actionsList.get(i) == ReadCSVShared.NOOP) {
+                    field.addComponent(DataArray.create(columnProcessor.getColumn(i, String.class).toArray(new String[0]), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.LOGIC) {
+                    field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Byte.class).toArray(new Byte[0])), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.BYTE) {
+                    field.addComponent(DataArray.create(new UnsignedByteLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]))), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.SHORT) {
+                    field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0])), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.INT) {
+                    field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Integer.class).toArray(new Integer[0])), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.LONG) {
+                    field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Long.class).toArray(new Long[0])), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.FLOAT || actionsList.get(i) == ReadCSVShared.FLOAT_WITH_NAN) {
+                    field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0])), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
+                    field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0])), 1, headerList.get(i)));
+                } else {
+                    throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
+                }
             }
         } else {
-            for (int i = 0; i < nFields; i++) {
-                headers[i] = "field" + i;
-            }
-        }
-
-        float v;
-        for (int l = 0; l < nLines; l++) {
-            if (headersLine) {
-                tmp = Decode(lines.get(l + 1), quoteString);
-            } else {
-                tmp = Decode(lines.get(l), quoteString);
-            }
-
-            for (int i = 0; i < nFields; i++) {
-                try {
-                    String dotSeparatedLine = tmp[i].replace(comma, '.');
-                    v = Float.parseFloat(dotSeparatedLine);
-
-                } catch (NumberFormatException ex) {
-                    v = 0.0f;
+            ArrayList<LargeArray> columns = new ArrayList<>(nSelectedColumns);
+            LargeArray timedataColumn = null;
+            Map<Object, List[]> dataSeriesMap = new HashMap<>();
+            for (int i = 0; i < nSelectedColumns; i++) {
+                if (actionsList.get(i) == ReadCSVShared.NOOP) {
+                    columns.add(new StringLargeArray(columnProcessor.getColumn(i, String.class).toArray(new String[0])));
+                } else if (actionsList.get(i) == ReadCSVShared.LOGIC) {
+                    columns.add(new LogicLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Byte.class).toArray(new Byte[0]))));
+                } else if (actionsList.get(i) == ReadCSVShared.BYTE) {
+                    columns.add(new UnsignedByteLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]))));
+                } else if (actionsList.get(i) == ReadCSVShared.SHORT) {
+                    columns.add(new ShortLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]))));
+                } else if (actionsList.get(i) == ReadCSVShared.INT) {
+                    columns.add(new IntLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Integer.class).toArray(new Integer[0]))));
+                } else if (actionsList.get(i) == ReadCSVShared.LONG) {
+                    columns.add(new LongLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Long.class).toArray(new Long[0]))));
+                } else if (actionsList.get(i) == ReadCSVShared.FLOAT || actionsList.get(i) == ReadCSVShared.FLOAT_WITH_NAN) {
+                    columns.add(new FloatLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0]))));
+                } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
+                    columns.add(new DoubleLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0]))));
+                } else {
+                    throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
                 }
-                data[i][l] = v;
+                if (i == selectedTimedataColumnIndex) {
+                    timedataColumn = columns.get(i);
+                    if (importTimedataColumn == false) {
+                        columns.remove(i);
+                    }
+                }
             }
-        }
-
-        for (int i = 0; i < nFields; i++) {
-            field.addComponent(DataArray.create(data[i], 1, headers[i]));
+            if (importTimedataColumn == false) {
+                actionsList.remove(selectedTimedataColumnIndex);
+                headerList.remove(selectedTimedataColumnIndex);
+                nSelectedColumns--;
+            }
+            for (long i = 0; i < timedataColumn.length(); i++) {
+                Object elem = timedataColumn.get(i);
+                if (dataSeriesMap.containsKey(elem)) {
+                    List[] values = dataSeriesMap.get(elem);
+                    for (int j = 0; j < nSelectedColumns; j++) {
+                        List value = values[j];
+                        value.add(columns.get(j).get(i));
+                    }
+                } else {
+                    List[] values = new ArrayList[nSelectedColumns];
+                    for (int j = 0; j < nSelectedColumns; j++) {
+                        List value = new ArrayList<>();
+                        value.add(columns.get(j).get(i));
+                        values[j] = value;
+                    }
+                    dataSeriesMap.put(elem, values);
+                }
+            }
+            int nSteps = dataSeriesMap.size();
+            Collection<List[]> values = dataSeriesMap.values();
+            ArrayList<Float>[] timeSeries = new ArrayList[nSelectedColumns];
+            ArrayList<LargeArray>[] dataSeries = new ArrayList[nSelectedColumns];
+            for (int i = 0; i < nSelectedColumns; i++) {
+                timeSeries[i] = new ArrayList<>(nSteps);
+                for (int j = 0; j < nSteps; j++) {
+                    timeSeries[i].add((float) j);
+                }
+                dataSeries[i] = new ArrayList<>(nSteps);
+            }
+            long minLength = Long.MAX_VALUE;
+            long maxLength = 0;
+            for (List[] next : values) {
+                for (int i = 0; i < nSelectedColumns; i++) {
+                    int length = next[i].size();
+                    if (length < minLength) {
+                        minLength = length;
+                    }
+                    if (length > maxLength) {
+                        maxLength = length;
+                    }
+                }
+            }
+            dims[0] = maxLength;
+            for (List[] next : values) {
+                for (int i = 0; i < nSelectedColumns; i++) {
+                    LargeArray la = null;
+                    if (actionsList.get(i) == ReadCSVShared.NOOP) {
+                        la = new StringLargeArray((String[]) (next[i].toArray(new String[0])));
+                    } else if (actionsList.get(i) == ReadCSVShared.LOGIC) {
+                        la = new LogicLargeArray(ArrayUtils.toPrimitive((Byte[]) (next[i].toArray(new Byte[0]))));
+                    } else if (actionsList.get(i) == ReadCSVShared.BYTE) {
+                        la = new UnsignedByteLargeArray(ArrayUtils.toPrimitive((Short[]) (next[i].toArray(new Short[0]))));
+                    } else if (actionsList.get(i) == ReadCSVShared.SHORT) {
+                        la = new ShortLargeArray(ArrayUtils.toPrimitive((Short[]) (next[i].toArray(new Short[0]))));
+                    } else if (actionsList.get(i) == ReadCSVShared.INT) {
+                        la = new IntLargeArray(ArrayUtils.toPrimitive((Integer[]) (next[i].toArray(new Integer[0]))));
+                    } else if (actionsList.get(i) == ReadCSVShared.LONG) {
+                        la = new LongLargeArray(ArrayUtils.toPrimitive((Long[]) (next[i].toArray(new Long[0]))));
+                    } else if (actionsList.get(i) == ReadCSVShared.FLOAT || actionsList.get(i) == ReadCSVShared.FLOAT_WITH_NAN) {
+                        la = new FloatLargeArray(ArrayUtils.toPrimitive((Float[]) (next[i].toArray(new Float[0]))));
+                    } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
+                        la = new DoubleLargeArray(ArrayUtils.toPrimitive((Double[]) (next[i].toArray(new Double[0]))));
+                    } else {
+                        throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
+                    }
+                    if (minLength != maxLength && la.length() != maxLength) {
+                        if (la.getType() == LargeArrayType.STRING) {
+                            la = padWithEmpty((StringLargeArray) la, maxLength, EMPTY_STRING_VALUE);
+                        } else {
+                            la = padWithZero(la, maxLength);
+                        }
+                    }
+                    dataSeries[i].add(la);
+                }
+            }
+            field = new RegularField(dims);
+            for (int i = 0; i < nSelectedColumns; i++) {
+                TimeData td = new TimeData(timeSeries[i], dataSeries[i], 0);
+                DataArray da = DataArray.create(td, 1, headerList.get(i));
+                field.addComponent(da);
+            }
         }
         return field;
     }
 
-    private static String[] Decode(String line, String quoteString)
+    /**
+     * Reads and parses columns from CSV and TSV files and converts them to a 2D RegularField.
+     *
+     * @param filepath              file path, cannot be null or empty
+     * @param fieldDelimiter        field delimeter, cannot be null or empty
+     * @param nColumns              number of columns in a file
+     * @param numberOfRowsToSkip    number of rows to skip
+     * @param numberOfColumnsToSkip number of rows to skip
+     * @param action                actions performed on each column during parsing
+     *
+     * @return 2D RegularField
+     */
+    public static RegularField readCsvField2D(String filepath, String fieldDelimiter, int nColumns, int numberOfRowsToSkip, int numberOfColumnsToSkip, int action)
     {
-        String[] tmp = line.split(quoteString);
+        if (filepath == null || filepath.isEmpty() || fieldDelimiter == null || fieldDelimiter.isEmpty())
+            return null;
 
-        ArrayList<String> ret = new ArrayList<String>();
+        RegularField field = null;
+        long[] dims = new long[2];
+        Integer[] excludedIndices;
+        CsvParserSettings csvParserSettings = null;
+        TsvParserSettings tsvParserSettings = null;
+        String noDigitsRegex = "^(?!(\\-|\\+)?\\d+(\\.|\\,)?\\d*).*$";
 
-        int i = 1;
-        do {
-            ret.add(tmp[i]);
-            i += 2;
-        } while (i < tmp.length);
+        if (fieldDelimiter.equals("\t")) {
+            tsvParserSettings = generateTsvSettings(numberOfRowsToSkip, false);
+        } else {
+            csvParserSettings = generateCsvSettings(fieldDelimiter, numberOfRowsToSkip, false, EMPTY_STRING_VALUE);
+        }
+        ObjectColumnProcessor columnProcessor = new ObjectColumnProcessor();
+        if (action == ReadCSVShared.NOOP) {
+            columnProcessor.convertAll(new ToStringConversion(NULL_STRING_VALUE, NULL_STRING_VALUE));
+        } else if (action == ReadCSVShared.LOGIC) {
+            columnProcessor.convertAll(new ByteConversion((byte) 0, "0"));
+        } else if (action == ReadCSVShared.BYTE || action == ReadCSVShared.SHORT) {
+            columnProcessor.convertAll(new ShortConversion((short) 0, "0"));
+        } else if (action == ReadCSVShared.INT) {
+            columnProcessor.convertAll(new IntegerConversion(0, "0"));
+        } else if (action == ReadCSVShared.LONG) {
+            columnProcessor.convertAll(new LongConversion(0l, "0"));
+        } else if (action == ReadCSVShared.FLOAT) {
+            columnProcessor.convertAll(new FloatConversion(0f, "0.0"));
+        } else if (action == ReadCSVShared.DOUBLE) {
+            columnProcessor.convertAll(new DoubleConversion(0.0, "0.0"));
+        } else if (action == ReadCSVShared.FLOAT_WITH_NAN) {
+            if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                columnProcessor.convertAll(new FloatConversion(0f, "0.0"));
+            } else {
+                columnProcessor.convertAll(new RegexConversion(noDigitsRegex, Float.toString(Float.NaN)), new FloatConversion(0f, "0.0"));
+            }
+        } else if (action == ReadCSVShared.DOUBLE_WITH_NAN) {
+            if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                columnProcessor.convertAll(new DoubleConversion(0.0, "0.0"));
+            } else {
+                columnProcessor.convertAll(new RegexConversion(noDigitsRegex, Double.toString(Double.NaN)), new DoubleConversion(0.0, "0.0"));
+            }
+        } else {
+            throw new IllegalArgumentException("Invalid action " + action);
+        }
 
-        String[] retA = new String[ret.size()];
-        ret.toArray(retA);
+        excludedIndices = new Integer[numberOfColumnsToSkip];
+        for (int i = 0; i < numberOfColumnsToSkip; i++) {
+            excludedIndices[i] = i;
+        }
 
-        return retA;
+        try {
+            if (csvParserSettings != null) {
+                csvParserSettings.excludeIndexes(excludedIndices);
+                csvParserSettings.setProcessor(columnProcessor);
+                CsvParser parser = new CsvParser(csvParserSettings);
+                parser.parse(new File(filepath));
+            } else {
+                tsvParserSettings.excludeIndexes(excludedIndices);
+                tsvParserSettings.setProcessor(columnProcessor);
+                TsvParser parser = new TsvParser(tsvParserSettings);
+                parser.parse(new File(filepath));
+            }
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Parsing error: " + ex.getMessage());
+        }
+
+        nColumns = nColumns - numberOfColumnsToSkip;
+        dims[0] = nColumns;
+        dims[1] = columnProcessor.getColumn(0).size();
+        field = new RegularField(dims);
+        LargeArray la;
+        if (action == ReadCSVShared.NOOP) {
+            la = new StringLargeArray(dims[0] * dims[1], LargeArray.DEFAULT_MAX_STRING_LENGTH, false);
+            for (int i = 0; i < nColumns; i++) {
+                String[] column = columnProcessor.getColumn(i, String.class).toArray(new String[0]);
+                for (int j = 0; j < column.length; j++) {
+                    la.set(j * dims[0] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.LOGIC) {
+            la = new LogicLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                byte[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Byte.class).toArray(new Byte[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setByte(j * dims[0] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.BYTE) {
+            la = new UnsignedByteLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                short[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setUnsignedByte(j * dims[0] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.SHORT) {
+            la = new ShortLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                short[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Short.class).toArray(new Short[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setShort(j * dims[0] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.INT) {
+            la = new IntLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                int[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Integer.class).toArray(new Integer[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setInt(j * dims[0] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.LONG) {
+            la = new LongLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                long[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Long.class).toArray(new Long[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setLong(j * dims[0] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.FLOAT || action == ReadCSVShared.FLOAT_WITH_NAN) {
+            la = new FloatLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                float[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setFloat(j * dims[0] + i, column[j]);
+                }
+            }
+        } else if (action == ReadCSVShared.DOUBLE || action == ReadCSVShared.DOUBLE_WITH_NAN) {
+            la = new DoubleLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                double[] column = ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0]));
+                for (int j = 0; j < column.length; j++) {
+                    la.setDouble(j * dims[0] + i, column[j]);
+                }
+            }
+        } else {
+            throw new IllegalArgumentException("Invalid action " + action);
+        }
+        field.addComponent(DataArray.create(la, 1, "data"));
+        return field;
     }
 
     private CsvFieldReader()

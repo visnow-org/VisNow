@@ -53,7 +53,7 @@ public class DownsizeParams
 {
     public static final int ALWAYS_RESET = 0;
     public static final int KEEP_IF_INSIDE = 1;
-    
+
     protected int policy = KEEP_IF_INSIDE;
     protected long preferredSize;
     protected long minSize;
@@ -62,7 +62,7 @@ public class DownsizeParams
     protected int[] down = {1, 1, 1};
     protected int[] minDown = {1, 1, 1};
     protected int[] maxDown = {100, 100, 100};
-    
+
     protected long nNodes;
     protected int nDims = 3;
     protected int downFactor = 100;
@@ -83,20 +83,20 @@ public class DownsizeParams
         this.random = random;
         this.centered = centered;
     }
-    
+
     public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random)
     {
         this(minSize, maxSize, preferredSize, random, true);
     }
-    
+
     public DownsizeParams(int minSize, int maxSize, boolean random)
     {
         this(minSize, maxSize, (int)Math.sqrt(maxSize * minSize), random);
     }
-    
+
     protected void reset()
     {
-        if (dims != null) 
+        if (dims != null)
             setDefaultDown(dims);
     }
 
@@ -124,34 +124,34 @@ public class DownsizeParams
     {
         this.adjusting = adjusting;
     }
-    
-    public void setFieldData(long nNodes, int[] dims)
+
+    public void setFieldData(long nodes, int[] dims)
     {
         if (dims != null)
             nDims =dims.length;
         else
             nDims = -1;
-        this.nNodes = nNodes;
+        this.nNodes = nodes;
             setDefaultDownsize();
         this.dims = dims;
         if (dims != null) {
-            if (policy == ALWAYS_RESET) 
+            if (policy == ALWAYS_RESET)
                 setDefaultDown(dims);
-            else {    
+            else {
                 nNodes = 1;
                 regularAvailable = true;
-                for (int dim : dims) 
+                for (int dim : dims)
                     nNodes *= dim;
                 boolean retain = true;
                 if (down == null || down.length != dims.length)
                     retain = false;
                 else
-                    for (int i = 0; i < dims.length; i++) 
+                    for (int i = 0; i < dims.length; i++)
                         if (dims[i] < 2 * down[i])
                             retain = false;
                 if (retain) {
                     long nDown = nNodes;
-                    for (int d : down) 
+                    for (int d : down)
                         nDown /= d;
                     if (nDown < minSize || nDown > maxSize)
                         retain = false;
@@ -165,28 +165,28 @@ public class DownsizeParams
             ui.updateFromParams();
         fireStateChanged();
     }
-    
+
     protected void setDown(long size) {
         if (size < minSize || size > maxSize)
             return;
         down = new int[dims.length];
         nNodes = 1;
-        for (int dim : dims) 
+        for (int dim : dims)
             nNodes *= dim;
         double df = Math.pow(nNodes / (double)size, 1./dims.length);
-        for (int i = 0; i < dims.length; i++) 
+        for (int i = 0; i < dims.length; i++)
             down[i] = (int)Math.max(Math.min(df, dims[i] / 3), 1);
         downFactor = 1;
-        for (int d : down) 
+        for (int d : down)
             downFactor *= d;
         if (ui != null)
             ui.updateSpinners();
     }
-    
+
     protected void setDefaultDown(int[] dims) {
         down = new int[dims.length];
         nNodes = 1;
-        for (int dim : dims) 
+        for (int dim : dims)
             nNodes *= dim;
         double df = Math.pow(nNodes / (double)preferredSize, 1./dims.length);
         double dfMax = Math.pow(nNodes / (double)minSize, 1./dims.length);
@@ -194,25 +194,25 @@ public class DownsizeParams
         for (int i = 0; i < dims.length; i++) {
             maxDown[i] = (int)Math.min(dfMax, dims[i] / 3);
             minDown[i] = (int)Math.max(dfMin, 1);
-            if (down[i] > maxDown[i] || down[i] < minDown[i] || 
+            if (down[i] > maxDown[i] || down[i] < minDown[i] ||
                 policy == ALWAYS_RESET)
             down[i] = (int)Math.max(Math.min(df, dims[i] / 3), 1);
         }
         minDownFactor = Math.max(1, (int)(nNodes / maxSize));
         maxDownFactor = (int)(nNodes / minSize);
         downFactor = 1;
-        for (int d : down) 
+        for (int d : down)
             downFactor *= d;
     }
-    
+
     protected void setDefaultDownsize()
     {
         dims = null;
         down = null;
         minDownFactor = Math.max(1, (int)(nNodes / maxSize));
         maxDownFactor = (int)(nNodes / minSize);
-        if (downFactor > maxDownFactor || 
-            downFactor < minDownFactor || 
+        if (downFactor > maxDownFactor ||
+            downFactor < minDownFactor ||
             policy == ALWAYS_RESET)
             downFactor = Math.max(1, (int)(nNodes / preferredSize));
     }
@@ -226,7 +226,7 @@ public class DownsizeParams
     {
         return nDims;
     }
-    
+
     public int[] getDown()
     {
         return down;
@@ -272,6 +272,16 @@ public class DownsizeParams
         fireStateChanged();
     }
 
+    public void setMaxSize(long maxSize)
+    {
+        this.maxSize = maxSize;
+        if (dims != null) {
+            double dfMin = Math.pow(nNodes / (double)maxSize, 1./dims.length);
+            for (int i = 0; i < dims.length; i++)
+                minDown[i] = (int)Math.max(dfMin, 1);
+        }
+    }
+
     public void setSizes(long minSize, long maxSize, long preferredSize)
     {
         this.minSize = minSize;
@@ -313,7 +323,7 @@ public class DownsizeParams
         this.random = random;
         fireStateChanged();
     }
-    
+
     public boolean isCentered()
     {
         return centered;
@@ -324,7 +334,7 @@ public class DownsizeParams
         this.centered = centered;
         fireStateChanged();
     }
-    
+
     public void updateFromString(String s)
     {
         s = s.trim();
@@ -333,39 +343,39 @@ public class DownsizeParams
         }
         String[] c = s.trim().split(" *:* +");
     }
-    
+
     public String[] valuesToStringArray()
     {
         if (dims != null && down != null && !random) {
             switch (down.length) {
                 case 1:
-                    return new String[] {"random: false", 
-                                         String.format("down: {%3d}", 
+                    return new String[] {"random: false",
+                                         String.format("down: {%3d}",
                                                        down[0]),
                                          String.format("centered: %b", centered)};
                 case 2:
-                    return new String[] {"random: false", 
-                                         String.format("down: {%3d %3d}", 
+                    return new String[] {"random: false",
+                                         String.format("down: {%3d %3d}",
                                                         down[0], down[1]),
                                          String.format("centered: %b", centered)};
                 case 3:
-                    return new String[] {"random: false", 
-                                         String.format("down: {%3d %3d %3d}", 
+                    return new String[] {"random: false",
+                                         String.format("down: {%3d %3d %3d}",
                                                         down[0], down[1], down[2]),
                                          String.format("centered: %b", centered)};
             }
         }
-        return new String[] {String.format("random: %b", random), 
+        return new String[] {String.format("random: %b", random),
                              String.format("downsize: %6d", downFactor)};
     }
-    
+
     public void restoreFromStringArray(String[] input)
     {
         if (input == null || input.length < 2)
             return;
         try {
             String[] tokens;
-            for (String in : input) 
+            for (String in : input)
                 if (in != null && !in.isEmpty()){
                     tokens = in.trim().toLowerCase().split(" *: +");
                     if (tokens[0].equalsIgnoreCase("random"))
@@ -376,7 +386,7 @@ public class DownsizeParams
                         String t = tokens[1].replaceAll("\\{|\\}", "");
                         tokens = t.trim().split(" +");
                         down = new int[tokens.length];
-                        for (int i = 0; i < down.length; i++) 
+                        for (int i = 0; i < down.length; i++)
                             down[i] = Integer.parseInt(tokens[i]);
                     }
                     else if (tokens[0].equalsIgnoreCase("centered"))
@@ -392,7 +402,7 @@ public class DownsizeParams
     {
         this.active = active;
     }
-    
+
     /**
      * Utility field holding list of ChangeListeners.
      */
@@ -430,15 +440,15 @@ public class DownsizeParams
                 listener.stateChanged(e);
         }
     }
-    
+
     public static void main(String[] args)
     {
         DownsizeParams d = new DownsizeParams(100, 10, 1000, false, true);
         d.setPolicy(ALWAYS_RESET);
         d.setFieldData(10000000, new int[] {50, 1000, 200});
         String[] s = d.valuesToStringArray();
-        for (String string : s) 
+        for (String string : s)
             System.out.println(string);
     }
-    
+
 }

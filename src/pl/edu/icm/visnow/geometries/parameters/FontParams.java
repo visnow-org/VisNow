@@ -48,6 +48,7 @@ import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import static org.apache.commons.math3.util.FastMath.*;
 import static pl.edu.icm.visnow.geometries.parameters.FontParams.Decoration.*;
 import static pl.edu.icm.visnow.geometries.parameters.FontParams.Position.*;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 
 /**
  *
@@ -206,7 +207,7 @@ public class FontParams
 
     public Color3f getColor3f()
     {
-        return new Color3f(color);
+        return ColorMapper.convertColorToColor3f(color);
     }
 
     /**

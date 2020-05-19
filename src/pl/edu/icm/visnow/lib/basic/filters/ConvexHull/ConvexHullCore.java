@@ -7,6 +7,7 @@ import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import static pl.edu.icm.jscic.cells.CellType.*;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -217,7 +218,7 @@ public class ConvexHullCore
     
     public static final IrregularField convexHull(Field in)
     {
-        if (in instanceof IrregularField)
+        if (in instanceof IrregularField || in instanceof PointField)
             return convexHull(in.getCurrentCoords().getData());
         else 
             return convexHull(getBoundaryCoords((RegularField)in));

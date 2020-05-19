@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <module name="accumulate irregular fields" class="FieldAccumulator">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNIrregularField" modifiers="NECESSARY:TRIGGERING">
-            <acceptor>
-                <param name="IRREGULAR" value="true"/>
-            </acceptor>
+        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="outIrregularField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
             <schema>
                 <param name="IRREGULAR" value="true"/>
             </schema>

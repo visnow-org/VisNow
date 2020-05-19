@@ -44,7 +44,6 @@ import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
-import pl.edu.icm.visnow.lib.types.VNRegularField;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
