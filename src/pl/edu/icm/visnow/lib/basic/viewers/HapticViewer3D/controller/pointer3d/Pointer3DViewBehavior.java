@@ -47,6 +47,7 @@ import java.awt.event.KeyListener;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.Map.Entry;
 import org.jogamp.java3d.Bounds;
 import org.jogamp.java3d.Group;
@@ -60,6 +61,7 @@ import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Point3d;
 import org.jogamp.vecmath.Vector3d;
 import org.apache.log4j.Logger;
+import org.jogamp.java3d.Node;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenTransformGroup;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickObject;
@@ -479,10 +481,10 @@ public class Pointer3DViewBehavior
     private void setColorTransformGroup(Group group, Color3f color)
     {
 
-        Enumeration e = group.getAllChildren();
+        Iterator<Node> e = group.getAllChildren();
 
-        while (e.hasMoreElements()) {
-            Object el = e.nextElement();
+        while (e.hasNext()) {
+            Object el = e.next();
             /* element el should be either Shape3D or Group (BranchGroup or TransformGroup) */
             if (el instanceof Shape3D) {
                 Shape3D shape = (Shape3D) el;

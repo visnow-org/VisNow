@@ -43,11 +43,13 @@ import org.jogamp.java3d.utils.behaviors.sensor.SensorEvent;
 import org.jogamp.java3d.utils.behaviors.sensor.SensorEventAgent;
 import org.jogamp.java3d.utils.behaviors.sensor.SensorInputAdaptor;
 import java.util.Enumeration;
+import java.util.Iterator;
 import org.jogamp.java3d.Behavior;
 import org.jogamp.java3d.Sensor;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.java3d.TransformGroup;
 import org.jogamp.java3d.WakeupCondition;
+import org.jogamp.java3d.WakeupCriterion;
 import org.jogamp.java3d.WakeupOnElapsedFrames;
 import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.InputDevicePointerController;
 
@@ -80,8 +82,7 @@ public class NOTUSEDPhantomMovementBehavior extends Behavior
     }
 
     @Override
-    public void processStimulus(Enumeration criteria)
-    {
+    public void processStimulus(Iterator<WakeupCriterion> itrtr) {
         eventAgent.dispatchEvents();
         wakeupOn(conditions);
     }

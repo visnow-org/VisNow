@@ -91,6 +91,7 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.Camera;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
 import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
@@ -1331,7 +1332,7 @@ public class Display3DPanel
 
     public void setBackgroundColor(Color c)
     {
-        bgColor = new Color3f(c);
+        bgColor = ColorMapper.convertColorToColor3f(c);
         bg.setImage(null);
         bg.setColor(bgColor);
         myFog.setColor(bgColor);
@@ -1410,7 +1411,7 @@ public class Display3DPanel
     @Override
     public Color getBackgroundColor()
     {
-        return bgColor.get();
+        return ColorMapper.convertColor3fToColor(bgColor);
     }
 
     public void reset()
@@ -2707,7 +2708,7 @@ public class Display3DPanel
 
     protected void fireBgrColorChanged()
     {
-        ColorEvent e = new ColorEvent(this, bgColor.get());
+        ColorEvent e = new ColorEvent(this, ColorMapper.convertColor3fToColor(bgColor));
         for (ColorListener l : bgrColorListeners) {
             l.colorChoosen(e);
         }

@@ -67,6 +67,7 @@ import pl.edu.icm.visnow.geometries.utils.transform.LocalToWindow;
 import pl.edu.icm.visnow.lib.utils.geometry2D.CXYZString;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.utils.EngineeringFormattingUtils;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
@@ -424,7 +425,7 @@ public class ParallelCoordinatesObject3D extends OpenBranchGroup
                                      parentObject.getCurrentViewer().getWidth(),
                                      parentObject.getCurrentViewer().getHeight());
         Font font = new Font(fontParams.getFontName(), fontParams.getFontType(), 10);
-        Color3f selectionColor3f = new Color3f(this.selectionColor);
+        Color3f selectionColor3f = ColorMapper.convertColorToColor3f(this.selectionColor);
         float w2 = xSize / 2.0f;
         float h2 = ySize / 2.0f;
         float z = 0.0f;

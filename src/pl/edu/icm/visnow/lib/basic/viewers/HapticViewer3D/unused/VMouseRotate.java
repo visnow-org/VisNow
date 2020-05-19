@@ -40,7 +40,9 @@ package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.unused;
 
 import java.awt.Component;
 import java.awt.event.MouseEvent;
+import java.util.Iterator;
 import org.jogamp.java3d.TransformGroup;
+import org.jogamp.java3d.WakeupCriterion;
 import org.jogamp.vecmath.Vector3d;
 
 /**
@@ -186,5 +188,9 @@ public class VMouseRotate extends VMouseBehavior
                 endAction(evt);
             }
         }
+    }
+
+    @Override
+    public void processStimulus(Iterator<WakeupCriterion> itrtr) {
     }
 }
