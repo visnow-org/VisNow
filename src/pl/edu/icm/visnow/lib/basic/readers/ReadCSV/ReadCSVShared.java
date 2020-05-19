@@ -38,18 +38,63 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
 
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.visnow.engine.core.ParameterName;
+import pl.edu.icm.visnow.gui.widgets.RunButton;
 
 /**
+ * Parameters for CSV reader.
  *
  * @author Marcin Szpak, University of Warsaw, ICM
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class ReadCSVShared
 {
-     //not null (may be empty)
+
+    public static final int NOOP = -1;
+    public static final int LOGIC = DataArrayType.FIELD_DATA_LOGIC.getValue();
+    public static final int BYTE = DataArrayType.FIELD_DATA_BYTE.getValue();
+    public static final int SHORT = DataArrayType.FIELD_DATA_SHORT.getValue();
+    public static final int INT = DataArrayType.FIELD_DATA_INT.getValue();
+    public static final int LONG = DataArrayType.FIELD_DATA_LONG.getValue();
+    public static final int FLOAT = DataArrayType.FIELD_DATA_FLOAT.getValue();
+    public static final int DOUBLE = DataArrayType.FIELD_DATA_DOUBLE.getValue();
+    public static final int FLOAT_WITH_NAN = 2 * DataArrayType.getMaxValue() + 1;
+    public static final int DOUBLE_WITH_NAN = 2 * DataArrayType.getMaxValue() + 2;
+
+    public static final int[] ACTION_CODES = new int[]{NOOP, LOGIC, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE, FLOAT_WITH_NAN, DOUBLE_WITH_NAN};
+
+    public static final String[] ACTION_NAMES = new String[]{"to string", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double", "to float with nan", "to double with nan"};
+
     static final ParameterName<String> FILENAME = new ParameterName("File name");
-    //non-empty string
-    static final ParameterName<String> FIELD_SEPARATOR = new ParameterName("Field separator");
+
+    static final ParameterName<Boolean> AUTO_FIELD_DELIMITER = new ParameterName("Auto field delimiter");
+
+    static final ParameterName<String> FIELD_DELIMITER = new ParameterName("Field delimiter");
+
+    static final ParameterName<Integer> NUMBER_OF_ROWS_TO_SKIP = new ParameterName("Number of rows to skip");
+
+    static final ParameterName<Integer> NUMBER_OF_COLUMNS_TO_SKIP = new ParameterName("Number of columns to skip");
 
     static final ParameterName<Boolean> HAS_HEADER_LINE = new ParameterName("Has header line");
+
+    static final ParameterName<String[]> HEADER_NAMES = new ParameterName("Header names");
+
+    static final ParameterName<String[]> FIRST_ROW = new ParameterName("First row");
+
+    static final ParameterName<Boolean> MODE_1D = new ParameterName("Mode 1D");
+
+    static final ParameterName<int[]> ACTIONS_1D = new ParameterName("Actions 1D");
+
+    static final ParameterName<Integer> ACTION_2D = new ParameterName("Action 2D");
+
+    static final ParameterName<Integer> ROW_LABELS_INDEX = new ParameterName("Row labels index");
+
+    static final ParameterName<Integer> COLUMN_LABELS_INDEX = new ParameterName("Column labels index");
+
+    static final ParameterName<boolean[]> COLUMN_SELECTION = new ParameterName("Column selection");
+
+    static final ParameterName<Integer> TIMEDATA_COLUMN_INDEX = new ParameterName("Timedata column index");
+
+    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
 }
