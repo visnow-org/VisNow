@@ -42,6 +42,7 @@ import org.jogamp.java3d.*;
 import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.generics.*;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 
 /**
  *
@@ -123,7 +124,7 @@ public class MedicalReper extends GeometryObject
         OpenLineAttributes boxLineAttr = new OpenLineAttributes();
         boxLineAttr.setLineWidth(4.0f);
         OpenColoringAttributes boxColorAttr = new OpenColoringAttributes();
-        boxColorAttr.setColor(new Color3f(Color.BLACK));
+        boxColorAttr.setColor(ColorMapper.convertColorToColor3f(Color.BLACK));
 
         OpenAppearance boxApp = new OpenAppearance();
         boxApp.setLineAttributes(boxLineAttr);

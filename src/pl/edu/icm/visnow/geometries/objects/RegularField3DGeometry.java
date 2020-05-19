@@ -38,7 +38,9 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.objects;
 
+import java.awt.Color;
 import java.util.Enumeration;
+import java.util.Iterator;
 import org.jogamp.java3d.BranchGroup;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
@@ -585,7 +587,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
         updateBoxCoords();
 
         boxLineAttr.setLineWidth(content3DParams.getGridWidth());
-        boxColorAttr.setColor(new Color3f(content3DParams.getBoxColor()));
+        boxColorAttr.setColor(ColorMapper.convertColorToColor3f(content3DParams.getBoxColor()));
         outlineShape.addGeometry(box);
         outlineShape.setAppearance(boxApp);
         if (detach)
@@ -815,7 +817,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                                                 dataMappingParams.getDefaultColor(), cols);
             grid.setColors(0, cols);
         } else
-            boxColorAttr.setColor(new Color3f(content3DParams.getBoxColor()));
+            boxColorAttr.setColor(ColorMapper.convertColorToColor3f(content3DParams.getBoxColor()));
     }
 
     @Override
@@ -909,9 +911,9 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 ? PolygonAttributes.CULL_FRONT
                 : PolygonAttributes.CULL_NONE);
 
-        Enumeration children = geometries.getAllChildren();
-        while(children.hasMoreElements()) {
-            Node child = (Node)children.nextElement();
+        Iterator<Node> children = geometries.getAllChildren();
+        while(children.hasNext()) {
+            Node child = (Node)children.next();
             if (child instanceof BranchGroup) {
                 geometries.removeChild(child);
             }

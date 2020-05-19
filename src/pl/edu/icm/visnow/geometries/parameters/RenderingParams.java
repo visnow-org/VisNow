@@ -62,6 +62,7 @@ import pl.edu.icm.visnow.geometries.objects.RegularFieldGeometry;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;
+import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.system.main.VisNow;
@@ -110,7 +111,7 @@ public class RenderingParams
     protected GeometryParent object = null;
     protected PresentationParams parentPresentationParams = null;
     protected Color bgrColor = Color.BLACK;
-    protected Color3f bgrColor3f = new Color3f(bgrColor);
+    protected Color3f bgrColor3f = ColorMapper.convertColorToColor3f(bgrColor);
     protected boolean lineLighting = false;
     protected boolean ignoreMask = false;
     protected boolean inherited = true;
@@ -254,7 +255,7 @@ public class RenderingParams
         if (color != null) {
             Color3f c = new Color3f();
             appearance.getColoringAttributes().getColor(c);
-            return c.get();
+            return ColorMapper.convertColor3fToColor(c);
         }
         return DEFAULT_COLOR;
     }
@@ -574,7 +575,7 @@ public class RenderingParams
     
     public void setBackgroundColor(Color backgroundColor)
     {
-        bgrColor3f = new Color3f(backgroundColor);
+        bgrColor3f = ColorMapper.convertColorToColor3f(backgroundColor);
         setDiffuseColor(bgrColor3f);
         material.setDiffuseColor(bgrColor3f);
         material.setAmbientColor(bgrColor3f);

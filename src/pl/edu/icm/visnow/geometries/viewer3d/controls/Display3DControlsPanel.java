@@ -46,6 +46,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.List;
 import org.jogamp.java3d.Group;
 import org.jogamp.java3d.Node;
@@ -1982,10 +1983,10 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             if (parent instanceof Group) {
                 int n = 0;
                 Group g = (Group) parent;
-                Enumeration e = g.getAllChildren();
-                while (e.hasMoreElements()) {
+                Iterator<Node> e = g.getAllChildren();
+                while (e.hasNext()) {
                     n++;
-                    e.nextElement();
+                    e.next();
                 }
                 return n;
             }
