@@ -110,8 +110,8 @@ public class Isosurface extends OutFieldVisualizationModule
     protected SmoothTriangulation smoother = new SmoothTriangulation();
     protected IsosurfaceEngine isosurfaceEngine;
     protected int stateStatus = 0;
-    protected int fastRenderLimit = 1000;
-//    protected int fastRenderLimit = 2 << (2 * VisNow.get().getMainConfig().getPerformance() + 13);
+//    protected int fastRenderLimit = 1000;
+    protected int fastRenderLimit = 2 << (2 * VisNow.get().getMainConfig().getPerformance() + 13);
 
     private int runQueue = 0;
 
