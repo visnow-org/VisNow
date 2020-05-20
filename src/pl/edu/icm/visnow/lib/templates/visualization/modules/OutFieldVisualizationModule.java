@@ -187,9 +187,9 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 
         presentationParams.setInField(outField);
         if (outField instanceof RegularField) {
-            boolean isVolumeRenderable = outRegularField.getDimNum() == 3 && !outRegularField.hasCoords();
             outIrregularField = null;
             outRegularField = (RegularField) outField;
+            boolean isVolumeRenderable = outRegularField.getDimNum() == 3 && !outRegularField.hasCoords();
             if (isVolumeRenderable)
                 dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
             if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != outRegularField.getDimNum())
