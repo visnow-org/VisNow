@@ -183,7 +183,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             parameters.set(START_TIME, inField.getStartTime());
             parameters.set(END_TIME, inField.getEndTime());
             parameters.set(TIME_FRAME, inField.getCurrentTime());
-            
+
             if (getInputFirstValue("timeMoment") != null) {
                 float frameFromModulePort = (Float) getInputFirstValue("timeMoment");
                 if (frameFromModulePort != parameters.get(TIME_FRAME) && frameFromModulePort >= parameters.get(START_TIME) && frameFromModulePort < parameters.get(END_TIME)) {
@@ -224,7 +224,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
 
             Parameters p;
             synchronized (parameters) {
-                //2. validate params             
+                //2. validate params
                 validateParamsAndSetSmart(isDifferentField);
                 //2b. clone param (local read-only copy)
                 p = parameters.getReadOnlyClone();
@@ -258,6 +258,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
                     prepareOutputGeometry();
                 }
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
+                outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
 
                 if (outField instanceof RegularField) {
                     setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
@@ -281,7 +282,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
             }
 
             //create default presentation of outField
-            show(); //and send it to output 
+            show(); //and send it to output
 
         } else {
             this.switchPanelToDummy();
