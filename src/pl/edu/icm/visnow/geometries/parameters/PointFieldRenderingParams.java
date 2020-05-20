@@ -65,6 +65,10 @@ import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  * <p>
+ * Parameters controlling the selection criteria (by index, by named subset or by component values range),
+ * amount of displayed (sampled) points and geometric point size
+ *
+ * Contains reference to the GUI
  */
 public class PointFieldRenderingParams
 {
@@ -151,6 +155,10 @@ public class PointFieldRenderingParams
         return inField;
     }
 
+    /**
+     * sets data of  the displayed field
+     * @param inField a point field to be displayed
+     */
     public void setField(Field inField)
     {
         this.inField = (PointField)inField;
@@ -262,7 +270,7 @@ public class PointFieldRenderingParams
         }
     }
 
-    public void setSubsetComponent()
+    private void setSubsetComponent()
     {
         subsetNames  = null;
         subsetSizes  = null;
@@ -306,10 +314,18 @@ public class PointFieldRenderingParams
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
+/**
+ * returns the data about the subset component
+ * @return subset component description
+ */
     public ComponentFeature getByteComponentsParam() {
         return byteComponents;
     }
 
+/**
+ * returns the the subset component
+ * @return subset component
+ */
     public ByteDataArray getSubsetDataArray()
     {
         String name = byteComponents.getComponentName();
@@ -318,25 +334,46 @@ public class PointFieldRenderingParams
         return (ByteDataArray)inField.getComponent(name);
     }
 
+    /**
+     * Names of subsets from the data array user data or default "subset0...n"
+     * @return subset names
+     */
     public String[] getSubsetNames()
     {
         return subsetNames;
     }
 
+    /**
+     * Sizes of subsets
+     * @return subset sizes
+     */
     public long[] getSubsetSizes()
     {
         return subsetSizes;
     }
 
+    /**
+     * selection mode
+     * @return selection mode
+     */
     public Selection getSelectBy()
     {
         return selectBy;
     }
 
+    /**
+     * getter for indices of selected points
+     * @return indices of selected points
+     */
     public int[] getReverseIndices() {
         return reverseIndices;
     }
 
+    /**
+     * sets selection mode (by node index, subset data array or component value range
+     * generates new point selection and fires redisplay
+     * @param selectBy
+     */
     public void setSelectBy(Selection selectBy)
     {
         this.selectBy = selectBy;
@@ -344,10 +381,28 @@ public class PointFieldRenderingParams
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
+    /**
+     * getter for lower index of displayed nodes
+     * @return lower index of displayed nodes
+     */
     public long getFrom() {
         return from;
     }
 
+    /**
+     * getter for upper index of displayed nodes
+     * @return upper index of displayed nodes
+     */
+    public long getTo() {
+        return to;
+    }
+
+    /**
+     * setter for node index range
+     * @param from lower index of displayed nodes (as per cent of field size
+     * @param to   upper index of displayed nodes (as per cent of field size
+     * generates new point selection and fires redisplay
+     */
     public void setFromTo(int from, int to) {
         this.from = from;
         this.to = to;
@@ -355,15 +410,19 @@ public class PointFieldRenderingParams
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-    public long getTo() {
-        return to;
-    }
-
+    /**
+     * getter for active subsets array
+     * @return array[i] indicates if i-th set will be displayed
+     */
     public boolean[] getSubsetActive()
     {
         return subsetActive;
     }
 
+    /**
+     * called by the GUI when subset selection is updated
+     * generates new point selection and fires redisplay
+     */
     public void updateSubsetActive()
     {
         updatePointSelection();
@@ -399,7 +458,6 @@ public class PointFieldRenderingParams
      * <p>
      * @return Value of property color.
      */
-
     public Color getColor()
     {
         if (color != null)
@@ -414,40 +472,52 @@ public class PointFieldRenderingParams
         return c;
     }
 
+    /**
+     *
+     * @return true if the outline box is drawn
+     */
     public boolean isOutline() {
         return outline;
     }
 
+    /**
+     * setter for outline box draw
+     * fires redisplay
+     * @param outline true if outline box is drawn
+     */
     public void setOutline(boolean outline) {
         this.outline = outline;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-    public long getnFieldNodes()
-    {
-        return nFieldNodes;
-    }
-
+    /**
+     * getter for number of requested nodes
+     * @return requested number of displayed nodes
+     */
     public long getNNodes() {
         return nNodes;
     }
 
+    /**
+     * getter for number of nodes satisfying selection criteria
+     * @return  number of nodes satisfying selection criteria
+     */
     public long getNPreselectedNodes()
     {
         return nPreselectedNodes;
     }
 
+    /**
+     * setting number of nodes selected by the user
+     * @param nNodes
+     */
     public void setNDisplayedNodes(long nNodes)
     {
         this.nNodes = nNodes;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-    public void setDisplayRatio(double ratio)
-    {
-        nNodes = (int)(1 + ratio * nPreselectedNodes);
-        fireStateChanged(RenderEvent.GEOMETRY);
-    }
+
     public OpenAppearance getAppearance()
     {
         return appearance;
@@ -469,6 +539,10 @@ public class PointFieldRenderingParams
         fireStateChanged(RenderEvent.COLORS);
     }
 
+    /**
+     * getter of the point size (in pixels)
+     * @return point size (in pixels)
+     */
     public float getPointSize()
     {
         return appearance.getPointAttributes().getPointSize();
@@ -525,7 +599,6 @@ public class PointFieldRenderingParams
             for (RenderEventListener renderEventListener : renderEventListenerList)
                 renderEventListener.renderExtentChanged(e);
         } catch (ConcurrentModificationException exc) {
-//            VisNowCallTrace.trace();
         }
     }
 
@@ -537,7 +610,7 @@ public class PointFieldRenderingParams
     public String[] valuesToStringArray()
     {
         ArrayList<String> res = new ArrayList<>();
-            res.add("lineThickness: " + appearance.getLineAttributes().getLineWidth());
+            res.add("pointSize: " + appearance.getLineAttributes().getLineWidth());
 
         String[] r = new String[res.size()];
         for (int i = 0; i < r.length; i++)
@@ -547,11 +620,12 @@ public class PointFieldRenderingParams
 
     public void restoreValuesFrom(String[] saved)
     {
-//                if (line.trim().startsWith("lineThickness:")) {
-//                    try {
-//                        appearance.getLineAttributes().setLineWidth(Float.parseFloat(line.trim().split(" *:* +")[1]));
-//                    }catch (Exception e) {}
-//                }
+        for (String line : saved)
+            if (line.trim().startsWith("pointSize:")) {
+                try {
+                    appearance.getLineAttributes().setLineWidth(Float.parseFloat(line.trim().split(" *:* +")[1]));
+                }catch (Exception e) {}
+            }
         if (gui != null)
             gui.updateDataValuesFromParams();
     }

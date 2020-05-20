@@ -39,6 +39,7 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.geometries.objects;
 
 import java.util.Arrays;
@@ -68,6 +69,11 @@ import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ *
+ * A geometric object created from a PointField under control of PresentationParams
+ *
+ * The Shape built is a PointArray (colored or not, depending on DataMappingParams and representing the fileld nodes selected accordingly to the RenderingParams
+ *
  */
 public class PointFieldGeometry extends FieldGeometry
 {

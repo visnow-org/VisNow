@@ -176,7 +176,7 @@ public class PresentationParams
         return transformParams;
     }
 
-    public PointFieldRenderingParams getPointFieldParams() 
+    public PointFieldRenderingParams getPointFieldParams()
     {
         return pointFieldRenderingParams;
     }
@@ -229,6 +229,8 @@ public class PresentationParams
 
     public void setInField(RegularField field)
     {
+        if (field == null)
+            return;
         int oldDim = dim;
         renderingParams.setInherited(false);
         dataMappingParams.setInherited(false);
@@ -313,16 +315,16 @@ public class PresentationParams
                     ui.setPresentationParams(PresentationParams.this);
                     PresentationParams.this.active = oldActive;
                     PresentationParams.this.renderingParams.setActive(active);
-                    PresentationParams.this.dataMappingParams.setActive(active);                    
+                    PresentationParams.this.dataMappingParams.setActive(active);
                 }
             });
         } else {
             active = oldActive;
             renderingParams.setActive(active);
             dataMappingParams.setActive(active);
-        }        
+        }
     }
-    
+
     public void setInField(PointField field)
     {
         renderingParams.setInherited(false);
@@ -353,7 +355,7 @@ public class PresentationParams
         renderingParams.setActive(active);
         dataMappingParams.setActive(active);
     }
-    
+
     public void setInField(Field field)
     {
         if (field instanceof IrregularField)
@@ -609,7 +611,7 @@ public class PresentationParams
     public void setPickIndicator(int pickIndicator)
     {
         this.pickIndicator = pickIndicator;
-        for (PresentationParams childParam : childrenParams) 
+        for (PresentationParams childParam : childrenParams)
             childParam.setPickIndicator(pickIndicator);
     }
 

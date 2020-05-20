@@ -125,8 +125,6 @@ public class MulticomponentHistogram extends OutFieldVisualizationModule
             new Parameter<>(INHERIT_EXTENTS, false),
             new Parameter<>(RESET_FIRST_BIN, false),
             new Parameter<>(MASK_OUT_EMPTY_BINS, false),
-//            new Parameter<>(FILTER_CONDITIONS, new Condition[]{}),
-//            new Parameter<>(FILTER_CONDITION_LOGICS, new Condition.Logic[]{}),
             new Parameter<>(BIN_OPERATIONS, new BinOperationState[][]{emptyRow}),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN),
             new Parameter<>(META_SCALAR_COMPONENT_NAMES, new String[]{"------"}),
