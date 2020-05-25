@@ -385,8 +385,7 @@ public class VisNow {
 
     private void initLaf() {
         try {
-            if (getOsType() == OsType.OS_MAC)
-                javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
+            javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
         } catch (Exception ex) {
             LOGGER.info("Failed to set look-and-feel");
         }
@@ -424,6 +423,7 @@ public class VisNow {
 
     public void showHelp(String topicID) {
         if (helpBroker == null)
+            return;
         if (topicID == null)
             topicID = "visnow.nohelp";
         try {
