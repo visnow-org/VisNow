@@ -56,7 +56,6 @@ import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.utils.TextureMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.geometry2D.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.ByteLargeArray;
@@ -67,6 +66,8 @@ import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
 import static pl.edu.icm.jlargearrays.LargeArrayUtils.*;
+import pl.edu.icm.visnow.geometries.parameters.ColoringMode;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.*;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 
 /**
@@ -97,7 +98,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
     protected int renderAs = NOT_RENDERED_YET, lastRender = NOT_RENDERED_YET;
     protected int textureRenderingLimit
             = Integer.parseInt(VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit")) / 10;
-    
+
     private final void init()
     {
         geometries.removeAllChildren();
@@ -105,41 +106,36 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         geometries.addChild(lineShape);
         geometries.addChild(pointShape);
         geometries.addChild(frameShape);
-        renderEventListener = new RenderEventListener()
-        {
-            @Override
-            public void renderExtentChanged(RenderEvent e)
-            {
-                if (ignoreUpdate || regularField == null)
-                    return;
-                int extent = e.getUpdateExtent();
-                int cMode = dataMappingParams.getColorMode();
-                if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND)
-                    cMode = DataMappingParams.UNCOLORED;
-                if (currentColorMode < 0) {
-                    currentColorMode = cMode;
-                    updateShapes();
-                    return;
-                }
-                if (extent == RenderEvent.COLORS || extent == RenderEvent.TRANSPARENCY | extent == RenderEvent.TEXTURE) {
-                    validateColorMode();
-                    if (resetGeometry[currentColorMode][cMode])
-                        updateShapes();
-                    else if (colorMode == DataMappingParams.UVTEXTURED)
-                        updateTextureCoords();
-                    else
-                        updateColors();
-                    currentColorMode = cMode;
-                    return;
-                }
-                if (extent == RenderEvent.COORDS)
-                    updateCoords();
-                if (extent == RenderEvent.GEOMETRY)
-                    updateShapes();
+        renderEventListener = (RenderEvent e) -> {
+            if (ignoreUpdate || regularField == null)
+                return;
+            int extent = e.getUpdateExtent();
+            ColoringMode cMode = dataMappingParams.getColorMode();
+            if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND)
+                cMode = UNCOLORED;
+            if (currentColorMode == UNDEFINED) {
                 currentColorMode = cMode;
+                updateShapes();
+                return;
             }
+            if (extent == RenderEvent.COLORS || extent == RenderEvent.TRANSPARENCY | extent == RenderEvent.TEXTURE) {
+                validateColorMode();
+                if (currentColorMode.needsNewGeometry(cMode))
+                    updateShapes();
+                else if (colorMode == UVTEXTURED)
+                    updateTextureCoords();
+                else
+                    updateColors();
+                currentColorMode = cMode;
+                return;
+            }
+            if (extent == RenderEvent.COORDS)
+                updateCoords();
+            if (extent == RenderEvent.GEOMETRY)
+                updateShapes();
+            currentColorMode = cMode;
         };
-        
+
     }
 
     public RegularField2DGeometry(String name)
@@ -550,7 +546,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 (renderingParams.getDisplayMode() & RenderingParams.SURFACE) != 0 &&
                 (renderingParams.getDisplayMode() & RenderingParams.EDGES) == 0 &&
                 (renderingParams.getDisplayMode() & RenderingParams.NODES) == 0 &&
-                dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED);
+                dataMappingParams.getColorMode() == COLORMAPPED);
     }
 
     private void createTextureMappedQuad()
@@ -764,11 +760,11 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        else
         {
             boolean detach = geometry.postdetach();
-            if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-                    dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-                    dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+            if (dataMappingParams.getColorMode() == COLORMAPPED ||
+                    dataMappingParams.getColorMode() == RGB)
                 updateColors();
-            else if (dataMappingParams.getColorMode() == DataMappingParams.UVTEXTURED)
+            else if (dataMappingParams.getColorMode() ==
+                    UVTEXTURED)
                 updateTextureCoords();
             if (detach)
                 geometry.postattach();
@@ -918,7 +914,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         edges2D = null;
         points2D = null;
 //        String[] shModes = new String[]{"unshaded", "smooth", "flat", "background"};
-//        if (showSurface) 
+//        if (showSurface)
 //            System.out.print("surfaces " + shModes[renderingParams.getShadingMode()] + ", ");
 //        if (showEdges)
 //            System.out.print("edges, ");
@@ -927,7 +923,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        System.out.println("");
 
 //        if (
-////                !regularField.hasCoords() && regularField.getNNodes()  >  textureRenderingLimit && 
+////                !regularField.hasCoords() && regularField.getNNodes()  >  textureRenderingLimit &&
 //            showSurface && !showEdges && !showNodes &&
 //            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED) {
 //            appearance = renderingParams.getAppearance().cloneNodeComponent(true);
@@ -938,20 +934,20 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //            return;
 //        }
         if (showSurface) {
-            int cMode = dataMappingParams.getColorMode();
+            ColoringMode cMode = dataMappingParams.getColorMode();
             if (renderingParams.getShadingMode() == RenderingParams.BACKGROUND)
-                cMode = DataMappingParams.UNCOLORED;
+                cMode = UNCOLORED;
             switch (cMode) {
-                case DataMappingParams.COLORMAPPED:
-                case DataMappingParams.RGB:
+                case COLORMAPPED:
+                case RGB:
                     generateColoredTriangles();
                     appearance.setTexture(null);
                     break;
-                case DataMappingParams.UVTEXTURED:
+                case UVTEXTURED:
                     generateTexturedTriangles();
                     appearance.setTexture(dataMappingParams.getTexture());
                     break;
-                case DataMappingParams.UNCOLORED:
+                case UNCOLORED:
                     generateTriangles();
                     appearance.setTexture(null);
                     break;
@@ -960,12 +956,12 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         }
         if (showEdges) {
             switch (dataMappingParams.getColorMode()) {
-                case DataMappingParams.COLORMAPPED:
-                case DataMappingParams.RGB:
+                case COLORMAPPED:
+                case RGB:
                     generateColoredEdges();
                     break;
-                case DataMappingParams.UVTEXTURED:
-                case DataMappingParams.UNCOLORED:
+                case UVTEXTURED:
+                case UNCOLORED:
                     generateEdges();
                     break;
             }
@@ -973,12 +969,12 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         }
         if (showNodes) {
             switch (dataMappingParams.getColorMode()) {
-                case DataMappingParams.COLORMAPPED:
-                case DataMappingParams.RGB:
+                case COLORMAPPED:
+                case RGB:
                     generateColoredNodes();
                     break;
-                case DataMappingParams.UVTEXTURED:
-                case DataMappingParams.UNCOLORED:
+                case UVTEXTURED:
+                case UNCOLORED:
                     generateNodes();
                     break;
             }
@@ -1010,14 +1006,14 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         structureChanged = false;
         updateCoords();
         switch (dataMappingParams.getColorMode()) {
-            case DataMappingParams.COLORMAPPED:
-            case DataMappingParams.RGB:
+            case COLORMAPPED:
+            case RGB:
                 updateColors();
                 break;
-            case DataMappingParams.UVTEXTURED:
+            case UVTEXTURED:
                 updateTextureCoords();
                 break;
-            case DataMappingParams.UNCOLORED:
+            case UNCOLORED:
                 break;
         }
         appearance = renderingParams.getAppearance();
@@ -1062,10 +1058,10 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             appearance.getColoringAttributes().setColor(renderingParams.getDiffuseColor());
         lineAppearance.getColoringAttributes().setColor(renderingParams.getDiffuseColor());
         lineAppearance.setLineAttributes(renderingParams.getLineAppearance().getLineAttributes());
-        if (dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED)
+        if (dataMappingParams.getColorMode() != UVTEXTURED)
             updateColors();
         texture = dataMappingParams.getTexture();
-        if (texture != null && dataMappingParams.getColorMode() == DataMappingParams.UVTEXTURED)
+        if (texture != null && dataMappingParams.getColorMode() == UVTEXTURED)
             appearance.setTexture(texture);
         pointShape.setAppearance(lineAppearance);
         lineShape.setAppearance(lineAppearance);
@@ -1113,25 +1109,25 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         ArrayList<DataArraySchema> pseudoCmpSchemas = regularField.getSchema().getPseudoComponentSchemas();
         // check if color mode and selected components combination is valid; fall back to UNCOLORED otherwise
         switch (dataMappingParams.getColorMode()) {
-            case DataMappingParams.COLORMAPPED:
+            case COLORMAPPED:
                 if (componentSchemas.contains(dataMappingParams.getColorMap0().getDataComponentSchema()))
                     return;
                 break;
-            case DataMappingParams.RGB:
+            case RGB:
                 if (componentSchemas.contains(dataMappingParams.getRedParams().getDataComponentSchema()) ||
-                        componentSchemas.contains(dataMappingParams.getGreenParams().getDataComponentSchema()) ||
-                        componentSchemas.contains(dataMappingParams.getBlueParams().getDataComponentSchema()))
+                    componentSchemas.contains(dataMappingParams.getGreenParams().getDataComponentSchema()) ||
+                    componentSchemas.contains(dataMappingParams.getBlueParams().getDataComponentSchema()))
                     return;
                 break;
-            case DataMappingParams.UVTEXTURED:
+            case UVTEXTURED:
                 if ((componentSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema()) ||
-                        pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())) &&
-                        (componentSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema()) ||
-                        pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())))
+                     pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())) &&
+                    (componentSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema()) ||
+                     pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())))
                     return;
                 break;
         }
-        colorMode = DataMappingParams.UNCOLORED;
+        colorMode = UNCOLORED;
     }
 
     private void createImage2D()

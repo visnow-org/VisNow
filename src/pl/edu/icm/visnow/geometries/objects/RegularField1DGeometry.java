@@ -52,8 +52,6 @@ import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.LongLargeArray;
-import static pl.edu.icm.visnow.geometries.objects.RegularFieldGeometry.resetGeometry;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
@@ -62,7 +60,9 @@ import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
+import pl.edu.icm.visnow.geometries.parameters.ColoringMode;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.*;
 
 /**
  *
@@ -79,7 +79,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     protected OpenShape3D frameShape = new OpenShape3D();
     protected LineStripArray polyline = null;
     protected LogicLargeArray lastMask = null;
-    
+
     private final void init()
     {
         geometries.removeAllChildren();
@@ -94,17 +94,17 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                 if (ignoreUpdate)
                     return;
                 int extent = e.getUpdateExtent();
-                int cMode = dataMappingParams.getColorMode();
+                ColoringMode cMode = dataMappingParams.getColorMode();
                 if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND)
-                    cMode = DataMappingParams.UNCOLORED;
-                if (currentColorMode < 0) {
+                    cMode = UNCOLORED;
+                if (currentColorMode == UNDEFINED) {
                     currentColorMode = cMode;
                     updateShapes();
                     return;
                 }
                 if ((extent & RenderEvent.DATA_MAP) != 0) {
                     validateColorMode();
-                    if (resetGeometry[currentColorMode][cMode])
+                    if (currentColorMode.needsNewGeometry(cMode))
                         updateShapes();
                     else
                         updateColors();
@@ -118,7 +118,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                 currentColorMode = cMode;
             }
         };
-        
+
     }
 
     public RegularField1DGeometry(String name)
@@ -302,9 +302,8 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     public void updateDataMap()
     {
         boolean detach = geometry.postdetach();
-        if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+        if (dataMappingParams.getColorMode() == COLORMAPPED ||
+            dataMappingParams.getColorMode() == RGB)
             updateColors();
         if (detach)
             geometry.postattach();
@@ -368,12 +367,12 @@ public class RegularField1DGeometry extends RegularFieldGeometry
 
         if (showEdges) {
             switch (dataMappingParams.getColorMode()) {
-                case DataMappingParams.COLORMAPPED:
-                case DataMappingParams.RGB:
+                case COLORMAPPED:
+                case RGB:
                     generateColoredEdges();
                     break;
-                case DataMappingParams.UVTEXTURED:
-                case DataMappingParams.UNCOLORED:
+                case UVTEXTURED:
+                case UNCOLORED:
                     generateEdges();
                     break;
             }
@@ -381,12 +380,12 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         }
         if (showNodes) {
             switch (dataMappingParams.getColorMode()) {
-                case DataMappingParams.COLORMAPPED:
-                case DataMappingParams.RGB:
+                case COLORMAPPED:
+                case RGB:
                     generateColoredNodes();
                     break;
-                case DataMappingParams.UVTEXTURED:
-                case DataMappingParams.UNCOLORED:
+                case UVTEXTURED:
+                case UNCOLORED:
                     generateNodes();
                     break;
             }
@@ -421,13 +420,12 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         structureChanged = false;
         updateCoords();
         switch (dataMappingParams.getColorMode()) {
-            case DataMappingParams.COLORMAPPED:
-            case DataMappingParams.RGB:
+            case COLORMAPPED:
+            case RGB:
                 updateColors();
                 break;
-            case DataMappingParams.UVTEXTURED:
-                break;
-            case DataMappingParams.UNCOLORED:
+            case UVTEXTURED:
+            case UNCOLORED:
                 break;
         }
         appearance = renderingParams.getAppearance();
@@ -449,7 +447,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
             appearance.getColoringAttributes().setColor(renderingParams.getDiffuseColor());
         lineAppearance.getColoringAttributes().setColor(renderingParams.getDiffuseColor());
         lineAppearance.setLineAttributes(renderingParams.getLineAppearance().getLineAttributes());
-        if (dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED)
+        if (dataMappingParams.getColorMode() != UVTEXTURED)
             updateColors();
         pointShape.setAppearance(lineAppearance);
         lineShape.setAppearance(lineAppearance);
@@ -499,20 +497,20 @@ public class RegularField1DGeometry extends RegularFieldGeometry
         colorMode = dataMappingParams.getColorMode();
         // check if color mode and selected components combination is valid; fall back to UNCOLORED otherwise
         switch (dataMappingParams.getColorMode()) {
-            case DataMappingParams.COLORMAPPED:
+            case COLORMAPPED:
                 if (regularField.getComponent(dataMappingParams.getColorMap0().getDataComponentName()) != null)
                     return;
                 break;
-            case DataMappingParams.RGB:
+            case RGB:
                 if (regularField.getComponent(dataMappingParams.getRedParams().getDataComponentName()) != null ||
                     regularField.getComponent(dataMappingParams.getGreenParams().getDataComponentName()) != null ||
                     regularField.getComponent(dataMappingParams.getBlueParams().getDataComponentName()) != null)
                     return;
                 break;
-            case DataMappingParams.UVTEXTURED:
+            case UVTEXTURED:
                 break;
         }
-        colorMode = DataMappingParams.UNCOLORED;
+        colorMode = UNCOLORED;
     }
 
     @Override

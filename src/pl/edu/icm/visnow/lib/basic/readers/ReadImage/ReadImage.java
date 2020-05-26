@@ -56,7 +56,7 @@ import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.COLORMAPPED;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImageShared.*;
@@ -414,9 +414,9 @@ public class ReadImage extends OutFieldVisualizationModule
         }
         List names = Arrays.asList(outRegularField.getComponentNames());
         if (names.indexOf("image_data_gray") == 0) {
-            dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
+            dataMappingParams.setColorMode(COLORMAPPED);
             dataMappingParams.getColorMap0().setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
-        } 
+        }
         ui.getPresentationGUI().getRenderingGUI().updateDataValuesFromParams();
         ui.getPresentationGUI().getDataMappingGUI().updateDataValuesFromParams();
         ui.getPresentationGUI().getDataMappingGUI().panelsUpdate();

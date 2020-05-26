@@ -39,7 +39,6 @@
 
 package pl.edu.icm.visnow.geometries.parameters;
 
-import static com.pixelmed.dicom.DicomDirectoryRecordType.image;
 import org.jogamp.java3d.utils.image.TextureLoader;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -60,6 +59,7 @@ import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI.MappingType;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.*;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
@@ -77,12 +77,6 @@ public class DataMappingParams
     };
     private static final Logger LOGGER = Logger.getLogger(DataMappingParams.class);
     public static final int NULL = -1;
-    public static final int UNCOLORED = 0;
-    public static final int COLORMAPPED = 1;
-    public static final int RGB = 2;
-    public static final int COLORMAPPED2D = 4;
-    public static final int COLORED = 7;
-    public static final int UVTEXTURED = 8;
     public static final int NO_MAP_MODIFICATION = 0;
     public static final int SAT_MAP_MODIFICATION = 1;
     public static final int VAL_MAP_MODIFICATION = 2;
@@ -118,7 +112,7 @@ public class DataMappingParams
     protected boolean lastActive = true;
     protected boolean cellDataMapped = false;
     protected int colorMapModification = NO_MAP_MODIFICATION;
-    protected int colorMode = COLORMAPPED;
+    protected ColoringMode colorMode = ColoringMode.COLORMAPPED;
     protected float blendRatio = 0.5f;
     protected byte[] invalidColor = new byte[]{0, 0, 0};
 
@@ -147,7 +141,7 @@ public class DataMappingParams
         {
             if (!active)
                 return;
-            colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
+            colormapLegendParameters.setEnabled(colorMode == ColoringMode.COLORMAPPED &&
                 colorMapModification == NO_MAP_MODIFICATION &&
                 colorMap0.getDataComponentIndex() >= 0);
 
@@ -421,7 +415,7 @@ public class DataMappingParams
             }
             if (saved[i].trim().startsWith("mode")) {
                 try {
-                    colorMode = Integer.parseInt(saved[i].trim().split(" *:* +")[1]);
+                    colorMode = ColoringMode.getColoringMode(saved[i].trim().split(" *:* +")[1]);
                 } catch (NumberFormatException e) {}
                 continue;
             }
@@ -573,13 +567,13 @@ public class DataMappingParams
     }
 
 
-    public int getColorMode()
+    public ColoringMode getColorMode()
     {
         return colorMode;
     }
 
 
-    public void setColorMode(int colorMode)
+    public void setColorMode(ColoringMode colorMode)
     {
         this.colorMode = colorMode;
         colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
@@ -777,17 +771,6 @@ public class DataMappingParams
         }
     }
 
-    /**
-     * @param useColormap2D the useColormap2D to set
-     */
-
-    public void setUseColormap2D(boolean useColormap2D)
-    {
-        this.useColormap2D = useColormap2D;
-        if (colorMode == COLORMAPPED2D)
-            fireStateChanged(RenderEvent.COLORS);
-    }
-
     public BufferedImage getTextureImage()
     {
         return textureImage;
@@ -801,10 +784,6 @@ public class DataMappingParams
         texture.setImage(0, new ImageComponent2D(ImageComponent2D.FORMAT_RGB, textureImage));
         texture.setMinFilter(Texture.NICEST);
         texture.setMagFilter(Texture.NICEST);
-        if (colorMode == UVTEXTURED)
-            fireStateChanged(RenderEvent.TEXTURE);
-        if (colorMode == COLORMAPPED2D)
-            fireStateChanged(RenderEvent.COLORS);
         if (colorMode == UVTEXTURED)
             fireStateChanged(RenderEvent.TEXTURE);
     }

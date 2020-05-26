@@ -120,6 +120,9 @@ public class GeometryObject implements GeometryParent, Comparable
     protected Texture2D texture = null;
     protected TextureAttributes ta = new TextureAttributes();
 
+    protected Color3f ownColor = new Color3f(0, 0, 0);
+    protected Color3f bgrColor = new Color3f(0, 0, 0);
+    protected Color3f effectiveColor = new Color3f(0, 0, 0);
 
     protected RenderingWindowInterface renderingWindow = null;
     protected RenderWindowListeningModule creator      = null;
@@ -161,7 +164,6 @@ public class GeometryObject implements GeometryParent, Comparable
                 }
             }
         };
-    protected Color3f bgrColor = new Color3f(0, 0, 0);
 
     /**
      * Creates a new instance of GeometryObject

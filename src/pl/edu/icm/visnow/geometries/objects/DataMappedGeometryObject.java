@@ -44,6 +44,8 @@ import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
+import pl.edu.icm.visnow.geometries.parameters.ColoringMode;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.*;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 
 /**
@@ -67,6 +69,9 @@ public class DataMappedGeometryObject extends GeometryObject
     protected boolean uvCoordsChanged = true;
     protected boolean debug = false;
     protected boolean newParams = true;
+
+    protected ColoringMode colorMode = UNDEFINED;
+    protected ColoringMode currentColorMode = UNDEFINED;
 
     protected long nNodes = 0;
     protected long nTriangleIndices = 0;
@@ -112,7 +117,7 @@ public class DataMappedGeometryObject extends GeometryObject
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);
     }
-    
+
     public DataMappedGeometryObject(String name, DataMappingParams dataMappingParams)
     {
         super(name);
@@ -144,7 +149,7 @@ public class DataMappedGeometryObject extends GeometryObject
     {
         return dataMappingParams;
     }
-    
+
     public ColormapLegend getColormapLegend()
     {
         return colormapLegend;

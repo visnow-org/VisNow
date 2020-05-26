@@ -49,7 +49,6 @@ import javax.swing.event.ChangeListener;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.geometries.events.LightDirectionListener;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
@@ -65,8 +64,6 @@ public abstract class RegularFieldGeometry extends FieldGeometry
 {
 
     protected RegularField regularField;
-    protected int colorMode = DataMappingParams.UNCOLORED;
-    protected int currentColorMode = -1;
     protected long nTriangleStrips = 0;
     protected int nLineStrips = 0;
     protected long nNodePoints = 0;
@@ -79,17 +76,6 @@ public abstract class RegularFieldGeometry extends FieldGeometry
     protected IndexedLineStripArray boxArr = null;
     protected PresentationParams fieldDisplayParams;
     protected RenderEventListener renderEventListener;
-    protected static final boolean[][] resetGeometry
-            = {{false, true, true, true, true, true, true, true, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, true, true, true, true, true, true, true, false}
-            };
 
     public RegularFieldGeometry(String name)
     {
@@ -113,7 +99,7 @@ public abstract class RegularFieldGeometry extends FieldGeometry
      * <p>
      * @return if field is correct (1D)
      */
-    
+
     public boolean setField(RegularField inField)
     {
         if (inField == null)
@@ -127,7 +113,7 @@ public abstract class RegularFieldGeometry extends FieldGeometry
         regularField = inField;
         field = regularField;
         name = inField.getName();
-        if (structureChanged || dataChanged) 
+        if (structureChanged || dataChanged)
         {
             clearAllGeometry();
             fieldDisplayParams.getTransformParams().addChangeListener(new ChangeListener()
@@ -180,7 +166,7 @@ public abstract class RegularFieldGeometry extends FieldGeometry
         });
         transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
     }
-    
+
     public void setData(RegularField inField, PresentationParams fieldDisplayParams)
     {
         if (inField == null || fieldDisplayParams == null)
@@ -235,8 +221,8 @@ public abstract class RegularFieldGeometry extends FieldGeometry
             return -1;
         return regularField.getDimNum();
     }
-    
-    public static final RegularFieldGeometry create(RegularField field, 
+
+    public static final RegularFieldGeometry create(RegularField field,
                                                     PresentationParams presentationParams)
     {
         if (field == null)

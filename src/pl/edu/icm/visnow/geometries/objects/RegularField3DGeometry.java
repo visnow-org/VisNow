@@ -38,8 +38,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.geometries.objects;
 
-import java.awt.Color;
-import java.util.Enumeration;
 import java.util.Iterator;
 import org.jogamp.java3d.BranchGroup;
 import org.jogamp.java3d.GeometryArray;
@@ -53,7 +51,6 @@ import org.jogamp.java3d.Transform3D;
 import org.jogamp.java3d.TransparencyAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.Field;
@@ -71,7 +68,6 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenColoringAttributes;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenLineAttributes;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
@@ -83,6 +79,7 @@ import pl.edu.icm.visnow.lib.utils.field.RegularFieldProjection;
 import pl.edu.icm.visnow.lib.utils.field.SliceRegularField;
 import pl.edu.icm.visnow.system.main.VisNow;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.*;
 import pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams;
 import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_COMPONENT;
 import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_INTENSITY;
@@ -292,8 +289,8 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     protected float[] lightDir = new float[] {(float)Math.sqrt(3), (float)Math.sqrt(3), (float)Math.sqrt(3)};
     protected float[] lastLightDir = new float[3];
     static Logger logger = Logger.getLogger(RegularField3DGeometry.class);
-    
-    
+
+
     private final void init()
     {
         needPow2Texture = VisNow.get().getMainConfig().isPower2TextureNeeded();
@@ -329,7 +326,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                     updateGeometry();
             }
         };
-        
+
         lightDirectionListener = new LightDirectionListener()
         {
             @Override
@@ -350,14 +347,14 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                     ldNorm +=  lightDir[i] * lightDir[i];
                 }
                 ldNorm = 1 / (float)Math.sqrt(ldNorm);
-                for (int i = 0; i < 3; i++) 
+                for (int i = 0; i < 3; i++)
                     lightDir[i] *= ldNorm;
                 if (newLightDir && volRender != null) {
                     volRender.setLightDir(lightDir);
                 }
             }
         };
-        
+
     }
 
     public RegularField3DGeometry(String name)
@@ -365,7 +362,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
         super(name);
         init();
     }
-        
+
 
     public RegularField3DGeometry(String name, PresentationParams presentationParams)
     {
@@ -402,7 +399,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                     switch (shadingParams.getShadingType()) {
                     case TRANSPARENCY_GRADIENT:
                     case COMPONENT_GRADIENT:
-                        if (volRender != null) 
+                        if (volRender != null)
                             volRender.updateShading();
                         break;
                     default:
@@ -413,15 +410,15 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                     }
                     break;
                 case SHADING_COMPONENT:
-                    if (volRender != null) 
+                    if (volRender != null)
                         volRender.computeComponentGradient();
                     break;
                 case SHADING_RANGE:
-                    if (volRender != null) 
+                    if (volRender != null)
                         volRender.setGradientRange();
                     break;
                 case SHADING_INTENSITY:
-                    if (volRender != null) 
+                    if (volRender != null)
                         volRender.setShadingIntensity();
                     break;
                 }
@@ -487,20 +484,20 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             int k = 0;
             long l = 0;
             long s = 3;
-            for (int i = 0; i < dims[0]; i++, l += s) 
+            for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
             System.out.println("i1");
             l = 3L * dims[0] * (dims[1] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s) 
+            for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3L * dims[0] * dims[1] * (dims[2] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s) 
+            for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
             l = 3L * dims[0] * dims[1] * (dims[2] - 1) + 3 * dims[0] * (dims[1] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s) 
+            for (int i = 0; i < dims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
 
@@ -542,7 +539,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
         }
-            
+
         box.setCoordinates(0, boxVerts);
         if (detach)
             geometry.postattach();
@@ -796,7 +793,7 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             return null;
         return getGeometry((RegularField) inField);
     }
-    
+
     public LightDirectionListener getLightDirectionListener()
     {
         return lightDirectionListener;
@@ -823,9 +820,8 @@ public class RegularField3DGeometry extends RegularFieldGeometry
     @Override
     public void updateDataMap()
     {
-        if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+        if (dataMappingParams.getColorMode() == COLORMAPPED ||
+            dataMappingParams.getColorMode() == RGB)
             updateGridColors();
         updateFaceColors();
     }

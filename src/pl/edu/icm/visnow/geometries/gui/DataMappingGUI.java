@@ -51,6 +51,7 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.gui.TransparencyEditor.TransparencyEditor;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.*;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
@@ -1032,21 +1033,20 @@ public class DataMappingGUI extends javax.swing.JPanel
         if (params != null) {
             switch ((MappingType) mappingTypeComboBox.getSelectedItem()) {
                 case INDEXED:
-                    if (params.getColorMode() != DataMappingParams.COLORMAPPED)
-                        params.setColorMode(DataMappingParams.COLORMAPPED);
+                    if (params.getColorMode() != COLORMAPPED)
+                        params.setColorMode(COLORMAPPED);
                     break;
                 case RGB:
-                    if (params.getColorMode() != DataMappingParams.RGB)
-                        params.setColorMode(DataMappingParams.RGB);
+                    if (params.getColorMode() != RGB)
+                        params.setColorMode(RGB);
                     break;
                 case Textured:
-                    if (params.getColorMode() != DataMappingParams.UVTEXTURED)
-                        params.setColorMode(DataMappingParams.UVTEXTURED);
+                    if (params.getColorMode() != UVTEXTURED)
+                        params.setColorMode(UVTEXTURED);
                     break;
                 default:
                     throw new IllegalStateException("Mapping type: " + mappingTypeComboBox.getSelectedItem() + " not supported");
             }
-
         }
     }//GEN-LAST:event_mappingTypeComboBoxUserChangeAction
 
@@ -1108,11 +1108,11 @@ public class DataMappingGUI extends javax.swing.JPanel
     public void updateDataValuesFromParams()
     {
         params.setActive(false);
-        if ((params.getColorMode() & DataMappingParams.COLORMAPPED) != 0)
+        if (params.getColorMode() == COLORMAPPED)
             mappingTypeComboBox.setSelectedIndex(0);
-        if ((params.getColorMode() & DataMappingParams.RGB) != 0)
+        if (params.getColorMode() == RGB)
             mappingTypeComboBox.setSelectedIndex(1);
-        if ((params.getColorMode() & DataMappingParams.UVTEXTURED) != 0)
+        if (params.getColorMode() == UVTEXTURED)
             mappingTypeComboBox.setSelectedIndex(2);
         indexedPanel.updateDataValuesFromParams();
         blendingAlphaMapPanel.updateDataValuesFromParams();

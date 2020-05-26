@@ -62,6 +62,8 @@ import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import static pl.edu.icm.visnow.geometries.objects.generics.ObjectCapabilities.*;
+import pl.edu.icm.visnow.geometries.parameters.ColoringMode;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.*;
 
 import pl.edu.icm.visnow.geometries.parameters.PointFieldRenderingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
@@ -75,8 +77,6 @@ public class PointFieldGeometry extends FieldGeometry
     protected OpenShape3D pointShape = new OpenShape3D();
     protected OpenShape3D frameShape = new OpenShape3D();
     protected LogicLargeArray lastMask = null;
-    protected int colorMode = DataMappingParams.UNCOLORED;
-    protected int currentColorMode = -1;
     protected int nNodePoints = 0;
     protected long[] indices;
     protected float[] coords;
@@ -107,8 +107,8 @@ public class PointFieldGeometry extends FieldGeometry
                 if (field != dispParams.getInField())
                     return;
                 int extent = e.getUpdateExtent();
-                int cMode = dataMappingParams.getColorMode();
-                if (currentColorMode < 0) {
+                ColoringMode cMode = dataMappingParams.getColorMode();
+                if (currentColorMode == UNDEFINED) {
                     currentColorMode = cMode;
                     updateShapes();
                     return;
@@ -310,9 +310,8 @@ public class PointFieldGeometry extends FieldGeometry
     public void updateDataMap()
     {
         boolean detach = geometry.postdetach();
-        if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+        if (dataMappingParams.getColorMode() == COLORMAPPED ||
+            dataMappingParams.getColorMode() == RGB)
             updateColors();
         if (detach)
             geometry.postattach();
@@ -373,12 +372,12 @@ public class PointFieldGeometry extends FieldGeometry
         boxArr = null;
 
         switch (dataMappingParams.getColorMode()) {
-            case DataMappingParams.COLORMAPPED:
-            case DataMappingParams.RGB:
+            case COLORMAPPED:
+            case RGB:
                 generateColoredNodes();
                 break;
-            case DataMappingParams.UVTEXTURED:
-            case DataMappingParams.UNCOLORED:
+            case UVTEXTURED:
+            case UNCOLORED:
                 generateNodes();
                 break;
         }
@@ -410,13 +409,12 @@ public class PointFieldGeometry extends FieldGeometry
         structureChanged = false;
         updateCoords();
         switch (dataMappingParams.getColorMode()) {
-            case DataMappingParams.COLORMAPPED:
-            case DataMappingParams.RGB:
+            case COLORMAPPED:
+            case RGB:
                 updateColors();
                 break;
-            case DataMappingParams.UVTEXTURED:
-                break;
-            case DataMappingParams.UNCOLORED:
+            case UVTEXTURED:
+            case UNCOLORED:
                 break;
         }
         appearance = dispParams.getAppearance();
@@ -432,7 +430,7 @@ public class PointFieldGeometry extends FieldGeometry
 
         lineAppearance.getColoringAttributes().setColor(dispParams.getColor3f());
         lineAppearance.setLineAttributes(dispParams.getAppearance().getLineAttributes());
-        if (dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED)
+        if (dataMappingParams.getColorMode() != UVTEXTURED)
             updateColors();
         pointShape.setAppearance(lineAppearance);
         frameShape.setAppearance(lineAppearance);
@@ -482,18 +480,18 @@ public class PointFieldGeometry extends FieldGeometry
         colorMode = dataMappingParams.getColorMode();
         // check if color mode and selected components combination is valid; fall back to UNCOLORED otherwise
         switch (dataMappingParams.getColorMode()) {
-            case DataMappingParams.COLORMAPPED:
+            case COLORMAPPED:
                 if (field.getComponent(dataMappingParams.getColorMap0().getDataComponentName()) != null)
                     return;
                 break;
-            case DataMappingParams.RGB:
+            case RGB:
                 if (field.getComponent(dataMappingParams.getRedParams().getDataComponentName()) != null ||
                         field.getComponent(dataMappingParams.getGreenParams().getDataComponentName()) != null ||
                         field.getComponent(dataMappingParams.getBlueParams().getDataComponentName()) != null)
                     return;
                 break;
         }
-        colorMode = DataMappingParams.UNCOLORED;
+        colorMode = UNCOLORED;
     }
 
     @Override

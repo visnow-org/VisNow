@@ -70,6 +70,8 @@ import org.jogamp.java3d.IndexedLineStripArray;
 import org.jogamp.java3d.IndexedTriangleFanArray;
 import org.jogamp.java3d.IndexedTriangleStripArray;
 import org.jogamp.java3d.PolygonAttributes;
+import pl.edu.icm.visnow.geometries.parameters.ColoringMode;
+import static pl.edu.icm.visnow.geometries.parameters.ColoringMode.*;
 
 /**
  *
@@ -80,27 +82,27 @@ import org.jogamp.java3d.PolygonAttributes;
 public class GlyphFlowCore {
     protected OpenBranchGroup outGroup = new OpenBranchGroup();
     protected OpenBranchGroup glyphGroup;
-    
+
     protected GlyphFlowParams params;
     protected DataMappingParams dataMappingParams;
-    
+
     protected Field inField = null;
-    
+
     protected boolean invalid = true;
-    
+
     protected int[] startDims;
     protected DataArray glyphDataArray;
-    
+
     protected int[] baseGlyphIn = null;
     protected int[] frameOffsets = null;
     protected int[] glyphIndices = null;
-    
+
     protected float[] baseCoords = null;
     protected float[] baseU = null;
     protected float[] baseV = null;
     protected float[] baseW = null;
     protected float[] dynScale = null;
-    
+
     protected int nGlyphs, nstrip, nvert, nind, ncol;
     protected boolean isNormals = false;
     protected int[] cIndex = null;
@@ -110,7 +112,7 @@ public class GlyphFlowCore {
     protected float[] normals = null;
     protected float[] trajectoryDynScale = null;
     protected byte[] colors = null;
-    
+
     protected int animationType = GlyphFlowParams.ONCE;
     protected boolean animating = false;
     protected boolean renderDone = true;
@@ -119,35 +121,23 @@ public class GlyphFlowCore {
     protected int frame = 0;
     protected int nStreamlines = 0;
     protected int dir = 0;
-    
+
     protected Glyph gt = null;
     protected IndexedGeometryStripArray glyphs = null;
     protected OpenShape3D surfaces = new OpenShape3D();
     protected OpenAppearance appearance = new OpenAppearance();
     protected OpenTransparencyAttributes transparencyAttributes = new OpenTransparencyAttributes();
     protected OpenLineAttributes lattr = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
-    
+
     protected ColorMap colorMap = null;
-    protected int currentColorMode = -1;
-    
-    protected static final boolean[][] RESET_GEOMETRY
-        = {{false, true,  true,  true,  true,  true,  true,  true, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true,  true,  true,  true,  true,  true,  true,  true, false}
-        };
+    protected ColoringMode currentColorMode = UNDEFINED;
 
 /**
  * Creates and updates a branch group of glyphs floating according to a special input field
  * @param inField     a trajectory field mimicking a time dependent field
  * if  inField has no user data or if user data do not begin with "streamlines" or "trajectories"
  * invalid flag is raised.
- * "trajectories" 
+ * "trajectories"
  * @param params parameters for glyph template, scale etc. and the mode of glyph flow
  * @param dataMappingParams a DataMappingParams object defining glyph coloring
  */
@@ -155,11 +145,11 @@ public class GlyphFlowCore {
     {
         invalid = false;
         this.inField = inField;
-        if (inField.getUserData() == null || inField.getUserData().length < 1) 
+        if (inField.getUserData() == null || inField.getUserData().length < 1)
             invalid = true;
         String[] items = inField.getUserData()[0].split(" +");
-        if (!items[0].equalsIgnoreCase("streamlines") && 
-            !items[0].equalsIgnoreCase("trajectories")) 
+        if (!items[0].equalsIgnoreCase("streamlines") &&
+            !items[0].equalsIgnoreCase("trajectories"))
             invalid = true;
         nStreamlines = 0;
         if (items.length > 2)
@@ -175,7 +165,7 @@ public class GlyphFlowCore {
         }
         else
             startDims = new int[] {nStreamlines};
-        if (nStreamlines == 0 || inField.getNNodes() % nStreamlines != 0) 
+        if (nStreamlines == 0 || inField.getNNodes() % nStreamlines != 0)
             invalid = true;
         nFrames = (int)(inField.getNNodes() / nStreamlines);
         trajectoryDynScale = new float[(int)inField.getNNodes()];
@@ -193,7 +183,7 @@ public class GlyphFlowCore {
             for (int j = 1; j < nFrames; j++) {
                 System.arraycopy(crds, 3 * (j * nStreamlines + i), current, 0, 3);
                 if (onStart) {
-                    for (int k = 0; k < 3; k++) 
+                    for (int k = 0; k < 3; k++)
                         if (current[k] != start[k]) {
                             onStart = false;
                             break;
@@ -218,9 +208,9 @@ public class GlyphFlowCore {
                     System.arraycopy(current, 0, prev, 0, 3);
             }
             lastStart = Math.min(lastStart + 50, nFrames - 1);
-            for (int j = lastStart; j >= 0; j--) 
+            for (int j = lastStart; j >= 0; j--)
                 trajectoryDynScale[j * nStreamlines + i] = Math.max(0,1 - (lastStart - j) / (float)lastStart);
-            for (int j = Math.max(0, firstStop - 50); j < nFrames; j++) 
+            for (int j = Math.max(0, firstStop - 50); j < nFrames; j++)
                 trajectoryDynScale[j * nStreamlines + i] = Math.max(0, (firstStop - j) / 50f);
         }
         this.params = params;
@@ -258,7 +248,7 @@ public class GlyphFlowCore {
         }
 
     }
-    
+
 /**
  * This method is called when rendering current frame is finished. It updates glyphs position, sizes
  * and colors for the next frame
@@ -268,14 +258,14 @@ public class GlyphFlowCore {
     {
         if (inField != null) {
             int extent = e.getUpdateExtent();
-            int cMode = dataMappingParams.getColorMode();
-            if (currentColorMode < 0) {
+            ColoringMode cMode = dataMappingParams.getColorMode();
+            if (currentColorMode == UNDEFINED) {
                 updateGeometry();
                 currentColorMode = cMode;
                 return;
             }
             if (extent == RenderEvent.COLORS || extent == RenderEvent.TRANSPARENCY || extent == RenderEvent.TEXTURE) {
-                if (RESET_GEOMETRY[currentColorMode][cMode])
+                if (currentColorMode.needsNewGeometry(cMode))
                     updateGeometry();
                 else
                     updateFrame();
@@ -292,7 +282,7 @@ public class GlyphFlowCore {
 /**
  * A method called when one of the parameters is changed and updating glyphs according to the new parameters
  * @param name Name of the parameter changed;
- */        
+ */
     public void glyphFlowParameterChanged(String name)
     {
         switch (name) {
@@ -350,7 +340,7 @@ public class GlyphFlowCore {
             break;
         }
     }
-    
+
     private class Animation implements Runnable
     {
         @Override
@@ -368,7 +358,7 @@ public class GlyphFlowCore {
                         frame = 0;
                         updateUIs();
                     }
-                    if (animationType == GlyphFlowParams.CYCLE) 
+                    if (animationType == GlyphFlowParams.CYCLE)
                         frame = 0;
                 }
                 updateFrame();
@@ -384,7 +374,7 @@ public class GlyphFlowCore {
             animating = false;
         }
     }
-    
+
 /**
  * This method sets renderDone flag allowing animation to pass to the next frame
  * @param renderDone always called with renderDone=true
@@ -393,8 +383,8 @@ public class GlyphFlowCore {
     {
         this.renderDone = renderDone;
     }
-    
-    
+
+
     private void prepareLocalCoords()
     {
         if (glyphDataArray == null)
@@ -407,7 +397,7 @@ public class GlyphFlowCore {
         int vlen = glyphDataArray.getVectorLength();
         for (int i = 0; i < nGlyphs * nBatches; i++) {
             float[] p = glyphDataArray.getFloatElement(glyphIndices[i]);
-            
+
             float pn = 0;
             for (int j = 0; j < p.length; j++)
                 pn += p[j] * p[j];
@@ -483,7 +473,7 @@ public class GlyphFlowCore {
                 }
         }
         frameOffsets = new int[nBatches];
-        for (int i = 0; i < nBatches; i++) 
+        for (int i = 0; i < nBatches; i++)
             frameOffsets[i] = -i;
         glyphIndices = new int[nBatches * nGlyphs];
         colors = new byte[3 * nGlyphs * nBatches];
@@ -493,7 +483,7 @@ public class GlyphFlowCore {
         baseW = new float[3 * nGlyphs * nBatches];
         dynScale = new float[nGlyphs * nBatches];
     }
-    
+
     private void updateFrame()
     {
         if (baseGlyphIn == null)
@@ -504,7 +494,7 @@ public class GlyphFlowCore {
             if (nBatches > 1)
                 frameOff -= (i * nFrames) / (nBatches -1);
             if (params.getAnimationType() == GlyphFlowParams.CONTINUOUS && frameOff > 0)
-                frameOff = frameOff % nFrames; 
+                frameOff = frameOff % nFrames;
             frameOff = Math.max(0, Math.min(nFrames - 1, frameOff));
             float s = params.getScale();
             frameOff = nStreamlines * frameOff;
@@ -530,7 +520,7 @@ public class GlyphFlowCore {
         glyphGroup = new OpenBranchGroup();
         surfaces.removeAllGeometries();
         glyphs = null;
-        int cMode = dataMappingParams.getColorMode();
+        ColoringMode cMode = dataMappingParams.getColorMode();
         generateGlyphs(cMode);
         surfaces = new OpenShape3D();
         surfaces.setAppearance(appearance);
@@ -540,7 +530,7 @@ public class GlyphFlowCore {
         outGroup.addChild(glyphGroup);
     }
 
-    private void generateGlyphs(int cMode)
+    private void generateGlyphs(ColoringMode cMode)
     {
         if (nGlyphs * nBatches < 1)
             return;
@@ -596,7 +586,7 @@ public class GlyphFlowCore {
         glyphs.setCapability(IndexedLineStripArray.ALLOW_COORDINATE_INDEX_READ);
         glyphs.setCapability(IndexedLineStripArray.ALLOW_COORDINATE_READ);
         glyphs.setCapability(IndexedLineStripArray.ALLOW_COORDINATE_WRITE);
-        if (cMode == DataMappingParams.UVTEXTURED) {
+        if (cMode == UVTEXTURED) {
             glyphs.setCapability(IndexedLineStripArray.ALLOW_TEXCOORD_READ);
             glyphs.setCapability(IndexedLineStripArray.ALLOW_TEXCOORD_WRITE);
             glyphs.setCapability(IndexedLineStripArray.ALLOW_TEXCOORD_INDEX_READ);
@@ -701,11 +691,11 @@ public class GlyphFlowCore {
         if (isNormals)
             glyphs.setNormals(0, normals);
     }
-    
+
 /**
  * This method forces update of glyph colors according to current dataMappingParams
  */
-    
+
     public void updateColors()
     {
         prepareGlyphCount();
@@ -729,7 +719,7 @@ public class GlyphFlowCore {
             icol += 1;
         }
     }
-    
+
 /**
  * Getter for current glyphs geometry
  * @return a branch group for display
