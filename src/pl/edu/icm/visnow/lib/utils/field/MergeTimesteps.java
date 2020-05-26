@@ -1,3 +1,4 @@
+
 //<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
@@ -38,10 +39,15 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.field;
 
+import java.util.Arrays;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 
 /**
  *
@@ -50,17 +56,65 @@ import static org.apache.commons.math3.util.FastMath.*;
 public class MergeTimesteps
 {
 
-    public static Field mergeTimesteps(Field outField, Field inField1, boolean mergeCoords, boolean mergeData, boolean mergeMasks, boolean appendTime)
+
+    /**
+     * Checks compatibility of two DataArraySchemas.
+     *
+     * @param s0                  DataArraySchema to be checked for compatibility
+     * @param s1                  DataArraySchema to be checked for compatibility
+     *
+     * @return true if name, type, veclen and units of s are compatible
+     */
+    public static boolean weaklyCompatible(DataArraySchema s0, DataArraySchema s1)
+    {
+        return s0.getType()         == s1.getType() &&
+               s0.getVectorLength() == s1.getVectorLength() &&
+               s0.getNElements() == s1.getNElements() &&
+               ((s0.getUnit() == null && s1.getUnit() == null) ||
+                (s0.getUnit() != null && s1.getUnit() != null &&
+                 s0.getUnit().equals(s1.getUnit()))) &&
+               ((s0.getMatrixDims() == null && s1.getMatrixDims() == null) ||
+                (s0.getMatrixDims() != null && s1.getMatrixDims() != null &&
+                 Arrays.equals(s0.getMatrixDims(), s1.getMatrixDims()))) &&
+               s0.isSymmetric() == s1.isSymmetric();
+    }
+
+    /**
+     * Checks compatibility of two DataArrays.
+     *
+     * @param s0                  DataArray to be checked for compatibility
+     * @param s1                  DataArray to be checked for compatibility
+     *
+     * @return true if name, type, veclen and units of s are compatible
+     */
+    public static boolean weaklyCompatible(DataArray s0, DataArray s1)
+    {
+        return weaklyCompatible(s0.getSchema(), s1.getSchema());
+    }
+
+    public static Field mergeTimesteps(Field outField, Field inField1,
+                                       boolean mergeCoords,
+                                       boolean mergeData,
+                                       boolean mergeMasks,
+                                       boolean appendTime)
     {
         float maxt = -Float.MAX_VALUE;
         float t;
-        if (outField == null)
-            return inField1.cloneDeep();
+        if (outField == null) {
+            outField = inField1.cloneDeep();
+            if (outField.getCoords() == null)
+                outField.addCoords(((RegularField)outField).getCoordsFromAffine());
+            return outField;
+        }
         if (inField1.getNNodes() == outField.getNNodes()) {
-            if (mergeCoords && outField.getCoords() != null && inField1.getCoords() != null) {
+            if (mergeCoords) {
                 TimeData outCoords = outField.getCoords();
                 float endTime = outCoords.getEndTime();
                 TimeData inCoords = inField1.getCoords();
+                if (inCoords == null) {
+                    inCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
+                    inCoords.setValue(((RegularField)inField1).getCoordsFromAffine(), 0);
+                }
                 int nSteps = inCoords.getNSteps();
                 float startTime = inCoords.getStartTime();
                 for (int i = 0; i < nSteps; i++) {
@@ -95,7 +149,7 @@ public class MergeTimesteps
                         outField.addComponent(inDA.cloneDeep());
                         continue;
                     }
-                    if (outDA.isCompatibleWith(inDA)) {
+                    if (weaklyCompatible(outDA, inDA)) {
                         float startTime, endTime;
                         int nSteps;
                         TimeData bOutData = outDA.getTimeData();

@@ -86,6 +86,9 @@ public class Parser
             } else if (line.startsWith("#VisNow irregular field")) {
                 parser = new IrregularFieldHeaderParser(r, headerFile, fileName, errorFrame);
                 out = ((IrregularFieldHeaderParser)parser).parseHeader();
+            } else if (line.startsWith("#VisNow point field")) {
+                parser = new PointFieldHeaderParser(r, headerFile, fileName, errorFrame);
+                out = ((PointFieldHeaderParser)parser).parseHeader();
             }
             //        } else if (line.startsWith("#VisNow components")) {
             //            return new DataComponentsHeaderParser(r, headerFile, fileName, errorFrame).parseHeader();

@@ -14,7 +14,11 @@
                 <param name="IRREGULAR" value="true"/>
             </schema>
         </output>
-        
+        <output name="pointOutField" type="pl.edu.icm.visnow.lib.types.VNPointField">
+            <schema>
+                <param name="LARGE" value="true"/>
+            </schema>
+        </output>
         <geometryOutput/>
     </outputs>
 </module>

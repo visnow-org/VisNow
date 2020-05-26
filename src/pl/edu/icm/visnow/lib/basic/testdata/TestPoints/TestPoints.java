@@ -38,21 +38,21 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.testdata.TestPoints;
 
+import java.util.ArrayList;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.jscic.CellArray;
-import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
+import pl.edu.icm.jscic.PointField;
+import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.lib.basic.testdata.TestPoints.TestPointsShared.POINT_COUNT;
+import static pl.edu.icm.visnow.lib.basic.testdata.TestPoints.TestPointsShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
@@ -96,7 +96,8 @@ public class TestPoints extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(POINT_COUNT, 50),};
+            new Parameter<>(POINT_COUNT, 100000L),
+            new Parameter<>(SUBSETS, true),};
     }
 
     @Override
@@ -107,36 +108,54 @@ public class TestPoints extends OutFieldVisualizationModule
 
     public void createTestPoints(Parameters p)
     {
-        int nPoints = p.get(POINT_COUNT);
-        outField = new IrregularField(nPoints);
-        outIrregularField = (IrregularField) outField;
+        long nPoints = p.get(POINT_COUNT);
+        outField = new PointField(nPoints);
+        outPointField = (PointField) outField;
         FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
-        IntLargeArray data = new IntLargeArray(nPoints, false);
-        FloatLargeArray vData = new FloatLargeArray((long) nPoints * 3, false);
-        String[] texts = new String[nPoints];
-        int[] cells = new int[nPoints];
-        byte[] orient = new byte[nPoints];
-        for (int i = 0; i < nPoints; i++) {
-            data.setInt(i, i + 1);
-            texts[i] = "point " + i;
-            cells[i] = i;
-            orient[i] = 1;
+        FloatLargeArray data   = new FloatLargeArray(nPoints, false);
+        UnsignedByteLargeArray rData  = new UnsignedByteLargeArray(nPoints, false);
+        FloatLargeArray vData  = new FloatLargeArray((long) nPoints * 3, false);
+        float[] c = {1, 1, -1};
+        if (p.get(SUBSETS)) {
+            UnsignedByteLargeArray sArray = new UnsignedByteLargeArray(nPoints);
+            for (long i = 0; i < nPoints; i++) {
+                float r = 0, s = 0;
+                for (int j = 0; j < 3; j++) {
+                    float t = (float) random() - .5f;
+                    coords.setFloat(3 * i + j, t);
+                    r += t * t;
+                    s += c[j] * t * t;
+                }
+                rData.setFloat(i, 40 * Math.abs(s));
+                vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
+                vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
+                vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
+                sArray.setInt(i, Math.min(4, (int)(30 * r)));
         }
-        for (long i = 0; i < nPoints; i++) {
-            for (long j = 0; j < 3; j++)
-                coords.setFloat(3 * i + j, (float) random() - .5f);
-            vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
-            vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
-            vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
+        outPointField.addComponent(DataArray.create(sArray, 1, "subsets", "", 
+                                   new String[] {"core", "layer 1", "layer 2", "layer 3", "extern"}).
+                                   preferredRange(0, 4));
         }
-        CellArray ca = new CellArray(CellType.POINT, cells, orient, null);
-        CellSet cs = new CellSet();
-        cs.setCellArray(ca);
-        outIrregularField.addCellSet(cs);
-        outIrregularField.setCurrentCoords(coords);
-        outIrregularField.addComponent(DataArray.create(data, 1, "points"));
-        outIrregularField.addComponent(DataArray.create(texts, 1, "texts"));
-        outIrregularField.addComponent(DataArray.create(vData, 3, "vectors"));
+        ArrayList<Float> timeMoments = new ArrayList<>();
+        ArrayList<LargeArray> timeCrds = new ArrayList<>();
+        timeMoments.add(0f);
+        timeCrds.add(coords);
+        for (int i = 1; i < 50; i++) {
+            FloatLargeArray ncrds = new FloatLargeArray((long) nPoints * 3, false);
+            for (long j = 0; j < nPoints; j++) {
+                ncrds.setFloat(3 * j, .98f * coords.getFloat(3 * j));
+                ncrds.setFloat(3 * j + 1, .9848f * coords.getFloat(3 * j + 1) - .1736f * coords.getFloat(3 * j + 2));
+                ncrds.setFloat(3 * j + 2, .9848f * coords.getFloat(3 * j + 2) + .1736f * coords.getFloat(3 * j + 1));
+            }
+            timeMoments.add((float)i);
+            timeCrds.add(ncrds);
+            coords = ncrds;
+        }
+        TimeData crds = new TimeData(timeMoments, timeCrds, 0);
+        outPointField.setCoords(crds);
+        outPointField.addComponent(DataArray.create(data, 1, "points"));
+        outPointField.addComponent(DataArray.create(rData, 1, "r"));
+        outPointField.addComponent(DataArray.create(vData, 3, "vectors"));
     }
 
     @Override
@@ -157,6 +176,6 @@ public class TestPoints extends OutFieldVisualizationModule
         createTestPoints(p);
         prepareOutputGeometry();
         show();
-        setOutputValue("outField", new VNIrregularField(outIrregularField));
+        setOutputValue("outField", new VNPointField(outPointField));
     }
 }

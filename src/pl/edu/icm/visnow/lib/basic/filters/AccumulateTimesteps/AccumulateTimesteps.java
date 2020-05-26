@@ -42,15 +42,17 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.lib.utils.field.MergeTimesteps;
+import static pl.edu.icm.visnow.lib.utils.field.MergeTimesteps.*;
 
 /**
  *
@@ -119,21 +121,37 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         boolean newOutField = outField == null;
         {
             inField = newInField;
-            outField = MergeTimesteps.mergeTimesteps(outField, inField, params.mergeCoords(), params.mergeData(), params.mergeMasks(), params.appendTime());
+            outField = mergeTimesteps(outField, inField,
+                                      params.mergeCoords(),
+                                      params.mergeData(),
+                                      params.mergeMasks(), params.appendTime());
+        }
+        if (outField == null) {
+            setOutputValue("outRegularField", null);
+            setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
+            return;
+        }
+        switch (outField.getType()) {
+        case FIELD_REGULAR:
+            setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
+            setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
+            break;
+        case FIELD_IRREGULAR:
+            setOutputValue("outRegularField", null);
+            setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+            setOutputValue("outPointField", null);
+            break;
+        case FIELD_POINT:
+            setOutputValue("outRegularField", null);
+            setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", new VNPointField((PointField) outField));
+            break;
         }
         if (newOutField)
             prepareOutputGeometry();
         show();
-        if (outField != null && outField instanceof RegularField) {
-            setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
-            setOutputValue("outIrregularField", null);
-        } else if (outField != null && outField instanceof IrregularField) {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
-        } else {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", null);
-        }
         fromGUI = false;
     }
 }

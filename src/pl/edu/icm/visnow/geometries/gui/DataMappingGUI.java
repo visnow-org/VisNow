@@ -83,7 +83,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected boolean showNodeCellPanel = true;
     private static final String TEXTURE_FILE_PROPERTY = "visnow.paths.data.last.pl.edu.icm.visnow.geometries.gui.DataMappingGUI";
 
-    private static enum MappingType
+    public static enum MappingType
     {
         INDEXED("Indexed"), RGB("RGB"), Textured("Textured");
 
@@ -110,7 +110,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     {
         initComponents();
         colormappingPanels = new ComponentColormappingPanel[] {
-            blendingAlphaMapPanel, indexedPanel}; 
+            blendingAlphaMapPanel, indexedPanel};
         colorComponentPanels = new ColorComponentPanel[]{
             redComponentPanel, greenComponentPanel, blueComponentPanel,blendingSBColorComponentPanel};
         redComponentPanel.setSampleColors(Color.black, Color.RED);
@@ -187,6 +187,13 @@ public class DataMappingGUI extends javax.swing.JPanel
     {
         panelsUpdateMappingTypeSelection();
         panelsUpdateBlendingSelection();
+    }
+
+    public void panelsUpdateMappingTypeSelection(MappingType mapping_type)
+    {
+        indexedPanel.setVisible(mapping_type == MappingType.INDEXED);
+        rgbPanel.setVisible(mapping_type == MappingType.RGB);
+        texturePanel.setVisible(mapping_type == MappingType.Textured);
     }
 
     private void panelsUpdateMappingTypeSelection()
@@ -331,7 +338,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         else
             textureFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getDefaultDataPath()));
     }
-    
+
     public void setNodeCellData(boolean isNodeData, boolean isCellData)
     {
         nodeCellPanel.setVisible(isNodeData && isCellData);
@@ -352,7 +359,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         colormapLegendGUI.setParams(params.getColormapLegendParameters());
         updateDataValuesFromParams();
     }
-    
+
     public final void setInData(Field inField, DataMappingParams params)
     {
         if (params == null || inField == null)
@@ -360,7 +367,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         boolean hasCellData = false;
         if (inField instanceof IrregularField) {
             IrregularField iIF = (IrregularField)inField;
-            hasCellData = (iIF.getCellDataSchema() != null) && 
+            hasCellData = (iIF.getCellDataSchema() != null) &&
                           (iIF.getCellDataSchema().getComponentSchemas() != null) &&
                           !iIF.getCellDataSchema().getComponentSchemas().isEmpty();
         nodeCellPanel.setVisible(!(inField.getSchema().getPseudoComponentSchemas().isEmpty() &&
@@ -372,7 +379,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         setParams(params);
         if (!inField.getSchema().getComponentSchemas().isEmpty())
              params.setCellDataMapped(false);
-        else 
+        else
              params.setCellDataMapped(hasCellData);
         if (lastFieldDataSchema != null && inField.getSchema().isCompatibleWith(lastFieldDataSchema, true))
             return;
@@ -391,7 +398,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         nodeCellPanel.setVisible((inField.getSchema().getPseudoComponentSchemas().isEmpty() &&
                                   inField.getSchema().getComponentSchemas().isEmpty()) &&
                                   !inCellSet.getSchema().getComponentSchemas().isEmpty());
-        
+
         if (!inField.getSchema().getPseudoComponentSchemas().isEmpty())
            nodeCellPanel.setVisible(true);
         this.inCellSet = inCellSet;
@@ -406,7 +413,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         for (int i = 0; i < inField.getNComponents(); i++)
             if (inField.getComponent(i).isNumeric())
                 nComponents += 1;
-        
+
         for (int i = 0; i < inCellSet.getNComponents(); i++)
             if (inCellSet.getComponent(i).isNumeric())
                 nCellComps += 1;
@@ -969,7 +976,7 @@ public class DataMappingGUI extends javax.swing.JPanel
             textureFileChooser.setCurrentDirectory(new File(lastTexturePath));
         else if (VisNow.get() != null)
             textureFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(DataMappingGUI.class)));
-        
+
         if (textureFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             String path = textureFileChooser.getSelectedFile().getAbsolutePath();
             lastTexturePath = path.substring(0, path.lastIndexOf(File.separator));
@@ -1039,7 +1046,7 @@ public class DataMappingGUI extends javax.swing.JPanel
                 default:
                     throw new IllegalStateException("Mapping type: " + mappingTypeComboBox.getSelectedItem() + " not supported");
             }
-            
+
         }
     }//GEN-LAST:event_mappingTypeComboBoxUserChangeAction
 
@@ -1074,7 +1081,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         return transparencyEditor.getColorListener();
     }
 
-    public DataMappingParams getDataMappingParams() 
+    public DataMappingParams getDataMappingParams()
     {
         return params;
     }
@@ -1097,7 +1104,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         active = false;
         active = true;
     }
-    
+
     public void updateDataValuesFromParams()
     {
         params.setActive(false);
@@ -1139,7 +1146,12 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingAlphaMapPanel.updateDataValuesFromParams();
         params.setActive(true);
     }
-    
+
+    public void setTransparencyControlsVisible(boolean visible)
+    {
+        transparencyEditor.setVisible(visible);
+        transparencySectionHeader.setVisible(visible);
+    }
 
     @Override
     public void setEnabled(boolean enabled)
@@ -1209,5 +1221,5 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected pl.edu.icm.visnow.geometries.gui.TextureComponentPanel uComponentPanel;
     protected pl.edu.icm.visnow.geometries.gui.TextureComponentPanel vComponentPanel;
     // End of variables declaration//GEN-END:variables
-   
+
 }

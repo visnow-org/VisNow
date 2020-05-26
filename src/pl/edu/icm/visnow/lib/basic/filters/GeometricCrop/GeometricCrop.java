@@ -43,6 +43,7 @@ import java.awt.Color;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
@@ -65,6 +66,7 @@ import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_ONCE;
 import static pl.edu.icm.visnow.lib.basic.filters.GeometricCrop.GeometricCropShared.*;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.field.subset.FieldSubset;
 import pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams;
@@ -185,6 +187,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
         if (getInputFirstValue("inField") != null) {
             Field newField = ((VNField) getInputFirstValue("inField")).getField();
             if (newField != inField) {
+                setOutputValue("outPointField", null);
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
                 outField = null;
@@ -192,7 +195,6 @@ public class GeometricCrop extends OutFieldVisualizationModule
                     return;
                 subrange.setContainer(newField);
                 inField = newField;
-                int trueNSpace = inField.getTrueNSpace();
                 computeUI.setRegularInField(inField instanceof RegularField);
                 if (inField.hasCoords()) {
                     FloatLargeArray crds = inField.getCoords(0);
@@ -232,12 +234,15 @@ public class GeometricCrop extends OutFieldVisualizationModule
                         new GeometricSubsetParams(parameters.get(GEOMETRIC), glyphParams, subrange,
                                                   parameters.get(POSITION), parameters.get(DEPTH)));
                 computeUI.displayWarning(outField == null);
+                setOutputValue("outPointField", null);
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
                 if (outField instanceof RegularField) 
                     setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
-                if (outField instanceof IrregularField) 
+                else if (outField instanceof IrregularField) 
                     setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
+                else if (outField instanceof PointField) 
+                    setOutputValue("outPointField", new VNPointField((PointField)outField));
             }
             computeUI.disarmRunButton();
             prepareOutputGeometry();

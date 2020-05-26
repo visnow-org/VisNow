@@ -54,6 +54,8 @@ import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static org.apache.commons.math3.util.FastMath.*;
+import pl.edu.icm.jscic.PointField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -67,6 +69,7 @@ public class VectorFieldDisplacement extends OutFieldVisualizationModule
     protected GUI computeUI = null;
     protected Params params;
     protected boolean fromGUI = false;
+    protected PointField inPointField = null;
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
     protected float[] inCoords;
@@ -161,9 +164,15 @@ public class VectorFieldDisplacement extends OutFieldVisualizationModule
                         inCoords = inRegularField.getCurrentCoords().getData();
                     else
                         inCoords = inRegularField.getCoordsFromAffine().getData();
-                } else {
+                } 
+                else if (inField instanceof IrregularField) {
                     inIrregularField = (IrregularField) inField;
                     outIrregularField = (IrregularField) outField;
+                    inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
+                }
+                else if (inField instanceof PointField) {
+                    inPointField = (PointField) inField;
+                    outPointField = (PointField) outField;
                     inCoords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
                 }
                 outField.removeCoords();
@@ -181,12 +190,19 @@ public class VectorFieldDisplacement extends OutFieldVisualizationModule
         if (outField != null && outField instanceof RegularField) {
             setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
             setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
         } else if (outField != null && outField instanceof IrregularField) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+            setOutputValue("outPointField", null);
+        } else if (outField != null && outField instanceof PointField) {
+            setOutputValue("outRegularField", null);
+            setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", new VNPointField((PointField) outField));
         } else {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
         }
         show();
         fromGUI = false;

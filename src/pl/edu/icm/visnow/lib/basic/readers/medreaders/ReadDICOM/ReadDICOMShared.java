@@ -15,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -85,6 +85,7 @@ public class ReadDICOMShared
     public static final ParameterName<int[]> FRAMES_RANGE = new ParameterName("Frames range");
     public static final ParameterName<Boolean> IGNORE_ORIENTATION = new ParameterName("Ingnore orietnation");
     public static final ParameterName<Integer> SLICE_DENOISING_LEVEL = new ParameterName("Slice denoising level");
+    public static final ParameterName<Boolean> READ_SUBDIRECTORY = new ParameterName("Read subdirectory");
 
     public static Parameter[] getDefaultParameters()
     {
@@ -107,6 +108,7 @@ public class ReadDICOMShared
             new Parameter<>(FRAMES_AS_TIME, false),
             new Parameter<>(FRAMES_RANGE, null),
             new Parameter<>(IGNORE_ORIENTATION, false),
+            new Parameter<>(READ_SUBDIRECTORY, false),
             new Parameter<>(SLICE_DENOISING_LEVEL, 0)};
     }
 

@@ -42,17 +42,19 @@ import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.ObjectInputStream;
+import java.io.ObjectStreamClass;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
@@ -62,6 +64,8 @@ import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
+import pl.edu.icm.visnow.lib.utils.field.RemoveEmptyComponents;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -81,32 +85,18 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     protected FieldIOSchema schema = null;
     protected String fileName = null;
     protected int nCurrentThreads;
-    protected int continuousColorAdjustingLimit
-        = Integer.parseInt(VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit"));
-
     /**
      * Creates a new instance of CreateGrid
      */
     public ReadVisNowField()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-
-            @Override
-            public void parameterChanged(String name)
-            {
-                startAction();
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new GUI();
-                computeUI.setParameters(parameters);
-                ui.addComputeGUI(computeUI);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+            computeUI.setParameters(parameters);
+            ui.addComputeGUI(computeUI);
         });
         setPanel(ui);
     }
@@ -126,8 +116,13 @@ public class ReadVisNowField extends OutFieldVisualizationModule
 
     private void outputNullField()
     {
+        outField = null;
+        outRegularField = null;
+        outIrregularField = null;
+        outPointField = null;
         setOutputValue("regularOutField", null);
         setOutputValue("irregularOutField", null);
+        setOutputValue("pointOutField", null);
         prepareOutputGeometry();
         show();
     }
@@ -136,6 +131,33 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
         computeUI.updateGUI(clonedParameterProxy);
+    }
+
+    public static ObjectInputStream substituteOISClassNames(InputStream in ,String fromClass,String toClass)
+        throws IOException ,ClassNotFoundException {
+        final String from="^"+fromClass,fromArray="^\\[L"+fromClass,toArray="[L"+toClass;
+        return new ObjectInputStream(in) {
+            @Override
+            protected Class<?> resolveClass(ObjectStreamClass desc)
+                throws IOException, ClassNotFoundException
+            {
+                String name = desc.getName().replaceFirst(from, toClass);
+                name = name.replaceFirst(fromArray, toArray);
+                return Class.forName(name);
+            }
+            @Override
+            protected ObjectStreamClass readClassDescriptor()
+                throws IOException, ClassNotFoundException
+            {
+                ObjectStreamClass cd = super.readClassDescriptor();
+                String name = cd.getName().replaceFirst(from, toClass);
+                name = name.replaceFirst(fromArray, toArray);
+                if(!name.equals(cd.getName())) {
+                    cd = ObjectStreamClass.lookup(Class.forName(name));
+                }
+                return cd;
+            }
+        };
     }
 
     @Override
@@ -148,88 +170,119 @@ public class ReadVisNowField extends OutFieldVisualizationModule
         notifyGUIs(parametersClone, false, false);
 
         fileName = parametersClone.get(ReadVisNowFieldShared.FILENAME);
-        if (!fileName.isEmpty()) {
-            boolean isSerializedField;
-            try (FileInputStream in = new FileInputStream(fileName)) {
-                byte[] magic = new byte[2];
-                int count = in.read(magic);
-                if (count < 2) {
-                    isSerializedField = false;
-                } else {
-                    isSerializedField = (magic[0] == -84 && magic[1] == -19);
-                }
+        if (fileName.isEmpty()) {
+            outputNullField();
+            return;
+        }
+        boolean isSerializedField;
+        try (FileInputStream in = new FileInputStream(fileName)) {
+            byte[] magic = new byte[2];
+            int count = in.read(magic);
+            if (count < 2) {
+                isSerializedField = false;
+            } else {
+                isSerializedField = (magic[0] == -84 && magic[1] == -19);
+            }
+            in.close();
+        } catch (IOException ex) {
+            outputNullField();
+            return;
+        }
+        if (isSerializedField) {
+            try (BufferedInputStream bin = new BufferedInputStream(new FileInputStream(fileName));
+                    ObjectInputStream in = new ObjectInputStream(bin)) {
+                outField = (Field) in.readObject();
                 in.close();
             } catch (IOException ex) {
+                outputNullField();
+                return;
+            } catch (ClassNotFoundException ex) {
+                try (ObjectInputStream ois = substituteOISClassNames(new BufferedInputStream(new FileInputStream(fileName)),
+                                                                     "pl.edu.icm",
+                                                                     "org.visnow")) {
+                    outField = (Field) ois.readObject();
+                    ois.close();
+                } catch (Exception e) {
+                    outputNullField();
+                }
                 return;
             }
-            if (isSerializedField) {
-                try (BufferedInputStream bin = new BufferedInputStream(new FileInputStream(fileName)); ObjectInputStream in = new ObjectInputStream(bin)) {
-                    outField = (Field) in.readObject();
-                    in.close();
-                } catch (IOException | ClassNotFoundException ex) {
-                    return;
-                }
-            } else {
-                try {
-                    headerParser = new Parser(fileName, false, null);
-                    schema = headerParser.parseFieldHeader();
-                    if (schema == null) {
-                        outputNullField();
-                        return;
-                    }
-                    outField = schema.getField();
-                    if (outField == null) {
-                        outputNullField();
-                        return;
-                    }
-                } catch (IOException e) {
+        } else {
+            try {
+                headerParser = new Parser(fileName, false, null);
+                schema = headerParser.parseFieldHeader();
+                if (schema == null) {
                     outputNullField();
                     return;
                 }
-                ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
-
-                for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-                    ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
-                    if (!rf.isCorrect())
-                        return;
-                    rf.run();
-                    setProgress((float) i / schema.getFileSchemas().size());
+                outField = schema.getField();
+                if (outField == null) {
+                    outputNullField();
+                    return;
                 }
-                outField.setCurrentTime(0);
-                if (outField.hasCoords())
-                    outField.updatePreferredExtents();
-
-                if (outField.hasMask())
-                    for (DataArray da : outField.getComponents())
-                        da.recomputeStatistics(outField.getMask(), false);
-                else
-                    for (DataArray da : outField.getComponents())
-                        da.recomputeStatistics(false);
-                if (outField instanceof IrregularField) {
-                    outIrregularField = (IrregularField) outField;
-                    for (CellSet cs : outIrregularField.getCellSets())
-                        for (DataArray da : cs.getComponents())
-                            da.recomputeStatistics();
-                }
-
+            } catch (IOException e) {
+                outputNullField();
+                return;
             }
+
+            ProgressAgent progressAgent = getProgressAgent(100 * (1 + schema.getFileSchemas().size()));
+
+            for (int i = 0; i < schema.getFileSchemas().size(); i++) {
+                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
+                if (!rf.isCorrect())
+                    return;
+                rf.run();
+                setProgress((float) i / schema.getFileSchemas().size());
+            }
+            outField = RemoveEmptyComponents.removeEmptyData(outField);
+            outField.setCurrentTime(0);
+            if (outField.hasCoords())
+                outField.updatePreferredExtents();
+
+            if (outField.hasMask())
+                for (DataArray da : outField.getComponents())
+                    da.recomputeStatistics(outField.getMask(), false);
+            else
+                for (DataArray da : outField.getComponents())
+                    da.recomputeStatistics(false);
+            if (outField instanceof IrregularField) {
+                outIrregularField = (IrregularField) outField;
+                for (CellSet cs : outIrregularField.getCellSets())
+                    for (DataArray da : cs.getComponents())
+                        da.recomputeStatistics();
+            }
+
         }
         if (outField != null) {
-            if (outField instanceof RegularField) {
+            outRegularField = null;
+            outIrregularField = null;
+            outPointField = null;
+            switch (outField.getType()) {
+            case FIELD_REGULAR:
                 outRegularField = (RegularField) outField;
-                outIrregularField = null;
                 setOutputValue("regularOutField", new VNRegularField(outRegularField));
                 setOutputValue("irregularOutField", null);
-            } else {
-                outRegularField = null;
+                setOutputValue("pointOutField", null);
+                break;
+            case FIELD_IRREGULAR:
                 outIrregularField = (IrregularField) outField;
                 setOutputValue("regularOutField", null);
                 setOutputValue("irregularOutField", new VNIrregularField((outIrregularField)));
+                setOutputValue("pointOutField", null);
+                break;
+            case FIELD_POINT:
+                outPointField = (PointField) outField;
+                setOutputValue("regularOutField", null);
+                setOutputValue("irregularOutField", null);
+                setOutputValue("pointOutField", new VNPointField(outPointField));
+                break;
+            default:
+                outputNullField();
             }
             prepareOutputGeometry();
             if (outField instanceof IrregularField) {
                 renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-                for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+                for (PresentationParams csParams : presentationParams.getChildrenParams())
                     csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
                 if (VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
                     ui.getPresentationGUI().getRenderingGUI().setOutlineMode(true);
@@ -238,25 +291,20 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 }
             }
             show();
-        }
 
-        long endTime = System.nanoTime();
-        long duration = (endTime - startTime);
-        LOGGER.info("duration (s): " + (double) duration / 1000000000.0);
+            long endTime = System.nanoTime();
+            long duration = (endTime - startTime);
+            LOGGER.info("duration (s): " + (double) duration / 1000000000.0);
+        }
     }
 
     @Override
     public void onInitFinishedLocal()
     {
         if (isForceFlag())
-            SwingUtilities.invokeLater(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    computeUI.activateOpenDialog();
-                }
-            });
+            SwingUtilities.invokeLater(() -> {
+                computeUI.activateOpenDialog();
+        });
     }
 
     /**
@@ -278,9 +326,6 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      */
     public Field readVnfFromURL(String url)
     {
-        FieldIOSchema schema;
-        Field outField;
-        Parser headerParser;
         try {
             headerParser = new Parser(url, true, null);
             schema = headerParser.parseFieldHeader();

@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -38,8 +38,9 @@ package pl.edu.icm.visnow.lib.basic.filters.MulticomponentHistogram;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -123,8 +124,7 @@ public class MulticomponentHistogram extends OutFieldVisualizationModule
             new Parameter<>(LOG_SCALE_BASE, 1.0f),
             new Parameter<>(INHERIT_EXTENTS, false),
             new Parameter<>(RESET_FIRST_BIN, false),
-//            new Parameter<>(FILTER_CONDITIONS, new Condition[]{}),
-//            new Parameter<>(FILTER_CONDITION_LOGICS, new Condition.Logic[]{}),
+            new Parameter<>(MASK_OUT_EMPTY_BINS, false),
             new Parameter<>(BIN_OPERATIONS, new BinOperationState[][]{emptyRow}),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN),
             new Parameter<>(META_SCALAR_COMPONENT_NAMES, new String[]{"------"}),
@@ -229,20 +229,20 @@ public class MulticomponentHistogram extends OutFieldVisualizationModule
                     inField instanceof IrregularField && newInField instanceof RegularField ||
                     inField instanceof RegularField && newInField instanceof IrregularField);
 //            boolean isNewIrregularField = !isFromVNA() &&
-//                    inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;  
+//                    inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;
 //            boolean isDifferentRegularDims = !isFromVNA() &&
 //                    inField != null && inField instanceof RegularField && newInField instanceof RegularField &&
 //                    !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
             inField = newInField;
 
-            //2. validate params             
+            //2. validate params
             Parameters p;
             synchronized (parameters) {
                 validateParamsAndSetSmart(isNonCompatibleField);// || isNewField, isDifferentRegularDims);
                 //2b. clone param (local read-only copy)
                 p = parameters.getReadOnlyClone();
             }
-            //3. update gui 
+            //3. update gui
             //TODO: switch to ParameterProxy
             notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
 
@@ -286,6 +286,13 @@ public class MulticomponentHistogram extends OutFieldVisualizationModule
                         p.get(ROUND_BYTE_DIMS_TO_32),
                         histogramOperations.toArray(new HistogramOperation[]{})));
                 outRegularField = (RegularField) core.getOutField(MulticomponentHistogramCore.OUT_RFIELD_MAIN);
+                if (p.get(MASK_OUT_EMPTY_BINS) && outRegularField.getComponent("histogram") != null) {
+                    LogicLargeArray mask = new LogicLargeArray(outRegularField.getNNodes());
+                    FloatLargeArray histogram = outRegularField.getComponent("histogram").getRawFloatArray();
+                    for (long i = 0; i < histogram.length(); i++)
+                        mask.setBoolean(i, histogram.getFloat(i) != 0);
+                    outRegularField.setCurrentMask(mask);
+                }
                 setOutputValue("outField", new VNRegularField(outRegularField));
                 outField = outRegularField;
                 prepareOutputGeometry();
