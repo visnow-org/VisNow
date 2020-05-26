@@ -111,7 +111,6 @@ public class HistogramBuilder
             case COUNT:
             case SUM:
                 hist = new float[nData];
-                Arrays.fill(hist, 0f);
                 break;
             case MIN:
                 hist = new float[nData];
@@ -124,16 +123,11 @@ public class HistogramBuilder
             case AVG:
                 hist = new float[nData];
                 count = new float[nData];
-                Arrays.fill(hist, 0f);
-                Arrays.fill(count, 0f);
                 break;
             case STD:
                 hist = new float[nData];
                 count = new float[nData];
                 sum = new float[nData];
-                Arrays.fill(hist, 0f);
-                Arrays.fill(count, 0f);
-                Arrays.fill(sum, 0f);
                 break;
             default:
                 return null;

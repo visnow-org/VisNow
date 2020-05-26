@@ -51,6 +51,12 @@ import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeModel;
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ *
+ * GUI panel containing displayed points selection criteria (by subset or by component value) and
+ * the size of the displayed points sample
+ *
+ * A slider controlling point size is present
+ *
  */
 public class PointFieldRenderingGUI extends javax.swing.JPanel
 {
@@ -62,7 +68,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     private Object[][] tableContent = null;
 
     /**
-     * Creates new form RegularField3DMapPanel
+     * Creates new form PointFieldRenderingGUI
      */
     public PointFieldRenderingGUI()
     {
