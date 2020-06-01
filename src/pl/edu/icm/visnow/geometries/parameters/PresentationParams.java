@@ -46,7 +46,9 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.FieldType;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.RegularFieldSchema;
 import pl.edu.icm.visnow.engine.core.ParameterName;
@@ -76,6 +78,7 @@ public class PresentationParams
     protected RenderingParams renderingParams;
     protected TransformParams transformParams;
     protected RegularField3DParams content3DParams = new RegularField3DParams();
+    protected PointFieldRenderingParams pointFieldRenderingParams = new PointFieldRenderingParams();
 
     protected int dim = -1;
 
@@ -113,15 +116,8 @@ public class PresentationParams
 
     public PresentationParams(String name)
     {
-        dataMappingParams = new DataMappingParams();
-        renderingParams = new RenderingParams();
-        transformParams = new TransformParams();
+        this();
         setName(name);
-        dataMappingParams.getTransparencyParams().getComponentRange().addNull(true);
-        dataMappingParams.getTransparencyParams().getComponentRange().prefereNull(true);
-        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
-        dataMappingParams.setParentParams(this);
-        renderingParams.setParentParams(this);
     }
 
     public PresentationParams(DataMappingParams mappingParams,
@@ -180,6 +176,11 @@ public class PresentationParams
         return transformParams;
     }
 
+    public PointFieldRenderingParams getPointFieldParams()
+    {
+        return pointFieldRenderingParams;
+    }
+
     /**
      * Get the value of renderingParams
      *
@@ -228,6 +229,8 @@ public class PresentationParams
 
     public void setInField(RegularField field)
     {
+        if (field == null)
+            return;
         int oldDim = dim;
         renderingParams.setInherited(false);
         dataMappingParams.setInherited(false);
@@ -253,7 +256,7 @@ public class PresentationParams
                 @Override
                 public void run()
                 {
-                    ui.getRenderingGUI().setFieldType(true, dim);
+                    ui.getRenderingGUI().setFieldType(FieldType.FIELD_REGULAR, dim);
                     ui.setPresentationParams(thisParams);
                     ui.updateParams();
                 }
@@ -303,30 +306,64 @@ public class PresentationParams
         }
         childrenParams = tmpChildrenParams;
         if (ui != null) {
-//            final PresentationParams thisParams = this;
-//            SwingInstancer.swingRunAndWait(new Runnable()
-//            {
-//                @Override
-//                public void run()
-//                {
-                    ui.getRenderingGUI().setFieldType(false, 3);
-                    ui.setPresentationParams(this);
-//                    ui.setPresentationParams(thisParams);
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    ui.getRenderingGUI().setFieldType(FieldType.FIELD_IRREGULAR, 3);
+                    ui.setPresentationParams(PresentationParams.this);
+                    PresentationParams.this.active = oldActive;
+                    PresentationParams.this.renderingParams.setActive(active);
+                    PresentationParams.this.dataMappingParams.setActive(active);
+                }
+            });
+        } else {
+            active = oldActive;
+            renderingParams.setActive(active);
+            dataMappingParams.setActive(active);
+        }
+    }
+
+    public void setInField(PointField field)
+    {
+        renderingParams.setInherited(false);
+        dataMappingParams.setInherited(false);
+        renderingInherited = mappingInherited = false;
+        childrenParams.clear();
+        setName(field.getName());
+        boolean oldActive = active;
+        renderingParams.setActive(false);
+        dataMappingParams.setActive(false);
+        dataMappingParams.getTransparencyParams().getComponentRange().addNull(true).prefereNull(dim != 3 || field.hasCoords());
+        dataMappingParams.setInData(field, (DataContainerSchema) null);
+        renderingParams.setObjectCharacteristics(field);
+        if (ui != null) {
+            final PresentationParams thisParams = this;
+            SwingInstancer.swingRunAndWait(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    ui.getRenderingGUI().setFieldType(FieldType.FIELD_POINT, 0);
+                    ui.setPresentationParams(thisParams);
                     ui.updateParams();
-//                }
-//            });
+                }
+            });
         }
         active = oldActive;
         renderingParams.setActive(active);
         dataMappingParams.setActive(active);
     }
-    
+
     public void setInField(Field field)
     {
         if (field instanceof IrregularField)
             setInField((IrregularField)field);
         if (field instanceof RegularField)
             setInField((RegularField)field);
+        if (field instanceof PointField)
+            setInField((PointField)field);
     }
 
     public DataContainer getCellData()
@@ -574,7 +611,7 @@ public class PresentationParams
     public void setPickIndicator(int pickIndicator)
     {
         this.pickIndicator = pickIndicator;
-        for (PresentationParams childParam : childrenParams) 
+        for (PresentationParams childParam : childrenParams)
             childParam.setPickIndicator(pickIndicator);
     }
 

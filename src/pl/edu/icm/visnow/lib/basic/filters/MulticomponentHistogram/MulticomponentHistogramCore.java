@@ -153,10 +153,15 @@ public class MulticomponentHistogramCore
                 }
                 
                 String[] axesNames = new String[]{"","",""};
+                String[] coordsUnits = new String[]{"1","1","1"};
                 for (int i = 0; i < nDims; i++) {
-                    axesNames[i] = data[i].getName();
+                    axesNames[i] = new String(data[i].getName());
+                    String u = data[i].getUnit();
+                    if(u != null && !u.isEmpty())
+                        coordsUnits[i] = new String(u);
                 }
                 outField.setAxesNames(axesNames);
+                outField.setCoordsUnits(coordsUnits);
 
                 break;
             case MulticomponentHistogramCoreParams.BINNING_BY_COORDINATES:

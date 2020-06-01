@@ -36,9 +36,12 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.CityPlot;
 
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import pl.edu.icm.visnow.engine.core.ParameterEgg;
 import pl.edu.icm.visnow.engine.core.ParameterType;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 
 /**
  *
@@ -47,31 +50,30 @@ import pl.edu.icm.visnow.engine.core.Parameters;
 public class Params extends Parameters
 {
 
-    public static final int LEFT = -1;
-    public static final int CENTER = 0;
-    public static final int RIGHT = 1;
-    public static final int CONSTANT = 0;
-    public static final int SQUARE = 1;
-    public static final int RECT = 2;
-    private static ParameterEgg[] eggs = new ParameterEgg[]{
+    private static final ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
         new ParameterEgg<Float>("scale", ParameterType.dependent, 1.f),
         new ParameterEgg<Boolean>("zeroBased", ParameterType.independent, true),
         new ParameterEgg<Boolean>("adjusting", ParameterType.independent, false),
-        new ParameterEgg<Integer>("type", ParameterType.dependent, CONSTANT),
         new ParameterEgg<float[]>("xRange", ParameterType.independent, null),
         new ParameterEgg<float[]>("yRange", ParameterType.independent, null),
-        new ParameterEgg<Integer>("xyComponent", ParameterType.independent, -1),
-        new ParameterEgg<Integer>("xComponent", ParameterType.independent, -1),
-        new ParameterEgg<Integer>("yComponent", ParameterType.independent, -1),
-        new ParameterEgg<Integer>("xyPosition", ParameterType.independent, CENTER),
-        new ParameterEgg<Integer>("xPosition", ParameterType.independent, CENTER),
-        new ParameterEgg<Integer>("yPosition", ParameterType.independent, CENTER)
+    };
+    private final ComponentFeature xComponent = new ComponentFeature(true, false, false, true, true, false);
+    private final ComponentFeature yComponent = new ComponentFeature(true, false, false, true, true, false);
+    private final ChangeListener xyListener = new ChangeListener()
+    {
+        @Override
+        public void stateChanged(ChangeEvent e)
+        {
+            fireStateChanged();
+        }
     };
 
     public Params()
     {
         super(eggs);
+        xComponent.addChangeListener(xyListener);
+        yComponent.addChangeListener(xyListener);
         setValue("xRange", new float[]{0, 1});
         setValue("yRange", new float[]{0, 1});
     }
@@ -96,64 +98,14 @@ public class Params extends Parameters
         setValue("type", type);
     }
 
-    public int getXYComponent()
+    public ComponentFeature getxComponent()
     {
-        return (Integer) getValue("xyComponent");
+        return xComponent;
     }
 
-    public void setXYComponent(int xyComponent)
+    public ComponentFeature getyComponent()
     {
-        setValue("xyComponent", xyComponent);
-    }
-
-    public int getXYPosition()
-    {
-        return (Integer) getValue("xyPosition");
-    }
-
-    public void setXYPosition(int xyPosition)
-    {
-        setValue("xyPosition", xyPosition);
-    }
-
-    public int getXComponent()
-    {
-        return (Integer) getValue("xComponent");
-    }
-
-    public void setXComponent(int xComponent)
-    {
-        setValue("xComponent", xComponent);
-    }
-
-    public int getXPosition()
-    {
-        return (Integer) getValue("xPosition");
-    }
-
-    public void setXPosition(int xPosition)
-    {
-        setValue("xPosition", xPosition);
-    }
-
-    public int getYComponent()
-    {
-        return (Integer) getValue("yComponent");
-    }
-
-    public void setYComponent(int yComponent)
-    {
-        setValue("yComponent", yComponent);
-    }
-
-    public int getYPosition()
-    {
-        return (Integer) getValue("yPosition");
-    }
-
-    public void setYPosition(int yPosition)
-    {
-        setValue("yPosition", yPosition);
+        return yComponent;
     }
 
     public float getScale()
@@ -174,6 +126,7 @@ public class Params extends Parameters
     public void setXRange(float[] xRange)
     {
         setValue("xRange", xRange);
+        fireStateChanged();
     }
 
     public float[] getYRange()
@@ -184,6 +137,7 @@ public class Params extends Parameters
     public void setYRange(float[] yRange)
     {
         setValue("yRange", yRange);
+        fireStateChanged();
     }
 
     public void setZeroBased(boolean zeroBased)
@@ -204,15 +158,5 @@ public class Params extends Parameters
     public void setAdjusting(boolean adjusting)
     {
         setValue("adjusting", adjusting);
-    }
-
-    public boolean isRibbon()
-    {
-        return false;
-    }
-
-    public int getAxis()
-    {
-        return 0;
     }
 }

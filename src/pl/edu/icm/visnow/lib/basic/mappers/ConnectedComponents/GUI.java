@@ -196,6 +196,17 @@ public class GUI extends JPanel
             }
         });
         componentTable.setOpaque(false);
+        componentTable.addMouseMotionListener(new java.awt.event.MouseMotionAdapter()
+        {
+            public void mouseMoved(java.awt.event.MouseEvent evt)
+            {
+                componentTableMouseMoved(evt);
+            }
+            public void mouseDragged(java.awt.event.MouseEvent evt)
+            {
+                componentTableMouseDragged(evt);
+            }
+        });
         componentTable.addMouseListener(new java.awt.event.MouseAdapter()
         {
             public void mousePressed(java.awt.event.MouseEvent evt)
@@ -205,17 +216,6 @@ public class GUI extends JPanel
             public void mouseReleased(java.awt.event.MouseEvent evt)
             {
                 componentTableMouseReleased(evt);
-            }
-        });
-        componentTable.addMouseMotionListener(new java.awt.event.MouseMotionAdapter()
-        {
-            public void mouseDragged(java.awt.event.MouseEvent evt)
-            {
-                componentTableMouseDragged(evt);
-            }
-            public void mouseMoved(java.awt.event.MouseEvent evt)
-            {
-                componentTableMouseMoved(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

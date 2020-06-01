@@ -15,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -55,7 +55,7 @@ public class MulticomponentHistogramShared
     static enum BinOperationState
     {
          OFF("-"), ON("On"), ON_LOG("Log");
-        
+
         private String label;
 
         private BinOperationState(String label)
@@ -73,18 +73,19 @@ public class MulticomponentHistogramShared
     //Specification:
     //array of length 1, 2 or 3. All elements >=2
     static final ParameterName<int[]> DIMENSION_LENGTHS = new ParameterName("Dimension lengths");
-    //XXX: this should be removed anyway      
+    //XXX: this should be removed anyway
     static final ParameterName<Boolean> ROUND_BYTE_DIMS_TO_32 = new ParameterName("Round byte dims to multiple of 32");
     static final ParameterName<Boolean> INHERIT_EXTENTS = new ParameterName("Inherit extents from data (works with component data as interval source)");
 
     //non empty array of length == DIMENSION_LENGTHS.length
     //with all elements constraint 0 <= element <META_COMPONENT_NAMES.length
-    //or all elements constraint -DIMENSION_LENGTHS.length <= element <= -1 (means spacial data)      
+    //or all elements constraint -DIMENSION_LENGTHS.length <= element <= -1 (means spacial data)
     static final ParameterName<int[]> BINNING_SOURCES = new ParameterName("Data sources for bins");
     static final ParameterName<Boolean> RESET_FIRST_BIN = new ParameterName("Reset first bin");
     static final ParameterName<Boolean> LOG_SCALE = new ParameterName("Log scale");
     //XXX: add constraint / remove this??
     static final ParameterName<Float> LOG_SCALE_BASE = new ParameterName("Log scale base");
+    static final ParameterName<Boolean> MASK_OUT_EMPTY_BINS = new ParameterName("Mask out empty bins");
 
     //XXX: fix this - replace with some reliable solution
 //    static final ParameterName<Condition[]> FILTER_CONDITIONS = new ParameterName("Filter conditions");
@@ -96,7 +97,7 @@ public class MulticomponentHistogramShared
 
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
 
-    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)    
+    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)
     //not null array of Strings
     static final ParameterName<String[]> META_SCALAR_COMPONENT_NAMES = new ParameterName("META scalar numeric component names");
     //not null array of Strings

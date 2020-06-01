@@ -41,6 +41,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.apache.commons.math3.util.FastMath;
 import org.junit.After;
 import org.junit.AfterClass;
@@ -232,7 +234,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testVECTOR()
+    public void testVECTOR() throws Exception
     {
         String expr = "(a,b)";
         ArrayExpressionParser parser;
@@ -247,7 +249,8 @@ public class ArrayExpressionParserTest
                 vars.put("b", b.name("b"));
                 //double precision
                 parser = new ArrayExpressionParser(N, true, true, vars);
-                DataArray da = parser.evaluateExpr(expr);
+                DataArray da;
+                da = parser.evaluateExpr(expr);
                 int veclen = da.getVectorLength();
                 assertEquals(veclen_a + veclen_b, veclen);
                 assertTrue(da.getType() == DataArrayType.FIELD_DATA_DOUBLE || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -338,7 +341,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testSUM()
+    public void testSUM() throws Exception
     {
         String expr = "a+b";
         ArrayExpressionParser parser;
@@ -389,7 +392,12 @@ public class ArrayExpressionParserTest
                 }
                 //single precision
                 parser = new ArrayExpressionParser(N, false, true, vars);
-                da = parser.evaluateExpr(expr);
+                try {
+                    da = parser.evaluateExpr(expr);
+                } catch (Exception ex) {
+                    Logger.getLogger(ArrayExpressionParserTest.class.getName()).log(Level.SEVERE, null, ex);
+                    return;
+                }
                 veclen = da.getVectorLength();
                 assertEquals(FastMath.max(veclen_a, veclen_b), veclen);
                 assertTrue(da.getType() == DataArrayType.FIELD_DATA_FLOAT || da.getType() == DataArrayType.FIELD_DATA_COMPLEX);
@@ -428,7 +436,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testDIFF()
+    public void testDIFF() throws Exception
     {
         String expr = "a-b";
         ArrayExpressionParser parser;
@@ -518,7 +526,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testMULT()
+    public void testMULT() throws Exception
     {
         String expr = "a*b";
         ArrayExpressionParser parser;
@@ -648,7 +656,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testDIV()
+    public void testDIV() throws Exception
     {
         String expr = "a/b";
         ArrayExpressionParser parser;
@@ -738,7 +746,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testPOW()
+    public void testPOW() throws Exception
     {
         String expr = "a^b";
         ArrayExpressionParser parser;
@@ -828,7 +836,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testNEG()
+    public void testNEG() throws Exception
     {
         String expr = "~a";
         ArrayExpressionParser parser;
@@ -909,7 +917,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testSQRT()
+    public void testSQRT() throws Exception
     {
         String expr = "sqrt(a)";
         ArrayExpressionParser parser;
@@ -984,7 +992,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testLOG()
+    public void testLOG() throws Exception
     {
         String expr = "log(a)";
         ArrayExpressionParser parser;
@@ -1059,7 +1067,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testLOG10()
+    public void testLOG10() throws Exception
     {
         String expr = "log10(a)";
         ArrayExpressionParser parser;
@@ -1134,7 +1142,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testEXP()
+    public void testEXP() throws Exception
     {
         String expr = "exp(a)";
         ArrayExpressionParser parser;
@@ -1209,7 +1217,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testABS()
+    public void testABS() throws Exception
     {
         String expr = "abs(a)";
         ArrayExpressionParser parser;
@@ -1294,7 +1302,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testSIN()
+    public void testSIN() throws Exception
     {
         String expr = "sin(a)";
         ArrayExpressionParser parser;
@@ -1369,7 +1377,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testCOS()
+    public void testCOS() throws Exception
     {
         String expr = "cos(a)";
         ArrayExpressionParser parser;
@@ -1444,7 +1452,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testTAN()
+    public void testTAN() throws Exception
     {
         String expr = "tan(a)";
         ArrayExpressionParser parser;
@@ -1519,7 +1527,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testASIN()
+    public void testASIN() throws Exception
     {
         String expr = "asin(a)";
         ArrayExpressionParser parser;
@@ -1594,7 +1602,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testACOS()
+    public void testACOS() throws Exception
     {
         String expr = "acos(a)";
         ArrayExpressionParser parser;
@@ -1669,7 +1677,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testATAN()
+    public void testATAN() throws Exception
     {
         String expr = "atan(a)";
         ArrayExpressionParser parser;
@@ -1744,7 +1752,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testSIG()
+    public void testSIG() throws Exception
     {
         String expr = "signum(a)";
         ArrayExpressionParser parser;
@@ -1798,7 +1806,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testGT()
+    public void testGT() throws Exception
     {
         String expr = "a>b";
         ArrayExpressionParser parser;
@@ -1864,7 +1872,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testLT()
+    public void testLT() throws Exception
     {
         String expr = "a<b";
         ArrayExpressionParser parser;
@@ -1930,7 +1938,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testGET()
+    public void testGET() throws Exception
     {
         String expr = "a>=b";
         ArrayExpressionParser parser;
@@ -1996,7 +2004,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testLET()
+    public void testLET() throws Exception
     {
         String expr = "a<=b";
         ArrayExpressionParser parser;
@@ -2068,7 +2076,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testEQ()
+    public void testEQ() throws Exception
     {
         String expr = "a==b";
         ArrayExpressionParser parser;
@@ -2158,7 +2166,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testNEQ()
+    public void testNEQ() throws Exception
     {
         String expr = "a!=b";
         ArrayExpressionParser parser;
@@ -2248,7 +2256,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testAVG()
+    public void testAVG() throws Exception
     {
         String expr = "avg(a)";
         ArrayExpressionParser parser;
@@ -2313,7 +2321,7 @@ public class ArrayExpressionParserTest
     }
 
     @Test
-    public void testSTDDEV()
+    public void testSTDDEV() throws Exception
     {
         String expr = "stddev(a)";
         ArrayExpressionParser parser;
@@ -2359,5 +2367,150 @@ public class ArrayExpressionParserTest
                 }
             }
         }
+    }
+
+    /**
+     * Test of tokenType method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testTokenType() {
+        System.out.println("tokenType");
+        String s = "";
+        Map<String, DataArray> variables = null;
+        ArrayExpressionParser.TOKEN expResult = null;
+        ArrayExpressionParser.TOKEN result = ArrayExpressionParser.tokenType(s, variables);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of addArgumentsCounts method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testAddArgumentsCounts() {
+        System.out.println("addArgumentsCounts");
+        String[] inputTokens = null;
+        String[] expResult = null;
+        String[] result = ArrayExpressionParser.addArgumentsCounts(inputTokens);
+        assertArrayEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of infixToRPN method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testInfixToRPN() {
+        System.out.println("infixToRPN");
+        String[] input = null;
+        Map<String, DataArray> variables = null;
+        String[] expResult = null;
+        String[] result = ArrayExpressionParser.infixToRPN(input, variables);
+        assertArrayEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of isNumeric method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testIsNumeric() {
+        System.out.println("isNumeric");
+        String token = "";
+        boolean expResult = false;
+        boolean result = ArrayExpressionParser.isNumeric(token);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+
+    /**
+     * Test of isVariable method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testIsVariable_String() {
+        System.out.println("isVariable");
+        String token = "";
+        ArrayExpressionParser instance = null;
+        boolean expResult = false;
+        boolean result = instance.isVariable(token);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of RPNtoDataArray method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testRPNtoDataArray() throws Exception {
+        System.out.println("RPNtoDataArray");
+        String[] tokens = null;
+        ArrayExpressionParser instance = null;
+        DataArray expResult = null;
+        DataArray result = instance.RPNtoDataArray(tokens);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of evaluateExpr method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testEvaluateExpr() throws Exception {
+        System.out.println("evaluateExpr");
+        String expr = "";
+        ArrayExpressionParser instance = null;
+        DataArray expResult = null;
+        DataArray result = instance.evaluateExpr(expr);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of preprocessExpr method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testPreprocessExpr() {
+        System.out.println("preprocessExpr");
+        String input = "";
+        String expResult = "";
+        String result = ArrayExpressionParser.preprocessExpr(input);
+        assertEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of checkParentheses method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testCheckParentheses() {
+        System.out.println("checkParentheses");
+        String s = "";
+        ArrayExpressionParser.checkParentheses(s);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
+    }
+
+    /**
+     * Test of listVariablesInUse method, of class ArrayExpressionParser.
+     */
+    @Test
+    public void testListVariablesInUse() {
+        System.out.println("listVariablesInUse");
+        String[] vars = null;
+        String[] expressions = null;
+        String[] expResult = null;
+        String[] result = ArrayExpressionParser.listVariablesInUse(vars, expressions);
+        assertArrayEquals(expResult, result);
+        // TODO review the generated test code and remove the default call to fail.
+        fail("The test case is a prototype.");
     }
 }

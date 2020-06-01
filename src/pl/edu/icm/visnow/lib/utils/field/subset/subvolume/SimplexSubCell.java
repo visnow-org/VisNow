@@ -43,7 +43,6 @@ import java.util.EnumMap;
 import pl.edu.icm.jscic.cells.CellType;
 import static pl.edu.icm.jscic.cells.CellType.*;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.FieldSplitter.NewCell;
-import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.FieldSplitter.NewNode;
 import pl.edu.icm.visnow.lib.utils.field.subset.subvolume.FieldSplitter.PreservedNodes;
 import static pl.edu.icm.visnow.lib.utils.field.subset.subvolume.FieldSplitter.Subset.*;
 

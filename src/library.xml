@@ -10,23 +10,25 @@
     <folder name="readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html">
         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField"/>
         <core package="pl.edu.icm.visnow.lib.basic.readers.ReadVTK"/>
-        <core package="pl.edu.icm.visnow.lib.basic.readers.material_science.ReadVASP"/>  
+        <core package="pl.edu.icm.visnow.lib.basic.readers.material_science.ReadVASP"/>
         <folder name="regular data readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html" open="yes">
             <core package="pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadAVSField"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadCSV"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadImage"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadCDM4"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.VolumeReader"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadUnknownVolume"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.readRaw"/>
-            <core package="pl.edu.icm.visnow.lib.basic.readers.GaussianCubeReader"/>                 
+            <core package="pl.edu.icm.visnow.lib.basic.readers.GaussianCubeReader"/>
         </folder>
         <folder name="irregular data readers" autohelpfile="pl.edu.icm.visnow.lib.basic.readers.help_folder.html" open="yes">
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadUCD"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadOBJ"/>
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadLAS"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ExtendedReadGADGET2"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadEnSightGoldCase"/>
-            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadFluent"/>            
+            <core package="pl.edu.icm.visnow.lib.basic.readers.ReadFluent"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadTetGen"/>
             <core package="pl.edu.icm.visnow.lib.basic.readers.ReadSTL"/>
         </folder>
@@ -45,15 +47,15 @@
     <folder name="utilities" autohelpfile="pl.edu.icm.visnow.lib.basic.utilities.help_folder.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.FieldCombiner"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.FieldStats"/>
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.Integration"/>        
+        <core package="pl.edu.icm.visnow.lib.basic.utilities.Integration"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateIrregularFields"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.DropCoords"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.AccumulateTimesteps"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.KernelEditor"/>
         <core package="pl.edu.icm.visnow.lib.basic.utilities.Annotations"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator"/>
-        <core package="pl.edu.icm.visnow.lib.basic.filters.CorrelationAnalysis"/>        
-        <core package="pl.edu.icm.visnow.lib.basic.utilities.Clipboard"/>        
+        <core package="pl.edu.icm.visnow.lib.basic.filters.CorrelationAnalysis"/>
+        <core package="pl.edu.icm.visnow.lib.basic.utilities.Clipboard"/>
     </folder>
     <folder name="geometry filters" autohelpfile="pl.edu.icm.visnow.lib.basic.filters.help_folder_geometry.html" autosort="yes">
         <core package="pl.edu.icm.visnow.lib.basic.filters.RadialCoordinates"/>
@@ -61,7 +63,8 @@
         <core package="pl.edu.icm.visnow.lib.basic.filters.TransformGeometry"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.GroupTransform"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ComponentOperations"/>
-        <core package="pl.edu.icm.visnow.lib.basic.filters.RegularToIrregularField"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.FieldToPointField"/>
+        <core package="pl.edu.icm.visnow.lib.basic.filters.FieldToIrregularField"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Triangulation"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.Boundaries"/>
         <core package="pl.edu.icm.visnow.lib.basic.filters.ConvexHull"/>

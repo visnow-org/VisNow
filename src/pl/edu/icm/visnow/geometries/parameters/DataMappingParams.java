@@ -55,19 +55,21 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArraySchema;
+import pl.edu.icm.visnow.datamaps.ColorMapManager;
 import pl.edu.icm.visnow.geometries.gui.DataMappingGUI;
+import pl.edu.icm.visnow.geometries.gui.DataMappingGUI.MappingType;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.lib.utils.ImageUtils;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
-import pl.edu.icm.visnow.lib.utils.VisNowCallTrace;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class DataMappingParams 
+public class DataMappingParams
 {
     public static final String[] colorTypes = new String[]{
         "UNCOLORED", "COLORMAPPED", "RGB", "HSV", "COLORMAPPED2D", "UVTEXTURED"
@@ -104,7 +106,7 @@ public class DataMappingParams
     protected ColorComponentParams uParams = new ColorComponentParams();
     protected ColorComponentParams vParams = new ColorComponentParams();
     protected TransparencyParams transparencyParams = new TransparencyParams();
-    
+
     protected ComponentColorMap[] colorMaps = {colorMap0, colorMap1};
     protected String[] colorMapNames = {"colorMap0", "colorMap1"};
     protected ColorComponentParams[] mapParams = {redParams, greenParams, blueParams,
@@ -135,7 +137,7 @@ public class DataMappingParams
     protected int modeChanged = 0;
     protected int colorModeChanged = 2;
     protected ColormapLegendParameters colormapLegendParameters = new ColormapLegendParameters();
-    
+
     protected DataMappingGUI gui = null;
     protected RenderEventListener colorCompChangeListener = new RenderEventListener()
     {
@@ -147,7 +149,7 @@ public class DataMappingParams
             colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
                 colorMapModification == NO_MAP_MODIFICATION &&
                 colorMap0.getDataComponentIndex() >= 0);
-            
+
             adjusting = e.isAdjusting();
             if (e.getSource() == uParams ||
                 e.getSource() == vParams) {
@@ -159,7 +161,7 @@ public class DataMappingParams
             }
         }
     };
-    
+
     protected RenderEventListener parentChangeListener = new RenderEventListener()
     {
         @Override
@@ -179,7 +181,7 @@ public class DataMappingParams
             cMap.addRenderEventListener(colorCompChangeListener);
             cMap.getComponentRange().addNull();
         }
-        for (ColorComponentParams cParams : mapParams) 
+        for (ColorComponentParams cParams : mapParams)
             cParams.setListener(colorCompChangeListener);
         if (VisNow.get() == null)
             colorMap0.setMapIndex(0);
@@ -221,13 +223,13 @@ public class DataMappingParams
         dataContainerSchema = this.nodeDataSchema = nodeData.getSchema();
         updateContainer();
     }
-    
+
     public void setNodeDataSchema(DataContainerSchema nodeDataSchema)
     {
         dataContainerSchema = this.nodeDataSchema = nodeDataSchema;
         updateContainer();
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(), 
+            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                 cellDataSchema != null && !cellDataSchema.isEmpty());
     }
 
@@ -236,18 +238,18 @@ public class DataMappingParams
         this.cellData = cellData;
         cellDataSchema = cellData.getSchema();
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(), 
+            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                 cellDataSchema != null && !cellDataSchema.isEmpty());
     }
-    
+
     public void setCellDataSchema(DataContainerSchema cellDataSchema)
     {
         this.cellDataSchema = cellDataSchema;
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(), 
+            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                 cellDataSchema != null && !cellDataSchema.isEmpty());
     }
-    
+
     public final boolean setInData(DataContainer nodeData, DataContainer cellData)
     {
         active = false;
@@ -262,11 +264,11 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() > -1);
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(), 
+            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                 cellDataSchema != null && !cellDataSchema.isEmpty());
         return true;
     }
-    
+
     public final boolean setInData(DataContainer nodeData, DataContainerSchema cellDataSchema)
     {
         active = false;
@@ -279,11 +281,11 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() > -1);
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(), 
+            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                 cellDataSchema != null && !cellDataSchema.isEmpty());
         return true;
     }
-    
+
     public final boolean setInDataSchemas(DataContainerSchema nodeDataSchema, DataContainerSchema cellDataSchema)
     {
         active = false;
@@ -294,11 +296,11 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() >= 0);
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(), 
+            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                 cellDataSchema != null && !cellDataSchema.isEmpty());
         return true;
     }
-    
+
     private void updateContainer() {
         for (ComponentColorMap colorMap : colorMaps) {
             colorMap.setActive(ComponentColorMap.Active.SLEEP);
@@ -323,9 +325,33 @@ public class DataMappingParams
         else
             transparencyParams.setContainerSchema(dataContainerSchema);
         transparencyParams.setActive(true);
+        String[] cNames = new String[dataContainerSchema.getNComponents()];
+        for (int i = 0; i < cNames.length; i++)
+            cNames[i] = dataContainerSchema.getComponentSchema(i).getName();
+        if (StringUtils.findRGB(cNames).length == 3) {
+            colorMode = RGB;
+            int[] col = StringUtils.findRGB(cNames);
+            DataArraySchema rSchema = dataContainerSchema.getComponentSchema(col[0]);
+            redParams.setDataComponent(col[0],   (float)rSchema.getPhysMinValue(), (float)rSchema.getPhysMaxValue());
+            DataArraySchema gSchema = dataContainerSchema.getComponentSchema(col[1]);
+            greenParams.setDataComponent(col[1], (float)gSchema.getPhysMinValue(), (float)gSchema.getPhysMaxValue());
+            DataArraySchema bSchema = dataContainerSchema.getComponentSchema(col[2]);
+            blueParams.setDataComponent(col[2],  (float)bSchema.getPhysMinValue(), (float)bSchema.getPhysMaxValue() );
+            if (gui != null)
+                gui.panelsUpdateMappingTypeSelection(MappingType.RGB);
+        }
+        else
+            for (int i = 0; i < cNames.length; i++)
+                if (cNames[i].toLowerCase().contains("gray") || cNames[i].toLowerCase().contains("grey")) {
+                    colorMode = COLORMAPPED;
+                    colorMap0.setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
+                    colorMap0.getComponentRange().setComponentSchema(i);
+                    colorMap0.getComponentRange().setLowUp(0, 255);
+                }
+
         setActive(true);
     }
-        
+
     public String[] valuesToStringArray()
     {
         ArrayList<String> res = new ArrayList<>();
@@ -333,13 +359,13 @@ public class DataMappingParams
         for (int i = 0; i < colorMaps.length; i++) {
             res.add(colorMapNames[i] + " {");
             String[] cm = colorMaps[i].valuesToStringArray();
-            for (String s : cm) 
+            for (String s : cm)
                 res.add("    " + s);
             res.add("}");
         }
         res.add("transparency {");
         String[] tr = transparencyParams.valuesToStringArray();
-        for (String s : tr) 
+        for (String s : tr)
             res.add("    " + s);
         res.add("}");
         for (int i = 0; i < mapParams.length; i++) {
@@ -347,7 +373,7 @@ public class DataMappingParams
                  continue;
             res.add(mapParamNames[i] + " {");
             String[] cm = mapParams[i].valuesToStringArray();
-            for (String s : cm) 
+            for (String s : cm)
                 res.add("    " + s);
             res.add("}");
         }
@@ -360,7 +386,7 @@ public class DataMappingParams
             res.add("texture flip y: " + textureImageFlipY );
         }
         String[] r = new String[res.size()];
-        for (int i = 0; i < r.length; i++) 
+        for (int i = 0; i < r.length; i++)
            r[i] = res.get(i);
         return r;
     }
@@ -372,7 +398,7 @@ public class DataMappingParams
         itemLoop:
         for (int i = 0; i < saved.length; i++) {
             if (saved[i].trim().startsWith("cell data mapped")) {
-                setCellDataMapped(saved[i].endsWith("true"));  
+                setCellDataMapped(saved[i].endsWith("true"));
                 continue;
             }
             if (saved[i].trim().equals("transparency {")) {
@@ -381,14 +407,14 @@ public class DataMappingParams
                 i += currentBlock.length + 1;
                 continue;
             }
-            for (int j = 0; j < colorMaps.length; j++) 
+            for (int j = 0; j < colorMaps.length; j++)
                 if (saved[i].trim().equals(colorMapNames[j] + " {")) {
                     String[] currentBlock = StringUtils.findBlock(saved, i);
                     colorMaps[j].restoreValuesFrom(currentBlock);
                     i += currentBlock.length + 1;
                     continue itemLoop;
             }
-            for (int j = 0; j < mapParams.length; j++) 
+            for (int j = 0; j < mapParams.length; j++)
                 if (saved[i].trim().equals(mapParamNames[j] + " {")) {
                     String[] currentBlock = StringUtils.findBlock(saved, i);
                     mapParams[j].restoreValuesFrom(currentBlock);
@@ -418,7 +444,7 @@ public class DataMappingParams
         active = true;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
-    
+
     public void copyValuesFrom(DataMappingParams src)
     {
         setActive(false);
@@ -444,13 +470,13 @@ public class DataMappingParams
         fireStateChanged(change);
     }
 
-    
+
     public boolean isCellDataMapped()
     {
         return cellDataMapped;
     }
 
-    
+
     public void setCellDataMapped(boolean mapCellData)
     {
         if (cellDataMapped == mapCellData)
@@ -469,13 +495,13 @@ public class DataMappingParams
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-    
+
     public ColorComponentParams getBlueParams()
     {
         return blueParams;
     }
 
-    
+
     public ComponentColorMap getColorMap0()
     {
         return colorMap0;
@@ -485,43 +511,43 @@ public class DataMappingParams
     {
         return colorMap0.defaultColor;
     }
-    
+
     public ComponentColorMap getColorMap1()
     {
         return colorMap1;
     }
 
-    
+
     public ColorComponentParams getGreenParams()
     {
         return greenParams;
     }
 
-    
+
     public ColorComponentParams getRedParams()
     {
         return redParams;
     }
 
-    
+
     public ColorComponentParams getValParams()
     {
         return valParams;
     }
 
-    
+
     public ColorComponentParams getSatParams()
     {
         return satParams;
     }
 
-    
+
     public ColorComponentParams getUParams()
     {
         return uParams;
     }
 
-    
+
     public ColorComponentParams getVParams()
     {
         return vParams;
@@ -537,13 +563,13 @@ public class DataMappingParams
         this.inherited = inherited;
     }
 
-    
+
     public int getColorMapModification()
     {
         return colorMapModification;
     }
 
-    
+
     public void setColorMapModification(int colorMapModification)
     {
         this.colorMapModification = colorMapModification;
@@ -554,13 +580,13 @@ public class DataMappingParams
             fireStateChanged(RenderEvent.COLORS);
     }
 
-    
+
     public int getColorMode()
     {
         return colorMode;
     }
 
-    
+
     public void setColorMode(int colorMode)
     {
         this.colorMode = colorMode;
@@ -570,13 +596,13 @@ public class DataMappingParams
         fireStateChanged(RenderEvent.COLORS);
     }
 
-    
+
     public float getBlendRatio()
     {
         return blendRatio;
     }
 
-    
+
     public void setBlendRatio(float blendRatio)
     {
         this.blendRatio = blendRatio;
@@ -599,18 +625,18 @@ public class DataMappingParams
         this.textureImageFlipY = textureImageFlipY;
         updateTextureImage();
     }
-    
+
     private void updateTextureImage()
     {
         if (textureImageFlipX)
             textureImage = ImageUtils.flipImageHorizontal(textureImage);
-        if (textureImageFlipY) 
+        if (textureImageFlipY)
             textureImage = ImageUtils.flipImageVertical(textureImage);
         TextureLoader tl = new TextureLoader(textureImage);
         texture = (Texture2D) (tl.getTexture());
         texture.setMinFilter(Texture.NICEST);
         texture.setMagFilter(Texture.NICEST);
-        if (colorMode == UVTEXTURED) 
+        if (colorMode == UVTEXTURED)
             fireStateChanged(RenderEvent.TEXTURE);
     }
 
@@ -629,13 +655,13 @@ public class DataMappingParams
         }
         updateTextureImage();
     }
-    
+
     public Texture2D getTexture()
     {
         return texture;
     }
 
-    
+
     public void setTexture(Texture2D texture)
     {
         this.texture = texture;
@@ -665,7 +691,7 @@ public class DataMappingParams
         this.colorModeChanged = colorModeChanged;
     }
 
-    
+
     public void setAdjusting(boolean adjusting)
     {
         this.adjusting = adjusting;
@@ -675,26 +701,26 @@ public class DataMappingParams
     {
         this.parentObjectSize = parentObjectSize;
     }
-    
+
     public ColormapLegendParameters getColormapLegendParameters()
     {
         return colormapLegendParameters;
     }
 
-    
+
     public void setActive(boolean active)
     {
         lastActive = active;
         this.active = active;
-        for (ColorComponentParams colorParams : mapParams) 
+        for (ColorComponentParams colorParams : mapParams)
             colorParams.setActive(active);
         transparencyParams.setActive(active);
     }
-    
+
     public void restoreActive()
     {
         active = lastActive;
-        for (ColorComponentParams colorParams : mapParams) 
+        for (ColorComponentParams colorParams : mapParams)
             colorParams.restoreActive();
         transparencyParams.restoreActive();
     }
@@ -713,7 +739,7 @@ public class DataMappingParams
      * <p>
      * @param listener The listener to register.
      */
-    
+
     public synchronized void addRenderEventListener(RenderEventListener listener)
     {
         if (!renderEventListenerList.contains(listener))
@@ -725,7 +751,7 @@ public class DataMappingParams
      * <p>
      * @param listener The listener to remove.
      */
-    
+
     public synchronized void removeRenderEventListener(RenderEventListener listener)
     {
         renderEventListenerList.remove(listener);
@@ -758,19 +784,19 @@ public class DataMappingParams
     /**
      * @param useColormap2D the useColormap2D to set
      */
-    
+
     public void setUseColormap2D(boolean useColormap2D)
     {
         this.useColormap2D = useColormap2D;
         if (colorMode == COLORMAPPED2D)
             fireStateChanged(RenderEvent.COLORS);
     }
-    
+
     public BufferedImage getTextureImage()
     {
         return textureImage;
     }
-    
+
     public void setTextureImage(BufferedImage image)
     {
         textureImage = image;
@@ -786,19 +812,19 @@ public class DataMappingParams
         if (colorMode == UVTEXTURED)
             fireStateChanged(RenderEvent.TEXTURE);
     }
-    
+
     public int getColorMap2DIndex()
     {
         return colorMap2DIndex;
     }
 
-    
+
     public void setColorMap2DIndex(int colorMap2DIndex)
     {
         this.colorMap2DIndex = colorMap2DIndex;
         fireStateChanged(RenderEvent.COLORS);
     }
-    
+
     public boolean isUseColormap2D()
     {
         return useColormap2D;
@@ -813,7 +839,7 @@ public class DataMappingParams
     {
         this.invalidColor = invalidColor;
     }
-    
+
     public DataMappingParams getMappingParams()
     {
         return this;
@@ -838,7 +864,7 @@ public class DataMappingParams
     {
         this.parentPresentationParams = parentParams;
     }
-    
+
     public void setGUI(DataMappingGUI gui)
     {
         this.gui = gui;
@@ -853,5 +879,5 @@ public class DataMappingParams
     {
         this.id = id;
     }
-    
+
 }

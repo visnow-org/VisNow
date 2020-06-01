@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -48,6 +48,7 @@ import com.pixelmed.dicom.TagFromName;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Vector;
 import javax.swing.DefaultListModel;
 import javax.swing.JFileChooser;
@@ -179,8 +180,8 @@ public class GUI extends javax.swing.JPanel
             if(!dicomdir.exists()) {
                 dicomdir = new File(dirPath + File.separator + "dicomdir");
                 if(!dicomdir.exists())
-                    dicomdirExists = false;                
-            }                        
+                    dicomdirExists = false;
+            }
             if (dicomdirExists) {
                 fileName = dicomdir.getAbsolutePath();
                 AttributeList atl = new AttributeList();
@@ -414,6 +415,7 @@ public class GUI extends javax.swing.JPanel
         histoLogCB = new javax.swing.JCheckBox();
         showDicomWindowButton = new javax.swing.JButton();
         readAsStackCB = new javax.swing.JCheckBox();
+        subdirectoryButton = new javax.swing.JButton();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -493,7 +495,7 @@ public class GUI extends javax.swing.JPanel
         geometryPanel.add(scaleMMRB, gridBagConstraints);
 
         jLabel4.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        jLabel4.setText("Space scaling:");
+        jLabel4.setText("Space unit:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -580,7 +582,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
@@ -726,7 +728,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
@@ -889,7 +891,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
@@ -899,7 +901,7 @@ public class GUI extends javax.swing.JPanel
         downsizeUI.setPreferredSize(new java.awt.Dimension(200, 70));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         add(downsizeUI, gridBagConstraints);
@@ -912,7 +914,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 10;
+        gridBagConstraints.gridy = 11;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         add(histoPanel, gridBagConstraints);
@@ -927,7 +929,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridy = 10;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(2, 3, 5, 3);
@@ -944,7 +946,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 11;
+        gridBagConstraints.gridy = 12;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(3, 0, 0, 0);
@@ -961,7 +963,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 6, 5);
         add(showDicomWindowButton, gridBagConstraints);
@@ -976,11 +978,26 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
         add(readAsStackCB, gridBagConstraints);
+
+        subdirectoryButton.setText("Read all DICOMSs from directory");
+        subdirectoryButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                subdirectoryButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 7, 6);
+        add(subdirectoryButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void openDICOMDIRButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_openDICOMDIRButtonActionPerformed
@@ -1324,6 +1341,51 @@ public class GUI extends javax.swing.JPanel
         setUnit();
     }//GEN-LAST:event_scaleCMRBActionPerformed
 
+    private void subdirectoryButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_subdirectoryButtonActionPerformed
+    {//GEN-HEADEREND:event_subdirectoryButtonActionPerformed
+        dataFileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        dataFileChooser.setMultiSelectionEnabled(true);
+        dataFileChooser.resetChoosableFileFilters();
+        if (lastPath == null) {
+            dataFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(ReadDICOM.class)));
+        } else {
+            dataFileChooser.setCurrentDirectory(new File(lastPath));
+        }
+
+        int returnVal = dataFileChooser.showOpenDialog(this);
+        if (returnVal == JFileChooser.APPROVE_OPTION) {
+            File[] files = dataFileChooser.getSelectedFile().listFiles();
+            Arrays.sort(files);
+            ArrayList<String> fileList = new ArrayList<>();
+            lastPath = files[0].getAbsolutePath().substring(0, files[0].getAbsolutePath().lastIndexOf(File.separator));
+            VisNow.get().getMainConfig().setLastDataPath(lastPath, ReadDICOM.class);
+            String dirPath = files[0].getAbsolutePath().substring(0, files[0].getAbsolutePath().lastIndexOf(File.separator));
+            parameters.setParameterActive(false);
+            parameters.set(DIR_PATH, dirPath);
+            parameters.setParameterActive(true);
+
+            if (files != null) {
+                for (int i = 0; i < files.length; i++) {
+                    if (!DicomFileUtilities.isDicomOrAcrNemaFile(files[i].getAbsolutePath())) {
+                        System.out.println("INFO: File " + files[i].getAbsolutePath() + " is not a DICOM compatible file - skipping");
+                        continue;
+                    }
+
+                    if (!files[i].exists() || files[i].getName().toLowerCase().equals("dicomdir")) {
+                        continue;
+                    }
+
+                    fileList.add(files[i].getAbsolutePath());
+                }
+
+                String[] list = fileList.toArray(new String[0]);
+                parameters.set(FILE_LIST, list);
+            }
+        } else {
+            showDicomWindowButton.setEnabled(false);
+        }
+    }//GEN-LAST:event_subdirectoryButtonActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton applyButton;
     private javax.swing.JRadioButton autoDataRB;
@@ -1365,50 +1427,11 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JRadioButton scaleMRB;
     private javax.swing.JButton showDicomWindowButton;
     private javax.swing.JSlider sliceDenisingLevelSlider;
+    private javax.swing.JButton subdirectoryButton;
     private javax.swing.JRadioButton windowDataRB;
     // End of variables declaration//GEN-END:variables
 
-//    public void parameterChanged(String name)
-//    {
-//        silent = true;
-//        updateGUI(parameters);
-//        silent = false;
-//    }
-    //    /**
-    //     * Utility field holding list of ChangeListeners.
-    //     */
-    //    private transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
-    //
-    //    /**
-    //     * Registers ChangeListener to receive events.
-    //     * @param listener The listener to register.
-    //     */
-    //    public synchronized void addChangeListener(ChangeListener listener) {
-    //        changeListenerList.add(listener);
-    //    }
-    //
-    //    /**
-    //     * Removes ChangeListener from the list of listeners.
-    //     * @param listener The listener to remove.
-    //     */
-    //    public synchronized void removeChangeListener(ChangeListener listener) {
-    //        changeListenerList.remove(listener);
-    //    }
-    //
-    //    /**
-    //     * Notifies all registered listeners about the event.
-    //     *
-    //     * @param object Parameter #1 of the <CODE>ChangeEvent<CODE> constructor.
-    //     */
-    //    public void fireStateChanged() {
-    //        if (!silent) {
-    //            ChangeEvent e = new ChangeEvent(this);
-    //            for (ChangeListener listener : changeListenerList) {
-    //                listener.stateChanged(e);
-    //            }
-    //        }
-    //    }
-    //
+
     /**
      * @return the histoArea
      */
@@ -1435,60 +1458,7 @@ public class GUI extends javax.swing.JPanel
         parameters.setParameterActive(true);
     }
 
-    //    private class SimplifiedDicomDirectory implements TreeModel{
-    //        private DicomDirectoryRecord top;
-    //
-    //        public SimplifiedDicomDirectory(DicomDirectoryRecord top) {
-    //            this.top = top;
-    //        }
-    //
-    //        public Object getRoot() {
-    //            return top;
-    //        }
-    //
-    //        public Object getChild(Object parent, int index) {
-    //            if(parent instanceof DicomDirectoryRecord)
-    //                return ((DicomDirectoryRecord)parent).getChildAt(index);
-    //            else
-    //                return null;
-    //        }
-    //
-    //        public int getChildCount(Object parent) {
-    //            if(parent instanceof DicomDirectoryRecord)
-    //                return ((DicomDirectoryRecord)parent).getChildCount();
-    //            else
-    //                return 0;
-    //        }
-    //
-    //        public boolean isLeaf(Object node) {
-    //            if(node instanceof DicomDirectoryRecord)
-    //                return ((DicomDirectoryRecord)node).isLeaf();
-    //            else
-    //                return true;
-    //        }
-    //
-    //        public void valueForPathChanged(TreePath path, Object newValue) {
-    //        }
-    //
-    //        public int getIndexOfChild(Object parent, Object child) {
-    //            if(parent instanceof DicomDirectoryRecord && child instanceof DicomDirectoryRecord)
-    //                return ((DicomDirectoryRecord)parent).getIndex((DicomDirectoryRecord)child);
-    //            else
-    //                return -1;
-    //        }
-    //
-    //        private Vector listeners;
-    //
-    //        public void addTreeModelListener(TreeModelListener tml) {
-    //            if (listeners == null) listeners = new Vector();
-    //            listeners.addElement(tml);
-    //        }
-    //
-    //        public void removeTreeModelListener(TreeModelListener tml) {
-    //            if (listeners != null) listeners.removeElement(tml);
-    //        }
-    //
-    //    }
+
     public class SimplifiedDicomDirectory implements TreeModel
     {
 

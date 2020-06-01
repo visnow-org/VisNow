@@ -52,8 +52,6 @@ import pl.edu.icm.jscic.Field;
  */
 public abstract class FieldWriter
 {
-
-    protected static final String dataTypes[] = {"boolean", "byte", "short", "integer", "float", "double"};
     protected Field inField = null;
     protected final File headerFile;
     protected final File dataFile;
@@ -81,27 +79,19 @@ public abstract class FieldWriter
         this.headerFile = headerFile;
         this.dataFile = dataFile;
         if (this.headerFile != null) {
-            if (this.headerFile.isDirectory()) {
+            if (this.headerFile.isDirectory()) 
                 throw new IllegalArgumentException("Expected file instead of directory.");
-            }
-            if (!this.headerFile.getParentFile().canWrite()) {
+            if (!this.headerFile.getParentFile().canWrite()) 
                 throw new FileSystemException("cannot write to file " + this.headerFile.getAbsolutePath());
-            }
-            if (this.overwrite == false && this.headerFile.exists()) {
+            if (this.overwrite == false && this.headerFile.exists()) 
                 throw new FileAlreadyExistsException(this.headerFile.getAbsolutePath());
-            }
-
         }
-        if (this.dataFile.isDirectory()) {
+        if (this.dataFile.isDirectory()) 
             throw new IllegalArgumentException("Expected file instead of directory.");
-        }
-        if (!this.dataFile.getParentFile().canWrite()) {
+        if (!this.dataFile.getParentFile().canWrite()) 
             throw new FileSystemException("cannot write to file " + this.dataFile.getAbsolutePath());
-        }
-        if (this.overwrite == false && this.dataFile.exists()) {
+        if (this.overwrite == false && this.dataFile.exists()) 
             throw new FileAlreadyExistsException(this.dataFile.getAbsolutePath());
-        }
-
     }
 
     /**

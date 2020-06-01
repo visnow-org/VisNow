@@ -63,7 +63,7 @@ import javax.help.HelpSet;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.spi.ImageReaderSpi;
-import javax.swing.JLabel;
+import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.ToolTipManager;
 import jcuda.driver.*;
@@ -86,7 +86,6 @@ import pl.edu.icm.visnow.system.framework.MainWindow;
 import pl.edu.icm.visnow.system.framework.ScreenInfo;
 import pl.edu.icm.visnow.system.libraries.AttachWizard;
 import pl.edu.icm.visnow.system.libraries.MainLibraries;
-import pl.edu.icm.visnow.system.libraries.MainTypes;
 import pl.edu.icm.visnow.system.swing.UIStyle;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
@@ -328,12 +327,6 @@ public class VisNow {
         return mainConfig;
     }
 
-    private MainTypes mainTypes;
-
-    public MainTypes getMainTypes() {
-        return mainTypes;
-    }
-
     private AttachWizard attachWizard;
 
     public AttachWizard getAttachWizard() {
@@ -366,9 +359,6 @@ public class VisNow {
         }
     }
 
-    private void initTypes() {
-        mainTypes = new MainTypes();
-    }
 
     private void initLibraries() {
         mainLibraries = new MainLibraries();
@@ -665,18 +655,12 @@ public class VisNow {
         return visnow;
     }
 
-    //WTF co to robi?
-    private void profile() {
-        JLabel jl = new JLabel("VisNow");
-        jl.setFont(new java.awt.Font("Tahoma", 1, 9));
-        jl.getFontMetrics(jl.getFont()).charsWidth(
-            jl.getText().toCharArray(),
-            0,
-            jl.getText().length());
-    }
-
     private VisNow() {
-        profile();
+        if (VisNow.getOsType() == VisNow.OsType.OS_MAC) {
+            com.apple.eawt.Application.getApplication().setDockIconImage(
+                new ImageIcon(getClass().getResource(VisNow.getIcon512Path())).getImage()
+            );
+        }
     }
 
     private void init(String args[]) throws VNSystemException {
@@ -691,7 +675,7 @@ public class VisNow {
         this.frameVisible = frameVisible;
         SwingInstancer.swingRunAndWait(new Runnable() {
             @Override
-            public void run() {
+            public void run() {      
                 UIStyle.initStyle();
                 initMemory();
                 jarPath = findJarPath();
@@ -703,7 +687,6 @@ public class VisNow {
                 initJava3D();
                 renderSplashFrame(0.4f, "Initializing config...");
                 initLibraries();
-                initTypes();
                 initConfig();
                 renderSplashFrame(0.5f, "Initializing module wizard...");
                 initWizard();
@@ -736,6 +719,7 @@ public class VisNow {
                         for (String arg : args) {
                             // Initializing with the default reader when called with a .vnf or .vns filename as a parameter            
                             if (arg.endsWith(".vnf") || arg.endsWith(".VNF") || arg.endsWith(".vns") || arg.endsWith(".VNS")) {
+                                //TODO: WARNING: this will be causing problems with thread lockup, ModuleAdder should be used instead of addModuleByName - problem how to set parameter after module instanced?
                                 app.addModuleByName("VisNow field reader",
                                         "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField",
                                         new Point(100, 20));
@@ -1280,6 +1264,10 @@ public class VisNow {
         return "/pl/edu/icm/visnow/gui/icons/big/visnow.png";
     }
 
+    public static String getIcon512Path() {
+        return "/pl/edu/icm/visnow/gui/icons/vn.png";
+    }
+    
     //<editor-fold defaultstate="collapsed" desc=" **SPLASH** ">
     static final int PROGRESS_BAR_X_MARGIN = 2;
     static final int PROGRESS_BAR_Y_MARGIN = 60;
@@ -1446,17 +1434,18 @@ public class VisNow {
      * @return The device (device ordinal) available for computation. If there is no such device, -1 is returned.
      */
     public static int getCudaDevice() {
-        final String JCUDA_LIBRARY_STRING = "JCuda-0.6.0";
+        
         final int NO_DEVICE = -1;
-
-        if (!isNativeLibraryLoaded(JCUDA_LIBRARY_STRING)) {
+        // CUDA is supported only on Windows and Linux. 
+        if(!(getOsType() == OsType.OS_WINDOWS || getOsType() == OsType.OS_LINUX)) {
             return NO_DEVICE;
         }
 
-        JCudaDriver.setExceptionsEnabled(true);
         try {
+            JCudaDriver.setExceptionsEnabled(true);
             cuInit(0);
-        } catch (Exception e) {
+        } catch (Throwable tr) {
+            LOGGER.info("No CUDA device found. Falling back to CPU");
             return NO_DEVICE;
         }
 

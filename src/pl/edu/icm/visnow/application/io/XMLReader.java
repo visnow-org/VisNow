@@ -298,6 +298,7 @@ public class XMLReader
     private static void insertParameters(Application application, Vector<Pair<String, String>> parameters)
     {
         XStream xstream = new XStream(new DomDriver());
+        xstream.allowTypesByRegExp(new String[] { ".*" });
 
         for (Pair<String, String> entry : parameters) {
             application.getEngine().getModule(entry.getE()).getParameters().readXML(decode(entry.getF()));

@@ -195,7 +195,7 @@ public class ImageWriter extends OutFieldVisualizationModule
                 }
                 if (p.get(FLIP_K)) {
                     for (int t = 0; t < ts; t++) {
-                        org.apache.commons.lang.ArrayUtils.reverse(outImages[t]);
+                        org.apache.commons.lang3.ArrayUtils.reverse(outImages[t]);
                     }
                 }
 

@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -77,7 +77,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         AttributeList atl;
         Attribute att;
-        int samplesPerPixel, width, height, depth, bitsAllocated;
+        int samplesPerPixel, width, height, depth, bitsAllocated, bitsStored, pixelRepresentation;
         String photometricInterpretation = null;
 
         atl = entries.get(0).getHeader();
@@ -138,23 +138,24 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
         bitsAllocated = att.getSingleIntegerValueOrDefault(8);
 
+        att = atl.get(TagFromName.BitsStored);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read BitsStored!");
+            return null;
+        }
+        bitsStored = att.getSingleIntegerValueOrDefault(8);
+
+        pixelRepresentation = 0;
+        att = atl.get(TagFromName.PixelRepresentation);
+        if (att != null) {
+            pixelRepresentation = att.getSingleIntegerValueOrDefault(0);
+        }
+
         att = atl.get(TagFromName.PatientName);
         if (att != null) {
             patientName = att.getSingleStringValueOrDefault("dicom_data");
         }
-        patientName = patientName.replaceAll("^", "");
-        if (patientName.startsWith("0") ||
-            patientName.startsWith("1") ||
-            patientName.startsWith("2") ||
-            patientName.startsWith("3") ||
-            patientName.startsWith("4") ||
-            patientName.startsWith("5") ||
-            patientName.startsWith("6") ||
-            patientName.startsWith("7") ||
-            patientName.startsWith("8") ||
-            patientName.startsWith("9")) {
-            patientName = "_" + patientName;
-        }
+        patientName = patientName.replaceAll("\\^","").replaceFirst("^(\\d).*", "_$0");
 
         int windowLowCrop = 0;
         int windowHighCrop = 1024;
@@ -188,11 +189,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         switch (readAs) {
             case ReadDICOMShared.READ_AS_AUTO:
             case ReadDICOMShared.READ_AS_HISTOGRAM:
-                if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
-                    System.out.println("DICOM reader: reading " + nSlices + " slice(s) equalizing histogram to bytes discarding vals under " + lowCrop);
-                } else {
-                    System.out.println("DICOM reader: reading " + nSlices + " slice(s) with auto data detection");
-                }
+//                if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
+//                    System.out.println("DICOM reader: reading " + nSlices + " slice(s) equalizing histogram to bytes discarding vals under " + lowCrop);
+//                } else {
+//                    System.out.println("DICOM reader: reading " + nSlices + " slice(s) with auto data detection");
+//                }
                 if (bitsAllocated == 8) {
                     UnsignedByteLargeArray bData = new UnsignedByteLargeArray(nData);
                     int bgValueGlobal = 0;
@@ -329,7 +330,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     DataArray[] out = new DataArray[1];
                     out[0] = DataArray.create(bData, 1, patientName);
                     return out;
-                } else if (bitsAllocated == 16) {
+                } else if ((bitsAllocated == 16 && bitsStored < 16) || (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 1)) {
                     ShortLargeArray sData = new ShortLargeArray(nData);
                     int bgValueGlobal = 0;
 
@@ -471,7 +472,151 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     DataArray[] out = new DataArray[1];
                     out[0] = DataArray.create(sData, 1, patientName);
                     return out;
-                } else if (bitsAllocated == 32) {
+                } else if (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 0) {
+                    //this is a specific case of unsigned 16-bit shorts
+                    //we do not support unsigned short so need to upgrade to int
+                    IntLargeArray iData = new IntLargeArray(nData);
+                    int bgValueGlobal = 0;
+
+                    for (int i = 0, i2 = 0; i < entries.size(); i += downsize[2], i2++) {
+                        if (entries.get(i) == null) {
+                            continue;
+                        }
+                        offset = (long)i2 * nSliceData;
+
+                        int bgValue = readDicomArrayOffsetMonochrome_16bitAsInt(entries.get(i), iData, offset, dims, downsize);
+                        if (bgValue < bgValueGlobal) {
+                            bgValueGlobal = bgValue;
+                        }
+
+                        if (bgValue == Integer.MAX_VALUE) {
+                            entries.set(i, null);
+                        }
+
+                        if (withProgress) {
+                            progress = (0.25f + (i + 1) * 0.75f / entries.size()) * progressModifier;
+                            fireProgressChanged();
+                        }
+                    }
+
+                    if (interpolateMissingSlices) {
+                        for (int i = 0, i2 = 0; i < entries.size(); i += downsize[2], i2++) {
+                            if (entries.get(i) != null) {
+                                continue;
+                            }
+
+                            offset = (long)i2 * nSliceData;
+
+                            int prev = i;
+                            while (prev > 0) {
+                                prev -= downsize[2];
+                                if (entries.get(prev) != null) {
+                                    break;
+                                }
+                            }
+
+                            int next = i;
+                            while (next < entries.size() - 1) {
+                                next += downsize[2];
+                                if (entries.get(next) != null) {
+                                    break;
+                                }
+                            }
+
+                            if (prev < 0 || next >= entries.size()) {
+                                for (long j = 0; j < nSliceData; j++) {
+                                    iData.setInt(offset + j, bgValueGlobal);
+                                }
+                                continue;
+                            }
+
+                            if (next == i + 1 && prev == i - 1) {
+                                for (long j = 0; j < nSliceData; j++) {
+                                    iData.setInt(offset + j, (int) round((iData.getFloat(offset - nSliceData + j) + iData.getFloat(offset + nSliceData + j)) / 2.0f));
+                                }
+                            } else {
+                                float prevW, nextW;
+                                int prevStep = (i - prev) / downsize[2];
+                                int nextStep = (next - i) / downsize[2];
+                                prevW = 1.0f / (float) prevStep;
+                                nextW = 1.0f / (float) nextStep;
+                                for (long j = 0; j < nSliceData; j++) {
+                                    iData.setInt(offset + j, (int) round((iData.getFloat(offset - (long)prevStep * nSliceData + j) * prevW + iData.getFloat(offset + (long)nextStep * nSliceData + j) * nextW) / (nextW + prevW)));
+                                }
+                            }
+                        }
+                    } else {
+                        for (int i = 0, i2 = 0; i < entries.size(); i += downsize[2], i2++) {
+                            if (entries.get(i) != null) {
+                                continue;
+                            }
+
+                            offset = (long)i2 * nSliceData;
+                            for (long j = 0; j < nSliceData; j++) {
+                                iData.setInt(offset + j, bgValueGlobal);
+                            }
+                        }
+                    }
+
+                    if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
+                        UnsignedByteLargeArray bData = new UnsignedByteLargeArray(iData.length());
+                        int low = lowCrop - bgValueGlobal;
+                        long[] histogram = new long[2048];
+                        for (int i = 0; i < histogram.length; i++) {
+                            histogram[i] = 0;
+                        }
+                        for (long i = 0; i < iData.length(); i++) {
+                            int v = iData.getInt(i) - bgValueGlobal;
+                            if (v >= low && v >= 0 && v < histogram.length) {
+                                histogram[v] += 1;
+                            }
+                        }
+                        double s = 0, d = 0;
+                        int k = 1;
+                        d = 0;
+                        for (int i = 1; i < histogram.length; i++) {
+                            histogram[i] = (long) sqrt(histogram[i]);
+                            d += histogram[i];
+                        }
+                        if (histoArea != null) {
+                            histoArea.setHisto(histogram);
+                        }
+                        s = 0;
+                        k = 0;
+                        for (int i = 1; i < histogram.length; i++) {
+                            s += histogram[i];
+                            if (s > k * d / 256) {
+                                k += 1;
+                            }
+                            histogram[i] = k - 1;
+                        }
+
+                        for (long i = 0; i < iData.length(); i++) {
+                            int v = iData.getInt(i) - bgValueGlobal;
+                            if (v <= low) {
+                                bData.setByte(i, (byte)0);
+                            } else {
+                                if (v >= histogram.length) {
+                                    v = histogram.length - 1;
+                                }
+                                int b = (int) histogram[v];
+                                if (b > 255) {
+                                    b = 255;
+                                }
+                                bData.setByte(i, (byte) (0xff & b));
+                            }
+                        }
+                        iData = null;
+                        System.gc();
+                        DataArray[] out = new DataArray[1];
+                        out[0] = DataArray.create(bData, 1, patientName);
+                        return out;
+                    }
+
+                    DataArray[] out = new DataArray[1];
+                    out[0] = DataArray.create(iData, 1, patientName);
+                    return out;
+                } else if (bitsAllocated == 32 && bitsStored < 32) {
                     IntLargeArray iData = new IntLargeArray(nData);
                     int bgValueGlobal = 0;
 
@@ -613,6 +758,8 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     DataArray[] out = new DataArray[1];
                     out[0] = DataArray.create(iData, 1, patientName);
                     return out;
+                } else {
+                    System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits stored - not supported!");
                 }
             case ReadDICOMShared.READ_AS_BYTES:
             case ReadDICOMShared.READ_AS_WINDOW:
@@ -725,7 +872,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         AttributeList atl;
         Attribute att;
-        int samplesPerPixel, width, height, nFrames, bitsAllocated;
+        int samplesPerPixel, width, height, nFrames, bitsAllocated, bitsStored, pixelRepresentation;
         String photometricInterpretation = null;
 
         atl = entry.getHeader();
@@ -795,6 +942,19 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return null;
         }
         bitsAllocated = att.getSingleIntegerValueOrDefault(8);
+
+        att = atl.get(TagFromName.BitsStored);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read BitsStored!");
+            return null;
+        }
+        bitsStored = att.getSingleIntegerValueOrDefault(8);
+
+        pixelRepresentation = 0;
+        att = atl.get(TagFromName.PixelRepresentation);
+        if (att != null) {
+            pixelRepresentation = att.getSingleIntegerValueOrDefault(0);
+        }
 
         att = atl.get(TagFromName.PatientName);
         if (att != null) {
@@ -912,8 +1072,8 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         DataArray[] out = new DataArray[1];
                         out[0] = DataArray.create(bData, 1, patientName);
                         return out;
-                    } else if (bitsAllocated == 16) {
-                        ShortLargeArray sData = new ShortLargeArray(nData);
+                    } else if ((bitsAllocated == 16 && bitsStored < 16) || (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 1)) {
+                      ShortLargeArray sData = new ShortLargeArray(nData);
                         int bgValueGlobal = 0;
 
                         int bgValue = readDicomArrayMonochromeFrames_16bit(entry, sData, dims, downsize);
@@ -984,7 +1144,81 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         DataArray[] out = new DataArray[1];
                         out[0] = DataArray.create(sData, 1, patientName);
                         return out;
-                    } else if (bitsAllocated == 32) {
+                    } else if (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 0) {
+                        //this is a specific case of unsigned 16-bit shorts
+                        //we do not support unsigned short so need to upgrade to int
+                        IntLargeArray iData = new IntLargeArray(nData);
+                        int bgValueGlobal = 0;
+
+                        int bgValue = readDicomArrayMonochromeFrames_16bitAsInt(entry, iData, dims, downsize);
+                        if (bgValue < bgValueGlobal) {
+                            bgValueGlobal = bgValue;
+                        }
+
+                        if (withProgress) {
+                            progress = progressModifier;
+                            fireProgressChanged();
+                        }
+
+                        if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
+                            UnsignedByteLargeArray bData = new UnsignedByteLargeArray(iData.length());
+                            int low = lowCrop - bgValueGlobal;
+                            long[] histogram = new long[2048];
+                            for (int i = 0; i < histogram.length; i++) {
+                                histogram[i] = 0;
+                            }
+                            for (long i = 0; i < iData.length(); i++) {
+                                int v = iData.getInt(i) - bgValueGlobal;
+                                if (v >= low && v >= 0 && v < histogram.length) {
+                                    histogram[v] += 1;
+                                }
+                            }
+                            double s = 0, d = 0;
+                            int k = 1;
+                            d = 0;
+                            for (int i = 1; i < histogram.length; i++) {
+                                histogram[i] = (long) sqrt(histogram[i]);
+                                d += histogram[i];
+                            }
+                            if (histoArea != null) {
+                                histoArea.setHisto(histogram);
+                            }
+                            s = 0;
+                            k = 0;
+                            for (int i = 1; i < histogram.length; i++) {
+                                s += histogram[i];
+                                if (s > k * d / 256) {
+                                    k += 1;
+                                }
+                                histogram[i] = k - 1;
+                            }
+
+                            for (long i = 0; i < iData.length(); i++) {
+                                int v = iData.getInt(i) - bgValueGlobal;
+                                if (v <= low) {
+                                    bData.setByte(i, (byte)0);
+                                } else {
+                                    if (v >= histogram.length) {
+                                        v = histogram.length - 1;
+                                    }
+                                    int b = (int) histogram[v];
+                                    if (b > 255) {
+                                        b = 255;
+                                    }
+                                    bData.setByte(i, (byte) (0xff & b));
+                                }
+                            }
+                            iData = null;
+                            System.gc();
+                            DataArray[] out = new DataArray[1];
+                            out[0] = DataArray.create(bData, 1, patientName);
+                            return out;
+                        }
+
+                        DataArray[] out = new DataArray[1];
+                        out[0] = DataArray.create(iData, 1, patientName);
+                        return out;
+                    } else if (bitsAllocated == 32 && bitsStored < 32) {
                         IntLargeArray iData = new IntLargeArray(nData);
                         int bgValueGlobal = 0;
 
@@ -1056,6 +1290,8 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         DataArray[] out = new DataArray[1];
                         out[0] = DataArray.create(iData, 1, patientName);
                         return out;
+                    } else {
+                        System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits stored - not supported!");
                     }
                 case ReadDICOMShared.READ_AS_BYTES:
                 case ReadDICOMShared.READ_AS_WINDOW:
@@ -1095,7 +1331,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                     if (bitsAllocated == 8) {
                         UnsignedByteLargeArray[] bData = new UnsignedByteLargeArray[nFrames];
                         for (int i = 0; i < bData.length; i++) {
-                            bData[i] = new UnsignedByteLargeArray(nData);                            
+                            bData[i] = new UnsignedByteLargeArray(nData);
                         }
                         int bgValueGlobal = 0;
 
@@ -1170,7 +1406,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         }
                         return out;
 
-                    } else if (bitsAllocated == 16) {
+                    } else if ((bitsAllocated == 16 && bitsStored < 16) || (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 1)) {
                         ShortLargeArray[] sData = new ShortLargeArray[nFrames];
                         for (int i = 0; i < sData.length; i++) {
                             sData[i] = new ShortLargeArray(nData);
@@ -1261,14 +1497,16 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                             out[0].addRawArray(sData[i], i + framesRangeLow);
                         }
                         return out;
-                    } else if (bitsAllocated == 32) {
+                    } else if (bitsAllocated == 16 && bitsStored == 16 && pixelRepresentation == 0) {
+                        //this is a specific case of unsigned 16-bit shorts
+                        //we do not support unsigned short so need to upgrade to int
                         IntLargeArray[] iData = new IntLargeArray[nFrames];
                         for (int i = 0; i < iData.length; i++) {
-                            iData[i] = new IntLargeArray(nData);                            
+                            iData[i] = new IntLargeArray(nData);
                         }
                         int bgValueGlobal = 0;
 
-                        int bgValue = readDicomArrayMonochromeFrames_32bit(entry, iData, dims, downsize, framesRangeLow, framesRangeUp);
+                        int bgValue = readDicomArrayMonochromeFrames_16bitAsInt(entry, iData, dims, downsize, framesRangeLow, framesRangeUp);
                         if (bgValue < bgValueGlobal) {
                             bgValueGlobal = bgValue;
                         }
@@ -1281,7 +1519,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                         if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
                             UnsignedByteLargeArray[] bData = new UnsignedByteLargeArray[nFrames];
                             for (int i = 0; i < bData.length; i++) {
-                                bData[i] = new UnsignedByteLargeArray(nData);                                
+                                bData[i] = new UnsignedByteLargeArray(nData);
                             }
                             int low = lowCrop - bgValueGlobal;
                             long[] histogram = new long[2048];
@@ -1352,6 +1590,99 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                             out[0].addRawArray(iData[i], i + framesRangeLow);
                         }
                         return out;
+                    } else if (bitsAllocated == 32 && bitsStored < 32) {
+                        IntLargeArray[] iData = new IntLargeArray[nFrames];
+                        for (int i = 0; i < iData.length; i++) {
+                            iData[i] = new IntLargeArray(nData);
+                        }
+                        int bgValueGlobal = 0;
+
+                        int bgValue = readDicomArrayMonochromeFrames_32bit(entry, iData, dims, downsize, framesRangeLow, framesRangeUp);
+                        if (bgValue < bgValueGlobal) {
+                            bgValueGlobal = bgValue;
+                        }
+
+                        if (withProgress) {
+                            progress = progressModifier;
+                            fireProgressChanged();
+                        }
+
+                        if (readAs == ReadDICOMShared.READ_AS_HISTOGRAM) {
+                            UnsignedByteLargeArray[] bData = new UnsignedByteLargeArray[nFrames];
+                            for (int i = 0; i < bData.length; i++) {
+                                bData[i] = new UnsignedByteLargeArray(nData);
+                            }
+                            int low = lowCrop - bgValueGlobal;
+                            long[] histogram = new long[2048];
+                            for (int i = 0; i < histogram.length; i++) {
+                                histogram[i] = 0;
+                            }
+
+                            for (int n = 0; n < nFrames; n++) {
+                                for (long i = 0; i < iData[n].length(); i++) {
+                                    int v = iData[n].getInt(i) - bgValueGlobal;
+                                    if (v >= low && v >= 0 && v < histogram.length) {
+                                        histogram[v] += 1;
+                                    }
+                                }
+                            }
+                            double s = 0, d = 0;
+                            int k = 1;
+                            d = 0;
+                            for (int i = 1; i < histogram.length; i++) {
+                                histogram[i] = (long) sqrt(histogram[i]);
+                                d += histogram[i];
+                            }
+                            if (histoArea != null) {
+                                histoArea.setHisto(histogram);
+                            }
+                            s = 0;
+                            k = 0;
+                            for (int i = 1; i < histogram.length; i++) {
+                                s += histogram[i];
+                                if (s > k * d / 256) {
+                                    k += 1;
+                                }
+                                histogram[i] = k - 1;
+                            }
+
+                            for (int n = 0; n < nFrames; n++) {
+                                for (long i = 0; i < iData[n].length(); i++) {
+                                    int v = iData[n].getInt(i) - bgValueGlobal;
+                                    if (v <= low) {
+                                        bData[n].setByte(i, (byte)0);
+                                    } else {
+                                        if (v >= histogram.length) {
+                                            v = histogram.length - 1;
+                                        }
+                                        int b = (int) histogram[v];
+                                        if (b > 255) {
+                                            b = 255;
+                                        }
+                                        bData[n].setByte(i, (byte) (0xff & b));
+                                    }
+                                }
+                            }
+                            iData = null;
+                            System.gc();
+                            DataArray[] out = new DataArray[1];
+                            out[0] = DataArray.create(bData[0], 1, patientName);
+                            out[0].getTimeData().clear();
+                            for (int i = 0; i < nFrames; i++) {
+                                out[0].addRawArray(bData[i], i + framesRangeLow);
+                            }
+                            return out;
+                        }
+
+                        DataArray[] out = new DataArray[1];
+                        out[0] = DataArray.create(iData[0], 1, patientName);
+                        out[0].getTimeData().clear();
+                        for (int i = 0; i < nFrames; i++) {
+                            out[0].addRawArray(iData[i], i + framesRangeLow);
+                        }
+                        return out;
+                    } else {
+                        System.err.println("DICOM reader: ERROR: cannot read data of >=32 bits stored - not supported!");
                     }
                 case ReadDICOMShared.READ_AS_BYTES:
                 case ReadDICOMShared.READ_AS_WINDOW:
@@ -1367,7 +1698,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
                     UnsignedByteLargeArray[] bData = new UnsignedByteLargeArray[nFrames];
                     for (int i = 0; i < bData.length; i++) {
-                        bData[i] = new UnsignedByteLargeArray(nData);                        
+                        bData[i] = new UnsignedByteLargeArray(nData);
                     }
                     int bgValue = readDicomArrayMonochromeFrames_Cropped(entry, bData, dims, downsize, lowCrop, highCrop, false, framesRangeLow, framesRangeUp);
 
@@ -2678,6 +3009,644 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
         return bgValue;
     }
+
+    private int readDicomArrayOffsetMonochrome_16bitAsInt(DICOMSortingEntry entry, IntLargeArray iData, long offset, int[] dims, int[] downsize)
+    {
+        if (entry == null || iData == null || dims == null || downsize == null) {
+            return Integer.MAX_VALUE;
+        }
+
+        if (offset >= iData.length()) {
+            return Integer.MAX_VALUE;
+        }
+
+        AttributeList atl = null;
+        try {
+            DicomInputStream dis = new DicomInputStream(new File(entry.getFilePath()));
+            atl = new AttributeList();
+            atl.read(dis);
+            dis.close();
+        } catch (DicomException ex) {
+            System.err.println("ERROR: " + ex.getMessage());
+            return Integer.MAX_VALUE;
+        } catch (IOException ex) {
+            System.err.println("ERROR: " + ex.getMessage());
+            return Integer.MAX_VALUE;
+        }
+
+        Attribute att = atl.get(TagFromName.PhotometricInterpretation);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Wrong PhotometricInterpretation!");
+            return Integer.MAX_VALUE;
+        }
+        String photometricInterpretation = att.getSingleStringValueOrNull();
+        if (photometricInterpretation == null || (!photometricInterpretation.equals("MONOCHROME1") && !photometricInterpretation.equals("MONOCHROME2"))) {
+            System.err.println("DICOM ERROR: Wrong PhotometricInterpretation!");
+            return Integer.MAX_VALUE;
+        }
+
+        att = atl.get(TagFromName.SamplesPerPixel);
+        int samplesPerPixel = att.getSingleIntegerValueOrDefault(1);
+
+        if (samplesPerPixel != 1) {
+            System.err.println("DICOM ERROR: Wrong SamplesPerPixel for " + photometricInterpretation + "!");
+            return Integer.MAX_VALUE;
+        }
+
+        // - read data
+        att = atl.get(TagFromName.Columns);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read Columns value!");
+            return Integer.MAX_VALUE;
+        }
+        int width = att.getSingleIntegerValueOrDefault(0);
+        if (width == 0) {
+            System.err.println("DICOM ERROR: Cannot read Columns value!");
+            return Integer.MAX_VALUE;
+        }
+
+        att = atl.get(TagFromName.Rows);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read Rows value!");
+            return Integer.MAX_VALUE;
+        }
+        int height = att.getSingleIntegerValueOrDefault(0);
+        if (height == 0) {
+            System.err.println("DICOM ERROR: Cannot read Rows value!");
+            return Integer.MAX_VALUE;
+        }
+
+        if ((int) ceil((double) width / (double) downsize[0]) != dims[0] || (int) ceil((double) height / (double) downsize[1]) != dims[1]) {
+            System.err.println("ERROR: DICOM file not compatible with selected set!");
+            return Integer.MAX_VALUE;
+        }
+
+        int nSliceData = width * height;
+
+        att = atl.get(TagFromName.BitsAllocated);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read BitsAllocated!");
+            return Integer.MAX_VALUE;
+        }
+        int bitsAllocated = att.getSingleIntegerValueOrDefault(16);
+        if (bitsAllocated != 16) {
+            System.err.println("DICOM ERROR: Wrong BitsAllocated!");
+            return Integer.MAX_VALUE;
+        }
+
+        int rescaleIntercept = 0;
+        boolean useRescaleIntercept = false;
+        att = atl.get(TagFromName.RescaleIntercept);
+        if (att != null) {
+            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            useRescaleIntercept = true;
+        }
+
+        double rescaleSlope = 1.0;
+        boolean useRescaleSlope = false;
+        att = atl.get(TagFromName.RescaleSlope);
+        if (att != null) {
+            rescaleSlope = att.getSingleDoubleValueOrDefault(1.0);
+            useRescaleSlope = true;
+        }
+
+        int pixelPaddingValue = rescaleIntercept;
+        boolean usePixelPaddingValue = false;
+        att = atl.get(TagFromName.PixelPaddingValue);
+        if (att != null) {
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            usePixelPaddingValue = true;
+        }
+
+        int pixelPaddingRangeLimit = pixelPaddingValue;
+        att = atl.get(TagFromName.PixelPaddingRangeLimit);
+        if (att != null) {
+            pixelPaddingRangeLimit = att.getSingleIntegerValueOrDefault(pixelPaddingValue);
+        }
+
+        att = atl.get(TagFromName.PixelData);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read PixelData!");
+            return Integer.MAX_VALUE;
+        }
+
+        short[] sSliceData = null;
+        try {
+            sSliceData = att.getShortValues();
+        } catch (DicomException dex) {
+            System.err.println("ERROR: " + dex.getMessage());
+            return Integer.MAX_VALUE;
+        }
+
+        if (sSliceData == null) {
+            System.err.println("DICOM ERROR: Cannot read PixelData!");
+            return Integer.MAX_VALUE;
+        }
+        if (sSliceData.length != nSliceData) {
+            System.err.println("Wrong PixelData size!");
+            return Integer.MAX_VALUE;
+        }
+
+        int bgValue = Integer.MAX_VALUE;
+        short v;
+        for (int i = 0; i < sSliceData.length; i++) {
+            v = sSliceData[i];
+            if (usePixelPaddingValue) {
+                if (((int) v < pixelPaddingValue || (int) v > pixelPaddingRangeLimit) && (int) v < bgValue) {
+                    bgValue = (int) v;
+                }
+            } else {
+                if ((int) v < bgValue) {
+                    bgValue = (int) v;
+                }
+            }
+        }
+
+        if (usePixelPaddingValue) {
+            for (int i = 0; i < sSliceData.length; i++) {
+                if ((int) sSliceData[i] >= pixelPaddingValue && (int) sSliceData[i] <= pixelPaddingRangeLimit) {
+                    sSliceData[i] = (short) bgValue;
+                }
+            }
+        }
+
+        if (useRescaleSlope) {
+            for (int i = 0; i < sSliceData.length; i++) {
+                sSliceData[i] = (short) round((double) sSliceData[i] * rescaleSlope + (double) rescaleIntercept);
+            }
+            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+        } else if (useRescaleIntercept && !useRescaleSlope) {
+            for (int i = 0; i < sSliceData.length; i++) {
+                sSliceData[i] = (short) (sSliceData[i] + rescaleIntercept);
+            }
+            bgValue = bgValue + rescaleIntercept;
+        }
+
+        if (photometricInterpretation.equals("MONOCHROME1")) {
+            short maxValue = Short.MIN_VALUE;
+            for (int i = 0; i < sSliceData.length; i++) {
+                if (sSliceData[i] > maxValue)
+                    maxValue = sSliceData[i];
+            }
+
+            for (int i = 0; i < sSliceData.length; i++) {
+                sSliceData[i] = (short) (maxValue - sSliceData[i]);
+            }
+            bgValue = maxValue - bgValue;
+        }
+
+        long li = 0;
+        for (int y = 0; y < height; y += downsize[1]) {
+            for (int x = 0; x < width; x += downsize[0]) {
+                iData.setInt(offset + li, 0xFFFF&sSliceData[y * width + x]);
+                li++;
+            }
+        }
+        return bgValue;
+    }
+
+    private int readDicomArrayMonochromeFrames_16bitAsInt(DICOMSortingEntry entry, IntLargeArray iData, int[] dims, int[] downsize)
+    {
+        if (entry == null || iData == null || dims == null || downsize == null) {
+            return Integer.MAX_VALUE;
+        }
+
+        AttributeList atl = null;
+        try {
+            DicomInputStream dis = new DicomInputStream(new File(entry.getFilePath()));
+            atl = new AttributeList();
+            atl.read(dis);
+            dis.close();
+        } catch (DicomException ex) {
+            System.err.println("ERROR: " + ex.getMessage());
+            return Integer.MAX_VALUE;
+        } catch (IOException ex) {
+            System.err.println("ERROR: " + ex.getMessage());
+            return Integer.MAX_VALUE;
+        }
+
+        Attribute att = atl.get(TagFromName.PhotometricInterpretation);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Wrong PhotometricInterpretation!");
+            return Integer.MAX_VALUE;
+        }
+        String photometricInterpretation = att.getSingleStringValueOrNull();
+        if (photometricInterpretation == null || (!photometricInterpretation.equals("MONOCHROME1") && !photometricInterpretation.equals("MONOCHROME2"))) {
+            System.err.println("DICOM ERROR: Wrong PhotometricInterpretation!");
+            return Integer.MAX_VALUE;
+        }
+
+        att = atl.get(TagFromName.SamplesPerPixel);
+        int samplesPerPixel = att.getSingleIntegerValueOrDefault(1);
+
+        if (samplesPerPixel != 1) {
+            System.err.println("DICOM ERROR: Wrong SamplesPerPixel for " + photometricInterpretation + "!");
+            return Integer.MAX_VALUE;
+        }
+
+        // - read data
+        att = atl.get(TagFromName.Columns);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read Columns value!");
+            return Integer.MAX_VALUE;
+        }
+        int width = att.getSingleIntegerValueOrDefault(0);
+        if (width == 0) {
+            System.err.println("DICOM ERROR: Cannot read Columns value!");
+            return Integer.MAX_VALUE;
+        }
+
+        att = atl.get(TagFromName.Rows);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read Rows value!");
+            return Integer.MAX_VALUE;
+        }
+        int height = att.getSingleIntegerValueOrDefault(0);
+        if (height == 0) {
+            System.err.println("DICOM ERROR: Cannot read Rows value!");
+            return Integer.MAX_VALUE;
+        }
+
+        att = atl.get(TagFromName.NumberOfFrames);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read NumberOfFrames value!");
+            return Integer.MAX_VALUE;
+        }
+        int depth = att.getSingleIntegerValueOrDefault(0);
+        if (depth == 0) {
+            System.err.println("DICOM ERROR: Cannot read NumberOfFrames value!");
+            return Integer.MAX_VALUE;
+        }
+
+        if ((int) ceil((double) width / (double) downsize[0]) != dims[0] || (int) ceil((double) height / (double) downsize[1]) != dims[1] || (depth > 1 && (int) ceil((double) depth / (double) downsize[2]) != dims[2])) {
+            System.err.println("ERROR: DICOM file not compatible with selected set!");
+            return Integer.MAX_VALUE;
+        }
+
+        int nData = width * height * depth;
+
+        att = atl.get(TagFromName.BitsAllocated);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read BitsAllocated!");
+            return Integer.MAX_VALUE;
+        }
+        int bitsAllocated = att.getSingleIntegerValueOrDefault(16);
+        if (bitsAllocated != 16) {
+            System.err.println("DICOM ERROR: Wrong BitsAllocated!");
+            return Integer.MAX_VALUE;
+        }
+
+        int rescaleIntercept = 0;
+        boolean useRescaleIntercept = false;
+        att = atl.get(TagFromName.RescaleIntercept);
+        if (att != null) {
+            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            useRescaleIntercept = true;
+        }
+
+        double rescaleSlope = 1.0;
+        boolean useRescaleSlope = false;
+        att = atl.get(TagFromName.RescaleSlope);
+        if (att != null) {
+            rescaleSlope = att.getSingleDoubleValueOrDefault(1.0);
+            useRescaleSlope = true;
+        }
+
+        int pixelPaddingValue = rescaleIntercept;
+        boolean usePixelPaddingValue = false;
+        att = atl.get(TagFromName.PixelPaddingValue);
+        if (att != null) {
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            usePixelPaddingValue = true;
+        }
+
+        int pixelPaddingRangeLimit = pixelPaddingValue;
+        att = atl.get(TagFromName.PixelPaddingRangeLimit);
+        if (att != null) {
+            pixelPaddingRangeLimit = att.getSingleIntegerValueOrDefault(pixelPaddingValue);
+        }
+
+        att = atl.get(TagFromName.PixelData);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read PixelData!");
+            return Integer.MAX_VALUE;
+        }
+
+        short[] sVolumeData = null;
+        try {
+            if (att instanceof OtherWordAttributeOnDisk) {
+                long off = ((OtherWordAttributeOnDisk) att).getByteOffset();
+                boolean bigEndian = ((OtherWordAttributeOnDisk) att).isBigEndian();
+                ((OtherWordAttributeOnDisk) att).removeValues();
+                File f = ((OtherWordAttributeOnDisk) att).getFile();
+                if (f == null) {
+                    f = new File(entry.getFilePath());
+                }
+                FileImageInputStream in = new FileImageInputStream(f);
+                if (bigEndian)
+                    in.setByteOrder(ByteOrder.BIG_ENDIAN);
+                else
+                    in.setByteOrder(ByteOrder.LITTLE_ENDIAN);
+                sVolumeData = new short[nData];
+                in.seek(off);
+                in.readFully(sVolumeData, 0, nData);
+            } else {
+                sVolumeData = att.getShortValues();
+            }
+        } catch (Exception ex) {
+            System.err.println("ERROR: " + ex.getMessage());
+            return Integer.MAX_VALUE;
+        }
+
+        if (sVolumeData == null) {
+            System.err.println("DICOM ERROR: Cannot read PixelData!");
+            return Integer.MAX_VALUE;
+        }
+        if (sVolumeData.length != nData) {
+            System.err.println("Wrong PixelData size!");
+            return Integer.MAX_VALUE;
+        }
+
+        int bgValue = Integer.MAX_VALUE;
+        short v;
+        for (int i = 0; i < sVolumeData.length; i++) {
+            v = sVolumeData[i];
+            if (usePixelPaddingValue) {
+                if (((int) v < pixelPaddingValue || (int) v > pixelPaddingRangeLimit) && (int) v < bgValue) {
+                    bgValue = (int) v;
+                }
+            } else {
+                if ((int) v < bgValue) {
+                    bgValue = (int) v;
+                }
+            }
+        }
+
+        if (usePixelPaddingValue) {
+            for (int i = 0; i < sVolumeData.length; i++) {
+                if ((int) sVolumeData[i] >= pixelPaddingValue && (int) sVolumeData[i] <= pixelPaddingRangeLimit) {
+                    sVolumeData[i] = (short) bgValue;
+                }
+            }
+        }
+
+        if (useRescaleSlope) {
+            for (int i = 0; i < sVolumeData.length; i++) {
+                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+            }
+            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+        } else if (useRescaleIntercept && !useRescaleSlope) {
+            for (int i = 0; i < sVolumeData.length; i++) {
+                sVolumeData[i] = (short) (sVolumeData[i] + rescaleIntercept);
+            }
+            bgValue = bgValue + rescaleIntercept;
+        }
+
+        if (photometricInterpretation.equals("MONOCHROME1")) {
+            short maxValue = Short.MIN_VALUE;
+            for (int i = 0; i < sVolumeData.length; i++) {
+                if (sVolumeData[i] > maxValue)
+                    maxValue = sVolumeData[i];
+            }
+
+            for (int i = 0; i < sVolumeData.length; i++) {
+                sVolumeData[i] = (short) (maxValue - sVolumeData[i]);
+            }
+            bgValue = maxValue - bgValue;
+        }
+
+        for (int z = 0, i = 0; z < depth; z += downsize[2]) {
+            for (int y = 0; y < height; y += downsize[1]) {
+                for (int x = 0; x < width; x += downsize[0], i++) {
+                    iData.setInt(i, 0xFFFF&sVolumeData[z * width * height + y * width + x]);
+                }
+            }
+        }
+        return bgValue;
+    }
+
+    private int readDicomArrayMonochromeFrames_16bitAsInt(DICOMSortingEntry entry, IntLargeArray[] iData, int[] dims, int[] downsize, int framesRangeLow, int framesRangeUp)
+    {
+        if (entry == null || iData == null || dims == null || downsize == null) {
+            return Integer.MAX_VALUE;
+        }
+
+        AttributeList atl = null;
+        try {
+            DicomInputStream dis = new DicomInputStream(new File(entry.getFilePath()));
+            atl = new AttributeList();
+            atl.read(dis);
+            dis.close();
+        } catch (DicomException ex) {
+            System.err.println("ERROR: " + ex.getMessage());
+            return Integer.MAX_VALUE;
+        } catch (IOException ex) {
+            System.err.println("ERROR: " + ex.getMessage());
+            return Integer.MAX_VALUE;
+        }
+
+        Attribute att = atl.get(TagFromName.PhotometricInterpretation);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Wrong PhotometricInterpretation!");
+            return Integer.MAX_VALUE;
+        }
+        String photometricInterpretation = att.getSingleStringValueOrNull();
+        if (photometricInterpretation == null || (!photometricInterpretation.equals("MONOCHROME1") && !photometricInterpretation.equals("MONOCHROME2"))) {
+            System.err.println("DICOM ERROR: Wrong PhotometricInterpretation!");
+            return Integer.MAX_VALUE;
+        }
+
+        att = atl.get(TagFromName.SamplesPerPixel);
+        int samplesPerPixel = att.getSingleIntegerValueOrDefault(1);
+
+        if (samplesPerPixel != 1) {
+            System.err.println("DICOM ERROR: Wrong SamplesPerPixel for " + photometricInterpretation + "!");
+            return Integer.MAX_VALUE;
+        }
+
+        // - read data
+        att = atl.get(TagFromName.Columns);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read Columns value!");
+            return Integer.MAX_VALUE;
+        }
+        int width = att.getSingleIntegerValueOrDefault(0);
+        if (width == 0) {
+            System.err.println("DICOM ERROR: Cannot read Columns value!");
+            return Integer.MAX_VALUE;
+        }
+
+        att = atl.get(TagFromName.Rows);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read Rows value!");
+            return Integer.MAX_VALUE;
+        }
+        int height = att.getSingleIntegerValueOrDefault(0);
+        if (height == 0) {
+            System.err.println("DICOM ERROR: Cannot read Rows value!");
+            return Integer.MAX_VALUE;
+        }
+
+        att = atl.get(TagFromName.NumberOfFrames);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read NumberOfFrames value!");
+            return Integer.MAX_VALUE;
+        }
+        int nFrames = att.getSingleIntegerValueOrDefault(0);
+        if (nFrames == 0) {
+            System.err.println("DICOM ERROR: Cannot read NumberOfFrames value!");
+            return Integer.MAX_VALUE;
+        }
+        int nFramesToRead = framesRangeUp - framesRangeLow + 1;
+
+        if ((int) ceil((double) width / (double) downsize[0]) != dims[0] || (int) ceil((double) height / (double) downsize[1]) != dims[1] || (nFrames > 1 && (int) ceil((double) nFrames / (double) downsize[2]) != dims[2])) {
+            System.err.println("ERROR: DICOM file not compatible with selected set!");
+            return Integer.MAX_VALUE;
+        }
+
+        int nData = width * height;
+
+        att = atl.get(TagFromName.BitsAllocated);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read BitsAllocated!");
+            return Integer.MAX_VALUE;
+        }
+        int bitsAllocated = att.getSingleIntegerValueOrDefault(16);
+        if (bitsAllocated != 16) {
+            System.err.println("DICOM ERROR: Wrong BitsAllocated!");
+            return Integer.MAX_VALUE;
+        }
+
+        int rescaleIntercept = 0;
+        boolean useRescaleIntercept = false;
+        att = atl.get(TagFromName.RescaleIntercept);
+        if (att != null) {
+            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            useRescaleIntercept = true;
+        }
+
+        double rescaleSlope = 1.0;
+        boolean useRescaleSlope = false;
+        att = atl.get(TagFromName.RescaleSlope);
+        if (att != null) {
+            rescaleSlope = att.getSingleDoubleValueOrDefault(1.0);
+            useRescaleSlope = true;
+        }
+
+        int pixelPaddingValue = rescaleIntercept;
+        boolean usePixelPaddingValue = false;
+        att = atl.get(TagFromName.PixelPaddingValue);
+        if (att != null) {
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            usePixelPaddingValue = true;
+        }
+
+        int pixelPaddingRangeLimit = pixelPaddingValue;
+        att = atl.get(TagFromName.PixelPaddingRangeLimit);
+        if (att != null) {
+            pixelPaddingRangeLimit = att.getSingleIntegerValueOrDefault(pixelPaddingValue);
+        }
+
+        att = atl.get(TagFromName.PixelData);
+        if (att == null) {
+            System.err.println("DICOM ERROR: Cannot read PixelData!");
+            return Integer.MAX_VALUE;
+        }
+
+        short[] sVolumeData = null;
+        try {
+            if (att instanceof OtherWordAttributeOnDisk) {
+                long off = ((OtherWordAttributeOnDisk) att).getByteOffset();
+                boolean bigEndian = ((OtherWordAttributeOnDisk) att).isBigEndian();
+                ((OtherWordAttributeOnDisk) att).removeValues();
+                File f = ((OtherWordAttributeOnDisk) att).getFile();
+                if (f == null) {
+                    f = new File(entry.getFilePath());
+                }
+                FileImageInputStream in = new FileImageInputStream(f);
+                if (bigEndian)
+                    in.setByteOrder(ByteOrder.BIG_ENDIAN);
+                else
+                    in.setByteOrder(ByteOrder.LITTLE_ENDIAN);
+                sVolumeData = new short[nData * nFrames];
+                in.seek(off);
+                in.readFully(sVolumeData, 0, nData * nFrames);
+            } else {
+                sVolumeData = att.getShortValues();
+            }
+        } catch (Exception ex) {
+            System.err.println("ERROR: " + ex.getMessage());
+            return Integer.MAX_VALUE;
+        }
+
+        if (sVolumeData == null) {
+            System.err.println("DICOM ERROR: Cannot read PixelData!");
+            return Integer.MAX_VALUE;
+        }
+        if (sVolumeData.length != nData * nFrames) {
+            System.err.println("Wrong PixelData size!");
+            return Integer.MAX_VALUE;
+        }
+
+        int bgValue = Integer.MAX_VALUE;
+        short v;
+        for (int i = 0; i < sVolumeData.length; i++) {
+            v = sVolumeData[i];
+            if (usePixelPaddingValue) {
+                if (((int) v < pixelPaddingValue || (int) v > pixelPaddingRangeLimit) && (int) v < bgValue) {
+                    bgValue = (int) v;
+                }
+            } else {
+                if ((int) v < bgValue) {
+                    bgValue = (int) v;
+                }
+            }
+        }
+
+        if (usePixelPaddingValue) {
+            for (int i = 0; i < sVolumeData.length; i++) {
+                if ((int) sVolumeData[i] >= pixelPaddingValue && (int) sVolumeData[i] <= pixelPaddingRangeLimit) {
+                    sVolumeData[i] = (short) bgValue;
+                }
+            }
+        }
+
+        if (useRescaleSlope) {
+            for (int i = 0; i < sVolumeData.length; i++) {
+                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+            }
+            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+        } else if (useRescaleIntercept && !useRescaleSlope) {
+            for (int i = 0; i < sVolumeData.length; i++) {
+                sVolumeData[i] = (short) (sVolumeData[i] + rescaleIntercept);
+            }
+            bgValue = bgValue + rescaleIntercept;
+        }
+
+        if (photometricInterpretation.equals("MONOCHROME1")) {
+            short maxValue = Short.MIN_VALUE;
+            for (int i = 0; i < sVolumeData.length; i++) {
+                if (sVolumeData[i] > maxValue)
+                    maxValue = sVolumeData[i];
+            }
+
+            for (int i = 0; i < sVolumeData.length; i++) {
+                sVolumeData[i] = (short) (maxValue - sVolumeData[i]);
+            }
+            bgValue = maxValue - bgValue;
+        }
+
+        for (int n = 0; n < nFramesToRead; n++) {
+            for (int y = 0, i = 0; y < height; y += downsize[1]) {
+                for (int x = 0; x < width; x += downsize[0], i++) {
+                    iData[n].setInt(i, 0xFFFF&sVolumeData[(n + framesRangeLow) * nData + y * width + x]);
+                }
+            }
+        }
+        return bgValue;
+    }
+
+
 
     private int readDicomArrayOffsetMonochrome_32bit(DICOMSortingEntry entry, IntLargeArray iData, long offset, int[] dims, int[] downsize)
     {

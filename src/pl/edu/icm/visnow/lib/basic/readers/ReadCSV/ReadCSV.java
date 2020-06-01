@@ -36,14 +36,18 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
 
-import java.io.File;
+import java.util.Arrays;
+import java.util.List;
 import javax.swing.SwingUtilities;
-import org.apache.log4j.Logger;
+import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.NO_RUN;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
+import static pl.edu.icm.visnow.gui.widgets.RunButton.RunState.RUN_ONCE;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadCSV.ReadCSVShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
@@ -52,38 +56,33 @@ import pl.edu.icm.visnow.system.main.VisNow;
 import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
- * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
- * Interdisciplinary Centre for Mathematical and Computational Modelling
- * 19 July 2013
+ * CSV reader - allows to read columns from CSV and TSV files into components of 1D RegularField.
+ *
+ * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University, Interdisciplinary Centre for Mathematical and Computational Modelling
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ *
  */
 public class ReadCSV extends OutFieldVisualizationModule
 {
 
-    private static final Logger LOGGER = Logger.getLogger(ReadCSV.class);
     public static OutputEgg[] outputEggs = null;
     private ReadCSVGUI computeUI = null;
+    private int runQueue = 0;
 
     public ReadCSV()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
+        parameters.addParameterChangelistener((String name) -> {
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                runQueue++;
                 startAction();
-            }
+            } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
         });
-
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new ReadCSVGUI();
-                computeUI.setParameters(parameters);
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new ReadCSVGUI();
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
+            computeUI.setParameters(parameters);
         });
     }
 
@@ -92,8 +91,21 @@ public class ReadCSV extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
-            new Parameter<>(FIELD_SEPARATOR, ";"),
-            new Parameter<>(HAS_HEADER_LINE, true)
+            new Parameter<>(AUTO_FIELD_DELIMITER, true),
+            new Parameter<>(FIELD_DELIMITER, ","),
+            new Parameter<>(NUMBER_OF_ROWS_TO_SKIP, 0),
+            new Parameter<>(NUMBER_OF_COLUMNS_TO_SKIP, 0),
+            new Parameter<>(HAS_HEADER_LINE, true),
+            new Parameter<>(HEADER_NAMES, new String[]{}),
+            new Parameter<>(FIRST_ROW, new String[]{}),
+            new Parameter<>(MODE_1D, true),
+            new Parameter<>(ACTIONS_1D, new int[]{0}),
+            new Parameter<>(ACTION_2D, -1),
+            new Parameter<>(ROW_LABELS_INDEX, -1),
+            new Parameter<>(COLUMN_LABELS_INDEX, -1),
+            new Parameter<>(COLUMN_SELECTION, new boolean[0]),
+            new Parameter<>(TIMEDATA_COLUMN_INDEX, -1),
+            new Parameter<>(RUNNING_MESSAGE, NO_RUN)
         };
     }
 
@@ -106,41 +118,78 @@ public class ReadCSV extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        Parameters p = parameters.getReadOnlyClone();
+        RegularField rowLabels = null;
+        RegularField columnLabels = null;
+
+        Parameters p;
+        synchronized (parameters) {
+            p = parameters.getReadOnlyClone();
+        }
         notifyGUIs(p, isFromVNA(), false);
         ProgressAgent progressAgent = getProgressAgent(120); //100 for read, 20 for geometry
-        if (p.get(FILENAME).isEmpty()) {
-            outRegularField = null;
-        } else {
-            File f = new File(p.get(ReadCSVShared.FILENAME));
-            outRegularField = CsvFieldReader.readCsvField1D(f, p.get(FIELD_SEPARATOR), p.get(HAS_HEADER_LINE));
+        if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
+            runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
+            if (p.get(FILENAME).isEmpty()) {
+                outRegularField = null;
+            } else {
+                try {
+                    if (p.get(MODE_1D)) {
+                        outRegularField = CsvFieldReader.readCsvField1D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(HAS_HEADER_LINE), p.get(ACTIONS_1D), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
+                    } else {
+                        outRegularField = CsvFieldReader.readCsvField2D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(ACTIONS_1D).length, p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(NUMBER_OF_COLUMNS_TO_SKIP), p.get(ACTION_2D));
+                        String[] selectedRow = CsvFieldReader.readSelectedRow(p.get(FILENAME), p.get(FIELD_DELIMITER), p.get(ROW_LABELS_INDEX));
+                        if (selectedRow != null) {
+                            long[] dims = new long[]{selectedRow.length - p.get(NUMBER_OF_COLUMNS_TO_SKIP)};
+                            rowLabels = new RegularField(dims);
+                            DataArray da = DataArray.create(Arrays.copyOfRange(selectedRow, p.get(NUMBER_OF_COLUMNS_TO_SKIP), selectedRow.length), 1, "rowLabels");
+                            rowLabels.addComponent(da);
+                        }
+                        String[] selectedColumn = CsvFieldReader.readSelectedColumn(p.get(FILENAME), p.get(FIELD_DELIMITER), p.get(COLUMN_LABELS_INDEX));
+                        if (selectedColumn != null) {
+                            long[] dims = new long[]{selectedColumn.length - p.get(NUMBER_OF_ROWS_TO_SKIP)};
+                            columnLabels = new RegularField(dims);
+                            DataArray da = DataArray.create(Arrays.copyOfRange(selectedColumn, p.get(NUMBER_OF_ROWS_TO_SKIP), selectedColumn.length), 1, "columnLabels");
+                            columnLabels.addComponent(da);
+                            float[][] affine = columnLabels.getAffine();
+                            affine[0][0] = 0;
+                            affine[0][1] = 1;
+                            affine[0][2] = 0;
+                            columnLabels.setAffine(affine);
+                        }
+                    }
+                } catch (Exception ex) {
+                    VisNow.get().userMessageSend(null, "Cannot create output field", ex.getMessage(), Level.ERROR);
+                }
+            }
+            outField = outRegularField;
+            if (outRegularField == null) {
+                setOutputValue("outField", null);
+            } else {
+                setOutputValue("outField", new VNRegularField(outRegularField));
+            }
+            if (rowLabels == null) {
+                setOutputValue("rowLabels", null);
+            } else {
+                setOutputValue("rowLabels", new VNRegularField(rowLabels));
+            }
+            if (columnLabels == null) {
+                setOutputValue("columnLabels", null);
+            } else {
+                setOutputValue("columnLabels", new VNRegularField(columnLabels));
+            }
+            progressAgent.setProgressStep(100);
+            prepareOutputGeometry();
+            show();
+            progressAgent.setProgress(1.0);
         }
-
-        outField = outRegularField;
-        if (outRegularField == null) {
-            setOutputValue("outField", null);
-        }
-        else {
-            setOutputValue("outField", new VNRegularField(outRegularField));
-        }
-        progressAgent.setProgressStep(100);
-        prepareOutputGeometry();
-        show();
-
     }
 
     @Override
     public void onInitFinishedLocal()
     {
         if (isForceFlag()) {
-            SwingUtilities.invokeLater(new Runnable()
-            {
-
-                @Override
-                public void run()
-                {
-                    computeUI.activateOpenDialog();
-                }
+            SwingUtilities.invokeLater(() -> {
+                computeUI.activateOpenDialog();
             });
         }
     }

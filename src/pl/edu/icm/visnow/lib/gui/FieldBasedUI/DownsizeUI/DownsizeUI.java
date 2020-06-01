@@ -39,14 +39,11 @@
 
 package pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI;
 
-import java.awt.CardLayout;
-import java.util.ArrayList;
-import java.util.Arrays;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import pl.edu.icm.visnow.gui.swingwrappers.UserActionListener;
+import pl.edu.icm.visnow.gui.swingwrappers.UserEvent;
 
 /**
  *
@@ -66,6 +63,17 @@ public class DownsizeUI extends javax.swing.JPanel
         initComponents();
         spinners = new JSpinner[]{iSpinner, jSpinner, kSpinner};
         spinnerLabels = new JLabel[]{iLabel, jLabel, kLabel};
+        preferredNodeNumberSlider.addUserActionListener(new UserActionListener() {
+            @Override
+            public void userChangeAction(UserEvent event) {               
+                updateSpinners();
+            }
+
+            @Override
+            public void userAction(UserEvent event) {
+            }
+        });
+        preferredNodeNumberSlider.setFireUserChangeOnMinMaxUpdate(true);
     }
 
     /**
@@ -78,7 +86,10 @@ public class DownsizeUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
-        cardPanel = new javax.swing.JPanel();
+        modeSelectorPanel = new javax.swing.JPanel();
+        randomButton = new javax.swing.JRadioButton();
+        regularButton = new javax.swing.JRadioButton();
+        minimalDownButton = new javax.swing.JButton();
         spinnerPanel = new javax.swing.JPanel();
         iLabel = new javax.swing.JLabel();
         iSpinner = new javax.swing.JSpinner();
@@ -87,25 +98,57 @@ public class DownsizeUI extends javax.swing.JPanel
         kLabel = new javax.swing.JLabel();
         kSpinner = new javax.swing.JSpinner();
         buttonsPanel = new javax.swing.JPanel();
-        autoBox = new javax.swing.JToggleButton();
-        noDownButton = new javax.swing.JButton();
-        defaultButton = new javax.swing.JButton();
+        center = new javax.swing.JToggleButton();
         sliderPanel = new javax.swing.JPanel();
-        downsizeSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        modeSelectorPanel = new javax.swing.JPanel();
-        randomButton = new javax.swing.JRadioButton();
-        regularButton = new javax.swing.JRadioButton();
-        centerBox = new javax.swing.JCheckBox();
+        preferredNodeNumberSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
 
-        setBorder(javax.swing.BorderFactory.createTitledBorder("downsize"));
-        setLayout(new java.awt.BorderLayout(0, 5));
+        setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        setLayout(new java.awt.GridBagLayout());
 
-        cardPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        cardPanel.setLayout(new java.awt.CardLayout());
+        modeSelectorPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        modeSelectorPanel.setLayout(new java.awt.GridBagLayout());
+
+        buttonGroup1.add(randomButton);
+        randomButton.setText("random");
+        randomButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                randomButtonActionPerformed(evt);
+            }
+        });
+        modeSelectorPanel.add(randomButton, new java.awt.GridBagConstraints());
+
+        buttonGroup1.add(regularButton);
+        regularButton.setSelected(true);
+        regularButton.setText("regular");
+        regularButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                regularButtonActionPerformed(evt);
+            }
+        });
+        modeSelectorPanel.add(regularButton, new java.awt.GridBagConstraints());
+
+        minimalDownButton.setText("minimal downsize");
+        minimalDownButton.setToolTipText("<html>click this button to set downsized sample to maximum allowed size<p>\n(text glyphs admit by default 2000 glyphs, glyphs admit up to 100000 glyphs)<p>\nThis upper limit of sample size can be changed by editing <p>\nthe 'preferred sample size' slider upper bound field</html>\n");
+        minimalDownButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
+        minimalDownButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                minimalDownButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        modeSelectorPanel.add(minimalDownButton, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(modeSelectorPanel, gridBagConstraints);
 
         spinnerPanel.setLayout(new java.awt.GridBagLayout());
 
-        iLabel.setText("I:");
+        iLabel.setText("I");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 5);
         spinnerPanel.add(iLabel, gridBagConstraints);
@@ -121,7 +164,7 @@ public class DownsizeUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         spinnerPanel.add(iSpinner, gridBagConstraints);
 
-        jLabel.setText("J:");
+        jLabel.setText("j");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 5);
         spinnerPanel.add(jLabel, gridBagConstraints);
@@ -137,7 +180,7 @@ public class DownsizeUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         spinnerPanel.add(jSpinner, gridBagConstraints);
 
-        kLabel.setText("K:");
+        kLabel.setText("k");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 5);
         spinnerPanel.add(kLabel, gridBagConstraints);
@@ -155,47 +198,6 @@ public class DownsizeUI extends javax.swing.JPanel
         spinnerPanel.add(kSpinner, gridBagConstraints);
 
         buttonsPanel.setLayout(new java.awt.GridBagLayout());
-
-        autoBox.setSelected(true);
-        autoBox.setText("Dynamic");
-        autoBox.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        autoBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                autoBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
-        buttonsPanel.add(autoBox, gridBagConstraints);
-
-        noDownButton.setText("No down");
-        noDownButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        noDownButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                noDownButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
-        buttonsPanel.add(noDownButton, gridBagConstraints);
-
-        defaultButton.setText("Default");
-        defaultButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        defaultButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                defaultButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
-        buttonsPanel.add(defaultButton, gridBagConstraints);
-
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -204,156 +206,129 @@ public class DownsizeUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         spinnerPanel.add(buttonsPanel, gridBagConstraints);
 
-        cardPanel.add(spinnerPanel, "spinnerPanel");
+        center.setText("center");
+        center.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        center.setMargin(new java.awt.Insets(2, 2, 2, 2));
+        spinnerPanel.add(center, new java.awt.GridBagConstraints());
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(spinnerPanel, gridBagConstraints);
 
         sliderPanel.setLayout(new java.awt.BorderLayout());
 
-        downsizeSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
-        downsizeSlider.setGlobalMin(1);
-        downsizeSlider.setMax(100000);
-        downsizeSlider.setMin(1);
-        downsizeSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        downsizeSlider.setSubmitOnAdjusting(false);
-        downsizeSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
+        preferredNodeNumberSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        preferredNodeNumberSlider.setGlobalMin(1);
+        preferredNodeNumberSlider.setMax(100000);
+        preferredNodeNumberSlider.setMin(1);
+        preferredNodeNumberSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        preferredNodeNumberSlider.setSubmitOnAdjusting(false);
+        preferredNodeNumberSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("preferred sample size"));
+        preferredNodeNumberSlider.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        preferredNodeNumberSlider.setToolTipText("<html>set preferred number of sample nodes<p>\nIf the sampled field is regular and 'regular' option is chosen, <p>\neffective sample  size can be slightly different.<p>\nNote: The slider upper bound value is used when <p>\nthe 'minimal downsize' button is clicked.</html>"); // NOI18N
+        preferredNodeNumberSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
-                downsizeSliderUserChangeAction(evt);
+                preferredNodeNumberSliderUserChangeAction(evt);
             }
             public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
             }
         });
-        sliderPanel.add(downsizeSlider, java.awt.BorderLayout.CENTER);
+        sliderPanel.add(preferredNodeNumberSlider, java.awt.BorderLayout.CENTER);
 
-        cardPanel.add(sliderPanel, "sliderPanel");
-
-        add(cardPanel, java.awt.BorderLayout.CENTER);
-
-        modeSelectorPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        modeSelectorPanel.setLayout(new java.awt.GridLayout(1, 0));
-
-        buttonGroup1.add(randomButton);
-        randomButton.setText("random");
-        randomButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                randomButtonActionPerformed(evt);
-            }
-        });
-        modeSelectorPanel.add(randomButton);
-
-        buttonGroup1.add(regularButton);
-        regularButton.setSelected(true);
-        regularButton.setText("regular");
-        regularButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                regularButtonActionPerformed(evt);
-            }
-        });
-        modeSelectorPanel.add(regularButton);
-
-        centerBox.setSelected(true);
-        centerBox.setText("centered");
-        centerBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                centerBoxActionPerformed(evt);
-            }
-        });
-        modeSelectorPanel.add(centerBox);
-
-        add(modeSelectorPanel, java.awt.BorderLayout.NORTH);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(sliderPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void iSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_iSpinnerStateChanged
     {//GEN-HEADEREND:event_iSpinnerStateChanged
         if (params != null)
             params.getDown()[0] = (Integer)iSpinner.getValue();
-        if (autoBox.isSelected())
-            fireStateChanged();
+        params.fireStateChanged();
     }//GEN-LAST:event_iSpinnerStateChanged
 
     private void jSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jSpinnerStateChanged
     {//GEN-HEADEREND:event_jSpinnerStateChanged
         if (params != null)
-            params.getDown()[1] = (Integer)jSpinner.getValue();        
-        if (autoBox.isSelected())
-            fireStateChanged();
+            params.getDown()[1] = (Integer)jSpinner.getValue();   
+        params.fireStateChanged();     
     }//GEN-LAST:event_jSpinnerStateChanged
 
     private void kSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_kSpinnerStateChanged
     {//GEN-HEADEREND:event_kSpinnerStateChanged
         if (params != null)
-            params.getDown()[2] = (Integer)kSpinner.getValue();       
-        if (autoBox.isSelected())
-            fireStateChanged();
+            params.getDown()[2] = (Integer)kSpinner.getValue(); 
+        params.fireStateChanged();     
     }//GEN-LAST:event_kSpinnerStateChanged
 
-    private void noDownButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_noDownButtonActionPerformed
-    {//GEN-HEADEREND:event_noDownButtonActionPerformed
-        int[] down = params.getDown();
-        if (down != null)
-            Arrays.fill(down, 1);
-        updateSpinners();
-        fireStateChanged();
-    }//GEN-LAST:event_noDownButtonActionPerformed
+    private void minimalDownButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_minimalDownButtonActionPerformed
+    {           
+        active = false;//GEN-HEADEREND:event_minimalDownButtonActionPerformed
+        for (int i = 0; i < params.getnDims(); i++) {
+            spinners[i].setModel(new SpinnerNumberModel(params.getMinDown()[i],
+                                                        params.getMinDown()[i],
+                                                        params.getMaxDown()[i], 1));
+            params.getDown()[i] = params.getMinDown()[i];
+        }
+        active = true;
+        params.fireStateChanged();     
+    }//GEN-LAST:event_minimalDownButtonActionPerformed
 
-    private void autoBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_autoBoxActionPerformed
-    {//GEN-HEADEREND:event_autoBoxActionPerformed
-        if (autoBox.isSelected() && active)
-            fireStateChanged();
-    }//GEN-LAST:event_autoBoxActionPerformed
-
-    private void defaultButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_defaultButtonActionPerformed
-    {//GEN-HEADEREND:event_defaultButtonActionPerformed
-        params.reset();
-        updateSpinners();
-        fireStateChanged();
-    }//GEN-LAST:event_defaultButtonActionPerformed
-
-    private void downsizeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_downsizeSliderUserChangeAction
-    {//GEN-HEADEREND:event_downsizeSliderUserChangeAction
-        params.setDownFactor((int)downsizeSlider.getValue());
-    }//GEN-LAST:event_downsizeSliderUserChangeAction
+    private void preferredNodeNumberSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preferredNodeNumberSliderUserChangeAction
+    {//GEN-HEADEREND:event_preferredNodeNumberSliderUserChangeAction
+        params.setMaxSize(preferredNodeNumberSlider.getMax().longValue());
+        if (!preferredNodeNumberSlider.isAdjusting())
+            params.setPreferredSize((int)preferredNodeNumberSlider.getValue());
+        params.fireStateChanged();  
+    }//GEN-LAST:event_preferredNodeNumberSliderUserChangeAction
 
     private void randomButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_randomButtonActionPerformed
     {//GEN-HEADEREND:event_randomButtonActionPerformed
-        params.setRandom(randomButton.isSelected());
-        showCard(params.isRandom() || !params.isRegularAvailable() ? "sliderPanel" : "spinnerPanel");
+        setRandom(randomButton.isSelected());
     }//GEN-LAST:event_randomButtonActionPerformed
 
     private void regularButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_regularButtonActionPerformed
     {//GEN-HEADEREND:event_regularButtonActionPerformed
-        params.setRandom(randomButton.isSelected());
-        centerBox.setVisible(!params.isRandom() && params.getDown() != null);
-        showCard(params.isRandom() || params.getDown() == null ? "sliderPanel" : "spinnerPanel");
+        setRandom(randomButton.isSelected());
     }//GEN-LAST:event_regularButtonActionPerformed
 
-    private void centerBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_centerBoxActionPerformed
-        params.setCentered(centerBox.isSelected());
-    }//GEN-LAST:event_centerBoxActionPerformed
-
-    public void showCard(String cardName)
+    private void setRandom(boolean random)
     {
-        CardLayout cl = (CardLayout)cardPanel.getLayout();
-        cl.show(cardPanel, cardName);
+        params.setRandom(random);
+        center.setVisible(!random && params.getDown() != null);
+        spinnerPanel.setVisible(!random);
+        params.fireStateChanged();
     }
     
-
     public void setParams(DownsizeParams params)
     {
         this.params = params;
         params.setUI(this);
     }
 
-    private void updateSpinners()
+    public void updateSpinners()
     {
         active = false;
-        int nDim = params.getDown().length;
-        for (int i = 0; i < nDim; i++) {
-            spinners[i].setModel(new SpinnerNumberModel(params.getDown()[i],
-                                                 params.getMinDown()[i],
-                                                 params.getMaxDown()[i], 1));
-            spinners[i].setEnabled(nDim > i);
-            spinnerLabels[i].setEnabled(nDim > i);
-        }
-
+        int nDim = params.getnDims();
+        for (int i = 0; i < 3; i++) 
+            if (i < nDim) {
+                params.getDown()[i] = Math.max(params.getMinDown()[i], 
+                                               Math.min(params.getMaxDown()[i], params.getDown()[i]));
+                spinners[i].setModel(new SpinnerNumberModel(params.getDown()[i],
+                                                            params.getMinDown()[i],
+                                                            params.getMaxDown()[i], 1));
+                spinners[i].setVisible(true);
+                spinnerLabels[i].setVisible(true);
+            }
+            else {
+                spinners[i].setVisible(false);
+                spinnerLabels[i].setVisible(false);
+            }
         active = true;
     }
     
@@ -362,72 +337,30 @@ public class DownsizeUI extends javax.swing.JPanel
         if (params == null)
             return;
         active = false;
-        if (params.getDown() != null)
+        if (params.getDown() != null) 
             updateSpinners();
         modeSelectorPanel.setVisible(params.getDown() != null);
-        downsizeSlider.setAll(params.getMinDownFactor(), 
-                              params.getMaxDownFactor(), 
-                              params.getDownFactor());
-        randomButton.setSelected(params.isRandom());
-        centerBox.setVisible(!params.isRandom() && params.getDown() != null);
-        showCard(params.isRandom() || params.getDown() == null ? "sliderPanel" : "spinnerPanel");
-    }
-
-    /**
-     * Utility field holding list of ChangeListeners.
-     */
-    private transient ArrayList<ChangeListener> changeListenerList = new ArrayList<>();
-
-    /**
-     * Registers ChangeListener to receive events.
-     *
-     * @param listener The listener to register.
-     */
-    public synchronized void addChangeListener(ChangeListener listener)
-    {
-        changeListenerList.add(listener);
-    }
-
-    /**
-     * Removes ChangeListener from the list of listeners.
-     *
-     * @param listener The listener to remove.
-     */
-    public synchronized void removeChangeListener(ChangeListener listener)
-    {
-        changeListenerList.remove(listener);
-    }
-
-    /**
-     * Notifies all registered listeners about the event.
-     *
-     * @param object Parameter #1 of the <CODE>ChangeEvent<CODE> constructor.
-     */
-    private void fireStateChanged()
-    {
-        if (active) {
-            ChangeEvent e = new ChangeEvent(this);
-            for (ChangeListener listener : changeListenerList)
-                listener.stateChanged(e);
-        }
+        spinnerPanel.setVisible(params.getDown() != null);
+        preferredNodeNumberSlider.setAll(params.getMinSize(), 
+                                         params.getMaxSize(),
+                                         params.getPreferredSize());
+        randomButton.setSelected(params.isRandom() || params.getDown() == null);
+        center.setEnabled(!params.isRandom() && params.getDown() != null);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JToggleButton autoBox;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel buttonsPanel;
-    private javax.swing.JPanel cardPanel;
-    private javax.swing.JCheckBox centerBox;
-    private javax.swing.JButton defaultButton;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider downsizeSlider;
+    private javax.swing.JToggleButton center;
     private javax.swing.JLabel iLabel;
     private javax.swing.JSpinner iSpinner;
     private javax.swing.JLabel jLabel;
     private javax.swing.JSpinner jSpinner;
     private javax.swing.JLabel kLabel;
     private javax.swing.JSpinner kSpinner;
+    private javax.swing.JButton minimalDownButton;
     private javax.swing.JPanel modeSelectorPanel;
-    private javax.swing.JButton noDownButton;
+    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider preferredNodeNumberSlider;
     private javax.swing.JRadioButton randomButton;
     private javax.swing.JRadioButton regularButton;
     private javax.swing.JPanel sliderPanel;

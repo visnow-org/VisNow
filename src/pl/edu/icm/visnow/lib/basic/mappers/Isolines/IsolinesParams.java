@@ -53,14 +53,14 @@ public class IsolinesParams extends Parameters
     protected static final String COMPONENT = "component";
     protected static final String THRESHOLDS = "thresholds";
     protected static final String CELL_SETS = "activeCellSets";
-    protected static final String MAPPED_COMPS = "mappedComponents";
+    protected static final String BOUNDARY_ISOLINES = "boundaryIsolines";
     protected static final String QUALITY = "estimate quality";
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>(COMPONENT, ParameterType.dependent, 0),
         new ParameterEgg<float[]>(THRESHOLDS, ParameterType.dependent, null),
         new ParameterEgg<boolean[]>(CELL_SETS, ParameterType.dependent, null),
-        new ParameterEgg<boolean[]>(MAPPED_COMPS, ParameterType.dependent, null),
+        new ParameterEgg<Boolean>(BOUNDARY_ISOLINES, ParameterType.dependent, false),
         new ParameterEgg<Boolean>(QUALITY, ParameterType.dependent, false),};
 
     public IsolinesParams()
@@ -68,7 +68,6 @@ public class IsolinesParams extends Parameters
         super(eggs);
         setValue(THRESHOLDS, new float[]{127});
         setValue(CELL_SETS, new boolean[]{true});
-        setValue(MAPPED_COMPS, new boolean[]{false});
         setValue(QUALITY, false);
     }
 
@@ -113,22 +112,14 @@ public class IsolinesParams extends Parameters
         fireStateChanged();
     }
 
-    public boolean isMappedComponent(int i)
+    public boolean drawOnBoundary()
     {
-        boolean[] mappedComps = (boolean[]) getValue(MAPPED_COMPS);
-        if (i < 0 || mappedComps == null || i >= mappedComps.length)
-            return false;
-        return mappedComps[i];
+        return (Boolean) getValue(BOUNDARY_ISOLINES);
     }
-
-    public boolean[] getMappedCompoents()
+    
+    public void setDrawOnBoundary(boolean bDraw)
     {
-        return (boolean[]) getValue(MAPPED_COMPS);
-    }
-
-    public void setMappedComponents(boolean[] mappedComps)
-    {
-        setValue(MAPPED_COMPS, mappedComps);
+        setValue(BOUNDARY_ISOLINES, bDraw);
         fireStateChanged();
     }
     

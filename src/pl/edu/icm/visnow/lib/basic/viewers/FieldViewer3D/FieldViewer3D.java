@@ -192,14 +192,14 @@ public class FieldViewer3D extends ModuleCore
     {
         if (!fromGeomUI) {
             if (getInputFirstValue("inField") == null || ((VNRegularField) getInputFirstValue("inField")).getField() == null) {
-                dp.setInField(null);
-                volRender.setInField(null);
-                gparams.setInField(null);
-                currentField = null;
+//                dp.setInField(null);
+//                volRender.setInField(null);
+//                gparams.setInField(null);
+//                currentField = null;
                 return;
             }
-            
-            
+
+
 
             RegularField inField = ((VNRegularField) getInputFirstValue("inField")).getField();
             if (inField != currentField) {
@@ -211,7 +211,7 @@ public class FieldViewer3D extends ModuleCore
                 dp.setInField(inField);
                 gparams.setInField(inField);
                 gparams.setIntersectionPoint(dp.getParams().getOrthosliceNumbers().clone());
-                if (inField != null && inField.getDimNum() == 3) 
+                if (inField != null && inField.getDimNum() == 3)
                     volRender.setInField(inField);
             }
 
@@ -257,9 +257,9 @@ public class FieldViewer3D extends ModuleCore
         IrregularField outPoints = gparams.getPointsGeometryField(gparams.isAddFieldData());
         if(outPoints != null)
             setOutputValue("outPointsGeometryField", new VNIrregularField(outPoints));
-        else 
+        else
             setOutputValue("outPointsGeometryField", null);
-        
+
         fromGeomUI = false;
     }
 
@@ -288,17 +288,17 @@ public class FieldViewer3D extends ModuleCore
     {
         updateFrameName();
     }
-    
+
     @Override
     public void onNameChanged()
     {
         updateFrameName();
     }
-    
+
     private void updateFrameName() {
         if(display3DFrame != null)
-            display3DFrame.setTitle("VisNow FieldViewer3D - " +  this.getApplication().getTitle()+ " - " + this.getName());        
+            display3DFrame.setTitle("VisNow FieldViewer3D - " +  this.getApplication().getTitle()+ " - " + this.getName());
     }
-    
+
 
 }

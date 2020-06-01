@@ -53,6 +53,7 @@ public class Params extends Parameters
     protected FontParams fontParams = new FontParams();
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Boolean>("activated", ParameterType.dependent, true),
+        new ParameterEgg<Boolean>("output", ParameterType.dependent, false),
         new ParameterEgg<ArrayList<float[]>>("coords", ParameterType.dependent, new ArrayList<>()),
         new ParameterEgg<ArrayList<String[]>>("texts", ParameterType.dependent, new ArrayList<>()),
     };
@@ -79,6 +80,24 @@ public class Params extends Parameters
     public void setActivated(boolean activated)
     {
         setValue("activated", activated);
+    }
+    
+    
+    public boolean isOutput()
+    {
+        return (Boolean)getValue("output");
+    }
+    
+    public void output()
+    {
+        setValue("output", true);
+        fireStateChanged();
+    }
+    
+    
+    public void clearOutput()
+    {
+        setValue("output", false);
     }
 
     public ArrayList<String[]> getTexts()

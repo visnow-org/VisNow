@@ -376,7 +376,7 @@ public class GeometryObject implements GeometryParent, Comparable
      */
     public boolean isEmpty()
     {
-        return !geometryObj.getAllChildren().hasMoreElements();
+        return !geometryObj.getAllChildren().hasNext();
     }
 
     private void updateAppearance(Node node)

@@ -50,7 +50,6 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import static pl.edu.icm.jscic.utils.CropDownUtils.cropDownArray;
-import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 
 /**
  *
@@ -88,6 +87,8 @@ public class FieldSample
 
     public static final Field randomSample(Field in, int sampleSize, boolean sampleComponents)
     {
+        if (in == null)
+            return null;
         if (sampleSize >= in.getNNodes())
             return in.cloneShallow();
         long nNodes = in.getNNodes();
@@ -220,8 +221,7 @@ public class FieldSample
             if (!dta.isNumeric()) {
                 continue;
             }
-            int outNData = (int) outField.getNNodes();
-            DataArray outDta = DataArray.create(dta.getType(), outNData, dta.getVectorLength(), dta.getName(), dta.getUnit(), dta.getUserData());
+            DataArray outDta = DataArray.create(dta.getType(), outField.getNNodes(), dta.getVectorLength(), dta.getName(), dta.getUnit(), dta.getUserData());
             outDta.setPreferredRanges(dta.getPreferredMinValue(), dta.getPreferredMaxValue(), dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue());
             outDta.setTimeData(dta.getTimeData().cropDown(dta.getVectorLength(), dims, low, up, down));
             outField.addComponent(outDta);

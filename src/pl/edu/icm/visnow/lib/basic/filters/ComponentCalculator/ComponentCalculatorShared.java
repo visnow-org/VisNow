@@ -58,26 +58,22 @@ public class ComponentCalculatorShared
 
     static final ParameterName<Boolean> META_IS_GENERATOR = new ParameterName("META is generator");
 
-    //**** calculator parameters
-    //length = 
-    static final ParameterName<String[]> INPUT_ALIASES = new ParameterName("Input field component aliases");
 
     static final ParameterName<Boolean> IGNORE_UNITS = new ParameterName("Ignore units");
 
     static final ParameterName<Boolean> RETAIN = new ParameterName("Retain");
-    //not-null, length = 1, 2 or 3
-//    static final ParameterName<int[]> META_FIELD_DIMENSION_LENGTHS = new ParameterName("META dimension lengths");
-    //not-null, length = META_COMPONENT_NAMES.length, each element >=1
-    static final ParameterName<int[]> META_COMPONENT_VECLEN = new ParameterName("META component vecLenS");
-    //not-null, length >= 0, (0 means that module works in "Generator" mode)
-    static final ParameterName<String[]> META_COMPONENT_NAMES = new ParameterName("META component names");
+    
+    static final ParameterName<Integer> META_FIELD_DIMENSION = new ParameterName("META dimensions");            // regular input field dimensions length = 1, 2 or 3
+    static final ParameterName<String[]> META_COMPONENT_NAMES = new ParameterName("META component names");      // component names not-null, length >= 0, (0 means that module works in "Generator" mode)
+    static final ParameterName<int[]> META_COMPONENT_VECLEN = new ParameterName("META component vecLenS");      // component vector lengths not-null, length = META_COMPONENT_NAMES.length, each element >=1
+    static final ParameterName<String[]> INPUT_ALIASES = new ParameterName("Input field component aliases");    // component name aliases not-null, length = META_COMPONENT_NAMES.length each element not empty
+    
 
     //**** generator parameters
-    //length =  1, 2 or 3; each element >= 2
-    static final ParameterName<int[]> GENERATOR_DIMENSION_LENGTHS = new ParameterName("Generator dimension lengths");
-    //length = 2, each element length = GENERATOR_DIMENSION_LENGTHS.length,  with constraint [0][i] < [1][i]
-    static final ParameterName<float[][]> GENERATOR_EXTENTS = new ParameterName("Generator extents");
+    
+    static final ParameterName<int[]> GENERATOR_DIMENSION_LENGTHS = new ParameterName("Generator dimensions");  //generated regular field dimensions length =  1, 2 or 3; each element >= 2
+    static final ParameterName<float[][]> GENERATOR_EXTENTS = new ParameterName("Generator extents");           //generated regular field geometric extents 
+                                                                                                                //length = 2, each element length = GENERATOR_DIMENSION_LENGTHS.length,  with constraint [0][i] < [1][i]
 
-    //
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
 }

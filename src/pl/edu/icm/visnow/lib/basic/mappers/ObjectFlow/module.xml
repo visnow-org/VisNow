@@ -22,6 +22,8 @@
                 <param name="IRREGULAR" value="true"/>
             </schema>
         </output>        
+        <output name="outPointField" type="pl.edu.icm.visnow.lib.types.VNPointField">
+        </output>       
         <geometryOutput/>
     </outputs>
     <description value="Selects a time moment from dtime dependent data, animates time dependent data over time."/>

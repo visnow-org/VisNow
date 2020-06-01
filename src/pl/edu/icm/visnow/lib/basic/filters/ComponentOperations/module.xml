@@ -11,6 +11,8 @@
         </output>
         <output name="irregularOutField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
         </output>
+        <output name="pointOutField" type="pl.edu.icm.visnow.lib.types.VNPointField">
+        </output>
         <geometryOutput/>
     </outputs>
     <parameters>

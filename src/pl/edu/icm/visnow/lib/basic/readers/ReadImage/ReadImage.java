@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -43,6 +43,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javax.imageio.ImageTypeSpecifier;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
@@ -54,6 +55,7 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.engine.core.ProgressAgent;
 import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
 import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
@@ -79,6 +81,7 @@ public class ReadImage extends OutFieldVisualizationModule
     private ReadImageComputeUI computeUI = null;
     public static OutputEgg[] outputEggs = null;
     private static final Logger log = Logger.getLogger(ReadImage.class);
+    private Parameters previousParameters;
 
     /**
      * Creates a new instance of ReadImage
@@ -114,8 +117,20 @@ public class ReadImage extends OutFieldVisualizationModule
             new Parameter<>(CONVERT_TO_GRAYSCALE, false),
             new Parameter<>(RETAIN_ORIGINAL, false),
             new Parameter<>(RGB_WEIGHTS, ColorMode.getWeights(ColorMode.BT709)),
-            new Parameter<>(LAYERING_MODE, ReadImage.LayeringMode.IMAGES_AS_3RD_DIMENSION)
+            new Parameter<>(LAYERING_MODE, ReadImage.LayeringMode.IMAGES_AS_3RD_DIMENSION),
+            new Parameter<>(AFFINE_SCALING_FACTORS, new float[]{1, 1, 1}),
+            new Parameter<>(AFFINE_UNITS, new String[]{"1", "1", "1"}),
+            new Parameter<>(META_FIELD_RANK, 3),
+            new Parameter<>(META_FIELD_TIME_DEPENDENT, false)
         };
+    }
+
+    private void validateParamsAndSetSmart(boolean resetParameters)
+    {
+        parameters.setParameterActive(false);
+        parameters.set(META_FIELD_RANK, outRegularField != null ? outRegularField.getDimNum() : 3);
+        parameters.set(META_FIELD_TIME_DEPENDENT, outRegularField != null ? outRegularField.isTimeDependant() : false);
+        parameters.setParameterActive(true);
     }
 
     @Override
@@ -125,9 +140,9 @@ public class ReadImage extends OutFieldVisualizationModule
     }
 
     @Override
-
     public void onActive()
     {
+        ProgressAgent progressAgent = getProgressAgent(100);
         BufferedImage[] images = null;
         BufferedImage[] originalImages = null;
         String[] imageNames = null;
@@ -144,16 +159,25 @@ public class ReadImage extends OutFieldVisualizationModule
 
         if (p.get(FILENAMES).length == 0) {
             outField = null;
+            progressAgent.setProgress(1.0);
             show();
             setOutputValue("outRegularField", null);
-        } else {
+            previousParameters = p;
+            return;
+        } else if (outRegularField != null && affineChangeOnly(p, previousParameters)) {
+            updateAffine(outRegularField, p);
+            setOutputValue("outRegularField", new VNRegularField(outRegularField));
+            VisNow.get().userMessageSend(this, "<html>Affine successfully updated", outRegularField.toMultilineString(), Level.INFO);
+         } else {
             int nfiles = p.get(FILENAMES).length;
             try {
                 if (!(new File(p.get(FILENAMES)[0]).exists())) {
                     VisNow.get().userMessageSend(this, "Error loading image(s)", "File " + p.get(FILENAMES)[0] + " does not exist.", Level.ERROR);
                     outField = null;
+                    progressAgent.setProgress(1.0);
                     show();
                     setOutputValue("outRegularField", null);
+                    previousParameters = p;
                     return;
                 }
                 if (nfiles == 1 && ImageUtils.readNumImages(p.get(FILENAMES)[0]) > 1) {
@@ -167,20 +191,25 @@ public class ReadImage extends OutFieldVisualizationModule
                         if (!Arrays.equals(imageDimensions[0], imageDimensions[i])) {
                             VisNow.get().userMessageSend(this, "Error loading image(s): unequal dimensions.", generateTable(imageNames, imageDimensions, imageTypes), Level.ERROR);
                             outField = null;
+                            progressAgent.setProgress(1.0);
                             show();
                             setOutputValue("outRegularField", null);
+                            previousParameters = p;
                             return;
                         }
                         if (!p.get(CONVERT_TO_GRAYSCALE) && !imageTypes[0].equals(imageTypes[i])) {
                             VisNow.get().userMessageSend(this, "Error loading image(s): unequal colorspaces.", generateTable(imageNames, imageDimensions, imageTypes), Level.ERROR);
                             outField = null;
+                            progressAgent.setProgress(1.0);
                             show();
                             setOutputValue("outRegularField", null);
+                            previousParameters = p;
                             return;
                         }
                         imageNames[i] = file.getName();
                     }
                     images = ImageUtils.readImageList(file);
+                    progressAgent.setProgress(0.5);
                     if (p.get(CONVERT_TO_GRAYSCALE) && p.get(RETAIN_ORIGINAL)) {
                         originalImages = new BufferedImage[nfiles];
                     }
@@ -213,6 +242,7 @@ public class ReadImage extends OutFieldVisualizationModule
                                     break;
                             }
                         }
+                        progressAgent.setProgress(0.5 + 0.2 * (i / (double) nfiles));
                     }
                 } else {
                     images = new BufferedImage[nfiles];
@@ -229,8 +259,10 @@ public class ReadImage extends OutFieldVisualizationModule
                         if (!file.exists()) {
                             VisNow.get().userMessageSend(this, "Error loading image(s)", "File " + path + " does not exist.", Level.ERROR);
                             outField = null;
+                            progressAgent.setProgress(1.0);
                             show();
                             setOutputValue("outRegularField", null);
+                            previousParameters = p;
                             return;
                         }
                         try {
@@ -239,8 +271,10 @@ public class ReadImage extends OutFieldVisualizationModule
                         } catch (IOException ex) {
                             VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
                             outField = null;
+                            progressAgent.setProgress(1.0);
                             show();
                             setOutputValue("outRegularField", null);
+                            previousParameters = p;
                             return;
                         }
                         imageNames[i] = file.getName();
@@ -248,8 +282,10 @@ public class ReadImage extends OutFieldVisualizationModule
                             if (imageDimensions[0] == null || imageTypes[0] == null) {
                                 VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
                                 outField = null;
+                                progressAgent.setProgress(1.0);
                                 show();
                                 setOutputValue("outRegularField", null);
+                                previousParameters = p;
                                 return;
                             }
                         } else {
@@ -265,14 +301,18 @@ public class ReadImage extends OutFieldVisualizationModule
                     if (!equalDimensions) {
                         VisNow.get().userMessageSend(this, "Error loading image(s): unequal dimensions.", generateTable(imageNames, imageDimensions, imageTypes), Level.ERROR);
                         outField = null;
+                        progressAgent.setProgress(1.0);
                         show();
                         setOutputValue("outRegularField", null);
+                        previousParameters = p;
                         return;
                     } else if ((!p.get(CONVERT_TO_GRAYSCALE) && !equalColorspaces) || (p.get(CONVERT_TO_GRAYSCALE) && p.get(RETAIN_ORIGINAL) && !equalColorspaces)) {
                         VisNow.get().userMessageSend(this, "Error loading image(s): unequal colorspaces.", generateTable(imageNames, imageDimensions, imageTypes), Level.ERROR);
                         outField = null;
+                        progressAgent.setProgress(1.0);
                         show();
                         setOutputValue("outRegularField", null);
+                        previousParameters = p;
                         return;
                     }
 
@@ -284,15 +324,19 @@ public class ReadImage extends OutFieldVisualizationModule
                         } catch (IOException ex) {
                             VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
                             outField = null;
+                            progressAgent.setProgress(1.0);
                             show();
                             setOutputValue("outRegularField", null);
+                            previousParameters = p;
                             return;
                         }
                         if (tmp_img == null) {
                             VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + path, Level.ERROR);
                             outField = null;
+                            progressAgent.setProgress(1.0);
                             show();
                             setOutputValue("outRegularField", null);
+                            previousParameters = p;
                             return;
                         }
                         if (p.get(CONVERT_TO_GRAYSCALE)) {
@@ -323,52 +367,83 @@ public class ReadImage extends OutFieldVisualizationModule
                                     break;
                             }
                         }
+                        progressAgent.setProgress(0.7 * (i / (double) nfiles));
                     }
                 }
             } catch (IOException ex) {
                 VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + p.get(FILENAMES)[0], Level.ERROR);
                 outField = null;
+                progressAgent.setProgress(1.0);
                 show();
                 setOutputValue("outRegularField", null);
+                previousParameters = p;
                 return;
             }
-            outField = ImageUtils.bufferedImages2RegularField(images, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
+            outField = ImageUtils.bufferedImages2RegularField(images, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA, p.get(AFFINE_SCALING_FACTORS), p.get(AFFINE_UNITS));
             if (p.get(RETAIN_ORIGINAL)) {
-                Field outFieldOriginal = ImageUtils.bufferedImages2RegularField(originalImages, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA);
+                Field outFieldOriginal = ImageUtils.bufferedImages2RegularField(originalImages, true, p.get(LAYERING_MODE) == ReadImage.LayeringMode.IMAGES_AS_TIMEDATA, p.get(AFFINE_SCALING_FACTORS), p.get(AFFINE_UNITS));
                 for (DataArray comp : outFieldOriginal.getComponents()) {
                     comp.setHasParent(false);
                     outField.addComponent(comp);
                 }
             }
             outRegularField = (RegularField) outField;
+            if (outRegularField == null) {
+                VisNow.get().userMessageSend(this, "Error loading image(s)", "Cannot read file " + p.get(FILENAMES)[0], Level.ERROR);
+                outField = null;
+                progressAgent.setProgress(1.0);
+                show();
+                setOutputValue("outRegularField", null);
+                previousParameters = p;
+                return;
+            }
+            outRegularField.setName(imageNames[0] + (imageNames.length > 1 ? "+" : ""));
+            VisNow.get().userMessageSend(this, "<html>Image(s) successfully loaded", outRegularField.toMultilineString(), Level.INFO);
             setOutputValue("outRegularField", new VNRegularField(outRegularField));
-            if (outRegularField != null) {
-                outField.setName(imageNames[0] + (imageNames.length > 1 ? "+" : ""));
-                VisNow.get().userMessageSend(this, "<html>Image(s) successfully loaded", outRegularField != null ? outRegularField.toMultilineString() : "", Level.INFO);
+            synchronized (parameters) {
+                validateParamsAndSetSmart(true);
+                p = parameters.getReadOnlyClone();
             }
-
-            prepareOutputGeometry();
-            renderingParams.setShadingMode(RenderingParams.UNSHADED);
-            for (PresentationParams csParams : presentationParams.getChildrenParams()) {
-                csParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
-            }
-            List names = Arrays.asList(outField.getComponentNames());
-            if (names.indexOf("image_data_gray") == 0) {
-                dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
-                dataMappingParams.getColorMap0().setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
-            } else if (names.indexOf("image_data_red") == 0 && names.indexOf("image_data_green") > 0 && names.indexOf("image_data_blue") > 0) {
-                dataMappingParams.setColorMode(DataMappingParams.RGB);
-                dataMappingParams.getRedParams().setDataComponent(names.indexOf("image_data_red"), 0, 255);
-                dataMappingParams.getGreenParams().setDataComponent(names.indexOf("image_data_green"), 0, 255);
-                dataMappingParams.getBlueParams().setDataComponent(names.indexOf("image_data_blue"), 0, 255);
-            } else {
-                dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
-            }
-            ui.getPresentationGUI().getRenderingGUI().updateDataValuesFromParams();
-            ui.getPresentationGUI().getDataMappingGUI().updateDataValuesFromParams();
-            ui.getPresentationGUI().getDataMappingGUI().panelsUpdate();
-            show();
+            notifyGUIs(p, false, false);
         }
+        progressAgent.setProgress(0.9);
+        prepareOutputGeometry();
+        renderingParams.setShadingMode(RenderingParams.UNSHADED);
+        for (PresentationParams csParams : presentationParams.getChildrenParams()) {
+            csParams.getRenderingParams().setShadingMode(RenderingParams.UNSHADED);
+        }
+        List names = Arrays.asList(outRegularField.getComponentNames());
+        if (names.indexOf("image_data_gray") == 0) {
+            dataMappingParams.setColorMode(DataMappingParams.COLORMAPPED);
+            dataMappingParams.getColorMap0().setMapIndex(ColorMapManager.COLORMAP1D_GRAY);
+        } 
+        ui.getPresentationGUI().getRenderingGUI().updateDataValuesFromParams();
+        ui.getPresentationGUI().getDataMappingGUI().updateDataValuesFromParams();
+        ui.getPresentationGUI().getDataMappingGUI().panelsUpdate();
+        progressAgent.setProgress(1.0);
+        previousParameters = p;
+        show();
+    }
+
+    private boolean affineChangeOnly(Parameters current, Parameters previous)
+    {
+        return current != null && previous != null &&
+            Arrays.equals(current.get(FILENAMES), previous.get(FILENAMES)) &&
+            Objects.equals(current.get(CONVERT_TO_GRAYSCALE), previous.get(CONVERT_TO_GRAYSCALE)) &&
+            Objects.equals(current.get(RETAIN_ORIGINAL), previous.get(RETAIN_ORIGINAL)) &&
+            Arrays.equals(current.get(RGB_WEIGHTS), previous.get(RGB_WEIGHTS)) &&
+            current.get(LAYERING_MODE).equals(previous.get(LAYERING_MODE));
+    }
+
+    private void updateAffine(RegularField f, Parameters p)
+    {
+        float[][] affine = f.getAffine();
+        float[] scalingFactors = p.get(AFFINE_SCALING_FACTORS);
+        affine[0][0] = scalingFactors[0];
+        affine[1][1] = scalingFactors[1];
+        affine[2][2] = scalingFactors[2];
+        f.setAffine(affine);
+        f.setCoordsUnits(p.get(AFFINE_UNITS));
     }
 
     private final static Map<Integer, String> colorSpaceNames = new HashMap<Integer, String>()

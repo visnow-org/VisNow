@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -36,9 +36,11 @@
  exception statement from your version. */
 package pl.edu.icm.visnow.lib.basic.mappers.TubeGlyphs;
 
+import java.awt.Color;
 import org.jogamp.java3d.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
@@ -47,11 +49,13 @@ import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
+import pl.edu.icm.visnow.geometries.events.ColorEvent;
+import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Glyph;
+import static pl.edu.icm.visnow.geometries.geometryTemplates.ScalarGlyphTemplates.glyph;
 import pl.edu.icm.visnow.geometries.geometryTemplates.Templates;
 import pl.edu.icm.visnow.geometries.objects.ColormapLegend;
 import pl.edu.icm.visnow.geometries.objects.generics.*;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
@@ -71,9 +75,6 @@ public class TubeGlyphs extends VisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     protected GUI computeUI = null;
-    private boolean fromUI = false;
-    private boolean fromIn = false;
-//    protected Params params;
     protected IrregularField inField = null;
     protected OpenBranchGroup outGroup = null;
     protected DataArray data, colorData;
@@ -90,9 +91,10 @@ public class TubeGlyphs extends VisualizationModule
     protected OpenAppearance app;
     protected OpenShape3D surfaces;
     protected ColormapLegend colormapLegend = outObj.getColormapLegend();
-    private int component = 0;
+    protected Color bgrColor = Color.BLACK;
+    protected float[] bgrF = new float[4];
+    protected int component = 0;
 
-    //
     public TubeGlyphs()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
@@ -110,7 +112,6 @@ public class TubeGlyphs extends VisualizationModule
             public void run()
             {
                 computeUI = new GUI();
-//                ui.addComputeGUI(computeUI);
                 setPanel(computeUI);
                 computeUI.setParameters(parameters, dataMappingParams, renderingParams);
             }
@@ -126,15 +127,16 @@ public class TubeGlyphs extends VisualizationModule
                 }
             }
         });
-//        renderingParams.addRenderEventListener(new RenderEventListener()
-//        {
-//            @Override
-//            public void renderExtentChanged(RenderEvent e)
-//            {
-//                if (surf != null && surfaces != null)
-//                    updateColors(parameters);
-//            }
-//        });
+        backGroundColorListener = new ColorListener()
+        {
+            @Override
+            public void colorChoosen(ColorEvent e) {
+                bgrColor = e.getSelectedColor();
+                bgrColor.getColorComponents(bgrF);
+                if (parameters.get(BACKGROUND))
+                    updateColors(parameters);
+            }
+        };
 
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         outObj.addGeometry2D(colormapLegend);
@@ -148,9 +150,14 @@ public class TubeGlyphs extends VisualizationModule
         data = inField.getComponent(p.get(SELECTED_COMPONENT));
         gt = new Templates.TubeTemplate(p.get(LEVEL_OF_DETAILS));
         nGlyphs = 0;
-        for (int i = 0; i < inField.getNCellSets(); i++)
-            if (inField.getCellSet(i).getBoundaryCellArray(CellType.SEGMENT) != null)
-                nGlyphs += inField.getCellSet(i).getBoundaryCellArray(CellType.SEGMENT).getNCells();
+        for (CellSet cellSet : inField.getCellSets()) {
+            if (cellSet.getBoundaryCellArray(CellType.SEGMENT) != null &&
+                cellSet.getBoundaryCellArray(CellType.SEGMENT).getNCells() != 0)
+                nGlyphs += cellSet.getBoundaryCellArray(CellType.SEGMENT).getNCells();
+            else if (cellSet.getCellArray(CellType.SEGMENT) != null &&
+                     cellSet.getCellArray(CellType.SEGMENT).getNCells() != 0)
+                nGlyphs += cellSet.getCellArray(CellType.SEGMENT).getNCells();
+        }
         if (nGlyphs == 0)
             return;
         nstrip = nGlyphs * gt.getNstrips();
@@ -165,22 +172,30 @@ public class TubeGlyphs extends VisualizationModule
         cIndex = new int[nind];
         colors = new byte[3 * ncol];
         makeIndices();
-        surf = new IndexedTriangleStripArray(nvert,
-                                             GeometryArray.COORDINATES | GeometryArray.NORMALS | GeometryArray.COLOR_4,
-                                             nind, strips);
+        if (p.get(BACKGROUND))
+            surf = new IndexedTriangleStripArray(nvert,
+                                                 GeometryArray.COORDINATES ,
+                                                 nind, strips);
+        else {
+            surf = new IndexedTriangleStripArray(nvert,
+                                                 GeometryArray.COORDINATES | GeometryArray.NORMALS | GeometryArray.COLOR_4,
+                                                 nind, strips);
+            surf.setCapability(IndexedLineStripArray.ALLOW_COLOR_READ);
+            surf.setCapability(IndexedLineStripArray.ALLOW_COLOR_WRITE);
+        }
         surf.setCapability(IndexedLineStripArray.ALLOW_COUNT_READ);
         surf.setCapability(IndexedLineStripArray.ALLOW_FORMAT_READ);
         surf.setCapability(IndexedLineStripArray.ALLOW_COORDINATE_INDEX_READ);
         surf.setCapability(IndexedLineStripArray.ALLOW_COORDINATE_READ);
         surf.setCapability(IndexedLineStripArray.ALLOW_COORDINATE_WRITE);
-        surf.setCapability(IndexedLineStripArray.ALLOW_COLOR_READ);
-        surf.setCapability(IndexedLineStripArray.ALLOW_COLOR_WRITE);
         surf.setCoordinateIndices(0, pIndex);
-        surf.setColorIndices(0, cIndex);
-        if (normals != null) {
-            surf.setCapability(IndexedLineStripArray.ALLOW_NORMAL_READ);
-            surf.setCapability(IndexedLineStripArray.ALLOW_NORMAL_WRITE);
-            surf.setNormalIndices(0, pIndex);
+        if (!p.get(BACKGROUND)) {
+            surf.setColorIndices(0, cIndex);
+            if (normals != null) {
+                surf.setCapability(IndexedLineStripArray.ALLOW_NORMAL_READ);
+                surf.setCapability(IndexedLineStripArray.ALLOW_NORMAL_WRITE);
+                surf.setNormalIndices(0, pIndex);
+            }
         }
         surfaces = new OpenShape3D();
         updateColors(p);
@@ -252,45 +267,41 @@ public class TubeGlyphs extends VisualizationModule
             for (int l = 0; l < gt.getNverts(); l += 2, ivert += 6)
                 for (int i = 0; i < 3; i++) {
                     float t = vn * tVerts[3 * l]     * v[i] + wn * tVerts[3 * l + 1] * w[i];
-                    verts[ivert + i]     = sn0 * t + coords[3 * k0 + i];
-                    verts[ivert + 3 + i] = sn1 * t + coords[3 * k1 + i];
-                    normals[ivert]         = 
-                    normals[ivert + 3 + i] = 
+                    verts[ivert + i]       = sn0 * t + coords[3 * k0 + i];
+                    verts[ivert + 3 + i]   = sn1 * t + coords[3 * k1 + i];
+                    normals[ivert + i]     =
+                    normals[ivert + 3 + i] =
                             vn * tNormals[3 * l] * v[i] + wn * tNormals[3 * l + 1] * w[i];
                 }
         }
         surf.setCoordinates(0, verts);
-        if (normals != null)
+        if (!pc.get(BACKGROUND) && normals != null)
             surf.setNormals(0, normals);
     }
 
     public void updateColors(Parameters p)
     {
+        app = new OpenAppearance();
+        app.setColoringAttributes(new ColoringAttributes(bgrF[0], bgrF[1], bgrF[2], 0));
         if (colors == null || 6 * nGlyphs != colors.length)
             colors = new byte[6 * nGlyphs];
         if (p.get(BACKGROUND)) {
-            app = new OpenAppearance();
-            app.setColoringAttributes(new ColoringAttributes(1.f, 1.f, 1.f, 0));
+            app.setMaterial(null);
             app.setPolygonAttributes(new PolygonAttributes(
                     PolygonAttributes.POLYGON_FILL,
                     PolygonAttributes.CULL_FRONT, 0.f, true));
-            for (int i = 0; i < colors.length; i++)
-                colors[i] = 0;
         } else {
             OpenMaterial mat = new OpenMaterial();
             mat.setDiffuseColor(renderingParams.getDiffuseColor());
             mat.setShininess(15.f);
             mat.setColorTarget(OpenMaterial.AMBIENT_AND_DIFFUSE);
-            app = new OpenAppearance();
             app.setMaterial(mat);
-            app.setColoringAttributes(new ColoringAttributes(1.f, 1.f, 1.f, 0));
-            PolygonAttributes pattr = new PolygonAttributes(
+            app.setPolygonAttributes(new PolygonAttributes(
                     PolygonAttributes.POLYGON_FILL,
-                    PolygonAttributes.CULL_NONE, 0.f, true);
-            app.setPolygonAttributes(pattr);
+                    PolygonAttributes.CULL_NONE, 0.f, true));
             colors = ColorMapper.mapColorsIndexed(inField, dataMappingParams, glyphV, dataMappingParams.getDefaultColor(), colors);
+            surf.setColors(0, colors);
         }
-        surf.setColors(0, colors);
         surfaces.setAppearance(app);
     }
 
@@ -298,8 +309,11 @@ public class TubeGlyphs extends VisualizationModule
     {
         for (int s = 0, ivert = 0; s < inField.getNCellSets(); s++) {
             CellArray seg = inField.getCellSet(s).getBoundaryCellArray(CellType.SEGMENT);
-            if (seg == null)
-                continue;
+            if (seg == null || seg.getNCells() == 0) {
+                seg = inField.getCellSet(s).getCellArray(CellType.SEGMENT);
+                if (seg == null || seg.getNCells() == 0)
+                    continue;
+            }
             int[] segNodes = seg.getNodes();
             for (int k = 0; k < seg.getNCells(); k++, ivert += 2) {
                 glyphV[ivert] = segNodes[2 * k];
@@ -391,9 +405,9 @@ public class TubeGlyphs extends VisualizationModule
                 isDifferentComponent = !(component == newComponent);
                 component = newComponent;
             }
-            
+
             createTubeGlyphs(p);
-            
+
             if (isDifferentField || isFromVNA()) {
                 dataMappingParams.getColorMap0().getComponentRange().setContainer(inField);//setComponentSchema(inField.getSchema());
                 dataMappingParams.getColorMap1().getComponentRange().setContainer(inField);//setComponentSchema(inField.getSchema());

@@ -39,6 +39,7 @@
 
 package pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs;
 
+import pl.edu.icm.visnow.lib.utils.text.GlyphsObject;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -82,7 +83,6 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
                     glyphObj.update(inField, params);
             }
         });
-        glyphObj.setParent(this);
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -116,7 +116,7 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
                     params.getDownsizeParams().setFieldData(inField.getNNodes(), ((RegularField)inField).getDims());
                 else
                     params.getDownsizeParams().setFieldData(inField.getNNodes(), null);
-                params.getThreshold().setContainer(inField);
+                params.getValidComponentRange().setContainer(inField);
                 ui.setInData(inField, dataMappingParams);
                 params.setChange(Params.COUNT_CHANGED);
             } else

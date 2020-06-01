@@ -47,6 +47,7 @@ import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import pl.edu.icm.jscic.CellSet;
+import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
@@ -206,8 +207,8 @@ public class LineProbe extends OutFieldVisualizationModule
         int nGraphs = graphs.getDisplays().size();
         int[] maxGraphs = graphs.maxGraphCount();
         canAddProbe = 
-            (probesPosition != TOP && probesPosition != BOTTOM || nGraphs < maxGraphs[0]) &&
-            (probesPosition != LEFT && probesPosition != RIGHT || nGraphs < maxGraphs[1]);
+            (probesPosition != TOP  && probesPosition != BOTTOM || nGraphs < maxGraphs[0]) &&
+            (probesPosition != LEFT && probesPosition != RIGHT  || nGraphs < maxGraphs[1]);
         computeUI.enableAddGraph(probeReady && canAddProbe);
     }
     
@@ -279,10 +280,11 @@ public class LineProbe extends OutFieldVisualizationModule
                     refreshDisplay();
                     break;
                 case PROBE_TYPE_STRING:
-                    if (geometricProbe != null && parameters.get(PROBE_TYPE) == GEOMETRIC) 
+                    if (geometricProbe != null && parameters.get(PROBE_TYPE) == GEOMETRIC)
                         currentProbe = geometricProbe;
-                    else 
-                        currentProbe = indexProbe;
+                    else if (indexProbe != null)
+                        currentProbe = indexProbe; 
+                    currentProbe.setDataMappingParams(dataMappingParams);
                     currentProbeGlyph = currentProbe.getGlyphGeometry();
                     doOutput();
                     break;
@@ -393,7 +395,7 @@ public class LineProbe extends OutFieldVisualizationModule
             setOutputValue("accumulatedOutField", null);
         else {
             ArrayList<ProbeDisplay> shownGraphs = graphs.getDisplays();
-            IrregularField outIrregularField  = null;
+            outIrregularField  = null;
             for (int i = 0; i < shownGraphs.size(); i++)
                 outIrregularField = MergeIrregularField.merge(outIrregularField, 
                                                       shownGraphs.get(i).getField(), i, false, true);
@@ -407,6 +409,7 @@ public class LineProbe extends OutFieldVisualizationModule
         show();
         if (currentProbeGlyph.getParent() == null)
             outObj.addNode(currentProbeGlyph);
+        currentProbe.setDataMappingParams(dataMappingParams);
         outObj.addGeometry2D(graphsGeometry);
     }
 
@@ -446,7 +449,7 @@ public class LineProbe extends OutFieldVisualizationModule
                     for (CellSet cs : ((IrregularField)inField).getCellSets()) 
                         cs.addGeometryData(inField.getCoords(0));
                 validateParamsAndSetSmart(true);
-                
+                dataMappingParams.setInData(newField, (DataContainer)null);
                 if (inField instanceof RegularField) {
                     indexProbe = new IndexProbe1D();
                     indexProbe.setInData(inField, dataMappingParams);

@@ -173,6 +173,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         } else {
             coordsChanged = true;
         }
+        if (inField.getTrueNSpace() == 2)
+            renderingParams.setShadingMode(RenderingParams.UNSHADED);
         super.setField(inField);
         normals = inField.getNormals() == null ? null : inField.getNormals();
         return true;
@@ -1052,7 +1054,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             outObj2DStruct.addChild(boxStruct);
         }
 
-        bgrColor = new Color3f(renderingParams.getBackgroundColor());
+        bgrColor = ColorMapper.convertColorToColor3f(renderingParams.getBackgroundColor());
         if (renderingParams.getShadingMode() == RenderingParams.BACKGROUND) {
             appearance.getColoringAttributes().setColor(bgrColor);
             appearance.getMaterial().setDiffuseColor(bgrColor);
@@ -1178,10 +1180,10 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         @Override
         public void colorChoosen(ColorEvent e)
         {
-            bgrColor = new Color3f(e.getSelectedColor());
+            bgrColor = ColorMapper.convertColorToColor3f(e.getSelectedColor());
             if (renderingParams.getShadingMode() == RenderingParams.BACKGROUND) {
                 renderingParams.setDiffuseColor(bgrColor);
-                renderingParams.setColor(bgrColor.get());
+                renderingParams.setColor(ColorMapper.convertColor3fToColor(bgrColor));
                 if (appearance != null) {
                     if (appearance.getColoringAttributes() != null)
                         appearance.getColoringAttributes().setColor(bgrColor);

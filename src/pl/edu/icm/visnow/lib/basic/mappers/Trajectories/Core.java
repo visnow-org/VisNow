@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -42,7 +42,6 @@ import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
 import java.util.ArrayList;
-import pl.edu.icm.jscic.cells.Cell;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -95,7 +94,7 @@ public class Core
     {
         this.params = params;
     }
-    
+
     public LogicLargeArray getMaskTimeSlice(Field field, int node)
     {
         if (!field.hasMask())
@@ -121,23 +120,36 @@ public class Core
         int nFrames = endFrame - startFrame + 1;
 
         int inNNodes = (int) inField.getNNodes();
-        int outNNodes = nFrames * inNNodes;
-        int outNCells = (nFrames - 1) * inNNodes;
+        float ratio = (float)params.getPreferredSize() / inNNodes;
+        int nOut = (int)(ratio * inNNodes) + 1;
+        long[] ind = new long[nOut];
+        int nTrajects = 0;
+        for (long i = 0; i < inNNodes && nTrajects < nOut; i++)
+            if (Math.random() < ratio) {
+                ind[nTrajects] = i;
+                nTrajects += 1;
+            }
+        if (nTrajects == 0) {
+            ind[nTrajects] = (int)(Math.random() * inNNodes);
+            nTrajects = 1;
+        }
+        int outNNodes = nFrames * nTrajects;
+        int outNCells = (nFrames - 1) * nTrajects;
 
         ArrayList<DataArray> comps = new ArrayList<DataArray>();
 
         for (int c = 0; c < inField.getNComponents(); c++) {
             int veclen = inField.getComponent(c).getVectorLength();
-            LargeArray bData = LargeArrayUtils.create(inField.getComponent(c).getRawArray().getType(), nFrames * inNNodes * veclen, false);
+            LargeArray bData = LargeArrayUtils.create(inField.getComponent(c).getRawArray().getType(), nFrames * nTrajects * veclen, false);
             for (int n = 0; n < nFrames; n++) {
                 inField.getComponent(c).setCurrentTime(inField.getComponent(c).getTime(n));
                 LargeArray inDataB = inField.getComponent(c).getRawArray();
-                for (int i = 0; i < inNNodes; i++) {
+                for (int i = 0; i < nTrajects; i++) {
                     if (veclen == 1) {
-                        bData.set(i * nFrames + n, inDataB.get(i));
+                        bData.set(i * nFrames + n, inDataB.get(ind[i]));
                     } else {
                         for (int m = 0; m < veclen; m++) {
-                            bData.set(i * nFrames * veclen + n * veclen + m, inDataB.get(i * veclen + m));
+                            bData.set(i * nFrames * veclen + n * veclen + m, inDataB.get(ind[i] * veclen + m));
                         }
                     }
                 }
@@ -145,29 +157,26 @@ public class Core
             comps.add(DataArray.create(bData, veclen, inField.getComponent(c).getName()));
             inField.getComponent(c).setCurrentTime(inField.getComponent(c).getStartTime());
         }
-
-        float[] coords = new float[inNNodes * nFrames * 3];
-        for (int i = 0; i < inNNodes; i++) {
-
-            float[] trj = inField.getTrajectory(i).getData();
-
-            if (nFrames == inNFrames) {
-
-                System.arraycopy(trj, 0, coords, nFrames * 3 * i, trj.length);
-
-            } else {
-
-                for (int n = 0; n < nFrames; n++) {
-                    for (int m = 0; m < 3; m++) {
-                        coords[i * nFrames * 3 + 3 * n + m] = trj[(n + startFrame - 1) * 3 + m];
-                    }
-                }
-            }
-
+        float[] times = new float[nTrajects * nFrames];
+        for (int n = 0; n < nFrames; n++) {
+            float t = inField.getCoords().getTime(n + startFrame);
+            for (int i = 0; i < nTrajects; i++)
+                times[i * nFrames + n] = t;
         }
 
-        int[] cells = new int[2 * outNCells]; //2 * (nFrames-1) * inNNodes
-        for (int i = 0, l = 0; i < inNNodes; i++) {
+
+        float[] coords = new float[nTrajects * nFrames * 3];
+        for (int i = 0; i < nTrajects; i++) {
+            float[] trj = inField.getTrajectory(ind[i]).getData();
+            for (int n = 0; n < nFrames; n++) {
+                for (int m = 0; m < 3; m++) {
+                    coords[i * nFrames * 3 + 3 * n + m] = trj[(n + startFrame - 1) * 3 + m];
+                }
+            }
+        }
+
+        int[] cells = new int[2 * outNCells]; //2 * (nFrames-1) * nTrajects;
+        for (int i = 0, l = 0; i < nTrajects; i++) {
             for (int n = 0; n < nFrames - 1; n++, l += 2) {
                 cells[l] = i * nFrames + n;
                 cells[l + 1] = i * nFrames + n + 1;
@@ -177,6 +186,7 @@ public class Core
         outField = new IrregularField(outNNodes);
         outField.setCurrentCoords(new FloatLargeArray(coords));
         CellSet cellSet = new CellSet(inField.getName() + "_trajectories");
+        outField.addComponent(DataArray.create(times, 1, "time"));
         for (int i = 0; i < comps.size(); i++) {
             outField.addComponent(comps.get(i));
         }

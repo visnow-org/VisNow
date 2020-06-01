@@ -661,6 +661,11 @@ public class ReadRawComputeUI extends javax.swing.JPanel
     private javax.swing.JPanel zPanel;
     // End of variables declaration//GEN-END:variables
 
+    void activateOpenDialog()
+    {
+        browseButtonActionPerformed(null);
+    }
+    
     public static void main(String[] args)
     {
         VisNow.initLogging(true);

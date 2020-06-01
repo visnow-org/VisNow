@@ -22,13 +22,14 @@ public class SectionPanelTestFrame extends javax.swing.JFrame
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
 
         sectionPanel1 = new pl.edu.icm.visnow.gui.widgets.SectionPanel();
         jPanel1 = new javax.swing.JPanel();
         jButton3 = new javax.swing.JButton();
         jButton4 = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -37,6 +38,21 @@ public class SectionPanelTestFrame extends javax.swing.JFrame
 
         jButton4.setText("jButton4");
         jPanel1.add(jButton4);
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        jPanel1.add(jScrollPane1);
 
         sectionPanel1.add(jPanel1, java.awt.BorderLayout.CENTER);
 
@@ -63,6 +79,8 @@ public class SectionPanelTestFrame extends javax.swing.JFrame
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
     private pl.edu.icm.visnow.gui.widgets.SectionPanel sectionPanel1;
     // End of variables declaration//GEN-END:variables
 }

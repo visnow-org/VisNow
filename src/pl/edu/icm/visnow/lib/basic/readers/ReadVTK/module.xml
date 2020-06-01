@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <module name="VTK file reader" class="ReadVTK">
+    <reader datatype="VTK file"/>
     <description value="Reads VTK files."/>
     <outputs>
         <output name="outRegularField" type="pl.edu.icm.visnow.lib.types.VNRegularField">

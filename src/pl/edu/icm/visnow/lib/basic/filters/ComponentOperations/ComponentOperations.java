@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -39,9 +39,9 @@ package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
 import java.util.Arrays;
 import java.util.Vector;
 import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
@@ -57,6 +57,7 @@ import static pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentO
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
@@ -247,12 +248,20 @@ public class ComponentOperations extends OutFieldVisualizationModule
                 if (inField instanceof RegularField) {
                     outField = ((RegularField) inField).cloneShallow();
                     outField.removeComponents();
-                    outRegularField = (RegularField) outField;
+                    outRegularField   = (RegularField) outField;
+                    outPointField     = null;
+                    outIrregularField = null;
+                } else if (inField instanceof PointField) {
+                    outField = ((PointField) inField).cloneShallow();
+                    outField.removeComponents();
+                    outRegularField   = null;
+                    outPointField     = (PointField) outField;
                     outIrregularField = null;
                 } else {
                     outField = ((IrregularField) inField).cloneShallow();
                     outField.removeComponents();
                     outRegularField = null;
+                    outPointField     = null;
                     outIrregularField = (IrregularField) outField;
                 }
                 if (p.get(USE_COORDS)) {
@@ -269,6 +278,8 @@ public class ComponentOperations extends OutFieldVisualizationModule
                 coreComplex.update();
 
                 if (inField instanceof RegularField) {
+                    setOutputValue("pointOutField", null);
+                    setOutputValue("irregularOutField", null);
                     if(outRegularField.getNComponents() > 0) {
                         setOutputValue("regularOutField", new VNRegularField(outRegularField));
                     }
@@ -277,9 +288,20 @@ public class ComponentOperations extends OutFieldVisualizationModule
                         outField = null;
                         setOutputValue("regularOutField", null);
                     }
+                } else if (inField instanceof PointField) {
+                    setOutputValue("regularOutField", null);
                     setOutputValue("irregularOutField", null);
+                    if(outPointField.getNComponents() > 0) {
+                        setOutputValue("pointOutField", new VNPointField(outPointField));
+                    }
+                    else {
+                        outPointField = null;
+                        outField = null;
+                        setOutputValue("pointOutField", null);
+                    }
                 } else if (inField instanceof IrregularField) {
                     setOutputValue("regularOutField", null);
+                    setOutputValue("pointOutField", null);
                     if(outIrregularField.getNComponents() == 0) {
                         boolean componentExists = false;
                         for (CellSet cellSet : ((IrregularField) outIrregularField).getCellSets())

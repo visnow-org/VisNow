@@ -42,6 +42,7 @@ package pl.edu.icm.visnow.geometries.objects;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
 import org.apache.log4j.Logger;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
@@ -62,7 +63,7 @@ public class RegularField3DOutline extends OpenBranchGroup
 
     protected int nLineStrips = 0;
     protected int[] dims = null;
-    protected float[] coords = null;
+    protected FloatLargeArray coords = null;
     protected int[] lineStripCounts = null;
     protected float[] boxVerts = null;
 
@@ -80,7 +81,7 @@ public class RegularField3DOutline extends OpenBranchGroup
         if (inField == null || inField.getDims() == null || inField.getDims().length != 3)
             return false;
         dims = inField.getDims();
-        coords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
+        coords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords();
         this.field = inField;
         makeOutlineBox();
         return true;
@@ -88,77 +89,78 @@ public class RegularField3DOutline extends OpenBranchGroup
 
     private void updateBoxCoords()
     {
+        long[] lDims = field.getLDims();
         boolean detach = postdetach();
         if (coords == null) {
             float[][] af = field.getAffine();
             for (int i = 0; i < 3; i++) {
                 boxVerts[i] = af[3][i];
-                boxVerts[i + 3] = af[3][i] + (dims[0] - 1) * af[0][i];
-                boxVerts[i + 6] = af[3][i] + (dims[1] - 1) * af[1][i];
-                boxVerts[i + 9] = af[3][i] + (dims[1] - 1) * af[1][i] + (dims[0] - 1) * af[0][i];
-                boxVerts[i + 12] = af[3][i] + (dims[2] - 1) * af[2][i];
-                boxVerts[i + 15] = af[3][i] + (dims[2] - 1) * af[2][i] + (dims[0] - 1) * af[0][i];
-                boxVerts[i + 18] = af[3][i] + (dims[2] - 1) * af[2][i] + (dims[1] - 1) * af[1][i];
-                boxVerts[i + 21] = af[3][i] + (dims[2] - 1) * af[2][i] + (dims[1] - 1) * af[1][i] + (dims[0] - 1) * af[0][i];
+                boxVerts[i + 3] = af[3][i] + (lDims[0] - 1) * af[0][i];
+                boxVerts[i + 6] = af[3][i] + (lDims[1] - 1) * af[1][i];
+                boxVerts[i + 9] = af[3][i] + (lDims[1] - 1) * af[1][i] + (lDims[0] - 1) * af[0][i];
+                boxVerts[i + 12] = af[3][i] + (lDims[2] - 1) * af[2][i];
+                boxVerts[i + 15] = af[3][i] + (lDims[2] - 1) * af[2][i] + (lDims[0] - 1) * af[0][i];
+                boxVerts[i + 18] = af[3][i] + (lDims[2] - 1) * af[2][i] + (lDims[1] - 1) * af[1][i];
+                boxVerts[i + 21] = af[3][i] + (lDims[2] - 1) * af[2][i] + (lDims[1] - 1) * af[1][i] + (lDims[0] - 1) * af[0][i];
             }
         } else {
             int k = 0;
-            int l = 0, s = 3;
+            long l = 0, s = 3;
             
             // i0 axis edges
-            for (int i = 0; i < dims[0]; i++, l += s)
+            for (int i = 0; i < lDims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * dims[0] * (dims[1] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * lDims[0] * (lDims[1] - 1);
+            for (int i = 0; i < lDims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * dims[0] * dims[1] * (dims[2] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * lDims[0] * lDims[1] * (lDims[2] - 1);
+            for (int i = 0; i < lDims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * dims[0] * dims[1] * (dims[2] - 1) + 3 * dims[0] * (dims[1] - 1);
-            for (int i = 0; i < dims[0]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * lDims[0] * lDims[1] * (lDims[2] - 1) + 3 * lDims[0] * (lDims[1] - 1);
+            for (int i = 0; i < lDims[0]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
+                    boxVerts[k] = coords.getFloat(l + j);
 
             // i1 axis edges
-            s = 3 * dims[0];
+            s = 3 * lDims[0];
             l = 0;
-            for (int i = 0; i < dims[1]; i++, l += s)
+            for (int i = 0; i < lDims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * (dims[0] - 1);
-            for (int i = 0; i < dims[1]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * (lDims[0] - 1);
+            for (int i = 0; i < lDims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * dims[0] * dims[1] * (dims[2] - 1);
-            for (int i = 0; i < dims[1]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * lDims[0] * lDims[1] * (lDims[2] - 1);
+            for (int i = 0; i < lDims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * dims[0] * dims[1] * (dims[2] - 1) + 3 * (dims[0] - 1);
-            for (int i = 0; i < dims[1]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * lDims[0] * lDims[1] * (lDims[2] - 1) + 3 * (lDims[0] - 1);
+            for (int i = 0; i < lDims[1]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
+                    boxVerts[k] = coords.getFloat(l + j);
 
             // i2 axis edges
-            s = 3 * dims[0] * dims[1];
+            s = 3 * lDims[0] * lDims[1];
             l = 0;
-            for (int i = 0; i < dims[2]; i++, l += s)
+            for (int i = 0; i < lDims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * (dims[0] - 1);
-            for (int i = 0; i < dims[2]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * (lDims[0] - 1);
+            for (int i = 0; i < lDims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * dims[0] * (dims[1] - 1);
-            for (int i = 0; i < dims[2]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * lDims[0] * (lDims[1] - 1);
+            for (int i = 0; i < lDims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
-            l = 3 * dims[0] * (dims[1] - 1) + 3 * (dims[0] - 1);
-            for (int i = 0; i < dims[2]; i++, l += s)
+                    boxVerts[k] = coords.getFloat(l + j);
+            l = 3 * lDims[0] * (lDims[1] - 1) + 3 * (lDims[0] - 1);
+            for (int i = 0; i < lDims[2]; i++, l += s)
                 for (int j = 0; j < 3; j++, k++)
-                    boxVerts[k] = coords[l + j];
+                    boxVerts[k] = coords.getFloat(l + j);
         }
         box.setCoordinates(0, boxVerts);
         if (detach)
