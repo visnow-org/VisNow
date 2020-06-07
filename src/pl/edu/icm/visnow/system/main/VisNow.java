@@ -1234,9 +1234,9 @@ public class VisNow {
     private static final SplashScreen SPLASH = SplashScreen.getSplashScreen();
     private static Rectangle SPLASH_RECT = new Rectangle(0, 0, 100, 50);
 
-    static final Color PROGRESS_BGR = new Color(100, 0, 0);
-    static final Color PROGRESS_COMPLETED_BGR = new Color(0, 0, 100);
-    static final Color PROGRESS_FGR = new Color(220, 220, 220);
+    static final Color PROGRESS_BGR = new Color(100, 10, 10);
+    static final Color PROGRESS_COMPLETED_BGR = new Color(10, 10, 80);
+    static final Color PROGRESS_FGR = new Color(200, 200, 200);
 
     static
     {
@@ -1244,10 +1244,10 @@ public class VisNow {
             SPLASH_RECT = SPLASH.getBounds();
     }
 
-    static final int PROGRESS_BAR_X_MARGIN = 1;
-    static final int PROGRESS_BAR_Y_MARGIN = 1;
-    static final int PROGRESS_FONT_SIZE = 14;
-    static final int PROGRESS_V_MARGIN  = 4;
+    static final int PROGRESS_BAR_X_MARGIN = 0;
+    static final int PROGRESS_BAR_Y_MARGIN = 0;
+    static final int PROGRESS_FONT_SIZE = 16;
+    static final int PROGRESS_V_MARGIN  = 5;
     static final int PROGRESS_BAR_HEIGHT = PROGRESS_FONT_SIZE + 2 * PROGRESS_V_MARGIN;
     static final int PROGRESS_TEXT_X_POSITION = 10;
     static final int PROGRESS_TEXT_Y_MARGIN = PROGRESS_BAR_Y_MARGIN + PROGRESS_V_MARGIN + 2;
