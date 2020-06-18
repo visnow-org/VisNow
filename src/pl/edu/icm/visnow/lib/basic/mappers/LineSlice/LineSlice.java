@@ -100,10 +100,12 @@ public class LineSlice extends OutFieldVisualizationModule
 
         private final int iThread;
         private final int nThreads;
+        private final DataArray[] out;
         long n, start, step;
 
         public SliceArray(int iThread, int nThreads,
-                          long n, long start, long step)
+                          long n, long start, long step,
+                          DataArray[] out)
         {
             this.iThread = iThread;
             this.nThreads = nThreads;
@@ -111,6 +113,8 @@ public class LineSlice extends OutFieldVisualizationModule
             this.n = n;
             this.start = start;
             this.step = step;
+
+            this.out = out;
         }
 
         @Override
@@ -125,8 +129,8 @@ public class LineSlice extends OutFieldVisualizationModule
                     continue;
                 TimeData timeData = data.getTimeData();
                 int veclen = data.getVectorLength();
-                DataArray outDa = DataArray.create(data.getType(), n, veclen, 
-                                                   data.getName(), data.getUnit(), 
+                DataArray outDa = DataArray.create(data.getType(), n, veclen,
+                                                   data.getName(), data.getUnit(),
                                                    data.getUserData());
                 for (int iStep = 0; iStep < timeData.getNSteps(); iStep++) {
                     LargeArray inData = timeData.getValue(timeData.getTime(iStep));
@@ -142,7 +146,7 @@ public class LineSlice extends OutFieldVisualizationModule
                 if (outDa != null) {
                     outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
                     synchronized (outRegularField) {
-                        outRegularField.addComponent(outDa);
+                        out[idata] = outDa;
                     }
                 }
             }
@@ -249,15 +253,15 @@ public class LineSlice extends OutFieldVisualizationModule
                 outRegularField.setCoords(outCoords, 0);
             }
 
-            int nThreads
-                = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+            DataArray[] sortedData = new DataArray[inField.getNComponents()];
+            int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
             if (nThreads > inField.getNComponents())
                 nThreads = inField.getNComponents();
             Thread[] workThreads = new Thread[nThreads];
             for (int iThread = 0; iThread < nThreads; iThread++) {
                 workThreads[iThread]
                     = new Thread(new SliceArray(iThread, nThreads,
-                                                n, start, step));
+                                                n, start, step, sortedData));
                 workThreads[iThread].start();
             }
             for (Thread workThread : workThreads)
@@ -265,7 +269,8 @@ public class LineSlice extends OutFieldVisualizationModule
                     workThread.join();
                 } catch (InterruptedException e) {
                 }
-
+            for (int i = 0; i < sortedData.length; i++)
+                outRegularField.addComponent(sortedData[i]);
             updateMinMax();
             setOutputValue("outField", new VNRegularField(outRegularField));
         }
