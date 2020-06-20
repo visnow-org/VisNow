@@ -64,9 +64,9 @@ public abstract class MultiDisplay
     protected boolean xSort = false;
     protected boolean pointerLine = true;
     protected Position probesPosition = RIGHT;
-    
+
     protected int windowWidth = 500, windowHeight = 500;
-    
+
     protected ArrayList<ProbeDisplay> displays = new ArrayList<>();
     protected IrregularField mergedField = null;
     protected float[] minima, maxima;
@@ -83,11 +83,11 @@ public abstract class MultiDisplay
     protected float relativeFontHeight = .02f;
 
     abstract public void addDisplay(IrregularField field);
-    
+
     public void updateTimeRange()
     {
     }
-    
+
     public void removeDisplay(ProbeDisplay pickedGraph)
     {
         if (displays.isEmpty())
@@ -97,7 +97,7 @@ public abstract class MultiDisplay
         displays.remove(pickedGraph);
         computeMergedField();
     }
-    
+
     public void clearDisplays()
     {
         displays.clear();
@@ -112,15 +112,15 @@ public abstract class MultiDisplay
         exponents = null;
         mergedField = null;
     }
-    
+
     public ProbeDisplay getSelection()
     {
-        for (ProbeDisplay display : displays) 
+        for (ProbeDisplay display : displays)
             if (display.isSelected())
                 return display;
         return null;
     }
-    
+
     public void sort()
     {
         Collections.sort(displays);
@@ -129,21 +129,21 @@ public abstract class MultiDisplay
     public void setProbesPosition(Position probePosition)
     {
         this.probesPosition = probePosition;
-        for (ProbeDisplay display : displays) 
+        for (ProbeDisplay display : displays)
             display.setProbesPosition(probesPosition);
     }
-    
+
     public void setPointerLine(boolean pointerLine) {
         this.pointerLine = pointerLine;
-        for (ProbeDisplay display : displays) 
+        for (ProbeDisplay display : displays)
             display.setPointerLine(pointerLine);
     }
-    
+
     public ArrayList<ProbeDisplay> getDisplays()
     {
         return displays;
     }
-    
+
     protected void computeMergedField()
     {
         mergedField = null;
@@ -153,12 +153,12 @@ public abstract class MultiDisplay
             mergeCounter += 1;
         }
     }
-    
+
     public IrregularField getMergedField()
     {
         return mergedField;
     }
-    
+
     protected void initValueRanges(Field fld)
     {
         int nCmp = fld.getNComponents();
@@ -180,45 +180,45 @@ public abstract class MultiDisplay
             names[i] = da.getName();
         }
     }
-            
+
     protected void updateValueRanges()
     {
         for (int m = 0; m < displays.size(); m++) {
             Field fld = displays.get(m).getField();
-            if (m == 0) 
+            if (m == 0)
                 initValueRanges(fld);
             ValueRanges.updateValueRanges(fld, minima, maxima, mMinima, mMaxima,
-                                               pMinima, physMinima, coeffs, exponents);
+                                               pMinima, physMinima, coeffs, false);
         }
-        ValueRanges.updateExponentRanges(minima, maxima, mMinima, mMaxima, 
+        ValueRanges.updateExponentRanges(minima, maxima, mMinima, mMaxima,
                                          pMinima, physMinima, coeffs, exponents);
         updateTimeRange();
     }
-    
+
     public int[] maxGraphCount()
     {
         return new int[] {
             (windowWidth  - initMargin) / (graphAreaWidth  + gap),
             (windowHeight - initMargin) / (graphAreaHeight + gap),
         };
-    }    
+    }
 
     public void setInitMargin(int initMargin)
     {
         this.initMargin = initMargin;
     }
-    
+
     public void setGap(int gap)
     {
         this.gap = gap;
     }
-    
+
     public void clearSelection()
     {
-        for (ProbeDisplay display : displays) 
+        for (ProbeDisplay display : displays)
             display.setSelected(false);
     }
-    
+
     abstract public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);
 
     public float getStartTime()
@@ -230,5 +230,5 @@ public abstract class MultiDisplay
     {
         return endTime;
     }
-     
+
 }

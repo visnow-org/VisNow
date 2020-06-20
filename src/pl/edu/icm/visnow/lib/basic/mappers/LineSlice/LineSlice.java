@@ -145,9 +145,7 @@ public class LineSlice extends OutFieldVisualizationModule
 
                 if (outDa != null) {
                     outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-                    synchronized (outRegularField) {
-                        out[idata] = outDa;
-                    }
+                    out[idata] = outDa;
                 }
             }
         }
@@ -194,8 +192,7 @@ public class LineSlice extends OutFieldVisualizationModule
         } else {
             int[] outDims = new int[1];
             outDims[0] = dims[ax];
-            outField = new RegularField(outDims);
-            outRegularField = (RegularField) outField;
+            outRegularField = new RegularField(outDims);
             float[][] affine = inField.getAffine();
             float[][] sliceAffine = new float[4][3];
             for (int i = 0; i < 4; i++) {
@@ -257,6 +254,7 @@ public class LineSlice extends OutFieldVisualizationModule
             int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
             if (nThreads > inField.getNComponents())
                 nThreads = inField.getNComponents();
+//            new Thread(new SliceArray(0, 1, n, start, step, sortedData)).run();
             Thread[] workThreads = new Thread[nThreads];
             for (int iThread = 0; iThread < nThreads; iThread++) {
                 workThreads[iThread]
@@ -269,12 +267,19 @@ public class LineSlice extends OutFieldVisualizationModule
                     workThread.join();
                 } catch (InterruptedException e) {
                 }
-            for (int i = 0; i < sortedData.length; i++)
+            outField = outRegularField;
+            for (int i = 0; i < sortedData.length; i++) {
+                if (!parameters.get(RECALCULATE_MIN_MAX)) {
+                    DataArray inDA = inField.getComponent(i);
+                    sortedData[i].setPreferredRanges(
+                            inDA.getPreferredMinValue(),     inDA.getPreferredMaxValue(),
+                            inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue());
+                    sortedData[i].getSchema().setStatisticsComputed(true);
+                }
                 outRegularField.addComponent(sortedData[i]);
-            updateMinMax();
+            }
             setOutputValue("outField", new VNRegularField(outRegularField));
         }
-
         prepareOutputGeometry();
         show();
     }
@@ -318,7 +323,6 @@ public class LineSlice extends OutFieldVisualizationModule
             }
 
             notifyGUIs(p, isFromVNA() || dimChanged, false);
-
             update();
             prepareOutputGeometry();
             show();

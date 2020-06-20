@@ -46,6 +46,7 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
@@ -57,7 +58,7 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
-import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.EFFECTIVE_BGR_COLOR;
+import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.*;
 
 /**
  *
@@ -66,7 +67,6 @@ import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.EFFECTIVE_BGR_COL
 public class GraphObject extends VisualizationModule
 
 {
-
     protected GraphWorld graphWorld;
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
@@ -132,10 +132,20 @@ public class GraphObject extends VisualizationModule
             params.setWindowBgrColor(e.getSelectedColor());
         };
         params.addParameterChangelistener((String name) -> {
-            if (name.equalsIgnoreCase(EFFECTIVE_BGR_COLOR) && ui != null)
-                ui.updateEffectiveBgrColor();
-            if (inField == null)
-                return;
+            switch (name) {
+                case EFFECTIVE_BGR_COLOR:
+                    if (ui != null)
+                        ui.updateEffectiveBgrColor();
+                    if (inField == null)
+                        return;
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
+                    break;
+                case KEEP_PREFERRED_RANGES:
+                    updateDataExtents();
+                    update();
+                    break;
+            }
             if (outObj.getRenderingWindow() != null)
                 outObj.getRenderingWindow().refresh();
         });
@@ -188,12 +198,13 @@ public class GraphObject extends VisualizationModule
     private void updateDataExtents()
     {
         initValueRanges();
-        ValueRanges.updateValueRanges(inField, minima, maxima, mMinima, mMaxima,
-                                      pMinima, physMinima, coeffs, exponents);
+        ValueRanges.updateValueRanges(inField,
+                                      minima,  maxima,     mMinima, mMaxima,
+                                      pMinima, physMinima, coeffs,  params.keepPreferredRanges());
         ValueRanges.updateExponentRanges(minima, maxima, mMinima, mMaxima,
                                          pMinima, physMinima, coeffs, exponents);
-        graphWorld.setInData(minima, maxima, mMinima, mMaxima,
-                             pMinima, physMinima, coeffs, exponents);
+        graphWorld.setInData(minima,  maxima,     mMinima, mMaxima,
+                             pMinima, physMinima, coeffs,  exponents);
     }
 
     protected void update()
@@ -230,11 +241,8 @@ public class GraphObject extends VisualizationModule
                 params.setDrawPointCloud(true);
 
             if (updateUI || params.getDisplayedData() == null ||
-                            params.getDisplayedData().length == 0) {
-                System.out.println("updateUI = "+updateUI);
-                System.out.println("params.getDisplayedData() = " + params.getDisplayedData());
+                            params.getDisplayedData().length == 0)
                 ui.setInField(inField);
-            }
             graphWorld.setInField(inField);
             updateDataExtents();
             fromInput = false;

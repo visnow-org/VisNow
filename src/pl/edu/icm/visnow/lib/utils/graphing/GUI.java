@@ -207,6 +207,7 @@ public class GUI extends javax.swing.JPanel
         commonRangeBox = new javax.swing.JCheckBox();
         componentDisplayController = new pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController();
         pointCloudsBox = new javax.swing.JCheckBox();
+        preferredRangesCheckBox = new javax.swing.JCheckBox();
         timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         positionPanel = new javax.swing.JPanel();
         orientationCheckBox = new javax.swing.JCheckBox();
@@ -338,7 +339,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(valueRangeSlider, gridBagConstraints);
 
@@ -353,7 +354,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(commonRangeBox, gridBagConstraints);
 
@@ -377,10 +378,26 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 1, 0, 0);
         valuesPanel.add(pointCloudsBox, gridBagConstraints);
+
+        preferredRangesCheckBox.setSelected(true);
+        preferredRangesCheckBox.setText("use preferred ranges ");
+        preferredRangesCheckBox.setName("preferredRangesCheckBox"); // NOI18N
+        preferredRangesCheckBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                preferredRangesCheckBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        valuesPanel.add(preferredRangesCheckBox, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1102,6 +1119,12 @@ public class GUI extends javax.swing.JPanel
             params.setLineWidth(lineWidthSlider.getValue() / 20.f);
     }//GEN-LAST:event_lineWidthSliderStateChanged
 
+    private void preferredRangesCheckBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_preferredRangesCheckBoxActionPerformed
+    {//GEN-HEADEREND:event_preferredRangesCheckBoxActionPerformed
+        if (params != null)
+            params.setPreferredRanges(preferredRangesCheckBox.isSelected());
+    }//GEN-LAST:event_preferredRangesCheckBoxActionPerformed
+
     private void updateComponentTable()
     {
         if (params != null)
@@ -1170,6 +1193,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JCheckBox orientationCheckBox;
     private javax.swing.JCheckBox pointCloudsBox;
     private javax.swing.JPanel positionPanel;
+    private javax.swing.JCheckBox preferredRangesCheckBox;
     private javax.swing.JPanel presentationPanel;
     private javax.swing.JButton refreshButton;
     private javax.swing.JButton resetButton;

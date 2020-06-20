@@ -51,49 +51,56 @@ import pl.edu.icm.visnow.lib.utils.MantissaRange;
 public class ValueRanges {
     private ValueRanges()
     {
-        
+
     }
-            
-    public static final void updateValueRanges(Field inField, 
+
+    public static final void updateValueRanges(Field inField,
                                                float[] minima,  float[] maxima,
                                                float[] mMinima, float[] mMaxima,
-                                               float[] pMinima, float[] physMinima, 
-                                               float[] coeffs,  int[] exponents)
+                                               float[] pMinima, float[] physMinima,
+                                               float[] coeffs,  boolean keepPreferredRanges)
     {
         int nNodes = (int)inField.getNNodes();
         for (int i = 0; i < inField.getNComponents(); i++) {
             DataArray da = inField.getComponent(i);
+            float ct = da.getCurrentTime();
             if (da.isNumeric()) {
-                float ct = da.getCurrentTime();
-                for (float time : da.getTimeSeries()) {
-                    da.setCurrentTime(time);
-                    if (da.getVectorLength() == 1)
-                        for (int j = 0; j < nNodes; j++) {
-                            float v = da.getFloatElement(j)[0];
-                            maxima[i] = Math.max(v, maxima[i]);
-                            minima[i] = Math.min(v, minima[i]);
-                        }
-                    else {
-                        minima[i] = mMinima[i] = 0;
-                        float[] vns = da.getVectorNorms().getData();
-                        for (int j = 0; j < nNodes; j++) {
-                            float v = vns[j];
-                            maxima[i] = Math.max(v, maxima[i]);
+
+                if (keepPreferredRanges) {
+                    maxima[i] = (float)da.getPreferredMaxValue();
+                    minima[i] = (float)da.getPreferredMinValue();
+                }
+                else {
+                    for (float time : da.getTimeSeries()) {
+                        da.setCurrentTime(time);
+                        if (da.getVectorLength() == 1)
+                            for (int j = 0; j < nNodes; j++) {
+                                float v = da.getFloatElement(j)[0];
+                                maxima[i] = Math.max(v, maxima[i]);
+                                minima[i] = Math.min(v, minima[i]);
+                            }
+                        else {
+                            minima[i] = mMinima[i] = 0;
+                            float[] vns = da.getVectorNorms().getData();
+                            for (int j = 0; j < nNodes; j++) {
+                                float v = vns[j];
+                                maxima[i] = Math.max(v, maxima[i]);
+                            }
                         }
                     }
                 }
                 pMinima[i]    = (float)da.getPreferredMinValue();
                 physMinima[i] = (float)da.getPreferredPhysMinValue();
-                coeffs[i]     = (float)((da.getPreferredPhysMaxValue() - physMinima[i]) / 
+                coeffs[i]     = (float)((da.getPreferredPhysMaxValue() - physMinima[i]) /
                                         (da.getPreferredMaxValue() - pMinima[i]));
                 da.setCurrentTime(ct);
             }
         }
     }
-    
+
     public static final void updateExponentRanges(float[] minima,  float[] maxima,
                                                   float[] mMinima, float[] mMaxima,
-                                                  float[] pMinima, float[] physMinima, 
+                                                  float[] pMinima, float[] physMinima,
                                                   float[] coeffs,  int[] exponents)
     {
         for (int i = 0; i < minima.length; i++) {
