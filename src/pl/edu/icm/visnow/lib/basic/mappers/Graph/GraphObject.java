@@ -41,12 +41,13 @@ package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
+import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.FieldType;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.events.ColorEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
@@ -156,6 +157,21 @@ public class GraphObject extends VisualizationModule
         setPanel(ui);
     }
 
+    private boolean isGraphCompatible(Field x, Field y)
+    {
+        if ((x == null) || (y == null) ||x.getNComponents() != y.getNComponents() ||
+            (x.getType() == FieldType.FIELD_REGULAR && ((RegularField)x).getDimNum() == 1) !=
+            (y.getType() == FieldType.FIELD_REGULAR && ((RegularField)y).getDimNum() == 1))
+            return false;
+        for (int i = 0; i < x.getNComponents(); i++) {
+            DataArray dX = x.getComponent(i);
+            DataArray dY = y.getComponent(dX.getName());
+            if (dY == null || (dY.isNumeric() != dX.isNumeric()))
+                return false;
+        }
+        return true;
+    }
+
 
     protected void initValueRanges()
     {
@@ -235,7 +251,7 @@ public class GraphObject extends VisualizationModule
             Field in = ((VNField) getInputFirstValue("inField")).getField();
             if (in == null || in.isEmpty())
                 return;
-            boolean updateUI = inField == null || !inField.getSchema().isCompatibleWith(in.getSchema(), true);
+            boolean updateUI = inField == null || !isGraphCompatible(in, inField);
             inField = in;
             if (inField instanceof RegularField && ((RegularField)in).getDims().length != 1)
                 params.setDrawPointCloud(true);
