@@ -79,6 +79,11 @@ public class LineSlice extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
+                if (parameters.get(ADJUSTING)) {
+                    update();
+                    regularFieldGeometry.updateDataMap();
+                    regularFieldGeometry.updateCoords();
+                } else
                 startIfNotInQueue();
             }
         });
@@ -144,7 +149,8 @@ public class LineSlice extends OutFieldVisualizationModule
                 }
 
                 if (outDa != null) {
-                    outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+                    outDa.setPreferredRanges(data.getPreferredMinValue(),     data.getPreferredMaxValue(),
+                                             data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
                     out[idata] = outDa;
                 }
             }
@@ -160,6 +166,7 @@ public class LineSlice extends OutFieldVisualizationModule
             new Parameter<>(K_AXIS_VALUE, -1),
             new Parameter<>(SELECTED_AXIS, Axis.I),
             new Parameter<>(RECALCULATE_MIN_MAX, false),
+            new Parameter<>(ADJUSTING, false),
             new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2, 2})
         };
     }
@@ -254,7 +261,6 @@ public class LineSlice extends OutFieldVisualizationModule
             int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
             if (nThreads > inField.getNComponents())
                 nThreads = inField.getNComponents();
-//            new Thread(new SliceArray(0, 1, n, start, step, sortedData)).run();
             Thread[] workThreads = new Thread[nThreads];
             for (int iThread = 0; iThread < nThreads; iThread++) {
                 workThreads[iThread]
@@ -329,12 +335,4 @@ public class LineSlice extends OutFieldVisualizationModule
         }
     }
 
-    private void updateMinMax()
-    {
-        if (parameters.get(RECALCULATE_MIN_MAX) && outField != null) {
-            for (int i = 0; i < outField.getNComponents(); i++) {
-                outField.getComponent(i).recomputeStatistics();
-            }
-        }
-    }
 }

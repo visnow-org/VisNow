@@ -273,17 +273,20 @@ public class LineSliceGUI extends javax.swing.JPanel
 
     private void iSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_iSliderStateChanged
     {//GEN-HEADEREND:event_iSliderStateChanged
-        parameters.set(I_AXIS_VALUE, iSlider.getVal());
+        parameters.set(I_AXIS_VALUE, iSlider.getVal(),
+                       ADJUSTING, iSlider.isAdjusting());
     }//GEN-LAST:event_iSliderStateChanged
 
     private void jSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jSliderStateChanged
     {//GEN-HEADEREND:event_jSliderStateChanged
-        parameters.set(J_AXIS_VALUE, jSlider.getVal());
+        parameters.set(J_AXIS_VALUE, jSlider.getVal(),
+                       ADJUSTING, jSlider.isAdjusting());
     }//GEN-LAST:event_jSliderStateChanged
 
     private void kSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_kSliderStateChanged
     {//GEN-HEADEREND:event_kSliderStateChanged
-        parameters.set(K_AXIS_VALUE, kSlider.getVal());
+        parameters.set(K_AXIS_VALUE, kSlider.getVal(),
+                       ADJUSTING, kSlider.isAdjusting());
     }//GEN-LAST:event_kSliderStateChanged
 
     private enum UpdateMode
