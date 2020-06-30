@@ -284,6 +284,7 @@ public class LineSlice extends OutFieldVisualizationModule
                 notifyGUIs(p, isFromVNA() || dimChanged, false);
             }
         }
+        fromParams = false;
         update();
         setOutputValue("outField", new VNRegularField(outRegularField));
 //        if (!parameters.get(ADJUSTING))
