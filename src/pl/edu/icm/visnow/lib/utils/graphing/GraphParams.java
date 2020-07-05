@@ -54,9 +54,10 @@ public class GraphParams extends Parameters
         new Color(1.f, .5f, .5f), new Color(1.f, 1.f, .5f), new Color(.5f, 1.f, .5f),
         new Color(.5f, 1.f, 1.f), new Color(.5f, .5f, 1.f), new Color(1.f, .5f, 1.f),
         new Color(.8f, .8f, .8f)};
-    
+
     public static final String EXTENTS = "extents";
-    
+    public static final String KEEP_PREFERRED_RANGES = "keep preferred ranges";
+
     public static final String X_POS = "x position";
     public static final String Y_POS = "y position";
     public static final String LEGEND_X_POS = "legend x position";
@@ -89,7 +90,7 @@ public class GraphParams extends Parameters
     public static final String POINT_CLOUD = "point cloud";
     public static final String SHOW_TOOLTIP = "show tooltip";
     public static final String TOOLTIP_POSITION = "tooltip position";
-    
+
     private static final float DEFAULT_X =  .1f;
     private static final float DEFAULT_Y =  .95f;
     private static final float DEFAULT_WIDTH =  .2f;
@@ -97,37 +98,38 @@ public class GraphParams extends Parameters
     private static final float DEFAULT_T =  0.f;
 
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Float>(X_POS,                 ParameterType.dependent, DEFAULT_X),
-        new ParameterEgg<Float>(Y_POS,                 ParameterType.dependent, DEFAULT_Y),
-        new ParameterEgg<Float>(LEGEND_X_POS,          ParameterType.dependent, 1f),
-        new ParameterEgg<Float>(LEGEND_Y_POS,          ParameterType.dependent, 1f),
-        new ParameterEgg<Float>(GRAPH_WIDTH,           ParameterType.dependent, DEFAULT_WIDTH),
-        new ParameterEgg<Float>(GRAPH_HEIGHT,          ParameterType.dependent, DEFAULT_HEIGHT),
-        new ParameterEgg<Color>(COLOR,                 ParameterType.independent, Color.WHITE),
-        new ParameterEgg<Boolean>(COLOR_AUTO,          ParameterType.independent, true),
-        new ParameterEgg<Float>(BGR_TRANSP,            ParameterType.dependent, .5f),
-        new ParameterEgg<Color>(WINDOW_BGR_COLOR,      ParameterType.independent, Color.BLACK),
-        new ParameterEgg<Color>(USER_BGR_COLOR,        ParameterType.independent, Color.BLACK),
-        new ParameterEgg<Boolean>(AUTO_BACKGROUND,     ParameterType.independent, true),
-        new ParameterEgg<Float>(FONT_SIZE,             ParameterType.independent, .01f),
-        new ParameterEgg<Float>(LINE_WIDTH,            ParameterType.independent, 1.f),
-        new ParameterEgg<String>(TITLE,                ParameterType.independent, ""),
-        new ParameterEgg<Boolean>(SHOW_TITLE_IN_FRAME, ParameterType.independent, true),
-        new ParameterEgg<String>(ARGUMENT,             ParameterType.independent, ""),
-        new ParameterEgg<float[]>(ARGUMENT_RANGE,      ParameterType.dependent, null),
-        new ParameterEgg<DisplayedData[]>(DATA,        ParameterType.independent, null),
-        new ParameterEgg<Boolean>(COMMON_RANGE,        ParameterType.dependent, true),
-        new ParameterEgg<float[]>(VALUE_RANGE,         ParameterType.dependent, null),
-        new ParameterEgg<Float>(TIME,                  ParameterType.dependent, DEFAULT_T),
-        new ParameterEgg<Boolean>(POINT_CLOUD,         ParameterType.independent, false),
-        new ParameterEgg<Boolean>(ORIENTATION,         ParameterType.independent, false),
-        new ParameterEgg<Boolean>(REFRESH,             ParameterType.independent, false),
-        new ParameterEgg<Boolean>(DRAW_FRAME,          ParameterType.independent, false),
-        new ParameterEgg<Boolean>(FILL_RECT,           ParameterType.independent, true),
-        new ParameterEgg<Boolean>(UPDATE_ORIGIN,       ParameterType.independent, false),
-        new ParameterEgg<Boolean>(UPDATE_TOP,          ParameterType.independent, false),
-        new ParameterEgg<Boolean>(SHOW_TOOLTIP,        ParameterType.independent, false),
-        new ParameterEgg<int[]>(TOOLTIP_POSITION,      ParameterType.independent, new int[] {0, 0}),
+        new ParameterEgg<Float>(X_POS,                   ParameterType.dependent, DEFAULT_X),
+        new ParameterEgg<Float>(Y_POS,                   ParameterType.dependent, DEFAULT_Y),
+        new ParameterEgg<Float>(LEGEND_X_POS,            ParameterType.dependent, 1f),
+        new ParameterEgg<Float>(LEGEND_Y_POS,            ParameterType.dependent, 1f),
+        new ParameterEgg<Float>(GRAPH_WIDTH,             ParameterType.dependent, DEFAULT_WIDTH),
+        new ParameterEgg<Float>(GRAPH_HEIGHT,            ParameterType.dependent, DEFAULT_HEIGHT),
+        new ParameterEgg<Color>(COLOR,                   ParameterType.independent, Color.WHITE),
+        new ParameterEgg<Boolean>(COLOR_AUTO,            ParameterType.independent, true),
+        new ParameterEgg<Float>(BGR_TRANSP,              ParameterType.dependent, .5f),
+        new ParameterEgg<Color>(WINDOW_BGR_COLOR,        ParameterType.independent, Color.BLACK),
+        new ParameterEgg<Color>(USER_BGR_COLOR,          ParameterType.independent, Color.BLACK),
+        new ParameterEgg<Boolean>(AUTO_BACKGROUND,       ParameterType.independent, true),
+        new ParameterEgg<Float>(FONT_SIZE,               ParameterType.independent, .01f),
+        new ParameterEgg<Float>(LINE_WIDTH,              ParameterType.independent, 1.f),
+        new ParameterEgg<String>(TITLE,                  ParameterType.independent, ""),
+        new ParameterEgg<Boolean>(SHOW_TITLE_IN_FRAME,   ParameterType.independent, true),
+        new ParameterEgg<String>(ARGUMENT,               ParameterType.independent, ""),
+        new ParameterEgg<float[]>(ARGUMENT_RANGE,        ParameterType.dependent, null),
+        new ParameterEgg<DisplayedData[]>(DATA,          ParameterType.independent, null),
+        new ParameterEgg<Boolean>(COMMON_RANGE,          ParameterType.dependent, true),
+        new ParameterEgg<Boolean>(KEEP_PREFERRED_RANGES, ParameterType.independent, true),
+        new ParameterEgg<float[]>(VALUE_RANGE,           ParameterType.dependent, null),
+        new ParameterEgg<Float>(TIME,                    ParameterType.dependent, DEFAULT_T),
+        new ParameterEgg<Boolean>(POINT_CLOUD,           ParameterType.independent, false),
+        new ParameterEgg<Boolean>(ORIENTATION,           ParameterType.independent, false),
+        new ParameterEgg<Boolean>(REFRESH,               ParameterType.independent, false),
+        new ParameterEgg<Boolean>(DRAW_FRAME,            ParameterType.independent, false),
+        new ParameterEgg<Boolean>(FILL_RECT,             ParameterType.independent, true),
+        new ParameterEgg<Boolean>(UPDATE_ORIGIN,         ParameterType.independent, false),
+        new ParameterEgg<Boolean>(UPDATE_TOP,            ParameterType.independent, false),
+        new ParameterEgg<Boolean>(SHOW_TOOLTIP,          ParameterType.independent, false),
+        new ParameterEgg<int[]>(TOOLTIP_POSITION,        ParameterType.independent, new int[] {0, 0}),
     };
 
     public GraphParams()
@@ -136,20 +138,20 @@ public class GraphParams extends Parameters
         setValue(DATA, new DisplayedData[]{new DisplayedData(0, Color.WHITE)});
         setValue(ARGUMENT, "index");
         setValue(ARGUMENT_RANGE, new float[]{0, 100});
-        
+
         setValue(COMMON_RANGE, false);
         setValue(VALUE_RANGE, new float[]{0, 100});
     }
-    
+
 /**
- * x coordinate of lower left graph area corner relative to the window 
+ * x coordinate of lower left graph area corner relative to the window
  * @return x coordinate of lower left graph area corner
  */
     public float getXPosition()
     {
         return (Float) getValue(X_POS);
     }
-    
+
 /**
  * Setter for graph area position
  * @param x new x coordinate of lower left graph area corner relative to the window
@@ -159,9 +161,9 @@ public class GraphParams extends Parameters
         setValue(X_POS, x);
         fireParameterChanged(EXTENTS);
     }
-    
+
 /**
- * y coordinate of lower left graph area corner relative to the window 
+ * y coordinate of lower left graph area corner relative to the window
  * @return y coordinate of lower left graph area corner
  */
     public float getYPosition()
@@ -178,17 +180,17 @@ public class GraphParams extends Parameters
         setValue(Y_POS, y);
         fireParameterChanged(EXTENTS);
     }
-    
-    
+
+
 /**
- * x coordinate of lower left graph legend area corner relative to the window 
+ * x coordinate of lower left graph legend area corner relative to the window
  * @return x coordinate of lower left graph legend area corner
  */
     public float getLegendXPosition()
     {
         return (Float) getValue(LEGEND_X_POS);
     }
-    
+
 /**
  * Setter for graph legend area position
  * @param x new x coordinate of lower left graph legend area corner relative to the window
@@ -198,9 +200,9 @@ public class GraphParams extends Parameters
         setValue(LEGEND_X_POS, x);
         fireParameterChanged(EXTENTS);
     }
-    
+
 /**
- * y coordinate of lower left graph  legend area corner relative to the window 
+ * y coordinate of lower left graph  legend area corner relative to the window
  * @return y coordinate of lower left graph legend area corner
  */
     public float getLegendYPosition()
@@ -217,16 +219,16 @@ public class GraphParams extends Parameters
         setValue(LEGEND_Y_POS, y);
         fireParameterChanged(EXTENTS);
     }
-    
+
 /**
- * width of the graph area relative to the window 
- * @return width of the graph area 
+ * width of the graph area relative to the window
+ * @return width of the graph area
  */
     public float getGraphWidth()
     {
         return (Float) getValue(GRAPH_WIDTH);
     }
-    
+
 /**
  * Setter for graph area width
  * @param width new value of graph area width relative to the window width
@@ -236,10 +238,10 @@ public class GraphParams extends Parameters
         setValue(GRAPH_WIDTH, width);
         fireParameterChanged(EXTENTS);
     }
-    
+
 /**
  * height of graph area relative to the window height
- * @return height of the graph area 
+ * @return height of the graph area
  */
     public float getGraphHeight()
     {
@@ -255,14 +257,14 @@ public class GraphParams extends Parameters
         setValue(GRAPH_HEIGHT, height);
         fireParameterChanged(EXTENTS);
     }
-    
+
     public void setBottomLeftCorner(float x, float y)
     {
         setValue(X_POS, x);
         setValue(Y_POS, y);
         fireParameterChanged(EXTENTS);
     }
-    
+
     public void setTopRightCorner(float x, float y)
     {
         if (x - getXPosition() > .1f  && getYPosition() - y > .1f) {
@@ -271,12 +273,10 @@ public class GraphParams extends Parameters
             fireParameterChanged(EXTENTS);
         }
     }
-    
-    
-    
+
  /**
   * resets graph area to default rectangle near lower left window area
-  */   
+  */
     public void resetGraphArea()
     {
         setValue(X_POS, DEFAULT_X);
@@ -285,7 +285,7 @@ public class GraphParams extends Parameters
         setValue(GRAPH_HEIGHT, DEFAULT_HEIGHT);
         fireParameterChanged(EXTENTS);
     }
-    
+
     public Color getColor()
     {
         return (Color) getValue(COLOR);
@@ -357,9 +357,9 @@ public class GraphParams extends Parameters
         updateEffectiveBgrColor();
         fireParameterChanged(EFFECTIVE_BGR_COLOR);
     }
-    
+
     private Color effectiweBgrColor = Color.BLACK;
-    
+
     private void updateEffectiveBgrColor()
     {
         if (isAutoBgr() || !fillRect())
@@ -370,7 +370,7 @@ public class GraphParams extends Parameters
             float[] userBgr   = new float[3];
             getUserBgrColor().getRGBColorComponents(userBgr);
             float t = getBgrTransparency();
-            effectiweBgrColor = 
+            effectiweBgrColor =
                     new Color(t * userBgr[0] + (1 - t) * windowBgr[0],
                               t * userBgr[1] + (1 - t) * windowBgr[1],
                               t * userBgr[2] + (1 - t) * windowBgr[2]);
@@ -381,8 +381,8 @@ public class GraphParams extends Parameters
     {
         return effectiweBgrColor;
     }
-    
-    
+
+
     public DisplayedData[] getDisplayedData()
     {
         return (DisplayedData[]) getValue(DATA);
@@ -507,7 +507,7 @@ public class GraphParams extends Parameters
         setValue(POINT_CLOUD, cl);
         fireParameterChanged(POINT_CLOUD);
     }
-    
+
     public boolean vertical()
     {
         return (Boolean) getValue(ORIENTATION);
@@ -531,7 +531,7 @@ public class GraphParams extends Parameters
         setValue(REFRESH, false);
         fireParameterChanged(EXTENTS);
     }
-    
+
     public boolean drawFrame()
     {
         boolean r = (Boolean) getValue(DRAW_FRAME);
@@ -571,23 +571,23 @@ public class GraphParams extends Parameters
     {
         return (Float)getValue(TIME);
     }
-    
+
     public void setTime(float val)
     {
         setValue(TIME, val);
         fireParameterChanged(DATA);
     }
 /**
- * getter for coordinates of tooltip point 
+ * getter for coordinates of tooltip point
  * @return window coordinates of tooltip point
  */
     public int[] getTooltipPosition()
     {
         return (int[]) getValue(TOOLTIP_POSITION);
     }
-    
+
 /**
- * Setter for coordinates of tooltip point 
+ * Setter for coordinates of tooltip point
  * @param x window coordinates of tooltip point
  */
     public void setTooltipPosition(int[] x)
@@ -596,27 +596,36 @@ public class GraphParams extends Parameters
         setValue(SHOW_TOOLTIP, true);
         fireParameterChanged(EXTENTS);
     }
-    
+
     public boolean showTooltip()
     {
         return (Boolean)getValue(SHOW_TOOLTIP);
     }
-    
+
     public void setTooltip(boolean show)
     {
         setValue(SHOW_TOOLTIP, show);
         fireParameterChanged(EXTENTS);
     }
-    
+
     public boolean colorAuto()
     {
         return (Boolean)getValue(COLOR_AUTO);
     }
-    
+
     public void setColorAuto(boolean auto)
     {
         setValue(COLOR_AUTO, auto);
     }
-    
-    
+
+    public boolean keepPreferredRanges()
+    {
+        return (Boolean)getValue(KEEP_PREFERRED_RANGES);
+    }
+
+    public void setPreferredRanges(boolean keep)
+    {
+        setValue(KEEP_PREFERRED_RANGES, keep);
+        fireParameterChanged(KEEP_PREFERRED_RANGES);
+    }
 }

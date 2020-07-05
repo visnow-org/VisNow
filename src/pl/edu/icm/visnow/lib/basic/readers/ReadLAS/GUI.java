@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -119,7 +119,9 @@ public class GUI extends javax.swing.JPanel
 
     private void browseObjButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_browseObjButtonActionPerformed
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setCurrentDirectory(lastPath != null ? new File(lastPath) : new File(VisNow.get().getMainConfig().getUsableDataPath(ReadLAS.class)));
+        fileChooser.setCurrentDirectory(lastPath != null && !lastPath.isEmpty() ?
+                                        new File(lastPath) :
+                                        new File(VisNow.get().getMainConfig().getUsableDataPath(ReadLAS.class)));
         FileNameExtensionFilter allObiectFilter = new FileNameExtensionFilter("All object files", "las", "LAS", "laz", "LAZ");
         fileChooser.addChoosableFileFilter(allObiectFilter);
         fileChooser.setFileFilter(allObiectFilter);

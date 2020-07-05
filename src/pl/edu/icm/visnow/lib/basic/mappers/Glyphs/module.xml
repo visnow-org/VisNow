@@ -3,13 +3,6 @@
 <module name="glyphs" class="Glyphs">
     <inputs>
         <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
-            <acceptor>
-                <param name="REGULAR" value="true"/>
-                <param name="LARGE" value="true"/>
-            </acceptor>
-            <acceptor>
-                <param name="IRREGULAR" value="true"/>
-            </acceptor>
         </input>
     </inputs>
     <outputs>

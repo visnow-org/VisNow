@@ -42,7 +42,6 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.RegularFieldIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 import java.io.File;
 import java.io.IOException;
@@ -54,9 +53,7 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
-import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jscic.utils.MatrixMath;
 /**
@@ -306,64 +303,7 @@ public class RegularFieldHeaderParser extends HeaderParser
         }
         return schema;
     }
-    @Override
-    protected int parseComponentSchema(String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
-    {
-        int crd = 0, cmp = -1;
-        String[] keyData = strings[0].split("\\.");
-        int nData = regularField.getNComponents();
-        if (keyData.length == 1) {
-            for (int j = 0; j < names.length; j++)
-                if (DataArraySchema.correctDataArrayName(keyData[0]).equalsIgnoreCase(names[j]) || j >= nData && keyData[0].startsWith(names[j])) {
-                    cmp = j;
-                    crd = -1;
-                    break;
-                }
-        } else {
-            try {
-                crd = Integer.parseInt(keyData[keyData.length - 1]);
-            } catch (NumberFormatException e) {
-                crd = -1;
-            }
-            String cmpName = keyData[keyData.length - 2];
-            if (crd == -1)
-                cmpName = keyData[keyData.length - 1];
-            for (int j = 0; j < names.length; j++)
-                if (DataArraySchema.correctDataArrayName(cmpName).equalsIgnoreCase(names[j])) {
-                    cmp = j;
-                    break;
-                }
-        }
-        if (cmp == -1) {
-            LOGGER.info("warning: no proper component name in line: " + r.getLineNumber());
-            return cOffset;
-        }
-        int[] offsets = {-1, -1};
-        cOffset = parseOffset(strings, fileType, cOffset, offsets);
-        ComponentIOSchema cmpSchema;
-        if (cmp < regularField.getNComponents()) {
-            DataArray da = regularField.getComponent(cmp);
-            cmpSchema = new ComponentIOSchema(regularField, cmp, crd, da.getType(),
-                    da.getVectorLength(), (int) regularField.getNNodes(), offsets[0], offsets[1]);
-            cmpSchema.setCmpName(da.getName());
-        } else if (cmp == regularField.getNComponents()) {
-            cmpSchema = new ComponentIOSchema(regularField, cmp, crd, DataArrayType.FIELD_DATA_FLOAT,
-                    3, (int) regularField.getNNodes(), offsets[0], offsets[1]);
-            cmpSchema.setCmpName(names[cmp]);
-        } else {
-            cmpSchema = new ComponentIOSchema(regularField, cmp, crd, DataArrayType.FIELD_DATA_LOGIC,
-                    1, (int) regularField.getNNodes(), offsets[0], offsets[1]);
-            cmpSchema.setCmpName(names[cmp + 1]);
-        }
-        compSchemas.add(cmpSchema);
-        int offUnit = 1;
-        if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
-            offUnit = typeLengths[types[cmp].getValue()];
-        if (crd == -1)
-            return cOffset + offUnit * vlens[cmp];
-        else
-            return cOffset + offUnit;
-    }
+    
     @Override
     protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
     {
@@ -405,7 +345,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                     return null;
                 }
             else
-                cOffset = parseComponentSchema(strings, fileType, compSchemas, cOffset);
+                cOffset = parseComponentSchema(regularField, strings, fileType, compSchemas, cOffset);
         }
         if (stride == -1)
             stride = cOffset;

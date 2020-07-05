@@ -40,12 +40,14 @@ import java.util.Vector;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
-import pl.edu.icm.visnow.engine.core.ModuleCore;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
+import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import pl.edu.icm.visnow.lib.types.VNField;
 import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.types.VNRegularField;
 
 /**
@@ -53,23 +55,20 @@ import pl.edu.icm.visnow.lib.types.VNRegularField;
  * @author Krzysztof S. Nowinski
  * Warsaw University, ICM
  */
-public class FieldCombiner extends ModuleCore
+public class FieldCombiner extends OutFieldVisualizationModule
 {
 
-    public static InputEgg[] inputEggs = null;
+    public static InputEgg[]  inputEggs  = null;
     public static OutputEgg[] outputEggs = null;
-
-    private Field fld = null;
-    private Field outField = null;
 
     public FieldCombiner()
     {
+        setPanel(ui);
     }
 
     @Override
     public void onActive()
     {
-
         Vector fields = getInputValues("inFields");
         if (fields == null || fields.isEmpty())
             return;
@@ -78,17 +77,14 @@ public class FieldCombiner extends ModuleCore
             if (fields.get(i) == null || ((VNField) (fields.get(i))).getField() == null)
                 continue;
             if (firstField) {
-                fld = ((VNField) (fields.get(i))).getField();
-                outField = fld.cloneShallow();
+                outField = ((VNField) (fields.get(i))).getField().cloneShallow();
                 firstField = false;
             } else {
                 Field f = ((VNField) (fields.get(i))).getField();
-                if (f.getNNodes() == fld.getNNodes())
-                    for (int j = 0; j < f.getNComponents(); j++) {
-                        DataArray a = f.getComponent(j).cloneShallow();
-                        a.setName(f.getComponent(j).getName() + i + "." + j);
-                        outField.addComponent(a);
-                    }
+                if (f.getNNodes() == outField.getNNodes())
+                    for (int j = 0; j < f.getNComponents(); j++) 
+                        outField.addComponent(f.getComponent(j).cloneShallow().
+                                              name(f.getComponent(j).getName() + i + "." + j));
             }
         }
         if (outField == null)
@@ -97,12 +93,21 @@ public class FieldCombiner extends ModuleCore
         if (outField != null && outField instanceof RegularField) {
             setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
             setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
         } else if (outField != null && outField instanceof IrregularField) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+            setOutputValue("outPointField", null);
+        } else if (outField != null && outField instanceof PointField) {
+            setOutputValue("outRegularField", null);
+            setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", new VNPointField((PointField) outField));
         } else {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
         }
+        prepareOutputGeometry();
+        show();
     }
 }

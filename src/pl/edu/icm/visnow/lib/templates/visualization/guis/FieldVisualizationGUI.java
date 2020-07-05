@@ -88,7 +88,8 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
 
         computeScrollPane = new javax.swing.JScrollPane();
         mainPane = new javax.swing.JTabbedPane();

@@ -15,6 +15,8 @@
                 <param name="IRREGULAR" value="true"/>
             </schema>
         </output>
+        <output name="outPointField" type="pl.edu.icm.visnow.lib.types.VNPointField">
+        </output>
         <geometryOutput/>
     </outputs>
     <description value="takes a series of input fields with constant structures and merges to a time-dependent field"/>

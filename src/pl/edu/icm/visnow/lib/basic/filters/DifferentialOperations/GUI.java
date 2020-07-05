@@ -69,12 +69,12 @@ public final class GUI extends FixedGridBagLayoutPanel
     protected Parameters parameters = null;
     protected boolean tableActive = false;  // this flag is necessary to distinguish user action on jTable from setter actions.
 
-    
-    protected final static ScalarOperation[] SCALAR_TABLE_COLUMN_ORDER = 
-         {null, GRADIENT, GRADIENT_COMPONENTS, GRADIENT_NORM, NORMALIZED_GRADIENT, 
+
+    protected final static ScalarOperation[] SCALAR_TABLE_COLUMN_ORDER =
+         {null, GRADIENT, GRADIENT_COMPONENTS, GRADIENT_NORM, NORMALIZED_GRADIENT,
                 LAPLACIAN, HESSIAN, HESSIAN_EIGEN};
     protected final static String[] SCALAR_TABLE_TOOLTIPS = {
-        null, "gradient", "partial derivatives as scalars", "gradient norm", "normalized gradient", 
+        null, "gradient", "partial derivatives as scalars", "gradient norm", "normalized gradient",
         "Laplacian","Hessian matrix (upper triangle)","Hessian eigenvalues and eigenvectors"
     };
     protected final static int[] SCALAR_TABLE_COLUMN_WIDTHS = new int[]{60, 15, 20, 15, 25, 15, 15, 30};
@@ -131,7 +131,7 @@ public final class GUI extends FixedGridBagLayoutPanel
             }
         }
     };
-    
+
     private final static VectorOperation[] VECTOR_TABLE_COLUMN_ORDER = {null, DERIV, ROT, DIV};
     protected final static String[] VECTOR_TABLE_TOOLTIPS = {null, "partial derivatives", "rotation", "divergence"};
     protected final static int[] VECTOR_TABLE_COLUMN_WIDTHS = new int[]{100, 20, 20, 20};
@@ -186,7 +186,7 @@ public final class GUI extends FixedGridBagLayoutPanel
             }
         }
     };
-    
+
     private final static TimeOperation[] TIME_TABLE_COLUMN_ORDER = {null, D_DT, D2_DT2};
     protected final static String[] TIME_TABLE_TOOLTIPS = {null, "time derivative (change velocity)", "time change acceleration"};
     protected final static int[] TIME_TABLE_COLUMN_WIDTHS = new int[]{120, 30, 30};
@@ -209,7 +209,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         }
     };
     private javax.swing.JTable timeComponentTable;
-    
+
     protected JTableHeader createTimeTableHeader() {
         return new JTableHeader(timeComponentTable.getColumnModel()) {
             @Override
@@ -248,7 +248,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         initComponents();
         scalarComponentTable = new javax.swing.JTable();
         scalarComponentTable.setModel(scalarTableModel);
-        for (int i = 0; i < SCALAR_TABLE_COLUMN_WIDTHS.length; i++) 
+        for (int i = 0; i < SCALAR_TABLE_COLUMN_WIDTHS.length; i++)
             scalarComponentTable.getColumnModel().getColumn(i).setPreferredWidth(SCALAR_TABLE_COLUMN_WIDTHS[i]);
         scalarComponentTable.getTableHeader().setReorderingAllowed(false);
         scalarComponentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
@@ -258,10 +258,10 @@ public final class GUI extends FixedGridBagLayoutPanel
         scalarComponentTablePanel.add(scalarComponentTable, BorderLayout.CENTER);
         scalarComponentTablePanel.add(createScalarTableHeader() , BorderLayout.NORTH);
         jScrollPane1.getViewport().add(scalarComponentTablePanel);
-        
+
         vectorComponentTable = new javax.swing.JTable();
         vectorComponentTable.setModel(vectorTableModel);
-        for (int i = 0; i < VECTOR_TABLE_COLUMN_WIDTHS.length; i++) 
+        for (int i = 0; i < VECTOR_TABLE_COLUMN_WIDTHS.length; i++)
             vectorComponentTable.getColumnModel().getColumn(i).setPreferredWidth(VECTOR_TABLE_COLUMN_WIDTHS[i]);
         vectorComponentTable.getTableHeader().setReorderingAllowed(false);
         vectorComponentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
@@ -271,10 +271,10 @@ public final class GUI extends FixedGridBagLayoutPanel
         vectorComponentTablePanel.add(vectorComponentTable, BorderLayout.CENTER);
         vectorComponentTablePanel.add(createVectorTableHeader() , BorderLayout.NORTH);
         jScrollPane2.getViewport().add(vectorComponentTablePanel);
-        
+
         timeComponentTable = new javax.swing.JTable();
         timeComponentTable.setModel(timeTableModel);
-        for (int i = 0; i < TIME_TABLE_COLUMN_WIDTHS.length; i++) 
+        for (int i = 0; i < TIME_TABLE_COLUMN_WIDTHS.length; i++)
             timeComponentTable.getColumnModel().getColumn(i).setPreferredWidth(TIME_TABLE_COLUMN_WIDTHS[i]);
         timeComponentTable.getTableHeader().setReorderingAllowed(false);
         timeComponentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
@@ -313,6 +313,8 @@ public final class GUI extends FixedGridBagLayoutPanel
         currentTimeOnlyButton = new javax.swing.JRadioButton();
         allTimeStepsButton = new javax.swing.JRadioButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        noOpLabel = new javax.swing.JLabel();
+        noOpLabel1 = new javax.swing.JLabel();
 
         scalarPanel.setLayout(new java.awt.GridBagLayout());
 
@@ -332,7 +334,6 @@ public final class GUI extends FixedGridBagLayoutPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
@@ -356,7 +357,6 @@ public final class GUI extends FixedGridBagLayoutPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
@@ -399,7 +399,6 @@ public final class GUI extends FixedGridBagLayoutPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
@@ -418,7 +417,6 @@ public final class GUI extends FixedGridBagLayoutPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
@@ -436,7 +434,6 @@ public final class GUI extends FixedGridBagLayoutPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 0);
@@ -447,6 +444,37 @@ public final class GUI extends FixedGridBagLayoutPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        noOpLabel.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        noOpLabel.setForeground(new java.awt.Color(153, 0, 51));
+        noOpLabel.setText("<html>Spatial derivatives (gradient, <p>\nLaplacian etc.) are available<p> \nfor regular fields only</html>");
+        noOpLabel.setInheritsPopupMenu(false);
+        noOpLabel.setMaximumSize(new java.awt.Dimension(2147483647, 120));
+        noOpLabel.setMinimumSize(new java.awt.Dimension(103, 60));
+        noOpLabel.setName(""); // NOI18N
+        noOpLabel.setPreferredSize(new java.awt.Dimension(707, 60));
+        noOpLabel.setVerifyInputWhenFocusTarget(false);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridheight = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(noOpLabel, gridBagConstraints);
+
+        noOpLabel1.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        noOpLabel1.setForeground(new java.awt.Color(153, 0, 51));
+        noOpLabel1.setText("<html>The input field has no time <p>\ndependent components, thus time<p>\ndifferentials are not available.</html>");
+        noOpLabel1.setInheritsPopupMenu(false);
+        noOpLabel1.setMaximumSize(new java.awt.Dimension(2147483647, 120));
+        noOpLabel1.setMinimumSize(new java.awt.Dimension(103, 60));
+        noOpLabel1.setName(""); // NOI18N
+        noOpLabel1.setPreferredSize(new java.awt.Dimension(707, 60));
+        noOpLabel1.setVerifyInputWhenFocusTarget(false);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(noOpLabel1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
@@ -471,7 +499,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         tableActive = false;
 
         scalarPanel.setVisible(p.get(META_SCALAR_COMPONENT_NAMES).length > 0);
-        DefaultTableModel scalarComponentTableModel = 
+        DefaultTableModel scalarComponentTableModel =
                 (DefaultTableModel) scalarComponentTable.getModel();
         scalarComponentTableModel.setRowCount(0);
 
@@ -488,7 +516,7 @@ public final class GUI extends FixedGridBagLayoutPanel
 
         vectorPanel.setVisible(p.get(META_VECTOR_COMPONENT_NAMES).length > 0);
 
-        DefaultTableModel vectorComponentTableModel = 
+        DefaultTableModel vectorComponentTableModel =
                 (DefaultTableModel)vectorComponentTable.getModel();
         vectorComponentTableModel.setRowCount(0);
 
@@ -502,10 +530,10 @@ public final class GUI extends FixedGridBagLayoutPanel
                 row[Arrays.asList(VECTOR_TABLE_COLUMN_ORDER).indexOf(vectorOperation)] = true;
             vectorComponentTableModel.addRow(row);
         }
-        
+
         timePanel.setVisible(p.get(META_TIME_COMPONENT_NAMES).length > 0);
 
-        DefaultTableModel timeComponentTableModel = 
+        DefaultTableModel timeComponentTableModel =
                 (DefaultTableModel)timeComponentTable.getModel();
         timeComponentTableModel.setRowCount(0);
 
@@ -519,9 +547,14 @@ public final class GUI extends FixedGridBagLayoutPanel
                 row[Arrays.asList(TIME_TABLE_COLUMN_ORDER).indexOf(timeOperation)] = true;
             timeComponentTableModel.addRow(row);
         }
-        
+        noOpLabel.setVisible(p.get(META_SCALAR_COMPONENT_NAMES).length == 0 &&
+                             p.get(META_VECTOR_COMPONENT_NAMES).length == 0);
+        noOpLabel1.setVisible(p.get(META_TIME_COMPONENT_NAMES).length  == 0);
+        runButton.setVisible(p.get(META_SCALAR_COMPONENT_NAMES).length != 0 ||
+                             p.get(META_VECTOR_COMPONENT_NAMES).length != 0 ||
+                             p.get(META_TIME_COMPONENT_NAMES).length   != 0);
         tableActive = true;
-        
+
         runButton.updateAutoState(p.get(RUNNING_MESSAGE));
         runButton.updatePendingState(setRunButtonPending);
     }
@@ -530,7 +563,7 @@ public final class GUI extends FixedGridBagLayoutPanel
     {
         this.parameters = parameters;
     }
-    
+
     public void fieldIsTimeDependent(boolean timeDependent)
     {
         allTimeStepsButton.setVisible(timeDependent);
@@ -548,6 +581,8 @@ public final class GUI extends FixedGridBagLayoutPanel
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JLabel noOpLabel;
+    private javax.swing.JLabel noOpLabel1;
     private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
     private javax.swing.JPanel scalarPanel;
     private javax.swing.JPanel timePanel;

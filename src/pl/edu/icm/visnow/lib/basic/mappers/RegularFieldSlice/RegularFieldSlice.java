@@ -68,9 +68,9 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
 
     protected RegularField inField = null;
     protected RegularFieldSliceGUI computeUI = null;
-    
+
     private boolean previousRecalculateMinMax = false;
-    
+
     public RegularFieldSlice()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
@@ -86,12 +86,11 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
                         if (outRegularField.getComponent(componentName) != null) {
                             dataMappingParams.getColorMap0().getComponentRange().setActive(false);
                             dataMappingParams.getColorMap0().getComponentRange().setLowUp(
-                                    (float) outRegularField.getComponent(componentName).getPreferredMinValue(), 
+                                    (float) outRegularField.getComponent(componentName).getPreferredMinValue(),
                                     (float) outRegularField.getComponent(componentName).getPreferredMaxValue());
                             dataMappingParams.getColorMap0().getComponentRange().restoreActive();
                         }
                     }
-
                     regularFieldGeometry.updateDataMap();
                     regularFieldGeometry.updateCoords();
                 } else
@@ -120,9 +119,9 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             new Parameter<>(SLICE_INDEX, 1),
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2, 2})
-        };       
+        };
     }
-    
+
     private void validateParamsAndSetSmart(boolean resetParameters)
     {
         parameters.setParameterActive(false);
@@ -140,34 +139,34 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
     {
         computeUI.updateGUI(clonedParameterProxy, resetFully);
     }
-    
+
     private void updateMinMax()
     {
         if(outRegularField == null)
-            return; 
+            return;
         if (parameters.get(RECALCULATE_MIN_MAX)) {
             for (int i = 0; i < outRegularField.getNComponents(); i++) {
                 outRegularField.getComponent(i).recomputeStatistics();
             }
-        }        
+        }
         if (parameters.get(RECALCULATE_MIN_MAX) != previousRecalculateMinMax) {
             for (int i = 0; i < outField.getNComponents(); i++) {
                 outField.getComponent(i).setAutoResetMapRange(true);
             }
-        } 
+        }
         previousRecalculateMinMax = parameters.get(RECALCULATE_MIN_MAX);
     }
 
     /**
      * Computation GUI setter.
      * Set of a panel displayed in the "Computation" tab.
-     * 
+     *
      * @param computeUI alternative GUI (alternative to default one instantiated in constructor)
      */
     public void setComputeUI(RegularFieldSliceGUI computeUI) {
         this.computeUI = computeUI;
     }
-    
+
     @Override
     public void onActive()
     {
@@ -189,7 +188,7 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
             setOutputValue("outField", new VNRegularField(outRegularField));
             prepareOutputGeometry();
             show();
-            
+
             for (int i = 0; i < outField.getNComponents(); i++) {
                 outRegularField.getComponent(i).setAutoResetMapRange(false);
             }

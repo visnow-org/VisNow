@@ -387,7 +387,7 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
 
     //--------------------------------------------------------------------------
     //</editor-fold>
-    public void setPanel(Component component)
+    public final void setPanel(Component component)
     {
         coveringLayerPanel.addContent(component);
     }
@@ -398,7 +398,7 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
     }
 
     //</editor-fold>
-    //<editor-fold defaultstate="collapsed" desc=" [VAR] Application ">   
+    //<editor-fold defaultstate="collapsed" desc=" [VAR] Application ">
     private Application application = null;
 
     /**
@@ -624,9 +624,9 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
                 defaults[defaults.length - 1] = new Parameter<>(PresentationParams.VNA_PARAMETER_NAME, "");
             }
             parameters = new Parameters(defaults);
-        } else 
+        } else
         {
-            if (this instanceof VisualizationModule) 
+            if (this instanceof VisualizationModule)
                 LOGGER.warn("This module (" + this.getClass() + ") is based on its own Param class - cannot initialize PresentationParams");
             parameters = new Parameters((ParameterEgg[]) null);
         }
@@ -1057,7 +1057,7 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
     }
 
     private boolean selected = false;
-    
+
     /**
      * <p>
      * Provides information if module is in selected status.
@@ -1067,7 +1067,7 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
     public boolean isSelected() {
         return selected;
     }
-    
+
     /**
      * <p>
      * Sets selection state of the module.
@@ -1078,11 +1078,11 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
     public void setSelected(boolean selected) {
         if(selected == this.selected)
             return;
-        
+
         this.selected = selected;
-        onSelectedChanged();        
+        onSelectedChanged();
     }
-    
+
     /**
      * <p>
      * Method that can be overridden by subclasses. It is executed when module selection state changes.
@@ -1092,5 +1092,5 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
     public void onSelectedChanged()
     {
     }
-    
+
 }

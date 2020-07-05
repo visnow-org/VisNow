@@ -36,51 +36,32 @@
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
 //</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.RegularToIrregularField;
+package pl.edu.icm.visnow.lib.utils.field;
 
 import java.util.Arrays;
+import pl.edu.icm.jlargearrays.FloatLargeArray;
+import pl.edu.icm.jlargearrays.LargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.visnow.engine.core.InputEgg;
-import pl.edu.icm.visnow.engine.core.OutputEgg;
-import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import pl.edu.icm.visnow.lib.types.VNIrregularField;
-import pl.edu.icm.visnow.lib.types.VNRegularField;
-import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
-import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
 
 /**
- * @author Krzysztof S. Nowinski (know@icm.edu.pl)
- * Warsaw University, Interdisciplinary Centre
- * for Mathematical and Computational Modelling
+ *
+ * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class RegularToIrregularField extends OutFieldVisualizationModule
+public class RegularFldToIrregularFld
 {
-
-    /**
-     * Creates a new instance of SurfaceSmoother
-     */
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
-
-    public RegularToIrregularField()
+    private RegularFldToIrregularFld()
     {
-        setPanel(ui);
     }
-
-    @Override
-    public void onActive()
+    
+    public static IrregularField convert(RegularField inField)
     {
-        if (getInputFirstValue("inField") == null || ((VNRegularField) getInputFirstValue("inField")).getField() == null)
-            return;
-        RegularField inField = ((VNRegularField) getInputFirstValue("inField")).getField();
         int[] dims = inField.getDims();
         int[] offsets = null;
         switch (dims.length) {
@@ -278,7 +259,7 @@ public class RegularToIrregularField extends OutFieldVisualizationModule
                     break;
             }
         }
-        outIrregularField = new IrregularField(nOutNodes);
+        IrregularField outIrregularField = new IrregularField(nOutNodes);
         outIrregularField.setCurrentCoords(coords);
         cs.generateDisplayData(coords);
         outIrregularField.addCellSet(cs);
@@ -298,9 +279,6 @@ public class RegularToIrregularField extends OutFieldVisualizationModule
         } else
             for (DataArray inDa : inField.getComponents())
                 outIrregularField.addComponent(inDa.cloneShallow());
-        setOutputValue("outField", new VNIrregularField(outIrregularField));
-        outField = outIrregularField;
-        prepareOutputGeometry();
-        show();
+        return outIrregularField;
     }
 }

@@ -49,7 +49,6 @@ import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import static pl.edu.icm.visnow.lib.basic.mappers.LineSlice.LineSliceShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -71,24 +70,16 @@ public class LineSlice extends OutFieldVisualizationModule
     protected int dim;
     protected int[] dims;
     protected int nComps;
+    private boolean fromParams = false;
 
     public LineSlice()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                startIfNotInQueue();
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            fromParams = true;
+            startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new LineSliceGUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new LineSliceGUI();
         });
         computeUI.setParameters(parameters);
         ui.addComputeGUI(computeUI);
@@ -100,10 +91,12 @@ public class LineSlice extends OutFieldVisualizationModule
 
         private final int iThread;
         private final int nThreads;
+        private final DataArray[] out;
         long n, start, step;
 
         public SliceArray(int iThread, int nThreads,
-                          long n, long start, long step)
+                          long n, long start, long step,
+                          DataArray[] out)
         {
             this.iThread = iThread;
             this.nThreads = nThreads;
@@ -111,6 +104,8 @@ public class LineSlice extends OutFieldVisualizationModule
             this.n = n;
             this.start = start;
             this.step = step;
+
+            this.out = out;
         }
 
         @Override
@@ -125,8 +120,8 @@ public class LineSlice extends OutFieldVisualizationModule
                     continue;
                 TimeData timeData = data.getTimeData();
                 int veclen = data.getVectorLength();
-                DataArray outDa = DataArray.create(data.getType(), n, veclen, 
-                                                   data.getName(), data.getUnit(), 
+                DataArray outDa = DataArray.create(data.getType(), n, veclen,
+                                                   data.getName(), data.getUnit(),
                                                    data.getUserData());
                 for (int iStep = 0; iStep < timeData.getNSteps(); iStep++) {
                     LargeArray inData = timeData.getValue(timeData.getTime(iStep));
@@ -140,10 +135,9 @@ public class LineSlice extends OutFieldVisualizationModule
                 }
 
                 if (outDa != null) {
-                    outDa.setPreferredRanges(data.getPreferredMinValue(), data.getPreferredMaxValue(), data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
-                    synchronized (outRegularField) {
-                        outRegularField.addComponent(outDa);
-                    }
+                    outDa.setPreferredRanges(data.getPreferredMinValue(),     data.getPreferredMaxValue(),
+                                             data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
+                    out[idata] = outDa;
                 }
             }
         }
@@ -158,120 +152,95 @@ public class LineSlice extends OutFieldVisualizationModule
             new Parameter<>(K_AXIS_VALUE, -1),
             new Parameter<>(SELECTED_AXIS, Axis.I),
             new Parameter<>(RECALCULATE_MIN_MAX, false),
+            new Parameter<>(ADJUSTING, false),
             new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{2, 2, 2})
         };
     }
 
     public void update()
     {
-        LOGGER.debug("");
 
         Axis axis = parameters.get(SELECTED_AXIS);
         int ax = axis == Axis.I ? 0 : axis == Axis.J ? 1 : 2;
-        int x = parameters.get(I_AXIS_VALUE);
-        int y = parameters.get(J_AXIS_VALUE);
-        int z = parameters.get(K_AXIS_VALUE);
-
+        int[] crd = new int[] {parameters.get(I_AXIS_VALUE), parameters.get(J_AXIS_VALUE), parameters.get(K_AXIS_VALUE)};
         int dimNum = inField.getDimNum();
 
+
         //validate sliders
-        boolean validSlice = true;
-        if (ax != 0 && (x < 0 || x >= dims[0]))
-            validSlice = false;
-        if (ax != 1 && dimNum >= 2 && (y < 0 || y >= dims[1]))
-            validSlice = false;
-        if (ax != 2 && dimNum >= 3 && (z < 0 || z >= dims[2]))
-            validSlice = false;
-
-        //invalid slice - remove output field
-        if (!validSlice) {
-            outField = null;
-            setOutputValue("outField", null);
-        } else {
-            int[] outDims = new int[1];
-            outDims[0] = dims[ax];
-            outField = new RegularField(outDims);
-            outRegularField = (RegularField) outField;
-            float[][] affine = inField.getAffine();
-            float[][] sliceAffine = new float[4][3];
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 3; j++) {
-                    sliceAffine[i][j] = 0;
-                }
-            }
-            for (int i = 0; i < 3; i++) {
-                sliceAffine[0][i] = affine[ax][i];
-                if (inField.getDims().length == 2)
-                    if (ax == 0)
-                        sliceAffine[3][i] = affine[3][i] + y * affine[1][i];
-                    else
-                        sliceAffine[3][i] = affine[3][i] + x * affine[0][i];
-                else if (ax == 0)
-                    sliceAffine[3][i] = affine[3][i] + y * affine[1][i] + z * affine[2][i];
-                else if (ax == 1)
-                    sliceAffine[3][i] = affine[3][i] + x * affine[0][i] + z * affine[2][i];
-                else
-                    sliceAffine[3][i] = affine[3][i] + x * affine[0][i] + y * affine[1][i];
-            }
-            outRegularField.setAffine(sliceAffine);
-
-            // now we are rewriting values from input data to output array
-            // input data is 1D even when there are many dimensions, therefore
-            // step variable must be used
-            long n = dims[ax];
-            long start = 0, step = 1;
-            if (inField.getDims().length == 2) {
-                if (ax == 0) {
-                    start = y * dims[0];
-                    step = 1;
-                } else if (ax == 1) {
-                    start = x;
-                    step = dims[0];
-                }
-            } else if (ax == 0) {
-                start = (z * dims[1] + y) * dims[0];
-                step = 1;
-            } else if (ax == 1) {
-                start = z * dims[1] * dims[0] + x;
-                step = dims[0];
-            } else {
-                start = y * dims[0] + x;
-                step = dims[0] * dims[1];
-            }
-            if (inField.getCurrentCoords() != null) {
-                FloatLargeArray inCoords = inField.getCurrentCoords();
-                FloatLargeArray outCoords = new FloatLargeArray(n * 3);
-                for (long i = 0, j = start; i < n; i++, j += step) {
-                    for (int k = 0; k < 3; k++) {
-                        outCoords.set(i * 3 + k, inCoords.get(j * 3 + k));
-                    }
-                }
-                outRegularField.setCoords(outCoords, 0);
+        for (int i = 0; i < dimNum; i++)
+            if (i != ax && (crd[i] < 0 || crd[i] > dims[i])) {
+                outField = null;
+                outRegularField = null;
+                setOutputValue("outField", null);
+                return;
             }
 
-            int nThreads
-                = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
-            if (nThreads > inField.getNComponents())
-                nThreads = inField.getNComponents();
-            Thread[] workThreads = new Thread[nThreads];
-            for (int iThread = 0; iThread < nThreads; iThread++) {
-                workThreads[iThread]
-                    = new Thread(new SliceArray(iThread, nThreads,
-                                                n, start, step));
-                workThreads[iThread].start();
-            }
-            for (Thread workThread : workThreads)
-                try {
-                    workThread.join();
-                } catch (InterruptedException e) {
-                }
+        int[] outDims = new int[1];
+        outDims[0] = dims[ax];
+        outRegularField = new RegularField(outDims);
+        float[][] affine = inField.getAffine();
+        float[][] sliceAffine = new float[4][3];
+        System.arraycopy(affine[ax], 0, sliceAffine[0], 0, 3);
+        System.arraycopy(affine[3],  0, sliceAffine[3], 0, 3);
+        for (int i = 1; i < 3; i++)
+            Arrays.fill(sliceAffine[i], 0);
+        for (int i = 0; i < dimNum; i++)
+            if (i != ax)
+                for (int j = 0; j < 3; j++)
+                    sliceAffine[3][j] += crd[i] * affine[i][j];
+        outRegularField.setAffine(sliceAffine);
 
-            updateMinMax();
-            setOutputValue("outField", new VNRegularField(outRegularField));
+        // now we are rewriting values from input data to output array
+        // input data is 1D even when there are many dimensions, therefore
+        // step variable must be used
+        long n = dims[ax];
+        long start = 0, step = 1;
+        for (int i = 0; i < ax; i++)
+            step *= dims[i];
+        for (int i = 0, l = 1; i < dimNum; i++) {
+            if (i != ax)
+                start += crd[i] * l;
+            l *= dims[i];
         }
 
-        prepareOutputGeometry();
-        show();
+        if (inField.getCurrentCoords() != null) {
+            FloatLargeArray inCoords = inField.getCurrentCoords();
+            FloatLargeArray outCoords = new FloatLargeArray(n * 3);
+            for (long i = 0, j = start; i < n; i++, j += step) {
+                for (int k = 0; k < 3; k++) {
+                    outCoords.set(i * 3 + k, inCoords.get(j * 3 + k));
+                }
+            }
+            outRegularField.setCoords(outCoords, 0);
+        }
+
+        DataArray[] sortedData = new DataArray[inField.getNComponents()];
+        int nThreads = pl.edu.icm.visnow.system.main.VisNow.availableProcessors();
+        if (nThreads > inField.getNComponents())
+            nThreads = inField.getNComponents();
+        Thread[] workThreads = new Thread[nThreads];
+        for (int iThread = 0; iThread < nThreads; iThread++) {
+            workThreads[iThread]
+                = new Thread(new SliceArray(iThread, nThreads,
+                                            n, start, step, sortedData));
+            workThreads[iThread].start();
+        }
+        for (Thread workThread : workThreads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+            }
+        for (int i = 0; i < sortedData.length; i++) {
+            if (!parameters.get(RECALCULATE_MIN_MAX)) {
+                DataArray inDA = inField.getComponent(i);
+                sortedData[i].setPreferredRanges(
+                        inDA.getPreferredMinValue(),     inDA.getPreferredMaxValue(),
+                        inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue());
+                sortedData[i].getSchema().setStatisticsComputed(true);
+            }
+            outRegularField.addComponent(sortedData[i]);
+        }
+        outField = outRegularField;
     }
 
     private void validateParamsAndSetSmart()
@@ -301,7 +270,9 @@ public class LineSlice extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") != null) {
+        if (!fromParams) {
+            if (getInputFirstValue("inField") == null)
+                return;
             RegularField newField = ((VNRegularField) getInputFirstValue("inField")).getField();
             boolean dimChanged = !isFromVNA() && (inField == null || !Arrays.equals(inField.getDims(), newField.getDims()));
             inField = newField;
@@ -310,22 +281,15 @@ public class LineSlice extends OutFieldVisualizationModule
             synchronized (parameters) {
                 validateParamsAndSetSmart();
                 p = parameters.getReadOnlyClone();
+                notifyGUIs(p, isFromVNA() || dimChanged, false);
             }
-
-            notifyGUIs(p, isFromVNA() || dimChanged, false);
-
-            update();
+        }
+        fromParams = false;
+        update();
+        setOutputValue("outField", new VNRegularField(outRegularField));
+//        if (!parameters.get(ADJUSTING))
             prepareOutputGeometry();
-            show();
-        }
+        show();
     }
 
-    private void updateMinMax()
-    {
-        if (parameters.get(RECALCULATE_MIN_MAX) && outField != null) {
-            for (int i = 0; i < outField.getNComponents(); i++) {
-                outField.getComponent(i).recomputeStatistics();
-            }
-        }
-    }
 }

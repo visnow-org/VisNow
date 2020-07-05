@@ -49,6 +49,7 @@ import pl.edu.icm.jscic.CellArray;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.TimeData;
 import pl.edu.icm.jscic.cells.CellType;
@@ -363,7 +364,7 @@ public class FieldSubset
         return out;
     }
     
-    public static final TimeData select(TimeData inData, int vlen, int nOutNodes, LogicLargeArray mask)
+    public static final TimeData select(TimeData inData, int vlen, long nOutNodes, LogicLargeArray mask)
     {
         float[] inTimes = inData.getTimesAsArray();
         TimeData outTimeData = new TimeData(inData.getType());
@@ -372,7 +373,7 @@ public class FieldSubset
         return outTimeData;
     }
     
-    public static final DataArray select(DataArray inData, int nOutNodes, LogicLargeArray mask)
+    public static final DataArray select(DataArray inData, long nOutNodes, LogicLargeArray mask)
     {
         int vlen = inData.getVectorLength();
         return DataArray.create(select(inData.getTimeData(), vlen, nOutNodes, mask), 
@@ -520,6 +521,32 @@ public class FieldSubset
         else
             mask = generateMask(params, inField);
         return createSubset(inField, mask, params.getSubsetType(), params.getProcessingDepth());
+    }
+    
+    public static Field createSubset(PointField inField, LogicLargeArray mask, Position position, Depth depth)
+    {
+        long nOutNodes = 0;
+        boolean pos = position == IN || position == FULLY_IN;
+        for (long i = 0; i < mask.length(); i++) {
+            if (!pos)
+                mask.set(i, !mask.getBoolean(i));
+            if (mask.getBoolean(i))
+                nOutNodes += 1;
+        }
+        PointField out = new PointField(nOutNodes);
+        out.setCoords(select(inField.getCoords(), 3, nOutNodes, mask));
+        for (DataArray component : inField.getComponents())
+            out.addComponent(select(component, nOutNodes, mask));
+        return out;
+    }
+    
+    private static Field createSubset(PointField inField, GeometricSubsetParams params)
+    {
+        return createSubset(inField, 
+                            params.geometricCrop ? 
+                                    generateMask(params, inField.getNNodes(), inField.getCoords(0)) :
+                                    generateMask(params, inField), 
+                            params.getSubsetType(), params.getProcessingDepth());
     }
     
     public static Field createSubset(RegularField inField, LogicLargeArray mask, Position position, Depth depth)
@@ -770,6 +797,7 @@ public class FieldSubset
             return createSubset(inField, nOutNodes, mask, nCells, cellMask, reindex);
         }
     }
+    
     private static Field createSubset(IrregularField inField, GeometricSubsetParams params)
     {
         LogicLargeArray mask;
@@ -915,7 +943,9 @@ public class FieldSubset
     {
         if (inField instanceof RegularField)
             return createSubset((RegularField)inField, params);
-        else 
+        else if (inField instanceof PointField)
+            return createSubset((PointField)inField, params);
+        else
             return createSubset((IrregularField)inField, params);
     }
     

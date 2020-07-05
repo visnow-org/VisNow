@@ -2,10 +2,14 @@
 <module name="LAS reader" class="ReadLAS">
     <reader datatype="LAS and LAZ"/>
     <outputs>
+    <!--
         <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
             <schema>
                 <param name="IRREGULAR" value="true"/>
             </schema>
+        </output>
+    -->
+        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNPointField">
         </output>
         <geometryOutput/>
     </outputs>

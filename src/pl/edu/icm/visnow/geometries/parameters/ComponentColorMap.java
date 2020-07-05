@@ -66,7 +66,7 @@ public class ComponentColorMap implements ColorMap
 {
     public static final int CONTINUOUS = 8;
 
-    protected static enum mapType
+    protected static enum MapType
     {
         /**
          * standard map defined by color knots editable in colormap editor
@@ -100,7 +100,7 @@ public class ComponentColorMap implements ColorMap
     protected byte[] argbByteColorTable = new byte[4 * ColorMapManager.SAMPLING_TABLE];
     protected int[] originalARGBTable = new int[ColorMapManager.SAMPLING_TABLE];
     protected Range range = null;
-    protected mapType type = mapType.STANDARD;
+    protected MapType type = MapType.STANDARD;
     protected float[] c0  = {0, 0, 0}, 
                       c1  = {1, 1, 1},
                       c00 = {0, 0, 1}, 
@@ -191,11 +191,11 @@ public class ComponentColorMap implements ColorMap
         this.mapIndex = mapIndex;
         map = ColorMapManager.getInstance().getColorMap1D(mapIndex);
         if (map.getName().equalsIgnoreCase("bicolor"))
-            type = mapType.TWOCOLOR;
+            type = MapType.TWOCOLOR;
         else if (map.getName().equalsIgnoreCase("tricolor"))
-            type = mapType.THREECOLOR;
+            type = MapType.THREECOLOR;
         else
-            type = mapType.STANDARD;
+            type = MapType.STANDARD;
         updateColorTables();
     }
     
@@ -443,7 +443,7 @@ public class ComponentColorMap implements ColorMap
         return argbByteColorTable;
     }
 
-    public void setMapType(mapType type)
+    public void setMapType(MapType type)
     {
         this.type = type;
     }

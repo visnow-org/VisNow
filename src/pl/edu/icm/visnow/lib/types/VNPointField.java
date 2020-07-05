@@ -1,4 +1,3 @@
-//<editor-fold defaultstate="collapsed" desc=" License ">
 /* VisNow
  Copyright (C) 2006-2013 University of Warsaw, ICM
 
@@ -35,21 +34,25 @@
  this exception to your version of the library, but you are not
  obligated to do so.  If you do not wish to do so, delete this
  exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.geometries.parameters;
+package pl.edu.icm.visnow.lib.types;
 
-import pl.edu.icm.visnow.engine.core.ParameterName;
+import pl.edu.icm.jscic.PointField;
 
 /**
- *
- * @author Marcin Szpak, University of Warsaw, ICM
+ * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University, Interdisciplinary Centre for
+ * Mathematical and Computational Modelling
  */
-public class GeometryParameterNames
+public class VNPointField extends VNField
 {
-    
-    public static final ParameterName<ColorComponentParams> OFVM_DATAMAPPING_MAP0_PARAMS = new ParameterName("OutFieldVisualizationModule DatamappingParams_colorMap0Params");
 
-    //XXX: doesn't work. Left as a placeholder.
-//    //Datamapping parameter test
-//    public static final ParameterSignature<DataMappingParams> OFVM_DATAMAPPING = new ParameterSignature("OutFieldVisualizationModule DatamappingParams");
+    public VNPointField(PointField inField)
+    {
+        super(inField);
+    }
+
+    @Override
+    public PointField getField()
+    {
+        return (PointField) field;
+    }
 }

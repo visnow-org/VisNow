@@ -50,7 +50,10 @@ import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
+import pl.edu.icm.jscic.FieldType;
+import static pl.edu.icm.jscic.FieldType.*;
 import pl.edu.icm.visnow.geometries.gui.RenderingGUI;
 import pl.edu.icm.visnow.geometries.objects.GeometryObject;
 import pl.edu.icm.visnow.geometries.objects.GeometryParent;
@@ -61,7 +64,7 @@ import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
 import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-    import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -72,6 +75,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class RenderingParams
 {
+    
     private static final Logger LOGGER = Logger.getLogger(RenderingParams.class);
 
     public static final int OUTLINE_BOX = 128;
@@ -87,17 +91,18 @@ public class RenderingParams
     public static final int BACKGROUND = 3;
     public static final int INHERIT = -1;
 
-    protected static final Color defColor = Color.WHITE;
-    protected static final Color3f defAmbientColor = new Color3f(.5f, .5f, .5f);
-    protected static final Color3f defDiffuseColor = new Color3f(.5f, .5f, .5f);
-    protected static final Color3f defSpecularColor = new Color3f(.2f, .2f, .2f);
-    protected static final Font defAnnoFont = new Font("Dialog", Font.PLAIN, 10);
+    protected static final Color   DEFAULT_COLOR = Color.WHITE;
+    protected static final Color3f DEFAULT_AMBIENT_COLOR = new Color3f(.5f, .5f, .5f);
+    protected static final Color3f DEFAULT_DIFFUSE_COLOR = new Color3f(.5f, .5f, .5f);
+    protected static final Color3f DEFAULT_SPECULAR_COLOR = new Color3f(.2f, .2f, .2f);
+    protected static final Font    DEFAULT_ANNO_FONT = new Font("Dialog", Font.PLAIN, 10);
 
     protected String name = "";
     protected int displayMode = SURFACE | POINT_CELLS | SEGMENT_CELLS | IMAGE;
     protected int shadingMode = GOURAUD_SHADED;
     protected float minEdgeDihedral = 0;
     protected byte surfaceOrientation = 1;
+    protected FieldType type;
     
     protected OpenAppearance appearance = new OpenAppearance();
     protected OpenMaterial material = (OpenMaterial) appearance.getMaterial();
@@ -157,9 +162,9 @@ public class RenderingParams
     public RenderingParams()
     {
         material.setColorTarget(Material.AMBIENT_AND_DIFFUSE);
-        material.setAmbientColor(defAmbientColor);
-        material.setDiffuseColor(defDiffuseColor);
-        material.setSpecularColor(defSpecularColor);
+        material.setAmbientColor(DEFAULT_AMBIENT_COLOR);
+        material.setDiffuseColor(DEFAULT_DIFFUSE_COLOR);
+        material.setSpecularColor(DEFAULT_SPECULAR_COLOR);
         material.setLightingEnable(true);
         boolean detach = detachUserData(appearance.getUserData());
         if (appearance != null && appearance.getPolygonAttributes() != null) {
@@ -252,7 +257,7 @@ public class RenderingParams
             appearance.getColoringAttributes().getColor(c);
             return ColorMapper.convertColor3fToColor(c);
         }
-        return defColor;
+        return DEFAULT_COLOR;
     }
 
     
@@ -647,8 +652,10 @@ public class RenderingParams
     
     public void setObjectCharacteristics(Object field)
     {
+        
         regularFieldData = false;
         if (field instanceof RegularField) {
+            type = FieldType.FIELD_REGULAR;
             maxCellDims = ((RegularField)field).getDimNum();
             if (maxCellDims == 2) {
                 displayMode |= IMAGE;
@@ -664,13 +671,20 @@ public class RenderingParams
             }
             regularFieldData = true;
         }
+        else if (field instanceof PointField) {
+            maxCellDims = 0;
+            type = FieldType.FIELD_POINT;
+            regularFieldData = false;
+        }
         else if (field instanceof CellSet) {
+            type = FieldType.FIELD_IRREGULAR;
             CellSet cs = (CellSet)field;
             objectHasNodeCells = cs.hasCellsPoint();
             objectHasSegmentCells = cs.hasCellsSegment();
             objectHasSurfaceCells = cs.hasCells2D() || cs.hasCells3D();
         }
         else if (field instanceof IrregularField) {
+            type = FieldType.FIELD_IRREGULAR;
             for (CellSet cs : ((IrregularField)field).getCellSets()) {
                 objectHasNodeCells |= cs.hasCellsPoint();
                 objectHasSegmentCells |= cs.hasCellsSegment();
@@ -683,17 +697,7 @@ public class RenderingParams
         if (objectHasSurfaceCells)
             maxCellDims = 2;
         if (gui != null)
-            gui.setFieldType(regularFieldData, maxCellDims);
-    }
-
-    public void setFieldCharacteristics(int dim, boolean regular)
-    {
-        maxCellDims = dim;
-        regularFieldData = regular;
-        if (regular && dim == 2)
-            displayMode |= IMAGE;
-        if (gui != null)
-            gui.setFieldType(regular, dim);
+            gui.setFieldType(type, maxCellDims);
     }
     
     public boolean isRenderingRegularField()

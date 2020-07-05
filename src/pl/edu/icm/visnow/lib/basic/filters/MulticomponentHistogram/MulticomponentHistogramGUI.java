@@ -15,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -268,6 +268,7 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         jPanel2 = new javax.swing.JPanel();
         logScaleCB = new javax.swing.JCheckBox();
         logBaseNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        maskEmptyBinsBox = new javax.swing.JCheckBox();
         additionalBinOperationHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
         additionalBinOperationPanel = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
@@ -282,12 +283,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         preprocessingHeader.setText("Preprocessing");
         preprocessingHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 preprocessingHeaderUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -343,12 +344,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         histogramHeader.setText("Histogram");
         histogramHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 histogramHeaderUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -366,12 +367,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         dim1DRB.setText("1D (classic histogram)");
         dim1DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 dimRBChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -386,12 +387,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         dim2DRB.setText("2D (scatterplot-like)");
         dim2DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 dimRBChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -405,12 +406,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         dim3DRB.setText("3D (scatterplot-like)");
         dim3DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 dimRBChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -427,7 +428,7 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 4);
         dimensionValuePanel.add(binLabel, gridBagConstraints);
 
-        dim1LengthSpinner.setModel(new javax.swing.SpinnerNumberModel(Integer.valueOf(2), Integer.valueOf(2), null, Integer.valueOf(1)));
+        dim1LengthSpinner.setModel(new javax.swing.SpinnerNumberModel(2, 2, null, 1));
         dim1LengthSpinner.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -445,7 +446,7 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
         dimensionValuePanel.add(length1_2Label, gridBagConstraints);
 
-        dim2LengthSpinner.setModel(new javax.swing.SpinnerNumberModel(Integer.valueOf(2), Integer.valueOf(2), null, Integer.valueOf(1)));
+        dim2LengthSpinner.setModel(new javax.swing.SpinnerNumberModel(2, 2, null, 1));
         dim2LengthSpinner.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -463,7 +464,7 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
         dimensionValuePanel.add(length2_3Label, gridBagConstraints);
 
-        dim3LengthSpinner.setModel(new javax.swing.SpinnerNumberModel(Integer.valueOf(2), Integer.valueOf(2), null, Integer.valueOf(1)));
+        dim3LengthSpinner.setModel(new javax.swing.SpinnerNumberModel(2, 2, null, 1));
         dim3LengthSpinner.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -534,12 +535,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         intervalComponentsRB.setText("<html>Components<br> (classic: counting values)");
         intervalComponentsRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 intervalSourceChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -554,12 +555,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         intervalCoordinatesRB.setToolTipText("Works best with point cloud data");
         intervalCoordinatesRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 intervalSourceChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -571,12 +572,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         sourceComponents1CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -588,12 +589,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         sourceComponents2CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -605,12 +606,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         sourceComponents3CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -622,12 +623,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         sourceCoordinates1CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -639,12 +640,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         sourceCoordinates2CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -656,12 +657,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         sourceCoordinates3CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -727,6 +728,21 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
         binningPanel.add(jPanel2, gridBagConstraints);
 
+        maskEmptyBinsBox.setText("Mask out empty bins");
+        maskEmptyBinsBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                maskEmptyBinsBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 11;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
+        binningPanel.add(maskEmptyBinsBox, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
@@ -745,12 +761,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         additionalBinOperationHeader.setText("Additional bin operations");
         additionalBinOperationHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 additionalBinOperationHeaderUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -821,12 +837,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
-            }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -929,6 +945,11 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         parameterProxy.set(BINNING_SOURCES, getIntervalSources());
     }//GEN-LAST:event_sourceChangeAction
 
+    private void maskEmptyBinsBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_maskEmptyBinsBoxActionPerformed
+    {//GEN-HEADEREND:event_maskEmptyBinsBoxActionPerformed
+        parameterProxy.set(MASK_OUT_EMPTY_BINS, maskEmptyBinsBox.isSelected());
+    }//GEN-LAST:event_maskEmptyBinsBoxActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.widgets.SectionHeader additionalBinOperationHeader;
@@ -962,6 +983,7 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
     private javax.swing.JLabel length2_3Label;
     private pl.edu.icm.visnow.gui.components.NumericTextField logBaseNTF;
     private javax.swing.JCheckBox logScaleCB;
+    private javax.swing.JCheckBox maskEmptyBinsBox;
     private javax.swing.JPanel operationTablePanel;
     private javax.swing.JTable operationsTable;
     private pl.edu.icm.visnow.gui.widgets.SectionHeader preprocessingHeader;

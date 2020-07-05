@@ -276,12 +276,12 @@ public class LargeFieldDifferentialOperations
                                 }
                             }
                         }
-                        
+
                         if (outGrad != null)
                             outField.addComponent(outGrad);
                         if (outGradNorm != null)
                             outField.addComponent(outGradNorm);
-                        if (outNormalizedGradient != null) 
+                        if (outNormalizedGradient != null)
                             outField.addComponent(outNormalizedGradient);
                         if (scalarOperations.contains(GRADIENT_COMPONENTS))
                             for (int coord = 0; coord < dim; coord++)
@@ -328,7 +328,7 @@ public class LargeFieldDifferentialOperations
                             outRot = DataArray.create(FIELD_DATA_FLOAT, nData, dim == 3 ? 3 : 1,
                                     da.getName() + "_rot", dUnit,
                                     da.getUserData());
-                        
+
                         int nTimesteps = computeFully ? da.getNFrames() : 1;
                         for (int timestep = 0; timestep < nTimesteps; timestep++) {
                             float time = da.getTime(timestep);
@@ -376,7 +376,7 @@ public class LargeFieldDifferentialOperations
                                     progressAgent.increase();
                             }
                         }
-                        
+
                         if (vectorOperations.contains(DERIV))
                             for (int coord = 0; coord < dim; coord++)
                                 outField.addComponent(outDerivCmp[coord]);
@@ -387,7 +387,7 @@ public class LargeFieldDifferentialOperations
                     }
                 }
         }
-        
+
         if (timeOps != null) {
             for (Map.Entry<String, TimeOperation[]> entry : timeOps.entrySet()) {
                 List<TimeOperation> timeOperations = Arrays.asList((TimeOperation[]) entry.getValue());
@@ -416,7 +416,7 @@ public class LargeFieldDifferentialOperations
                         vLen = da.getVectorLength();
                         nTimesteps = da.getNFrames();
                     }
-                    
+
                     if (nTimesteps < 2)
                         continue;
                     //first derivative must be computed and stored
@@ -427,7 +427,7 @@ public class LargeFieldDifferentialOperations
                         dIn[i] = td.getValue(time);
                     }
                     FloatLargeArray[] dOut = new FloatLargeArray[nTimesteps];
-                    for (int i = 0; i < dOut.length; i++) 
+                    for (int i = 0; i < dOut.length; i++)
                         dOut[i] = new FloatLargeArray(nData * vLen);
                     if (times.length > 2) // if three or more time moments are available, quadratic interpolation is used
                         computeD_Dt(times, dIn, dOut);
@@ -442,16 +442,18 @@ public class LargeFieldDifferentialOperations
                     if (timeOperations.contains(D_DT)) {
                         DataArray d_dt = DataArray.create(FIELD_DATA_FLOAT, nData, vLen,
                                 "d_" + name + "_dt", dUnit, new String[] {});
-                        for (int i = 0; i < dOut.length; i++) 
+                        for (int i = 0; i < dOut.length; i++)
                             d_dt.addRawArray(dOut[i], times[i]);
                         outField.addComponent(d_dt);
                     }
                     if (timeOperations.contains(D2_DT2)) {
                         DataArray d2_dt2 = DataArray.create(FIELD_DATA_FLOAT, nData, vLen,
                                 "d2_" + name + "_dt2", d2Unit, new String[] {});
-                        FloatLargeArray[] dOut2 = new FloatLargeArray[nTimesteps]; 
+                        FloatLargeArray[] dOut2 = new FloatLargeArray[nTimesteps];
+                        for (int i = 0; i < dOut2.length; i++)
+                            dOut2[i] = new FloatLargeArray(nData * vLen);
                         if (times.length > 2)
-                            computeD_Dt(times, dOut, dOut2);   
+                            computeD_Dt(times, dOut, dOut2);
                         else {
                             float dt = times[1] - times[0];
                             for (long i = 0; i < dOut[0].length(); i++) {
@@ -460,7 +462,7 @@ public class LargeFieldDifferentialOperations
                                 dOut2[1].setFloat(i, d);
                             }
                         }
-                        for (int i = 0; i < dOut2.length; i++) 
+                        for (int i = 0; i < dOut2.length; i++)
                             d2_dt2.addRawArray(dOut2[i], times[i]);
                         outField.addComponent(d2_dt2);
                     }

@@ -53,14 +53,14 @@ import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.IrregularFieldIOSchema;
 
@@ -72,8 +72,8 @@ public class IrregularFieldHeaderParser extends HeaderParser
 {
     private static final Logger LOGGER = Logger.getLogger(IrregularFieldHeaderParser.class);
     
-    public static final String[][] prefixes = {{"point", "pt"}, {"line", "seg"}, {"tri"}, {"quad"}, {"tet"}, {"pyr"}, {"prism"}, {"hex"}};
-    public static final String[] cellNames = {"point", "pt", "line", "seg", "tri", "quad", "tet", "pyr", "prism", "hex"};
+    public static final String[][] PREFIXES        = {{"point", "pt"}, {"line", "seg"}, {"tri"}, {"quad"}, {"tet"}, {"pyr"}, {"prism"}, {"hex"}};
+    public static final String[] FLAT_CELL_PREFIXES = {"point", "pt",   "line", "seg",   "tri",   "quad",   "tet",   "pyr",   "prism",   "hex"};
         
     String[] axesNames = new String[]{"x", "y", "z"};
 
@@ -104,7 +104,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
         cell_array_loop:
         while (true) {
             line = nextLine();
-            result = processLine(line, cellNames,
+            result = processLine(line, FLAT_CELL_PREFIXES,
                                  new String[]{"comp", "cmp", "file"}, res);
             switch (result) {
                 case ACCEPTED:
@@ -112,8 +112,8 @@ public class IrregularFieldHeaderParser extends HeaderParser
                     int type = -1;
                     int n = 0;
                     cell_type_loop:
-                    for (int i = 0; i < prefixes.length; i++)
-                        for (String item : prefixes[i]) {
+                    for (int i = 0; i < PREFIXES.length; i++)
+                        for (String item : PREFIXES[i]) {
                             if (strings[0].startsWith(item)) {
                                 type = i;
                                 try {
@@ -326,8 +326,6 @@ public class IrregularFieldHeaderParser extends HeaderParser
             for (int i = 0; i < vlens.length; i++)
                 vlens[i] = tVlens.get(i);
             DataFileSchema dataFileSchema;
-            //         for (int i = 0; i < names.length; i++)
-            //            LOGGER.info(names[i]);
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)
                 schema.addFileSchema(dataFileSchema);
@@ -341,37 +339,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
     }
 
     @Override
-    protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
-    {
-        int stride = -1;
-        int[][] tile = null;
-        String separator = "";
-        int cOffset = 0;
-        Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
-
-        for (int i = 0; i < tokens.size(); i++) {
-            String[] strings = tokens.get(i); // parsing i-th item with file part description line
-            if (strings[0].startsWith("stride") && strings.length > 1)
-                stride = Integer.parseInt(strings[1]);
-            else if (strings[0].startsWith("separator") && strings.length > 1)
-                separator = strings[1];
-            else
-                cOffset = parseComponentSchema(strings, fileType, compSchemas, cOffset);
-        }
-        if (stride == -1)
-            stride = cOffset;
-        FileSectionSchema secSchema;
-        if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
-        else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
-        if (tile != null)
-            secSchema.setTile(tile);
-        return secSchema;
-    }
-
-    @Override
-    protected int parseComponentSchema(String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
+    protected int parseComponentSchema(DataContainer field, String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
     {
         int crd = 0, cmp = -1;
         int[] offsets = {-1, -1};
@@ -387,22 +355,21 @@ public class IrregularFieldHeaderParser extends HeaderParser
             }
         }
         String elementName = keyData[0];
-        for (int i = 0; i < irregularField.getNComponents(); i++)
-            if (elementName.equalsIgnoreCase(irregularField.getComponent(i).getName())) {
-                DataArray da = irregularField.getComponent(i);
-                cmp = i;
-                ComponentIOSchema cmpSchema = new ComponentIOSchema(irregularField, cmp, crd, da.getType(),
-                                                                    da.getVectorLength(), (int) irregularField.getNNodes(), offsets[0], offsets[1]);
-                cmpSchema.setCmpName(da.getName());
-                compSchemas.add(cmpSchema);
-                int offUnit = 1;
-                if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
-                    offUnit = typeLengths[types[cmp].getValue()];
-                if (crd == -1)
-                    return cOffset + offUnit * vlens[cmp];
-                else
-                    return cOffset + offUnit;
-            }
+        cmp = getComponentIndex(irregularField, elementName);
+        if (cmp >= 0) {
+            DataArray da = irregularField.getComponent(elementName);
+            ComponentIOSchema cmpSchema = new ComponentIOSchema(irregularField, cmp, crd, da.getType(),
+                                                                da.getVectorLength(), (int) irregularField.getNNodes(), offsets[0], offsets[1]);
+            cmpSchema.setCmpName(da.getName());
+            compSchemas.add(cmpSchema);
+            int offUnit = 1;
+            if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
+                offUnit = typeLengths[types[cmp].getValue()];
+            if (crd == -1)
+                return cOffset + offUnit * vlens[cmp];
+            else
+                return cOffset + offUnit;
+        }
         if (elementName.startsWith("coord")) {
             cmp = irregularField.getNComponents();
             ComponentIOSchema cmpSchema = new ComponentIOSchema(irregularField, cmp, crd, DataArrayType.FIELD_DATA_FLOAT,
@@ -430,25 +397,24 @@ public class IrregularFieldHeaderParser extends HeaderParser
             CellSet cs = irregularField.getCellSet(k);
             if (cs.getName().equalsIgnoreCase(dataID[0])) {
                 if (dataID.length == 2) {
-                    for (int i = 0; i < cs.getNComponents(); i++)
-                        if (cs.getComponent(i).getName().equalsIgnoreCase(dataID[1])) {
-                            DataArray da = cs.getComponent(i);
-                            cmp = i;
-                            ComponentIOSchema cmpSchema = new ComponentIOSchema(cs, cmp, crd, da.getType(),
-                                                                                da.getVectorLength(), (int) cs.getNElements(), offsets[0], offsets[1]);
-                            cmpSchema.setCmpName(da.getName());
-                            compSchemas.add(cmpSchema);
-                            int offUnit = 1;
-                            if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
-                                offUnit = typeLengths[da.getType().getValue()];
-                            if (crd == -1)
-                                return cOffset + offUnit * da.getVectorLength();
-                            else
-                                return cOffset + offUnit;
-                        }
+                    cmp = getComponentIndex(cs, dataID[1]);
+                    if (cmp >= 0) {
+                        DataArray da = cs.getComponent(cmp);
+                        ComponentIOSchema cmpSchema = new ComponentIOSchema(cs, cmp, crd, da.getType(),
+                                                                            da.getVectorLength(), (int) cs.getNElements(), offsets[0], offsets[1]);
+                        cmpSchema.setCmpName(da.getName());
+                        compSchemas.add(cmpSchema);
+                        int offUnit = 1;
+                        if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
+                            offUnit = typeLengths[da.getType().getValue()];
+                        if (crd == -1)
+                            return cOffset + offUnit * da.getVectorLength();
+                        else
+                            return cOffset + offUnit;
+                    }
                 } else {
-                    for (int i = 0; i < prefixes.length; i++)
-                        for (String item : prefixes[i])
+                    for (int i = 0; i < PREFIXES.length; i++)
+                        for (String item : PREFIXES[i])
                             if (dataID[1].startsWith(item)) {
                                 if (dataID[2].startsWith("ind")) {
                                     IntArrayIOSchema aSch = new IntArrayIOSchema(cs, new IntLargeArray(cs.getCellArray(CellType.getType(i)).getDataIndices()), 1,
@@ -483,19 +449,13 @@ public class IrregularFieldHeaderParser extends HeaderParser
 
     public static void main(String[] args)
     {
-        boolean[] x = new boolean[]{true,false,true,false};
-        LogicLargeArray xx = new LogicLargeArray(x);
-        LOGGER.info("");
-//        FileErrorFrame errorFrame = new FileErrorFrame();
-//        try {
-//            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-//            LOGGER.info("Enter path");
-//            String fName = br.readLine();
-//            Parser parser = new Parser(fName, false, errorFrame);
-//            IrregularFieldIOSchema schema = (IrregularFieldIOSchema) parser.parseFieldHeader();
-//            LOGGER.info("" + schema);
-//        } catch (IOException ex) {
-//            Logger.getLogger(IrregularFieldHeaderParser.class.getName()).log(Level.SEVERE, null, ex);
-//        }
+        try {
+            Parser  headerParser = new Parser("/home/know/sample_data/VisNowFields/flow.vnf", false, null);
+            FieldIOSchema schema = headerParser.parseFieldHeader();
+            for (String string : schema.getDescription()) {
+                System.out.println(string);
+            }
+        } catch (Exception e) {
+        }
     }
 }

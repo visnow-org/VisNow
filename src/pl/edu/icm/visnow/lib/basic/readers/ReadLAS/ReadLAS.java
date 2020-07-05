@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -40,24 +40,23 @@ import com.github.mreutegg.laszip4j.LASPoint;
 import com.github.mreutegg.laszip4j.LASReader;
 import java.io.File;
 import javax.swing.SwingUtilities;
-import pl.edu.icm.jscic.CellArray;
-import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.jscic.cells.CellType;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
+import pl.edu.icm.jlargearrays.LargeArrayType;
+import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
 import pl.edu.icm.visnow.engine.core.Parameter;
 import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.engine.core.ProgressAgent;
-import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadLAS.ReadLASShared.*;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import pl.edu.icm.visnow.lib.types.VNIrregularField;
+import pl.edu.icm.visnow.lib.types.VNPointField;
 import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import pl.edu.icm.visnow.system.main.VisNow;
 
@@ -75,6 +74,7 @@ public class ReadLAS extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI computeUI;
+    private PointField outPointField;
 
     public ReadLAS()
     {
@@ -130,24 +130,20 @@ public class ReadLAS extends OutFieldVisualizationModule
             show();
             setOutputValue("outField", null);
         } else {
-            outIrregularField = createLASGeometry(p.get(FILENAME), progressAgent);
-
-            if (outIrregularField != null) {
-                setOutputValue("outField", new VNIrregularField(outIrregularField));
-            } else {
+            outPointField = createLASGeometry(p.get(FILENAME), progressAgent);
+            if (outPointField != null)
+                setOutputValue("outField", new VNPointField(outPointField));
+            else
                 setOutputValue("outField", null);
-            }
-            outField = outIrregularField;
+            outField = outPointField;
             progressAgent.setProgress(0.9);
             prepareOutputGeometry();
             progressAgent.setProgress(1.0);
             show();
-            irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-            show();
         }
     }
 
-    public IrregularField createLASGeometry(String path, ProgressAgent progressAgent)
+    public PointField createLASGeometry(String path, ProgressAgent progressAgent)
     {
         if (path == null) {
             LOGGER.info("path == null");
@@ -157,7 +153,7 @@ public class ReadLAS extends OutFieldVisualizationModule
         LASReader reader = new LASReader(new File(path));
 
         long nNodes = reader.getHeader().getLegacyNumberOfPointRecords();
-        IrregularField outFld = new IrregularField(nNodes);
+        PointField outFld = new PointField(nNodes);
         FloatLargeArray coord = new FloatLargeArray(nNodes * 3, false);
         int[] cells = new int[(int) nNodes];
         UnsignedByteLargeArray classifications = new UnsignedByteLargeArray(nNodes, false);
@@ -169,6 +165,9 @@ public class ReadLAS extends OutFieldVisualizationModule
         long idx = 0;
         boolean hasRGB = false;
         boolean hasNIR = false;
+        int maxRGB = Integer.MIN_VALUE, maxInt = Integer.MIN_VALUE, maxNIR = Integer.MIN_VALUE;
+        int minRGB = Integer.MAX_VALUE, minInt = Integer.MAX_VALUE, minNIR = Integer.MAX_VALUE;
+        int maxClass = 0;
         for (LASPoint p : reader.getPoints()) {
             if(idx == 0) {
                 if(p.hasRGB()) {
@@ -187,32 +186,68 @@ public class ReadLAS extends OutFieldVisualizationModule
             coord.setFloat(3 * idx + 2, p.getZ());
             cells[(int) idx] = (int) idx;
             if(hasRGB) {
-                red.setInt(idx, p.getRed());
+                red.setInt(idx,   p.getRed());
                 green.setInt(idx, p.getGreen());
-                blue.setInt(idx, p.getBlue());
+                blue.setInt(idx,  p.getBlue());
+                if (p.getRed()   > maxRGB) maxRGB = p.getRed();
+                if (p.getGreen() > maxRGB) maxRGB = p.getGreen();
+                if (p.getBlue()  > maxRGB) maxRGB = p.getBlue();
+                if (p.getRed()   < minRGB) minRGB = p.getRed();
+                if (p.getGreen() < minRGB) minRGB = p.getGreen();
+                if (p.getBlue()  < minRGB) minRGB = p.getBlue();
             }
             if(hasNIR) {
                 nir.setInt(idx, p.getNIR());
+                if (p.getNIR() > maxNIR) maxNIR = p.getNIR();
+                if (p.getNIR() < minNIR) minNIR = p.getNIR();
             }
             intensity.setInt(idx, p.getIntensity());
+            if (p.getIntensity() > maxInt) maxInt = p.getIntensity();
+            if (p.getIntensity() < minInt) minInt = p.getIntensity();
+
             classifications.setUnsignedByte(idx++, p.getClassification());
+            if (p.getClassification() > maxClass)
+                maxClass = p.getClassification();
             progressAgent.setProgress((idx / (double) nNodes) * 0.9);
         }
         outFld.setCurrentCoords(coord);
-        CellArray ca = new CellArray(CellType.POINT, cells, null, null);
-        CellSet cs = new CellSet("cells");
-        cs.setCellArray(ca);
-        cs.generateDisplayData(coord);
-        outFld.addCellSet(cs);
-        outFld.addComponent(DataArray.create(classifications, 1, "classifications"));
-        outFld.addComponent(DataArray.create(intensity, 1, "intensity"));
+        outFld.addComponent(DataArray.create(classifications, 1, "classifications").preferredRange(0, Math.max(1, maxClass)));
+        if  (maxInt < 256 && minInt >= 0)
+            outFld.addComponent(DataArray.create(
+                        (UnsignedByteLargeArray)LargeArrayUtils.convert(intensity, LargeArrayType.UNSIGNED_BYTE), 1, "intensity").
+                        preferredRange(0, Math.max(1, maxInt)));
+        else if (minInt >= Short.MIN_VALUE && maxInt < Short.MAX_VALUE)
+            outFld.addComponent(DataArray.create(
+                        (ShortLargeArray)LargeArrayUtils.convert(intensity, LargeArrayType.SHORT), 1, "intensity").
+                        preferredRange(minInt, maxInt));
+        else
+            outFld.addComponent(DataArray.create(intensity, 1, "intensity").
+                        preferredRange(minInt, maxInt));
         if (hasRGB) {
-            outFld.addComponent(DataArray.create(red, 1, "red"));
-            outFld.addComponent(DataArray.create(green, 1, "green"));
-            outFld.addComponent(DataArray.create(blue, 1, "blue"));
+            if (maxRGB < 256 && minRGB >= 0) {
+                outFld.addComponent(DataArray.create(
+                        (UnsignedByteLargeArray)LargeArrayUtils.convert(red,   LargeArrayType.UNSIGNED_BYTE), 1, "red").
+                        preferredRange(0, maxRGB));
+                outFld.addComponent(DataArray.create(
+                        (UnsignedByteLargeArray)LargeArrayUtils.convert(green, LargeArrayType.UNSIGNED_BYTE), 1, "green").
+                        preferredRange(0, maxRGB));
+                outFld.addComponent(DataArray.create(
+                        (UnsignedByteLargeArray)LargeArrayUtils.convert(blue,  LargeArrayType.UNSIGNED_BYTE), 1, "blue").
+                        preferredRange(0, maxRGB));
+            }
+            else {
+                outFld.addComponent(DataArray.create(red,   1, "red"));
+                outFld.addComponent(DataArray.create(green, 1, "green"));
+                outFld.addComponent(DataArray.create(blue,  1, "blue"));
+            }
         }
         if (hasNIR) {
-            outFld.addComponent(DataArray.create(nir, 1, "nir"));
+            if (maxNIR < 256 && minNIR >= 0)
+                outFld.addComponent(DataArray.create(
+                        (UnsignedByteLargeArray)LargeArrayUtils.convert(nir,   LargeArrayType.UNSIGNED_BYTE), 1, "nir").
+                        preferredRange(0, maxNIR));
+            else
+                outFld.addComponent(DataArray.create(nir, 1, "nir"));
         }
         VisNow.get().userMessageSend(this, "File successfully loaded", "", pl.edu.icm.visnow.system.utils.usermessage.Level.INFO);
         return outFld;

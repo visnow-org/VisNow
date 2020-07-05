@@ -40,11 +40,13 @@
 package pl.edu.icm.visnow.lib.utils.io;
 
 import java.io.File;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import javax.swing.JOptionPane;
 import org.apache.commons.io.FilenameUtils;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.IrregularField;
+import pl.edu.icm.jscic.PointField;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.visnow.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
@@ -118,6 +120,8 @@ public class VisNowFieldWriter
                 return new RegularFieldWriter((RegularField) field, headerFile, dataFile, format == FieldWriterFileFormat.VNF_ASCII, overwrite).writeField();
             else if (field instanceof IrregularField)
                 return new IrregularFieldWriter((IrregularField) field, headerFile, dataFile, format == FieldWriterFileFormat.VNF_ASCII, overwrite).writeField();
+            else if (field instanceof PointField)
+                return new PointFieldWriter((PointField) field, headerFile, dataFile, format == FieldWriterFileFormat.VNF_ASCII, overwrite).writeField();
         }
         return false;
     }
