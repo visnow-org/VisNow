@@ -1,7 +1,7 @@
 <project>
     <shortName>VisNow</shortName>
     <fullName>VisNow</fullName>
-    <version>1.3.1</version>
+    <version>1.4.0</version>
     <installerFilename>${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
     <readmeFile>dist/README.TXT</readmeFile>
     <licenseFile>dist/LICENSE</licenseFile>
@@ -84,29 +84,15 @@
                 </readFile>
                 <globalVariables names="${ts}"/>
                 <setInstallerVariable name="timestamp" value="${ts}"/>
-                <setInstallerVariable name="jrepath" value="/opt/installbuilder-18.12.0/jars"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-->
-                <setInstallerVariable name="jreversion" value="jre1.8.0_191"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java--> 
+                <setInstallerVariable name="jrepath" value="/opt/installbuilder-18.12.0/jars"/>
 
+                <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-->
+                <setInstallerVariable name="jreversion" value="jre1.8.0_191"/>
+
+                <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-->
             </actionList>
         </actionGroup>
     </preBuildActionList>
-    <initializationActionList>
-        <setInstallerVariable>
-            <name>java_launcher_jar</name>
-            <value>VisNow.jar</value>
-        </setInstallerVariable>
-    </initializationActionList>
-    <createOsxBundleDmg>1</createOsxBundleDmg>
-    <enableRollback>1</enableRollback>
-    <enableTimestamp>1</enableTimestamp>
-    <osxApplicationBundleIcon>icons/vn.icns</osxApplicationBundleIcon>
-    <osxUninstallerApplicationBundleIcon>icons/vn.icns</osxUninstallerApplicationBundleIcon>
-    <outputDirectory>installers</outputDirectory>
-    <requestedExecutionLevel>asInvoker</requestedExecutionLevel>
-    <saveRelativePaths>1</saveRelativePaths>
-    <vendor>ICM-UW</vendor>
-    <windowsExecutableIcon>icons/vn.ico</windowsExecutableIcon>
-    <windowsUninstallerExecutableIcon>icons/vn.ico</windowsUninstallerExecutableIcon>
     <postBuildActionList>
         <actionGroup>
             <actionList>
@@ -124,6 +110,158 @@
             </ruleList>
         </actionGroup>
     </postBuildActionList>
+    <initializationActionList>
+        <setInstallerVariable>
+            <name>java_launcher_jar</name>
+            <value>VisNow.jar</value>
+        </setInstallerVariable>
+    </initializationActionList>
+    <postInstallationActionList>
+        <associateWindowsFileExtension>
+            <extensions>.vnf .vns .vna</extensions>
+            <friendlyName></friendlyName>
+            <icon>${installdir}/icons/vn.ico</icon>
+            <mimeType>application/visnow</mimeType>
+            <progID>/${product_shortname}.${product_version}</progID>
+            <commandList>
+                <command>
+                    <makeDefault>0</makeDefault>
+                    <runProgram>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</runProgram>
+                    <runProgramArguments>"%1"</runProgramArguments>
+                    <verb>Open</verb>
+                </command>
+            </commandList>
+        </associateWindowsFileExtension>
+        <actionGroup>
+            <actionList>
+                <writeFile>
+                    <path>${installdir}/${project.vendor}-visnow.xml</path>
+                    <text>&lt;?xml version="1.0"?&gt;
+&lt;mime-info xmlns='http://www.freedesktop.org/standards/shared-mime-info'&gt;
+  &lt;mime-type type="application/visnow"&gt;
+    &lt;comment&gt;VisNow file&lt;/comment&gt;
+    &lt;glob pattern="*.vnf"/&gt;
+    &lt;glob pattern="*.vns"/&gt;
+    &lt;glob pattern="*.vna"/&gt;
+  &lt;/mime-type&gt;
+&lt;/mime-info&gt;
+                    </text>
+                </writeFile>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>install ${installdir}/${project.vendor}-visnow.xml</programArguments>
+                </runProgram>
+                <createDirectory>
+                    <path>~/.local/share/applications</path>
+                </createDirectory>
+                <writeFile>
+                    <encoding>utf-8</encoding>
+                    <path>~/.local/share/applications/VisNow.desktop</path>
+                    <text>[Desktop Entry]
+Version=1.0
+Encoding=UTF-8
+Name=VisNow
+GenericName=VisNow
+Comment=VisNow
+Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
+Terminal=false
+Type=Application
+Categories=Application;Utility;TextEditor;
+MimeType=application/visnow
+                    </text>
+                </writeFile>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>default VisNow.desktop application/visnow</programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="linux-x64"/>
+            </ruleList>
+        </actionGroup>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add "&lt;dict&gt;&lt;key&gt;LSHandlerContentTag&lt;/key&gt;
+&lt;string&gt;vnf&lt;/string&gt;
+&lt;key&gt;LSHandlerContentTagClass&lt;/key&gt;
+&lt;string&gt;public.filename-extension&lt;/string&gt;
+&lt;key&gt;LSHandlerPreferredVersions&lt;/key&gt;
+&lt;dict&gt;
+&lt;key&gt;LSHandlerRoleAll&lt;/key&gt;
+&lt;string&gt;-&lt;/string&gt;
+&lt;/dict&gt;
+&lt;key&gt;LSHandlerRoleAll&lt;/key&gt;
+&lt;string&gt;pl.edu.icm.VisNow&lt;/string&gt;&lt;/dict&gt;"
+                    </programArguments>
+                </runProgram>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add "&lt;dict&gt;&lt;key&gt;LSHandlerContentTag&lt;/key&gt;
+&lt;string&gt;vns&lt;/string&gt;
+&lt;key&gt;LSHandlerContentTagClass&lt;/key&gt;
+&lt;string&gt;public.filename-extension&lt;/string&gt;
+&lt;key&gt;LSHandlerPreferredVersions&lt;/key&gt;
+&lt;dict&gt;
+&lt;key&gt;LSHandlerRoleAll&lt;/key&gt;
+&lt;string&gt;-&lt;/string&gt;
+&lt;/dict&gt;
+&lt;key&gt;LSHandlerRoleAll&lt;/key&gt;
+&lt;string&gt;pl.edu.icm.VisNow&lt;/string&gt;&lt;/dict&gt;"
+                    </programArguments>
+                </runProgram>
+                <runProgram>
+                    <program>defaults</program>
+                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add "&lt;dict&gt;&lt;key&gt;LSHandlerContentTag&lt;/key&gt;
+&lt;string&gt;vna&lt;/string&gt;
+&lt;key&gt;LSHandlerContentTagClass&lt;/key&gt;
+&lt;string&gt;public.filename-extension&lt;/string&gt;
+&lt;key&gt;LSHandlerPreferredVersions&lt;/key&gt;
+&lt;dict&gt;
+&lt;key&gt;LSHandlerRoleAll&lt;/key&gt;
+&lt;string&gt;-&lt;/string&gt;
+&lt;/dict&gt;
+&lt;key&gt;LSHandlerRoleAll&lt;/key&gt;
+&lt;string&gt;pl.edu.icm.VisNow&lt;/string&gt;&lt;/dict&gt;"
+                    </programArguments>
+                </runProgram>
+                <runProgram>
+                    <program>/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister</program>
+                    <programArguments>-kill -domain local -domain system -domain user</programArguments>
+                </runProgram>
+            </actionList>
+            <ruleList>
+                <platformTest type="osx"/>
+            </ruleList>
+        </actionGroup>
+    </postInstallationActionList>
+    <preUninstallationActionList>
+        <actionGroup>
+            <actionList>
+                <runProgram>
+                    <program>xdg-mime</program>
+                    <programArguments>uninstall ${installdir}/${project.vendor}-visnow.xml</programArguments>
+                </runProgram>
+                <deleteFile path="~/.local/share/applications/VisNow.desktop"/>
+                <deleteFile path="${installdir}/${project.vendor}-visnow.xml"/>
+            </actionList>
+            <ruleList>
+                <platformTest type="linux-x64"/>
+            </ruleList>
+        </actionGroup>
+    </preUninstallationActionList>
+    <createOsxBundleDmg>1</createOsxBundleDmg>
+    <enableRollback>1</enableRollback>
+    <enableTimestamp>1</enableTimestamp>
+    <osxApplicationBundleIcon>icons/vn.icns</osxApplicationBundleIcon>
+    <osxUninstallerApplicationBundleIcon>icons/vn.icns</osxUninstallerApplicationBundleIcon>
+    <outputDirectory>installers</outputDirectory>
+    <requestedExecutionLevel>asInvoker</requestedExecutionLevel>
+    <saveRelativePaths>1</saveRelativePaths>
+    <vendor>visnow.org</vendor>
+    <windowsExecutableIcon>icons/vn.ico</windowsExecutableIcon>
+    <windowsUninstallerExecutableIcon>icons/vn.ico</windowsUninstallerExecutableIcon>
     <finalPageActionList>
         <actionGroup progressText="Run ${product_shortname} now">
             <actionList>
@@ -162,143 +300,6 @@
             </ruleList>
         </actionGroup>
     </finalPageActionList>
-    <postInstallationActionList>
-        <associateWindowsFileExtension>
-            <extensions>.vnf .vns .vna</extensions>
-            <progID>/${product_shortname}.${product_version}</progID>
-            <icon>${installdir}/icons/vn.ico</icon>
-            <mimeType>application/visnow</mimeType>
-            <commandList>
-                <command>
-                    <verb>Open</verb>
-                    <runProgram>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</runProgram>
-                    <runProgramArguments>"%1"</runProgramArguments>
-                </command>
-            </commandList>
-        </associateWindowsFileExtension>
-        <actionGroup>
-            <actionList>
-                <writeFile>
-                    <path>${installdir}/${project.vendor}-visnow.xml</path>
-                    <text><![CDATA[<?xml version="1.0"?>
-<mime-info xmlns='http://www.freedesktop.org/standards/shared-mime-info'>
-  <mime-type type="application/visnow">
-    <comment>VisNow file</comment>
-    <glob pattern="*.vnf"/>
-    <glob pattern="*.vns"/>
-    <glob pattern="*.vna"/>
-  </mime-type>
-</mime-info>]]>
-                    </text>
-                </writeFile>
-                <runProgram>
-                    <program>xdg-mime</program>
-                    <programArguments>install ${installdir}/${project.vendor}-visnow.xml</programArguments>
-                </runProgram>
-                <createDirectory>
-                    <path>~/.local/share/applications</path>
-                </createDirectory>
-                <writeFile>
-                    <path>~/.local/share/applications/VisNow.desktop</path>
-                    <encoding>utf-8</encoding>
-                    <text>[Desktop Entry]
-Version=1.0
-Encoding=UTF-8
-Name=VisNow
-GenericName=VisNow
-Comment=VisNow
-Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
-Terminal=false
-Type=Application
-Categories=Application;Utility;TextEditor;
-MimeType=application/visnow
-                    </text>
-                </writeFile>
-                <runProgram>
-                    <program>xdg-mime</program>
-                    <programArguments>default VisNow.desktop application/visnow</programArguments>
-                </runProgram>
-            </actionList>
-            <ruleList>
-                <platformTest type="linux-x64"/>
-            </ruleList>
-        </actionGroup>
-        <actionGroup>
-            <actionList>
-                <runProgram>
-                    <program>defaults</program>
-                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
-<string>vnf</string>
-<key>LSHandlerContentTagClass</key>
-<string>public.filename-extension</string>
-<key>LSHandlerPreferredVersions</key>
-<dict>
-<key>LSHandlerRoleAll</key>
-<string>-</string>
-</dict>
-<key>LSHandlerRoleAll</key>
-<string>pl.edu.icm.VisNow</string></dict>"]]>
-                    </programArguments>
-                    <showMessageOnError>1</showMessageOnError>
-                </runProgram>
-                <runProgram>
-                    <program>defaults</program>
-                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
-<string>vns</string>
-<key>LSHandlerContentTagClass</key>
-<string>public.filename-extension</string>
-<key>LSHandlerPreferredVersions</key>
-<dict>
-<key>LSHandlerRoleAll</key>
-<string>-</string>
-</dict>
-<key>LSHandlerRoleAll</key>
-<string>pl.edu.icm.VisNow</string></dict>"]]>
-                    </programArguments>
-                    <showMessageOnError>1</showMessageOnError>
-                </runProgram>
-                <runProgram>
-                    <program>defaults</program>
-                    <programArguments>write com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers -array-add <![CDATA["<dict><key>LSHandlerContentTag</key>
-<string>vna</string>
-<key>LSHandlerContentTagClass</key>
-<string>public.filename-extension</string>
-<key>LSHandlerPreferredVersions</key>
-<dict>
-<key>LSHandlerRoleAll</key>
-<string>-</string>
-</dict>
-<key>LSHandlerRoleAll</key>
-<string>pl.edu.icm.VisNow</string></dict>"]]>
-                    </programArguments>
-                    <showMessageOnError>1</showMessageOnError>
-                </runProgram>
-                <runProgram>
-                    <program>/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister</program>
-                    <programArguments>-kill -domain local -domain system -domain user</programArguments>
-                    <showMessageOnError>1</showMessageOnError>
-                </runProgram>
-            </actionList>
-            <ruleList>
-                <platformTest type="osx"/>
-            </ruleList>
-   </actionGroup>
-    </postInstallationActionList>
-    <preUninstallationActionList>
-        <actionGroup>
-            <actionList>
-                <runProgram>
-                    <program>xdg-mime</program>
-                    <programArguments>uninstall ${installdir}/${project.vendor}-visnow.xml</programArguments>
-                </runProgram>
-                <deleteFile path="~/.local/share/applications/VisNow.desktop"/>
-                <deleteFile path="${installdir}/${project.vendor}-visnow.xml"/>
-            </actionList>
-            <ruleList>
-                <platformTest type="linux-x64"/>
-            </ruleList>
-        </actionGroup>
-    </preUninstallationActionList>
     <parameterList>
         <directoryParameter>
             <name>installdir</name>

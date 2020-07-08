@@ -131,10 +131,11 @@ public class LineSlice extends OutFieldVisualizationModule
                             outData.set(i * veclen + k, inData.get(j * veclen + k));
                         }
                     }
-                    outDa.addRawArray(outData, timeData.getTime(iStep));
+                    outDa.addRawArray(outData, timeData.getTime(iStep), false);
                 }
 
                 if (outDa != null) {
+                    outDa.recomputeStatistics();
                     outDa.setPreferredRanges(data.getPreferredMinValue(),     data.getPreferredMaxValue(),
                                              data.getPreferredPhysMinValue(), data.getPreferredPhysMaxValue());
                     out[idata] = outDa;
@@ -159,7 +160,6 @@ public class LineSlice extends OutFieldVisualizationModule
 
     public void update()
     {
-
         Axis axis = parameters.get(SELECTED_AXIS);
         int ax = axis == Axis.I ? 0 : axis == Axis.J ? 1 : 2;
         int[] crd = new int[] {parameters.get(I_AXIS_VALUE), parameters.get(J_AXIS_VALUE), parameters.get(K_AXIS_VALUE)};
@@ -241,6 +241,7 @@ public class LineSlice extends OutFieldVisualizationModule
             outRegularField.addComponent(sortedData[i]);
         }
         outField = outRegularField;
+        
     }
 
     private void validateParamsAndSetSmart()
