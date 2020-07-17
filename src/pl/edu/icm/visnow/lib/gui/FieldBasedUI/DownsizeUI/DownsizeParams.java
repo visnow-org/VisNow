@@ -192,7 +192,7 @@ public class DownsizeParams
         double dfMax = Math.pow(nNodes / (double)minSize, 1./dims.length);
         double dfMin = Math.pow(nNodes / (double)maxSize, 1./dims.length);
         for (int i = 0; i < dims.length; i++) {
-            maxDown[i] = (int)Math.min(dfMax, dims[i] / 3);
+            maxDown[i] = (int)Math.max(Math.min(dfMax, dims[i] / 3), 1);
             minDown[i] = (int)Math.max(dfMin, 1);
             if (down[i] > maxDown[i] || down[i] < minDown[i] ||
                 policy == ALWAYS_RESET)
