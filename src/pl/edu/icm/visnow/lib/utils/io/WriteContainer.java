@@ -253,6 +253,7 @@ public class WriteContainer
             ArrayList<LargeArray> dataArrs = new ArrayList<>();
             ArrayList<DataArrayType> dataTypes = new ArrayList<>();
             ArrayList<Integer> dataVlens = new ArrayList<>();
+            ArrayList<Integer> strlens = new ArrayList<>();
             if (timeSteps.length == 1) {
                 headerWriter.println("skip 1");
                 if (container instanceof Field) {
@@ -275,8 +276,9 @@ public class WriteContainer
                 int iOut = 0;
                 for (int i = 0; i < container.getNComponents(); i++) {
                     DataArray da = container.getComponent(i);
-                    if (!(da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING))
+                    if (da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getType() == DataArrayType.FIELD_DATA_UNKNOWN)
                         continue;
+                    strlens.add((int)da.getMaxValue() + 2);
                     dataArrs.add(da.getRawArray());
                     dataTypes.add(da.getType());
                     dataVlens.add(da.getVectorLength());
@@ -295,42 +297,42 @@ public class WriteContainer
                         switch (dataTypes.get(l)) {
                         case FIELD_DATA_LOGIC:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.print(dataArrs.get(l).getBoolean(k * vl + i) ? "1\t" : "0\t");
+                                contentWriter.print(dataArrs.get(l).getBoolean(k * vl + i) ? "1  " : "0  ");
                             break;
                         case FIELD_DATA_BYTE:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%3d\t", dataArrs.get(l).getUnsignedByte(k * vl + i) & 0xff);
+                                contentWriter.printf(Locale.US, "%3d  ", dataArrs.get(l).getUnsignedByte(k * vl + i) & 0xff);
                             break;
                         case FIELD_DATA_SHORT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%4d\t", dataArrs.get(l).getShort(k * vl + i));
+                                contentWriter.printf(Locale.US, "%4d  ", dataArrs.get(l).getShort(k * vl + i));
                             break;
                         case FIELD_DATA_INT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getInt(k * vl + i));
+                                contentWriter.printf(Locale.US, "%6d  ", dataArrs.get(l).getInt(k * vl + i));
                             break;
                         case FIELD_DATA_FLOAT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%9.4f\t", dataArrs.get(l).getFloat(k * vl + i));
+                                contentWriter.printf(Locale.US, "%9.4f  ", dataArrs.get(l).getFloat(k * vl + i));
                             break;
                         case FIELD_DATA_DOUBLE:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%13.6f\t", dataArrs.get(l).getDouble(k * vl + i));
+                                contentWriter.printf(Locale.US, "%13.6f  ", dataArrs.get(l).getDouble(k * vl + i));
                             break;
                         case FIELD_DATA_STRING:
                             for (int i = 0; i < vl; i++) {
                                 String str = ((StringLargeArray)dataArrs.get(l)).get(k * vl + i);
                                 if (StringUtils.containsWhitespace(str))
-                                    contentWriter.print("\"" + str + "\"");
+                                    contentWriter.printf("%-" + strlens.get(l) + "s  " ,  "\"" + str + "\"");
                                 else
-                                    contentWriter.print(str);
+                                    contentWriter.printf("%-" + strlens.get(l) + "s  " ,  str);
                             }
                             break;
                         case FIELD_DATA_COMPLEX:
                             float[] v = ((ComplexFloatLargeArray)dataArrs.get(l)).getComplexData(null, k * vl, (k + 1) * vl, 1);
                             for (int i = 0; i < vl; i++) {
-                                contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i]);
-                                contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i + 1]);
+                                contentWriter.printf(Locale.US, "%9.4f  ", v[2 * i]);
+                                contentWriter.printf(Locale.US, "%9.4f  ", v[2 * i + 1]);
                             }
                             break;
                         default:
@@ -370,8 +372,11 @@ public class WriteContainer
                     int iOut = 0;
                     for (int i = 0; i < container.getNComponents(); i++) {
                         DataArray da = container.getComponent(i);
-                        if (!da.isNumeric() || !da.isTimestep(t))
+                        if (da.getType() == DataArrayType.FIELD_DATA_OBJECT ||
+                            da.getType() == DataArrayType.FIELD_DATA_UNKNOWN ||
+                            !da.isTimestep(t))
                             continue;
+                        strlens.add((int)da.getMaxValue() + 2);
                         dataArrs.add(da.getRawArray(t));
                         dataTypes.add(da.getType());
                         dataVlens.add(da.getVectorLength());
@@ -417,6 +422,15 @@ public class WriteContainer
                                 for (int i = 0; i < vl; i++) {
                                     contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i]);
                                     contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i + 1]);
+                                }
+                                break;
+                            case FIELD_DATA_STRING:
+                                for (int i = 0; i < vl; i++) {
+                                    String str = ((StringLargeArray)dataArrs.get(l)).get(k * vl + i);
+                                    if (StringUtils.containsWhitespace(str))
+                                        contentWriter.printf("%-" + strlens.get(l) + "s  " ,  "\"" + str + "\"");
+                                    else
+                                        contentWriter.printf("%-" + strlens.get(l) + "s  " ,  str);
                                 }
                                 break;
                             default:

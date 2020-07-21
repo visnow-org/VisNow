@@ -15,9 +15,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -41,7 +41,6 @@ package pl.edu.icm.visnow.lib.basic.testdata.TestField;
 import java.util.ArrayList;
 import java.util.List;
 import static org.apache.commons.math3.util.FastMath.PI;
-import static org.apache.commons.math3.util.FastMath.sqrt;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
@@ -64,7 +63,7 @@ public class TestField2DCore
 {
     private final ProgressAgent progressAgent;
 
-    private FloatLargeArray dataGaussians, dataGaussiansSwirls, 
+    private FloatLargeArray dataGaussians, dataGaussiansSwirls,
                             dataGaussiansGradient;
     private FloatLargeArray[] scalarTimeData = new FloatLargeArray[50];
     private FloatLargeArray[] vectorDataTime = new FloatLargeArray[121];
@@ -245,11 +244,11 @@ public class TestField2DCore
         }
         if (stringGaussiansQ) dataStringGaussians = new StringLargeArray(n, DataArray.MAX_STRING_LENGTH, false);
         if (logicGaussiansQ) dataLogicGaussians = new LogicLargeArray(n);
-        if (timeFieldQ) 
+        if (timeFieldQ)
             for (int i = 0; i < scalarTimeData.length; i++)
                 scalarTimeData[i] = new FloatLargeArray(n, false);
         if (vectorTimeFieldQ)
-            for (int i = 0; i < vectorDataTime.length; i++) 
+            for (int i = 0; i < vectorDataTime.length; i++)
                 vectorDataTime[i] = new FloatLargeArray(2 * n, false);
 
         // 20/150
@@ -290,7 +289,7 @@ public class TestField2DCore
         if (complexGaussiansQ) dataArrays.add(DataArray.create(dataComplexGaussians, 1, COMPLEX_GAUSSIANS));
         if (stringGaussiansQ) dataArrays.add(DataArray.create(dataStringGaussians, 1, STRING_GAUSSIANS));
         if (logicGaussiansQ) {
-            DataArray lda = DataArray.create(dataLogicGaussians, 1, LOGIC_GAUSSIANS); 
+            DataArray lda = DataArray.create(dataLogicGaussians, 1, LOGIC_GAUSSIANS);
             lda.setPreferredRanges(0, 1, 0, 1);
             dataArrays.add(lda);
         }
@@ -327,10 +326,10 @@ public class TestField2DCore
             TimeData vf = new TimeData(timeSeries, dataSeries, 0);
             dataArrays.add(DataArray.create(vf, 2, "nonstationary_vector_field"));
         }
-        
+
         return dataArrays;
     }
-    
+
     public static FloatLargeArray createRadialCoords(int resolution, int[] dims)
     {
         FloatLargeArray crds = new FloatLargeArray((long)3 * dims[0] * dims[1]);
@@ -347,7 +346,7 @@ public class TestField2DCore
         }
         return crds;
     }
-    
+
     public static FloatLargeArray createSphericalCoords(int resolution, int[] dims)
     {
         FloatLargeArray crds = new FloatLargeArray((long)3 * dims[0] * dims[1]);

@@ -73,7 +73,7 @@ public class ComponentIOSchema extends DataElementIOSchema
             s.append(cmpName);
         if (coord != -1)
             s.append(".").append(coord).append(" ");
-        s.append(" ").append(typeNames[type.getValue()]);
+        s.append(" ").append(TYPE_NAMES[type.getValue()]);
         s.append(" off ").append(offsetFrom);
         if (offsetTo != -1)
             s.append("-" + offsetTo);
