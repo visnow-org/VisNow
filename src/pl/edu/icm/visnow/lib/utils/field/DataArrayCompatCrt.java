@@ -75,6 +75,7 @@ public enum DataArrayCompatCrt
      * Examples: <p>
      * <code>areCompatible(x, y, new DataArrayCompatibilityCriterion[]{BOTH_NUMERIC, VECLEN_EQUAL, SIZE_EQUAL})</code>
      * checks if we can add x and y element by element<p>
+     * <code>
      * areCompatible(x, y, new DataArrayCompatibilityCriterion[]{TYPE_EQUAL, VECLEN_EQUAL, SIZE_EQUAL})</code>
      * checks if x and y time data can be concatenated
      */
