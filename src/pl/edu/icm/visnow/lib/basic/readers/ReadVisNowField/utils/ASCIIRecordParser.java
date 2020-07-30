@@ -43,14 +43,19 @@ package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils;
 import java.util.Arrays;
 import java.util.Scanner;
 import java.util.Vector;
+import pl.edu.icm.jlargearrays.ByteLargeArray;
 import pl.edu.icm.jlargearrays.ComplexDoubleLargeArray;
 import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
+import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.LargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
+import pl.edu.icm.jscic.CellArray;
+import pl.edu.icm.jscic.CellSet;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
+import pl.edu.icm.jscic.dataarrays.DataArrayType;
 
 /**
  * Description of a field section record holding data for a field/data container element
@@ -81,42 +86,20 @@ public class ASCIIRecordParser
             this.position = position;
         }
 
-        public Item(DataContainer container, float time, String s)
+        public Item(Field field, float time, String s)
         {
             if (s.isEmpty()) {
                 data = null;
                 veclen = 0;
                 length = 1;
                 position = 0;
+                return;
             }
-            else {
-                String[] split = s.split("\\.");
-                if (split[0].toLowerCase().startsWith("coord") && container instanceof Field)
-                {
-                    data = ((Field)container).produceCoords(time);
-                    veclen = 3;
-                }
-                else if (split[0].toLowerCase().startsWith("mask") && container instanceof Field)
-                {
-                    data = ((Field)container).produceMask(time);
-                    veclen = 1;
-                }
-                else {
-                    DataArray da = container.getComponent(split[0]);
-                    if (da == null) {
-                        int k = 1;
-                        try {
-                            k = Integer.parseInt(split[0]);
-                        } catch (NumberFormatException e) {
-                        }
-                        data = null;
-                        veclen = k;
-                    }
-                    else {
-                        data = da.produceData(time);
-                        veclen = da.getVectorLength();
-                    }
-                }
+            String[] split = s.split("\\.");
+            if (split[0].toLowerCase().startsWith("coord"))
+            {
+                data = field.produceCoords(time);
+                veclen = 3;
                 if (split.length == 1) {
                     length = veclen;
                     position = 0;
@@ -125,6 +108,132 @@ public class ASCIIRecordParser
                     length = 1;
                     position = Integer.parseInt(split[1]);
                 }
+                return;
+            }
+            if (split[0].toLowerCase().startsWith("mask"))
+            {
+                data = field.produceMask(time);
+                length = veclen = 1;
+                position = 0;
+                return;
+            }
+            DataArray da = field.getComponent(split[0]);
+            if (da == null) {
+                int k = 1;
+                try {
+                    k = Integer.parseInt(split[0]);
+                } catch (NumberFormatException e) {
+                }
+                data = null;
+                length = veclen = k;
+                position = 0;
+                return;
+            }
+            data = da.produceData(time);
+            veclen = da.getVectorLength();
+            int mult = 1;
+            if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX)
+                mult = 2;
+            if (split.length == 1) {
+                length = mult * veclen;
+                position = 0;
+            }
+            else {
+                length = mult;
+                position = Integer.parseInt(split[1]);
+            }
+        }
+
+        public Item(CellSet set, float time, String s)
+        {
+            if (s.isEmpty()) {
+                data = null;
+                veclen = 0;
+                length = 1;
+                position = 0;
+                return;
+            }
+            String[] des = s.split(":");
+            if (des.length == 1 || !des[0].equalsIgnoreCase(set.getName())) {
+                int k = 1;
+                try {
+                    k = Integer.parseInt(des[0]);
+                } catch (NumberFormatException e) {
+                }
+                data = null;
+                veclen = k;
+                length = veclen;
+                position = 0;
+                return;
+            }
+            if (des.length == 3) {
+                int vl = -1;
+                int[] dta = null;
+                byte[] ori = null;
+                String[] arDes = des[2].toLowerCase().trim().split("\\.");
+                for (CellArray c : set.getCellArrays()) {
+                    if (c == null)
+                        continue;
+                    for (String nameAnalogy : c.getType().getNameAnalogies())
+                        if (nameAnalogy.equalsIgnoreCase(des[1]) && c.getDim() >= 0) {
+                            if (arDes[0].startsWith("nod")){
+                                dta = c.getNodes();
+                                vl = c.getNCellNodes();
+                            }
+                            else if (arDes[0].startsWith("ori")){
+                                ori = c.getOrientations();
+                                vl = 1;
+                            }
+                            else if (arDes[0].startsWith("ind")){
+                                dta = c.getDataIndices();
+                                vl = 1;
+                                break;
+                            }
+                        }
+                    if (vl != -1) {
+                        if (dta != null)
+                            data = new IntLargeArray(dta);
+                        else
+                            data = new ByteLargeArray(ori);
+                        veclen = vl;
+                        if (arDes.length == 1) {
+                            length = vl;
+                            position = 0;
+                        }
+                        else {
+                            length = 1;
+                            position = Integer.parseInt(arDes[1]);
+                        }
+                        return;
+                    }
+                }
+                data = null;
+                length = veclen = 1;
+                position = 0;
+                return;
+            }
+            String[] arDes = des[2].toLowerCase().trim().split("\\.");
+            DataArray da = set.getComponent(arDes[0]);
+            if (da == null) {
+                int k = 1;
+                try {
+                    k = Integer.parseInt(arDes[0]);
+                } catch (NumberFormatException e) {
+                }
+                data = null;
+                veclen = k;
+            }
+            else {
+                data = da.produceData(time);
+                veclen = da.getVectorLength();
+            }
+            if (arDes.length == 1) {
+                length = veclen;
+                position = 0;
+            }
+            else {
+                length = 1;
+                position = Integer.parseInt(arDes[1]);
             }
         }
     }
@@ -132,19 +241,36 @@ public class ASCIIRecordParser
     public static enum ReadResult {SUCCESS, FORMAT_ERROR, TOO_FEW_ITEMS, TOO_MANY_ITEMS};
 
     public final Item[] items;
+    public final int[][] boundaries;
 
-    public ASCIIRecordParser(Item[] items)
+    public ASCIIRecordParser(Item[] items, int[][] boundaries)
     {
         this.items = items;
+        if (boundaries != null && boundaries.length == items.length)
+            this.boundaries = boundaries;
+        else
+            this.boundaries = null;
     }
 
-    public ASCIIRecordParser(DataContainer container, float time, String s)
+    public ASCIIRecordParser(DataContainer container, float time, String s, int[][] boundaries)
     {
         String[] itemStrings = s.trim().split(", *");
         items = new Item[itemStrings.length];
         for (int i = 0; i < itemStrings.length; i++)
-            items[i] = new Item(container,
+            items[i] = container instanceof CellSet ?
+                       new Item((CellSet) container, time, itemStrings[i].trim()) :
+                       new Item((Field)container,    time, itemStrings[i].trim());
+        this.boundaries = boundaries;
+    }
+
+    public ASCIIRecordParser(RegularField inField, float time, String s, int[][] boundaries)
+    {
+        String[] itemStrings = s.trim().split(", *");
+        items = new Item[itemStrings.length];
+        for (int i = 0; i < itemStrings.length; i++)
+            items[i] = new Item(inField,
                     time, itemStrings[i].trim());
+        this.boundaries = boundaries;
     }
 
     public int length()
@@ -165,15 +291,19 @@ public class ASCIIRecordParser
         return items[i];
     }
 
-    public ReadResult readRecord(String[] vals, long element)
+    private ReadResult readRecord(String[] vals, long element)
     {
         ReadResult result = ReadResult.SUCCESS;
-        if (vals.length > items.length)
+        if (vals.length > length())
             result = ReadResult.TOO_MANY_ITEMS;
-        if (vals.length < items.length)
+        if (vals.length < length())
             result = ReadResult.TOO_FEW_ITEMS;
         int recordPos = 0;
-        for (int i = 0; i < Math.min(items.length, vals.length); i++) {
+        int itemsToRead = 0, valsToRead = 0;
+        for (itemsToRead = 0; itemsToRead < items.length; itemsToRead++)
+            if (valsToRead + items[itemsToRead].length > vals.length)
+                break;
+        for (int i = 0; i < itemsToRead; i++) {
             Item currentItem = items[i];
             if (currentItem.data == null) {
                 recordPos += currentItem.length;
@@ -182,6 +312,11 @@ public class ASCIIRecordParser
             try {
                 switch (currentItem.data.getType()) {
                 case LOGIC:
+                    for (int j = 0; j < currentItem.length; j++, recordPos++)
+                        if (vals[recordPos].equalsIgnoreCase("t") || vals[recordPos].equals(1))
+                            currentItem.data.setBoolean(element * currentItem.veclen + currentItem.position + j, true);
+                        else if (vals[recordPos].equalsIgnoreCase("f") || vals[recordPos].equals(0))
+                            currentItem.data.setBoolean(element * currentItem.veclen + currentItem.position + j, false);
                     break;
                 case BYTE:
                 case UNSIGNED_BYTE:
@@ -200,13 +335,13 @@ public class ASCIIRecordParser
                         currentItem.data.setDouble(element * currentItem.veclen + currentItem.position + j, Double.parseDouble(vals[recordPos]));
                     break;
                 case COMPLEX_FLOAT:
-                    for (int j = 0; j < currentItem.length; j++, recordPos += 2)
+                    for (int j = 0; j < currentItem.length / 2; j++, recordPos += 2)
                         ((ComplexFloatLargeArray)currentItem.data).
                                 setComplexFloat(element * currentItem.veclen + currentItem.position + j,
                                                 new float[] {Float.parseFloat(vals[recordPos]), Float.parseFloat(vals[recordPos + 1])});
                     break;
                 case COMPLEX_DOUBLE:
-                    for (int j = 0; j < currentItem.length; j++, recordPos += 2)
+                    for (int j = 0; j < currentItem.length / 2; j++, recordPos += 2)
                         ((ComplexDoubleLargeArray)currentItem.data).
                                 setComplexDouble(element * currentItem.veclen + currentItem.position + j,
                                                  new double[] {Double.parseDouble(vals[recordPos]), Double.parseDouble(vals[recordPos + 1])});
@@ -244,6 +379,16 @@ public class ASCIIRecordParser
         return processedLine;
     }
 
+    /**
+     * Interprets a single input line
+     * @param inLine     an input line to be interpreted
+     * @param delimiter  a regular expression describing item delimiters
+     * @param element    the position of data (e.g. node index)
+     * @return           SUCCESS        if exact number of required items has been found and successfully parsed,
+     *                   FORMAT_ERROR   if improperly formatted item has been found,
+     *                   TOO_FEW_ITEMS  if the token count is less than the required items count,
+     *                   TOO_MANY_ITEMS if some data hes been left after parsing the record
+     */
     public ReadResult readRecordFromLine(String inLine, String delimiter, long element)
     {
         Vector<String> substrings = new Vector<>();
@@ -255,6 +400,33 @@ public class ASCIIRecordParser
         return readRecord(vals, element);
     }
 
+    /**
+     * Interprets a single input line
+     * @param inLine     an input line to be interpreted
+     * @param delimiter  a regular expression describing item delimiters
+     * @param element    the position of data (e.g. node index)
+     * @return           SUCCESS        if exact number of required items has been found and successfully parsed,
+     *                   FORMAT_ERROR   if improperly formatted item has been found,
+     *                   TOO_FEW_ITEMS  if the token count is less than the required items count,
+     *                   TOO_MANY_ITEMS if some data hes been left after parsing the record
+     */
+    public ReadResult readRecordFromFixedPositionLine(String line, long element)
+    {
+        String[] vals = new String[items.length];
+        for (int i = 0; i < vals.length; i++)
+            vals[i] = line.substring(boundaries[i][0], boundaries[i][1]);
+        return readRecord(vals, element);
+    }
+
+    /**
+     * Scans the input for a series of tokens and interprets them
+     * @param in         a Scaner object providing input from the current position
+     * @param delimiter  a regular expression describing item delimiters
+     * @param element    the position of data (e.g. node index)
+     * @return           SUCCESS        if exact number of required items has been found and successfully parsed,
+     *                   FORMAT_ERROR   if improperly formatted item has been found,
+     *                   TOO_FEW_ITEMS  if the token count is less than the required items count
+     */
     public ReadResult readRecordFromScanner(Scanner in, String delimiter, long element)
     {
         String[] vals = new String[length()];
@@ -294,67 +466,93 @@ public class ASCIIRecordParser
         int[]    iLA = new int[8];
         float[]  fLA = new float[12];
         String[] sLA = new String[4];
+        double[] dLA = new double[4];
+        float[] reC  = new float[8];
+        float[] imC  = new float[8];
         String[] in = new String[] {
-            "1 2 3 4 5 6 aqq",
-            "6 5 4 3 2 1 bqq",
-            "2 4 5 7 8 9 \"foo foo foo\"",
-            "2 4 7 8 9 0 bar"
+            "1 2 3 4 5 6 aqq 999 0 1 2 3",
+            "6 5 4 \"3\" 2 1 bqq 777 0 1 2 3",
+            "2 4 5 7 8 9 \"foo foo foo\" 444 5 7 8 9",
+            "2 4 7 8 9 0 bar 456 7 8 9 0"
         };
-        String inStream = "1 2 3 4 5 6 aqq 6 5 4 3 2 1 bqq 2 4 5 7 8 9 \"foo foo foo\" 2 4 7 8 9 0 bar";
+        String inStream = "1 2 3 4 5 6 aqq 999 0 1 2 3 " +
+                          "6 5 4 \"3\" 2 1 bqq 777 0 1 2 3 " +
+                          "2 4 5 7 8 9 \"foo foo foo\" 444 5 7 8 9 " +
+                          "2 4 7 8 9 0 bar 456 7 8 9 0 ";
         RegularField out = new RegularField(new int[] {2,2});
         out.addComponent(DataArray.create(bLA, 1, "bd"));
         out.addComponent(DataArray.create(iLA, 2, "id"));
         out.addComponent(DataArray.create(fLA, 3, "fd"));
         out.addComponent(DataArray.create(sLA, 1, "sd"));
+        out.addComponent(DataArray.create(dLA, 1, "dd"));
+        ComplexFloatLargeArray cfLA = new ComplexFloatLargeArray(reC, imC);
+        out.addComponent(DataArray.create(cfLA, 2, "cd"));
 
-
-        ASCIIRecordParser schema = new ASCIIRecordParser(out, 0, "bd,id,fd,sd");
+        ASCIIRecordParser schema = new ASCIIRecordParser(out, 0, "bd,id,fd,sd,dd,cd", null);
         for (int i = 0; i < in.length; i++) {
             schema.readRecordFromLine(in[i], " ", i);
-            System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %s%n",
+            System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %15s  %8.3f     %8.3f %8.3f    %8.3f %8.3f%n",
                               bLA[i],
-                              iLA[2 * i], iLA[2*i + 1],
+                              iLA[2 * i], iLA[2 * i + 1],
                               fLA[3 * i], fLA[3 * i + 1], fLA[3 * i + 2],
-                              sLA[i]);
-        }
-        System.out.println("");
-        schema = new ASCIIRecordParser(out, 0, "bd,id.0,id.1,fd,sd");
-        for (int i = 0; i < in.length; i++) {
-            schema.readRecordFromLine(in[i], " ", i);
-            System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %s%n",
-                              bLA[i],
-                              iLA[2 * i], iLA[2*i + 1],
-                              fLA[3 * i], fLA[3 * i + 1], fLA[3 * i + 2],
-                              sLA[i]);
+                              sLA[i], dLA[i], reC[2 * i], imC[2 * i], reC[2 * i + 1], imC[2 * i + 1]);
         }
         Arrays.fill(iLA, 0);
         Arrays.fill(fLA, 0);
+        Arrays.fill(dLA, 0);
+        Arrays.fill(sLA, "");
+        Arrays.fill(reC, 0);
+        Arrays.fill(imC, 0);
         System.out.println("");
-        schema = new ASCIIRecordParser(out, 0, "bd,id,3,sd");
+        schema = new ASCIIRecordParser(out, 0, "bd,id.0,id.1,,,,sd,dd,cd", null);
+        for (int i = 0; i < in.length; i++) {
+            schema.readRecordFromLine(in[i], " ", i);
+            System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %15s  %8.3f     %8.3f %8.3f    %8.3f %8.3f%n",
+                              bLA[i],
+                              iLA[2 * i], iLA[2*i + 1],
+                              fLA[3 * i], fLA[3 * i + 1], fLA[3 * i + 2],
+                              sLA[i], dLA[i], reC[2 * i], imC[2 * i], reC[2 * i + 1], imC[2 * i + 1]);
+        }
+        Arrays.fill(iLA, 0);
+        Arrays.fill(fLA, 0);
+        Arrays.fill(dLA, 0);
+        Arrays.fill(sLA, "");
+        Arrays.fill(reC, 0);
+        Arrays.fill(imC, 0);
+
+        System.out.println("");
+        schema = new ASCIIRecordParser(out, 0, "bd,2,fd,,dd", null);
         Arrays.fill(iLA, 0);
         Arrays.fill(fLA, 0);
         for (int i = 0; i < in.length; i++) {
             schema.readRecordFromLine(in[i], " ", i);
-            System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %s%n",
+            System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %15s  %8.3f     %8.3f %8.3f    %8.3f %8.3f%n",
                               bLA[i],
                               iLA[2 * i], iLA[2*i + 1],
                               fLA[3 * i], fLA[3 * i + 1], fLA[3 * i + 2],
-                              sLA[i]);
+                              sLA[i], dLA[i], reC[2 * i], imC[2 * i], reC[2 * i + 1], imC[2 * i + 1]);
         }
 
         Scanner s = new Scanner(inStream);
-        schema = new ASCIIRecordParser(out, 0, "bd,id,fd,sd");
+        schema = new ASCIIRecordParser(out, 0, "bd,id,fd,sd,dd,cd", null);
         Arrays.fill(iLA, 0);
         Arrays.fill(fLA, 0);
+        Arrays.fill(dLA, 0);
+        Arrays.fill(sLA, "");
+        Arrays.fill(reC, 0);
+        Arrays.fill(imC, 0);
         System.out.println("");
         for (int i = 0; i < in.length; i++) {
             schema.readRecordFromScanner(s, " ", i);
-            System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %s%n",
+            System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %15s  %8.3f     %8.3f %8.3f    %8.3f %8.3f%n",
                               bLA[i],
                               iLA[2 * i], iLA[2*i + 1],
                               fLA[3 * i], fLA[3 * i + 1], fLA[3 * i + 2],
-                              sLA[i]);
+                              sLA[i], dLA[i], reC[2 * i], imC[2 * i], reC[2 * i + 1], imC[2 * i + 1]);
         }
+
+
+
 
     }
 }
