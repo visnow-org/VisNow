@@ -40,16 +40,12 @@
 
 package pl.edu.icm.visnow.lib.utils.io;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.PrintWriter;
+import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.util.Locale;
 import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -60,45 +56,39 @@ public class RegularFieldWriter extends FieldWriter
 
     private final RegularField regularField;
     private static final Logger LOGGER = Logger.getLogger(RegularFieldWriter.class);
-    private final boolean asciiFormat;
 
     /**
      * Creates a new instance of RegularFieldWriter.
      *
-     * @param regularField input field
-     * @param headerFile   header file
-     * @param dataFile     data file
-     * @param asciiFormat  if true, then an ASCII file format is used
-     * @param overwrite    if true, then existing header and data files will be overwritten
+     * @param regularField the field to be written
+     * @param path       a string indicating the directory and the base file name for the .vnf file
+     * @param binary     true if writing binary data files and ascii string components file, false if all data will be written to an ASCII file
+     * @param overwrite  if true, then existing header and data files will be overwritten
      *
      * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
      * @throws FileSystemException        if cannot write to output files.
      */
-    public RegularFieldWriter(RegularField regularField, File headerFile, File dataFile, boolean asciiFormat, boolean overwrite) throws FileSystemException
+    public RegularFieldWriter(RegularField regularField, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
     {
-        super(regularField, headerFile, dataFile, overwrite);
+        super(regularField, path, binary, overwrite);
         this.regularField = regularField;
-        this.asciiFormat = asciiFormat;
     }
 
 
-    @Override
     public boolean writeField()
     {
-        if (regularField == null)
-            return false;
+        boolean status;
         try {
-            headerWriter = new PrintWriter(new FileOutputStream(headerFile));
             headerWriter.println("#VisNow regular field");
             if (regularField.getName() != null && !regularField.getName().trim().isEmpty())
                 headerWriter.print("field \"" + regularField.getName() + "\",");
             headerWriter.print(" dims ");
             for (int i = 0; i < regularField.getDims().length; i++)
                 headerWriter.print(" " + regularField.getDims()[i]);
-            if (regularField.hasMask())
-                headerWriter.print(", mask");
             if (regularField.getCurrentCoords() != null)
                 headerWriter.print(", coords");
+            if (regularField.hasMask())
+                headerWriter.print(", mask");
             if (regularField.getUserData() != null) {
                 headerWriter.print(", user:");
                 String[] udata = regularField.getUserData();
@@ -118,24 +108,25 @@ public class RegularFieldWriter extends FieldWriter
                 for (int i = 0; i < 3; i++)
                     headerWriter.printf(Locale.US, "    v%d %10.4e %10.4e %10.4e %n", i, af[i][0], af[i][1], af[i][2]);
             }
-            float[][] userExtents = regularField.getPreferredPhysicalExtents();
-            headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
-            headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
-            headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
+            writeExtents();
             WriteContainer.writeHeader(inField, headerWriter);
-            boolean status;
-            if (asciiFormat)
-                status = WriteContainer.writeASCII(inField, headerWriter, dataFile);
-            else 
-                status = WriteContainer.writeBinary(inField, headerWriter, dataFile);
-            headerWriter.close();
-            return status;
-        } catch (FileNotFoundException e) {
-            if (headerWriter != null) {
-                headerWriter.close();
+            if (binary) {
+                headerWriter.println("file \"" + dataFile.getName() + "\" binary");
+                status = WriteContainer.writeBinary(inField, "", headerWriter, largeContentOutput);
+                if (strings) {
+                    headerWriter.println("file \"" + stringFile.getName() + "\" ascii col");
+                    status = WriteContainer.writeStrings(inField, "", headerWriter, contentWriter)  && status;
+                }
             }
+            else {
+                headerWriter.println("file \"" + stringFile.getName() + "\" ascii col");
+                status = WriteContainer.writeASCII(inField, "", headerWriter, contentWriter);
+            }
+        } catch (Exception e) {
+            status = false;
             LOGGER.error("Error writing field", e);
         }
-        return false;
+        closeAll();
+        return status;
     }
 }

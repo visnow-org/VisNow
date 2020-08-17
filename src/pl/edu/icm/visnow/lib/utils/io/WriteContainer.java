@@ -40,12 +40,8 @@
 
 package pl.edu.icm.visnow.lib.utils.io;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.Locale;
 import org.apache.commons.lang3.StringUtils;
@@ -59,7 +55,7 @@ import pl.edu.icm.jscic.Field;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
-import static pl.edu.icm.visnow.lib.utils.io.SerializedFieldWriter.LOGGER;
+import org.apache.log4j.Logger;
 
 /**
  *
@@ -69,6 +65,8 @@ import static pl.edu.icm.visnow.lib.utils.io.SerializedFieldWriter.LOGGER;
 
 public class WriteContainer
 {
+    protected static final Logger LOGGER = Logger.getLogger(WriteContainer.class);
+
     public static final void writeHeader(DataContainer container, PrintWriter headerWriter)
     {
         try {
@@ -99,7 +97,7 @@ public class WriteContainer
             maxUnitLen += 1;
             for (int i = 0; i < container.getNComponents(); i++) {
                 DataArray da = container.getComponent(i);
-                if (!(da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING))
+                if (da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getType() == DataArrayType.FIELD_DATA_UNKNOWN)
                     continue;
                 headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s,",
                                     da.getName().replace(' ', '_').replace('.', '_'), (da.getType().toString()));
@@ -140,71 +138,51 @@ public class WriteContainer
     }
 
     public static final boolean writeBinary(DataContainer container, String prefix,
-                                            PrintWriter headerWriter, MemoryMappedFileWriter largeContentOutput)
+                                            PrintWriter headerWriter,
+                                            MemoryMappedFileWriter largeContentOutput)
     {
         try {
             if (prefix != null && !prefix.isEmpty())
                 prefix = prefix + ":";
             float[] timeSteps = container.getTimesteps();
-            if (timeSteps.length == 1) {
+            for (int step = 0; step < timeSteps.length; step++) {
+                float t = timeSteps[step];
+                if (timeSteps.length > 1)
+                    headerWriter.println("timestep " + t);
                 if (container instanceof Field) {
-                    Field fld = (Field)container;
-                    if (fld.getCurrentMask() != null) {
+                    Field fld = (Field) container;
+                    if (fld.isMaskTimestep(t)) {
                         headerWriter.println("mask");
-                        LogicLargeArray mask = fld.getCurrentMask();
+                        LogicLargeArray mask = fld.getMask(t);
                         largeContentOutput.writeLogicLargeArray(mask, 0, mask.length());
                     }
-                    if (fld.getCurrentCoords() != null) {
+                    if (fld.isCoordTimestep(t)) {
                         headerWriter.println("coords");
-                        FloatLargeArray coords = fld.getCurrentCoords();
+                        FloatLargeArray coords = fld.getCoords(t);
                         largeContentOutput.writeFloatLargeArray(coords, 0, coords.length());
                     }
                 }
                 for (int i = 0; i < container.getNComponents(); i++) {
                     DataArray da = container.getComponent(i);
-                    if (!da.isNumeric())
+                    if (!da.isNumeric() || !da.isTimestep(t))
                         continue;
-                    headerWriter.println(prefix + da.getName().replace(' ', '_').replace('.', '_'));
+                    headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
                     long length = da.getNElements() * da.getVectorLength();
-                    if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-                        largeContentOutput.writeLargeArray(((ComplexFloatLargeArray)da.getRawArray()).getRealArray(), 0, length);
-                        largeContentOutput.writeLargeArray(((ComplexFloatLargeArray)da.getRawArray()).getImaginaryArray(), 0, length);
-                    }
-                    else
-                        largeContentOutput.writeLargeArray(da.getRawArray(), 0, length);
-                }
-            } else {
-                for (int step = 0; step < timeSteps.length; step++) {
-                    float t = timeSteps[step];
-                    headerWriter.println("timestep " + t);
-                    if (container instanceof Field) {
-                        Field fld = (Field)container;
-                        if (fld.isMaskTimestep(t)) {
-                            headerWriter.println("mask");
-                            LogicLargeArray mask = fld.getMask(t);
-                            largeContentOutput.writeLogicLargeArray(mask, 0, mask.length());
-                        }
-                        if (fld.isCoordTimestep(t)) {
-                            headerWriter.println("coords");
-                            FloatLargeArray coords = fld.getCoords(t);
-                            largeContentOutput.writeFloatLargeArray(coords, 0, coords.length());
-                        }
-                    }
-                    for (int i = 0; i < container.getNComponents(); i++) {
-                        DataArray da = container.getComponent(i);
-                        if (!da.isNumeric() || !da.isTimestep(t))
-                            continue;
-                        headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
-                        long length = da.getNElements() * da.getVectorLength();
-                        if (da.getType() == FIELD_DATA_COMPLEX) {
-                            largeContentOutput.writeLargeArray(((ComplexFloatLargeArray)da.getRawArray(t)).getRealArray(), 0, length);
-                            largeContentOutput.writeLargeArray(((ComplexFloatLargeArray)da.getRawArray(t)).getImaginaryArray(), 0, length);
-                        }
-                        else
+                    switch (da.getType()) {
+                        case FIELD_DATA_OBJECT:
+                        case FIELD_DATA_UNKNOWN:
+                        case FIELD_DATA_STRING:
+                            break;
+                        case FIELD_DATA_COMPLEX:
+                            largeContentOutput.writeLargeArray(((ComplexFloatLargeArray) da.getRawArray(t)).getRealArray(), 0, length);
+                            largeContentOutput.writeLargeArray(((ComplexFloatLargeArray) da.getRawArray(t)).getImaginaryArray(), 0, length);
+                            break;
+                        default:
                             largeContentOutput.writeLargeArray(da.getRawArray(t), 0, length);
                     }
-                    headerWriter.println("end");
                 }
+                if (timeSteps.length > 1)
+                    headerWriter.println("end");
             }
         } catch (IOException e) {
             if (largeContentOutput != null)
@@ -217,27 +195,32 @@ public class WriteContainer
         }
         return true;
     }
-
-    public static final boolean writeBinary(DataContainer container, String prefix,
-                                            PrintWriter headerWriter, File dataFile)
+    public static final boolean writeStrings(DataContainer container, String prefix,
+                                             PrintWriter headerWriter,
+                                             PrintWriter stringOutput)
     {
-        MemoryMappedFileWriter largeContentOutput;
-        try {
-            headerWriter.println("file \"" + dataFile.getName() + "\" binary");
-            largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(dataFile, "rw"));
-            boolean status = writeBinary(container, prefix, headerWriter, largeContentOutput);
-            largeContentOutput.close();
-            return status;
-        } catch (IOException e) {
-            LOGGER.error("Error writing field", e);
-            return false;
+        if (prefix != null && !prefix.isEmpty())
+            prefix = prefix + ":";
+        float[] timeSteps = container.getTimesteps();
+        for (int step = 0; step < timeSteps.length; step++) {
+            float t = timeSteps[step];
+            boolean timestepWritten = false;
+            for (int i = 0; i < container.getNComponents(); i++) {
+                DataArray da = container.getComponent(i);
+                if (da.getType() == FIELD_DATA_STRING && da.isTimestep(t)) {
+                    if (timeSteps.length > 1 && !timestepWritten)
+                        headerWriter.println("timestep " + t);
+                    timestepWritten = true;
+                    headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
+                    long length = da.getNElements() * da.getVectorLength();
+                    for (long j = 0; j < length; j++)
+                        stringOutput.println(((StringLargeArray) da.getRawArray()).get(j));
+                }
+            }
+            if (timestepWritten)
+                headerWriter.println("end");
         }
-    }
-
-    public static final boolean writeBinary(DataContainer container,
-                                            PrintWriter headerWriter, File dataFile)
-    {
-        return writeBinary(container, "", headerWriter, dataFile);
+        return true;
     }
 
     public static final boolean writeASCII(DataContainer container, String prefix,
@@ -451,19 +434,7 @@ public class WriteContainer
             LOGGER.error("Error writing field", e);
             return false;
         }
+//        contentWriter.close();
         return true;
-    }
-
-
-    public static final boolean writeASCII(DataContainer container,
-                                           PrintWriter headerWriter, File dataFile)
-    {
-        try {
-            headerWriter.println("file \"" + dataFile.getName() + "\" ascii col");
-            PrintWriter contentWriter = new PrintWriter(new FileOutputStream(dataFile));
-            return  writeASCII(container, "", headerWriter, contentWriter);
-        } catch (FileNotFoundException e) {
-            return false;
-        }
     }
 }
