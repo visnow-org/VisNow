@@ -67,6 +67,7 @@ public abstract class FieldWriter
     protected final File headerFile;
     protected final File dataFile;
     protected final File stringFile;
+    protected final String baseName;
     protected boolean binary;
     protected boolean strings = false;
     protected boolean overwrite;
@@ -98,7 +99,7 @@ public abstract class FieldWriter
                     if (component.getType() == DataArrayType.FIELD_DATA_STRING)
                         strings = true;
         this.binary  = binary || inField.getNNodes() > 10000;
-        String baseName = FilenameUtils.removeExtension(path);
+        baseName = FilenameUtils.removeExtension(path);
         headerFile = new File(baseName + "." + "vnf");
         if (headerFile != null) {
             if (headerFile.isDirectory())
@@ -115,7 +116,7 @@ public abstract class FieldWriter
                 if (dataFile.isDirectory())
                     throw new IllegalArgumentException("Expected file instead of directory.");
                 if (!dataFile.getParentFile().canWrite())
-                    throw new FileSystemException("cannot write to file " + this.dataFile.getAbsolutePath());
+                    throw new FileSystemException("cannot write to file " + dataFile.getAbsolutePath());
                 if (overwrite == false && this.dataFile.exists())
                     throw new FileAlreadyExistsException(this.dataFile.getAbsolutePath());
             }
@@ -129,7 +130,7 @@ public abstract class FieldWriter
                 if (stringFile.isDirectory())
                     throw new IllegalArgumentException("Expected file instead of directory.");
                 if (!stringFile.getParentFile().canWrite())
-                    throw new FileSystemException("cannot write to file " + this.stringFile.getAbsolutePath());
+                    throw new FileSystemException("cannot write to file " + stringFile.getAbsolutePath());
                 if (overwrite == false && this.stringFile.exists())
                     throw new FileAlreadyExistsException(this.stringFile.getAbsolutePath());
             }
@@ -154,6 +155,16 @@ public abstract class FieldWriter
         headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
         headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
         headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
+    }
+
+    protected void printDataFileHeader()
+    {
+        headerWriter.println("file  \"" + baseName + "." + "dat\" binary");
+    }
+
+    protected void printAsciiFileHeader()
+    {
+        headerWriter.println("file  \"" + baseName + "." + "txt\" ascii column");
     }
 
     protected void closeAll()

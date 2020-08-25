@@ -50,6 +50,7 @@ import pl.edu.icm.jscic.dataarrays.IntDataArray;
 import pl.edu.icm.jscic.dataarrays.LogicDataArray;
 import pl.edu.icm.jscic.dataarrays.ShortDataArray;
 import pl.edu.icm.jscic.dataarrays.StringDataArray;
+import pl.edu.icm.jscic.dataarrays.ComplexDataArray;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
 import pl.edu.icm.jlargearrays.UnsignedByteLargeArray;
 import pl.edu.icm.jlargearrays.DoubleLargeArray;
@@ -57,6 +58,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
+import pl.edu.icm.jlargearrays.ComplexFloatLargeArray;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
@@ -79,7 +81,7 @@ import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchem
 class SectionModel
 {
     private static final Logger LOGGER = Logger.getLogger(SectionModel.class);
-    
+
     public static int[] typeLengths = new int[]{
         1, 1, 2, 4, 4, 8, 8, 1
     };
@@ -112,13 +114,14 @@ class SectionModel
      */
     DataArrayType[] types;
     int[] vlens;
-    LogicLargeArray[] boolArrs;
+    LogicLargeArray[]        boolArrs;
     UnsignedByteLargeArray[] byteArrs;
-    ShortLargeArray[] shortArrs;
-    IntLargeArray[] intArrs;
-    FloatLargeArray[] floatArrs;
-    DoubleLargeArray[] dblArrs;
-    StringLargeArray[] strArrs;
+    ShortLargeArray[]        shortArrs;
+    IntLargeArray[]          intArrs;
+    FloatLargeArray[]        floatArrs;
+    DoubleLargeArray[]       dblArrs;
+    StringLargeArray[]       strArrs;
+    ComplexFloatLargeArray[] cplxArrs;
     DataElementIOSchema[] schemas;
     long[] ind;
 
@@ -180,13 +183,14 @@ class SectionModel
         types = new DataArrayType[nItems];
         vlens = new int[nItems];
         ind = new long[nItems];
-        boolArrs = new LogicLargeArray[nItems];
-        byteArrs = new UnsignedByteLargeArray[nItems];
+        boolArrs =  new LogicLargeArray[nItems];
+        byteArrs =  new UnsignedByteLargeArray[nItems];
         shortArrs = new ShortLargeArray[nItems];
-        intArrs = new IntLargeArray[nItems];
+        intArrs =   new IntLargeArray[nItems];
         floatArrs = new FloatLargeArray[nItems];
-        dblArrs = new DoubleLargeArray[nItems];
-        strArrs = new StringLargeArray[nItems];
+        dblArrs =   new DoubleLargeArray[nItems];
+        strArrs =   new StringLargeArray[nItems];
+        cplxArrs =  new ComplexFloatLargeArray[nItems];
         for (int sectionSchemaCompIndex = 0, modelComponentIndex = 0; sectionSchemaCompIndex < sectionSchema.getNComponents(); sectionSchemaCompIndex++) {
             DataElementIOSchema deSchema = sectionSchema.getComponent(sectionSchemaCompIndex);
             int cmp = -1;
@@ -194,7 +198,7 @@ class SectionModel
             int nCoords = 1;
             int vlen = deSchema.getVectorLength();
             if (coord == -1)
-                nCoords = vlen; // all coordinates read in proper order 
+                nCoords = vlen; // all coordinates read in proper order
             schemas[modelComponentIndex] = deSchema;
             if (sectionSchema.isSingleComponent())
                 nCoords = 1;
@@ -226,6 +230,9 @@ class SectionModel
                             break;
                         case FIELD_DATA_DOUBLE:
                             dblArrs[modelComponentIndex] = new DoubleLargeArray(tileSize * nCoords);
+                            break;
+                        case FIELD_DATA_COMPLEX:
+                            cplxArrs[modelComponentIndex] = new ComplexFloatLargeArray(tileSize * nCoords);
                             break;
                         case FIELD_DATA_STRING:
                             strArrs[modelComponentIndex] = new StringLargeArray(tileSize * nCoords);
@@ -274,6 +281,12 @@ class SectionModel
                             else if (cmp < outField.getNComponents())
                                 dblArrs[modelComponentIndex] = (((DoubleDataArray) container.getComponent(cmp)).produceData(time));
                             break;
+                        case FIELD_DATA_COMPLEX:
+                            if (coord != -1)
+                                cplxArrs[modelComponentIndex] = new ComplexFloatLargeArray(outField.getNNodes());
+                            else if (cmp < outField.getNComponents())
+                                cplxArrs[modelComponentIndex] = (((ComplexDataArray)container.getComponent(cmp)).produceData(time));
+                            break;
                         case FIELD_DATA_STRING:
                             if (coord != -1)
                                 strArrs[modelComponentIndex] = new StringLargeArray(outField.getNNodes());
@@ -290,14 +303,15 @@ class SectionModel
                 comps[modelComponentIndex + l] = cmp;
                 types[modelComponentIndex + l] = deSchema.getType();
                 vlens[modelComponentIndex + l] = nCoords;
-                boolArrs[modelComponentIndex + l] = boolArrs[modelComponentIndex];
-                byteArrs[modelComponentIndex + l] = byteArrs[modelComponentIndex];
+                boolArrs[modelComponentIndex + l] =  boolArrs[modelComponentIndex];
+                byteArrs[modelComponentIndex + l] =  byteArrs[modelComponentIndex];
                 shortArrs[modelComponentIndex + l] = shortArrs[modelComponentIndex];
-                intArrs[modelComponentIndex + l] = intArrs[modelComponentIndex];
+                intArrs[modelComponentIndex + l] =   intArrs[modelComponentIndex];
                 floatArrs[modelComponentIndex + l] = floatArrs[modelComponentIndex];
-                dblArrs[modelComponentIndex + l] = dblArrs[modelComponentIndex];
-                strArrs[modelComponentIndex + l] = strArrs[modelComponentIndex];
-                offsets[modelComponentIndex + l] = deSchema.getOffsetFrom() + l;
+                dblArrs[modelComponentIndex + l] =   dblArrs[modelComponentIndex];
+                cplxArrs[modelComponentIndex + l] =  cplxArrs[modelComponentIndex];
+                strArrs[modelComponentIndex + l] =   strArrs[modelComponentIndex];
+                offsets[modelComponentIndex + l] =  deSchema.getOffsetFrom() + l;
                 offsets1[modelComponentIndex + l] = deSchema.getOffsetTo();
                 ind[modelComponentIndex + l] = l;
                 if (coord == -1 && !sectionSchema.isSingleComponent())

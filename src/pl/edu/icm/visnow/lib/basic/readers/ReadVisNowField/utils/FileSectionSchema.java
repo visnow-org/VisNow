@@ -50,7 +50,7 @@ public class FileSectionSchema extends FilePartSchema
 {
 
     static int[] bytes = new int[]{
-        0, 1, 2, 4, 4, 8
+        0, 1, 2, 4, 4, 8, 8
     };
 
     protected int stride;
@@ -83,7 +83,7 @@ public class FileSectionSchema extends FilePartSchema
                 } else {
                     DataArray da = cSchema.getDataset().getComponent(cSchema.getComponent());
                     if (binary)
-                        simpleComponent = 
+                        simpleComponent =
                                 stride == da.getVectorLength() * bytes[da.getType().getValue()];
                     else
                         simpleComponent = stride == da.getVectorLength();

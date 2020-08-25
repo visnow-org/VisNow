@@ -85,15 +85,15 @@ public class PointFieldWriter extends FieldWriter
                 headerWriter.println();
             WriteContainer.writeHeader(inField, headerWriter);
             if (binary) {
-                headerWriter.println("file \"" + dataFile.getName() + "\" binary");
+                printDataFileHeader();
                 WriteContainer.writeBinary(pointField, "", headerWriter, largeContentOutput);
                 if (strings) {
-                    headerWriter.println("file \"" + stringFile.getName() + "\" ascii col");
+                    printAsciiFileHeader();
                     WriteContainer.writeStrings(pointField, "", headerWriter, contentWriter);
                 }
             }
             else {
-                headerWriter.println("file \"" + stringFile.getName() + "\" ascii col");
+                printAsciiFileHeader();
                 WriteContainer.writeASCII(pointField, "", headerWriter, contentWriter);
             }
             status =  true;

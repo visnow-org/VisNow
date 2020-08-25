@@ -54,7 +54,6 @@ public class IntArrayIOSchema extends DataElementIOSchema
 
     public IntArrayIOSchema(CellSet dataset, IntLargeArray intArray, int veclen, int nData, int coord, int offsetFrom, int offsetTo)
     {
-//    public DataElementIOSchema(DataContainer dataset, int coord, DataArrayType type, int veclen, long nData, int offsetFrom, int offsetTo)
         super(dataset, coord, DataArrayType.FIELD_DATA_INT, veclen, nData, offsetFrom, offsetTo);
         this.intArray = intArray;
     }

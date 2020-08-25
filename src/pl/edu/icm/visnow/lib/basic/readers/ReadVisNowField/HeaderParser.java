@@ -47,27 +47,13 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
 import static pl.edu.icm.jscic.dataarrays.DataArrayType.*;
-import pl.edu.icm.jscic.dataarrays.ByteDataArray;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.jscic.dataarrays.DoubleDataArray;
-import pl.edu.icm.jscic.dataarrays.FloatDataArray;
-import pl.edu.icm.jscic.dataarrays.IntDataArray;
-import pl.edu.icm.jscic.dataarrays.ShortDataArray;
-import pl.edu.icm.jscic.dataarrays.StringDataArray;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.ErrorMessage;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.SkipSchema;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.TimestepSchema;
+import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.*;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -203,7 +189,7 @@ abstract public class HeaderParser
             result.add(res);
         }
     }
-    
+
     protected int getComponentIndex(DataContainer d, String s)
     {
         if (s == null || s.isEmpty() || d == null || d.isEmpty())
@@ -213,7 +199,7 @@ abstract public class HeaderParser
                 return i;
         return -1;
     }
-    
+
     public class FieldUnits
     {
         public final String[] geomUnits;
@@ -224,7 +210,7 @@ abstract public class HeaderParser
             this.timeUnit = timeUnit;
         }
     }
-    
+
     protected FieldUnits parseUnitsEntry(String line)
     {
         if (!line.startsWith("unit"))
@@ -245,20 +231,20 @@ abstract public class HeaderParser
                 if (res[0].startsWith("time"))
                     timeUnit = res[1];
                 else if (res[0].startsWith("x"))
-                    xUnit = res[1];  
+                    xUnit = res[1];
                 else if (res[0].startsWith("y"))
-                    yUnit = res[1];  
+                    yUnit = res[1];
                 else if (res[0].startsWith("z"))
-                    zUnit = res[1];  
+                    zUnit = res[1];
                 else if (res[0].startsWith("geom") || res[0].startsWith("coords") || res[0].startsWith("len") || res[0].startsWith("dist"))
-                    geomUnit = res[1];  
+                    geomUnit = res[1];
             }
         if (!geomUnit.isEmpty())
             return new FieldUnits(new String[]{geomUnit, geomUnit, geomUnit}, timeUnit);
-        else 
+        else
             return new FieldUnits(new String[]{xUnit, yUnit, zUnit}, timeUnit);
     }
-    
+
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, FileErrorFrame errorFrame, int lineNumber)
     {
         Vector<String[]> res = new Vector<>();
@@ -450,13 +436,12 @@ abstract public class HeaderParser
             return null;
         return timestep;
     }
-    
-    // parseFileSectionEntry valid for Irrregular and PointFieldHeaderParser, overriden (tiles) for Regular 
+
+    // parseFileSectionEntry valid for Irrregular and PointFieldHeaderParser, overriden (tiles) for Regular
     protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
     {
         int stride = -1;
         int[][] tile = null;
-        String separator = "";
         int cOffset = 0;
         Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
 
@@ -464,22 +449,17 @@ abstract public class HeaderParser
             String[] strings = tokens.get(i); // parsing i-th item with file part description line
             if (strings[0].startsWith("stride") && strings.length > 1)
                 stride = Integer.parseInt(strings[1]);
-            else if (strings[0].startsWith("separator") && strings.length > 1)
-                separator = strings[1];
             else
                 cOffset = parseComponentSchema(field, strings, fileType, compSchemas, cOffset);
         }
         if (stride == -1)
             stride = cOffset;
         FileSectionSchema secSchema;
-        if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || 
-                                                                          fileType == DataFileSchema.BIG_ENDIAN ||                              
-                                                                          fileType == DataFileSchema.LITTLE_ENDIAN));
-        else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || 
-                                                                           fileType == DataFileSchema.BIG_ENDIAN || 
-                                                                           fileType == DataFileSchema.LITTLE_ENDIAN));
+        secSchema = new FileSectionSchema(stride, compSchemas,
+                                          compSchemas.isEmpty() ? null : vlens,
+                                          fileType == DataFileSchema.BINARY ||
+                                          fileType == DataFileSchema.BIG_ENDIAN ||
+                                          fileType == DataFileSchema.LITTLE_ENDIAN);
         if (tile != null)
             secSchema.setTile(tile);
         return secSchema;
@@ -489,9 +469,9 @@ abstract public class HeaderParser
     protected DataFileSchema parseFileEntry()
     {
         String[] fileTypeNames = new String[]{"bin", "asc"};
-        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN}, 
+        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN},
                                           {DataFileSchema.ASCII, DataFileSchema.COLUMN, DataFileSchema.FIXED_COLUMN}};
-        String[][] fileSubTypes = new String[][]{{"b", "l"}, 
+        String[][] fileSubTypes = new String[][]{{"b", "l"},
                                                  {"???", "col", "fix"}};
         DataFileSchema fileSchema;
         String name = "";
@@ -622,7 +602,7 @@ abstract public class HeaderParser
         int nData = field.getNComponents();
         if (keyData.length == 1) {
             for (int j = 0; j < names.length; j++)
-                if (DataArraySchema.correctDataArrayName(keyData[0]).equalsIgnoreCase(names[j]) || 
+                if (DataArraySchema.correctDataArrayName(keyData[0]).equalsIgnoreCase(names[j]) ||
                                                          j >= nData && keyData[0].startsWith(names[j])) {
                     cmp = j;
                     crd = -1;
@@ -673,14 +653,14 @@ abstract public class HeaderParser
         else
             return cOffset + offUnit;
     }
-   
+
     /**
      * @return the rangesSet
      */
     public boolean isRangesSet() {
         return rangesSet;
     }
-    
+
     public static void main(String[] args)
     {
         try {

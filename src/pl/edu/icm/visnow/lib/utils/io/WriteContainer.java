@@ -247,6 +247,7 @@ public class WriteContainer
                         dataArrs.add(fld.getCurrentMask());
                         dataTypes.add(FIELD_DATA_LOGIC);
                         dataVlens.add(1);
+                        strlens.add(0);
                     }
                     if (fld.getCurrentCoords() != null) {
                         headerWriter.print("coords, ");
@@ -254,6 +255,7 @@ public class WriteContainer
                         dataArrs.add(fld.getCurrentCoords());
                         dataTypes.add(FIELD_DATA_FLOAT);
                         dataVlens.add(3);
+                        strlens.add(0);
                     }
                 }
                 int iOut = 0;

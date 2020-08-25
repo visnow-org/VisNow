@@ -39,10 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.utils.io;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
@@ -120,7 +117,7 @@ public class IrregularFieldWriter extends FieldWriter
             return true;
     }
 
-    private boolean writeCellSetASCII(CellSet cellSet, PrintWriter headerWriter, PrintWriter contentWriter) throws Exception
+    private boolean writeCellSetASCII(CellSet cellSet, PrintWriter headerWriter, PrintWriter contentWriter, int nDigits) throws Exception
     {
         String setName = clean(cellSet.getName());
         headerWriter.println("skip 1");
@@ -135,7 +132,7 @@ public class IrregularFieldWriter extends FieldWriter
                 int[] nodes = ca.getNodes();
                 int nn = cellType.getNVertices();
                 headerWriter.print(setName + ":" + cellType.getPluralName() + ":nodes, ");
-                contentWriter.printf("%" + (11 * nn) + "s  ", "nodes     ");
+                contentWriter.printf("%" + ((nDigits + 1) * nn) + "s  ", "nodes     ");
                 if (cellArray.getDataIndices() != null) {
                     headerWriter.print(setName + ":" + cellType.getPluralName() + ":indices, ");
                     contentWriter.print("   indices");
@@ -148,11 +145,11 @@ public class IrregularFieldWriter extends FieldWriter
                 headerWriter.println();
                 for (int i = 0; i < ca.getNCells(); i++) {
                     for (int j = 0; j < nn; j++)
-                        contentWriter.printf("%10d ", nodes[nn * i + j]);
+                        contentWriter.printf("%" + nDigits + "d ", nodes[nn * i + j]);
                     if (cellArray.getDataIndices() != null)
-                        contentWriter.printf("%10d ", cellArray.getDataIndices()[i]);
+                        contentWriter.printf("%" + nDigits + "d ", cellArray.getDataIndices()[i]);
                     if (cellArray.getOrientations() != null)
-                        contentWriter.print(cellArray.getOrientations()[i] == 1 ? "         1" : "         0");
+                        contentWriter.print(cellArray.getOrientations()[i] == 1 ? "  1" : "  0");
                     contentWriter.println();
                 }
             }
@@ -167,7 +164,6 @@ public class IrregularFieldWriter extends FieldWriter
     {
 
         boolean status = true;
-        boolean ascii = irregularField.getNNodes() < 500 || !binary;
         try {
             headerWriter.println("#VisNow irregular field");
             if (irregularField.getName() != null)
@@ -190,14 +186,6 @@ public class IrregularFieldWriter extends FieldWriter
                 headerWriter.println(unitString);
             writeExtents();
             WriteContainer.writeHeader(inField, headerWriter);
-            if (ascii) {
-                headerWriter.println("file \"" + stringFile.getName() + "\" ascii");
-                if (!WriteContainer.writeASCII(inField, "", headerWriter, contentWriter))
-                    status = false;
-            } else {
-                headerWriter.println("file \"" + dataFile.getName() + "\" binary");
-                status = status && WriteContainer.writeBinary(inField, "", headerWriter, largeContentOutput);
-            }
             for (CellSet cellSet : irregularField.getCellSets()) {
                 int nData = 0;
                 if (cellSet.getNComponents() > 0)
@@ -221,17 +209,31 @@ public class IrregularFieldWriter extends FieldWriter
                                                 filler.substring(0, 12 - cellType.getName().length()),
                                                 cellArray.getNCells());
                     }
-                if (ascii)
-                    status = status && writeCellSetASCII(cellSet, headerWriter, contentWriter);
-                else
-                    status = status && writeCellSetBinary(cellSet, headerWriter, largeContentOutput);
+                if (cellSet.getNComponents() > 0)
+                    WriteContainer.writeHeader(cellSet, headerWriter);
             }
-            if (!ascii && strings) {
-                headerWriter.println("file \"" + stringFile.getName() + "\" ascii col");
+            if (binary) {
+                printDataFileHeader();
+                status = status && WriteContainer.writeBinary(inField, "", headerWriter, largeContentOutput);
+            } else {
+                printAsciiFileHeader();
+                if (!WriteContainer.writeASCII(inField, "", headerWriter, contentWriter))
+                    status = false;
+            }
+            int nDigits = (int)(Math.log10(irregularField.getNNodes())) + 1;
+            for (CellSet cellSet : irregularField.getCellSets()) {
+                if (binary)
+                    status = status && writeCellSetBinary(cellSet, headerWriter, largeContentOutput);
+                else
+                    status = status && writeCellSetASCII(cellSet, headerWriter, contentWriter, nDigits);
+            }
+            if (binary && strings) {
+                printAsciiFileHeader();
                 status = status && WriteContainer.writeStrings(irregularField, "", headerWriter, contentWriter);
                 for (CellSet cellSet : irregularField.getCellSets()) {
+                    String setName = clean(cellSet.getName());
                     if (cellSet.getNComponents() > 0)
-                        status = status && WriteContainer.writeStrings(cellSet, "", headerWriter, contentWriter);
+                        status = status && WriteContainer.writeStrings(cellSet, setName, headerWriter, contentWriter);
                 }
             }
         }

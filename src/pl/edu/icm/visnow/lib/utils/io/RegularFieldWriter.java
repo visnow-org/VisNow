@@ -111,15 +111,15 @@ public class RegularFieldWriter extends FieldWriter
             writeExtents();
             WriteContainer.writeHeader(inField, headerWriter);
             if (binary) {
-                headerWriter.println("file \"" + dataFile.getName() + "\" binary");
+                printDataFileHeader();
                 status = WriteContainer.writeBinary(inField, "", headerWriter, largeContentOutput);
                 if (strings) {
-                    headerWriter.println("file \"" + stringFile.getName() + "\" ascii col");
+                    printAsciiFileHeader();
                     status = WriteContainer.writeStrings(inField, "", headerWriter, contentWriter)  && status;
                 }
             }
             else {
-                headerWriter.println("file \"" + stringFile.getName() + "\" ascii col");
+                printAsciiFileHeader();
                 status = WriteContainer.writeASCII(inField, "", headerWriter, contentWriter);
             }
         } catch (Exception e) {
