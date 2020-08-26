@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -51,6 +51,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadUCD.ReadUCDShared.*;
+import pl.edu.icm.visnow.lib.utils.io.ErrorMessage;
 
 /**
  *
@@ -90,7 +91,7 @@ public class BinaryReader extends Reader
     }
 
     @Override
-    public IrregularField readUCD(Parameters params, FileErrorFrame errorFrame)
+    public IrregularField readUCD(Parameters params)
     {
         IrregularField outField = null;
         int currentLine = 0;
@@ -197,7 +198,7 @@ public class BinaryReader extends Reader
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing UCD file ", filename, currentLine, e);
+            ErrorMessage.outputError("Error parsing UCD file ", filename, currentLine, e);
             return null;
         }
         return outField;

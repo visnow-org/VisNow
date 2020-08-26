@@ -253,10 +253,10 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             }
 
         }
-        if (outField != null) {
-            outRegularField = null;
-            outIrregularField = null;
-            outPointField = null;
+        outRegularField = null;
+        outIrregularField = null;
+        outPointField = null;
+        if (outField != null && outField.getNComponents() > 0) {
             switch (outField.getType()) {
             case FIELD_REGULAR:
                 outRegularField = (RegularField) outField;
@@ -295,6 +295,11 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             long endTime = System.nanoTime();
             long duration = (endTime - startTime);
             LOGGER.info("duration (s): " + (double) duration / 1000000000.0);
+        }
+        else {
+            setOutputValue("regularOutField", null);
+            setOutputValue("irregularOutField", null);
+            setOutputValue("pointOutField", null);
         }
     }
 

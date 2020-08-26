@@ -138,7 +138,6 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
             {
                 computeUI = new GUI("EnSight Gold reader", "EnSight Gold case file",
                                     new String[]{"case", "CASE", "encas", "ENCAS"});
-                errorFrame = new FileErrorFrame();
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
             }
@@ -146,10 +145,10 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
         computeUI.setParameters(parameters);
 
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
-    {       
+    {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
             new Parameter<>(MATERIALS_AS_SETS, true),
@@ -291,8 +290,8 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
         }
         return outIrregularField;
     }
-    
-    
+
+
     @Override
     protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
@@ -301,7 +300,7 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
 
     public static OutputEgg[] outputEggs = null;
     IrregularField field;
-    
+
     @Override
     public void onActive() {
         Parameters p = parameters.getReadOnlyClone();

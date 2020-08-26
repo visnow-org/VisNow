@@ -462,6 +462,7 @@ public class ASCIIRecordParser
 
     public static void main(String[] args)
     {
+        String parserDesc;
         byte[]   bLA = new byte[4];
         int[]    iLA = new int[8];
         float[]  fLA = new float[12];
@@ -473,12 +474,12 @@ public class ASCIIRecordParser
             "1 2 3 4 5 6 aqq 999 0 1 2 3",
             "6 5 4 \"3\" 2 1 bqq 777 0 1 2 3",
             "2 4 5 7 8 9 \"foo foo foo\" 444 5 7 8 9",
-            "2 4 7 8 9 0 bar 456 7 8 9 0"
+            "2 4 7 8 9 0 \"foo bar\" 456 7 8 9 0"
         };
         String inStream = "1 2 3 4 5 6 aqq 999 0 1 2 3 " +
                           "6 5 4 \"3\" 2 1 bqq 777 0 1 2 3 " +
                           "2 4 5 7 8 9 \"foo foo foo\" 444 5 7 8 9 " +
-                          "2 4 7 8 9 0 bar 456 7 8 9 0 ";
+                          "2 4 7 8 9 0 \"foo bar\" 456 7 8 9 0 ";
         RegularField out = new RegularField(new int[] {2,2});
         out.addComponent(DataArray.create(bLA, 1, "bd"));
         out.addComponent(DataArray.create(iLA, 2, "id"));
@@ -488,7 +489,9 @@ public class ASCIIRecordParser
         ComplexFloatLargeArray cfLA = new ComplexFloatLargeArray(reC, imC);
         out.addComponent(DataArray.create(cfLA, 2, "cd"));
 
-        ASCIIRecordParser schema = new ASCIIRecordParser(out, 0, "bd,id,fd,sd,dd,cd", null);
+        parserDesc = "bd,id,fd,sd,dd,cd";
+        System.out.println(parserDesc);
+        ASCIIRecordParser schema = new ASCIIRecordParser(out, 0, parserDesc, null);
         for (int i = 0; i < in.length; i++) {
             schema.readRecordFromLine(in[i], " ", i);
             System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %15s  %8.3f     %8.3f %8.3f    %8.3f %8.3f%n",
@@ -504,7 +507,10 @@ public class ASCIIRecordParser
         Arrays.fill(reC, 0);
         Arrays.fill(imC, 0);
         System.out.println("");
-        schema = new ASCIIRecordParser(out, 0, "bd,id.0,id.1,,,,sd,dd,cd", null);
+
+        parserDesc = "bd,id.0,id.1,,,,sd,dd,cd";
+        System.out.println(parserDesc);
+        schema = new ASCIIRecordParser(out, 0, parserDesc, null);
         for (int i = 0; i < in.length; i++) {
             schema.readRecordFromLine(in[i], " ", i);
             System.out.printf("%3d    %5d %5d    %8.3f %8.3f %8.3f     %15s  %8.3f     %8.3f %8.3f    %8.3f %8.3f%n",
@@ -521,7 +527,9 @@ public class ASCIIRecordParser
         Arrays.fill(imC, 0);
 
         System.out.println("");
-        schema = new ASCIIRecordParser(out, 0, "bd,2,fd,,dd", null);
+        parserDesc = "bd,2,fd,,dd";
+        System.out.println(parserDesc);
+        schema = new ASCIIRecordParser(out, 0, parserDesc, null);
         Arrays.fill(iLA, 0);
         Arrays.fill(fLA, 0);
         for (int i = 0; i < in.length; i++) {
@@ -534,7 +542,10 @@ public class ASCIIRecordParser
         }
 
         Scanner s = new Scanner(inStream);
-        schema = new ASCIIRecordParser(out, 0, "bd,id,fd,sd,dd,cd", null);
+
+        parserDesc = "bd,id,fd,sd,dd,cd";
+        System.out.println(parserDesc + " scanner");
+        schema = new ASCIIRecordParser(out, 0, parserDesc, null);
         Arrays.fill(iLA, 0);
         Arrays.fill(fLA, 0);
         Arrays.fill(dLA, 0);

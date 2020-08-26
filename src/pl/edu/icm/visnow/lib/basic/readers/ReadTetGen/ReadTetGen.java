@@ -96,7 +96,6 @@ public class ReadTetGen extends OutFieldVisualizationModule
             public void run()
             {
                 computeUI = new GUI();
-                errorFrame = new FileErrorFrame();
             }
         });
         computeUI.setParams(params);

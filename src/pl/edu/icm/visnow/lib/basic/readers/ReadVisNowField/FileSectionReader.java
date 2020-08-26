@@ -166,16 +166,20 @@ public class FileSectionReader
         switch (fileType) {
             case DataFileSchema.BIG_ENDIAN:
             case DataFileSchema.LITTLE_ENDIAN:
-                ReadBinarySectionData.readSectionData(model, inStream, filePath);
+                if (ReadBinarySectionData.readSectionData(model, inStream, filePath) > 0)
+                    return 2;
                 break;
             case DataFileSchema.ASCII:
-                ReadASCIIContinuousSectionData.readSectionData(model, scanner, filePath, decimalSeparator, entrySeparator);
+                if (ReadASCIIContinuousSectionData.readSectionData(model, scanner, filePath, decimalSeparator, entrySeparator) > 0)
+                    return 2;
                 break;
             case DataFileSchema.COLUMN:
-                ReadASCIIColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator, entrySeparator);
+                if (ReadASCIIColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator, entrySeparator) > 0)
+                    return 2;
                 break;
             case DataFileSchema.FIXED_COLUMN:
-                ReadASCIIFixedColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator);
+                if (ReadASCIIFixedColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator) > 0)
+                    return 2;
         }
         if (sectionSchema.getComponents().isEmpty())
             return 0;

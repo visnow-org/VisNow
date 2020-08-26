@@ -63,6 +63,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.visnow.engine.core.Parameters;
 import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadUCD.ReadUCDShared.*;
+import pl.edu.icm.visnow.lib.utils.io.ErrorMessage;
 import pl.edu.icm.visnow.lib.utils.io.InputSource;
 
 /**
@@ -77,13 +78,13 @@ public class ASCIIReader extends Reader
 
     }
 
-    public IrregularField readTimeUCD(String filename, FileErrorFrame errorFrame)
+    public IrregularField readTimeUCD(String filename)
     {
         return null;
     }
 
     @Override
-    public IrregularField readUCD(Parameters params, FileErrorFrame errorFrame)
+    public IrregularField readUCD(Parameters params)
     {
         String filename = params.get(FILENAME);
         String line = null;
@@ -155,7 +156,7 @@ public class ASCIIReader extends Reader
                     }
                 }
                 if (n == -1) {
-                    errorFrame.setErrorData("Error parsing UCD file: unknown type code of cell " + tokens[2],
+                    ErrorMessage.outputError("Unknown type code of cell " + tokens[2],
                                             filename, currentLine, new Exception());
                     return null;
                 }
@@ -372,7 +373,7 @@ public class ASCIIReader extends Reader
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing UCD file ", filename, currentLine, e);
+            ErrorMessage.outputError("Error parsing UCD file ", filename, currentLine, e);
             e.printStackTrace();
             return null;
         }

@@ -51,7 +51,6 @@ import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArrayType;
 import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import static org.apache.commons.math3.util.FastMath.*;
 import pl.edu.icm.jlargearrays.LogicLargeArray;
@@ -63,12 +62,12 @@ import pl.edu.icm.jscic.utils.MatrixMath;
 public class RegularFieldHeaderParser extends HeaderParser
 {
     private static final Logger LOGGER = Logger.getLogger(RegularFieldHeaderParser.class);
-    
+
     private RegularField regularField;
     private boolean extentsRead = false, affineRead = false, userExtentsRead = false;
-    public RegularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName, FileErrorFrame errorFrame)
+    public RegularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
-        super(r, headerFile, fileName, errorFrame);
+        super(r, headerFile, fileName);
     }
     public RegularFieldIOSchema parseHeader()
     {
@@ -257,7 +256,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             DataArray currentComponent;
             component_loop:
             while ((currentComponent = parseComponentEntry(line, regularField.getNNodes(),
-                    fileName, errorFrame, r.getLineNumber())) != null) {
+                    fileName, r.getLineNumber())) != null) {
                 for (String tName : tNames)
                     if (currentComponent.getName().equalsIgnoreCase(tName)) {
                         outputError("duplicate component name " + currentComponent.getName()
@@ -303,7 +302,7 @@ public class RegularFieldHeaderParser extends HeaderParser
         }
         return schema;
     }
-    
+
     @Override
     protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
     {
@@ -320,7 +319,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             else if (strings[0].startsWith("separator") && strings.length > 1)
                 separator = strings[1];
             else if (strings[0].startsWith("tile"))
-                try {                    
+                try {
                     tile = new int[regularField.getDims().length][3];
                     for (int[] tile1 : tile)
                         tile1[2] = 1;
@@ -351,10 +350,10 @@ public class RegularFieldHeaderParser extends HeaderParser
             stride = cOffset;
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, 
+            secSchema = new FileSectionSchema(stride, compSchemas, null,
                             (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
         else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, 
+            secSchema = new FileSectionSchema(stride, compSchemas, vlens,
                             (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
         if (tile != null)
             secSchema.setTile(tile);

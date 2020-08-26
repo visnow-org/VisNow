@@ -144,6 +144,8 @@ public class WriteContainer
         try {
             if (prefix != null && !prefix.isEmpty())
                 prefix = prefix + ":";
+            else
+                prefix = "";
             float[] timeSteps = container.getTimesteps();
             for (int step = 0; step < timeSteps.length; step++) {
                 float t = timeSteps[step];
@@ -166,7 +168,7 @@ public class WriteContainer
                     DataArray da = container.getComponent(i);
                     if (!da.isNumeric() || !da.isTimestep(t))
                         continue;
-                    headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
+                    headerWriter.println(prefix + da.getName().replace(' ', '_').replace('.', '_'));
                     long length = da.getNElements() * da.getVectorLength();
                     switch (da.getType()) {
                         case FIELD_DATA_OBJECT:

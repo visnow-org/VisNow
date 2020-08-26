@@ -52,7 +52,7 @@ import pl.edu.icm.jscic.cells.CellType;
 public class VNField implements VNDataSchemaInterface
 {
 
-    protected Field field = null;
+    protected final Field field;
 
     public VNField(Field field)
     {

@@ -39,6 +39,7 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 
+import pl.edu.icm.visnow.lib.utils.io.ErrorMessage;
 import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
@@ -81,22 +82,20 @@ abstract public class HeaderParser
     protected int[] vlens;
     protected String fileName;
     protected File headerFile;
-    protected FileErrorFrame errorFrame = null;
     protected boolean parsingTimestep = false;
     protected boolean errorFlag = false;
     private boolean rangesSet = false;
 
-    public HeaderParser(LineNumberReader r, File headerFile, String fileName, FileErrorFrame errorFrame)
+    public HeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
         this.r = r;
         this.headerFile = headerFile;
         this.fileName = fileName;
-        this.errorFrame = errorFrame;
     }
 
     protected void outputError(String text, String fname, int lineNumber, Exception e)
     {
-        ErrorMessage.outputError(errorFrame, text, fname, lineNumber, e);
+        ErrorMessage.outputError(text, fname, lineNumber, e);
     }
 
     protected String nextLine()
@@ -245,7 +244,7 @@ abstract public class HeaderParser
             return new FieldUnits(new String[]{xUnit, yUnit, zUnit}, timeUnit);
     }
 
-    protected DataArray parseComponentEntry(String line, long nNodes, String fileName, FileErrorFrame errorFrame, int lineNumber)
+    protected DataArray parseComponentEntry(String line, long nNodes, String fileName, int lineNumber)
     {
         Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);

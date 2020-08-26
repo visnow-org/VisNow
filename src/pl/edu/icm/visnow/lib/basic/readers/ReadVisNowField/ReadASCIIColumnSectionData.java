@@ -52,6 +52,7 @@ import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.StringLargeArray;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import pl.edu.icm.visnow.lib.utils.StringUtils;
+import pl.edu.icm.visnow.lib.utils.io.ErrorMessage;
 import pl.edu.icm.visnow.lib.utils.io.FileIOUtils;
 
 /**
@@ -136,20 +137,14 @@ public class ReadASCIIColumnSectionData
             return 0;
 
         } catch (ArrayIndexOutOfBoundsException e) {
-            outputError("error in data file: line too short " + filePath, filePath, reader.getLineNumber(), null);
+            ErrorMessage.outputError("error in data file: line too short " + filePath, filePath, reader.getLineNumber(), null);
             return 2;
         } catch (NumberFormatException e) {
-            outputError("error in data file: bad number format " + filePath, filePath, reader.getLineNumber(), null);
+            ErrorMessage.outputError("error in data file: bad number format " + filePath, filePath, reader.getLineNumber(), null);
             return 2;
         } catch (IOException e) {
-            outputError("error in data file " + filePath, filePath, reader.getLineNumber(), null);
+            ErrorMessage.outputError("error in data file " + filePath, filePath, reader.getLineNumber(), null);
             return 2;
         }
-    }
-
-    static void outputError(String text, String fname, int lineNumber, Exception e)
-    {
-        System.err.println("ERROR: " + text + "; in function " + fname + " line " + lineNumber);
-        //e.printStackTrace();
     }
 }

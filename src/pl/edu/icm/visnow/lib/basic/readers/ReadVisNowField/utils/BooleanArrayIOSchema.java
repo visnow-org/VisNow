@@ -37,6 +37,7 @@
  exception statement from your version.
  */
 //</editor-fold>
+
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils;
 
 import pl.edu.icm.jscic.CellSet;
