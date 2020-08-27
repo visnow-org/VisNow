@@ -191,6 +191,11 @@ public class FileSectionReader
                 if (cmp < regularField.getNComponents()) {
                     DataArray ar = regularField.getComponent(cmp);
                     switch (ar.getType()) {
+                        case FIELD_DATA_LOGIC:
+                            TileUtils.putTile(tileBds, regularField.getDims(),
+                                         ar.produceData(time), boolArrs[iComp],
+                                         ar.getVectorLength(), coord);
+                            break;
                         case FIELD_DATA_BYTE:
                             TileUtils.putTile(tileBds, regularField.getDims(),
                                          ar.produceData(time), byteArrs[iComp],
@@ -221,6 +226,10 @@ public class FileSectionReader
                                          ar.produceData(time), cplxArrs[iComp],
                                          ar.getVectorLength(), coord);
                             break;
+                        case FIELD_DATA_STRING:
+                            TileUtils.putTile(tileBds, regularField.getDims(),
+                                         ar.produceData(time), strArrs[iComp],
+                                         ar.getVectorLength(), coord);
                         default:
                             break;
                     }
@@ -258,9 +267,9 @@ public class FileSectionReader
                         switch (ar.getType()) {
                             case FIELD_DATA_LOGIC:
                                 LogicLargeArray blTarget = (LogicLargeArray) (ar.produceData(time));
-                                UnsignedByteLargeArray blSource = byteArrs[iComp];
+                                LogicLargeArray blSource = boolArrs[iComp];
                                 for (int i = 0, j = coord; i < nData; i++, j += vlen)
-                                    blTarget.setByte(j, blSource.getByte(i));
+                                    blTarget.setBoolean(j, blSource.getBoolean(i));
                                 break;
                             case FIELD_DATA_BYTE:
                                 UnsignedByteLargeArray bTarget = ((UnsignedByteLargeArray) ar.produceData(time));
