@@ -327,8 +327,7 @@ public class ASCIIReader extends Reader
             System.out.println("could not open file " + filename);
             return null;
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing EnSight geometry file ", filename, currentLine, e);
-            e.printStackTrace();
+            FileErrorFrame.display("Error parsing EnSight geometry file ", filename, currentLine, e);
             return null;
         }
         return DataArray.create(data, veclen, name);
@@ -453,7 +452,7 @@ public class ASCIIReader extends Reader
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing EnSight geometry file ", filename, currentLine, e);
+            FileErrorFrame.display("Error parsing EnSight geometry file ", filename, currentLine, e);
             e.printStackTrace();
             return null;
         }

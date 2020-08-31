@@ -40,10 +40,13 @@
 package pl.edu.icm.visnow.gui.widgets;
 
 import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
-import java.io.PrintStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import org.apache.log4j.Logger;
+import pl.edu.icm.visnow.system.main.VisNow;
+import pl.edu.icm.visnow.system.utils.usermessage.Level;
 
 /**
  *
@@ -52,15 +55,16 @@ import java.io.PrintStream;
 public class FileErrorFrame extends javax.swing.JDialog
 {
 
-    private Exception e;
-    private String text;
-    private String fname;
-    private int lineNumber;
+    private static final Logger LOGGER = Logger.getLogger(FileErrorFrame.class);
+    private final Exception e;
+    private final String text;
+    private final String fname;
+    private final int lineNumber;
 
     /**
      * Creates new form FileErrorFrame
      */
-    public FileErrorFrame(String text, String fname, int lineNumber, Exception e)
+    private FileErrorFrame(String text, String fname, int lineNumber, Exception e)
     {
         initComponents();
         this.text = text;
@@ -69,6 +73,11 @@ public class FileErrorFrame extends javax.swing.JDialog
         this.e = e;
         if (lineNumber >= 0)
             displayFilePart();
+        if (e != null) {
+            StringWriter sw = new StringWriter();
+            e.printStackTrace(new PrintWriter(sw));
+            errorTextArea.setText(sw.toString());
+        }
         setVisible(true);
     }
 
@@ -81,28 +90,16 @@ public class FileErrorFrame extends javax.swing.JDialog
     private void initComponents()
     {
 
-        jScrollPane3 = new javax.swing.JScrollPane();
-        fileLinesList = new javax.swing.JList();
         errorLabel = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        infoButton = new javax.swing.JButton();
         okButton = new javax.swing.JButton();
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        fileLinesList = new javax.swing.JList();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        errorTextArea = new javax.swing.JTextArea();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-
-        fileLinesList.setBackground(new java.awt.Color(231, 228, 228));
-        fileLinesList.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        fileLinesList.setFont(new java.awt.Font("DialogInput", 0, 12)); // NOI18N
-        fileLinesList.setModel(new javax.swing.AbstractListModel()
-        {
-            String[] strings = { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" };
-            public int getSize() { return strings.length; }
-            public Object getElementAt(int i) { return strings[i]; }
-        });
-        fileLinesList.setFixedCellHeight(15);
-        jScrollPane3.setViewportView(fileLinesList);
-
-        getContentPane().add(jScrollPane3, java.awt.BorderLayout.CENTER);
 
         errorLabel.setForeground(new java.awt.Color(204, 0, 0));
         errorLabel.setText("error");
@@ -111,17 +108,7 @@ public class FileErrorFrame extends javax.swing.JDialog
         errorLabel.setPreferredSize(new java.awt.Dimension(30, 30));
         getContentPane().add(errorLabel, java.awt.BorderLayout.NORTH);
 
-        jPanel1.setLayout(new java.awt.GridLayout());
-
-        infoButton.setText("show detailed info");
-        infoButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                infoButtonActionPerformed(evt);
-            }
-        });
-        jPanel1.add(infoButton);
+        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
         okButton.setText("OK, close");
         okButton.addActionListener(new java.awt.event.ActionListener()
@@ -135,6 +122,29 @@ public class FileErrorFrame extends javax.swing.JDialog
 
         getContentPane().add(jPanel1, java.awt.BorderLayout.SOUTH);
 
+        fileLinesList.setBackground(new java.awt.Color(231, 228, 228));
+        fileLinesList.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        fileLinesList.setFont(new java.awt.Font("DialogInput", 0, 12)); // NOI18N
+        fileLinesList.setModel(new javax.swing.AbstractListModel()
+        {
+            String[] strings = { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" };
+            public int getSize() { return strings.length; }
+            public Object getElementAt(int i) { return strings[i]; }
+        });
+        fileLinesList.setFixedCellHeight(15);
+        jScrollPane3.setViewportView(fileLinesList);
+
+        jTabbedPane1.addTab("file position", jScrollPane3);
+
+        errorTextArea.setColumns(20);
+        errorTextArea.setRows(5);
+        jScrollPane1.setViewportView(errorTextArea);
+
+        jTabbedPane1.addTab("exception", jScrollPane1);
+
+        getContentPane().add(jTabbedPane1, java.awt.BorderLayout.CENTER);
+        jTabbedPane1.getAccessibleContext().setAccessibleName("file position");
+
         setSize(new java.awt.Dimension(614, 471));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
@@ -142,14 +152,6 @@ public class FileErrorFrame extends javax.swing.JDialog
     private void okButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_okButtonActionPerformed
         setVisible(false);
     }//GEN-LAST:event_okButtonActionPerformed
-
-    private void infoButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_infoButtonActionPerformed
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        PrintStream s = new PrintStream(out);
-        e.printStackTrace(s); // TODO add your handling code here:
-        String[] list = out.toString().split("\n");
-        fileLinesList.setListData(list);
-    }//GEN-LAST:event_infoButtonActionPerformed
 
     @SuppressWarnings("empty-statement")
     private void displayFilePart()
@@ -178,23 +180,23 @@ public class FileErrorFrame extends javax.swing.JDialog
     }
 
 
-    public void setErrorData(String text, String fname, int lineNumber, Exception e)
+    public static void display(String text, String fname, int lineNumber, Exception e)
     {
-        this.text = text;
-        this.fname = fname;
-        this.lineNumber = lineNumber;
-        this.e = e;
-        if (lineNumber >= 0)
-            displayFilePart();
-        setVisible(true);
+        new FileErrorFrame(text, fname, lineNumber, e);
+        String message = "ERROR: " + text + "\nin file " + fname + "\nline " + lineNumber + "\nSee log for details\n";
+        VisNow.get().userMessageSend(null, "Error",
+                 message, Level.ERROR);
+        LOGGER.warn(message, e);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel errorLabel;
+    private javax.swing.JTextArea errorTextArea;
     private javax.swing.JList fileLinesList;
-    private javax.swing.JButton infoButton;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JButton okButton;
     // End of variables declaration//GEN-END:variables
 }

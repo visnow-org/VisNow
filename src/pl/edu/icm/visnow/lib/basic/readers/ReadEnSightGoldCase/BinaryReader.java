@@ -14,9 +14,9 @@
  General Public License for more details.
 
  You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+ along with GNU Classpath; see the file COPYING.  If not, write to the
+ University of Warsaw, Interdisciplinary Centre for Mathematical and
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
 
  Linking this library statically or dynamically with other modules is
  making a combined work based on this library.  Thus, the terms and
@@ -195,7 +195,7 @@ public class BinaryReader extends Reader
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing UCD file ", filename, currentLine, e);
+            FileErrorFrame.display("Error parsing UCD file ", filename, currentLine, e);
             return null;
         }
         return outField;

@@ -49,6 +49,7 @@ import pl.edu.icm.jlargearrays.FloatLargeArray;
 import pl.edu.icm.jlargearrays.IntLargeArray;
 import pl.edu.icm.jlargearrays.ShortLargeArray;
 import pl.edu.icm.jlargearrays.LargeArrayUtils;
+import pl.edu.icm.visnow.gui.widgets.FileErrorFrame;
 import static pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 
@@ -225,8 +226,7 @@ public class ReadBinarySectionData
                     }
                 }
         } catch (IOException e) {
-            System.err.println("ERROR: inStream data file");
-            e.printStackTrace();
+            FileErrorFrame.display("error in data file: line too short " + filePath, filePath, -1, e);
             return 1;
         }
         return 0;

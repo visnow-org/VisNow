@@ -228,7 +228,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             ProgressAgent progressAgent = getProgressAgent(100 * (1 + schema.getFileSchemas().size()));
 
             for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
+                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
                 if (!rf.isCorrect())
                     return;
                 rf.run();
@@ -346,7 +346,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
         }
         ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
         for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), true, null, progressAgent);
+            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), true, progressAgent);
             if (!rf.isCorrect())
                 return null;
             rf.run();
@@ -405,7 +405,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             return null;
         }
         for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
+            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
             if (!rf.isCorrect())
                 return null;
             rf.run();

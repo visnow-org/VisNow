@@ -65,6 +65,7 @@ import static pl.edu.icm.visnow.lib.utils.field.CellToNode.*;
 import pl.edu.icm.visnow.lib.utils.field.GeometricOrientation;
 import pl.edu.icm.visnow.lib.utils.field.VectorComponentCombiner;
 import static pl.edu.icm.visnow.lib.utils.field.MergeIrregularField.mergeCellSet;
+import pl.edu.icm.visnow.lib.utils.io.ErrorMessage;
 import pl.edu.icm.visnow.system.main.VisNow;
 
 /**
@@ -112,6 +113,7 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
                         return line;
             }
         } catch (Exception e) {
+            FileErrorFrame.display("could not read ", caseFile.getName(), -1, e);
         }
         return null;
     }
@@ -181,6 +183,7 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
                 sc = new Scanner(new FileReader(caseFile));
             }
         } catch (IOException iOException) {
+            FileErrorFrame.display("could not read ", p.get(FILENAME), -1, iOException);
         }
         return sc;
     }
@@ -247,9 +250,12 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
                     continue;
                 }
                 TimeSet timeSet = new TimeSet(n, desc.toString());
+                String l = "";
                 try {
-                    nSteps = Integer.parseInt(scanner.nextLine().split("\\s+")[3]);
+                    l = scanner.nextLine();
+                    nSteps = Integer.parseInt(l.split("\\s+")[3]);
                 } catch (Exception e) {
+                    FileErrorFrame.display("could not read number of steps from " + l, p.get(FILENAME), -1, e);
                 }
 
             }

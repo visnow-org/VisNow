@@ -88,11 +88,11 @@ public class Parser
                 parser = new PointFieldHeaderParser(r, headerFile, fileName);
                 out = ((PointFieldHeaderParser)parser).parseHeader();
             } else {
-                ErrorMessage.outputError("field description file should start with \"#VisNow (ir)regular field\" or \"#VisNow point field\"", fileName, 0, null);
+                FileErrorFrame.display("field description file should start with \"#VisNow (ir)regular field\" or \"#VisNow point field\"", fileName, 0, null);
                 return null;
             }
         } catch (IOException e) {
-            ErrorMessage.outputError("could not read", fileName, -1, e);
+            FileErrorFrame.display("could not read", fileName, -1, e);
             return null;
         }
         rangesSet = false;

@@ -198,7 +198,7 @@ public class BinaryReader extends Reader
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            ErrorMessage.outputError("Error parsing UCD file ", filename, currentLine, e);
+            FileErrorFrame.display("Error parsing UCD file ", filename, currentLine, e);
             return null;
         }
         return outField;

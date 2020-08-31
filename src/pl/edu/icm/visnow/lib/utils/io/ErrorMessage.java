@@ -58,7 +58,7 @@ public class ErrorMessage
 
     public static void outputError(String text, String fname, int lineNumber, Exception e)
     {
-        FileErrorFrame errorFrame = new FileErrorFrame(text, fname, lineNumber, e);
+        FileErrorFrame.display(text, fname, lineNumber, e);
         String message = "ERROR: " + text + "\nin file " + fname + "\nline " + lineNumber + "\nSee log for details\n";
         VisNow.get().userMessageSend(null, "Error",
                  message, Level.ERROR);

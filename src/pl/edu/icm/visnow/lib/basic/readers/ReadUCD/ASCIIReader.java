@@ -156,7 +156,7 @@ public class ASCIIReader extends Reader
                     }
                 }
                 if (n == -1) {
-                    ErrorMessage.outputError("Unknown type code of cell " + tokens[2],
+                    FileErrorFrame.display("Unknown type code of cell " + tokens[2],
                                             filename, currentLine, new Exception());
                     return null;
                 }
@@ -373,7 +373,7 @@ public class ASCIIReader extends Reader
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            ErrorMessage.outputError("Error parsing UCD file ", filename, currentLine, e);
+            FileErrorFrame.display("Error parsing UCD file ", filename, currentLine, e);
             e.printStackTrace();
             return null;
         }

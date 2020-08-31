@@ -39,7 +39,6 @@
 //</editor-fold>
 package pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField;
 
-import pl.edu.icm.visnow.lib.utils.io.ErrorMessage;
 import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
@@ -95,7 +94,7 @@ abstract public class HeaderParser
 
     protected void outputError(String text, String fname, int lineNumber, Exception e)
     {
-        ErrorMessage.outputError(text, fname, lineNumber, e);
+        FileErrorFrame.display(text, fname, lineNumber, e);
     }
 
     protected String nextLine()
@@ -196,6 +195,7 @@ abstract public class HeaderParser
         for (int i = 0; i < d.getNComponents(); i++)
             if (s.equalsIgnoreCase(d.getComponent(i).getName()))
                 return i;
+
         return -1;
     }
 
@@ -249,7 +249,7 @@ abstract public class HeaderParser
         Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
         if (result == ParseResult.ERROR) {
-            outputError("bad keyword in ", fileName, r.getLineNumber(), null);
+            FileErrorFrame.display("bad keyword in ", fileName, r.getLineNumber(), null);
             errorFlag = true;
             return null;
         }
@@ -549,7 +549,7 @@ abstract public class HeaderParser
             }
             return fileSchema;
         } catch (Exception e) {
-            outputError("error parsing file entry ", fileName, r.getLineNumber(), null);
+            outputError("error parsing file entry ", fileName, r.getLineNumber(), e);
             return null;
         }
 
@@ -585,7 +585,7 @@ abstract public class HeaderParser
                         }
                     }
                 } catch (NumberFormatException e) {
-                    outputError(" error in columns offset ", fileName, r.getLineNumber(), null);
+                    outputError(" error in columns offset ", fileName, r.getLineNumber(), e);
                     offsets[0] = cOffset;
                 }
             else
@@ -623,7 +623,7 @@ abstract public class HeaderParser
                 }
         }
         if (cmp == -1) {
-            LOGGER.info("warning: no proper component name in line: " + r.getLineNumber());
+            outputError("bad component name", fileName, r.getLineNumber(), null);
             return cOffset;
         }
         int[] offsets = {-1, -1};
