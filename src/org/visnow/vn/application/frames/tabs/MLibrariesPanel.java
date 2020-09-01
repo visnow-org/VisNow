@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.application.frames.tabs;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.application.frames.tabs;
 
 import java.awt.Cursor;
 import java.awt.Image;
@@ -60,13 +65,13 @@ import javax.swing.ToolTipManager;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
-import pl.edu.icm.visnow.application.frames.Frames;
-import pl.edu.icm.visnow.engine.library.LibraryCore;
-import pl.edu.icm.visnow.engine.library.LibraryFolder;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.LibTreeCellRenderer;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
+import org.visnow.vn.application.frames.Frames;
+import org.visnow.vn.engine.library.LibraryCore;
+import org.visnow.vn.engine.library.LibraryFolder;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.LibTreeCellRenderer;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
 
 /**
  *
@@ -104,7 +109,7 @@ public class MLibrariesPanel extends javax.swing.JPanel implements DragGestureLi
         libTree.setCellRenderer(new LibTreeCellRenderer());
         try {
             Toolkit toolkit = Toolkit.getDefaultToolkit();
-            Image cursorImage = ImageIO.read(getClass().getResourceAsStream("/pl/edu/icm/visnow/gui/icons/rectangleContour.gif"));
+            Image cursorImage = ImageIO.read(getClass().getResourceAsStream("/org/visnow/vn/gui/icons/rectangleContour.gif"));
             Point cursorHotSpot = new Point(0, 0);
             customCursor = toolkit.createCustomCursor(cursorImage, cursorHotSpot, "Cursor");
             isRectangleCursor = true;
@@ -233,7 +238,7 @@ public class MLibrariesPanel extends javax.swing.JPanel implements DragGestureLi
         jPanel1 = new javax.swing.JPanel();
         jButton1 = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
-        filterField = new pl.edu.icm.visnow.gui.widgets.SearchField();
+        filterField = new org.visnow.vn.gui.widgets.SearchField();
         jPanel4 = new javax.swing.JPanel();
         libScrollPane = new javax.swing.JScrollPane();
         libTree = new javax.swing.JTree();
@@ -394,7 +399,7 @@ public class MLibrariesPanel extends javax.swing.JPanel implements DragGestureLi
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" [VAR] ">
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.gui.widgets.SearchField filterField;
+    private org.visnow.vn.gui.widgets.SearchField filterField;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JPanel jPanel1;

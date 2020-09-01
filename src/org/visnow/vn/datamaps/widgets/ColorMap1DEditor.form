@@ -48,7 +48,7 @@
     </DimensionLayout>
   </Layout>
   <SubComponents>
-    <Container class="pl.edu.icm.visnow.gui.widgets.ImageButton" name="imageButton1">
+    <Container class="org.visnow.vn.gui.widgets.ImageButton" name="imageButton1">
       <Properties>
         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[10, 26]"/>
@@ -71,7 +71,7 @@
         </DimensionLayout>
       </Layout>
     </Container>
-    <Container class="pl.edu.icm.visnow.gui.widgets.ImageButton" name="imageButton2">
+    <Container class="org.visnow.vn.gui.widgets.ImageButton" name="imageButton2">
       <Properties>
         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[10, 36]"/>
@@ -94,7 +94,7 @@
         </DimensionLayout>
       </Layout>
     </Container>
-    <Container class="pl.edu.icm.visnow.gui.widgets.ImageButton" name="imageButton3">
+    <Container class="org.visnow.vn.gui.widgets.ImageButton" name="imageButton3">
       <Properties>
         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[10, 40]"/>
@@ -117,7 +117,7 @@
         </DimensionLayout>
       </Layout>
     </Container>
-    <Container class="pl.edu.icm.visnow.datamaps.widgets.ChannelEditor" name="channelEditor1">
+    <Container class="org.visnow.vn.datamaps.widgets.ChannelEditor" name="channelEditor1">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.CompoundBorderInfo">

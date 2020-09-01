@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2014 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters;
 
 import java.lang.reflect.InvocationTargetException;
 
@@ -56,50 +59,50 @@ import static org.junit.Assert.*;
 
 import org.junit.runners.Parameterized;
 import org.junit.runner.RunWith;
-import pl.edu.icm.jscic.FieldType;
+import org.visnow.jscic.FieldType;
 
-import pl.edu.icm.visnow.application.application.Application;
-import pl.edu.icm.visnow.engine.commands.LinkAddCommand;
-import pl.edu.icm.visnow.engine.core.LinkName;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.lib.basic.Argument;
+import org.visnow.vn.application.application.Application;
+import org.visnow.vn.engine.commands.LinkAddCommand;
+import org.visnow.vn.engine.core.LinkName;
+import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.lib.basic.Argument;
 
-import pl.edu.icm.visnow.lib.utils.tests.application.SimpleApplication;
+import org.visnow.vn.lib.utils.tests.application.SimpleApplication;
 
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessageListener;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
+import org.visnow.vn.system.utils.usermessage.UserMessageListener;
 
-import pl.edu.icm.visnow.lib.basic.filters.AccumulateIrregularFields.FieldAccumulator;
-import pl.edu.icm.visnow.lib.basic.filters.AccumulateTimesteps.AccumulateTimesteps;
-import pl.edu.icm.visnow.lib.basic.filters.AddMargins.AddMargins;
-import pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiser;
-import pl.edu.icm.visnow.lib.basic.filters.Boundaries.Boundaries;
-import pl.edu.icm.visnow.lib.basic.filters.Canny.Canny;
-import pl.edu.icm.visnow.lib.basic.filters.CellToNode.CellToNode;
-import pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator.ComponentCalculator;
-import pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperations;
-import pl.edu.icm.visnow.lib.basic.filters.CropDown.CropDown;
-import pl.edu.icm.visnow.lib.basic.filters.DropCoords.DropCoords;
-import pl.edu.icm.visnow.lib.basic.filters.FFT.FFT;
-import pl.edu.icm.visnow.lib.basic.filters.GaussianFilter.GaussianFilter;
-import pl.edu.icm.visnow.lib.basic.filters.IntensityEqualizer.IntensityEqualizer;
-import pl.edu.icm.visnow.lib.basic.filters.InterpolateToMesh.InterpolateToMesh;
-import pl.edu.icm.visnow.lib.basic.filters.InterpolationToRegularField.InterpolationToRegularField;
-import pl.edu.icm.visnow.lib.basic.filters.LocalOperations.LocalOperations;
-import pl.edu.icm.visnow.lib.basic.filters.MulticomponentHistogram.MulticomponentHistogram;
-import pl.edu.icm.visnow.lib.basic.filters.PeronaMalikDiffusion.PeronaMalikDiffusion;
-import pl.edu.icm.visnow.lib.basic.filters.RadialCoordinates.RadialCoordinates;
-import pl.edu.icm.visnow.lib.basic.filters.RegionComponents.RegionComponents;
-import pl.edu.icm.visnow.lib.basic.filters.DifferentialOperations.DifferentialOperations;
-import pl.edu.icm.visnow.lib.basic.filters.FieldToIrregularField.FieldToIrregularField;
-import pl.edu.icm.visnow.lib.basic.filters.SimpleProjection.SimpleProjection;
-import pl.edu.icm.visnow.lib.basic.filters.SmoothDown.SmoothDown;
-import pl.edu.icm.visnow.lib.basic.filters.SplineInterpolation.SplineInterpolation;
-import pl.edu.icm.visnow.lib.basic.filters.Triangulation.Triangulation;
-import pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Geometries.AffineOrthogonal;
-import pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D;
+import org.visnow.vn.lib.basic.filters.AccumulateIrregularFields.FieldAccumulator;
+import org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimesteps;
+import org.visnow.vn.lib.basic.filters.AddMargins.AddMargins;
+import org.visnow.vn.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiser;
+import org.visnow.vn.lib.basic.filters.Boundaries.Boundaries;
+import org.visnow.vn.lib.basic.filters.Canny.Canny;
+import org.visnow.vn.lib.basic.filters.CellToNode.CellToNode;
+import org.visnow.vn.lib.basic.filters.ComponentCalculator.ComponentCalculator;
+import org.visnow.vn.lib.basic.filters.ComponentOperations.ComponentOperations;
+import org.visnow.vn.lib.basic.filters.CropDown.CropDown;
+import org.visnow.vn.lib.basic.filters.DropCoords.DropCoords;
+import org.visnow.vn.lib.basic.filters.FFT.FFT;
+import org.visnow.vn.lib.basic.filters.GaussianFilter.GaussianFilter;
+import org.visnow.vn.lib.basic.filters.IntensityEqualizer.IntensityEqualizer;
+import org.visnow.vn.lib.basic.filters.InterpolateToMesh.InterpolateToMesh;
+import org.visnow.vn.lib.basic.filters.InterpolationToRegularField.InterpolationToRegularField;
+import org.visnow.vn.lib.basic.filters.LocalOperations.LocalOperations;
+import org.visnow.vn.lib.basic.filters.MulticomponentHistogram.MulticomponentHistogram;
+import org.visnow.vn.lib.basic.filters.PeronaMalikDiffusion.PeronaMalikDiffusion;
+import org.visnow.vn.lib.basic.filters.RadialCoordinates.RadialCoordinates;
+import org.visnow.vn.lib.basic.filters.RegionComponents.RegionComponents;
+import org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperations;
+import org.visnow.vn.lib.basic.filters.FieldToIrregularField.FieldToIrregularField;
+import org.visnow.vn.lib.basic.filters.SimpleProjection.SimpleProjection;
+import org.visnow.vn.lib.basic.filters.SmoothDown.SmoothDown;
+import org.visnow.vn.lib.basic.filters.SplineInterpolation.SplineInterpolation;
+import org.visnow.vn.lib.basic.filters.Triangulation.Triangulation;
+import org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField.Geometries.AffineOrthogonal;
+import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
 
 /**
  * A filter test suite.
@@ -278,7 +281,7 @@ public class GenericFilterTest
                 while (application.isLockupBusy()) {
                     Thread.sleep(SLEEP_TIME);
                 }
-                final pl.edu.icm.visnow.engine.core.Parameters p = application.getEngine().getModule(testModuleVNName).getCore().getParameters();
+                final org.visnow.vn.engine.core.Parameters p = application.getEngine().getModule(testModuleVNName).getCore().getParameters();
                 SwingUtilities.invokeAndWait(new Runnable()
                 {
                     @Override
@@ -332,13 +335,13 @@ public class GenericFilterTest
                 }
             }
 
-            final pl.edu.icm.visnow.engine.core.Parameters p = application.getEngine().getModule(currentModuleVNName).getCore().getParameters();
+            final org.visnow.vn.engine.core.Parameters p = application.getEngine().getModule(currentModuleVNName).getCore().getParameters();
             SwingUtilities.invokeLater(new Runnable()
             {
                 @Override
                 public void run()
                 {
-                    HashMap<String, pl.edu.icm.visnow.engine.core.Parameter> map = p.getParameters();
+                    HashMap<String, org.visnow.vn.engine.core.Parameter> map = p.getParameters();
                     if (map.containsKey("Running message"))
                         p.setValue("Running message", RunButton.RunState.RUN_DYNAMICALLY);
                 }

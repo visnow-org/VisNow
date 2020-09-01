@@ -1,49 +1,54 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.readers.GaussianCubeReader;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.readers.GaussianCubeReader;
 
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.swingwrappers.TextField;
-import static pl.edu.icm.visnow.lib.basic.readers.GaussianCubeReader.GaussianCubeShared.*;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.swingwrappers.TextField;
+import static org.visnow.vn.lib.basic.readers.GaussianCubeReader.GaussianCubeShared.*;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -87,7 +92,7 @@ public class GUI extends javax.swing.JPanel
         selectButton = new javax.swing.JButton();
         moduleLabel = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        fileNameField = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        fileNameField = new org.visnow.vn.gui.swingwrappers.TextField();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(""));
         setMinimumSize(new java.awt.Dimension(180, 500));
@@ -130,10 +135,10 @@ public class GUI extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         fileNameField.setSubmitOnLostFocus(false);
-        fileNameField.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        fileNameField.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 fileNameFieldUserAction(evt);
             }
         });
@@ -168,7 +173,7 @@ public class GUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_selectButtonActionPerformed
 
-    private void fileNameFieldUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_fileNameFieldUserAction
+    private void fileNameFieldUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_fileNameFieldUserAction
         if (evt.getEventType() == TextField.EVENT_CHANGE_VALUE || evt.getEventType() == TextField.EVENT_NO_CHANGE_ENTER_KEY)
             parameters.set(FILENAME, fileNameField.getText());
     }//GEN-LAST:event_fileNameFieldUserAction
@@ -179,7 +184,7 @@ public class GUI extends javax.swing.JPanel
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField fileNameField;
+    private org.visnow.vn.gui.swingwrappers.TextField fileNameField;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JLabel moduleLabel;
     private javax.swing.JButton selectButton;

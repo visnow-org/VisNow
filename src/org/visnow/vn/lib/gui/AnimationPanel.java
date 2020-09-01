@@ -1,54 +1,57 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.gui;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.gui;
 
 import java.awt.Container;
 import java.util.Iterator;
 import java.util.Vector;
 import javax.swing.ImageIcon;
 import javax.swing.border.TitledBorder;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.TimeRangeModificationListener;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.TimeRangeModificationEvent;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.TimeRangeModificationListener;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**
@@ -73,10 +76,10 @@ public class AnimationPanel extends javax.swing.JPanel
     private int mode = STOP;
     private boolean renderDone = true;
     private boolean updatingFrame;
-    private final ImageIcon fwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/fwd.png"));
-    private final ImageIcon bckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/bck.png"));
-    private final ImageIcon selFwdIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selfwd.png"));
-    private final ImageIcon selBckIcon = new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/selbck.png"));
+    private final ImageIcon fwdIcon = new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/fwd.png"));
+    private final ImageIcon bckIcon = new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/bck.png"));
+    private final ImageIcon selFwdIcon = new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/selfwd.png"));
+    private final ImageIcon selBckIcon = new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/selbck.png"));
     private final Vector<FrameModificationListener> listeners = new Vector<>();
     private final Vector<TimeRangeModificationListener> timeRangeModificationlisteners = new Vector<>();
     private String timeUnit = "";
@@ -123,7 +126,7 @@ public class AnimationPanel extends javax.swing.JPanel
         frameSlider = new javax.swing.JSlider();
         speedSlider = new javax.swing.JSlider();
         speedResetButton = new javax.swing.JButton();
-        timeRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        timeRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         jPanel4 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         framesField = new javax.swing.JTextField();
@@ -147,7 +150,7 @@ public class AnimationPanel extends javax.swing.JPanel
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
         firstFrameButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        firstFrameButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tofirst.png"))); // NOI18N
+        firstFrameButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tofirst.png"))); // NOI18N
         firstFrameButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
         firstFrameButton.setMaximumSize(new java.awt.Dimension(26, 24));
         firstFrameButton.setMinimumSize(new java.awt.Dimension(24, 24));
@@ -162,7 +165,7 @@ public class AnimationPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel1.add(firstFrameButton, gridBagConstraints);
 
-        backButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/bck.png"))); // NOI18N
+        backButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/bck.png"))); // NOI18N
         backButton.setMaximumSize(new java.awt.Dimension(58, 24));
         backButton.setMinimumSize(new java.awt.Dimension(26, 24));
         backButton.setPreferredSize(new java.awt.Dimension(26, 34));
@@ -176,7 +179,7 @@ public class AnimationPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel1.add(backButton, gridBagConstraints);
 
-        bckFrameButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/fbck.png"))); // NOI18N
+        bckFrameButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/fbck.png"))); // NOI18N
         bckFrameButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
         bckFrameButton.setMaximumSize(new java.awt.Dimension(26, 24));
         bckFrameButton.setMinimumSize(new java.awt.Dimension(24, 24));
@@ -192,8 +195,8 @@ public class AnimationPanel extends javax.swing.JPanel
         jPanel1.add(bckFrameButton, gridBagConstraints);
 
         stopButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        stopButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/stopact.png"))); // NOI18N
-        stopButton.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/stop.png"))); // NOI18N
+        stopButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/stopact.png"))); // NOI18N
+        stopButton.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/stop.png"))); // NOI18N
         stopButton.setEnabled(false);
         stopButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
         stopButton.setMaximumSize(new java.awt.Dimension(56, 24));
@@ -209,7 +212,7 @@ public class AnimationPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel1.add(stopButton, gridBagConstraints);
 
-        fwdFrameButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/ffwd.png"))); // NOI18N
+        fwdFrameButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/ffwd.png"))); // NOI18N
         fwdFrameButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
         fwdFrameButton.setMaximumSize(new java.awt.Dimension(26, 24));
         fwdFrameButton.setMinimumSize(new java.awt.Dimension(24, 24));
@@ -224,7 +227,7 @@ public class AnimationPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel1.add(fwdFrameButton, gridBagConstraints);
 
-        forwardButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/fwd.png"))); // NOI18N
+        forwardButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/fwd.png"))); // NOI18N
         forwardButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
         forwardButton.setMaximumSize(new java.awt.Dimension(26, 24));
         forwardButton.setMinimumSize(new java.awt.Dimension(24, 24));
@@ -238,7 +241,7 @@ public class AnimationPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel1.add(forwardButton, gridBagConstraints);
 
-        lastFrameButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tolast.png"))); // NOI18N
+        lastFrameButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tolast.png"))); // NOI18N
         lastFrameButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
         lastFrameButton.setMaximumSize(new java.awt.Dimension(26, 24));
         lastFrameButton.setMinimumSize(new java.awt.Dimension(24, 24));
@@ -1058,6 +1061,6 @@ public class AnimationPanel extends javax.swing.JPanel
     private javax.swing.JSlider speedSlider;
     private javax.swing.JButton stopButton;
     private javax.swing.JTextField timeField;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
     // End of variables declaration//GEN-END:variables
 }

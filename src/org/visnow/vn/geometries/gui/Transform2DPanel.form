@@ -64,7 +64,7 @@
         </DimensionLayout>
       </Layout>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="scaleRoller">
+    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="scaleRoller">
       <Properties>
         <Property name="label" type="java.lang.String" value="scale"/>
         <Property name="name" type="java.lang.String" value="scaleRoller" noResource="true"/>
@@ -78,7 +78,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="rotationRoller">
+    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="rotationRoller">
       <Properties>
         <Property name="label" type="java.lang.String" value="rotate"/>
         <Property name="name" type="java.lang.String" value="rotationRoller" noResource="true"/>
@@ -92,7 +92,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="xTransRoller">
+    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="xTransRoller">
       <Properties>
         <Property name="label" type="java.lang.String" value="translate x"/>
         <Property name="name" type="java.lang.String" value="xTransRoller" noResource="true"/>
@@ -106,7 +106,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="yTransRoller">
+    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="yTransRoller">
       <Properties>
         <Property name="label" type="java.lang.String" value="translate y"/>
         <Property name="name" type="java.lang.String" value="yTransRoller" noResource="true"/>
@@ -143,7 +143,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="xScaleRoller">
+    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="xScaleRoller">
       <Properties>
         <Property name="label" type="java.lang.String" value="scale x"/>
         <Property name="name" type="java.lang.String" value="xScaleRoller" noResource="true"/>
@@ -157,7 +157,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="yScaleRoller">
+    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedUnboundedRoller" name="yScaleRoller">
       <Properties>
         <Property name="label" type="java.lang.String" value="scale y"/>
         <Property name="name" type="java.lang.String" value="yScaleRoller" noResource="true"/>

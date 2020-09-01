@@ -1,49 +1,54 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.mappers.InterpolatedSlice;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.Field;
+import org.visnow.jscic.Field;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.parameters.TransformParams;
-import static pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice.InterpolatedSliceShared.*;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.parameters.TransformParams;
+import static org.visnow.vn.lib.basic.mappers.InterpolatedSlice.InterpolatedSliceShared.*;
 
 public class GUI extends javax.swing.JPanel
 {
@@ -116,14 +121,14 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1 = new javax.swing.ButtonGroup();
         jPanel1 = new javax.swing.JPanel();
-        transformPanel = new pl.edu.icm.visnow.geometries.gui.TransformPanel();
+        transformPanel = new org.visnow.vn.geometries.gui.TransformPanel();
         jPanel2 = new javax.swing.JPanel();
         xButton = new javax.swing.JRadioButton();
         yButton = new javax.swing.JRadioButton();
         zButton = new javax.swing.JRadioButton();
         treeCreationLabel = new javax.swing.JLabel();
-        iResolutionSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
-        jResolutionSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        iResolutionSlider = new org.visnow.vn.gui.widgets.EnhancedIntSlider();
+        jResolutionSlider = new org.visnow.vn.gui.widgets.EnhancedIntSlider();
 
         setLayout(new java.awt.GridBagLayout());
 
@@ -154,7 +159,7 @@ public class GUI extends javax.swing.JPanel
         jPanel2.setLayout(new java.awt.GridLayout(1, 0));
 
         buttonGroup1.add(xButton);
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/mappers/InterpolatedSlice/Bundle"); // NOI18N
+        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("org/visnow/vn/lib/basic/mappers/InterpolatedSlice/Bundle"); // NOI18N
         xButton.setText(bundle.getString("GUI.xButton.text")); // NOI18N
         xButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -280,11 +285,11 @@ public class GUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider iResolutionSlider;
+    private org.visnow.vn.gui.widgets.EnhancedIntSlider iResolutionSlider;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider jResolutionSlider;
-    private pl.edu.icm.visnow.geometries.gui.TransformPanel transformPanel;
+    private org.visnow.vn.gui.widgets.EnhancedIntSlider jResolutionSlider;
+    private org.visnow.vn.geometries.gui.TransformPanel transformPanel;
     private javax.swing.JLabel treeCreationLabel;
     private javax.swing.JRadioButton xButton;
     private javax.swing.JRadioButton yButton;

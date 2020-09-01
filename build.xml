@@ -116,7 +116,7 @@
 
     <!--
     <target name="help" description="Rebuilds project, rebuilds whole help and creates new JAR" depends="jar">
-        <java classname="pl.edu.icm.visnow.autohelp.FullHelpGenerator">
+        <java classname="org.visnow.vn.autohelp.FullHelpGenerator">
          <arg value="${help.arg}"/>
          <classpath>
            <pathelement location="${dist.jar}"/>

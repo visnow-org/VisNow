@@ -1,44 +1,47 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.ExtendedVolumeSegmentation;
 
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.ExtendedVolumeSegmentation;
-
-import pl.edu.icm.visnow.lib.basic.filters.VolumeSegmentation.*;
+import org.visnow.vn.lib.basic.filters.VolumeSegmentation.*;
 import java.awt.Dimension;
 import java.io.File;
 import java.io.FileWriter;
@@ -52,10 +55,10 @@ import javax.swing.JTable;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.table.DefaultTableModel;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider.DataProviderParams;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.DataProviderParams;
+import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**
@@ -151,7 +154,7 @@ public class VolumeSegmentationUI extends JPanel
         removeFromButton = new javax.swing.JButton();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jPanel3 = new javax.swing.JPanel();
-        extentSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        extentSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         computeSimilarityButton = new javax.swing.JButton();
         distSlicesBox = new javax.swing.JCheckBox();
         jScrollPane2 = new javax.swing.JScrollPane();
@@ -159,13 +162,13 @@ public class VolumeSegmentationUI extends JPanel
         jPanel4 = new javax.swing.JPanel();
         computeRangeSegmentationButton = new javax.swing.JButton();
         jPanel5 = new javax.swing.JPanel();
-        dataComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        extentSlider1 = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        dataComponentSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
+        extentSlider1 = new org.visnow.vn.gui.widgets.ExtendedSlider();
         clearPointButton = new javax.swing.JButton();
         cropButton = new javax.swing.JButton();
         jScrollPane4 = new javax.swing.JScrollPane();
         selectionTable = new javax.swing.JTable();
-        denoiseModeButton = new pl.edu.icm.visnow.gui.widgets.MultistateButton();
+        denoiseModeButton = new org.visnow.vn.gui.widgets.MultistateButton();
         outputVolumesButton = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         viewer3DContentComboBox = new javax.swing.JComboBox();
@@ -177,7 +180,7 @@ public class VolumeSegmentationUI extends JPanel
         segmentedSetList = new javax.swing.JList();
         jScrollPane3 = new javax.swing.JScrollPane();
         allowedList = new javax.swing.JList();
-        rangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        rangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         thresholdSlider = new javax.swing.JSlider();
 
         helpPane.setPreferredSize(new java.awt.Dimension(400, 300));
@@ -304,12 +307,12 @@ public class VolumeSegmentationUI extends JPanel
         jPanel3.setLayout(new java.awt.GridBagLayout());
 
         extentSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "max computing steps", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        extentSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        extentSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         extentSlider.setMax(1000);
         extentSlider.setMin(10);
         extentSlider.setMinimumSize(new java.awt.Dimension(90, 65));
         extentSlider.setPreferredSize(new java.awt.Dimension(200, 67));
-        extentSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        extentSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
@@ -428,12 +431,12 @@ public class VolumeSegmentationUI extends JPanel
         jPanel4.add(dataComponentSelector, gridBagConstraints);
 
         extentSlider1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "max distance", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        extentSlider1.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        extentSlider1.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         extentSlider1.setMax(1000);
         extentSlider1.setMin(10);
         extentSlider1.setMinimumSize(new java.awt.Dimension(90, 65));
         extentSlider1.setPreferredSize(new java.awt.Dimension(200, 67));
-        extentSlider1.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        extentSlider1.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
@@ -1056,11 +1059,11 @@ public class VolumeSegmentationUI extends JPanel
     private javax.swing.JButton computeRangeSegmentationButton;
     private javax.swing.JButton computeSimilarityButton;
     private javax.swing.JButton cropButton;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector dataComponentSelector;
-    private pl.edu.icm.visnow.gui.widgets.MultistateButton denoiseModeButton;
+    private org.visnow.vn.lib.gui.DataComponentSelector dataComponentSelector;
+    private org.visnow.vn.gui.widgets.MultistateButton denoiseModeButton;
     private javax.swing.JCheckBox distSlicesBox;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider extentSlider;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider extentSlider1;
+    private org.visnow.vn.gui.widgets.ExtendedSlider extentSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider extentSlider1;
     private javax.swing.JScrollPane helpPane;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
@@ -1079,7 +1082,7 @@ public class VolumeSegmentationUI extends JPanel
     private javax.swing.ButtonGroup modeGroup;
     private javax.swing.JButton outputResultsButton;
     private javax.swing.JButton outputVolumesButton;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider rangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider rangeSlider;
     private javax.swing.JButton removeFromButton;
     private javax.swing.JButton resetButton;
     private javax.swing.JList segmentedSetList;

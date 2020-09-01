@@ -445,14 +445,14 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.system.framework.UserMessagePanel" name="userMessagePanel">
+            <Component class="org.visnow.vn.system.framework.UserMessagePanel" name="userMessagePanel">
               <Properties>
                 <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                   <Dimension value="[300, 300]"/>
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="closeButtonAction" listener="pl.edu.icm.visnow.system.framework.UserMessagePanel$CloseListener" parameters="java.util.EventObject" handler="userMessagePanelCloseButtonAction"/>
+                <EventHandler event="closeButtonAction" listener="org.visnow.vn.system.framework.UserMessagePanel$CloseListener" parameters="java.util.EventObject" handler="userMessagePanelCloseButtonAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -496,7 +496,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.widgets.MemoryMonitor" name="statusPanelMemoryMonitor">
+                <Component class="org.visnow.vn.gui.widgets.MemoryMonitor" name="statusPanelMemoryMonitor">
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
                       <BorderConstraints direction="East"/>

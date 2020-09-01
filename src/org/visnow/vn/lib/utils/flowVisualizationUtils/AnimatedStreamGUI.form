@@ -113,9 +113,9 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.ExtendedSlider" name="lineWidthSlider">
+    <Component class="org.visnow.vn.gui.widgets.ExtendedSlider" name="lineWidthSlider">
       <Properties>
-        <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+        <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
           <Value id="FLOAT"/>
         </Property>
         <Property name="max" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -124,7 +124,7 @@
         <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
           <Connection code="0.1" type="code"/>
         </Property>
-        <Property name="scaleType" type="pl.edu.icm.visnow.gui.widgets.ExtendedSlider$ScaleType" editor="org.netbeans.modules.form.editors.EnumEditor">
+        <Property name="scaleType" type="org.visnow.vn.gui.widgets.ExtendedSlider$ScaleType" editor="org.netbeans.modules.form.editors.EnumEditor">
           <Value id="LOGARITHMIC"/>
         </Property>
         <Property name="value" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -139,7 +139,7 @@
         </Property>
       </Properties>
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="lineWidthSliderUserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="lineWidthSliderUserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -165,10 +165,10 @@
               <ComponentRef name="buttonGroup1"/>
             </Property>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/pl/edu/icm/visnow/gui/icons/bck.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/icons/bck.png"/>
             </Property>
             <Property name="selectedIcon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/pl/edu/icm/visnow/gui/icons/selbck.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/icons/selbck.png"/>
             </Property>
           </Properties>
           <Events>
@@ -181,11 +181,11 @@
               <ComponentRef name="buttonGroup1"/>
             </Property>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/pl/edu/icm/visnow/gui/icons/stop.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/icons/stop.png"/>
             </Property>
             <Property name="selected" type="boolean" value="true"/>
             <Property name="selectedIcon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/pl/edu/icm/visnow/gui/icons/stopact.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/icons/stopact.png"/>
             </Property>
           </Properties>
           <Events>
@@ -198,10 +198,10 @@
               <ComponentRef name="buttonGroup1"/>
             </Property>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/pl/edu/icm/visnow/gui/icons/fwd.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/icons/fwd.png"/>
             </Property>
             <Property name="selectedIcon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/pl/edu/icm/visnow/gui/icons/selfwd.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/icons/selfwd.png"/>
             </Property>
           </Properties>
           <Events>

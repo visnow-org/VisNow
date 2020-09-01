@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.haptics;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.haptics;
 
 import java.awt.Color;
 import java.awt.Window;
@@ -49,17 +52,17 @@ import javax.swing.event.ListDataListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import org.jogamp.vecmath.Vector3f;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.HapticPointerController;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.controller.InputDevicePointerController;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.CenterableJDialog;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.haptics.forces_panels.AbstractEditPanel;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.haptics.forces_panels.NewForceDialog;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.haptics.HapticException;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.IForceGetter;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.devices.haptics.IHapticReadOnlyDevice;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.IForce;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.IForceListModel;
-import pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.DeviceGUITab;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.controller.HapticPointerController;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.controller.InputDevicePointerController;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.CenterableJDialog;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.haptics.forces_panels.AbstractEditPanel;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.haptics.forces_panels.NewForceDialog;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.model.devices.haptics.HapticException;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.model.haptic_forces.IForceGetter;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.model.devices.haptics.IHapticReadOnlyDevice;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.IForce;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.model.haptic_forces.forces.IForceListModel;
+import org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.DeviceGUITab;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**
@@ -229,10 +232,10 @@ public class HapticGUI
         disableButton = new javax.swing.JButton();
         duplicateButton = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        forcesList = new pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.haptics.ForcesList();
+        forcesList = new org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.haptics.ForcesList();
         jPanelForceParams = new javax.swing.JPanel();
-        clampSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
-        scaleSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        clampSlider = new org.visnow.vn.gui.widgets.FloatSlider();
+        scaleSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         jPanelUpdateRate = new javax.swing.JPanel();
         hapticPosTitle3 = new javax.swing.JLabel();
         meanUpdateRate = new javax.swing.JLabel();
@@ -863,14 +866,14 @@ public class HapticGUI
      // Variables declaration - do not modify//GEN-BEGIN:variables
 
     private javax.swing.JButton addButton;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider clampSlider;
+    private org.visnow.vn.gui.widgets.FloatSlider clampSlider;
     private javax.swing.JButton disableButton;
     private javax.swing.JButton duplicateButton;
     private javax.swing.JButton editButton;
     private javax.swing.JProgressBar forceMagnitudeBar;
     private javax.swing.JLabel forceMagnitudeLabel;
     private javax.swing.JToggleButton forceOutputTB;
-    private pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.haptics.ForcesList forcesList;
+    private org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.haptics.ForcesList forcesList;
     private javax.swing.JLabel hapticPosTitle;
     private javax.swing.JLabel hapticPosTitle3;
     private javax.swing.JLabel hapticPosXLabel;
@@ -892,7 +895,7 @@ public class HapticGUI
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel meanUpdateRate;
     private javax.swing.JButton removeButton;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider scaleSlider;
+    private org.visnow.vn.gui.widgets.FloatSlider scaleSlider;
 
     // End of variables declaration//GEN-END:variables
     /**

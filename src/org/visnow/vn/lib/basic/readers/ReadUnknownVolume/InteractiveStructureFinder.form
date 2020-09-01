@@ -183,7 +183,7 @@
                         </Constraint>
                       </Constraints>
                     </Component>
-                    <Component class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="datamapRangeSlider">
+                    <Component class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="datamapRangeSlider">
                       <Properties>
                         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                           <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -401,7 +401,7 @@
 
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
                   <SubComponents>
-                    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller" name="xRoller">
+                    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller" name="xRoller">
                       <Properties>
                         <Property name="sensitivity" type="float" value="3.0"/>
                       </Properties>
@@ -411,7 +411,7 @@
                         </Constraint>
                       </Constraints>
                     </Component>
-                    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller" name="yRoller">
+                    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller" name="yRoller">
                       <Properties>
                         <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                           <Dimension value="[500, 2147483647]"/>
@@ -430,7 +430,7 @@
                         </Constraint>
                       </Constraints>
                     </Component>
-                    <Component class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller" name="zRoller">
+                    <Component class="org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller" name="zRoller">
                       <Properties>
                         <Property name="sensitivity" type="float" value="3.0"/>
                       </Properties>

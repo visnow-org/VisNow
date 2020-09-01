@@ -265,7 +265,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.haptics.ForcesList" name="forcesList">
+            <Component class="org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.haptics.ForcesList" name="forcesList">
             </Component>
           </SubComponents>
         </Container>
@@ -310,7 +310,7 @@
         </DimensionLayout>
       </Layout>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="clampSlider">
+        <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="clampSlider">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -327,7 +327,7 @@
             <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="clampSliderStateChanged"/>
           </Events>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="scaleSlider">
+        <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="scaleSlider">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">

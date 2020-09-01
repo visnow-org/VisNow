@@ -126,7 +126,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Container class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="argumentRangeSlider">
+                <Container class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="argumentRangeSlider">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -175,7 +175,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
               <SubComponents>
-                <Container class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="valueRangeSlider">
+                <Container class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="valueRangeSlider">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -216,7 +216,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController" name="componentDisplayController">
+                <Component class="org.visnow.vn.lib.utils.graphing.ComponentDisplayController" name="componentDisplayController">
                   <Properties>
                     <Property name="name" type="java.lang.String" value="componentDisplayController" noResource="true"/>
                   </Properties>
@@ -257,7 +257,7 @@
                 </Component>
               </SubComponents>
             </Container>
-            <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="timeSlider">
+            <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="timeSlider">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -386,7 +386,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="horizontalExtentsSlider">
+                <Component class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="horizontalExtentsSlider">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -406,7 +406,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="verticalExtentsSlider">
+                <Component class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="verticalExtentsSlider">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -475,7 +475,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
               <SubComponents>
-                <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="fgrColorEditor">
+                <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="fgrColorEditor">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
@@ -698,7 +698,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="bgrColorEditor">
+                <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="bgrColorEditor">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">

@@ -42,7 +42,7 @@
         <Component class="javax.swing.JLabel" name="iLabel">
           <Properties>
             <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-              <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.iLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+              <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.iLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
             </Property>
           </Properties>
           <Constraints>
@@ -51,10 +51,10 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="iTFLow">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="iTFLow">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
-            <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="INT"/>
             </Property>
             <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -65,7 +65,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -73,10 +73,10 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="iTFHigh">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="iTFHigh">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
-            <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="INT"/>
             </Property>
             <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -87,7 +87,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -98,7 +98,7 @@
         <Component class="javax.swing.JLabel" name="jLabel">
           <Properties>
             <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-              <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.jLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+              <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.jLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
             </Property>
           </Properties>
           <Constraints>
@@ -107,10 +107,10 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="jTFLow">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="jTFLow">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
-            <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="INT"/>
             </Property>
             <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -118,7 +118,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -126,10 +126,10 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="jTFHigh">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="jTFHigh">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
-            <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="INT"/>
             </Property>
             <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -137,7 +137,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -148,7 +148,7 @@
         <Component class="javax.swing.JLabel" name="kLabel">
           <Properties>
             <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-              <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.kLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+              <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.kLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
             </Property>
           </Properties>
           <Constraints>
@@ -157,10 +157,10 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="kTFLow">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="kTFLow">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
-            <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="INT"/>
             </Property>
             <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -168,7 +168,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -176,10 +176,10 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="kTFHigh">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="kTFHigh">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
-            <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="INT"/>
             </Property>
             <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -187,7 +187,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="tfUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -200,7 +200,7 @@
     <Component class="javax.swing.JLabel" name="componentsLabel">
       <Properties>
         <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-          <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.componentsLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+          <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.componentsLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
         </Property>
       </Properties>
       <Constraints>
@@ -231,7 +231,7 @@
     <Component class="javax.swing.JLabel" name="extensionLabel">
       <Properties>
         <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-          <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.extensionLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+          <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.extensionLabel.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
         </Property>
       </Properties>
       <Constraints>
@@ -256,7 +256,7 @@
             </Property>
             <Property name="selected" type="boolean" value="true"/>
             <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-              <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.zeroButton.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+              <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.zeroButton.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
             </Property>
           </Properties>
           <Events>
@@ -274,7 +274,7 @@
               <ComponentRef name="buttonGroup1"/>
             </Property>
             <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-              <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.periodicButton.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+              <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.periodicButton.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
             </Property>
           </Properties>
           <Events>
@@ -292,7 +292,7 @@
               <ComponentRef name="buttonGroup1"/>
             </Property>
             <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-              <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.fixedButton.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+              <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.fixedButton.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
             </Property>
           </Properties>
           <Events>
@@ -310,7 +310,7 @@
               <ComponentRef name="buttonGroup1"/>
             </Property>
             <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-              <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.reflectedButton.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+              <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.reflectedButton.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
             </Property>
           </Properties>
           <Events>
@@ -327,7 +327,7 @@
     <Component class="javax.swing.JCheckBox" name="reflectVectorsBox">
       <Properties>
         <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-          <ResourceString bundle="pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.reflectVectorsBox.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+          <ResourceString bundle="org/visnow/vn/lib/basic/filters/AddMargins/Bundle.properties" key="GUI.reflectVectorsBox.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
         </Property>
         <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
           <Insets value="[0, 0, 0, 0]"/>
@@ -347,9 +347,9 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.RunButton" name="runButton1">
+    <Component class="org.visnow.vn.gui.widgets.RunButton" name="runButton1">
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="runButton1UserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="runButton1UserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">

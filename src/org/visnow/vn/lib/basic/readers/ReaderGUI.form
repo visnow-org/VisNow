@@ -175,7 +175,7 @@
             </Component>
           </SubComponents>
         </Container>
-        <Component class="pl.edu.icm.visnow.geometries.gui.PresentationGUI" name="presentationGUI">
+        <Component class="org.visnow.vn.geometries.gui.PresentationGUI" name="presentationGUI">
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
               <JTabbedPaneConstraints tabName="presentation">

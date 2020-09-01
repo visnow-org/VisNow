@@ -27,7 +27,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Container class="pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer" name="uIStyleFakeInitializer1">
+    <Container class="org.visnow.vn.system.swing.UIStyleFakeInitializer" name="uIStyleFakeInitializer1">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
           <GridBagConstraints gridX="-1" gridY="-1" gridWidth="1" gridHeight="1" fill="0" ipadX="0" ipadY="0" insetsTop="0" insetsLeft="0" insetsBottom="0" insetsRight="0" anchor="10" weightX="0.0" weightY="0.0"/>
@@ -47,9 +47,9 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.swingwrappers.TextField" name="fileNameTF">
+        <Component class="org.visnow.vn.gui.swingwrappers.TextField" name="fileNameTF">
           <Events>
-            <EventHandler event="userAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="fileNameTFUserAction"/>
+            <EventHandler event="userAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="fileNameTFUserAction"/>
             <EventHandler event="focusGained" listener="java.awt.event.FocusListener" parameters="java.awt.event.FocusEvent" handler="fileNameTFselectAllOnFocus"/>
           </Events>
           <Constraints>
@@ -85,7 +85,7 @@
         <Property name="verticalGap" type="int" value="4"/>
       </Layout>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="bigEndianRB">
+        <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="bigEndianRB">
           <Properties>
             <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
               <ComponentRef name="endiannessBG"/>
@@ -93,10 +93,10 @@
             <Property name="text" type="java.lang.String" value="big endian"/>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="bigEndianRBendianRBChange"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="bigEndianRBendianRBChange"/>
           </Events>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="littleEndianRB">
+        <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="littleEndianRB">
           <Properties>
             <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
               <ComponentRef name="endiannessBG"/>
@@ -104,7 +104,7 @@
             <Property name="text" type="java.lang.String" value="little endian"/>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="littleEndianRBendianRBChange"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="littleEndianRBendianRBChange"/>
           </Events>
         </Component>
       </SubComponents>

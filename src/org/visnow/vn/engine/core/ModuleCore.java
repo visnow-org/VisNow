@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.engine.core;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.engine.core;
 
 import java.awt.Component;
 import java.io.IOException;
@@ -50,16 +53,16 @@ import javax.swing.event.ChangeEvent;
 import javax.xml.parsers.ParserConfigurationException;
 import org.apache.log4j.Logger;
 import org.xml.sax.SAXException;
-import pl.edu.icm.visnow.application.application.Application;
-import pl.edu.icm.visnow.engine.main.ModuleSaturation;
-import pl.edu.icm.visnow.geometries.parameters.PresentationParams;
-import pl.edu.icm.visnow.gui.widgets.CoveringLayerPanel;
-import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
-import pl.edu.icm.visnow.lib.types.VNDataAcceptor;
-import pl.edu.icm.visnow.lib.types.VNGeometryObject;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
+import org.visnow.vn.application.application.Application;
+import org.visnow.vn.engine.main.ModuleSaturation;
+import org.visnow.vn.geometries.parameters.PresentationParams;
+import org.visnow.vn.gui.widgets.CoveringLayerPanel;
+import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
+import org.visnow.vn.lib.types.VNDataAcceptor;
+import org.visnow.vn.lib.types.VNGeometryObject;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
 
 /**
  * This class describes module instance from the user's point of view. It is a
@@ -70,7 +73,7 @@ import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
  * <a href="#isAllowed()">isAllowed()</a><br><br>
  *
  * @author Hubert Orlik-Grzesik, University of Warsaw, ICM
- * @see pl.edu.icm.visnow.engine.main.ModuleBox
+ * @see org.visnow.vn.engine.main.ModuleBox
  */
 public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChangeListener
 {
@@ -439,7 +442,7 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
      * Event invoked when new message is received by the engine element of the
      * module. Currently not implemented.
      *
-     * @see pl.edu.icm.visnow.engine.main.ModuleElement
+     * @see org.visnow.vn.engine.main.ModuleElement
      */
     public void onMessageReceived()
     {
@@ -1037,7 +1040,7 @@ public abstract class ModuleCore implements ModuleBoxFace.ModuleBoxFaceNameChang
      * @deprecated THIS METHOD SHOULDN'T BE CALLED DIRECTLY! USE notifyGUIs INSTEAD!
      */
     @Deprecated
-    protected void notifySwingGUIs(pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    protected void notifySwingGUIs(org.visnow.vn.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
     }
 

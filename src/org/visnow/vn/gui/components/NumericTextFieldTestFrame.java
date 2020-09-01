@@ -1,47 +1,49 @@
-//<editor-fold defaultstate="collapsed" desc=" License ">
-
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.gui.components;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.gui.components;
 
 import javax.swing.JFrame;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -71,7 +73,7 @@ public class NumericTextFieldTestFrame extends javax.swing.JFrame
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        valueTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        valueTF = new org.visnow.vn.gui.components.NumericTextField();
         revertCB = new javax.swing.JCheckBox();
         jLabel2 = new javax.swing.JLabel();
         jComboBox1 = new javax.swing.JComboBox();
@@ -82,22 +84,22 @@ public class NumericTextFieldTestFrame extends javax.swing.JFrame
         jButton1 = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        minTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        minTF = new org.visnow.vn.gui.components.NumericTextField();
         jLabel5 = new javax.swing.JLabel();
-        maxTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        maxTF = new org.visnow.vn.gui.components.NumericTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new java.awt.GridBagLayout());
 
-        valueTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        valueTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         valueTF.setMin(-123);
         valueTF.setValue(3345);
-        valueTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        valueTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 valueTFUserChangeAction(evt);
             }
@@ -202,13 +204,13 @@ public class NumericTextFieldTestFrame extends javax.swing.JFrame
         jLabel4.setText("Min:");
         jPanel1.add(jLabel4, new java.awt.GridBagConstraints());
 
-        minTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.LONG);
-        minTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        minTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.LONG);
+        minTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 minTFUserChangeAction(evt);
             }
@@ -221,13 +223,13 @@ public class NumericTextFieldTestFrame extends javax.swing.JFrame
         jLabel5.setText("Max:");
         jPanel1.add(jLabel5, new java.awt.GridBagConstraints());
 
-        maxTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.LONG);
-        maxTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        maxTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.LONG);
+        maxTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 maxTFUserChangeAction(evt);
             }
@@ -341,12 +343,12 @@ public class NumericTextFieldTestFrame extends javax.swing.JFrame
 
     }//GEN-LAST:event_jComboBox3ActionPerformed
 
-    private void minTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_minTFUserChangeAction
+    private void minTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_minTFUserChangeAction
     {//GEN-HEADEREND:event_minTFUserChangeAction
         valueTF.setMin(minTF.getValue());
     }//GEN-LAST:event_minTFUserChangeAction
 
-    private void maxTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_maxTFUserChangeAction
+    private void maxTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_maxTFUserChangeAction
     {//GEN-HEADEREND:event_maxTFUserChangeAction
         valueTF.setMax(maxTF.getValue());
     }//GEN-LAST:event_maxTFUserChangeAction
@@ -356,7 +358,7 @@ public class NumericTextFieldTestFrame extends javax.swing.JFrame
         valueTF.setRevertIfOutOfBounds(revertCB.isSelected());
     }//GEN-LAST:event_revertCBActionPerformed
 
-    private void valueTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_valueTFUserChangeAction
+    private void valueTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_valueTFUserChangeAction
     {//GEN-HEADEREND:event_valueTFUserChangeAction
         LOGGER.debug("User change: " + valueTF.getValue() + " " + valueTF.getText());
     }//GEN-LAST:event_valueTFUserChangeAction
@@ -391,9 +393,9 @@ public class NumericTextFieldTestFrame extends javax.swing.JFrame
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
-    private pl.edu.icm.visnow.gui.components.NumericTextField maxTF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField minTF;
+    private org.visnow.vn.gui.components.NumericTextField maxTF;
+    private org.visnow.vn.gui.components.NumericTextField minTF;
     private javax.swing.JCheckBox revertCB;
-    private pl.edu.icm.visnow.gui.components.NumericTextField valueTF;
+    private org.visnow.vn.gui.components.NumericTextField valueTF;
     // End of variables declaration//GEN-END:variables
 }

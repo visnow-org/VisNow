@@ -3,7 +3,7 @@
 <module name="spline interpolation" class="SplineInterpolation">
 
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="REGULAR" value="true"/>
                 <param name="LARGE" value="true"/>
@@ -12,7 +12,7 @@
     </inputs>
 
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
         </output>
         <geometryOutput/>
     </outputs>

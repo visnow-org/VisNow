@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.viewers.Viewer2D;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.viewers.Viewer2D;
 
 import java.awt.Color;
 import java.io.File;
@@ -47,9 +52,9 @@ import javax.swing.event.TreeSelectionListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.tree.DefaultTreeSelectionModel;
 import javax.swing.tree.TreeSelectionModel;
-import pl.edu.icm.visnow.lib.utils.geometry2D.TransformedGeometryObject2D;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
+import org.visnow.vn.lib.utils.geometry2D.TransformedGeometryObject2D;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
@@ -136,7 +141,7 @@ public class Display2DControlsFrame extends javax.swing.JFrame
         normalizeButton = new javax.swing.JButton();
         writeImagePanel = new javax.swing.JPanel();
         writeButton = new javax.swing.JButton();
-        movieCreationPanel = new pl.edu.icm.visnow.lib.basic.viewers.Viewer2D.MovieCreationPanel2D();
+        movieCreationPanel = new org.visnow.vn.lib.basic.viewers.Viewer2D.MovieCreationPanel2D();
         bottomPanel = new javax.swing.JPanel();
         objectsTabPanel = new javax.swing.JPanel();
         treeSP = new javax.swing.JScrollPane();
@@ -145,10 +150,10 @@ public class Display2DControlsFrame extends javax.swing.JFrame
         upButton = new javax.swing.JButton();
         downButton = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
-        objectEditor = new pl.edu.icm.visnow.lib.basic.viewers.Viewer2D.Display2DObjectEditor();
+        objectEditor = new org.visnow.vn.lib.basic.viewers.Viewer2D.Display2DObjectEditor();
 
         setTitle("Viewer2D Controls");
-        setIconImage(new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/big/visnow.png")).getImage());
+        setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());
         setMinimumSize(new java.awt.Dimension(255, 430));
 
         jPanel1.setMinimumSize(new java.awt.Dimension(250, 500));
@@ -541,9 +546,9 @@ public class Display2DControlsFrame extends javax.swing.JFrame
     private javax.swing.JPanel jPanel3;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JPanel movePanel;
-    private pl.edu.icm.visnow.lib.basic.viewers.Viewer2D.MovieCreationPanel2D movieCreationPanel;
+    private org.visnow.vn.lib.basic.viewers.Viewer2D.MovieCreationPanel2D movieCreationPanel;
     private javax.swing.JButton normalizeButton;
-    private pl.edu.icm.visnow.lib.basic.viewers.Viewer2D.Display2DObjectEditor objectEditor;
+    private org.visnow.vn.lib.basic.viewers.Viewer2D.Display2DObjectEditor objectEditor;
     private javax.swing.JPanel objectsTabPanel;
     private javax.swing.JTree objectsTree;
     private javax.swing.JButton titleButton;
@@ -608,7 +613,7 @@ public class Display2DControlsFrame extends javax.swing.JFrame
     /**
      * @return the movieCreationPanel
      */
-    public pl.edu.icm.visnow.lib.basic.viewers.Viewer2D.MovieCreationPanel2D getMovieCreationPanel()
+    public org.visnow.vn.lib.basic.viewers.Viewer2D.MovieCreationPanel2D getMovieCreationPanel()
     {
         return movieCreationPanel;
     }

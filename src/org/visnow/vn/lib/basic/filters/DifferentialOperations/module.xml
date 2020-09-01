@@ -2,16 +2,16 @@
 
 <module name="differential operations" class="DifferentialOperations">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
         </input>
     </inputs>
 
     <outputs>
-        <output name="outRegularField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outRegularField" type="org.visnow.vn.lib.types.VNRegularField">
         </output>
-        <output name="outIrregularField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="outIrregularField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
-        <output name="outPointField" type="pl.edu.icm.visnow.lib.types.VNPointField">
+        <output name="outPointField" type="org.visnow.vn.lib.types.VNPointField">
         </output>
         <geometryOutput/>
     </outputs>

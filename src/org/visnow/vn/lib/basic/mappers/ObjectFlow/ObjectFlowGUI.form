@@ -21,7 +21,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.lib.gui.AnimationPanel" name="animationPanel">
+    <Component class="org.visnow.vn.lib.gui.AnimationPanel" name="animationPanel">
       <Properties>
         <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[2147483647, 300]"/>
@@ -62,7 +62,7 @@
           <Font name="Dialog" size="12" style="0"/>
         </Property>
         <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
-          <ResourceString bundle="pl/edu/icm/visnow/lib/basic/mappers/ObjectFlow/Bundle.properties" key="ObjectFlowGUI.continuousUpdateBox.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
+          <ResourceString bundle="org/visnow/vn/lib/basic/mappers/ObjectFlow/Bundle.properties" key="ObjectFlowGUI.continuousUpdateBox.text" replaceFormat="java.util.ResourceBundle.getBundle(&quot;{bundleNameSlashes}&quot;).getString(&quot;{key}&quot;)"/>
         </Property>
       </Properties>
       <Events>

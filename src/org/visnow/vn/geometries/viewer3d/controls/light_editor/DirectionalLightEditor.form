@@ -86,7 +86,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.LightColorEditor" name="lightColorEditor">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.LightColorEditor" name="lightColorEditor">
       <Properties>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[60, 22]"/>
@@ -102,7 +102,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Container class="pl.edu.icm.visnow.gui.widgets.MultistateButton" name="lightTypeButton">
+    <Container class="org.visnow.vn.gui.widgets.MultistateButton" name="lightTypeButton">
       <Properties>
         <Property name="text" type="java.lang.String" value="multistateButton1"/>
         <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">

@@ -89,7 +89,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Container class="pl.edu.icm.visnow.gui.widgets.VerticalUnboundedRoller.UnboundedRoller" name="roller">
+    <Container class="org.visnow.vn.gui.widgets.VerticalUnboundedRoller.UnboundedRoller" name="roller">
       <Properties>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[25, 60]"/>

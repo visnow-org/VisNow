@@ -16,7 +16,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="cellXField">
+    <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="cellXField">
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cellXFieldActionPerformed"/>
       </Events>
@@ -26,7 +26,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="cellYField">
+    <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="cellYField">
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cellYFieldActionPerformed"/>
       </Events>
@@ -36,7 +36,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="cellZField">
+    <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="cellZField">
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cellZFieldActionPerformed"/>
       </Events>
@@ -46,7 +46,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="origXField">
+    <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="origXField">
       <Properties>
         <Property name="text" type="java.lang.String" value="0"/>
       </Properties>
@@ -59,7 +59,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="origYField">
+    <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="origYField">
       <Properties>
         <Property name="text" type="java.lang.String" value="0"/>
       </Properties>
@@ -72,7 +72,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="origZField">
+    <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="origZField">
       <Properties>
         <Property name="text" type="java.lang.String" value="0"/>
       </Properties>

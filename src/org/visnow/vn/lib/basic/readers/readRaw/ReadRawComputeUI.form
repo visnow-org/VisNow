@@ -29,7 +29,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Container class="pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer" name="uIStyleFakeInitializer1">
+    <Container class="org.visnow.vn.system.swing.UIStyleFakeInitializer" name="uIStyleFakeInitializer1">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
           <GridBagConstraints gridX="-1" gridY="-1" gridWidth="1" gridHeight="1" fill="0" ipadX="0" ipadY="0" insetsTop="0" insetsLeft="0" insetsBottom="0" insetsRight="0" anchor="10" weightX="0.0" weightY="0.0"/>
@@ -40,7 +40,7 @@
         <Property name="useNullLayout" type="boolean" value="true"/>
       </Layout>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="sectionHeader1">
+    <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="sectionHeader1">
       <Properties>
         <Property name="opaque" type="boolean" value="false"/>
         <Property name="showCheckBox" type="boolean" value="false"/>
@@ -71,9 +71,9 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.gui.swingwrappers.TextField" name="fileNameTF">
+            <Component class="org.visnow.vn.gui.swingwrappers.TextField" name="fileNameTF">
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="fileNameTFUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="fileNameTFUserChangeAction"/>
                 <EventHandler event="focusGained" listener="java.awt.event.FocusListener" parameters="java.awt.event.FocusEvent" handler="fileNameTFFocusGained"/>
               </Events>
               <Constraints>
@@ -116,14 +116,14 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.swingwrappers.ComboBox" name="typeCB">
+            <Component class="org.visnow.vn.gui.swingwrappers.ComboBox" name="typeCB">
               <Properties>
                 <Property name="listData" type="[Ljava.lang.Object;" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
                   <Connection code="NumberType.values()" type="code"/>
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="typeCBUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="typeCBUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -152,14 +152,14 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.swingwrappers.ComboBox" name="endianCB">
+            <Component class="org.visnow.vn.gui.swingwrappers.ComboBox" name="endianCB">
               <Properties>
                 <Property name="listData" type="[Ljava.lang.Object;" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
                   <Connection code="Endianness.values()" type="code"/>
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="endianCBUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="endianCBUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -226,17 +226,17 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="alignmentTF">
+            <Component class="org.visnow.vn.gui.components.NumericTextField" name="alignmentTF">
               <Properties>
                 <Property name="horizontalAlignment" type="int" value="11"/>
                 <Property name="toolTipText" type="java.lang.String" value="&lt;html&gt;&#xa;Alignment within single file:&lt;br/&gt;&#xa;n &amp;ge; 0: skip n bytes head and read data aligned to start of file&lt;br/&gt;&#xa;n &amp;lt; 0: skip -n-1 bytes tail and read data aligned to end of file"/>
                 <Property name="autoToolTip" type="boolean" value="false"/>
-                <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+                <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
                   <Value id="LONG"/>
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="alignmentTFUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="alignmentTFUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -258,7 +258,7 @@
         </Container>
       </SubComponents>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="sectionHeader2">
+    <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="sectionHeader2">
       <Properties>
         <Property name="opaque" type="boolean" value="false"/>
         <Property name="showCheckBox" type="boolean" value="false"/>
@@ -289,7 +289,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="dim1DRB">
+            <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="dim1DRB">
               <Properties>
                 <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                   <ComponentRef name="dimensionsButtonGroup"/>
@@ -297,7 +297,7 @@
                 <Property name="text" type="java.lang.String" value="1D"/>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="dimRBUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="dimRBUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -305,7 +305,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="dim2DRB">
+            <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="dim2DRB">
               <Properties>
                 <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                   <ComponentRef name="dimensionsButtonGroup"/>
@@ -314,7 +314,7 @@
                 <Property name="text" type="java.lang.String" value="2D"/>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="dimRBUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="dimRBUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -322,7 +322,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="dim3DRB">
+            <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="dim3DRB">
               <Properties>
                 <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                   <ComponentRef name="dimensionsButtonGroup"/>
@@ -330,7 +330,7 @@
                 <Property name="text" type="java.lang.String" value="3D"/>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="dimRBUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="dimRBUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -359,9 +359,9 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.ExtendedSlider" name="inputDimSlider1">
+            <Component class="org.visnow.vn.gui.widgets.ExtendedSlider" name="inputDimSlider1">
               <Properties>
-                <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+                <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
                   <Value id="INT"/>
                 </Property>
                 <Property name="globalMin" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -376,7 +376,7 @@
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="inputDimSliderUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="inputDimSliderUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -405,9 +405,9 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.ExtendedSlider" name="inputDimSlider2">
+            <Component class="org.visnow.vn.gui.widgets.ExtendedSlider" name="inputDimSlider2">
               <Properties>
-                <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+                <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
                   <Value id="INT"/>
                 </Property>
                 <Property name="globalMin" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -422,7 +422,7 @@
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="inputDimSliderUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="inputDimSliderUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -451,9 +451,9 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.ExtendedSlider" name="inputDimSlider3">
+            <Component class="org.visnow.vn.gui.widgets.ExtendedSlider" name="inputDimSlider3">
               <Properties>
-                <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+                <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
                   <Value id="INT"/>
                 </Property>
                 <Property name="globalMin" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -468,7 +468,7 @@
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="inputDimSliderUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="inputDimSliderUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -480,9 +480,9 @@
         </Container>
       </SubComponents>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.RunButton" name="runButton">
+    <Component class="org.visnow.vn.gui.widgets.RunButton" name="runButton">
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="runButtonUserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="runButtonUserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">

@@ -24,7 +24,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Container class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.UnboundedRoller" name="roller">
+    <Container class="org.visnow.vn.gui.widgets.UnboundedRoller.UnboundedRoller" name="roller">
       <Properties>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[60, 20]"/>

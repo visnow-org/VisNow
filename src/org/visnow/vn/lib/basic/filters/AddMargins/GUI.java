@@ -1,46 +1,51 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.AddMargins;
 
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.filters.AddMargins;
-
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import static pl.edu.icm.visnow.lib.basic.filters.AddMargins.AddMarginsShared.*;
-import pl.edu.icm.visnow.lib.utils.PaddingType;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.widgets.RunButton;
+import static org.visnow.vn.lib.basic.filters.AddMargins.AddMarginsShared.*;
+import org.visnow.vn.lib.utils.PaddingType;
 
 public class GUI extends javax.swing.JPanel
 {
@@ -115,14 +120,14 @@ public class GUI extends javax.swing.JPanel
         marginsLabel = new javax.swing.JLabel();
         marginsPanel = new javax.swing.JPanel();
         iLabel = new javax.swing.JLabel();
-        iTFLow = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        iTFHigh = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        iTFLow = new org.visnow.vn.gui.components.NumericTextField();
+        iTFHigh = new org.visnow.vn.gui.components.NumericTextField();
         jLabel = new javax.swing.JLabel();
-        jTFLow = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        jTFHigh = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        jTFLow = new org.visnow.vn.gui.components.NumericTextField();
+        jTFHigh = new org.visnow.vn.gui.components.NumericTextField();
         kLabel = new javax.swing.JLabel();
-        kTFLow = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        kTFHigh = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        kTFLow = new org.visnow.vn.gui.components.NumericTextField();
+        kTFHigh = new org.visnow.vn.gui.components.NumericTextField();
         componentsLabel = new javax.swing.JLabel();
         componentList = new javax.swing.JList();
         extensionLabel = new javax.swing.JLabel();
@@ -132,7 +137,7 @@ public class GUI extends javax.swing.JPanel
         fixedButton = new javax.swing.JRadioButton();
         reflectedButton = new javax.swing.JRadioButton();
         reflectVectorsBox = new javax.swing.JCheckBox();
-        runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        runButton1 = new org.visnow.vn.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0));
 
         setLayout(new java.awt.GridBagLayout());
@@ -148,20 +153,20 @@ public class GUI extends javax.swing.JPanel
 
         marginsPanel.setLayout(new java.awt.GridBagLayout());
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/filters/AddMargins/Bundle"); // NOI18N
+        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("org/visnow/vn/lib/basic/filters/AddMargins/Bundle"); // NOI18N
         iLabel.setText(bundle.getString("GUI.iLabel.text")); // NOI18N
         marginsPanel.add(iLabel, new java.awt.GridBagConstraints());
 
         iTFLow.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
-        iTFLow.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        iTFLow.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         iTFLow.setMin(0);
         iTFLow.setValue(1);
-        iTFLow.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        iTFLow.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 tfUserChangeAction(evt);
             }
@@ -173,15 +178,15 @@ public class GUI extends javax.swing.JPanel
         marginsPanel.add(iTFLow, gridBagConstraints);
 
         iTFHigh.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
-        iTFHigh.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        iTFHigh.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         iTFHigh.setMin(0);
         iTFHigh.setValue(1);
-        iTFHigh.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        iTFHigh.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 tfUserChangeAction(evt);
             }
@@ -198,14 +203,14 @@ public class GUI extends javax.swing.JPanel
         marginsPanel.add(jLabel, gridBagConstraints);
 
         jTFLow.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
-        jTFLow.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        jTFLow.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         jTFLow.setMin(0);
-        jTFLow.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        jTFLow.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 tfUserChangeAction(evt);
             }
@@ -218,14 +223,14 @@ public class GUI extends javax.swing.JPanel
         marginsPanel.add(jTFLow, gridBagConstraints);
 
         jTFHigh.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
-        jTFHigh.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        jTFHigh.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         jTFHigh.setMin(0);
-        jTFHigh.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        jTFHigh.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 tfUserChangeAction(evt);
             }
@@ -243,14 +248,14 @@ public class GUI extends javax.swing.JPanel
         marginsPanel.add(kLabel, gridBagConstraints);
 
         kTFLow.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
-        kTFLow.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        kTFLow.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         kTFLow.setMin(0);
-        kTFLow.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        kTFLow.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 tfUserChangeAction(evt);
             }
@@ -263,14 +268,14 @@ public class GUI extends javax.swing.JPanel
         marginsPanel.add(kTFLow, gridBagConstraints);
 
         kTFHigh.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
-        kTFHigh.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        kTFHigh.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         kTFHigh.setMin(0);
-        kTFHigh.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        kTFHigh.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 tfUserChangeAction(evt);
             }
@@ -411,12 +416,12 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 8);
         add(reflectVectorsBox, gridBagConstraints);
 
-        runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton1.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButton1UserChangeAction(evt);
             }
@@ -433,7 +438,7 @@ public class GUI extends javax.swing.JPanel
         add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void runButton1UserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_runButton1UserChangeAction
+    private void runButton1UserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_runButton1UserChangeAction
         parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButton1UserChangeAction
 
@@ -453,7 +458,7 @@ public class GUI extends javax.swing.JPanel
         runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_reflectVectorsBoxActionPerformed
 
-    private void tfUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_tfUserChangeAction
+    private void tfUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_tfUserChangeAction
     {//GEN-HEADEREND:event_tfUserChangeAction
         parameters.set(MARGINS, new long[][]{
             new long[]{(int) iTFLow.getValue(), (int) iTFHigh.getValue()},
@@ -480,20 +485,20 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.Box.Filler filler1;
     private javax.swing.JRadioButton fixedButton;
     private javax.swing.JLabel iLabel;
-    private pl.edu.icm.visnow.gui.components.NumericTextField iTFHigh;
-    private pl.edu.icm.visnow.gui.components.NumericTextField iTFLow;
+    private org.visnow.vn.gui.components.NumericTextField iTFHigh;
+    private org.visnow.vn.gui.components.NumericTextField iTFLow;
     private javax.swing.JLabel jLabel;
-    private pl.edu.icm.visnow.gui.components.NumericTextField jTFHigh;
-    private pl.edu.icm.visnow.gui.components.NumericTextField jTFLow;
+    private org.visnow.vn.gui.components.NumericTextField jTFHigh;
+    private org.visnow.vn.gui.components.NumericTextField jTFLow;
     private javax.swing.JLabel kLabel;
-    private pl.edu.icm.visnow.gui.components.NumericTextField kTFHigh;
-    private pl.edu.icm.visnow.gui.components.NumericTextField kTFLow;
+    private org.visnow.vn.gui.components.NumericTextField kTFHigh;
+    private org.visnow.vn.gui.components.NumericTextField kTFLow;
     private javax.swing.JLabel marginsLabel;
     private javax.swing.JPanel marginsPanel;
     private javax.swing.JRadioButton periodicButton;
     private javax.swing.JCheckBox reflectVectorsBox;
     private javax.swing.JRadioButton reflectedButton;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton1;
+    private org.visnow.vn.gui.widgets.RunButton runButton1;
     private javax.swing.JRadioButton zeroButton;
     // End of variables declaration//GEN-END:variables
 

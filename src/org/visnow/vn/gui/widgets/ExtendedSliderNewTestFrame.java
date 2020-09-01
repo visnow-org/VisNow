@@ -1,52 +1,54 @@
-//<editor-fold defaultstate="collapsed" desc=" License ">
-
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.gui.widgets;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.gui.widgets;
 
 import javax.swing.FocusManager;
 import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.gui.components.NumericTextField;
-import pl.edu.icm.visnow.gui.components.NumericTextField.FieldType;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.UIStyle;
+import org.visnow.vn.gui.components.NumericTextField;
+import org.visnow.vn.gui.components.NumericTextField.FieldType;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.UIStyle;
 
 /**
  *
@@ -78,13 +80,13 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         java.awt.GridBagConstraints gridBagConstraints;
 
         jPanel2 = new javax.swing.JPanel();
-        numericTextField1 = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        numericTextField1 = new org.visnow.vn.gui.components.NumericTextField();
         jLabel2 = new javax.swing.JLabel();
-        numericTextField2 = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        numericTextField2 = new org.visnow.vn.gui.components.NumericTextField();
         jLabel4 = new javax.swing.JLabel();
-        numericTextField3 = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        numericTextField3 = new org.visnow.vn.gui.components.NumericTextField();
         unfoldButton = new javax.swing.JButton();
-        testSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        testSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jPanel4 = new javax.swing.JPanel();
         logCB = new javax.swing.JCheckBox();
         jCheckBox1 = new javax.swing.JCheckBox();
@@ -92,16 +94,16 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         jCheckBox3 = new javax.swing.JCheckBox();
         jPanel7 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        typeCB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
+        typeCB = new org.visnow.vn.gui.swingwrappers.ComboBox();
         jPanel6 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        minTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        minTF = new org.visnow.vn.gui.components.NumericTextField();
         jPanel8 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
-        maxTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        maxTF = new org.visnow.vn.gui.components.NumericTextField();
         jPanel9 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        valueTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        valueTF = new org.visnow.vn.gui.components.NumericTextField();
 
         jPanel2.setLayout(new java.awt.GridBagLayout());
 
@@ -152,13 +154,13 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         getContentPane().add(unfoldButton, gridBagConstraints);
 
-        testSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        testSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 testSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 testSliderUserAction(evt);
             }
@@ -234,15 +236,15 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         gridBagConstraints.gridy = 0;
         jPanel7.add(jLabel5, gridBagConstraints);
 
-        typeCB.setListData(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.values());
-        typeCB.setSelectedItem(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.DOUBLE);
-        typeCB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        typeCB.setListData(org.visnow.vn.gui.components.NumericTextField.FieldType.values());
+        typeCB.setSelectedItem(org.visnow.vn.gui.components.NumericTextField.FieldType.DOUBLE);
+        typeCB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 typeCBUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -261,13 +263,13 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         jPanel6.add(jLabel3, gridBagConstraints);
 
         minTF.setHorizontalAlignment(11);
-        minTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        minTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 minTFUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -290,13 +292,13 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         jPanel8.add(jLabel6, gridBagConstraints);
 
         maxTF.setHorizontalAlignment(11);
-        maxTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        maxTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 maxTFUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -319,13 +321,13 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         jPanel9.add(jLabel7, gridBagConstraints);
 
         valueTF.setHorizontalAlignment(11);
-        valueTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        valueTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 valueTFUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -356,14 +358,14 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         FocusManager.getCurrentManager().focusNextComponent();//.clearGlobalFocusOwner();
     }//GEN-LAST:event_unfoldButtonActionPerformed
 
-    private void testSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_testSliderUserAction
+    private void testSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_testSliderUserAction
     {//GEN-HEADEREND:event_testSliderUserAction
 //        LOGGER.debug(testSlider.isAdjusting() + " " + testSlider.getValue() + " " + testSlider.getMin() + " " + testSlider.getMax() +
 //                " " + testSlider.getGlobalMin() + " " + testSlider.getGlobalMax());
         refreshMinMax();
     }//GEN-LAST:event_testSliderUserAction
 
-    private void testSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_testSliderUserChangeAction
+    private void testSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_testSliderUserChangeAction
     {//GEN-HEADEREND:event_testSliderUserChangeAction
         LOGGER.debug(testSlider.isAdjusting() + " " + testSlider.getValue() + " " + testSlider.getMin() + " " + testSlider.getMax() +
                 " " + testSlider.getGlobalMin() + " " + testSlider.getGlobalMax());
@@ -409,24 +411,24 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
         refreshMinMax();        
     }
 
-    private void minTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_minTFUserChangeAction
+    private void minTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_minTFUserChangeAction
     {//GEN-HEADEREND:event_minTFUserChangeAction
         testSlider.setGlobalMin(minTF.getValue());
         refreshMinMax();
     }//GEN-LAST:event_minTFUserChangeAction
 
-    private void maxTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_maxTFUserChangeAction
+    private void maxTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_maxTFUserChangeAction
     {//GEN-HEADEREND:event_maxTFUserChangeAction
         testSlider.setGlobalMax(maxTF.getValue());
         
     }//GEN-LAST:event_maxTFUserChangeAction
 
-    private void typeCBUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_typeCBUserChangeAction
+    private void typeCBUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_typeCBUserChangeAction
     {//GEN-HEADEREND:event_typeCBUserChangeAction
         setFieldType((FieldType) typeCB.getSelectedItem());
     }//GEN-LAST:event_typeCBUserChangeAction
 
-    private void valueTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_valueTFUserChangeAction
+    private void valueTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_valueTFUserChangeAction
     {//GEN-HEADEREND:event_valueTFUserChangeAction
        testSlider.setValue(valueTF.getValue());
     }//GEN-LAST:event_valueTFUserChangeAction
@@ -484,14 +486,14 @@ public class ExtendedSliderNewTestFrame extends javax.swing.JFrame
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JCheckBox logCB;
-    private pl.edu.icm.visnow.gui.components.NumericTextField maxTF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField minTF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField numericTextField1;
-    private pl.edu.icm.visnow.gui.components.NumericTextField numericTextField2;
-    private pl.edu.icm.visnow.gui.components.NumericTextField numericTextField3;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider testSlider;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox typeCB;
+    private org.visnow.vn.gui.components.NumericTextField maxTF;
+    private org.visnow.vn.gui.components.NumericTextField minTF;
+    private org.visnow.vn.gui.components.NumericTextField numericTextField1;
+    private org.visnow.vn.gui.components.NumericTextField numericTextField2;
+    private org.visnow.vn.gui.components.NumericTextField numericTextField3;
+    private org.visnow.vn.gui.widgets.ExtendedSlider testSlider;
+    private org.visnow.vn.gui.swingwrappers.ComboBox typeCB;
     private javax.swing.JButton unfoldButton;
-    private pl.edu.icm.visnow.gui.components.NumericTextField valueTF;
+    private org.visnow.vn.gui.components.NumericTextField valueTF;
     // End of variables declaration//GEN-END:variables
 }

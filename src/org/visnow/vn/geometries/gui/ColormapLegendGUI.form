@@ -63,7 +63,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="colorEditor">
+        <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="colorEditor">
           <Properties>
             <Property name="name" type="java.lang.String" value="colorEditor" noResource="true"/>
           </Properties>
@@ -105,7 +105,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Container class="pl.edu.icm.visnow.gui.widgets.MultistateButton" name="legendPositionButton">
+        <Container class="org.visnow.vn.gui.widgets.MultistateButton" name="legendPositionButton">
           <Properties>
             <Property name="text" type="java.lang.String" value="multistateButton1"/>
             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
@@ -137,7 +137,7 @@
         </Container>
       </SubComponents>
     </Container>
-    <Container class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="widthSlider">
+    <Container class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="widthSlider">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -170,7 +170,7 @@
         <Property name="useNullLayout" type="boolean" value="true"/>
       </Layout>
     </Container>
-    <Container class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="lenPosSlider">
+    <Container class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="lenPosSlider">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">

@@ -2,7 +2,7 @@
 
 @library name<internal> file</home/szpak/dev/VisNow/dist/VisNow.jar>
 
-@module name<kernel editor[19]> class<pl.edu.icm.visnow.lib.basic.utilities.KernelEditor.KernelEditor> library<internal> x<155> y<181>
+@module name<kernel editor[19]> class<org.visnow.vn.lib.basic.utilities.KernelEditor.KernelEditor> library<internal> x<155> y<181>
 @params
             <parameter name="Radius">
             [int]1[/int]</parameter>
@@ -11,7 +11,7 @@
             <parameter name="Gaussian sigma">
             [float]0.5[/float]</parameter>
             <parameter name="Kernel type">
-            [pl.edu.icm.visnow.lib.basic.utilities.KernelEditor.KernelEditorShared_-KernelType]CONSTANT[/pl.edu.icm.visnow.lib.basic.utilities.KernelEditor.KernelEditorShared_-KernelType]</parameter>
+            [org.visnow.vn.lib.basic.utilities.KernelEditor.KernelEditorShared_-KernelType]CONSTANT[/org.visnow.vn.lib.basic.utilities.KernelEditor.KernelEditorShared_-KernelType]</parameter>
             <parameter name="Kernel">
             [float-array]
               [float]1.0[/float]
@@ -28,7 +28,7 @@
             [boolean]false[/boolean]</parameter>
 @end
 
-@module name<image reader[8]> class<pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImage> library<internal> x<114> y<89>
+@module name<image reader[8]> class<org.visnow.vn.lib.basic.readers.ReadImage.ReadImage> library<internal> x<114> y<89>
 @params
             <parameter name="File names">
             [string-array]
@@ -41,12 +41,12 @@
               [float]0.0722[/float]
             [/float-array]</parameter>
             <parameter name="Layering mode">
-            [pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImage_-LayeringMode]IMAGES_AS_3RD_DIMENSION[/pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImage_-LayeringMode]</parameter>
+            [org.visnow.vn.lib.basic.readers.ReadImage.ReadImage_-LayeringMode]IMAGES_AS_3RD_DIMENSION[/org.visnow.vn.lib.basic.readers.ReadImage.ReadImage_-LayeringMode]</parameter>
             <parameter name="Convert to grayscale">
             [boolean]false[/boolean]</parameter>
 @end
 
-@module name<convolution[20]> class<pl.edu.icm.visnow.lib.basic.filters.Convolution.Convolution> library<internal> x<76> y<281>
+@module name<convolution[20]> class<org.visnow.vn.lib.basic.filters.Convolution.Convolution> library<internal> x<76> y<281>
     @link from<kernel editor[19]> out<outField> to<convolution[20]> in<inFieldKernel>
     @link from<image reader[8]> out<outRegularField> to<convolution[20]> in<inFieldData>
 @params
@@ -57,7 +57,7 @@
             <parameter name="Normalize kernel">
             [boolean]true[/boolean]</parameter>
             <parameter name="Padding type">
-            [pl.edu.icm.visnow.lib.utils.PaddingType]FIXED[/pl.edu.icm.visnow.lib.utils.PaddingType]</parameter>
+            [org.visnow.vn.lib.utils.PaddingType]FIXED[/org.visnow.vn.lib.utils.PaddingType]</parameter>
             <parameter name="META component names">
             [string-array]
               [string]pantomogram.png_red[/string]
@@ -66,7 +66,7 @@
             [/string-array]</parameter>
 @end
 
-@module name<isolines[16]> class<pl.edu.icm.visnow.lib.basic.mappers.Isolines.Isolines> library<internal> x<25> y<424>
+@module name<isolines[16]> class<org.visnow.vn.lib.basic.mappers.Isolines.Isolines> library<internal> x<25> y<424>
     @link from<convolution[20]> out<outField> to<isolines[16]> in<inField>
 @params
             <parameter name="thresholds">
@@ -90,7 +90,7 @@
             [int]0[/int]</parameter>
 @end
 
-@module name<viewer 3D[21]> class<pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D> library<internal> x<55> y<502>
+@module name<viewer 3D[21]> class<org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D> library<internal> x<55> y<502>
     @link from<image reader[8]> out<outObj> to<viewer 3D[21]> in<inObject>
     @link from<isolines[16]> out<outObj> to<viewer 3D[21]> in<inObject>
 @params

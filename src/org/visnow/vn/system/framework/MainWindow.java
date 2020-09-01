@@ -1,41 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.system.framework;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.system.framework;
 
 import java.awt.Component;
 import java.awt.Insets;
@@ -45,20 +49,20 @@ import java.util.Arrays;
 import java.util.Comparator;
 import javax.swing.*;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.application.application.Application;
-import pl.edu.icm.visnow.engine.error.Displayer;
-import pl.edu.icm.visnow.engine.exception.VNException;
-import pl.edu.icm.visnow.engine.exception.VNSystemException;
-import pl.edu.icm.visnow.help.whatnew.WhatNewFrame;
-import pl.edu.icm.visnow.system.config.PreferencesWindow;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.UIIconLoader;
-import pl.edu.icm.visnow.system.swing.UIManagerKey;
-import pl.edu.icm.visnow.system.swing.VNSwingUtils;
-import pl.edu.icm.visnow.system.utils.log.LogWindow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessageListener;
+import org.visnow.vn.application.application.Application;
+import org.visnow.vn.engine.error.Displayer;
+import org.visnow.vn.engine.exception.VNException;
+import org.visnow.vn.engine.exception.VNSystemException;
+import org.visnow.vn.help.whatnew.WhatNewFrame;
+import org.visnow.vn.system.config.PreferencesWindow;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.UIIconLoader;
+import org.visnow.vn.system.swing.UIManagerKey;
+import org.visnow.vn.system.swing.VNSwingUtils;
+import org.visnow.vn.system.utils.log.LogWindow;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
+import org.visnow.vn.system.utils.usermessage.UserMessageListener;
 
 /**
  *
@@ -210,10 +214,10 @@ public class MainWindow extends javax.swing.JFrame
         jPopupMenu1 = new javax.swing.JPopupMenu();
         jPanel1 = new javax.swing.JPanel();
         statusPanel = new javax.swing.JPanel();
-        userMessagePanel = new pl.edu.icm.visnow.system.framework.UserMessagePanel();
+        userMessagePanel = new org.visnow.vn.system.framework.UserMessagePanel();
         statusLabelPanel = new javax.swing.JPanel();
         statusPanelLabel = new javax.swing.JLabel();
-        statusPanelMemoryMonitor = new pl.edu.icm.visnow.gui.widgets.MemoryMonitor();
+        statusPanelMemoryMonitor = new org.visnow.vn.gui.widgets.MemoryMonitor();
         mainPanel = new javax.swing.JPanel();
         jMenuBar = new javax.swing.JMenuBar();
         fileMenu = new javax.swing.JMenu();
@@ -278,7 +282,7 @@ public class MainWindow extends javax.swing.JFrame
         statusPanel.setLayout(new java.awt.GridBagLayout());
 
         userMessagePanel.setPreferredSize(new java.awt.Dimension(300, 300));
-        userMessagePanel.addCloseListener(new pl.edu.icm.visnow.system.framework.UserMessagePanel.CloseListener()
+        userMessagePanel.addCloseListener(new org.visnow.vn.system.framework.UserMessagePanel.CloseListener()
         {
             public void closeButtonAction(java.util.EventObject evt)
             {
@@ -947,10 +951,10 @@ public class MainWindow extends javax.swing.JFrame
     private javax.swing.JPanel statusLabelPanel;
     private javax.swing.JPanel statusPanel;
     private javax.swing.JLabel statusPanelLabel;
-    private pl.edu.icm.visnow.gui.widgets.MemoryMonitor statusPanelMemoryMonitor;
+    private org.visnow.vn.gui.widgets.MemoryMonitor statusPanelMemoryMonitor;
     private javax.swing.JMenu templatesMenu;
     private javax.swing.JMenuItem undoItem;
-    private pl.edu.icm.visnow.system.framework.UserMessagePanel userMessagePanel;
+    private org.visnow.vn.system.framework.UserMessagePanel userMessagePanel;
     private javax.swing.JCheckBoxMenuItem viewApplicationItem;
     private javax.swing.JCheckBoxMenuItem viewLibrariesItem;
     private javax.swing.JMenu viewMenu;

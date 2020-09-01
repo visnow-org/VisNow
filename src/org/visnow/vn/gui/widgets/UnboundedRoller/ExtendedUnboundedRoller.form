@@ -24,7 +24,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Container class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.UnboundedRoller" name="roller">
+    <Container class="org.visnow.vn.gui.widgets.UnboundedRoller.UnboundedRoller" name="roller">
       <Properties>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[60, 20]"/>
@@ -104,7 +104,7 @@
     <Component class="javax.swing.JButton" name="resetButton">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="3" name="/pl/edu/icm/visnow/gui/icons/reset.png"/>
+          <Image iconType="3" name="/org/visnow/vn/gui/icons/reset.png"/>
         </Property>
         <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
           <Insets value="[0, 0, 0, 0]"/>

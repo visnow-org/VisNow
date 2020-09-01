@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2014 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.AnisotropicDenoiser;
 
 import org.apache.log4j.Logger;
 
@@ -52,14 +57,14 @@ import javax.swing.table.TableColumn;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.ParameterProxy;
 
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.gui.widgets.SteppedComboBox;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.gui.widgets.SteppedComboBox;
 
-import static pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.*;
-import static pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.Method.*;
+import static org.visnow.vn.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.*;
+import static org.visnow.vn.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiserShared.Method.*;
 
 /**
  *
@@ -188,18 +193,18 @@ public class GUI extends JPanel
         averagePresmoothButton = new javax.swing.JRadioButton();
         medianPresmoothButton = new javax.swing.JRadioButton();
         algorithmPanel = new javax.swing.JPanel();
-        radiusSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        slopeSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        gradientSlopeSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        radiusSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        slopeSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        gradientSlopeSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         methodSelector = new javax.swing.JComboBox();
         iterationsPanel = new javax.swing.JPanel();
         iterationsLabel = new javax.swing.JLabel();
-        iterationsField = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        iterationsField = new org.visnow.vn.gui.components.NumericTextField();
         weightsPanel = new javax.swing.JPanel();
         weightsOnlyCheckBox = new javax.swing.JCheckBox();
         weightsCheckBox = new javax.swing.JCheckBox();
-        resourceSelector = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        resourceSelector = new org.visnow.vn.gui.widgets.WidePopupComboBox();
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
         filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         smoothBySlicesBox = new javax.swing.JCheckBox();
 
@@ -309,19 +314,19 @@ public class GUI extends JPanel
         algorithmPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Algorithm properties"));
         algorithmPanel.setLayout(new java.awt.GridBagLayout());
 
-        radiusSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        radiusSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         radiusSlider.setGlobalMin(1);
         radiusSlider.setMax(30);
         radiusSlider.setMin(1);
         radiusSlider.setSubmitOnAdjusting(false);
         radiusSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("radius"));
-        radiusSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        radiusSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 radiusSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -332,20 +337,20 @@ public class GUI extends JPanel
         gridBagConstraints.weightx = 1.0;
         algorithmPanel.add(radiusSlider, gridBagConstraints);
 
-        slopeSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        slopeSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         slopeSlider.setMax(500);
         slopeSlider.setMin(0.1);
-        slopeSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        slopeSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         slopeSlider.setShowingFields(true);
         slopeSlider.setSubmitOnAdjusting(false);
         slopeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "width", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 9))); // NOI18N
-        slopeSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        slopeSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 slopeSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -355,20 +360,20 @@ public class GUI extends JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         algorithmPanel.add(slopeSlider, gridBagConstraints);
 
-        gradientSlopeSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        gradientSlopeSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         gradientSlopeSlider.setMax(50000);
         gradientSlopeSlider.setMin(0.001);
-        gradientSlopeSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        gradientSlopeSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         gradientSlopeSlider.setShowingFields(true);
         gradientSlopeSlider.setSubmitOnAdjusting(false);
         gradientSlopeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "gradient direction width", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 9))); // NOI18N
-        gradientSlopeSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        gradientSlopeSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 gradientSlopeSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -403,17 +408,17 @@ public class GUI extends JPanel
         gridBagConstraints.weightx = 0.6;
         iterationsPanel.add(iterationsLabel, gridBagConstraints);
 
-        iterationsField.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        iterationsField.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         iterationsField.setMin(1);
         iterationsField.setText("1");
         iterationsField.setHorizontalAlignment(11);
-        iterationsField.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        iterationsField.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 iterationsFieldUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -476,12 +481,12 @@ public class GUI extends JPanel
         add(algorithmPanel, gridBagConstraints);
 
         resourceSelector.setListData(Resource.values());
-        resourceSelector.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        resourceSelector.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 resourceSelectorUserChangeAction(evt);
             }
@@ -494,12 +499,12 @@ public class GUI extends JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 12, 0, 7);
         add(resourceSelector, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
             }
@@ -540,32 +545,32 @@ public class GUI extends JPanel
         parameterProxy.set(METHOD, (Method) methodSelector.getSelectedItem());
     }//GEN-LAST:event_methodSelectorActionPerformed
 
-    private void slopeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_slopeSliderUserChangeAction
+    private void slopeSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_slopeSliderUserChangeAction
         if (slopeSliderActive)
             parameterProxy.set(SLOPE, (Float) slopeSlider.getValue());
     }//GEN-LAST:event_slopeSliderUserChangeAction
 
-    private void gradientSlopeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_gradientSlopeSliderUserChangeAction
+    private void gradientSlopeSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_gradientSlopeSliderUserChangeAction
         parameterProxy.set(SLOPE1, (Float) gradientSlopeSlider.getValue());
         isGradientChangeByUser = true;
     }//GEN-LAST:event_gradientSlopeSliderUserChangeAction
 
-    private void radiusSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_radiusSliderUserChangeAction
+    private void radiusSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_radiusSliderUserChangeAction
         parameterProxy.set(RADIUS, (Integer) radiusSlider.getValue(), SLOPE, radiusSlider.getValue().floatValue());
         slopeSliderActive = false;
         slopeSlider.setValue(radiusSlider.getValue().floatValue());
         slopeSliderActive = true;
     }//GEN-LAST:event_radiusSliderUserChangeAction
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_runButtonUserChangeAction
+    private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_runButtonUserChangeAction
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
-    private void iterationsFieldUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_iterationsFieldUserChangeAction
+    private void iterationsFieldUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_iterationsFieldUserChangeAction
         parameterProxy.set(ITERATIONS, (Integer) iterationsField.getValue());
     }//GEN-LAST:event_iterationsFieldUserChangeAction
 
-    private void resourceSelectorUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_resourceSelectorUserChangeAction
+    private void resourceSelectorUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_resourceSelectorUserChangeAction
         parameterProxy.set(RESOURCE, (Resource) resourceSelector.getSelectedItem());
     }//GEN-LAST:event_resourceSelectorUserChangeAction
 
@@ -695,8 +700,8 @@ public class GUI extends JPanel
     private javax.swing.JPanel componentChooserPanel;
     private javax.swing.JTable componentChooserTable;
     private javax.swing.Box.Filler filler;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider gradientSlopeSlider;
-    private pl.edu.icm.visnow.gui.components.NumericTextField iterationsField;
+    private org.visnow.vn.gui.widgets.ExtendedSlider gradientSlopeSlider;
+    private org.visnow.vn.gui.components.NumericTextField iterationsField;
     private javax.swing.JLabel iterationsLabel;
     private javax.swing.JPanel iterationsPanel;
     private javax.swing.JPanel jPanel1;
@@ -704,10 +709,10 @@ public class GUI extends JPanel
     private javax.swing.JComboBox methodSelector;
     private javax.swing.JSpinner presmoothDiameterSpinner;
     private javax.swing.JLabel presmoothIndicator;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider radiusSlider;
-    private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox resourceSelector;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider slopeSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider radiusSlider;
+    private org.visnow.vn.gui.widgets.WidePopupComboBox resourceSelector;
+    private org.visnow.vn.gui.widgets.RunButton runButton;
+    private org.visnow.vn.gui.widgets.ExtendedSlider slopeSlider;
     private javax.swing.JCheckBox smoothBySlicesBox;
     private javax.swing.JCheckBox weightsCheckBox;
     private javax.swing.JCheckBox weightsOnlyCheckBox;

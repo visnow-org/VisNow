@@ -292,7 +292,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Container class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.UnboundedRoller" name="yPositionRoller">
+        <Container class="org.visnow.vn.gui.widgets.UnboundedRoller.UnboundedRoller" name="yPositionRoller">
           <Properties>
             <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
               <Dimension value="[60, 24]"/>
@@ -316,7 +316,7 @@
             <Property name="useNullLayout" type="boolean" value="true"/>
           </Layout>
         </Container>
-        <Container class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.UnboundedRoller" name="xPositionRoller">
+        <Container class="org.visnow.vn.gui.widgets.UnboundedRoller.UnboundedRoller" name="xPositionRoller">
           <Properties>
             <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
               <Dimension value="[60, 24]"/>
@@ -462,7 +462,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Container class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.UnboundedRoller" name="xScaleRoller">
+        <Container class="org.visnow.vn.gui.widgets.UnboundedRoller.UnboundedRoller" name="xScaleRoller">
           <Properties>
             <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
               <Dimension value="[60, 24]"/>
@@ -486,7 +486,7 @@
             <Property name="useNullLayout" type="boolean" value="true"/>
           </Layout>
         </Container>
-        <Container class="pl.edu.icm.visnow.gui.widgets.UnboundedRoller.UnboundedRoller" name="yScaleRoller">
+        <Container class="org.visnow.vn.gui.widgets.UnboundedRoller.UnboundedRoller" name="yScaleRoller">
           <Properties>
             <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
               <Dimension value="[60, 24]"/>
@@ -510,7 +510,7 @@
             <Property name="useNullLayout" type="boolean" value="true"/>
           </Layout>
         </Container>
-        <Component class="pl.edu.icm.visnow.gui.widgets.ChainTogglePanel" name="scaleChainButton">
+        <Component class="org.visnow.vn.gui.widgets.ChainTogglePanel" name="scaleChainButton">
           <Properties>
             <Property name="selected" type="boolean" value="true"/>
           </Properties>

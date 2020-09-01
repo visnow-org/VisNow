@@ -1,49 +1,52 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers.Skeletonizer;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.mappers.Skeletonizer;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.visnow.lib.utils.events.MessagedChangeEvent;
+import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.vn.lib.utils.events.MessagedChangeEvent;
 
 /**
  *
@@ -86,20 +89,20 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
-        dataSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
+        dataSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
         jPanel1 = new javax.swing.JPanel();
         aboveButton = new javax.swing.JRadioButton();
         belowButton = new javax.swing.JRadioButton();
-        thrSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        thrSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         setPane = new javax.swing.JScrollPane();
         setList = new javax.swing.JList();
-        lineLenThrSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        lineLenThrSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         runButton = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         activityLabel = new javax.swing.JLabel();
-        computedLineLengthThrSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        diameterThresholdSlder = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
-        minCenterDepthSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        computedLineLengthThrSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        diameterThresholdSlder = new org.visnow.vn.gui.widgets.FloatSlider();
+        minCenterDepthSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jPanel2 = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
@@ -206,20 +209,20 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(setPane, gridBagConstraints);
 
-        lineLenThrSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        lineLenThrSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         lineLenThrSlider.setGlobalMin(1);
         lineLenThrSlider.setMax(200);
         lineLenThrSlider.setMin(1);
         lineLenThrSlider.setSubmitOnAdjusting(false);
         lineLenThrSlider.setValue(100);
         lineLenThrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Display segments longer than"));
-        lineLenThrSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        lineLenThrSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 lineLenThrSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -273,20 +276,20 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(activityLabel, gridBagConstraints);
 
-        computedLineLengthThrSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        computedLineLengthThrSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         computedLineLengthThrSlider.setMax(100);
         computedLineLengthThrSlider.setMin(0);
         computedLineLengthThrSlider.setSubmitOnAdjusting(false);
         computedLineLengthThrSlider.setValue(20);
         computedLineLengthThrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Drop segments shorter than"));
         computedLineLengthThrSlider.setVisible(false);
-        computedLineLengthThrSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        computedLineLengthThrSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 computedLineLengthThrSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -316,20 +319,20 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
         add(diameterThresholdSlder, gridBagConstraints);
 
-        minCenterDepthSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        minCenterDepthSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         minCenterDepthSlider.setMax(50);
         minCenterDepthSlider.setMin(0);
         minCenterDepthSlider.setSubmitOnAdjusting(false);
         minCenterDepthSlider.setValue(0);
         minCenterDepthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "<html>Centerpoints with<p> minimum distance from boundary", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 9))); // NOI18N
         minCenterDepthSlider.setVisible(false);
-        minCenterDepthSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        minCenterDepthSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 minCenterDepthSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -383,7 +386,7 @@ public class GUI extends javax.swing.JPanel
         thrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(aboveButton.isSelected() ? "skeletonize area over" : "skeletonize area under"));
     }//GEN-LAST:event_belowButtonActionPerformed
 
-    private void lineLenThrSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_lineLenThrSliderUserAction
+    private void lineLenThrSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_lineLenThrSliderUserAction
     {//GEN-HEADEREND:event_lineLenThrSliderUserAction
     }//GEN-LAST:event_lineLenThrSliderUserAction
 
@@ -397,7 +400,7 @@ public class GUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_computedLineLengthThrSliderStateChanged
 
-    private void computedLineLengthThrSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_computedLineLengthThrSliderUserAction
+    private void computedLineLengthThrSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_computedLineLengthThrSliderUserAction
     {//GEN-HEADEREND:event_computedLineLengthThrSliderUserAction
         // TODO add your handling code here:
     }//GEN-LAST:event_computedLineLengthThrSliderUserAction
@@ -413,22 +416,22 @@ public class GUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_minCenterDepthSliderStateChanged
 
-    private void minCenterDepthSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_minCenterDepthSliderUserAction
+    private void minCenterDepthSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_minCenterDepthSliderUserAction
     {//GEN-HEADEREND:event_minCenterDepthSliderUserAction
         // TODO add your handling code here:
     }//GEN-LAST:event_minCenterDepthSliderUserAction
 
-    private void minCenterDepthSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_minCenterDepthSliderUserChangeAction
+    private void minCenterDepthSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_minCenterDepthSliderUserChangeAction
     {//GEN-HEADEREND:event_minCenterDepthSliderUserChangeAction
             params.setMinCenterDepth((Float) minCenterDepthSlider.getValue());
     }//GEN-LAST:event_minCenterDepthSliderUserChangeAction
 
-    private void computedLineLengthThrSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_computedLineLengthThrSliderUserChangeAction
+    private void computedLineLengthThrSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_computedLineLengthThrSliderUserChangeAction
     {//GEN-HEADEREND:event_computedLineLengthThrSliderUserChangeAction
             params.setMinComputedSegLen((Integer) computedLineLengthThrSlider.getValue());
     }//GEN-LAST:event_computedLineLengthThrSliderUserChangeAction
 
-    private void lineLenThrSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_lineLenThrSliderUserChangeAction
+    private void lineLenThrSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_lineLenThrSliderUserChangeAction
     {//GEN-HEADEREND:event_lineLenThrSliderUserChangeAction
 
             params.setMinSegLen((int) lineLenThrSlider.getValue());
@@ -500,18 +503,18 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel activityLabel;
     private javax.swing.JRadioButton belowButton;
     private javax.swing.ButtonGroup buttonGroup1;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider computedLineLengthThrSlider;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector dataSelector;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider diameterThresholdSlder;
+    private org.visnow.vn.gui.widgets.ExtendedSlider computedLineLengthThrSlider;
+    private org.visnow.vn.lib.gui.DataComponentSelector dataSelector;
+    private org.visnow.vn.gui.widgets.FloatSlider diameterThresholdSlder;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider lineLenThrSlider;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider minCenterDepthSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider lineLenThrSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider minCenterDepthSlider;
     private javax.swing.JButton runButton;
     private javax.swing.JList setList;
     private javax.swing.JScrollPane setPane;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider thrSlider;
+    private org.visnow.vn.gui.widgets.FloatSlider thrSlider;
     // End of variables declaration//GEN-END:variables
 
 }

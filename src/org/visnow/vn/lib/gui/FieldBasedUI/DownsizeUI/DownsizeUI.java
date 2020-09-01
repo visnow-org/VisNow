@@ -1,49 +1,51 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-
-package pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI;
 
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
-import pl.edu.icm.visnow.gui.swingwrappers.UserActionListener;
-import pl.edu.icm.visnow.gui.swingwrappers.UserEvent;
+import org.visnow.vn.gui.swingwrappers.UserActionListener;
+import org.visnow.vn.gui.swingwrappers.UserEvent;
 
 /**
  *
@@ -100,7 +102,7 @@ public class DownsizeUI extends javax.swing.JPanel
         buttonsPanel = new javax.swing.JPanel();
         center = new javax.swing.JToggleButton();
         sliderPanel = new javax.swing.JPanel();
-        preferredNodeNumberSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        preferredNodeNumberSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
 
         setBorder(javax.swing.BorderFactory.createEtchedBorder());
         setLayout(new java.awt.GridBagLayout());
@@ -219,20 +221,20 @@ public class DownsizeUI extends javax.swing.JPanel
 
         sliderPanel.setLayout(new java.awt.BorderLayout());
 
-        preferredNodeNumberSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        preferredNodeNumberSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         preferredNodeNumberSlider.setGlobalMin(1);
         preferredNodeNumberSlider.setMax(100000);
         preferredNodeNumberSlider.setMin(1);
-        preferredNodeNumberSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        preferredNodeNumberSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         preferredNodeNumberSlider.setSubmitOnAdjusting(false);
         preferredNodeNumberSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("preferred sample size"));
         preferredNodeNumberSlider.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         preferredNodeNumberSlider.setToolTipText("<html>set preferred number of sample nodes<p>\nIf the sampled field is regular and 'regular' option is chosen, <p>\neffective sample  size can be slightly different.<p>\nNote: The slider upper bound value is used when <p>\nthe 'minimal downsize' button is clicked.</html>"); // NOI18N
-        preferredNodeNumberSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        preferredNodeNumberSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 preferredNodeNumberSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         sliderPanel.add(preferredNodeNumberSlider, java.awt.BorderLayout.CENTER);
@@ -279,7 +281,7 @@ public class DownsizeUI extends javax.swing.JPanel
         params.fireStateChanged();     
     }//GEN-LAST:event_minimalDownButtonActionPerformed
 
-    private void preferredNodeNumberSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preferredNodeNumberSliderUserChangeAction
+    private void preferredNodeNumberSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preferredNodeNumberSliderUserChangeAction
     {//GEN-HEADEREND:event_preferredNodeNumberSliderUserChangeAction
         params.setMaxSize(preferredNodeNumberSlider.getMax().longValue());
         if (!preferredNodeNumberSlider.isAdjusting())
@@ -360,7 +362,7 @@ public class DownsizeUI extends javax.swing.JPanel
     private javax.swing.JSpinner kSpinner;
     private javax.swing.JButton minimalDownButton;
     private javax.swing.JPanel modeSelectorPanel;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider preferredNodeNumberSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider preferredNodeNumberSlider;
     private javax.swing.JRadioButton randomButton;
     private javax.swing.JRadioButton regularButton;
     private javax.swing.JPanel sliderPanel;

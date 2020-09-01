@@ -373,9 +373,9 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.ExtendedSlider" name="qualitySlider">
+    <Component class="org.visnow.vn.gui.widgets.ExtendedSlider" name="qualitySlider">
       <Properties>
-        <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+        <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
           <Value id="BYTE"/>
         </Property>
         <Property name="globalMax" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">

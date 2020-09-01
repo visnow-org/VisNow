@@ -40,7 +40,7 @@ exception statement from your version. -->
 <module name="(devel) test regular field" class="DevelopmentTestRegularField">
     <testdata/>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
             <description value="Provides a sample regular field for development testing."/>
         </output>
         <geometryOutput/>

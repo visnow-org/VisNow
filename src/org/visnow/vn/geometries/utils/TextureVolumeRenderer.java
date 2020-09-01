@@ -1,43 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-
-package pl.edu.icm.visnow.geometries.utils;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.geometries.utils;
 
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -46,40 +48,40 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import org.jogamp.java3d.*;
 import org.jogamp.vecmath.Color3f;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jlargearrays.ConcurrencyUtils;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenAppearance;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenBranchGroup;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenMaterial;
-import pl.edu.icm.visnow.geometries.objects.generics.OpenShape3D;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import pl.edu.icm.jscic.utils.VectorMath;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jlargearrays.ConcurrencyUtils;
+import org.visnow.vn.geometries.objects.generics.OpenAppearance;
+import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
+import org.visnow.vn.geometries.objects.generics.OpenMaterial;
+import org.visnow.vn.geometries.objects.generics.OpenShape3D;
+import org.visnow.vn.geometries.parameters.DataMappingParams;
+import org.visnow.vn.gui.events.FloatValueModificationEvent;
+import org.visnow.vn.gui.events.FloatValueModificationListener;
+import org.visnow.jscic.utils.VectorMath;
+import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jlargearrays.FloatLargeArray;
-import pl.edu.icm.jlargearrays.IntLargeArray;
-import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LogicLargeArray;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams;
-import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_COMPONENT;
-import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_INTENSITY;
-import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_RANGE;
-import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.SHADING_TYPE;
-import pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.ShadingType;
-import pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.Params;
-import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.ShadingType.COMPONENT_GRADIENT;
-import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.ShadingType.TRANSPARENCY_GRADIENT;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEventListener;
-import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
-import pl.edu.icm.visnow.lib.utils.numeric.FiniteDifferences.Derivatives;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import static pl.edu.icm.visnow.geometries.parameters.VolumeShadingParams.ShadingType.NO_SHADING;
+import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jlargearrays.IntLargeArray;
+import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LogicLargeArray;
+import org.visnow.vn.engine.core.ParameterChangeListener;
+import org.visnow.vn.geometries.parameters.VolumeShadingParams;
+import static org.visnow.vn.geometries.parameters.VolumeShadingParams.SHADING_COMPONENT;
+import static org.visnow.vn.geometries.parameters.VolumeShadingParams.SHADING_INTENSITY;
+import static org.visnow.vn.geometries.parameters.VolumeShadingParams.SHADING_RANGE;
+import static org.visnow.vn.geometries.parameters.VolumeShadingParams.SHADING_TYPE;
+import org.visnow.vn.geometries.parameters.VolumeShadingParams.ShadingType;
+import org.visnow.vn.lib.basic.mappers.VolumeRenderer.Params;
+import static org.visnow.vn.geometries.parameters.VolumeShadingParams.ShadingType.COMPONENT_GRADIENT;
+import static org.visnow.vn.geometries.parameters.VolumeShadingParams.ShadingType.TRANSPARENCY_GRADIENT;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import org.visnow.vn.lib.utils.numeric.FiniteDifferences.Derivatives;
+import org.visnow.vn.system.utils.usermessage.Level;
+import static org.visnow.vn.geometries.parameters.VolumeShadingParams.ShadingType.NO_SHADING;
 
 /**
  *

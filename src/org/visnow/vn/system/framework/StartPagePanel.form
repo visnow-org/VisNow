@@ -37,10 +37,10 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ImageBackgroundPanel" name="menuBgPanel">
+        <Container class="org.visnow.vn.gui.widgets.ImageBackgroundPanel" name="menuBgPanel">
           <Properties>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/pl/edu/icm/visnow/gui/gfx/logoVNHorizTrans191x65.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/gfx/logoVNHorizTrans191x65.png"/>
             </Property>
             <Property name="opaque" type="boolean" value="false"/>
           </Properties>
@@ -198,7 +198,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
-            <Container class="pl.edu.icm.visnow.gui.widgets.GradientBackgroundPanel" name="demosPanel">
+            <Container class="org.visnow.vn.gui.widgets.GradientBackgroundPanel" name="demosPanel">
               <Properties>
                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -224,7 +224,7 @@
                     </Property>
                     <Property name="horizontalAlignment" type="int" value="4"/>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="3" name="/pl/edu/icm/visnow/system/framework/resources/startEar.png"/>
+                      <Image iconType="3" name="/org/visnow/vn/system/framework/resources/startEar.png"/>
                     </Property>
                     <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;Human ear&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;&#xa;Tomogram of human ear.&lt;br/&gt; Here shown as isosurface&lt;br/&gt; along with 2D and 1D slices&lt;br/&gt; followed by planar graph.&lt;br/&gt;&lt;/html&gt;"/>
                     <Property name="horizontalTextPosition" type="int" value="2"/>
@@ -248,7 +248,7 @@
                     </Property>
                     <Property name="horizontalAlignment" type="int" value="11"/>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="3" name="/pl/edu/icm/visnow/system/framework/resources/startDental.png"/>
+                      <Image iconType="3" name="/org/visnow/vn/system/framework/resources/startDental.png"/>
                     </Property>
                     <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;Panoramic X-ray&lt;/b&gt;&lt;br/&gt;&lt;br/&gt; Pantomogram evaluation&lt;br/&gt; with use of convolution&lt;br/&gt; filter and isolines.&lt;br/&gt;&lt;/html&gt;"/>
                     <Property name="horizontalTextPosition" type="int" value="2"/>
@@ -272,7 +272,7 @@
                     </Property>
                     <Property name="horizontalAlignment" type="int" value="4"/>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="3" name="/pl/edu/icm/visnow/system/framework/resources/startEarth.png"/>
+                      <Image iconType="3" name="/org/visnow/vn/system/framework/resources/startEarth.png"/>
                     </Property>
                     <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;Orography 3D&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;&#xa;Europe orography height&lt;br/&gt;&#xa;map projected on sphere&lt;br/&gt;&#xa;embossed with graph 3D.&lt;/br&gt;&lt;/html&gt;"/>
                     <Property name="horizontalTextPosition" type="int" value="2"/>
@@ -296,7 +296,7 @@
                     </Property>
                     <Property name="horizontalAlignment" type="int" value="11"/>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="3" name="/pl/edu/icm/visnow/system/framework/resources/startFoot.png"/>
+                      <Image iconType="3" name="/org/visnow/vn/system/framework/resources/startFoot.png"/>
                     </Property>
                     <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;Foot CT&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;&#xa;Sample volume rendering&lt;br/&gt;&#xa;of regular, orthogonal field&lt;br/&gt;&#xa;which resolution was sized&lt;br/&gt; &#xa;down.&lt;br/&gt;&#xa;Scene completed with&lt;br/&gt;&#xa;3D axes.&lt;br/&gt;&lt;/html&gt;"/>
                     <Property name="horizontalTextPosition" type="int" value="2"/>
@@ -459,7 +459,7 @@
               <Color blue="9b" green="ab" red="47" type="rgb"/>
             </Property>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/pl/edu/icm/visnow/gui/gfx/logoICMBkgWhite66x42.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/gfx/logoICMBkgWhite66x42.png"/>
             </Property>
             <Property name="text" type="java.lang.String" value="&lt;html&gt;Interdisciplinary Centre&lt;br/&gt;&#xa;for Mathematical&lt;br/&gt;&#xa;and Computational&lt;br/&gt;&#xa;Modelling&lt;br/&gt;&lt;/html&gt;"/>
             <Property name="cursor" type="java.awt.Cursor" editor="org.netbeans.modules.form.editors2.CursorEditor">

@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.system.swing.filechooser;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.system.swing.filechooser;
 
 import java.beans.*;
 import java.util.logging.Level;
@@ -50,7 +55,7 @@ public class TreeBrowserBeanInfo extends SimpleBeanInfo
     // Bean descriptor//GEN-FIRST:BeanDescriptor
     /*lazy BeanDescriptor*/
     private static BeanDescriptor getBdescriptor() {
-        BeanDescriptor beanDescriptor = new BeanDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, null); // NOI18N//GEN-HEADEREND:BeanDescriptor
+        BeanDescriptor beanDescriptor = new BeanDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, null); // NOI18N//GEN-HEADEREND:BeanDescriptor
 
         // Here you can add code for customizing the BeanDescriptor.
         return beanDescriptor;
@@ -166,108 +171,108 @@ public class TreeBrowserBeanInfo extends SimpleBeanInfo
         PropertyDescriptor[] properties = new PropertyDescriptor[102];
 
         try {
-            properties[PROPERTY_accessibleContext] = new PropertyDescriptor("accessibleContext", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getAccessibleContext", null); // NOI18N
-            properties[PROPERTY_actionMap] = new PropertyDescriptor("actionMap", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getActionMap", "setActionMap"); // NOI18N
-            properties[PROPERTY_alignmentX] = new PropertyDescriptor("alignmentX", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getAlignmentX", "setAlignmentX"); // NOI18N
-            properties[PROPERTY_alignmentY] = new PropertyDescriptor("alignmentY", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getAlignmentY", "setAlignmentY"); // NOI18N
-            properties[PROPERTY_ancestorListeners] = new PropertyDescriptor("ancestorListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getAncestorListeners", null); // NOI18N
-            properties[PROPERTY_autoscrolls] = new PropertyDescriptor("autoscrolls", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getAutoscrolls", "setAutoscrolls"); // NOI18N
-            properties[PROPERTY_background] = new PropertyDescriptor("background", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getBackground", "setBackground"); // NOI18N
-            properties[PROPERTY_backgroundSet] = new PropertyDescriptor("backgroundSet", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isBackgroundSet", null); // NOI18N
-            properties[PROPERTY_baselineResizeBehavior] = new PropertyDescriptor("baselineResizeBehavior", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getBaselineResizeBehavior", null); // NOI18N
-            properties[PROPERTY_blank] = new PropertyDescriptor("blank", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getBlank", null); // NOI18N
-            properties[PROPERTY_border] = new PropertyDescriptor("border", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getBorder", "setBorder"); // NOI18N
-            properties[PROPERTY_bounds] = new PropertyDescriptor("bounds", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getBounds", "setBounds"); // NOI18N
-            properties[PROPERTY_colorModel] = new PropertyDescriptor("colorModel", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getColorModel", null); // NOI18N
-            properties[PROPERTY_component] = new IndexedPropertyDescriptor("component", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, null, null, "getComponent", null); // NOI18N
-            properties[PROPERTY_componentCount] = new PropertyDescriptor("componentCount", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getComponentCount", null); // NOI18N
-            properties[PROPERTY_componentListeners] = new PropertyDescriptor("componentListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getComponentListeners", null); // NOI18N
-            properties[PROPERTY_componentOrientation] = new PropertyDescriptor("componentOrientation", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getComponentOrientation", "setComponentOrientation"); // NOI18N
-            properties[PROPERTY_componentPopupMenu] = new PropertyDescriptor("componentPopupMenu", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getComponentPopupMenu", "setComponentPopupMenu"); // NOI18N
-            properties[PROPERTY_components] = new PropertyDescriptor("components", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getComponents", null); // NOI18N
-            properties[PROPERTY_containerListeners] = new PropertyDescriptor("containerListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getContainerListeners", null); // NOI18N
-            properties[PROPERTY_cursor] = new PropertyDescriptor("cursor", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getCursor", "setCursor"); // NOI18N
-            properties[PROPERTY_cursorSet] = new PropertyDescriptor("cursorSet", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isCursorSet", null); // NOI18N
-            properties[PROPERTY_debugGraphicsOptions] = new PropertyDescriptor("debugGraphicsOptions", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getDebugGraphicsOptions", "setDebugGraphicsOptions"); // NOI18N
-            properties[PROPERTY_displayable] = new PropertyDescriptor("displayable", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isDisplayable", null); // NOI18N
-            properties[PROPERTY_doubleBuffered] = new PropertyDescriptor("doubleBuffered", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isDoubleBuffered", "setDoubleBuffered"); // NOI18N
-            properties[PROPERTY_dropTarget] = new PropertyDescriptor("dropTarget", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getDropTarget", "setDropTarget"); // NOI18N
-            properties[PROPERTY_enabled] = new PropertyDescriptor("enabled", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isEnabled", "setEnabled"); // NOI18N
-            properties[PROPERTY_focusable] = new PropertyDescriptor("focusable", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isFocusable", "setFocusable"); // NOI18N
-            properties[PROPERTY_focusCycleRoot] = new PropertyDescriptor("focusCycleRoot", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isFocusCycleRoot", "setFocusCycleRoot"); // NOI18N
-            properties[PROPERTY_focusCycleRootAncestor] = new PropertyDescriptor("focusCycleRootAncestor", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getFocusCycleRootAncestor", null); // NOI18N
-            properties[PROPERTY_focusListeners] = new PropertyDescriptor("focusListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getFocusListeners", null); // NOI18N
-            properties[PROPERTY_focusOwner] = new PropertyDescriptor("focusOwner", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isFocusOwner", null); // NOI18N
-            properties[PROPERTY_focusTraversable] = new PropertyDescriptor("focusTraversable", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isFocusTraversable", null); // NOI18N
-            properties[PROPERTY_focusTraversalKeys] = new IndexedPropertyDescriptor("focusTraversalKeys", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, null, null, null, "setFocusTraversalKeys"); // NOI18N
-            properties[PROPERTY_focusTraversalKeysEnabled] = new PropertyDescriptor("focusTraversalKeysEnabled", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getFocusTraversalKeysEnabled", "setFocusTraversalKeysEnabled"); // NOI18N
-            properties[PROPERTY_focusTraversalPolicy] = new PropertyDescriptor("focusTraversalPolicy", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getFocusTraversalPolicy", "setFocusTraversalPolicy"); // NOI18N
-            properties[PROPERTY_focusTraversalPolicyProvider] = new PropertyDescriptor("focusTraversalPolicyProvider", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isFocusTraversalPolicyProvider", "setFocusTraversalPolicyProvider"); // NOI18N
-            properties[PROPERTY_focusTraversalPolicySet] = new PropertyDescriptor("focusTraversalPolicySet", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isFocusTraversalPolicySet", null); // NOI18N
-            properties[PROPERTY_font] = new PropertyDescriptor("font", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getFont", "setFont"); // NOI18N
-            properties[PROPERTY_fontSet] = new PropertyDescriptor("fontSet", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isFontSet", null); // NOI18N
-            properties[PROPERTY_foreground] = new PropertyDescriptor("foreground", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getForeground", "setForeground"); // NOI18N
-            properties[PROPERTY_foregroundSet] = new PropertyDescriptor("foregroundSet", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isForegroundSet", null); // NOI18N
-            properties[PROPERTY_graphics] = new PropertyDescriptor("graphics", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getGraphics", null); // NOI18N
-            properties[PROPERTY_graphicsConfiguration] = new PropertyDescriptor("graphicsConfiguration", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getGraphicsConfiguration", null); // NOI18N
-            properties[PROPERTY_height] = new PropertyDescriptor("height", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getHeight", null); // NOI18N
-            properties[PROPERTY_hierarchyBoundsListeners] = new PropertyDescriptor("hierarchyBoundsListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getHierarchyBoundsListeners", null); // NOI18N
-            properties[PROPERTY_hierarchyListeners] = new PropertyDescriptor("hierarchyListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getHierarchyListeners", null); // NOI18N
-            properties[PROPERTY_ignoreRepaint] = new PropertyDescriptor("ignoreRepaint", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getIgnoreRepaint", "setIgnoreRepaint"); // NOI18N
-            properties[PROPERTY_inheritsPopupMenu] = new PropertyDescriptor("inheritsPopupMenu", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getInheritsPopupMenu", "setInheritsPopupMenu"); // NOI18N
-            properties[PROPERTY_inputContext] = new PropertyDescriptor("inputContext", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getInputContext", null); // NOI18N
-            properties[PROPERTY_inputMap] = new PropertyDescriptor("inputMap", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getInputMap", null); // NOI18N
-            properties[PROPERTY_inputMethodListeners] = new PropertyDescriptor("inputMethodListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getInputMethodListeners", null); // NOI18N
-            properties[PROPERTY_inputMethodRequests] = new PropertyDescriptor("inputMethodRequests", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getInputMethodRequests", null); // NOI18N
-            properties[PROPERTY_inputVerifier] = new PropertyDescriptor("inputVerifier", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getInputVerifier", "setInputVerifier"); // NOI18N
-            properties[PROPERTY_insets] = new PropertyDescriptor("insets", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getInsets", null); // NOI18N
-            properties[PROPERTY_keyListeners] = new PropertyDescriptor("keyListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getKeyListeners", null); // NOI18N
-            properties[PROPERTY_layout] = new PropertyDescriptor("layout", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getLayout", "setLayout"); // NOI18N
-            properties[PROPERTY_lightweight] = new PropertyDescriptor("lightweight", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isLightweight", null); // NOI18N
-            properties[PROPERTY_locale] = new PropertyDescriptor("locale", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getLocale", "setLocale"); // NOI18N
-            properties[PROPERTY_location] = new PropertyDescriptor("location", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getLocation", "setLocation"); // NOI18N
-            properties[PROPERTY_locationOnScreen] = new PropertyDescriptor("locationOnScreen", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getLocationOnScreen", null); // NOI18N
-            properties[PROPERTY_managingFocus] = new PropertyDescriptor("managingFocus", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isManagingFocus", null); // NOI18N
-            properties[PROPERTY_maximumSize] = new PropertyDescriptor("maximumSize", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getMaximumSize", "setMaximumSize"); // NOI18N
-            properties[PROPERTY_maximumSizeSet] = new PropertyDescriptor("maximumSizeSet", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isMaximumSizeSet", null); // NOI18N
-            properties[PROPERTY_minimumSize] = new PropertyDescriptor("minimumSize", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getMinimumSize", "setMinimumSize"); // NOI18N
-            properties[PROPERTY_minimumSizeSet] = new PropertyDescriptor("minimumSizeSet", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isMinimumSizeSet", null); // NOI18N
-            properties[PROPERTY_mouseListeners] = new PropertyDescriptor("mouseListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getMouseListeners", null); // NOI18N
-            properties[PROPERTY_mouseMotionListeners] = new PropertyDescriptor("mouseMotionListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getMouseMotionListeners", null); // NOI18N
-            properties[PROPERTY_mousePosition] = new PropertyDescriptor("mousePosition", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getMousePosition", null); // NOI18N
-            properties[PROPERTY_mouseWheelListeners] = new PropertyDescriptor("mouseWheelListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getMouseWheelListeners", null); // NOI18N
-            properties[PROPERTY_name] = new PropertyDescriptor("name", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getName", "setName"); // NOI18N
-            properties[PROPERTY_nextFocusableComponent] = new PropertyDescriptor("nextFocusableComponent", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getNextFocusableComponent", "setNextFocusableComponent"); // NOI18N
-            properties[PROPERTY_opaque] = new PropertyDescriptor("opaque", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isOpaque", "setOpaque"); // NOI18N
-            properties[PROPERTY_optimizedDrawingEnabled] = new PropertyDescriptor("optimizedDrawingEnabled", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isOptimizedDrawingEnabled", null); // NOI18N
-            properties[PROPERTY_paintingForPrint] = new PropertyDescriptor("paintingForPrint", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isPaintingForPrint", null); // NOI18N
-            properties[PROPERTY_paintingTile] = new PropertyDescriptor("paintingTile", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isPaintingTile", null); // NOI18N
-            properties[PROPERTY_parent] = new PropertyDescriptor("parent", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getParent", null); // NOI18N
-            properties[PROPERTY_peer] = new PropertyDescriptor("peer", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getPeer", null); // NOI18N
-            properties[PROPERTY_preferredSize] = new PropertyDescriptor("preferredSize", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getPreferredSize", "setPreferredSize"); // NOI18N
-            properties[PROPERTY_preferredSizeSet] = new PropertyDescriptor("preferredSizeSet", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isPreferredSizeSet", null); // NOI18N
-            properties[PROPERTY_propertyChangeListeners] = new PropertyDescriptor("propertyChangeListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getPropertyChangeListeners", null); // NOI18N
-            properties[PROPERTY_registeredKeyStrokes] = new PropertyDescriptor("registeredKeyStrokes", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getRegisteredKeyStrokes", null); // NOI18N
-            properties[PROPERTY_requestFocusEnabled] = new PropertyDescriptor("requestFocusEnabled", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isRequestFocusEnabled", "setRequestFocusEnabled"); // NOI18N
-            properties[PROPERTY_rootPane] = new PropertyDescriptor("rootPane", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getRootPane", null); // NOI18N
-            properties[PROPERTY_showing] = new PropertyDescriptor("showing", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isShowing", null); // NOI18N
-            properties[PROPERTY_size] = new PropertyDescriptor("size", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getSize", "setSize"); // NOI18N
-            properties[PROPERTY_toolkit] = new PropertyDescriptor("toolkit", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getToolkit", null); // NOI18N
-            properties[PROPERTY_toolTipText] = new PropertyDescriptor("toolTipText", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getToolTipText", "setToolTipText"); // NOI18N
-            properties[PROPERTY_topLevelAncestor] = new PropertyDescriptor("topLevelAncestor", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getTopLevelAncestor", null); // NOI18N
-            properties[PROPERTY_transferHandler] = new PropertyDescriptor("transferHandler", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getTransferHandler", "setTransferHandler"); // NOI18N
-            properties[PROPERTY_treeLock] = new PropertyDescriptor("treeLock", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getTreeLock", null); // NOI18N
-            properties[PROPERTY_UI] = new PropertyDescriptor("UI", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getUI", "setUI"); // NOI18N
-            properties[PROPERTY_UIClassID] = new PropertyDescriptor("UIClassID", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getUIClassID", null); // NOI18N
-            properties[PROPERTY_valid] = new PropertyDescriptor("valid", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isValid", null); // NOI18N
-            properties[PROPERTY_validateRoot] = new PropertyDescriptor("validateRoot", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isValidateRoot", null); // NOI18N
-            properties[PROPERTY_verifyInputWhenFocusTarget] = new PropertyDescriptor("verifyInputWhenFocusTarget", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getVerifyInputWhenFocusTarget", "setVerifyInputWhenFocusTarget"); // NOI18N
-            properties[PROPERTY_vetoableChangeListeners] = new PropertyDescriptor("vetoableChangeListeners", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getVetoableChangeListeners", null); // NOI18N
-            properties[PROPERTY_visible] = new PropertyDescriptor("visible", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "isVisible", "setVisible"); // NOI18N
-            properties[PROPERTY_visibleRect] = new PropertyDescriptor("visibleRect", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getVisibleRect", null); // NOI18N
-            properties[PROPERTY_width] = new PropertyDescriptor("width", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getWidth", null); // NOI18N
-            properties[PROPERTY_x] = new PropertyDescriptor("x", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getX", null); // NOI18N
-            properties[PROPERTY_y] = new PropertyDescriptor("y", pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "getY", null); // NOI18N
+            properties[PROPERTY_accessibleContext] = new PropertyDescriptor("accessibleContext", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getAccessibleContext", null); // NOI18N
+            properties[PROPERTY_actionMap] = new PropertyDescriptor("actionMap", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getActionMap", "setActionMap"); // NOI18N
+            properties[PROPERTY_alignmentX] = new PropertyDescriptor("alignmentX", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getAlignmentX", "setAlignmentX"); // NOI18N
+            properties[PROPERTY_alignmentY] = new PropertyDescriptor("alignmentY", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getAlignmentY", "setAlignmentY"); // NOI18N
+            properties[PROPERTY_ancestorListeners] = new PropertyDescriptor("ancestorListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getAncestorListeners", null); // NOI18N
+            properties[PROPERTY_autoscrolls] = new PropertyDescriptor("autoscrolls", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getAutoscrolls", "setAutoscrolls"); // NOI18N
+            properties[PROPERTY_background] = new PropertyDescriptor("background", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getBackground", "setBackground"); // NOI18N
+            properties[PROPERTY_backgroundSet] = new PropertyDescriptor("backgroundSet", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isBackgroundSet", null); // NOI18N
+            properties[PROPERTY_baselineResizeBehavior] = new PropertyDescriptor("baselineResizeBehavior", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getBaselineResizeBehavior", null); // NOI18N
+            properties[PROPERTY_blank] = new PropertyDescriptor("blank", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getBlank", null); // NOI18N
+            properties[PROPERTY_border] = new PropertyDescriptor("border", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getBorder", "setBorder"); // NOI18N
+            properties[PROPERTY_bounds] = new PropertyDescriptor("bounds", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getBounds", "setBounds"); // NOI18N
+            properties[PROPERTY_colorModel] = new PropertyDescriptor("colorModel", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getColorModel", null); // NOI18N
+            properties[PROPERTY_component] = new IndexedPropertyDescriptor("component", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, null, null, "getComponent", null); // NOI18N
+            properties[PROPERTY_componentCount] = new PropertyDescriptor("componentCount", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getComponentCount", null); // NOI18N
+            properties[PROPERTY_componentListeners] = new PropertyDescriptor("componentListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getComponentListeners", null); // NOI18N
+            properties[PROPERTY_componentOrientation] = new PropertyDescriptor("componentOrientation", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getComponentOrientation", "setComponentOrientation"); // NOI18N
+            properties[PROPERTY_componentPopupMenu] = new PropertyDescriptor("componentPopupMenu", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getComponentPopupMenu", "setComponentPopupMenu"); // NOI18N
+            properties[PROPERTY_components] = new PropertyDescriptor("components", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getComponents", null); // NOI18N
+            properties[PROPERTY_containerListeners] = new PropertyDescriptor("containerListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getContainerListeners", null); // NOI18N
+            properties[PROPERTY_cursor] = new PropertyDescriptor("cursor", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getCursor", "setCursor"); // NOI18N
+            properties[PROPERTY_cursorSet] = new PropertyDescriptor("cursorSet", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isCursorSet", null); // NOI18N
+            properties[PROPERTY_debugGraphicsOptions] = new PropertyDescriptor("debugGraphicsOptions", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getDebugGraphicsOptions", "setDebugGraphicsOptions"); // NOI18N
+            properties[PROPERTY_displayable] = new PropertyDescriptor("displayable", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isDisplayable", null); // NOI18N
+            properties[PROPERTY_doubleBuffered] = new PropertyDescriptor("doubleBuffered", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isDoubleBuffered", "setDoubleBuffered"); // NOI18N
+            properties[PROPERTY_dropTarget] = new PropertyDescriptor("dropTarget", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getDropTarget", "setDropTarget"); // NOI18N
+            properties[PROPERTY_enabled] = new PropertyDescriptor("enabled", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isEnabled", "setEnabled"); // NOI18N
+            properties[PROPERTY_focusable] = new PropertyDescriptor("focusable", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isFocusable", "setFocusable"); // NOI18N
+            properties[PROPERTY_focusCycleRoot] = new PropertyDescriptor("focusCycleRoot", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isFocusCycleRoot", "setFocusCycleRoot"); // NOI18N
+            properties[PROPERTY_focusCycleRootAncestor] = new PropertyDescriptor("focusCycleRootAncestor", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getFocusCycleRootAncestor", null); // NOI18N
+            properties[PROPERTY_focusListeners] = new PropertyDescriptor("focusListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getFocusListeners", null); // NOI18N
+            properties[PROPERTY_focusOwner] = new PropertyDescriptor("focusOwner", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isFocusOwner", null); // NOI18N
+            properties[PROPERTY_focusTraversable] = new PropertyDescriptor("focusTraversable", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isFocusTraversable", null); // NOI18N
+            properties[PROPERTY_focusTraversalKeys] = new IndexedPropertyDescriptor("focusTraversalKeys", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, null, null, null, "setFocusTraversalKeys"); // NOI18N
+            properties[PROPERTY_focusTraversalKeysEnabled] = new PropertyDescriptor("focusTraversalKeysEnabled", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getFocusTraversalKeysEnabled", "setFocusTraversalKeysEnabled"); // NOI18N
+            properties[PROPERTY_focusTraversalPolicy] = new PropertyDescriptor("focusTraversalPolicy", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getFocusTraversalPolicy", "setFocusTraversalPolicy"); // NOI18N
+            properties[PROPERTY_focusTraversalPolicyProvider] = new PropertyDescriptor("focusTraversalPolicyProvider", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isFocusTraversalPolicyProvider", "setFocusTraversalPolicyProvider"); // NOI18N
+            properties[PROPERTY_focusTraversalPolicySet] = new PropertyDescriptor("focusTraversalPolicySet", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isFocusTraversalPolicySet", null); // NOI18N
+            properties[PROPERTY_font] = new PropertyDescriptor("font", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getFont", "setFont"); // NOI18N
+            properties[PROPERTY_fontSet] = new PropertyDescriptor("fontSet", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isFontSet", null); // NOI18N
+            properties[PROPERTY_foreground] = new PropertyDescriptor("foreground", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getForeground", "setForeground"); // NOI18N
+            properties[PROPERTY_foregroundSet] = new PropertyDescriptor("foregroundSet", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isForegroundSet", null); // NOI18N
+            properties[PROPERTY_graphics] = new PropertyDescriptor("graphics", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getGraphics", null); // NOI18N
+            properties[PROPERTY_graphicsConfiguration] = new PropertyDescriptor("graphicsConfiguration", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getGraphicsConfiguration", null); // NOI18N
+            properties[PROPERTY_height] = new PropertyDescriptor("height", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getHeight", null); // NOI18N
+            properties[PROPERTY_hierarchyBoundsListeners] = new PropertyDescriptor("hierarchyBoundsListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getHierarchyBoundsListeners", null); // NOI18N
+            properties[PROPERTY_hierarchyListeners] = new PropertyDescriptor("hierarchyListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getHierarchyListeners", null); // NOI18N
+            properties[PROPERTY_ignoreRepaint] = new PropertyDescriptor("ignoreRepaint", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getIgnoreRepaint", "setIgnoreRepaint"); // NOI18N
+            properties[PROPERTY_inheritsPopupMenu] = new PropertyDescriptor("inheritsPopupMenu", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getInheritsPopupMenu", "setInheritsPopupMenu"); // NOI18N
+            properties[PROPERTY_inputContext] = new PropertyDescriptor("inputContext", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getInputContext", null); // NOI18N
+            properties[PROPERTY_inputMap] = new PropertyDescriptor("inputMap", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getInputMap", null); // NOI18N
+            properties[PROPERTY_inputMethodListeners] = new PropertyDescriptor("inputMethodListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getInputMethodListeners", null); // NOI18N
+            properties[PROPERTY_inputMethodRequests] = new PropertyDescriptor("inputMethodRequests", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getInputMethodRequests", null); // NOI18N
+            properties[PROPERTY_inputVerifier] = new PropertyDescriptor("inputVerifier", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getInputVerifier", "setInputVerifier"); // NOI18N
+            properties[PROPERTY_insets] = new PropertyDescriptor("insets", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getInsets", null); // NOI18N
+            properties[PROPERTY_keyListeners] = new PropertyDescriptor("keyListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getKeyListeners", null); // NOI18N
+            properties[PROPERTY_layout] = new PropertyDescriptor("layout", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getLayout", "setLayout"); // NOI18N
+            properties[PROPERTY_lightweight] = new PropertyDescriptor("lightweight", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isLightweight", null); // NOI18N
+            properties[PROPERTY_locale] = new PropertyDescriptor("locale", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getLocale", "setLocale"); // NOI18N
+            properties[PROPERTY_location] = new PropertyDescriptor("location", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getLocation", "setLocation"); // NOI18N
+            properties[PROPERTY_locationOnScreen] = new PropertyDescriptor("locationOnScreen", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getLocationOnScreen", null); // NOI18N
+            properties[PROPERTY_managingFocus] = new PropertyDescriptor("managingFocus", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isManagingFocus", null); // NOI18N
+            properties[PROPERTY_maximumSize] = new PropertyDescriptor("maximumSize", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getMaximumSize", "setMaximumSize"); // NOI18N
+            properties[PROPERTY_maximumSizeSet] = new PropertyDescriptor("maximumSizeSet", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isMaximumSizeSet", null); // NOI18N
+            properties[PROPERTY_minimumSize] = new PropertyDescriptor("minimumSize", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getMinimumSize", "setMinimumSize"); // NOI18N
+            properties[PROPERTY_minimumSizeSet] = new PropertyDescriptor("minimumSizeSet", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isMinimumSizeSet", null); // NOI18N
+            properties[PROPERTY_mouseListeners] = new PropertyDescriptor("mouseListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getMouseListeners", null); // NOI18N
+            properties[PROPERTY_mouseMotionListeners] = new PropertyDescriptor("mouseMotionListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getMouseMotionListeners", null); // NOI18N
+            properties[PROPERTY_mousePosition] = new PropertyDescriptor("mousePosition", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getMousePosition", null); // NOI18N
+            properties[PROPERTY_mouseWheelListeners] = new PropertyDescriptor("mouseWheelListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getMouseWheelListeners", null); // NOI18N
+            properties[PROPERTY_name] = new PropertyDescriptor("name", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getName", "setName"); // NOI18N
+            properties[PROPERTY_nextFocusableComponent] = new PropertyDescriptor("nextFocusableComponent", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getNextFocusableComponent", "setNextFocusableComponent"); // NOI18N
+            properties[PROPERTY_opaque] = new PropertyDescriptor("opaque", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isOpaque", "setOpaque"); // NOI18N
+            properties[PROPERTY_optimizedDrawingEnabled] = new PropertyDescriptor("optimizedDrawingEnabled", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isOptimizedDrawingEnabled", null); // NOI18N
+            properties[PROPERTY_paintingForPrint] = new PropertyDescriptor("paintingForPrint", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isPaintingForPrint", null); // NOI18N
+            properties[PROPERTY_paintingTile] = new PropertyDescriptor("paintingTile", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isPaintingTile", null); // NOI18N
+            properties[PROPERTY_parent] = new PropertyDescriptor("parent", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getParent", null); // NOI18N
+            properties[PROPERTY_peer] = new PropertyDescriptor("peer", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getPeer", null); // NOI18N
+            properties[PROPERTY_preferredSize] = new PropertyDescriptor("preferredSize", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getPreferredSize", "setPreferredSize"); // NOI18N
+            properties[PROPERTY_preferredSizeSet] = new PropertyDescriptor("preferredSizeSet", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isPreferredSizeSet", null); // NOI18N
+            properties[PROPERTY_propertyChangeListeners] = new PropertyDescriptor("propertyChangeListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getPropertyChangeListeners", null); // NOI18N
+            properties[PROPERTY_registeredKeyStrokes] = new PropertyDescriptor("registeredKeyStrokes", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getRegisteredKeyStrokes", null); // NOI18N
+            properties[PROPERTY_requestFocusEnabled] = new PropertyDescriptor("requestFocusEnabled", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isRequestFocusEnabled", "setRequestFocusEnabled"); // NOI18N
+            properties[PROPERTY_rootPane] = new PropertyDescriptor("rootPane", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getRootPane", null); // NOI18N
+            properties[PROPERTY_showing] = new PropertyDescriptor("showing", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isShowing", null); // NOI18N
+            properties[PROPERTY_size] = new PropertyDescriptor("size", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getSize", "setSize"); // NOI18N
+            properties[PROPERTY_toolkit] = new PropertyDescriptor("toolkit", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getToolkit", null); // NOI18N
+            properties[PROPERTY_toolTipText] = new PropertyDescriptor("toolTipText", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getToolTipText", "setToolTipText"); // NOI18N
+            properties[PROPERTY_topLevelAncestor] = new PropertyDescriptor("topLevelAncestor", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getTopLevelAncestor", null); // NOI18N
+            properties[PROPERTY_transferHandler] = new PropertyDescriptor("transferHandler", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getTransferHandler", "setTransferHandler"); // NOI18N
+            properties[PROPERTY_treeLock] = new PropertyDescriptor("treeLock", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getTreeLock", null); // NOI18N
+            properties[PROPERTY_UI] = new PropertyDescriptor("UI", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getUI", "setUI"); // NOI18N
+            properties[PROPERTY_UIClassID] = new PropertyDescriptor("UIClassID", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getUIClassID", null); // NOI18N
+            properties[PROPERTY_valid] = new PropertyDescriptor("valid", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isValid", null); // NOI18N
+            properties[PROPERTY_validateRoot] = new PropertyDescriptor("validateRoot", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isValidateRoot", null); // NOI18N
+            properties[PROPERTY_verifyInputWhenFocusTarget] = new PropertyDescriptor("verifyInputWhenFocusTarget", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getVerifyInputWhenFocusTarget", "setVerifyInputWhenFocusTarget"); // NOI18N
+            properties[PROPERTY_vetoableChangeListeners] = new PropertyDescriptor("vetoableChangeListeners", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getVetoableChangeListeners", null); // NOI18N
+            properties[PROPERTY_visible] = new PropertyDescriptor("visible", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "isVisible", "setVisible"); // NOI18N
+            properties[PROPERTY_visibleRect] = new PropertyDescriptor("visibleRect", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getVisibleRect", null); // NOI18N
+            properties[PROPERTY_width] = new PropertyDescriptor("width", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getWidth", null); // NOI18N
+            properties[PROPERTY_x] = new PropertyDescriptor("x", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getX", null); // NOI18N
+            properties[PROPERTY_y] = new PropertyDescriptor("y", org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "getY", null); // NOI18N
         } catch (IntrospectionException e) {
             e.printStackTrace();
         }//GEN-HEADEREND:Properties
@@ -297,26 +302,26 @@ public class TreeBrowserBeanInfo extends SimpleBeanInfo
         EventSetDescriptor[] eventSets = new EventSetDescriptor[13];
 
         try {
-            eventSets[EVENT_ancestorListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "ancestorListener", javax.swing.event.AncestorListener.class, new String[] { "ancestorAdded", "ancestorRemoved", "ancestorMoved" }, "addAncestorListener", "removeAncestorListener"); // NOI18N
-            eventSets[EVENT_componentListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "componentListener", java.awt.event.ComponentListener.class, new String[] { "componentResized", "componentMoved", "componentShown", "componentHidden" }, "addComponentListener", "removeComponentListener"); // NOI18N
-            eventSets[EVENT_containerListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "containerListener", java.awt.event.ContainerListener.class, new String[] { "componentAdded", "componentRemoved" }, "addContainerListener", "removeContainerListener"); // NOI18N
-            eventSets[EVENT_focusListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "focusListener", java.awt.event.FocusListener.class, new String[] { "focusGained", "focusLost" }, "addFocusListener", "removeFocusListener"); // NOI18N
-            eventSets[EVENT_hierarchyBoundsListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "hierarchyBoundsListener", java.awt.event.HierarchyBoundsListener.class, new String[] { "ancestorMoved", "ancestorResized" }, "addHierarchyBoundsListener", "removeHierarchyBoundsListener"); // NOI18N
-            eventSets[EVENT_hierarchyListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "hierarchyListener", java.awt.event.HierarchyListener.class, new String[] { "hierarchyChanged" }, "addHierarchyListener", "removeHierarchyListener"); // NOI18N
-            eventSets[EVENT_inputMethodListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "inputMethodListener", java.awt.event.InputMethodListener.class, new String[] { "inputMethodTextChanged", "caretPositionChanged" }, "addInputMethodListener", "removeInputMethodListener"); // NOI18N
-            eventSets[EVENT_keyListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "keyListener", java.awt.event.KeyListener.class, new String[] { "keyTyped", "keyPressed", "keyReleased" }, "addKeyListener", "removeKeyListener"); // NOI18N
-            eventSets[EVENT_mouseListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "mouseListener", java.awt.event.MouseListener.class, new String[] { "mouseClicked", "mousePressed", "mouseReleased", "mouseEntered", "mouseExited" }, "addMouseListener", "removeMouseListener"); // NOI18N
-            eventSets[EVENT_mouseMotionListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "mouseMotionListener", java.awt.event.MouseMotionListener.class, new String[] { "mouseDragged", "mouseMoved" }, "addMouseMotionListener", "removeMouseMotionListener"); // NOI18N
-            eventSets[EVENT_mouseWheelListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "mouseWheelListener", java.awt.event.MouseWheelListener.class, new String[] { "mouseWheelMoved" }, "addMouseWheelListener", "removeMouseWheelListener"); // NOI18N
-            eventSets[EVENT_propertyChangeListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "propertyChangeListener", java.beans.PropertyChangeListener.class, new String[] { "propertyChange" }, "addPropertyChangeListener", "removePropertyChangeListener"); // NOI18N
-            eventSets[EVENT_vetoableChangeListener] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "vetoableChangeListener", java.beans.VetoableChangeListener.class, new String[] { "vetoableChange" }, "addVetoableChangeListener", "removeVetoableChangeListener"); // NOI18N
+            eventSets[EVENT_ancestorListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "ancestorListener", javax.swing.event.AncestorListener.class, new String[] { "ancestorAdded", "ancestorRemoved", "ancestorMoved" }, "addAncestorListener", "removeAncestorListener"); // NOI18N
+            eventSets[EVENT_componentListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "componentListener", java.awt.event.ComponentListener.class, new String[] { "componentResized", "componentMoved", "componentShown", "componentHidden" }, "addComponentListener", "removeComponentListener"); // NOI18N
+            eventSets[EVENT_containerListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "containerListener", java.awt.event.ContainerListener.class, new String[] { "componentAdded", "componentRemoved" }, "addContainerListener", "removeContainerListener"); // NOI18N
+            eventSets[EVENT_focusListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "focusListener", java.awt.event.FocusListener.class, new String[] { "focusGained", "focusLost" }, "addFocusListener", "removeFocusListener"); // NOI18N
+            eventSets[EVENT_hierarchyBoundsListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "hierarchyBoundsListener", java.awt.event.HierarchyBoundsListener.class, new String[] { "ancestorMoved", "ancestorResized" }, "addHierarchyBoundsListener", "removeHierarchyBoundsListener"); // NOI18N
+            eventSets[EVENT_hierarchyListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "hierarchyListener", java.awt.event.HierarchyListener.class, new String[] { "hierarchyChanged" }, "addHierarchyListener", "removeHierarchyListener"); // NOI18N
+            eventSets[EVENT_inputMethodListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "inputMethodListener", java.awt.event.InputMethodListener.class, new String[] { "inputMethodTextChanged", "caretPositionChanged" }, "addInputMethodListener", "removeInputMethodListener"); // NOI18N
+            eventSets[EVENT_keyListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "keyListener", java.awt.event.KeyListener.class, new String[] { "keyTyped", "keyPressed", "keyReleased" }, "addKeyListener", "removeKeyListener"); // NOI18N
+            eventSets[EVENT_mouseListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "mouseListener", java.awt.event.MouseListener.class, new String[] { "mouseClicked", "mousePressed", "mouseReleased", "mouseEntered", "mouseExited" }, "addMouseListener", "removeMouseListener"); // NOI18N
+            eventSets[EVENT_mouseMotionListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "mouseMotionListener", java.awt.event.MouseMotionListener.class, new String[] { "mouseDragged", "mouseMoved" }, "addMouseMotionListener", "removeMouseMotionListener"); // NOI18N
+            eventSets[EVENT_mouseWheelListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "mouseWheelListener", java.awt.event.MouseWheelListener.class, new String[] { "mouseWheelMoved" }, "addMouseWheelListener", "removeMouseWheelListener"); // NOI18N
+            eventSets[EVENT_propertyChangeListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "propertyChangeListener", java.beans.PropertyChangeListener.class, new String[] { "propertyChange" }, "addPropertyChangeListener", "removePropertyChangeListener"); // NOI18N
+            eventSets[EVENT_vetoableChangeListener] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "vetoableChangeListener", java.beans.VetoableChangeListener.class, new String[] { "vetoableChange" }, "addVetoableChangeListener", "removeVetoableChangeListener"); // NOI18N
         } catch (IntrospectionException e) {
             e.printStackTrace();
         }//GEN-HEADEREND:Events
 
         try {
             // Here you can add code for customizing the event sets array.
-            eventSets[13] = new EventSetDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class, "actionListener", java.awt.event.ActionListener.class, new String[]{"actionPerformed"}, "addActionListener", "removeActionListener"); // NOI18N
+            eventSets[13] = new EventSetDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class, "actionListener", java.awt.event.ActionListener.class, new String[]{"actionPerformed"}, "addActionListener", "removeActionListener"); // NOI18N
         } catch (IntrospectionException ex) {
             ex.printStackTrace();
         }
@@ -556,7 +561,7 @@ public class TreeBrowserBeanInfo extends SimpleBeanInfo
             methods[METHOD_firePropertyChange38].setDisplayName("");
             methods[METHOD_firePropertyChange39] = new MethodDescriptor(javax.swing.JComponent.class.getMethod("firePropertyChange", new Class[] { java.lang.String.class, char.class, char.class })); // NOI18N
             methods[METHOD_firePropertyChange39].setDisplayName("");
-            methods[METHOD_generateChildren40] = new MethodDescriptor(pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser.class.getMethod("generateChildren", new Class[] { javax.swing.tree.DefaultMutableTreeNode.class })); // NOI18N
+            methods[METHOD_generateChildren40] = new MethodDescriptor(org.visnow.vn.system.swing.filechooser.TreeBrowser.class.getMethod("generateChildren", new Class[] { javax.swing.tree.DefaultMutableTreeNode.class })); // NOI18N
             methods[METHOD_generateChildren40].setDisplayName("");
             methods[METHOD_getActionForKeyStroke41] = new MethodDescriptor(javax.swing.JComponent.class.getMethod("getActionForKeyStroke", new Class[] { javax.swing.KeyStroke.class })); // NOI18N
             methods[METHOD_getActionForKeyStroke41].setDisplayName("");

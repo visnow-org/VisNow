@@ -71,12 +71,12 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout"/>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.swingwrappers.TextField" name="fileNameField">
+    <Component class="org.visnow.vn.gui.swingwrappers.TextField" name="fileNameField">
       <Properties>
         <Property name="submitOnLostFocus" type="boolean" value="false"/>
       </Properties>
       <Events>
-        <EventHandler event="userAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="fileNameFieldUserAction"/>
+        <EventHandler event="userAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="fileNameFieldUserAction"/>
         <EventHandler event="focusGained" listener="java.awt.event.FocusListener" parameters="java.awt.event.FocusEvent" handler="fileNameFieldFocusGained"/>
       </Events>
       <Constraints>

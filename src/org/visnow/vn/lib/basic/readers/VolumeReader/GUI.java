@@ -1,51 +1,54 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.readers.VolumeReader;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.readers.VolumeReader;
 
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.lib.basic.readers.VolumeReader.VolumeReaderShared.*;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import static org.visnow.vn.lib.basic.readers.VolumeReader.VolumeReaderShared.*;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -128,7 +131,7 @@ public class GUI extends JPanel
         geometryGroup = new javax.swing.ButtonGroup();
         jLabel14 = new javax.swing.JLabel();
         selectButton = new javax.swing.JButton();
-        fileNameField2 = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        fileNameField2 = new org.visnow.vn.gui.swingwrappers.TextField();
         jLabel7 = new javax.swing.JLabel();
         extFromIndices = new javax.swing.JRadioButton();
         extNormalize = new javax.swing.JRadioButton();
@@ -140,14 +143,14 @@ public class GUI extends JPanel
         jLabel9 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
         jLabel11 = new javax.swing.JLabel();
-        xMinField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
-        xMaxField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
+        xMinField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        xMaxField = new org.visnow.vn.gui.components.FloatFormattedTextField();
         jLabel12 = new javax.swing.JLabel();
-        yMinField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
-        yMaxField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
+        yMinField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        yMaxField = new org.visnow.vn.gui.components.FloatFormattedTextField();
         jLabel13 = new javax.swing.JLabel();
-        zMinField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
-        zMaxField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
+        zMinField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        zMaxField = new org.visnow.vn.gui.components.FloatFormattedTextField();
         additionalPanel = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
@@ -188,12 +191,12 @@ public class GUI extends JPanel
         add(selectButton, gridBagConstraints);
 
         fileNameField2.setToolTipText("");
-        fileNameField2.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        fileNameField2.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 fileNameField2UserChangeAction(evt);
             }
@@ -403,7 +406,7 @@ public class GUI extends JPanel
             updateParameters();
     }//GEN-LAST:event_selectButtonActionPerformed
 
-    private void fileNameField2UserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_fileNameField2UserChangeAction
+    private void fileNameField2UserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_fileNameField2UserChangeAction
     {//GEN-HEADEREND:event_fileNameField2UserChangeAction
         String filename = fileNameField2.getText();
         parameters.set(FILENAME, filename);
@@ -502,7 +505,7 @@ public class GUI extends JPanel
     private javax.swing.JRadioButton extFromIndices;
     private javax.swing.JRadioButton extNormalize;
     private javax.swing.JRadioButton extUser;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField fileNameField2;
+    private org.visnow.vn.gui.swingwrappers.TextField fileNameField2;
     private javax.swing.Box.Filler filler1;
     private javax.swing.ButtonGroup geometryGroup;
     private javax.swing.JLabel jLabel1;
@@ -522,16 +525,16 @@ public class GUI extends JPanel
     private javax.swing.JTabbedPane jTabbedPane1;
     protected javax.swing.JButton selectButton;
     private javax.swing.ButtonGroup sourceGroup;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField xMaxField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField xMinField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField xMaxField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField xMinField;
     private javax.swing.JTextField xOrigField;
     private javax.swing.JTextField xScaleField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField yMaxField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField yMinField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField yMaxField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField yMinField;
     private javax.swing.JTextField yOrigField;
     private javax.swing.JTextField yScaleField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField zMaxField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField zMinField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField zMaxField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField zMinField;
     private javax.swing.JTextField zOrigField;
     private javax.swing.JTextField zScaleField;
     // End of variables declaration//GEN-END:variables

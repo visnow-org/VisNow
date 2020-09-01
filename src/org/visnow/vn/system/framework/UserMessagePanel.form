@@ -142,7 +142,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
               <SubComponents>
-                <Container class="pl.edu.icm.visnow.system.swing.CustomSizePanel" name="customSizePanel1">
+                <Container class="org.visnow.vn.system.swing.CustomSizePanel" name="customSizePanel1">
 
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
                   <SubComponents>

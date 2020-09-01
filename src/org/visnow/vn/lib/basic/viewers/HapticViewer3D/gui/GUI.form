@@ -2,9 +2,9 @@
 
 <Form version="1.5" maxVersion="1.5" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
   <NonVisualComponents>
-    <Component class="pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.DevicesCheckboxesGUIBeanInfo" name="devicesCheckboxesGUIBeanInfo1">
+    <Component class="org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.DevicesCheckboxesGUIBeanInfo" name="devicesCheckboxesGUIBeanInfo1">
     </Component>
-    <Component class="pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.DevicesCheckboxesGUIBeanInfo" name="devicesCheckboxesGUIBeanInfo2">
+    <Component class="org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.DevicesCheckboxesGUIBeanInfo" name="devicesCheckboxesGUIBeanInfo2">
     </Component>
   </NonVisualComponents>
   <Properties>
@@ -135,14 +135,14 @@
                 </DimensionLayout>
               </Layout>
               <SubComponents>
-                <Component class="pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.DevicesListGUI" name="devicesCheckboxesGUI1">
+                <Component class="org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.DevicesListGUI" name="devicesCheckboxesGUI1">
                   <Properties>
                     <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                       <Dimension value="[250, 0]"/>
                     </Property>
                   </Properties>
                   <AuxValues>
-                    <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new pl.edu.icm.visnow.lib.basic.viewers.HapticViewer3D.gui.DevicesListGUI(this.viewer)"/>
+                    <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new org.visnow.vn.lib.basic.viewers.HapticViewer3D.gui.DevicesListGUI(this.viewer)"/>
                   </AuxValues>
                 </Component>
               </SubComponents>

@@ -1,48 +1,53 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.filters.IntensityEqualizer;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.IntensityEqualizer;
 
 import java.awt.GridBagConstraints;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import static pl.edu.icm.visnow.lib.basic.filters.IntensityEqualizer.IntensityEqualizerShared.*;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.widgets.RunButton;
+import static org.visnow.vn.lib.basic.filters.IntensityEqualizer.IntensityEqualizerShared.*;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -75,9 +80,9 @@ public class GUI extends javax.swing.JPanel
 
         fullPaddingCB = new javax.swing.JCheckBox();
         gainPanel = new javax.swing.JPanel();
-        gainSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        gainSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         weightsPanel = new javax.swing.JPanel();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setLayout(new java.awt.GridBagLayout());
@@ -130,12 +135,12 @@ public class GUI extends javax.swing.JPanel
         add(weightsPanel, gridBagConstraints);
 
         runButton.setAutoCB(true);
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
             }
@@ -162,7 +167,7 @@ public class GUI extends javax.swing.JPanel
         runButton.setPendingIfNoAuto();
     }//GEN-LAST:event_fullPaddingCBActionPerformed
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
+    private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
@@ -171,8 +176,8 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.Box.Filler filler1;
     private javax.swing.JCheckBox fullPaddingCB;
     private javax.swing.JPanel gainPanel;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider gainSlider;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
+    private org.visnow.vn.gui.widgets.FloatSlider gainSlider;
+    private org.visnow.vn.gui.widgets.RunButton runButton;
     private javax.swing.JPanel weightsPanel;
     // End of variables declaration//GEN-END:variables
 

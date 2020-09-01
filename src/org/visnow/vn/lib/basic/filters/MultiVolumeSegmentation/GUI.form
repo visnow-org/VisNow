@@ -62,7 +62,7 @@
         </DimensionLayout>
       </Layout>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="thrSlider">
+    <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="thrSlider">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">

@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" License ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.readers.readRaw;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.readers.readRaw;
 
 import java.io.File;
 import java.util.Arrays;
@@ -45,14 +48,14 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.swingwrappers.TextField;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import static pl.edu.icm.visnow.lib.basic.readers.readRaw.ReadRawShared.*;
-import pl.edu.icm.visnow.lib.utils.StringUtils;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.UIStyle;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.swingwrappers.TextField;
+import org.visnow.vn.gui.widgets.RunButton;
+import static org.visnow.vn.lib.basic.readers.readRaw.ReadRawShared.*;
+import org.visnow.vn.lib.utils.StringUtils;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.UIStyle;
 
 /**
  *
@@ -121,42 +124,42 @@ public class ReadRawComputeUI extends javax.swing.JPanel
 
         dimensionsButtonGroup = new javax.swing.ButtonGroup();
         multipleFilesButtonGroup = new javax.swing.ButtonGroup();
-        uIStyleFakeInitializer1 = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
-        sectionHeader1 = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        uIStyleFakeInitializer1 = new org.visnow.vn.system.swing.UIStyleFakeInitializer();
+        sectionHeader1 = new org.visnow.vn.gui.widgets.SectionHeader();
         inputPanel = new javax.swing.JPanel();
         filePanel = new javax.swing.JPanel();
-        fileNameTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        fileNameTF = new org.visnow.vn.gui.swingwrappers.TextField();
         browseButton = new javax.swing.JButton();
         typePanel = new javax.swing.JPanel();
         typeLabel = new javax.swing.JLabel();
-        typeCB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
+        typeCB = new org.visnow.vn.gui.swingwrappers.ComboBox();
         endianPanel = new javax.swing.JPanel();
         endianLabel = new javax.swing.JLabel();
-        endianCB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
+        endianCB = new org.visnow.vn.gui.swingwrappers.ComboBox();
         fileSizePanel = new javax.swing.JPanel();
         fileSizeLabel = new javax.swing.JLabel();
         fileSizeValueLabel = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         skipBytesPanel = new javax.swing.JPanel();
         alignmentLabel = new javax.swing.JLabel();
-        alignmentTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        alignmentTF = new org.visnow.vn.gui.components.NumericTextField();
         jLabel1 = new javax.swing.JLabel();
-        sectionHeader2 = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        sectionHeader2 = new org.visnow.vn.gui.widgets.SectionHeader();
         jPanel1 = new javax.swing.JPanel();
         dimensionsPanel = new javax.swing.JPanel();
-        dim1DRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        dim2DRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        dim3DRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        dim1DRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        dim2DRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        dim3DRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
         xPanel = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        inputDimSlider1 = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        inputDimSlider1 = new org.visnow.vn.gui.widgets.ExtendedSlider();
         yPanel = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        inputDimSlider2 = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        inputDimSlider2 = new org.visnow.vn.gui.widgets.ExtendedSlider();
         zPanel = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        inputDimSlider3 = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        inputDimSlider3 = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
@@ -177,13 +180,13 @@ public class ReadRawComputeUI extends javax.swing.JPanel
 
         filePanel.setLayout(new java.awt.GridBagLayout());
 
-        fileNameTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        fileNameTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 fileNameTFUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -229,13 +232,13 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         typePanel.add(typeLabel, gridBagConstraints);
 
         typeCB.setListData(NumberType.values());
-        typeCB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        typeCB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 typeCBUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -258,13 +261,13 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         endianPanel.add(endianLabel, gridBagConstraints);
 
         endianCB.setListData(Endianness.values());
-        endianCB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        endianCB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 endianCBUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -313,14 +316,14 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         alignmentTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         alignmentTF.setToolTipText("<html>\nAlignment within single file:<br/>\nn &ge; 0: skip n bytes head and read data aligned to start of file<br/>\nn &lt; 0: skip -n-1 bytes tail and read data aligned to end of file");
         alignmentTF.setAutoToolTip(false);
-        alignmentTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.LONG);
-        alignmentTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        alignmentTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.LONG);
+        alignmentTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 alignmentTFUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -364,13 +367,13 @@ public class ReadRawComputeUI extends javax.swing.JPanel
 
         dimensionsButtonGroup.add(dim1DRB);
         dim1DRB.setText("1D");
-        dim1DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        dim1DRB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 dimRBUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -379,13 +382,13 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         dimensionsButtonGroup.add(dim2DRB);
         dim2DRB.setSelected(true);
         dim2DRB.setText("2D");
-        dim2DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        dim2DRB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 dimRBUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -393,13 +396,13 @@ public class ReadRawComputeUI extends javax.swing.JPanel
 
         dimensionsButtonGroup.add(dim3DRB);
         dim3DRB.setText("3D");
-        dim3DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        dim3DRB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 dimRBUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -419,18 +422,18 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTH;
         xPanel.add(jLabel3, gridBagConstraints);
 
-        inputDimSlider1.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        inputDimSlider1.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         inputDimSlider1.setGlobalMin(2);
         inputDimSlider1.setMax(768);
         inputDimSlider1.setSubmitOnAdjusting(false);
         inputDimSlider1.setValue(100);
-        inputDimSlider1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        inputDimSlider1.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 inputDimSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -455,18 +458,18 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTH;
         yPanel.add(jLabel4, gridBagConstraints);
 
-        inputDimSlider2.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        inputDimSlider2.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         inputDimSlider2.setGlobalMin(2);
         inputDimSlider2.setMax(768);
         inputDimSlider2.setSubmitOnAdjusting(false);
         inputDimSlider2.setValue(100);
-        inputDimSlider2.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        inputDimSlider2.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 inputDimSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -491,18 +494,18 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTH;
         zPanel.add(jLabel5, gridBagConstraints);
 
-        inputDimSlider3.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        inputDimSlider3.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         inputDimSlider3.setGlobalMin(2);
         inputDimSlider3.setMax(512);
         inputDimSlider3.setSubmitOnAdjusting(false);
         inputDimSlider3.setValue(100);
-        inputDimSlider3.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        inputDimSlider3.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 inputDimSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -526,13 +529,13 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 4, 0);
         add(jPanel1, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -576,7 +579,7 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         ((TextField) evt.getSource()).selectAll();
     }//GEN-LAST:event_fileNameTFFocusGained
 
-    private void fileNameTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_fileNameTFUserChangeAction
+    private void fileNameTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_fileNameTFUserChangeAction
     {//GEN-HEADEREND:event_fileNameTFUserChangeAction
         String filenamesJoined = fileNameTF.getText();
         String[] filenames = filenamesJoined.split("\\" + File.pathSeparatorChar);
@@ -587,33 +590,33 @@ public class ReadRawComputeUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_fileNameTFUserChangeAction
 
-    private void typeCBUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_typeCBUserChangeAction
+    private void typeCBUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_typeCBUserChangeAction
     {//GEN-HEADEREND:event_typeCBUserChangeAction
         parameters.set(NUMBER_TYPE, (NumberType) typeCB.getSelectedItem());
     }//GEN-LAST:event_typeCBUserChangeAction
 
-    private void endianCBUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_endianCBUserChangeAction
+    private void endianCBUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_endianCBUserChangeAction
     {//GEN-HEADEREND:event_endianCBUserChangeAction
         parameters.set(ENDIANNESS, (Endianness) endianCB.getSelectedItem());
     }//GEN-LAST:event_endianCBUserChangeAction
 
-    private void alignmentTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_alignmentTFUserChangeAction
+    private void alignmentTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_alignmentTFUserChangeAction
     {//GEN-HEADEREND:event_alignmentTFUserChangeAction
         parameters.set(IN_FILE_ALIGNMENT, (long) alignmentTF.getValue());
     }//GEN-LAST:event_alignmentTFUserChangeAction
 
-    private void dimRBUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_dimRBUserChangeAction
+    private void dimRBUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_dimRBUserChangeAction
     {//GEN-HEADEREND:event_dimRBUserChangeAction
         parameters.set(NUMBER_OF_DIMENSIONS, dim1DRB.isSelected() ? 1 : dim2DRB.isSelected() ? 2 : 3);
         updateSliderVisibility();
     }//GEN-LAST:event_dimRBUserChangeAction
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
+    private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
-    private void inputDimSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_inputDimSliderUserChangeAction
+    private void inputDimSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_inputDimSliderUserChangeAction
     {//GEN-HEADEREND:event_inputDimSliderUserChangeAction
         parameters.set(DATA_DIMS, new long[]{(int) inputDimSlider1.getValue(), (int) inputDimSlider2.getValue(), (int) inputDimSlider3.getValue()});
     }//GEN-LAST:event_inputDimSliderUserChangeAction
@@ -621,25 +624,25 @@ public class ReadRawComputeUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel alignmentLabel;
-    private pl.edu.icm.visnow.gui.components.NumericTextField alignmentTF;
+    private org.visnow.vn.gui.components.NumericTextField alignmentTF;
     private javax.swing.JButton browseButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim1DRB;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim2DRB;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim3DRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim1DRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim2DRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim3DRB;
     private javax.swing.ButtonGroup dimensionsButtonGroup;
     private javax.swing.JPanel dimensionsPanel;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox endianCB;
+    private org.visnow.vn.gui.swingwrappers.ComboBox endianCB;
     private javax.swing.JLabel endianLabel;
     private javax.swing.JPanel endianPanel;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField fileNameTF;
+    private org.visnow.vn.gui.swingwrappers.TextField fileNameTF;
     private javax.swing.JPanel filePanel;
     private javax.swing.JLabel fileSizeLabel;
     private javax.swing.JPanel fileSizePanel;
     private javax.swing.JLabel fileSizeValueLabel;
     private javax.swing.Box.Filler filler1;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider inputDimSlider1;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider inputDimSlider2;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider inputDimSlider3;
+    private org.visnow.vn.gui.widgets.ExtendedSlider inputDimSlider1;
+    private org.visnow.vn.gui.widgets.ExtendedSlider inputDimSlider2;
+    private org.visnow.vn.gui.widgets.ExtendedSlider inputDimSlider3;
     private javax.swing.JPanel inputPanel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -648,14 +651,14 @@ public class ReadRawComputeUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.ButtonGroup multipleFilesButtonGroup;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader sectionHeader1;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader sectionHeader2;
+    private org.visnow.vn.gui.widgets.RunButton runButton;
+    private org.visnow.vn.gui.widgets.SectionHeader sectionHeader1;
+    private org.visnow.vn.gui.widgets.SectionHeader sectionHeader2;
     private javax.swing.JPanel skipBytesPanel;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox typeCB;
+    private org.visnow.vn.gui.swingwrappers.ComboBox typeCB;
     private javax.swing.JLabel typeLabel;
     private javax.swing.JPanel typePanel;
-    private pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer1;
+    private org.visnow.vn.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer1;
     private javax.swing.JPanel xPanel;
     private javax.swing.JPanel yPanel;
     private javax.swing.JPanel zPanel;

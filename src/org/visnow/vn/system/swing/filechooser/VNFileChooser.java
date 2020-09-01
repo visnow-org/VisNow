@@ -1,42 +1,45 @@
-///<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.system.swing.filechooser;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.system.swing.filechooser;
 
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -59,8 +62,8 @@ import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import pl.edu.icm.visnow.system.config.FavoriteFolder;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.vn.system.config.FavoriteFolder;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -102,27 +105,27 @@ public class VNFileChooser extends javax.swing.JPanel
     //<editor-fold defaultstate="collapsed" desc=" [FSVAR] Icons ">
     private final static Icon NEWFOLDER
         = javax.swing.plaf.metal.MetalIconFactory.getFileChooserNewFolderIcon();
-    //new ImageIcon(VNFileChooser.class.getResource("/pl/edu/icm/visnow/gui/icons/chooser/new.png"));
+    //new ImageIcon(VNFileChooser.class.getResource("/org/visnow/vn/gui/icons/chooser/new.png"));
     private final static Icon UP
         = javax.swing.plaf.metal.MetalIconFactory.getFileChooserUpFolderIcon();
-    //new ImageIcon(VNFileChooser.class.getResource("/pl/edu/icm/visnow/gui/icons/chooser/up.png"));
+    //new ImageIcon(VNFileChooser.class.getResource("/org/visnow/vn/gui/icons/chooser/up.png"));
     private final static Icon TREE
         = javax.swing.plaf.metal.MetalIconFactory.getFileChooserListViewIcon();
     //javax.swing.plaf.metal.MetalIconFactory.getTreeControlIcon(true);
-    //new ImageIcon(VNFileChooser.class.getResource("/pl/edu/icm/visnow/gui/icons/chooser/jtreex.png"));
+    //new ImageIcon(VNFileChooser.class.getResource("/org/visnow/vn/gui/icons/chooser/jtreex.png"));
     private final static Icon FOLDERS
         = //javax.swing.plaf.metal.MetalIconFactory.
         //javax.swing.plaf.metal.MetalIconFactory.get
-        new ImageIcon(VNFileChooser.class.getResource("/pl/edu/icm/visnow/gui/icons/chooser/folders.png"));
+        new ImageIcon(VNFileChooser.class.getResource("/org/visnow/vn/gui/icons/chooser/folders.png"));
     private final static Icon ADDFOLDER
-        = new ImageIcon(VNFileChooser.class.getResource("/pl/edu/icm/visnow/gui/icons/chooser/addfolder.png"));
+        = new ImageIcon(VNFileChooser.class.getResource("/org/visnow/vn/gui/icons/chooser/addfolder.png"));
     private final static Icon PREFERENCES
-        = new ImageIcon(VNFileChooser.class.getResource("/pl/edu/icm/visnow/gui/icons/chooser/preferences.png"));
+        = new ImageIcon(VNFileChooser.class.getResource("/org/visnow/vn/gui/icons/chooser/preferences.png"));
     private final static Icon HIDDEN
         = javax.swing.plaf.metal.MetalIconFactory.getFileChooserDetailViewIcon();
-    //new ImageIcon(VNFileChooser.class.getResource("/pl/edu/icm/visnow/gui/icons/chooser/hidden.png"));
+    //new ImageIcon(VNFileChooser.class.getResource("/org/visnow/vn/gui/icons/chooser/hidden.png"));
     private final static Icon NOHIDDEN
-        = new ImageIcon(VNFileChooser.class.getResource("/pl/edu/icm/visnow/gui/icons/chooser/nohidden.png"));
+        = new ImageIcon(VNFileChooser.class.getResource("/org/visnow/vn/gui/icons/chooser/nohidden.png"));
     //</editor-fold>
 
     //<editor-fold defaultstate="collapsed" desc=" [FSVAR] Comparator ">
@@ -407,7 +410,7 @@ public class VNFileChooser extends javax.swing.JPanel
         newButton = new javax.swing.JButton();
         hiddenFilesInListToggle = new javax.swing.JToggleButton();
         jPanel4 = new javax.swing.JPanel();
-        pathList = new pl.edu.icm.visnow.system.swing.filechooser.ButtonList();
+        pathList = new org.visnow.vn.system.swing.filechooser.ButtonList();
         rightKPanel = new javax.swing.JPanel();
         previewPanel = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
@@ -430,7 +433,7 @@ public class VNFileChooser extends javax.swing.JPanel
         optionsButton = new javax.swing.JButton();
         addToFavoritesButton = new javax.swing.JButton();
         treePanel = new javax.swing.JPanel();
-        treeBrowser = new pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser();
+        treeBrowser = new org.visnow.vn.system.swing.filechooser.TreeBrowser();
         treeHiddenFoldersToggleButton = new javax.swing.JToggleButton();
         jPanel3 = new javax.swing.JPanel();
         favoriteToggle = new javax.swing.JToggleButton();
@@ -1188,13 +1191,13 @@ public class VNFileChooser extends javax.swing.JPanel
     private javax.swing.JButton newButton;
     private javax.swing.JButton okButton;
     private javax.swing.JButton optionsButton;
-    private pl.edu.icm.visnow.system.swing.filechooser.ButtonList pathList;
+    private org.visnow.vn.system.swing.filechooser.ButtonList pathList;
     private javax.swing.JPanel previewPanel;
     private javax.swing.JLabel recentLabel;
     private javax.swing.JList recentList;
     private javax.swing.JScrollPane recentScrollPane;
     private javax.swing.JPanel rightKPanel;
-    private pl.edu.icm.visnow.system.swing.filechooser.TreeBrowser treeBrowser;
+    private org.visnow.vn.system.swing.filechooser.TreeBrowser treeBrowser;
     private javax.swing.JToggleButton treeHiddenFoldersToggleButton;
     private javax.swing.JPanel treePanel;
     private javax.swing.JToggleButton treeToggle;

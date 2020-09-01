@@ -1,43 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-
-package pl.edu.icm.visnow.geometries.viewer3d.controls;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.geometries.viewer3d.controls;
 
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
@@ -62,16 +64,16 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreePath;
 import org.jogamp.vecmath.Color3f;
-import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
-import pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.LightColorEditor;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
-import pl.edu.icm.visnow.geometries.viewer3d.lights.EditableAmbientLight;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
-import pl.edu.icm.visnow.geometries.viewer3d.MoviesManager.MovieFrame;
+import org.visnow.vn.geometries.viewer3d.Display3DPanel;
+import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightColorEditor;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import org.visnow.vn.geometries.viewer3d.lights.EditableAmbientLight;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.filechooser.VNFileChooser;
+import org.visnow.vn.geometries.viewer3d.MoviesManager.MovieFrame;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.visnow.geometries.viewer3d.UnitVect;
+import org.visnow.vn.geometries.viewer3d.UnitVect;
 
 /**
  *
@@ -191,46 +193,46 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         jPanel7 = new javax.swing.JPanel();
         moveCameraButton = new javax.swing.JToggleButton();
         jPanel14 = new javax.swing.JPanel();
-        backgroundColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        backgroundColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         bgrColorButton = new javax.swing.JRadioButton();
         bgrGradButton = new javax.swing.JRadioButton();
         bgrImageButton = new javax.swing.JRadioButton();
-        backgroundColorEditor1 = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        backgroundColorEditor1 = new org.visnow.vn.gui.widgets.ColorEditor();
         bgrImageReadButton = new javax.swing.JButton();
-        backgroundColorEditor2 = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        backgroundColorEditor2 = new org.visnow.vn.gui.widgets.ColorEditor();
         resetButton = new javax.swing.JButton();
         dispToggle = new javax.swing.JToggleButton();
         stereoToggle = new javax.swing.JToggleButton();
         lockViewButton = new javax.swing.JToggleButton();
         fullScreenToggle = new javax.swing.JToggleButton();
         jPanel9 = new javax.swing.JPanel();
-        fogRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
+        fogRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         depthCueBox = new javax.swing.JCheckBox();
         fovSlider = new javax.swing.JSlider();
         pick3DBox = new javax.swing.JCheckBox();
         axesSizeSlider = new javax.swing.JSlider();
         orientGlyphType = new javax.swing.JComboBox();
         jPanel11 = new javax.swing.JPanel();
-        clipRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        clipRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         clipBox = new javax.swing.JCheckBox();
         titleAnnoPanel = new javax.swing.JPanel();
-        titleEditor = new pl.edu.icm.visnow.geometries.viewer3d.controls.TitleEditorPanel();
+        titleEditor = new org.visnow.vn.geometries.viewer3d.controls.TitleEditorPanel();
         lightEditorPanel = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         ambientToggle = new javax.swing.JCheckBox();
         jPanel13 = new javax.swing.JPanel();
-        directionalLightsEditorPanel = new pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel();
-        pointLightsEditorPanel = new pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel();
+        directionalLightsEditorPanel = new org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel();
+        pointLightsEditorPanel = new org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel();
         clipEditorPanel = new javax.swing.JPanel();
-        clipPlanesUI = new pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor.ClipPlanesUI();
+        clipPlanesUI = new org.visnow.vn.geometries.viewer3d.controls.clip_editor.ClipPlanesUI();
         animationPanel = new javax.swing.JPanel();
         animateToggle = new javax.swing.JToggleButton();
         allReset = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
-        xyRotSlider = new pl.edu.icm.visnow.gui.widgets.DoubleSlider();
+        xyRotSlider = new org.visnow.vn.gui.widgets.DoubleSlider();
         jPanel6 = new javax.swing.JPanel();
-        xyTransSlider = new pl.edu.icm.visnow.gui.widgets.DoubleSlider();
+        xyTransSlider = new org.visnow.vn.gui.widgets.DoubleSlider();
         jPanel12 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         zRotSlider = new javax.swing.JSlider();
@@ -248,7 +250,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         widthLabel = new javax.swing.JLabel();
         heightLabel = new javax.swing.JLabel();
         useWindowSizeCB = new javax.swing.JCheckBox();
-        movieCreationPanel = new pl.edu.icm.visnow.geometries.viewer3d.controls.MovieCreationPanel();
+        movieCreationPanel = new org.visnow.vn.geometries.viewer3d.controls.MovieCreationPanel();
         jLabel2 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         j3dDebugPanel = new javax.swing.JPanel();
@@ -257,7 +259,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         cameraPathControlPanel = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         createCameraButton = new javax.swing.JButton();
-        cameraFoVSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        cameraFoVSlider = new org.visnow.vn.gui.widgets.EnhancedIntSlider();
         cameraLight = new javax.swing.JCheckBox();
         grabFrameButton = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
@@ -265,7 +267,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         removeSelectedFramesButton = new javax.swing.JButton();
         createCameraTrajectorieButton = new javax.swing.JButton();
         isTrajectoryClosedCheckbox = new javax.swing.JCheckBox();
-        knotsNumberSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        knotsNumberSlider = new org.visnow.vn.gui.widgets.EnhancedIntSlider();
 
         setMinimumSize(new java.awt.Dimension(220, 500));
         setOpaque(false);
@@ -1859,28 +1861,28 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JPanel animationPanel;
     private javax.swing.JPanel appearanceControlPanel;
     private javax.swing.JSlider axesSizeSlider;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor backgroundColorEditor;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor backgroundColorEditor1;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor backgroundColorEditor2;
+    private org.visnow.vn.gui.widgets.ColorEditor backgroundColorEditor;
+    private org.visnow.vn.gui.widgets.ColorEditor backgroundColorEditor1;
+    private org.visnow.vn.gui.widgets.ColorEditor backgroundColorEditor2;
     private javax.swing.JRadioButton bgrColorButton;
     private javax.swing.JRadioButton bgrGradButton;
     private javax.swing.JRadioButton bgrImageButton;
     private javax.swing.JButton bgrImageReadButton;
     private javax.swing.ButtonGroup buttonGroup1;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider cameraFoVSlider;
+    private org.visnow.vn.gui.widgets.EnhancedIntSlider cameraFoVSlider;
     private javax.swing.JCheckBox cameraLight;
     private javax.swing.JPanel cameraPathControlPanel;
     private javax.swing.JCheckBox clipBox;
     private javax.swing.JPanel clipEditorPanel;
-    private pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor.ClipPlanesUI clipPlanesUI;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider clipRangeSlider;
+    private org.visnow.vn.geometries.viewer3d.controls.clip_editor.ClipPlanesUI clipPlanesUI;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider clipRangeSlider;
     private javax.swing.JButton createCameraButton;
     private javax.swing.JButton createCameraTrajectorieButton;
     private javax.swing.JCheckBox depthCueBox;
-    private pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel directionalLightsEditorPanel;
+    private org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel directionalLightsEditorPanel;
     private javax.swing.JToggleButton dispToggle;
     private javax.swing.JTabbedPane editorsPane;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider fogRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider fogRangeSlider;
     private javax.swing.JSlider fovSlider;
     private javax.swing.JToggleButton fullScreenToggle;
     private javax.swing.JButton grabFrameButton;
@@ -1908,17 +1910,17 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JList keyFrameList;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider knotsNumberSlider;
+    private org.visnow.vn.gui.widgets.EnhancedIntSlider knotsNumberSlider;
     private javax.swing.JPanel lightEditorPanel;
     private javax.swing.JToggleButton lockViewButton;
     private javax.swing.JSlider mouseRotationSensitivitySlider;
     private javax.swing.JSlider mouseTranslationSensitivitySlider;
     private javax.swing.JSlider mouseWheelSensitivitySlider;
     private javax.swing.JToggleButton moveCameraButton;
-    private pl.edu.icm.visnow.geometries.viewer3d.controls.MovieCreationPanel movieCreationPanel;
+    private org.visnow.vn.geometries.viewer3d.controls.MovieCreationPanel movieCreationPanel;
     private javax.swing.JComboBox orientGlyphType;
     private javax.swing.JCheckBox pick3DBox;
-    private pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel pointLightsEditorPanel;
+    private org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel pointLightsEditorPanel;
     private javax.swing.JButton removeSelectedFramesButton;
     private javax.swing.JButton resetButton;
     private javax.swing.JButton resetRotationButton;
@@ -1928,12 +1930,12 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JSlider stereoSeparationSlider;
     private javax.swing.JToggleButton stereoToggle;
     private javax.swing.JPanel titleAnnoPanel;
-    private pl.edu.icm.visnow.geometries.viewer3d.controls.TitleEditorPanel titleEditor;
+    private org.visnow.vn.geometries.viewer3d.controls.TitleEditorPanel titleEditor;
     private javax.swing.JCheckBox useWindowSizeCB;
     private javax.swing.JLabel widthLabel;
     private javax.swing.JTextField widthTF;
-    private pl.edu.icm.visnow.gui.widgets.DoubleSlider xyRotSlider;
-    private pl.edu.icm.visnow.gui.widgets.DoubleSlider xyTransSlider;
+    private org.visnow.vn.gui.widgets.DoubleSlider xyRotSlider;
+    private org.visnow.vn.gui.widgets.DoubleSlider xyTransSlider;
     private javax.swing.JButton zRotReset;
     private javax.swing.JSlider zRotSlider;
     private javax.swing.JButton zTransReset;

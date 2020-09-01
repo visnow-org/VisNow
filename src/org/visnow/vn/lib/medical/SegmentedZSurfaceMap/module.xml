@@ -2,7 +2,7 @@
 
 <module name="segmented vessel map" class="ZSurfaceMap">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="REGULAR" value="true"/>
                 <param name="AFFINE" value="true"/>
@@ -11,7 +11,7 @@
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="1"/>
                 <param name="AFFINE" value="true"/>

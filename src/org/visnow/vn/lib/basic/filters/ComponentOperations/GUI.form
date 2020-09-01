@@ -426,7 +426,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
               <SubComponents>
-                <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="addToMaskRadioButton">
+                <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="addToMaskRadioButton">
                   <Properties>
                     <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                       <ComponentRef name="maskButtonGroup"/>
@@ -434,7 +434,7 @@
                     <Property name="text" type="java.lang.String" value="add to mask"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="addToMaskRadioButtonUserChangeAction"/>
+                    <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="addToMaskRadioButtonUserChangeAction"/>
                   </Events>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -442,7 +442,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="replaceMaskRadioButton">
+                <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="replaceMaskRadioButton">
                   <Properties>
                     <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                       <ComponentRef name="maskButtonGroup"/>
@@ -450,7 +450,7 @@
                     <Property name="text" type="java.lang.String" value="replace mask"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="replaceMaskRadioButtonUserChangeAction"/>
+                    <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="replaceMaskRadioButtonUserChangeAction"/>
                   </Events>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -458,7 +458,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="pl.edu.icm.visnow.lib.gui.DataComponentSelector" name="maskComponentSelector">
+                <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="maskComponentSelector">
                   <Events>
                     <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="maskComponentSelectorStateChanged"/>
                   </Events>
@@ -468,7 +468,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="maskRangeSlider">
+                <Component class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="maskRangeSlider">
                   <Events>
                     <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="maskRangeSliderStateChanged"/>
                   </Events>
@@ -580,7 +580,7 @@
 
                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
                           <SubComponents>
-                            <Component class="pl.edu.icm.visnow.lib.gui.DataComponentSelector" name="xComponentSelector">
+                            <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="xComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
@@ -615,7 +615,7 @@
 
                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
                           <SubComponents>
-                            <Component class="pl.edu.icm.visnow.lib.gui.DataComponentSelector" name="yComponentSelector">
+                            <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="yComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
@@ -650,7 +650,7 @@
 
                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
                           <SubComponents>
-                            <Component class="pl.edu.icm.visnow.lib.gui.DataComponentSelector" name="zComponentSelector">
+                            <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="zComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
@@ -706,7 +706,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="xScaleField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xScaleField">
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="xScaleFieldActionPerformed"/>
                           </Events>
@@ -716,7 +716,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="xShiftField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
                           </Properties>
@@ -729,7 +729,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="yScaleField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yScaleField">
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="yScaleFieldActionPerformed"/>
                           </Events>
@@ -778,7 +778,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="yShiftField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
                           </Properties>
@@ -791,7 +791,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="zScaleField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zScaleField">
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="zScaleFieldActionPerformed"/>
                           </Events>
@@ -801,7 +801,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="zShiftField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
                           </Properties>
@@ -827,7 +827,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="xVarShiftField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
                           </Properties>
@@ -853,7 +853,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="yVarShiftField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
                           </Properties>
@@ -879,7 +879,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="zVarShiftField">
+                        <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
                           </Properties>
@@ -900,9 +900,9 @@
             </Container>
           </SubComponents>
         </Container>
-        <Component class="pl.edu.icm.visnow.gui.widgets.RunButton" name="runButton1">
+        <Component class="org.visnow.vn.gui.widgets.RunButton" name="runButton1">
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="runButton1UserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="runButton1UserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">

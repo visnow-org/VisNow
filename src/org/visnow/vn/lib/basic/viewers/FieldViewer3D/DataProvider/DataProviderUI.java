@@ -1,51 +1,53 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider;
 
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
-import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.jscic.DataContainerSchema;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GlobalParams;
+import org.visnow.jscic.RegularField;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
+import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.jscic.DataContainerSchema;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.GlobalParams;
 
 /**
  *
@@ -265,18 +267,18 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
         java.awt.GridBagConstraints gridBagConstraints;
 
         topPanel = new javax.swing.JPanel();
-        componentColormappingPanel1 = new pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel();
+        componentColormappingPanel1 = new org.visnow.vn.geometries.gui.ComponentColormappingPanel();
         overlayPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         overlaySlider = new javax.swing.JSlider();
         dataOverlayCB = new javax.swing.JCheckBox();
-        overlayComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        overlayRange = new pl.edu.icm.visnow.lib.gui.LowUpMappingUI();
+        overlayComponentSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
+        overlayRange = new org.visnow.vn.lib.gui.LowUpMappingUI();
         invertOverlayCB = new javax.swing.JCheckBox();
         maskOverlayCB = new javax.swing.JCheckBox();
         jPanel3 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        overlayColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        overlayColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         slicesPanel = new javax.swing.JPanel();
         xPanel = new javax.swing.JPanel();
         xSlider = new javax.swing.JSlider();
@@ -676,17 +678,17 @@ public class DataProviderUI extends javax.swing.JPanel implements DataProviderPa
     }//GEN-LAST:event_overlayColorEditorStateChanged
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel componentColormappingPanel1;
+    private org.visnow.vn.geometries.gui.ComponentColormappingPanel componentColormappingPanel1;
     private javax.swing.JCheckBox dataOverlayCB;
     private javax.swing.JCheckBox invertOverlayCB;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JCheckBox maskOverlayCB;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor overlayColorEditor;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector overlayComponentSelector;
+    private org.visnow.vn.gui.widgets.ColorEditor overlayColorEditor;
+    private org.visnow.vn.lib.gui.DataComponentSelector overlayComponentSelector;
     private javax.swing.JPanel overlayPanel;
-    private pl.edu.icm.visnow.lib.gui.LowUpMappingUI overlayRange;
+    private org.visnow.vn.lib.gui.LowUpMappingUI overlayRange;
     private javax.swing.JSlider overlaySlider;
     private javax.swing.JPanel slicesPanel;
     private javax.swing.JPanel topPanel;

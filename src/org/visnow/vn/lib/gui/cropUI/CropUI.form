@@ -33,7 +33,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="xCropSlider">
+    <Component class="org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="xCropSlider">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="null"/>
@@ -48,7 +48,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="yCropSlider">
+    <Component class="org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="yCropSlider">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="null"/>
@@ -63,7 +63,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="zCropSlider">
+    <Component class="org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="zCropSlider">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="null"/>

@@ -2,7 +2,7 @@
 
 <module name="volume renderer" class="VolumeRenderer">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <description value="Input for volume data to render"/>
             <acceptor>
                 <param name="TRUENSPACE" value="3"/>
@@ -11,7 +11,7 @@
         </input>
     </inputs>
     <outputs>
-        <output name="croppedField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="croppedField" type="org.visnow.vn.lib.types.VNRegularField">
             <description value="Output of cropped field"/>
             <schema>
                 <param name="NDIMS" value="3"/>

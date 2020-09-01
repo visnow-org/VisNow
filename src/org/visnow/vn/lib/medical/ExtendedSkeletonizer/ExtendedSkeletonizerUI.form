@@ -28,7 +28,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.lib.basic.mappers.Skeletonizer.GUI" name="skeletonizerGUI">
+    <Component class="org.visnow.vn.lib.basic.mappers.Skeletonizer.GUI" name="skeletonizerGUI">
       <Properties>
         <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[250, 560]"/>
@@ -75,7 +75,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="extentsSlider">
+        <Component class="org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="extentsSlider">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -124,7 +124,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.ExtendedSlider" name="radiusSlider">
+        <Component class="org.visnow.vn.gui.widgets.ExtendedSlider" name="radiusSlider">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -133,7 +133,7 @@
                 </TitledBorder>
               </Border>
             </Property>
-            <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="FLOAT"/>
             </Property>
             <Property name="max" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -142,7 +142,7 @@
             <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
               <Connection code="1" type="code"/>
             </Property>
-            <Property name="scaleType" type="pl.edu.icm.visnow.gui.widgets.ExtendedSlider$ScaleType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="scaleType" type="org.visnow.vn.gui.widgets.ExtendedSlider$ScaleType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="LOGARITHMIC"/>
             </Property>
             <Property name="value" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">

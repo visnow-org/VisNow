@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.system.main;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.system.main;
 
 import java.awt.*;
 import java.io.*;
@@ -72,30 +75,30 @@ import static jcuda.driver.JCudaDriver.*;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.apache.log4j.PropertyConfigurator;
-import pl.edu.icm.jlargearrays.ConcurrencyUtils;
-import pl.edu.icm.visnow.application.application.Application;
-import pl.edu.icm.visnow.engine.core.ModuleCore;
-import pl.edu.icm.visnow.engine.error.Displayer;
-import pl.edu.icm.visnow.engine.exception.VNOuterIOException;
-import pl.edu.icm.visnow.engine.exception.VNSystemException;
-import pl.edu.icm.visnow.engine.library.LibraryCore;
-import pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField;
-import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.system.config.MainConfig;
-import pl.edu.icm.visnow.system.framework.MainWindow;
-import pl.edu.icm.visnow.system.framework.ScreenInfo;
-import pl.edu.icm.visnow.system.libraries.AttachWizard;
-import pl.edu.icm.visnow.system.libraries.MainLibraries;
-import pl.edu.icm.visnow.system.swing.UIStyle;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessageDispatcher;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessageListener;
+import org.visnow.jlargearrays.ConcurrencyUtils;
+import org.visnow.vn.application.application.Application;
+import org.visnow.vn.engine.core.ModuleCore;
+import org.visnow.vn.engine.error.Displayer;
+import org.visnow.vn.engine.exception.VNOuterIOException;
+import org.visnow.vn.engine.exception.VNSystemException;
+import org.visnow.vn.engine.library.LibraryCore;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.ReadVisNowField;
+import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.system.config.MainConfig;
+import org.visnow.vn.system.framework.MainWindow;
+import org.visnow.vn.system.framework.ScreenInfo;
+import org.visnow.vn.system.libraries.AttachWizard;
+import org.visnow.vn.system.libraries.MainLibraries;
+import org.visnow.vn.system.swing.UIStyle;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
+import org.visnow.vn.system.utils.usermessage.UserMessageDispatcher;
+import org.visnow.vn.system.utils.usermessage.UserMessageListener;
 
 public class VisNow {
 
     private static final Logger LOGGER = Logger.getLogger(VisNow.class);
-    public final static String MAIN_CLASS_NAME = "pl.edu.icm.visnow.system.main.VisNow";
+    public final static String MAIN_CLASS_NAME = "org.visnow.vn.system.main.VisNow";
     public final static String TITLE = "VisNow";
     public final static String CONFIG_DIR = ".visnow";
     public final static String CONFIG_VERSION = "0.77";
@@ -721,7 +724,7 @@ public class VisNow {
                             if (arg.endsWith(".vnf") || arg.endsWith(".VNF") || arg.endsWith(".vns") || arg.endsWith(".VNS")) {
                                 //TODO: WARNING: this will be causing problems with thread lockup, ModuleAdder should be used instead of addModuleByName - problem how to set parameter after module instanced?
                                 app.addModuleByName("VisNow field reader",
-                                        "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField",
+                                        "org.visnow.vn.lib.basic.readers.ReadVisNowField.ReadVisNowField",
                                         new Point(100, 20));
                                 ReadVisNowField reader = (ReadVisNowField) app.getEngine().getModule("VisNow field reader").getCore();
                                 reader.getParameters().setValue("File name", arg);
@@ -1260,12 +1263,12 @@ public class VisNow {
     }
 
     public static String getIconPath() {
-        //return "/pl/edu/icm/visnow/gui/icons/vn.png";
-        return "/pl/edu/icm/visnow/gui/icons/big/visnow.png";
+        //return "/org/visnow/vn/gui/icons/vn.png";
+        return "/org/visnow/vn/gui/icons/big/visnow.png";
     }
 
     public static String getIcon512Path() {
-        return "/pl/edu/icm/visnow/gui/icons/vn.png";
+        return "/org/visnow/vn/gui/icons/vn.png";
     }
     
     //<editor-fold defaultstate="collapsed" desc=" **SPLASH** ">

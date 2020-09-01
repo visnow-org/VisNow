@@ -2,7 +2,7 @@
 
 <module name="line slice" class="LineSlice">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="3"/>
             </acceptor>
@@ -12,7 +12,7 @@
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
         </output>
         <geometryOutput/>
     </outputs>    

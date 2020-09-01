@@ -48,7 +48,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JSplitPaneSupportLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel" name="topLeftViewPanel">
+            <Component class="org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel" name="topLeftViewPanel">
               <Properties>
                 <Property name="name" type="java.lang.String" value="Top Left" noResource="true"/>
               </Properties>
@@ -58,7 +58,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel" name="bottomLeftViewPanel">
+            <Component class="org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel" name="bottomLeftViewPanel">
               <Properties>
                 <Property name="name" type="java.lang.String" value="Bottom Left" noResource="true"/>
               </Properties>
@@ -86,7 +86,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JSplitPaneSupportLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel" name="topRightViewPanel">
+            <Component class="org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel" name="topRightViewPanel">
               <Properties>
                 <Property name="name" type="java.lang.String" value="Top Right" noResource="true"/>
               </Properties>
@@ -96,7 +96,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel" name="bottomRightViewPanel">
+            <Component class="org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel" name="bottomRightViewPanel">
               <Properties>
                 <Property name="name" type="java.lang.String" value="Bottom Right" noResource="true"/>
               </Properties>

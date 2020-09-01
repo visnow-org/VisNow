@@ -1,43 +1,48 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.Trajectories;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.mappers.Trajectories;
 
 import javax.swing.JPanel;
-import pl.edu.icm.jscic.Field;
+import org.visnow.jscic.Field;
 
 /**
  *
@@ -72,8 +77,8 @@ public class GUI extends JPanel
         buttonGroup1 = new javax.swing.ButtonGroup();
         buttonGroup2 = new javax.swing.ButtonGroup();
         buttonGroup3 = new javax.swing.ButtonGroup();
-        frameRangeSlider = new pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider();
-        nTrajectoriesSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        frameRangeSlider = new org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider();
+        nTrajectoriesSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jPanel1 = new javax.swing.JPanel();
 
         setRequestFocusEnabled(false);
@@ -100,16 +105,16 @@ public class GUI extends JPanel
         nTrajectoriesSlider.setGlobalMin(1);
         nTrajectoriesSlider.setMax(1000000);
         nTrajectoriesSlider.setMin(1);
-        nTrajectoriesSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        nTrajectoriesSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         nTrajectoriesSlider.setValue(1000
         );
         nTrajectoriesSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("displayed trajectories "));
-        nTrajectoriesSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        nTrajectoriesSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 nTrajectoriesSliderUserAction(evt);
             }
@@ -134,7 +139,7 @@ public class GUI extends JPanel
         }
     }//GEN-LAST:event_frameRangeSliderStateChanged
 
-    private void nTrajectoriesSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_nTrajectoriesSliderUserAction
+    private void nTrajectoriesSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_nTrajectoriesSliderUserAction
     {//GEN-HEADEREND:event_nTrajectoriesSliderUserAction
         if (!nTrajectoriesSlider.isAdjusting())
             params.setPreferredSize(nTrajectoriesSlider.getValue().intValue());
@@ -160,9 +165,9 @@ public class GUI extends JPanel
     public javax.swing.ButtonGroup buttonGroup1;
     public javax.swing.ButtonGroup buttonGroup2;
     public javax.swing.ButtonGroup buttonGroup3;
-    public pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider frameRangeSlider;
+    public org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider frameRangeSlider;
     public javax.swing.JPanel jPanel1;
-    public pl.edu.icm.visnow.gui.widgets.ExtendedSlider nTrajectoriesSlider;
+    public org.visnow.vn.gui.widgets.ExtendedSlider nTrajectoriesSlider;
     // End of variables declaration//GEN-END:variables
     private void updateGUI()
     {

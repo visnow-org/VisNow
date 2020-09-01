@@ -40,7 +40,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel" name="componentColormappingPanel1">
+        <Component class="org.visnow.vn.geometries.gui.ComponentColormappingPanel" name="componentColormappingPanel1">
           <Properties>
             <Property name="enabled" type="boolean" value="false"/>
           </Properties>
@@ -112,7 +112,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.lib.gui.DataComponentSelector" name="overlayComponentSelector">
+        <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="overlayComponentSelector">
           <Properties>
             <Property name="enabled" type="boolean" value="false"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -125,7 +125,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.lib.gui.LowUpMappingUI" name="overlayRange">
+        <Component class="org.visnow.vn.lib.gui.LowUpMappingUI" name="overlayRange">
           <Properties>
             <Property name="enabled" type="boolean" value="false"/>
             <Property name="title" type="java.lang.String" value="threshold range"/>
@@ -184,7 +184,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="overlayColorEditor">
+            <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="overlayColorEditor">
               <Properties>
                 <Property name="enabled" type="boolean" value="false"/>
                 <Property name="title" type="java.lang.String" value=""/>

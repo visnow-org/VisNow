@@ -63,12 +63,12 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.swingwrappers.TextField" name="fileNameField2">
+    <Component class="org.visnow.vn.gui.swingwrappers.TextField" name="fileNameField2">
       <Properties>
         <Property name="toolTipText" type="java.lang.String" value=""/>
       </Properties>
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="fileNameField2UserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="fileNameField2UserChangeAction"/>
         <EventHandler event="focusGained" listener="java.awt.event.FocusListener" parameters="java.awt.event.FocusEvent" handler="fileNameField2FocusGained"/>
       </Events>
       <Constraints>
@@ -216,36 +216,36 @@
                 <Property name="text" type="java.lang.String" value="x"/>
               </Properties>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="xMinField">
+            <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xMinField">
               <Properties>
                 <Property name="text" type="java.lang.String" value="-1"/>
               </Properties>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="xMaxField">
+            <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xMaxField">
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel12">
               <Properties>
                 <Property name="text" type="java.lang.String" value="y"/>
               </Properties>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="yMinField">
+            <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yMinField">
               <Properties>
                 <Property name="text" type="java.lang.String" value="-1"/>
               </Properties>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="yMaxField">
+            <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yMaxField">
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel13">
               <Properties>
                 <Property name="text" type="java.lang.String" value="z"/>
               </Properties>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="zMinField">
+            <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zMinField">
               <Properties>
                 <Property name="text" type="java.lang.String" value="-1"/>
               </Properties>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.components.FloatFormattedTextField" name="zMaxField">
+            <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zMaxField">
             </Component>
           </SubComponents>
         </Container>

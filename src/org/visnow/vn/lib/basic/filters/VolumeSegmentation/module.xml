@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <module name="volume segmentation" class="VolumeSegmentation">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="3"/>
                 <param name="DATA_TYPE" value="ByteDataArray"/>
@@ -14,7 +14,7 @@
     </inputs>
 
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="3"/>
             </schema>

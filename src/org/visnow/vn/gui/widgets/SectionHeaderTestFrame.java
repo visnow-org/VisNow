@@ -1,7 +1,48 @@
-package pl.edu.icm.visnow.gui.widgets;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.gui.widgets;
 
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -31,7 +72,7 @@ public class SectionHeaderTestFrame extends javax.swing.JFrame
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        sectionHeader1 = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        sectionHeader1 = new org.visnow.vn.gui.widgets.SectionHeader();
         enabledToggleButton = new javax.swing.JToggleButton();
         expandableToggleButton = new javax.swing.JToggleButton();
         showCheckboxToggleButton = new javax.swing.JToggleButton();
@@ -43,13 +84,13 @@ public class SectionHeaderTestFrame extends javax.swing.JFrame
         getContentPane().setLayout(new java.awt.GridBagLayout());
 
         sectionHeader1.setText("Section header 1");
-        sectionHeader1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sectionHeader1.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sectionHeader1UserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -177,7 +218,7 @@ public class SectionHeaderTestFrame extends javax.swing.JFrame
         sectionHeader1.setShowCheckBox(showCheckboxToggleButton.isSelected());
     }//GEN-LAST:event_showCheckboxToggleButtonActionPerformed
 
-    private void sectionHeader1UserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sectionHeader1UserChangeAction
+    private void sectionHeader1UserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sectionHeader1UserChangeAction
     {//GEN-HEADEREND:event_sectionHeader1UserChangeAction
         LOGGER.debug((sectionHeader1.isExpanded() ?  "expanded" : "collapsed") + " " + (sectionHeader1.isSelected() ? "selected" : "deselected") + " EventType: " + evt.getEventType());
     }//GEN-LAST:event_sectionHeader1UserChangeAction
@@ -232,7 +273,7 @@ public class SectionHeaderTestFrame extends javax.swing.JFrame
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JToggleButton enabledToggleButton;
     private javax.swing.JToggleButton expandableToggleButton;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader sectionHeader1;
+    private org.visnow.vn.gui.widgets.SectionHeader sectionHeader1;
     private javax.swing.JToggleButton selectableToggleButton;
     private javax.swing.JToggleButton showCheckboxToggleButton;
     private javax.swing.JToggleButton showIconToggleButton;

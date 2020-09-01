@@ -1,47 +1,52 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.filters.GaussianFilter;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.GaussianFilter;
 
 import javax.swing.JPanel;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.gui.widgets.SectionHeader;
-import static pl.edu.icm.visnow.lib.basic.filters.GaussianFilter.GaussianFilterShared.*;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.gui.widgets.SectionHeader;
+import static org.visnow.vn.lib.basic.filters.GaussianFilter.GaussianFilterShared.*;
 
 /**
  *
@@ -103,16 +108,16 @@ public class GUI extends JPanel
 
         jLabel3 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
-        sigmaSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        sigmaSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jPanel1 = new javax.swing.JPanel();
         highPassBox = new javax.swing.JCheckBox();
         absHighBox = new javax.swing.JCheckBox();
-        bandPassHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        bandPassHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         bandPassPanel = new javax.swing.JPanel();
         absBandBox = new javax.swing.JCheckBox();
         sigma1Label = new javax.swing.JLabel();
-        sigma1Slider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        sigma1Slider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
@@ -131,19 +136,19 @@ public class GUI extends JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 8, 0, 0);
         add(jLabel1, gridBagConstraints);
 
-        sigmaSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        sigmaSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         sigmaSlider.setGlobalMin(1e-6);
         sigmaSlider.setMax(30);
         sigmaSlider.setMin(0.1);
-        sigmaSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        sigmaSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         sigmaSlider.setSubmitOnAdjusting(false);
-        sigmaSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sigmaSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sigmaSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -194,12 +199,12 @@ public class GUI extends JPanel
         bandPassHeader.setExpanded(false);
         bandPassHeader.setShowSeparator(false);
         bandPassHeader.setText("Band pass");
-        bandPassHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        bandPassHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 bandPassHeaderUserChangeAction(evt);
             }
@@ -236,20 +241,20 @@ public class GUI extends JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 0, 0);
         bandPassPanel.add(sigma1Label, gridBagConstraints);
 
-        sigma1Slider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        sigma1Slider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         sigma1Slider.setGlobalMin(1e-6);
         sigma1Slider.setMax(30);
         sigma1Slider.setMin(0.1);
-        sigma1Slider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        sigma1Slider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         sigma1Slider.setSubmitOnAdjusting(false);
         sigma1Slider.setEnabled(false);
-        sigma1Slider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sigma1Slider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sigma1SliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -267,12 +272,12 @@ public class GUI extends JPanel
         gridBagConstraints.insets = new java.awt.Insets(8, 4, 0, 0);
         add(bandPassPanel, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
             }
@@ -289,7 +294,7 @@ public class GUI extends JPanel
         add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
+    private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
@@ -307,19 +312,19 @@ public class GUI extends JPanel
         runButton.setPendingIfNoAuto();
     }//GEN-LAST:event_absHighBoxActionPerformed
 
-    private void sigmaSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sigmaSliderUserChangeAction
+    private void sigmaSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sigmaSliderUserChangeAction
     {//GEN-HEADEREND:event_sigmaSliderUserChangeAction
         parameters.set(SIGMA, (Float) sigmaSlider.getValue());
         runButton.setPendingIfNoAuto();
     }//GEN-LAST:event_sigmaSliderUserChangeAction
 
-    private void sigma1SliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sigma1SliderUserChangeAction
+    private void sigma1SliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sigma1SliderUserChangeAction
     {//GEN-HEADEREND:event_sigma1SliderUserChangeAction
         parameters.set(SIGMA1, (Float) sigma1Slider.getValue());
         runButton.setPendingIfNoAuto();
     }//GEN-LAST:event_sigma1SliderUserChangeAction
 
-    private void bandPassHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_bandPassHeaderUserChangeAction
+    private void bandPassHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_bandPassHeaderUserChangeAction
     {//GEN-HEADEREND:event_bandPassHeaderUserChangeAction
         updateSectionPanelVisualState();
         if (evt.getEventType() == SectionHeader.EVENT_CHECKBOX_SWITCHED) {
@@ -338,17 +343,17 @@ public class GUI extends JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox absBandBox;
     private javax.swing.JCheckBox absHighBox;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader bandPassHeader;
+    private org.visnow.vn.gui.widgets.SectionHeader bandPassHeader;
     private javax.swing.JPanel bandPassPanel;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JCheckBox highPassBox;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
+    private org.visnow.vn.gui.widgets.RunButton runButton;
     private javax.swing.JLabel sigma1Label;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider sigma1Slider;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider sigmaSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider sigma1Slider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider sigmaSlider;
     // End of variables declaration//GEN-END:variables
 
 }

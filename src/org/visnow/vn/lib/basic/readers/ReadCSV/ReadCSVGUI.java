@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.readers.ReadCSV;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.readers.ReadCSV;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -52,13 +57,13 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableColumn;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.swingwrappers.TextField;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.gui.widgets.SteppedComboBox;
-import static pl.edu.icm.visnow.lib.basic.readers.ReadCSV.ReadCSVShared.*;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.swingwrappers.TextField;
+import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.gui.widgets.SteppedComboBox;
+import static org.visnow.vn.lib.basic.readers.ReadCSV.ReadCSVShared.*;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  * GUI for CSV reader.
@@ -330,18 +335,18 @@ public class ReadCSVGUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         browsePanel = new javax.swing.JPanel();
-        filePathTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        filePathTF = new org.visnow.vn.gui.swingwrappers.TextField();
         browseButton = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        customSizePanel1 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
-        delimiterTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        customSizePanel1 = new org.visnow.vn.system.swing.CustomSizePanel();
+        delimiterTF = new org.visnow.vn.gui.swingwrappers.TextField();
         autoCB = new javax.swing.JCheckBox();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        customSizePanel2 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
-        rowsToSkipTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
-        runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        customSizePanel2 = new org.visnow.vn.system.swing.CustomSizePanel();
+        rowsToSkipTF = new org.visnow.vn.gui.swingwrappers.TextField();
+        runButton1 = new org.visnow.vn.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jPanel3 = new javax.swing.JPanel();
@@ -351,19 +356,19 @@ public class ReadCSVGUI extends javax.swing.JPanel
         jPanel4 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        customSizePanel3 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
-        columnsToSkipTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        customSizePanel3 = new org.visnow.vn.system.swing.CustomSizePanel();
+        columnsToSkipTF = new org.visnow.vn.gui.swingwrappers.TextField();
         jPanel6 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         action_2DCB = new javax.swing.JComboBox<>();
         jPanel7 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        customSizePanel4 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
-        rowLabelsIndexTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        customSizePanel4 = new org.visnow.vn.system.swing.CustomSizePanel();
+        rowLabelsIndexTF = new org.visnow.vn.gui.swingwrappers.TextField();
         jPanel8 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
-        customSizePanel5 = new pl.edu.icm.visnow.system.swing.CustomSizePanel();
-        columnLabelsIndexTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        customSizePanel5 = new org.visnow.vn.system.swing.CustomSizePanel();
+        columnLabelsIndexTF = new org.visnow.vn.gui.swingwrappers.TextField();
         filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
@@ -371,13 +376,13 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         browsePanel.setLayout(new java.awt.GridBagLayout());
 
-        filePathTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        filePathTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 filePathTFUserAction(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -431,12 +436,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
         delimiterTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         delimiterTF.setEnabled(false);
         delimiterTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        delimiterTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        delimiterTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 delimiterTFUserChangeAction(evt);
             }
@@ -495,12 +500,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
         rowsToSkipTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         rowsToSkipTF.setText("0");
         rowsToSkipTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        rowsToSkipTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        rowsToSkipTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 rowsToSkipTFUserChangeAction(evt);
             }
@@ -529,12 +534,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(jPanel1, gridBagConstraints);
 
-        runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton1.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButton1UserChangeAction(evt);
             }
@@ -645,12 +650,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
         columnsToSkipTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         columnsToSkipTF.setText("0");
         columnsToSkipTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        columnsToSkipTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        columnsToSkipTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 columnsToSkipTFUserChangeAction(evt);
             }
@@ -723,12 +728,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
         rowLabelsIndexTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         rowLabelsIndexTF.setText("0");
         rowLabelsIndexTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        rowLabelsIndexTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        rowLabelsIndexTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 rowLabelsIndexTFUserChangeAction(evt);
             }
@@ -771,12 +776,12 @@ public class ReadCSVGUI extends javax.swing.JPanel
         columnLabelsIndexTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         columnLabelsIndexTF.setText("0");
         columnLabelsIndexTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        columnLabelsIndexTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        columnLabelsIndexTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 columnLabelsIndexTFUserChangeAction(evt);
             }
@@ -834,7 +839,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
         readFirstTwoRowsAndUpdateGUI();
     }//GEN-LAST:event_headerCBActionPerformed
 
-    private void delimiterTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_delimiterTFUserChangeAction
+    private void delimiterTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_delimiterTFUserChangeAction
     {//GEN-HEADEREND:event_delimiterTFUserChangeAction
         parameters.setParameterActive(false);
         parameters.set(FIELD_DELIMITER, delimiterTF.getText());
@@ -847,7 +852,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
         ((TextField) evt.getSource()).selectAll();
     }//GEN-LAST:event_selectAllOnFocus
 
-    private void filePathTFUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_filePathTFUserAction
+    private void filePathTFUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_filePathTFUserAction
     {//GEN-HEADEREND:event_filePathTFUserAction
         if (evt.getEventType() == TextField.EVENT_CHANGE_VALUE || evt.getEventType() == TextField.EVENT_NO_CHANGE_ENTER_KEY) {
             String fileName = filePathTF.getText();
@@ -856,7 +861,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_filePathTFUserAction
 
-    private void runButton1UserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButton1UserChangeAction
+    private void runButton1UserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButton1UserChangeAction
     {//GEN-HEADEREND:event_runButton1UserChangeAction
         updateParameters();
         parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
@@ -877,7 +882,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_autoCBActionPerformed
 
-    private void rowsToSkipTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rowsToSkipTFUserChangeAction
+    private void rowsToSkipTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rowsToSkipTFUserChangeAction
     {//GEN-HEADEREND:event_rowsToSkipTFUserChangeAction
 
         int nRowsToSkip = 0;
@@ -902,7 +907,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
         ((TextField) evt.getSource()).selectAll();
     }//GEN-LAST:event_rowsToSkipTFselectAllOnFocus
 
-    private void columnsToSkipTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_columnsToSkipTFUserChangeAction
+    private void columnsToSkipTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_columnsToSkipTFUserChangeAction
     {//GEN-HEADEREND:event_columnsToSkipTFUserChangeAction
         int nColumnsToSkip = 0;
         try {
@@ -937,7 +942,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
        
     }//GEN-LAST:event_jTabbedPane1StateChanged
 
-    private void rowLabelsIndexTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rowLabelsIndexTFUserChangeAction
+    private void rowLabelsIndexTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rowLabelsIndexTFUserChangeAction
     {//GEN-HEADEREND:event_rowLabelsIndexTFUserChangeAction
         int rowLabelsIndex = 0;
         try {
@@ -960,7 +965,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
         ((TextField) evt.getSource()).selectAll();
     }//GEN-LAST:event_rowLabelsIndexTFselectAllOnFocus
 
-    private void columnLabelsIndexTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_columnLabelsIndexTFUserChangeAction
+    private void columnLabelsIndexTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_columnLabelsIndexTFUserChangeAction
     {//GEN-HEADEREND:event_columnLabelsIndexTFUserChangeAction
          int columnLabelsIndex = 0;
         try {
@@ -989,15 +994,15 @@ public class ReadCSVGUI extends javax.swing.JPanel
     private javax.swing.JCheckBox autoCB;
     private javax.swing.JButton browseButton;
     private javax.swing.JPanel browsePanel;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField columnLabelsIndexTF;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField columnsToSkipTF;
-    private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel1;
-    private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel2;
-    private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel3;
-    private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel4;
-    private pl.edu.icm.visnow.system.swing.CustomSizePanel customSizePanel5;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField delimiterTF;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField filePathTF;
+    private org.visnow.vn.gui.swingwrappers.TextField columnLabelsIndexTF;
+    private org.visnow.vn.gui.swingwrappers.TextField columnsToSkipTF;
+    private org.visnow.vn.system.swing.CustomSizePanel customSizePanel1;
+    private org.visnow.vn.system.swing.CustomSizePanel customSizePanel2;
+    private org.visnow.vn.system.swing.CustomSizePanel customSizePanel3;
+    private org.visnow.vn.system.swing.CustomSizePanel customSizePanel4;
+    private org.visnow.vn.system.swing.CustomSizePanel customSizePanel5;
+    private org.visnow.vn.gui.swingwrappers.TextField delimiterTF;
+    private org.visnow.vn.gui.swingwrappers.TextField filePathTF;
     private javax.swing.Box.Filler filler1;
     private javax.swing.Box.Filler filler3;
     private javax.swing.JCheckBox headerCB;
@@ -1017,9 +1022,9 @@ public class ReadCSVGUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTabbedPane jTabbedPane1;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField rowLabelsIndexTF;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField rowsToSkipTF;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton1;
+    private org.visnow.vn.gui.swingwrappers.TextField rowLabelsIndexTF;
+    private org.visnow.vn.gui.swingwrappers.TextField rowsToSkipTF;
+    private org.visnow.vn.gui.widgets.RunButton runButton1;
     // End of variables declaration//GEN-END:variables
     void activateOpenDialog()
     {

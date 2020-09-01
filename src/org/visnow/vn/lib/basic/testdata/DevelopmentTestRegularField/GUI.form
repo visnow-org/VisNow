@@ -2,7 +2,7 @@
 
 <Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
   <NonVisualComponents>
-    <Container class="pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer" name="myUIStyleFakeInitializer">
+    <Container class="org.visnow.vn.system.swing.UIStyleFakeInitializer" name="myUIStyleFakeInitializer">
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
         <Property name="useNullLayout" type="boolean" value="true"/>
@@ -143,7 +143,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider" name="xDimSlider">
+            <Component class="org.visnow.vn.gui.widgets.EnhancedIntSlider" name="xDimSlider">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -163,7 +163,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider" name="yDimSlider">
+            <Component class="org.visnow.vn.gui.widgets.EnhancedIntSlider" name="yDimSlider">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -183,7 +183,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider" name="zDimSlider">
+            <Component class="org.visnow.vn.gui.widgets.EnhancedIntSlider" name="zDimSlider">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -221,7 +221,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.gui.widgets.WidePopupComboBox" name="firstComponentChooser">
+            <Component class="org.visnow.vn.gui.widgets.WidePopupComboBox" name="firstComponentChooser">
               <Properties>
                 <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                   <Dimension value="[10, 24]"/>
@@ -269,7 +269,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.gui.widgets.WidePopupComboBox" name="geometryChooser">
+            <Component class="org.visnow.vn.gui.widgets.WidePopupComboBox" name="geometryChooser">
               <Properties>
                 <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                   <Dimension value="[10, 24]"/>

@@ -3,15 +3,15 @@
 <module name="modify components/coordinates" class="ComponentOperations">
 
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
         </input>
     </inputs>
     <outputs>
-        <output name="regularOutField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="regularOutField" type="org.visnow.vn.lib.types.VNRegularField">
         </output>
-        <output name="irregularOutField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="irregularOutField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
-        <output name="pointOutField" type="pl.edu.icm.visnow.lib.types.VNPointField">
+        <output name="pointOutField" type="org.visnow.vn.lib.types.VNPointField">
         </output>
         <geometryOutput/>
     </outputs>

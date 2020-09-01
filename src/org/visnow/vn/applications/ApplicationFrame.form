@@ -121,7 +121,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
             </Container>
-            <Component class="pl.edu.icm.visnow.gui.widgets.DynamicTree" name="moduleTree">
+            <Component class="org.visnow.vn.gui.widgets.DynamicTree" name="moduleTree">
               <Properties>
                 <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                   <Dimension value="[200, 200]"/>

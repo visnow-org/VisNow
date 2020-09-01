@@ -4,7 +4,7 @@
     <reader datatype="Unknown binary volume"/>
     <description value="Allows to tune and read an unknown, raw binary volumetric (3D) data file."/>
     <outputs>
-        <output name="volume" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="volume" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="3"/>

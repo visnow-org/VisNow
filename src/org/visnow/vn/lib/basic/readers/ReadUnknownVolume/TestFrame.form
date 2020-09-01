@@ -23,7 +23,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.lib.basic.readers.ReadUnknownVolume.InteractiveStructureFinder" name="structureFinder">
+    <Component class="org.visnow.vn.lib.basic.readers.ReadUnknownVolume.InteractiveStructureFinder" name="structureFinder">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
           <BorderConstraints direction="Center"/>

@@ -1,51 +1,54 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.RadialCoordinates;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.RadialCoordinates;
 
 import java.awt.CardLayout;
 import org.apache.log4j.Logger;
 import static org.apache.commons.math3.util.FastMath.*;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.widgets.FloatSlider;
-import pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
-import static pl.edu.icm.visnow.lib.basic.filters.RadialCoordinates.RadialCoordinatesShared.*;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.widgets.FloatSlider;
+import org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
+import static org.visnow.vn.lib.basic.filters.RadialCoordinates.RadialCoordinatesShared.*;
 
 public class GUI extends javax.swing.JPanel
 {
@@ -166,69 +169,69 @@ public class GUI extends javax.swing.JPanel
         heightButtonGroup = new javax.swing.ButtonGroup();
         heightAxisButtonGroup = new javax.swing.ButtonGroup();
         jLabel4 = new javax.swing.JLabel();
-        mapCombo = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
+        mapCombo = new org.visnow.vn.gui.swingwrappers.ComboBox();
         radiusModePanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        rConstantRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        rVariableRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        rConstantRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        rVariableRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
         radiusPanel = new javax.swing.JPanel();
         varRPanel = new javax.swing.JPanel();
         rAxisPanel = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        xRRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        yRRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        zRRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        rRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        xRRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        yRRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        zRRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        rRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         constRPanel = new javax.swing.JPanel();
-        rSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        rSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         phiModePanel = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        phiConstantRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        phiVariableRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        phiConstantRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        phiVariableRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
         phiPanel = new javax.swing.JPanel();
         varPhiPanel = new javax.swing.JPanel();
         phiAxisPanel = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        xPhiRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        yPhiRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        zPhiRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        phiRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        xPhiRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        yPhiRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        zPhiRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        phiRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         constPhiPanel = new javax.swing.JPanel();
-        phiSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        phiSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         psiModePanel = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        psiConstantRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        psiVariableRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        psiConstantRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        psiVariableRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
         psiPanel = new javax.swing.JPanel();
         varPsiPanel = new javax.swing.JPanel();
         psiAxisPanel = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        xPsiRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        yPsiRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        zPsiRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        psiRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        xPsiRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        yPsiRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        zPsiRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        psiRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         constPsiPanel = new javax.swing.JPanel();
-        psiSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        psiSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         heightModePanel = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
-        heightConstantRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        heightVariableRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        heightConstantRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        heightVariableRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
         heightPanel = new javax.swing.JPanel();
         varHeightPanel = new javax.swing.JPanel();
         heightAxisPanel = new javax.swing.JPanel();
         jLabel9 = new javax.swing.JLabel();
-        xHeightRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        yHeightRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        zHeightRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        heightRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        xHeightRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        yHeightRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        zHeightRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        heightRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         constHeightPanel = new javax.swing.JPanel();
-        heightSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        heightSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         transformVectorsBox = new javax.swing.JCheckBox();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setLayout(new java.awt.GridBagLayout());
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/filters/RadialCoordinates/Bundle"); // NOI18N
+        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("org/visnow/vn/lib/basic/filters/RadialCoordinates/Bundle"); // NOI18N
         jLabel4.setText(bundle.getString("GUI.jLabel4.text")); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -237,13 +240,13 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 4, 0);
         add(jLabel4, gridBagConstraints);
 
-        mapCombo.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        mapCombo.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 mapComboUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -260,13 +263,13 @@ public class GUI extends javax.swing.JPanel
 
         radiusButtonGroup.add(rConstantRadioButton);
         rConstantRadioButton.setText(bundle.getString("GUI.rConstantRadioButton.text")); // NOI18N
-        rConstantRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        rConstantRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 rTypeRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -277,13 +280,13 @@ public class GUI extends javax.swing.JPanel
         radiusButtonGroup.add(rVariableRadioButton);
         rVariableRadioButton.setSelected(true);
         rVariableRadioButton.setText(bundle.getString("GUI.rVariableRadioButton.text")); // NOI18N
-        rVariableRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        rVariableRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 rTypeRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -309,13 +312,13 @@ public class GUI extends javax.swing.JPanel
         rAxisButtonGroup.add(xRRadioButton);
         xRRadioButton.setSelected(true);
         xRRadioButton.setText(bundle.getString("GUI.xRRadioButton.text")); // NOI18N
-        xRRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        xRRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 rRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -323,13 +326,13 @@ public class GUI extends javax.swing.JPanel
 
         rAxisButtonGroup.add(yRRadioButton);
         yRRadioButton.setText(bundle.getString("GUI.yRRadioButton.text")); // NOI18N
-        yRRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        yRRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 rRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -337,13 +340,13 @@ public class GUI extends javax.swing.JPanel
 
         rAxisButtonGroup.add(zRRadioButton);
         zRRadioButton.setText(bundle.getString("GUI.zRRadioButton.text")); // NOI18N
-        zRRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        zRRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 rRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -399,13 +402,13 @@ public class GUI extends javax.swing.JPanel
 
         phiButtonGroup.add(phiConstantRadioButton);
         phiConstantRadioButton.setText(bundle.getString("GUI.phiConstantRadioButton.text")); // NOI18N
-        phiConstantRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        phiConstantRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 phiTypeRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -416,13 +419,13 @@ public class GUI extends javax.swing.JPanel
         phiButtonGroup.add(phiVariableRadioButton);
         phiVariableRadioButton.setSelected(true);
         phiVariableRadioButton.setText(bundle.getString("GUI.phiVariableRadioButton.text")); // NOI18N
-        phiVariableRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        phiVariableRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 phiTypeRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -448,13 +451,13 @@ public class GUI extends javax.swing.JPanel
         phiAxisButtonGroup.add(xPhiRadioButton);
         xPhiRadioButton.setSelected(true);
         xPhiRadioButton.setText(bundle.getString("GUI.xPhiRadioButton.text")); // NOI18N
-        xPhiRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        xPhiRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 phiRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -462,13 +465,13 @@ public class GUI extends javax.swing.JPanel
 
         phiAxisButtonGroup.add(yPhiRadioButton);
         yPhiRadioButton.setText(bundle.getString("GUI.yPhiRadioButton.text")); // NOI18N
-        yPhiRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        yPhiRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 phiRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -476,13 +479,13 @@ public class GUI extends javax.swing.JPanel
 
         phiAxisButtonGroup.add(zPhiRadioButton);
         zPhiRadioButton.setText(bundle.getString("GUI.zPhiRadioButton.text")); // NOI18N
-        zPhiRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        zPhiRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 phiRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -541,13 +544,13 @@ public class GUI extends javax.swing.JPanel
 
         psiButtonGroup.add(psiConstantRadioButton);
         psiConstantRadioButton.setText(bundle.getString("GUI.psiConstantRadioButton.text")); // NOI18N
-        psiConstantRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        psiConstantRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 psiTypeRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -557,13 +560,13 @@ public class GUI extends javax.swing.JPanel
 
         psiButtonGroup.add(psiVariableRadioButton);
         psiVariableRadioButton.setText(bundle.getString("GUI.psiVariableRadioButton.text")); // NOI18N
-        psiVariableRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        psiVariableRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 psiTypeRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -589,13 +592,13 @@ public class GUI extends javax.swing.JPanel
         psiAxisButtonGroup.add(xPsiRadioButton);
         xPsiRadioButton.setSelected(true);
         xPsiRadioButton.setText(bundle.getString("GUI.xPsiRadioButton.text")); // NOI18N
-        xPsiRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        xPsiRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 psiRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -603,13 +606,13 @@ public class GUI extends javax.swing.JPanel
 
         psiAxisButtonGroup.add(yPsiRadioButton);
         yPsiRadioButton.setText(bundle.getString("GUI.yPsiRadioButton.text")); // NOI18N
-        yPsiRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        yPsiRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 psiRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -617,13 +620,13 @@ public class GUI extends javax.swing.JPanel
 
         psiAxisButtonGroup.add(zPsiRadioButton);
         zPsiRadioButton.setText(bundle.getString("GUI.zPsiRadioButton.text")); // NOI18N
-        zPsiRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        zPsiRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 psiRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -689,13 +692,13 @@ public class GUI extends javax.swing.JPanel
 
         heightButtonGroup.add(heightConstantRadioButton);
         heightConstantRadioButton.setText(bundle.getString("GUI.heightConstantRadioButton.text")); // NOI18N
-        heightConstantRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        heightConstantRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 heightTypeRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -706,13 +709,13 @@ public class GUI extends javax.swing.JPanel
         heightButtonGroup.add(heightVariableRadioButton);
         heightVariableRadioButton.setSelected(true);
         heightVariableRadioButton.setText(bundle.getString("GUI.heightVariableRadioButton.text")); // NOI18N
-        heightVariableRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        heightVariableRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 heightTypeRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -738,13 +741,13 @@ public class GUI extends javax.swing.JPanel
         heightAxisButtonGroup.add(xHeightRadioButton);
         xHeightRadioButton.setSelected(true);
         xHeightRadioButton.setText(bundle.getString("GUI.xHeightRadioButton.text")); // NOI18N
-        xHeightRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        xHeightRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 heightRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -752,13 +755,13 @@ public class GUI extends javax.swing.JPanel
 
         heightAxisButtonGroup.add(yHeightRadioButton);
         yHeightRadioButton.setText(bundle.getString("GUI.yHeightRadioButton.text")); // NOI18N
-        yHeightRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        yHeightRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 heightRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -766,13 +769,13 @@ public class GUI extends javax.swing.JPanel
 
         heightAxisButtonGroup.add(zHeightRadioButton);
         zHeightRadioButton.setText(bundle.getString("GUI.zHeightRadioButton.text")); // NOI18N
-        zHeightRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        zHeightRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 heightRBAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -868,55 +871,55 @@ public class GUI extends javax.swing.JPanel
         parameters.set(TRANSFORM_VECTORS, transformVectorsBox.isSelected());
     }//GEN-LAST:event_transformVectorsBoxActionPerformed
 
-    private void mapComboUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_mapComboUserChangeAction
+    private void mapComboUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_mapComboUserChangeAction
     {//GEN-HEADEREND:event_mapComboUserChangeAction
         boolean spherical = mapCombo.getSelectedItem().equals(MAP_SPHERICAL);
         update3rdDimPanels(spherical);
         parameters.set(MAP_TYPE, spherical ? MAP_SPHERICAL : MAP_CYLINDRICAL);
     }//GEN-LAST:event_mapComboUserChangeAction
 
-    private void phiRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_phiRBAction
+    private void phiRBAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_phiRBAction
     {//GEN-HEADEREND:event_phiRBAction
         parameters.set(PHI_AXIS, xPhiRadioButton.isSelected() ? 0 : yPhiRadioButton.isSelected() ? 1 : 2);
     }//GEN-LAST:event_phiRBAction
 
-    private void rRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rRBAction
+    private void rRBAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rRBAction
     {//GEN-HEADEREND:event_rRBAction
         parameters.set(RADIUS_AXIS, xRRadioButton.isSelected() ? 0 : yRRadioButton.isSelected() ? 1 : 2);
     }//GEN-LAST:event_rRBAction
 
-    private void psiRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_psiRBAction
+    private void psiRBAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_psiRBAction
     {//GEN-HEADEREND:event_psiRBAction
         parameters.set(PSI_AXIS, xPsiRadioButton.isSelected() ? 0 : yPsiRadioButton.isSelected() ? 1 : 2);
     }//GEN-LAST:event_psiRBAction
 
-    private void heightRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_heightRBAction
+    private void heightRBAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_heightRBAction
     {//GEN-HEADEREND:event_heightRBAction
         parameters.set(HEIGHT_AXIS, xHeightRadioButton.isSelected() ? 0 : yHeightRadioButton.isSelected() ? 1 : 2);
     }//GEN-LAST:event_heightRBAction
 
-    private void rTypeRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rTypeRBAction
+    private void rTypeRBAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rTypeRBAction
     {//GEN-HEADEREND:event_rTypeRBAction
         updateIJKPanels();
         if (rConstantRadioButton.isSelected()) parameters.set(RADIUS_AXIS, CONSTANT_VALUE);
         else rRBAction(null);
     }//GEN-LAST:event_rTypeRBAction
 
-    private void phiTypeRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_phiTypeRBAction
+    private void phiTypeRBAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_phiTypeRBAction
     {//GEN-HEADEREND:event_phiTypeRBAction
         updateIJKPanels();
         if (phiConstantRadioButton.isSelected()) parameters.set(PHI_AXIS, CONSTANT_VALUE);
         else phiRBAction(null);
     }//GEN-LAST:event_phiTypeRBAction
 
-    private void psiTypeRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_psiTypeRBAction
+    private void psiTypeRBAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_psiTypeRBAction
     {//GEN-HEADEREND:event_psiTypeRBAction
         updateIJKPanels();
         if (psiConstantRadioButton.isSelected()) parameters.set(PSI_AXIS, CONSTANT_VALUE);
         else psiRBAction(null);
     }//GEN-LAST:event_psiTypeRBAction
 
-    private void heightTypeRBAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_heightTypeRBAction
+    private void heightTypeRBAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_heightTypeRBAction
     {//GEN-HEADEREND:event_heightTypeRBAction
         updateIJKPanels();
         if (heightConstantRadioButton.isSelected()) parameters.set(HEIGHT_AXIS, CONSTANT_VALUE);
@@ -992,12 +995,12 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup heightAxisButtonGroup;
     private javax.swing.JPanel heightAxisPanel;
     private javax.swing.ButtonGroup heightButtonGroup;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton heightConstantRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton heightConstantRadioButton;
     private javax.swing.JPanel heightModePanel;
     private javax.swing.JPanel heightPanel;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider heightRangeSlider;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider heightSlider;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton heightVariableRadioButton;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider heightRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSlider heightSlider;
+    private org.visnow.vn.gui.swingwrappers.RadioButton heightVariableRadioButton;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -1007,31 +1010,31 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox mapCombo;
+    private org.visnow.vn.gui.swingwrappers.ComboBox mapCombo;
     private javax.swing.ButtonGroup phiAxisButtonGroup;
     private javax.swing.JPanel phiAxisPanel;
     private javax.swing.ButtonGroup phiButtonGroup;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton phiConstantRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton phiConstantRadioButton;
     private javax.swing.JPanel phiModePanel;
     private javax.swing.JPanel phiPanel;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider phiRangeSlider;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider phiSlider;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton phiVariableRadioButton;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider phiRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSlider phiSlider;
+    private org.visnow.vn.gui.swingwrappers.RadioButton phiVariableRadioButton;
     private javax.swing.ButtonGroup psiAxisButtonGroup;
     private javax.swing.JPanel psiAxisPanel;
     private javax.swing.ButtonGroup psiButtonGroup;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton psiConstantRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton psiConstantRadioButton;
     private javax.swing.JPanel psiModePanel;
     private javax.swing.JPanel psiPanel;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider psiRangeSlider;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider psiSlider;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton psiVariableRadioButton;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider psiRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSlider psiSlider;
+    private org.visnow.vn.gui.swingwrappers.RadioButton psiVariableRadioButton;
     private javax.swing.ButtonGroup rAxisButtonGroup;
     private javax.swing.JPanel rAxisPanel;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton rConstantRadioButton;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider rRangeSlider;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider rSlider;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton rVariableRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton rConstantRadioButton;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider rRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSlider rSlider;
+    private org.visnow.vn.gui.swingwrappers.RadioButton rVariableRadioButton;
     private javax.swing.ButtonGroup radiusButtonGroup;
     private javax.swing.JPanel radiusModePanel;
     private javax.swing.JPanel radiusPanel;
@@ -1040,17 +1043,17 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel varPhiPanel;
     private javax.swing.JPanel varPsiPanel;
     private javax.swing.JPanel varRPanel;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton xHeightRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton xPhiRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton xPsiRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton xRRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton yHeightRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton yPhiRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton yPsiRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton yRRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton zHeightRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton zPhiRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton zPsiRadioButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton zRRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton xHeightRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton xPhiRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton xPsiRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton xRRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton yHeightRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton yPhiRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton yPsiRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton yRRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton zHeightRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton zPhiRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton zPsiRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton zRRadioButton;
     // End of variables declaration//GEN-END:variables
 }

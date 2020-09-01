@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.geometries.viewer3d.controls;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.geometries.viewer3d.controls;
 
 import java.awt.Container;
 import java.awt.Dimension;
@@ -46,7 +49,7 @@ import java.io.File;
 import java.io.FilenameFilter;
 import java.io.InputStreamReader;
 import java.text.DecimalFormat;
-import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
+import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 
 /**
  *
@@ -124,7 +127,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
         jpegToggle = new javax.swing.JRadioButton();
         pngToggle = new javax.swing.JRadioButton();
         jLabel1 = new javax.swing.JLabel();
-        qualitySlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        qualitySlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
 
         dirChooser.setCurrentDirectory(new java.io.File("/tmp"));
         dirChooser.setDialogTitle("movie work directory");
@@ -380,7 +383,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 6);
         add(jLabel1, gridBagConstraints);
 
-        qualitySlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.BYTE);
+        qualitySlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.BYTE);
         qualitySlider.setGlobalMax(51);
         qualitySlider.setGlobalMin(0);
         qualitySlider.setMax(51);
@@ -604,7 +607,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
     private javax.swing.JLabel mpegSysErrLabel;
     private javax.swing.JLabel mpegSysOutLabel;
     private javax.swing.JRadioButton pngToggle;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider qualitySlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider qualitySlider;
     private javax.swing.JComboBox resolutionsCombo;
     private javax.swing.JToggleButton storeToggle;
     private javax.swing.JButton workDirButton;

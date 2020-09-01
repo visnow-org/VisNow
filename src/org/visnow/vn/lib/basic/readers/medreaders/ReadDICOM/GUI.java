@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM;
 
 import com.pixelmed.dicom.Attribute;
 import com.pixelmed.dicom.AttributeList;
@@ -58,11 +63,11 @@ import javax.swing.event.TreeModelListener;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreePath;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.system.main.VisNow;
-import static pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMShared.*;
+import org.visnow.vn.engine.core.ParameterChangeListener;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.system.main.VisNow;
+import static org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMShared.*;
 
 /**
  *
@@ -408,9 +413,9 @@ public class GUI extends javax.swing.JPanel
         jLabel3 = new javax.swing.JLabel();
         inpaintMissingSlicesCB = new javax.swing.JCheckBox();
         sliceDenisingLevelSlider = new javax.swing.JSlider();
-        downsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
+        downsizeUI = new org.visnow.vn.lib.gui.DownsizeUI();
         histoPanel = new javax.swing.JPanel();
-        histoArea = new pl.edu.icm.visnow.lib.gui.HistoArea();
+        histoArea = new org.visnow.vn.lib.gui.HistoArea();
         applyButton = new javax.swing.JButton();
         histoLogCB = new javax.swing.JCheckBox();
         showDicomWindowButton = new javax.swing.JButton();
@@ -1394,10 +1399,10 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.ButtonGroup buttonGroup4;
     private javax.swing.JRadioButton bytesDataRB;
-    private pl.edu.icm.visnow.lib.gui.DownsizeUI downsizeUI;
+    private org.visnow.vn.lib.gui.DownsizeUI downsizeUI;
     private javax.swing.JPanel geometryPanel;
     private javax.swing.JTextField highCropTF;
-    private pl.edu.icm.visnow.lib.gui.HistoArea histoArea;
+    private org.visnow.vn.lib.gui.HistoArea histoArea;
     private javax.swing.JRadioButton histoDataRB;
     private javax.swing.JCheckBox histoLogCB;
     private javax.swing.JPanel histoPanel;
@@ -1435,7 +1440,7 @@ public class GUI extends javax.swing.JPanel
     /**
      * @return the histoArea
      */
-    public pl.edu.icm.visnow.lib.gui.HistoArea getHistoArea()
+    public org.visnow.vn.lib.gui.HistoArea getHistoArea()
     {
         return histoArea;
     }

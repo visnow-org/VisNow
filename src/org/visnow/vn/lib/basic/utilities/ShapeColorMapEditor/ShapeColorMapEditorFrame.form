@@ -107,7 +107,7 @@
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButton1ActionPerformed"/>
       </Events>
     </Component>
-    <Container class="pl.edu.icm.visnow.lib.basic.utilities.ShapeColorMapEditor.ShapePanel" name="shapePanel">
+    <Container class="org.visnow.vn.lib.basic.utilities.ShapeColorMapEditor.ShapePanel" name="shapePanel">
 
       <Layout>
         <DimensionLayout dim="0">

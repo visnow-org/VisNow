@@ -1,48 +1,51 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers.Isosurface;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.mappers.Isosurface;
 
 import javax.swing.JPanel;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import static pl.edu.icm.visnow.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.gui.widgets.RunButton;
+import static org.visnow.vn.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
 
 /**
  *
@@ -152,23 +155,23 @@ public class IsosurfaceGUI extends JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         preprocessingRegularPanel = new javax.swing.JPanel();
-        preprocessingSectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        preprocessingSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         preprocessingPanel = new javax.swing.JPanel();
         cropPresentationPanel = new javax.swing.JPanel();
-        cropUI = new pl.edu.icm.visnow.lib.gui.cropUI.CropUI();
-        downsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
-        thresholdSectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        cropUI = new org.visnow.vn.lib.gui.cropUI.CropUI();
+        downsizeUI = new org.visnow.vn.lib.gui.DownsizeUI();
+        thresholdSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         thresholdPanel = new javax.swing.JPanel();
-        selectedComponentCB = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
-        timeSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        thresholdEditor = new pl.edu.icm.visnow.lib.gui.FloatArrayEditor();
+        selectedComponentCB = new org.visnow.vn.gui.widgets.WidePopupComboBox();
+        timeSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        thresholdEditor = new org.visnow.vn.lib.gui.FloatArrayEditor();
         separateSetsBox = new javax.swing.JCheckBox();
         uncertaintyBox = new javax.swing.JCheckBox();
         autoSmoothPanel = new javax.swing.JPanel();
         smoothBox = new javax.swing.JCheckBox();
         smoothStepsLabel = new javax.swing.JLabel();
         smoothSpinner = new javax.swing.JSpinner();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
         filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setLayout(new java.awt.GridBagLayout());
@@ -178,12 +181,12 @@ public class IsosurfaceGUI extends JPanel
         preprocessingSectionHeader.setExpanded(false);
         preprocessingSectionHeader.setShowCheckBox(false);
         preprocessingSectionHeader.setText("Preprocessing");
-        preprocessingSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        preprocessingSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 preprocessingSectionHeaderUserChangeAction(evt);
             }
@@ -233,12 +236,12 @@ public class IsosurfaceGUI extends JPanel
 
         thresholdSectionHeader.setShowCheckBox(false);
         thresholdSectionHeader.setText("Isosurface thresholds");
-        thresholdSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        thresholdSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 thresholdSectionHeaderUserChangeAction(evt);
             }
@@ -252,12 +255,12 @@ public class IsosurfaceGUI extends JPanel
         thresholdPanel.setLayout(new java.awt.GridBagLayout());
 
         selectedComponentCB.setBorder(javax.swing.BorderFactory.createTitledBorder("Component"));
-        selectedComponentCB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        selectedComponentCB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 selectedComponentCBUserChangeAction(evt);
             }
@@ -268,19 +271,19 @@ public class IsosurfaceGUI extends JPanel
         gridBagConstraints.weightx = 1.0;
         thresholdPanel.add(selectedComponentCB, gridBagConstraints);
 
-        timeSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        timeSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         timeSlider.setGlobalMax(1);
         timeSlider.setGlobalMin(0);
         timeSlider.setSubmitOnAdjusting(false);
         timeSlider.setValue(0.5);
         timeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Time:"));
-        timeSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        timeSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 timeSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -378,12 +381,12 @@ public class IsosurfaceGUI extends JPanel
         gridBagConstraints.weightx = 1.0;
         add(thresholdPanel, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
             }
@@ -422,12 +425,12 @@ public class IsosurfaceGUI extends JPanel
         parameterProxy.set(CELLSET_SEPARATION, separateSetsBox.isSelected());
     }//GEN-LAST:event_separateSetsBoxActionPerformed
 
-    private void preprocessingSectionHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preprocessingSectionHeaderUserChangeAction
+    private void preprocessingSectionHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preprocessingSectionHeaderUserChangeAction
     {//GEN-HEADEREND:event_preprocessingSectionHeaderUserChangeAction
         preprocessingPanel.setVisible(preprocessingSectionHeader.isExpanded());
     }//GEN-LAST:event_preprocessingSectionHeaderUserChangeAction
 
-    private void timeSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_timeSliderUserChangeAction
+    private void timeSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_timeSliderUserChangeAction
     {//GEN-HEADEREND:event_timeSliderUserChangeAction
         parameterProxy.set(TIME_FRAME, (Float) timeSlider.getValue());
     }//GEN-LAST:event_timeSliderUserChangeAction
@@ -443,7 +446,7 @@ public class IsosurfaceGUI extends JPanel
      * @param value time value to set or null if keep unchanged (may be auto-aligned to min/max)
      */
 
-    private void selectedComponentCBUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_selectedComponentCBUserChangeAction
+    private void selectedComponentCBUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_selectedComponentCBUserChangeAction
     {//GEN-HEADEREND:event_selectedComponentCBUserChangeAction
         int componentIndex = selectedComponentCB.getSelectedIndex();
         float[] timeRange = parameterProxy.get(META_TIME_RANGES)[componentIndex];
@@ -457,12 +460,12 @@ public class IsosurfaceGUI extends JPanel
                            THRESHOLDS, thresholdEditor.getThresholds());
     }//GEN-LAST:event_selectedComponentCBUserChangeAction
 
-    private void thresholdSectionHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_thresholdSectionHeaderUserChangeAction
+    private void thresholdSectionHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_thresholdSectionHeaderUserChangeAction
     {//GEN-HEADEREND:event_thresholdSectionHeaderUserChangeAction
         thresholdPanel.setVisible(thresholdSectionHeader.isExpanded());
     }//GEN-LAST:event_thresholdSectionHeaderUserChangeAction
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
+    private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
@@ -470,22 +473,22 @@ public class IsosurfaceGUI extends JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JPanel autoSmoothPanel;
     public javax.swing.JPanel cropPresentationPanel;
-    public pl.edu.icm.visnow.lib.gui.cropUI.CropUI cropUI;
-    public pl.edu.icm.visnow.lib.gui.DownsizeUI downsizeUI;
+    public org.visnow.vn.lib.gui.cropUI.CropUI cropUI;
+    public org.visnow.vn.lib.gui.DownsizeUI downsizeUI;
     public javax.swing.Box.Filler filler;
     public javax.swing.JPanel preprocessingPanel;
     public javax.swing.JPanel preprocessingRegularPanel;
-    public pl.edu.icm.visnow.gui.widgets.SectionHeader preprocessingSectionHeader;
-    public pl.edu.icm.visnow.gui.widgets.RunButton runButton;
-    public pl.edu.icm.visnow.gui.widgets.WidePopupComboBox selectedComponentCB;
+    public org.visnow.vn.gui.widgets.SectionHeader preprocessingSectionHeader;
+    public org.visnow.vn.gui.widgets.RunButton runButton;
+    public org.visnow.vn.gui.widgets.WidePopupComboBox selectedComponentCB;
     public javax.swing.JCheckBox separateSetsBox;
     public javax.swing.JCheckBox smoothBox;
     public javax.swing.JSpinner smoothSpinner;
     public javax.swing.JLabel smoothStepsLabel;
-    public pl.edu.icm.visnow.lib.gui.FloatArrayEditor thresholdEditor;
+    public org.visnow.vn.lib.gui.FloatArrayEditor thresholdEditor;
     public javax.swing.JPanel thresholdPanel;
-    public pl.edu.icm.visnow.gui.widgets.SectionHeader thresholdSectionHeader;
-    public pl.edu.icm.visnow.gui.widgets.ExtendedSlider timeSlider;
+    public org.visnow.vn.gui.widgets.SectionHeader thresholdSectionHeader;
+    public org.visnow.vn.gui.widgets.ExtendedSlider timeSlider;
     public javax.swing.JCheckBox uncertaintyBox;
     // End of variables declaration//GEN-END:variables
     

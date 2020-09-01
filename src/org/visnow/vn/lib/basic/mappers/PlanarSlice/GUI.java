@@ -1,48 +1,53 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.mappers.PlanarSlice;
 
 import java.awt.BorderLayout;
 import javax.swing.JPanel;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import static pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
-import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
-import static pl.edu.icm.visnow.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import static org.visnow.vn.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import static org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 
 public class GUI extends javax.swing.JPanel
 {
@@ -100,10 +105,10 @@ public class GUI extends javax.swing.JPanel
         geomProbePanel = new javax.swing.JPanel();
         indexProbePanel = new javax.swing.JPanel();
         slicesResolutionSlider = new javax.swing.JSlider();
-        timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
+        timeSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         isolinePanel = new javax.swing.JPanel();
-        isolinesComponentUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI();
-        isolinesIntervalCombo = new pl.edu.icm.visnow.gui.widgets.IntervalCombo();
+        isolinesComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI();
+        isolinesIntervalCombo = new org.visnow.vn.gui.widgets.IntervalCombo();
         jLabel4 = new javax.swing.JLabel();
         isolinesBox = new javax.swing.JCheckBox();
         jPanel3 = new javax.swing.JPanel();
@@ -655,8 +660,8 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JRadioButton indexProbeSelector;
     private javax.swing.JPanel isolinePanel;
     private javax.swing.JCheckBox isolinesBox;
-    private pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI isolinesComponentUI;
-    private pl.edu.icm.visnow.gui.widgets.IntervalCombo isolinesIntervalCombo;
+    private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI isolinesComponentUI;
+    private org.visnow.vn.gui.widgets.IntervalCombo isolinesIntervalCombo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
@@ -673,7 +678,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JButton sliceRemoveButton;
     private javax.swing.JButton slicesClearButton;
     private javax.swing.JSlider slicesResolutionSlider;
-    private pl.edu.icm.visnow.gui.widgets.FloatSlider timeSlider;
+    private org.visnow.vn.gui.widgets.FloatSlider timeSlider;
     // End of variables declaration//GEN-END:variables
 
 }

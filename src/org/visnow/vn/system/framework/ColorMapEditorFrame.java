@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.system.framework;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.system.framework;
 
 import java.awt.Color;
 import java.io.File;
@@ -52,15 +57,15 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
-import pl.edu.icm.visnow.datamaps.ColorMapManager;
-import pl.edu.icm.visnow.datamaps.colormap1d.DefaultColorMap1D;
-import pl.edu.icm.visnow.datamaps.colormap1d.RGBChannelColorMap1D;
-import pl.edu.icm.visnow.datamaps.colormap1d.RGBChannelColorMap1D.ColorKnot;
-import pl.edu.icm.visnow.datamaps.utils.Orientation;
-import pl.edu.icm.visnow.datamaps.widgets.ColorMapCellRenderer;
-import pl.edu.icm.visnow.engine.error.Displayer;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.filechooser.VNFileChooser;
+import org.visnow.vn.datamaps.ColorMapManager;
+import org.visnow.vn.datamaps.colormap1d.DefaultColorMap1D;
+import org.visnow.vn.datamaps.colormap1d.RGBChannelColorMap1D;
+import org.visnow.vn.datamaps.colormap1d.RGBChannelColorMap1D.ColorKnot;
+import org.visnow.vn.datamaps.utils.Orientation;
+import org.visnow.vn.datamaps.widgets.ColorMapCellRenderer;
+import org.visnow.vn.engine.error.Displayer;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 
 /**
  * @author Michał Łyczek (lyczek@icm.edu.pl)
@@ -111,7 +116,7 @@ public class ColorMapEditorFrame extends javax.swing.JFrame
 
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jPanel9 = new javax.swing.JPanel();
-        colorKnotEditor = new pl.edu.icm.visnow.datamaps.widgets.ColorKnotEditor();
+        colorKnotEditor = new org.visnow.vn.datamaps.widgets.ColorKnotEditor();
         jPanel11 = new javax.swing.JPanel();
         newButton = new javax.swing.JButton();
         jButton21 = new javax.swing.JButton();
@@ -382,7 +387,7 @@ public class ColorMapEditorFrame extends javax.swing.JFrame
         //            return false;
         //        }
         //        for (int i = 0; i < model.getSize(); i++) {
-        //            pl.edu.icm.visnow.datamaps.old.colormap1d.ColorMap cm = (pl.edu.icm.visnow.datamaps.old.colormap1d.ColorMap) model.getElementAt(i);
+        //            org.visnow.vn.datamaps.old.colormap1d.ColorMap cm = (org.visnow.vn.datamaps.old.colormap1d.ColorMap) model.getElementAt(i);
         //            if (cm.getName().equals(name)) {
         //                return false;
         //            }
@@ -470,7 +475,7 @@ public class ColorMapEditorFrame extends javax.swing.JFrame
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.datamaps.widgets.ColorKnotEditor colorKnotEditor;
+    private org.visnow.vn.datamaps.widgets.ColorKnotEditor colorKnotEditor;
     private javax.swing.JButton jButton20;
     private javax.swing.JButton jButton21;
     private javax.swing.JButton jButton22;

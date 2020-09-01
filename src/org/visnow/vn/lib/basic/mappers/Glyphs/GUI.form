@@ -2,7 +2,7 @@
 
 <Form version="1.2" maxVersion="1.2" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
   <NonVisualComponents>
-    <Container class="pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer" name="uiStyleFakeInitializer1">
+    <Container class="org.visnow.vn.system.swing.UIStyleFakeInitializer" name="uiStyleFakeInitializer1">
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
         <Property name="useNullLayout" type="boolean" value="true"/>
@@ -52,7 +52,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.lib.gui.DataComponentSelector" name="mapComboBox">
+            <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="mapComboBox">
               <Events>
                 <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="mapComboBoxStateChanged"/>
               </Events>
@@ -163,9 +163,9 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.ExtendedSlider" name="scaleSlider">
+            <Component class="org.visnow.vn.gui.widgets.ExtendedSlider" name="scaleSlider">
               <Properties>
-                <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+                <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
                   <Value id="FLOAT"/>
                 </Property>
                 <Property name="max" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -174,7 +174,7 @@
                 <Property name="min" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
                   <Connection code="1" type="code"/>
                 </Property>
-                <Property name="scaleType" type="pl.edu.icm.visnow.gui.widgets.ExtendedSlider$ScaleType" editor="org.netbeans.modules.form.editors.EnumEditor">
+                <Property name="scaleType" type="org.visnow.vn.gui.widgets.ExtendedSlider$ScaleType" editor="org.netbeans.modules.form.editors.EnumEditor">
                   <Value id="LOGARITHMIC"/>
                 </Property>
                 <Property name="value" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -195,7 +195,7 @@
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="scaleSliderUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="scaleSliderUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -249,7 +249,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="glyphThicknessSlider">
+                <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="glyphThicknessSlider">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -326,7 +326,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI" name="downsizeUI">
+            <Component class="org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI" name="downsizeUI">
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
                   <GridBagConstraints gridX="0" gridY="2" gridWidth="2" gridHeight="1" fill="2" ipadX="0" ipadY="0" insetsTop="0" insetsLeft="0" insetsBottom="0" insetsRight="0" anchor="10" weightX="0.0" weightY="0.0"/>
@@ -351,7 +351,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
               <SubComponents>
-                <Component class="pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI" name="thresholdUI">
+                <Component class="org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI" name="thresholdUI">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
@@ -428,7 +428,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.lib.gui.cropUI.CropUI" name="cropUI">
+            <Component class="org.visnow.vn.lib.gui.cropUI.CropUI" name="cropUI">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
@@ -473,7 +473,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.geometries.gui.DataMappingGUI" name="dataMappingGUI">
+            <Component class="org.visnow.vn.geometries.gui.DataMappingGUI" name="dataMappingGUI">
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
                   <GridBagConstraints gridX="0" gridY="-1" gridWidth="1" gridHeight="1" fill="1" ipadX="0" ipadY="0" insetsTop="0" insetsLeft="0" insetsBottom="0" insetsRight="0" anchor="10" weightX="1.0" weightY="0.0"/>

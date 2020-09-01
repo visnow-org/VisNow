@@ -16,7 +16,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor.ClipPlaneUI" name="clipPlaneUI1">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.clip_editor.ClipPlaneUI" name="clipPlaneUI1">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.EtchedBorderInfo">
@@ -31,7 +31,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor.ClipPlaneUI" name="clipPlaneUI2">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.clip_editor.ClipPlaneUI" name="clipPlaneUI2">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.EtchedBorderInfo">
@@ -46,7 +46,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor.ClipPlaneUI" name="clipPlaneUI3">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.clip_editor.ClipPlaneUI" name="clipPlaneUI3">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.EtchedBorderInfo">

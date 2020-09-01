@@ -1,70 +1,73 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2014 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.readers.ReadCDM4;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.readers.ReadCDM4;
 
 import java.io.IOException;
-import pl.edu.icm.visnow.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import pl.edu.icm.visnow.engine.core.InputEgg;
-import pl.edu.icm.visnow.engine.core.OutputEgg;
+import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
+import org.visnow.vn.engine.core.InputEgg;
+import org.visnow.vn.engine.core.OutputEgg;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.visnow.lib.types.VNRegularField;
+import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.jscic.Field;
+import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.vn.lib.types.VNRegularField;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.ImmutablePair;
-import pl.edu.icm.jlargearrays.LargeArray;
-import pl.edu.icm.jlargearrays.LargeArrayType;
-import pl.edu.icm.jlargearrays.LargeArrayUtils;
-import pl.edu.icm.jscic.TimeData;
-import pl.edu.icm.jscic.utils.UnitUtils;
-import pl.edu.icm.visnow.engine.core.Parameter;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.engine.core.ProgressAgent;
-import static pl.edu.icm.visnow.lib.basic.readers.ReadCDM4.ReadCDM4Shared.*;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
+import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LargeArrayType;
+import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.jscic.TimeData;
+import org.visnow.jscic.utils.UnitUtils;
+import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.ParameterChangeListener;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.engine.core.ProgressAgent;
+import static org.visnow.vn.lib.basic.readers.ReadCDM4.ReadCDM4Shared.*;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.utils.usermessage.Level;
 import ucar.ma2.Array;
 import ucar.nc2.Variable;
 import ucar.nc2.NetcdfFile;
@@ -680,7 +683,7 @@ public class ReadCDM4 extends OutFieldVisualizationModule
     }
 
     @Override
-    protected void notifySwingGUIs(final pl.edu.icm.visnow.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    protected void notifySwingGUIs(final org.visnow.vn.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
         computeUI.updateGUI(clonedParameterProxy);
     }

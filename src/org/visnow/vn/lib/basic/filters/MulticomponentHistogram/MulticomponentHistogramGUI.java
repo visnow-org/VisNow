@@ -1,52 +1,55 @@
-//<editor-fold defaultstate="collapsed" desc=" License ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.MulticomponentHistogram;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.MulticomponentHistogram;
 
 import java.awt.BorderLayout;
 import java.util.Arrays;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import static pl.edu.icm.visnow.lib.basic.filters.MulticomponentHistogram.MulticomponentHistogramShared.*;
-import pl.edu.icm.visnow.system.swing.EnumCellEditor;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.gui.widgets.RunButton;
+import static org.visnow.vn.lib.basic.filters.MulticomponentHistogram.MulticomponentHistogramShared.*;
+import org.visnow.vn.system.swing.EnumCellEditor;
 
 /**
  *
@@ -232,19 +235,19 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         resolutionBG = new javax.swing.ButtonGroup();
         binningBG = new javax.swing.ButtonGroup();
-        fixedGridBagLayoutPanel2 = new pl.edu.icm.visnow.system.swing.FixedGridBagLayoutPanel();
-        preprocessingHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        fixedGridBagLayoutPanel2 = new org.visnow.vn.system.swing.FixedGridBagLayoutPanel();
+        preprocessingHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         preprocessingPanel = new javax.swing.JPanel();
         filteringLabel = new javax.swing.JLabel();
         filtersPanel = new javax.swing.JPanel();
         filterScrollPane = new javax.swing.JScrollPane();
         filterTable = new javax.swing.JTable();
-        histogramHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        histogramHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         histogramOptionsPanel = new javax.swing.JPanel();
         dimensionPanel = new javax.swing.JPanel();
-        dim1DRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        dim2DRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        dim3DRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        dim1DRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        dim2DRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        dim3DRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
         dimensionValuePanel = new javax.swing.JPanel();
         binLabel = new javax.swing.JLabel();
         dim1LengthSpinner = new javax.swing.JSpinner();
@@ -256,37 +259,37 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         inheritExtentsCB = new javax.swing.JCheckBox();
         binningPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        intervalComponentsRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        intervalCoordinatesRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        sourceComponents1CB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
-        sourceComponents2CB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
-        sourceComponents3CB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
-        sourceCoordinates1CB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
-        sourceCoordinates2CB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
-        sourceCoordinates3CB = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
+        intervalComponentsRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        intervalCoordinatesRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        sourceComponents1CB = new org.visnow.vn.gui.swingwrappers.ComboBox();
+        sourceComponents2CB = new org.visnow.vn.gui.swingwrappers.ComboBox();
+        sourceComponents3CB = new org.visnow.vn.gui.swingwrappers.ComboBox();
+        sourceCoordinates1CB = new org.visnow.vn.gui.swingwrappers.ComboBox();
+        sourceCoordinates2CB = new org.visnow.vn.gui.swingwrappers.ComboBox();
+        sourceCoordinates3CB = new org.visnow.vn.gui.swingwrappers.ComboBox();
         resetFirstBinCB = new javax.swing.JCheckBox();
         jPanel2 = new javax.swing.JPanel();
         logScaleCB = new javax.swing.JCheckBox();
-        logBaseNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        logBaseNTF = new org.visnow.vn.gui.components.NumericTextField();
         maskEmptyBinsBox = new javax.swing.JCheckBox();
-        additionalBinOperationHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        additionalBinOperationHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         additionalBinOperationPanel = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         operationTablePanel = new javax.swing.JPanel();
         operationsTable = new javax.swing.JTable();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
         filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setLayout(new java.awt.GridBagLayout());
 
         preprocessingHeader.setExpanded(false);
         preprocessingHeader.setText("Preprocessing");
-        preprocessingHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        preprocessingHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 preprocessingHeaderUserChangeAction(evt);
             }
@@ -342,12 +345,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         histogramHeader.setShowCheckBox(false);
         histogramHeader.setText("Histogram");
-        histogramHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        histogramHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 histogramHeaderUserChangeAction(evt);
             }
@@ -365,12 +368,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         resolutionBG.add(dim1DRB);
         dim1DRB.setText("1D (classic histogram)");
-        dim1DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        dim1DRB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 dimRBChangeAction(evt);
             }
@@ -385,12 +388,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         resolutionBG.add(dim2DRB);
         dim2DRB.setSelected(true);
         dim2DRB.setText("2D (scatterplot-like)");
-        dim2DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        dim2DRB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 dimRBChangeAction(evt);
             }
@@ -404,12 +407,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
         resolutionBG.add(dim3DRB);
         dim3DRB.setText("3D (scatterplot-like)");
-        dim3DRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        dim3DRB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 dimRBChangeAction(evt);
             }
@@ -533,12 +536,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         binningBG.add(intervalComponentsRB);
         intervalComponentsRB.setSelected(true);
         intervalComponentsRB.setText("<html>Components<br> (classic: counting values)");
-        intervalComponentsRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        intervalComponentsRB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 intervalSourceChangeAction(evt);
             }
@@ -553,12 +556,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         binningBG.add(intervalCoordinatesRB);
         intervalCoordinatesRB.setText("<html>Coordinates<br>(spatial-density-like)");
         intervalCoordinatesRB.setToolTipText("Works best with point cloud data");
-        intervalCoordinatesRB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        intervalCoordinatesRB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 intervalSourceChangeAction(evt);
             }
@@ -570,12 +573,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
         binningPanel.add(intervalCoordinatesRB, gridBagConstraints);
 
-        sourceComponents1CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sourceComponents1CB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
             }
@@ -587,12 +590,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 8, 2, 2);
         binningPanel.add(sourceComponents1CB, gridBagConstraints);
 
-        sourceComponents2CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sourceComponents2CB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
             }
@@ -604,12 +607,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 8, 2, 2);
         binningPanel.add(sourceComponents2CB, gridBagConstraints);
 
-        sourceComponents3CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sourceComponents3CB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
             }
@@ -621,12 +624,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 8, 2, 2);
         binningPanel.add(sourceComponents3CB, gridBagConstraints);
 
-        sourceCoordinates1CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sourceCoordinates1CB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
             }
@@ -638,12 +641,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 8, 2, 2);
         binningPanel.add(sourceCoordinates1CB, gridBagConstraints);
 
-        sourceCoordinates2CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sourceCoordinates2CB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
             }
@@ -655,12 +658,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 8, 2, 2);
         binningPanel.add(sourceCoordinates2CB, gridBagConstraints);
 
-        sourceCoordinates3CB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        sourceCoordinates3CB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 sourceChangeAction(evt);
             }
@@ -702,16 +705,16 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel2.add(logScaleCB, gridBagConstraints);
 
-        logBaseNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        logBaseNTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         logBaseNTF.setMin(1e-30);
         logBaseNTF.setRevertIfOutOfBounds(true);
-        logBaseNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        logBaseNTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 logBaseNTFUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -759,12 +762,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         additionalBinOperationHeader.setExpanded(false);
         additionalBinOperationHeader.setShowCheckBox(false);
         additionalBinOperationHeader.setText("Additional bin operations");
-        additionalBinOperationHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        additionalBinOperationHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 additionalBinOperationHeaderUserChangeAction(evt);
             }
@@ -835,12 +838,12 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(additionalBinOperationPanel, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
             }
@@ -873,7 +876,7 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         return Arrays.copyOf(sources, dim3DRB.isSelected() ? 3 : dim2DRB.isSelected() ? 2 : 1);
     }
 
-    private void dimRBChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_dimRBChangeAction
+    private void dimRBChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_dimRBChangeAction
     {//GEN-HEADEREND:event_dimRBChangeAction
         int dimensionNumber = dim3DRB.isSelected() ? 3 : dim2DRB.isSelected() ? 2 : 1;
         updateSpinnerVisibility(dimensionNumber);
@@ -897,7 +900,7 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         parameterProxy.set(INHERIT_EXTENTS, inheritExtentsCB.isSelected());
     }//GEN-LAST:event_inheritExtentsCBActionPerformed
 
-    private void intervalSourceChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_intervalSourceChangeAction
+    private void intervalSourceChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_intervalSourceChangeAction
     {//GEN-HEADEREND:event_intervalSourceChangeAction
         updateIntervalSourceCBs(intervalComponentsRB.isSelected(), dim3DRB.isSelected() ? 3 : dim2DRB.isSelected() ? 2 : 1, null);
         parameterProxy.set(BINNING_SOURCES, getIntervalSources());
@@ -914,33 +917,33 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
         updateLogBaseNTFEnableState();
     }//GEN-LAST:event_logScaleCBActionPerformed
 
-    private void logBaseNTFUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_logBaseNTFUserChangeAction
+    private void logBaseNTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_logBaseNTFUserChangeAction
     {//GEN-HEADEREND:event_logBaseNTFUserChangeAction
         parameterProxy.set(LOG_SCALE_BASE, logBaseNTF.getValue().floatValue());
     }//GEN-LAST:event_logBaseNTFUserChangeAction
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
+    private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
-    private void preprocessingHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preprocessingHeaderUserChangeAction
+    private void preprocessingHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preprocessingHeaderUserChangeAction
     {//GEN-HEADEREND:event_preprocessingHeaderUserChangeAction
         preprocessingPanel.setVisible(preprocessingHeader.isExpanded());
         updatePreprocessingEnableState();
     }//GEN-LAST:event_preprocessingHeaderUserChangeAction
 
-    private void additionalBinOperationHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_additionalBinOperationHeaderUserChangeAction
+    private void additionalBinOperationHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_additionalBinOperationHeaderUserChangeAction
     {//GEN-HEADEREND:event_additionalBinOperationHeaderUserChangeAction
         additionalBinOperationPanel.setVisible(additionalBinOperationHeader.isExpanded());
     }//GEN-LAST:event_additionalBinOperationHeaderUserChangeAction
 
-    private void histogramHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_histogramHeaderUserChangeAction
+    private void histogramHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_histogramHeaderUserChangeAction
     {//GEN-HEADEREND:event_histogramHeaderUserChangeAction
         histogramOptionsPanel.setVisible(histogramHeader.isExpanded());
     }//GEN-LAST:event_histogramHeaderUserChangeAction
 
-    private void sourceChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sourceChangeAction
+    private void sourceChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_sourceChangeAction
     {//GEN-HEADEREND:event_sourceChangeAction
         parameterProxy.set(BINNING_SOURCES, getIntervalSources());
     }//GEN-LAST:event_sourceChangeAction
@@ -952,16 +955,16 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader additionalBinOperationHeader;
+    private org.visnow.vn.gui.widgets.SectionHeader additionalBinOperationHeader;
     private javax.swing.JPanel additionalBinOperationPanel;
     private javax.swing.JLabel binLabel;
     private javax.swing.ButtonGroup binningBG;
     private javax.swing.JPanel binningPanel;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim1DRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim1DRB;
     private javax.swing.JSpinner dim1LengthSpinner;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim2DRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim2DRB;
     private javax.swing.JSpinner dim2LengthSpinner;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim3DRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim3DRB;
     private javax.swing.JSpinner dim3LengthSpinner;
     private javax.swing.JPanel dimensionPanel;
     private javax.swing.JPanel dimensionValuePanel;
@@ -970,33 +973,33 @@ public class MulticomponentHistogramGUI extends javax.swing.JPanel
     private javax.swing.JTable filterTable;
     private javax.swing.JLabel filteringLabel;
     private javax.swing.JPanel filtersPanel;
-    private pl.edu.icm.visnow.system.swing.FixedGridBagLayoutPanel fixedGridBagLayoutPanel2;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader histogramHeader;
+    private org.visnow.vn.system.swing.FixedGridBagLayoutPanel fixedGridBagLayoutPanel2;
+    private org.visnow.vn.gui.widgets.SectionHeader histogramHeader;
     private javax.swing.JPanel histogramOptionsPanel;
     private javax.swing.JCheckBox inheritExtentsCB;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton intervalComponentsRB;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton intervalCoordinatesRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton intervalComponentsRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton intervalCoordinatesRB;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JLabel length1_2Label;
     private javax.swing.JLabel length2_3Label;
-    private pl.edu.icm.visnow.gui.components.NumericTextField logBaseNTF;
+    private org.visnow.vn.gui.components.NumericTextField logBaseNTF;
     private javax.swing.JCheckBox logScaleCB;
     private javax.swing.JCheckBox maskEmptyBinsBox;
     private javax.swing.JPanel operationTablePanel;
     private javax.swing.JTable operationsTable;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader preprocessingHeader;
+    private org.visnow.vn.gui.widgets.SectionHeader preprocessingHeader;
     private javax.swing.JPanel preprocessingPanel;
     private javax.swing.JCheckBox resetFirstBinCB;
     private javax.swing.ButtonGroup resolutionBG;
     private javax.swing.JCheckBox roundLength32CB;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox sourceComponents1CB;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox sourceComponents2CB;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox sourceComponents3CB;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox sourceCoordinates1CB;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox sourceCoordinates2CB;
-    private pl.edu.icm.visnow.gui.swingwrappers.ComboBox sourceCoordinates3CB;
+    private org.visnow.vn.gui.widgets.RunButton runButton;
+    private org.visnow.vn.gui.swingwrappers.ComboBox sourceComponents1CB;
+    private org.visnow.vn.gui.swingwrappers.ComboBox sourceComponents2CB;
+    private org.visnow.vn.gui.swingwrappers.ComboBox sourceComponents3CB;
+    private org.visnow.vn.gui.swingwrappers.ComboBox sourceCoordinates1CB;
+    private org.visnow.vn.gui.swingwrappers.ComboBox sourceCoordinates2CB;
+    private org.visnow.vn.gui.swingwrappers.ComboBox sourceCoordinates3CB;
     // End of variables declaration//GEN-END:variables
 }

@@ -62,7 +62,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Container class="pl.edu.icm.visnow.gui.widgets.ImagePanel" name="imagePanel">
+    <Container class="org.visnow.vn.gui.widgets.ImagePanel" name="imagePanel">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo">

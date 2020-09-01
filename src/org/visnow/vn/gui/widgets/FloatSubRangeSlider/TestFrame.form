@@ -23,7 +23,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Container class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="floatSubRangeSlider1">
+    <Container class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="floatSubRangeSlider1">
       <Properties>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Dialog" size="8" style="0"/>
@@ -48,7 +48,7 @@
         <Property name="useNullLayout" type="boolean" value="true"/>
       </Layout>
     </Container>
-    <Container class="pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeSlider" name="subRangeSlider1">
+    <Container class="org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider" name="subRangeSlider1">
       <Properties>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Dialog" size="8" style="0"/>

@@ -85,7 +85,7 @@
                 <Property name="rows" type="int" value="1"/>
               </Layout>
               <SubComponents>
-                <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="dim1RB">
+                <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="dim1RB">
                   <Properties>
                     <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                       <ComponentRef name="generatorRBG"/>
@@ -93,10 +93,10 @@
                     <Property name="text" type="java.lang.String" value="1D"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="generatorDimRBUserChangeAction"/>
+                    <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="generatorDimRBUserChangeAction"/>
                   </Events>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="dim2RB">
+                <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="dim2RB">
                   <Properties>
                     <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                       <ComponentRef name="generatorRBG"/>
@@ -104,10 +104,10 @@
                     <Property name="text" type="java.lang.String" value="2D"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="generatorDimRBUserChangeAction"/>
+                    <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="generatorDimRBUserChangeAction"/>
                   </Events>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="dim3RB">
+                <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="dim3RB">
                   <Properties>
                     <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                       <ComponentRef name="generatorRBG"/>
@@ -115,7 +115,7 @@
                     <Property name="text" type="java.lang.String" value="3D"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="generatorDimRBUserChangeAction"/>
+                    <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="generatorDimRBUserChangeAction"/>
                   </Events>
                 </Component>
               </SubComponents>
@@ -178,14 +178,14 @@
             </Container>
           </SubComponents>
         </Container>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="varHeader">
+        <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="varHeader">
           <Properties>
             <Property name="showCheckBox" type="boolean" value="false"/>
             <Property name="text" type="java.lang.String" value="Variables and coordinates"/>
           </Properties>
           <Events>
-            <EventHandler event="userAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="varHeaderUserAction"/>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="varHeaderUserChangeAction"/>
+            <EventHandler event="userAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="varHeaderUserAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="varHeaderUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -313,15 +313,15 @@
             </Component>
           </SubComponents>
         </Container>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="constHeader">
+        <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="constHeader">
           <Properties>
             <Property name="expanded" type="boolean" value="false"/>
             <Property name="showCheckBox" type="boolean" value="false"/>
             <Property name="text" type="java.lang.String" value="Mathematical and physical constants"/>
           </Properties>
           <Events>
-            <EventHandler event="userAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="constHeaderUserAction"/>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="constHeaderUserChangeAction"/>
+            <EventHandler event="userAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="constHeaderUserAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="constHeaderUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -418,14 +418,14 @@
             </Container>
           </SubComponents>
         </Container>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="operatorHeader">
+        <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="operatorHeader">
           <Properties>
             <Property name="showCheckBox" type="boolean" value="false"/>
             <Property name="text" type="java.lang.String" value="Operators and functions"/>
           </Properties>
           <Events>
-            <EventHandler event="userAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="operatorHeaderUserAction"/>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="operatorHeaderUserChangeAction"/>
+            <EventHandler event="userAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="operatorHeaderUserAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="operatorHeaderUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -576,7 +576,7 @@
                 <Property name="rows" type="int" value="1"/>
               </Layout>
               <SubComponents>
-                <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="singlePrecisionRB">
+                <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="singlePrecisionRB">
                   <Properties>
                     <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                       <ComponentRef name="precisionRBG"/>
@@ -588,7 +588,7 @@
                     <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="singlePrecisionRBActionPerformed"/>
                   </Events>
                 </Component>
-                <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="doublePrecisionRB">
+                <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="doublePrecisionRB">
                   <Properties>
                     <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
                       <ComponentRef name="precisionRBG"/>
@@ -663,9 +663,9 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.RunButton" name="runButton">
+            <Component class="org.visnow.vn.gui.widgets.RunButton" name="runButton">
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="runButtonUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="runButtonUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">

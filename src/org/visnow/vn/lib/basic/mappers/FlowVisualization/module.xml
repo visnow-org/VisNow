@@ -2,7 +2,7 @@
 
 <module name="stationary flow visualization" class="FlowVisualization">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <description value="Input vector field for streamlines"/>
             <acceptor>
                 <param name="TRUENSPACE" value="3"/>
@@ -15,7 +15,7 @@
         </input>
     </inputs>
     <outputs>
-        <output name="streamlinesField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="streamlinesField" type="org.visnow.vn.lib.types.VNIrregularField">
             <description value="output of streamlines field"/>
         </output>
         <geometryOutput>

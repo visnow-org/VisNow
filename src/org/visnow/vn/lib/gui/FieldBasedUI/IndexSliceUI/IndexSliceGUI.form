@@ -53,7 +53,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="iSlider">
+        <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="iSlider">
           <Properties>
             <Property name="showingFields" type="boolean" value="false"/>
           </Properties>
@@ -66,7 +66,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="iRangeSlider">
+        <Component class="org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="iRangeSlider">
           <Events>
             <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="iRangeSliderStateChanged"/>
           </Events>
@@ -76,7 +76,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="iRadioButton">
+        <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="iRadioButton">
           <Properties>
             <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
               <ComponentRef name="buttonGroup1"/>
@@ -112,7 +112,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="jSlider">
+        <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="jSlider">
           <Properties>
             <Property name="showingFields" type="boolean" value="false"/>
           </Properties>
@@ -125,7 +125,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="jRangeSlider">
+        <Component class="org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="jRangeSlider">
           <Events>
             <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="jRangeSliderStateChanged"/>
           </Events>
@@ -135,7 +135,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="jRadioButton">
+        <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="jRadioButton">
           <Properties>
             <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
               <ComponentRef name="buttonGroup1"/>
@@ -170,7 +170,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="kSlider">
+        <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="kSlider">
           <Properties>
             <Property name="showingFields" type="boolean" value="false"/>
           </Properties>
@@ -183,7 +183,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="kRangeSlider">
+        <Component class="org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider" name="kRangeSlider">
           <Events>
             <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="kRangeSliderStateChanged"/>
           </Events>
@@ -193,7 +193,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.swingwrappers.RadioButton" name="kRadioButton">
+        <Component class="org.visnow.vn.gui.swingwrappers.RadioButton" name="kRadioButton">
           <Properties>
             <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
               <ComponentRef name="buttonGroup1"/>

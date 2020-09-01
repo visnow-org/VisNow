@@ -39,7 +39,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI" name="dataRangeUI">
+    <Component class="org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI" name="dataRangeUI">
       <Properties>
         <Property name="name" type="java.lang.String" value="dataRangeUI" noResource="true"/>
       </Properties>

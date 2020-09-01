@@ -215,7 +215,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.lib.gui.DataComponentSelector" name="dataComponentSelector">
+        <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="dataComponentSelector">
           <Properties>
             <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
               <Dimension value="[180, 40]"/>

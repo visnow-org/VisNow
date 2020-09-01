@@ -5,18 +5,18 @@
     <description value="Reads Gadget-2 cosmological simulation data files."/>
     <inputs>
         <!--
-        <input name="inRangeField" type="pl.edu.icm.visnow.lib.types.VNField">
+        <input name="inRangeField" type="org.visnow.vn.lib.types.VNField">
             <description value="Input for range field for reader cropping"/>
         </input>
         -->
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNIrregularField">
             <schema>
                 <param name="IRREGULAR" value="true"/>
             </schema>
         </output>
-        <output name="outDensityField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outDensityField" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="3"/>

@@ -36,7 +36,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Container class="pl.edu.icm.visnow.system.swing.CustomSizePanel" name="customSizePanel1">
+    <Container class="org.visnow.vn.system.swing.CustomSizePanel" name="customSizePanel1">
       <Properties>
         <Property name="customWidth" type="int" value="1100"/>
         <Property name="keepSmallerHeight" type="boolean" value="true"/>

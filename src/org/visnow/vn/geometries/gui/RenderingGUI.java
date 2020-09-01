@@ -1,43 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-
-package pl.edu.icm.visnow.geometries.gui;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.geometries.gui;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -54,13 +56,13 @@ import javax.swing.ListCellRenderer;
 import javax.swing.plaf.basic.BasicComboPopup;
 import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jscic.FieldType;
-import pl.edu.icm.visnow.geometries.parameters.PointFieldRenderingParams;
-import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
-import pl.edu.icm.visnow.geometries.parameters.RenderingParams;
-import pl.edu.icm.visnow.gui.icons.IconsContainer;
-import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.jscic.FieldType;
+import org.visnow.vn.geometries.parameters.PointFieldRenderingParams;
+import org.visnow.vn.geometries.parameters.RegularField3DParams;
+import org.visnow.vn.geometries.parameters.RenderingParams;
+import org.visnow.vn.gui.icons.IconsContainer;
+import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -398,13 +400,13 @@ public class RenderingGUI extends javax.swing.JPanel
         helpFrame = new javax.swing.JFrame();
         helpText = new javax.swing.JLabel();
         buttonGroup1 = new javax.swing.ButtonGroup();
-        regularField3DMapPanel = new pl.edu.icm.visnow.geometries.gui.RegularField3DMapPanel();
-        uIStyleFakeInitializer2 = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
+        regularField3DMapPanel = new org.visnow.vn.geometries.gui.RegularField3DMapPanel();
+        uIStyleFakeInitializer2 = new org.visnow.vn.system.swing.UIStyleFakeInitializer();
         maskPanel = new javax.swing.JPanel();
         omitMaskedNodesBox = new javax.swing.JRadioButton();
         transparentMaskedNodesBox = new javax.swing.JRadioButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        pointFieldPanel = new pl.edu.icm.visnow.geometries.gui.PointFieldRenderingGUI();
+        pointFieldPanel = new org.visnow.vn.geometries.gui.PointFieldRenderingGUI();
         generalRenderingPanel = new javax.swing.JPanel();
         displayContentPanel = new javax.swing.JPanel();
         surfaceBox = new javax.swing.JCheckBox();
@@ -420,15 +422,15 @@ public class RenderingGUI extends javax.swing.JPanel
         jPanel5 = new javax.swing.JPanel();
         surfaceModeCombo = new javax.swing.JComboBox();
         flipToggle = new javax.swing.JToggleButton();
-        faceButton = new pl.edu.icm.visnow.gui.widgets.MultistateButton();
+        faceButton = new org.visnow.vn.gui.widgets.MultistateButton();
         toFrontBox = new javax.swing.JCheckBox();
         lightBackBox = new javax.swing.JCheckBox();
-        specularColorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        specularColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         edgesPanel = new javax.swing.JPanel();
         lineStyleCombo = new javax.swing.JComboBox();
         jLabel4 = new javax.swing.JLabel();
-        featSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        lineWidthSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        featSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        lineWidthSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
 
         helpFrame.setUndecorated(true);
 
@@ -814,23 +816,23 @@ public class RenderingGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(3, 0, 0, 0);
         edgesPanel.add(jLabel4, gridBagConstraints);
 
-        featSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        featSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         featSlider.setGlobalMax(1000
         );
         featSlider.setGlobalMin(.01);
         featSlider.setMax(100);
         featSlider.setMin(0.1);
-        featSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        featSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         featSlider.setSubmitOnAdjusting(false);
         featSlider.setValue(0.1);
         featSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("feature angle"));
-        featSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        featSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 featSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -843,19 +845,19 @@ public class RenderingGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         edgesPanel.add(featSlider, gridBagConstraints);
 
-        lineWidthSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        lineWidthSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         lineWidthSlider.setMax(15);
         lineWidthSlider.setMin(0.1);
-        lineWidthSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        lineWidthSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         lineWidthSlider.setValue(0.5);
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("line/point width"));
-        lineWidthSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        lineWidthSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 lineWidthSliderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -1044,7 +1046,7 @@ public class RenderingGUI extends javax.swing.JPanel
         renderingParams.setTransparentlyRenderedMaskedNodes(transparentMaskedNodesBox.isSelected());
     }//GEN-LAST:event_transparentMaskedNodesBoxActionPerformed
 
-    private void lineWidthSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_lineWidthSliderUserChangeAction
+    private void lineWidthSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_lineWidthSliderUserChangeAction
     {//GEN-HEADEREND:event_lineWidthSliderUserChangeAction
         float lineThickness = (Float) lineWidthSlider.getValue();
         if (renderingParams.getLineThickness() == lineThickness)
@@ -1052,7 +1054,7 @@ public class RenderingGUI extends javax.swing.JPanel
         renderingParams.setLineThickness(lineThickness);
     }//GEN-LAST:event_lineWidthSliderUserChangeAction
 
-    private void featSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_featSliderUserChangeAction
+    private void featSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_featSliderUserChangeAction
     {//GEN-HEADEREND:event_featSliderUserChangeAction
         renderingParams.setMinEdgeDihedral((Float)featSlider.getValue() - .1f);
     }//GEN-LAST:event_featSliderUserChangeAction
@@ -1095,8 +1097,8 @@ public class RenderingGUI extends javax.swing.JPanel
     protected javax.swing.ButtonGroup cullFaceGroup;
     protected javax.swing.JPanel displayContentPanel;
     protected javax.swing.JPanel edgesPanel;
-    protected pl.edu.icm.visnow.gui.widgets.MultistateButton faceButton;
-    protected pl.edu.icm.visnow.gui.widgets.ExtendedSlider featSlider;
+    protected org.visnow.vn.gui.widgets.MultistateButton faceButton;
+    protected org.visnow.vn.gui.widgets.ExtendedSlider featSlider;
     protected javax.swing.Box.Filler filler1;
     protected javax.swing.JToggleButton flipToggle;
     protected javax.swing.JPanel generalRenderingPanel;
@@ -1108,24 +1110,24 @@ public class RenderingGUI extends javax.swing.JPanel
     protected javax.swing.JCheckBox lightBackBox;
     protected javax.swing.JComboBox lineCombo;
     protected javax.swing.JComboBox lineStyleCombo;
-    protected pl.edu.icm.visnow.gui.widgets.ExtendedSlider lineWidthSlider;
+    protected org.visnow.vn.gui.widgets.ExtendedSlider lineWidthSlider;
     protected javax.swing.JPanel maskPanel;
     protected javax.swing.JRadioButton omitMaskedNodesBox;
     protected javax.swing.JCheckBox outlineBox;
     protected javax.swing.JComboBox pointCombo;
-    protected pl.edu.icm.visnow.geometries.gui.PointFieldRenderingGUI pointFieldPanel;
-    protected pl.edu.icm.visnow.geometries.gui.RegularField3DMapPanel regularField3DMapPanel;
+    protected org.visnow.vn.geometries.gui.PointFieldRenderingGUI pointFieldPanel;
+    protected org.visnow.vn.geometries.gui.RegularField3DMapPanel regularField3DMapPanel;
     protected javax.swing.JButton resetButton;
     protected javax.swing.ButtonGroup shadingGroup;
     protected javax.swing.JSlider shininessSlider;
-    protected pl.edu.icm.visnow.gui.widgets.ColorEditor specularColorEditor;
+    protected org.visnow.vn.gui.widgets.ColorEditor specularColorEditor;
     protected javax.swing.JCheckBox surfaceBox;
     protected javax.swing.JComboBox surfaceModeCombo;
     protected javax.swing.JPanel surfacePanel;
     protected javax.swing.JCheckBox toFrontBox;
     protected javax.swing.JSlider transparencySlider;
     protected javax.swing.JRadioButton transparentMaskedNodesBox;
-    protected pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer2;
+    protected org.visnow.vn.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer2;
     // End of variables declaration//GEN-END:variables
     
 }

@@ -3,11 +3,11 @@
 <module name="shrink cells" class="ScaleCells">
 
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
         <geometryOutput/>
     </outputs>

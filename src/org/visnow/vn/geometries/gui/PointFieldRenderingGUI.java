@@ -1,52 +1,53 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version.
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
  */
-//</editor-fold>
-
-package pl.edu.icm.visnow.geometries.gui;
+ 
+package org.visnow.vn.geometries.gui;
 
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
-import pl.edu.icm.visnow.geometries.parameters.PointFieldRenderingParams;
-import static pl.edu.icm.visnow.geometries.parameters.PointFieldRenderingParams.Selection.*;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import pl.edu.icm.visnow.gui.widgets.SubRangeSlider.SubRangeModel;
+import org.visnow.vn.geometries.parameters.PointFieldRenderingParams;
+import static org.visnow.vn.geometries.parameters.PointFieldRenderingParams.Selection.*;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeModel;
 
 /**
  *
@@ -108,16 +109,16 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         lineWidthSlider = new javax.swing.JSlider();
         outlineBox = new javax.swing.JCheckBox();
         jPanel1 = new javax.swing.JPanel();
-        displayedRangeSlider = new pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider();
-        renderedPointsSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        colorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        displayedRangeSlider = new org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider();
+        renderedPointsSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        colorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         selectorPanel = new javax.swing.JPanel();
         bySubsetsBtn = new javax.swing.JRadioButton();
         byRangeBtn = new javax.swing.JRadioButton();
         byCmpRangeBtn = new javax.swing.JRadioButton();
-        componentSubrangeUI = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
+        componentSubrangeUI = new org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
         subsetPanel = new javax.swing.JPanel();
-        subsetComponentChooser = new pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI();
+        subsetComponentChooser = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI();
         subsetSelectorPane = new javax.swing.JScrollPane();
         subsetTable = new javax.swing.JTable();
         emptyPreselectionWarningLabel = new javax.swing.JLabel();
@@ -184,18 +185,18 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(displayedRangeSlider, gridBagConstraints);
 
-        renderedPointsSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.LONG);
+        renderedPointsSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.LONG);
         renderedPointsSlider.setGlobalMax(64000000);
         renderedPointsSlider.setMax(64000000);
-        renderedPointsSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        renderedPointsSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         renderedPointsSlider.setValue(1000000);
         renderedPointsSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "displayed nodes ", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 14))); // NOI18N
-        renderedPointsSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        renderedPointsSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 renderedPointsSliderUserAction(evt);
             }
@@ -351,7 +352,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
             params.setOutline(outlineBox.isSelected());
     }//GEN-LAST:event_outlineBoxActionPerformed
 
-    private void renderedPointsSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_renderedPointsSliderUserAction
+    private void renderedPointsSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_renderedPointsSliderUserAction
         if (params != null && !renderedPointsSlider.isAdjusting())
             params.setNDisplayedNodes(renderedPointsSlider.getValue().longValue());
     }//GEN-LAST:event_renderedPointsSliderUserAction
@@ -457,16 +458,16 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     protected javax.swing.JRadioButton byCmpRangeBtn;
     protected javax.swing.JRadioButton byRangeBtn;
     protected javax.swing.JRadioButton bySubsetsBtn;
-    protected pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
-    protected pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI componentSubrangeUI;
-    protected pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider displayedRangeSlider;
+    protected org.visnow.vn.gui.widgets.ColorEditor colorEditor;
+    protected org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI componentSubrangeUI;
+    protected org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider displayedRangeSlider;
     protected javax.swing.JLabel emptyPreselectionWarningLabel;
     protected javax.swing.JPanel jPanel1;
     protected javax.swing.JSlider lineWidthSlider;
     protected javax.swing.JCheckBox outlineBox;
-    protected pl.edu.icm.visnow.gui.widgets.ExtendedSlider renderedPointsSlider;
+    protected org.visnow.vn.gui.widgets.ExtendedSlider renderedPointsSlider;
     protected javax.swing.JPanel selectorPanel;
-    protected pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeatureUI subsetComponentChooser;
+    protected org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI subsetComponentChooser;
     protected javax.swing.JPanel subsetPanel;
     protected javax.swing.JScrollPane subsetSelectorPane;
     protected javax.swing.JTable subsetTable;

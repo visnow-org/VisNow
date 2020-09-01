@@ -3,7 +3,7 @@
 <module name="haptic viewer" class="gui.HapticViewer3D">
 
     <inputs>
-        <input name="inObject" type="pl.edu.icm.visnow.lib.types.VNGeometryObject" modifiers="NECESSARY:TRIGGERING" maxConnections="-1">            
+        <input name="inObject" type="org.visnow.vn.lib.types.VNGeometryObject" modifiers="NECESSARY:TRIGGERING" maxConnections="-1">            
             <description value="Regular field for haptic effects"/>            
         </input>
     </inputs>

@@ -773,7 +773,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SteppedComboBox" name="nanCombo">
+        <Component class="org.visnow.vn.gui.widgets.SteppedComboBox" name="nanCombo">
           <Properties>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
               <StringArray count="6">
@@ -802,7 +802,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SteppedComboBox" name="infCombo">
+        <Component class="org.visnow.vn.gui.widgets.SteppedComboBox" name="infCombo">
           <Properties>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
               <StringArray count="4">

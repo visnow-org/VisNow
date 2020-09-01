@@ -16,7 +16,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Container class="pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer" name="uIStyleFakeInitializer1">
+    <Container class="org.visnow.vn.system.swing.UIStyleFakeInitializer" name="uIStyleFakeInitializer1">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
           <GridBagConstraints gridX="-1" gridY="-1" gridWidth="1" gridHeight="1" fill="0" ipadX="0" ipadY="0" insetsTop="0" insetsLeft="0" insetsBottom="0" insetsRight="0" anchor="10" weightX="0.0" weightY="0.0"/>
@@ -69,12 +69,12 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Container class="pl.edu.icm.visnow.datamaps.RGBCorrectionEditor" name="brightnessEditor">
+        <Container class="org.visnow.vn.datamaps.RGBCorrectionEditor" name="brightnessEditor">
           <Properties>
             <Property name="toolTipText" type="java.lang.String" value="&lt;html&gt;drag  to change brightness&lt;p&gt;click to return to normal brightness"/>
           </Properties>
           <Events>
-            <EventHandler event="userAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="brightnessEditorUserAction"/>
+            <EventHandler event="userAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="brightnessEditorUserAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -97,7 +97,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="colorEditor0">
+        <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="colorEditor0">
           <Properties>
             <Property name="brightness" type="int" value="0"/>
           </Properties>
@@ -114,7 +114,7 @@
             <Property name="useNullLayout" type="boolean" value="true"/>
           </Layout>
         </Container>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="colorEditor1">
+        <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="colorEditor1">
           <Properties>
             <Property name="brightness" type="int" value="1"/>
           </Properties>
@@ -142,7 +142,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="colorEditor00">
+        <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="colorEditor00">
           <Properties>
             <Property name="brightness" type="int" value="0"/>
           </Properties>
@@ -159,7 +159,7 @@
             <Property name="useNullLayout" type="boolean" value="true"/>
           </Layout>
         </Container>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="colorEditor05">
+        <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="colorEditor05">
           <Properties>
             <Property name="brightness" type="int" value="1"/>
           </Properties>
@@ -176,7 +176,7 @@
             <Property name="useNullLayout" type="boolean" value="true"/>
           </Layout>
         </Container>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="colorEditor10">
+        <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="colorEditor10">
           <Properties>
             <Property name="brightness" type="int" value="0"/>
           </Properties>
@@ -226,7 +226,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.IntervalCombo" name="stepCombo">
+            <Component class="org.visnow.vn.gui.widgets.IntervalCombo" name="stepCombo">
               <Properties>
                 <Property name="enabled" type="boolean" value="false"/>
               </Properties>

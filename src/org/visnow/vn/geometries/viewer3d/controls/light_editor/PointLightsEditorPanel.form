@@ -27,17 +27,17 @@
     <Property name="rows" type="int" value="3"/>
   </Layout>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.PointLightEditor" name="pointLightEditor1">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightEditor" name="pointLightEditor1">
       <Properties>
         <Property name="name" type="java.lang.String" value="pointLightEditor1" noResource="true"/>
       </Properties>
     </Component>
-    <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.PointLightEditor" name="pointLightEditor2">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightEditor" name="pointLightEditor2">
       <Properties>
         <Property name="name" type="java.lang.String" value="pointLightEditor2" noResource="true"/>
       </Properties>
     </Component>
-    <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.PointLightEditor" name="pointLightEditor3">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightEditor" name="pointLightEditor3">
       <Properties>
         <Property name="name" type="java.lang.String" value="pointLightEditor3" noResource="true"/>
       </Properties>

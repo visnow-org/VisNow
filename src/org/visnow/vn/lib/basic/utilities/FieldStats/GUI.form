@@ -16,14 +16,14 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.lib.gui.RegularFieldStatsPanel" name="regularFieldStatsPanel">
+    <Component class="org.visnow.vn.lib.gui.RegularFieldStatsPanel" name="regularFieldStatsPanel">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignCardLayout" value="org.netbeans.modules.form.compat2.layouts.DesignCardLayout$CardConstraintsDescription">
           <CardConstraints cardName="regular"/>
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.lib.gui.IrregularFieldStatsPanel" name="irregularFieldStatsPanel">
+    <Component class="org.visnow.vn.lib.gui.IrregularFieldStatsPanel" name="irregularFieldStatsPanel">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignCardLayout" value="org.netbeans.modules.form.compat2.layouts.DesignCardLayout$CardConstraintsDescription">
           <CardConstraints cardName="irregular"/>

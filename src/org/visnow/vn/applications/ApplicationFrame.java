@@ -1,43 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-
-package pl.edu.icm.visnow.applications;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.applications;
 
 import java.awt.CardLayout;
 import java.awt.event.ActionEvent;
@@ -52,14 +54,14 @@ import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
-import pl.edu.icm.visnow.application.application.Application;
-import pl.edu.icm.visnow.engine.Engine;
-import pl.edu.icm.visnow.engine.core.CoreName;
-import pl.edu.icm.visnow.engine.core.Link;
-import pl.edu.icm.visnow.engine.core.ModuleCore;
-import pl.edu.icm.visnow.engine.main.ModuleBox;
-import pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.vn.application.application.Application;
+import org.visnow.vn.engine.Engine;
+import org.visnow.vn.engine.core.CoreName;
+import org.visnow.vn.engine.core.Link;
+import org.visnow.vn.engine.core.ModuleCore;
+import org.visnow.vn.engine.main.ModuleBox;
+import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -84,10 +86,10 @@ public class ApplicationFrame extends javax.swing.JFrame {
      */
     public ApplicationFrame() {
         initComponents();
-        mappers.put("slice", "pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice.RegularFieldSlice");
-        mappers.put("isosurface", "pl.edu.icm.visnow.lib.basic.mappers.Isosurface.Isosurface");
-        mappers.put("isolines", "pl.edu.icm.visnow.lib.basic.mappers.Isolines.Isolines");
-        mappers.put("glyphs", "pl.edu.icm.visnow.lib.basic.mappers.Glyphs.Glyphs");
+        mappers.put("slice", "org.visnow.vn.lib.basic.mappers.RegularFieldSlice.RegularFieldSlice");
+        mappers.put("isosurface", "org.visnow.vn.lib.basic.mappers.Isosurface.Isosurface");
+        mappers.put("isolines", "org.visnow.vn.lib.basic.mappers.Isolines.Isolines");
+        mappers.put("glyphs", "org.visnow.vn.lib.basic.mappers.Glyphs.Glyphs");
         for (String s : mappers.keySet()) {
             JMenuItem mI = new JMenuItem(s);
             mI.addActionListener(new ActionListener() {
@@ -122,7 +124,7 @@ public class ApplicationFrame extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         guiPanel = new javax.swing.JPanel();
         moduleGUIPanel = new javax.swing.JPanel();
-        moduleTree = new pl.edu.icm.visnow.gui.widgets.DynamicTree();
+        moduleTree = new org.visnow.vn.gui.widgets.DynamicTree();
         displayPanel = new javax.swing.JPanel();
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenu1 = new javax.swing.JMenu();
@@ -214,19 +216,19 @@ public class ApplicationFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void vnRegularFieldItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_vnRegularFieldItemActionPerformed
-        newModule("VN regular field reader", "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField");
+        newModule("VN regular field reader", "org.visnow.vn.lib.basic.readers.ReadVisNowField.ReadVisNowField");
         addLink("VN regular field reader", "outObj", "viewer 3D", "inObject");
         moduleTree.addObject(moduleTree.setRootSelected(), "VN irregular field reader", true);
     }//GEN-LAST:event_vnRegularFieldItemActionPerformed
         
     private void ucdItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ucdItemActionPerformed
-        newModule("UCD reader", "pl.edu.icm.visnow.lib.basic.readers.ReadUCD.ReadUCD");
+        newModule("UCD reader", "org.visnow.vn.lib.basic.readers.ReadUCD.ReadUCD");
         addLink("UCD reader", "outObj", "viewer 3D", "inObject");
         moduleTree.addObject(moduleTree.setRootSelected(), "UCD reader", true);
     }//GEN-LAST:event_ucdItemActionPerformed
 
     private void vnIrregularFieldItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_vnIrregularFieldItemActionPerformed
-        newModule("VN irregular field reader", "pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField");
+        newModule("VN irregular field reader", "org.visnow.vn.lib.basic.readers.ReadVisNowField.ReadVisNowField");
         addLink("VN irregular field reader", "outObj", "viewer 3D", "inObject");
         moduleTree.addObject(moduleTree.setRootSelected(), "VN irregular field reader", true);// TODO add your handling code here:
     }//GEN-LAST:event_vnIrregularFieldItemActionPerformed
@@ -285,7 +287,7 @@ public class ApplicationFrame extends javax.swing.JFrame {
             public void run() {
                 ApplicationFrame frame = new ApplicationFrame();
                 Viewer3D viewer = ((Viewer3D) frame.addModule("viewer 3D", 
-                            "pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D"));
+                            "org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D"));
                 viewer.setShowFrameOnActive(false);
                 viewer.getWindow().setVisible(false);
                 viewer.setShowFrameOnActive(false);
@@ -304,7 +306,7 @@ public class ApplicationFrame extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JMenu mappersMenu;
     private javax.swing.JPanel moduleGUIPanel;
-    private pl.edu.icm.visnow.gui.widgets.DynamicTree moduleTree;
+    private org.visnow.vn.gui.widgets.DynamicTree moduleTree;
     private javax.swing.JMenu readMenu;
     private javax.swing.JMenuItem ucdItem;
     private javax.swing.JMenuItem vnIrregularFieldItem;

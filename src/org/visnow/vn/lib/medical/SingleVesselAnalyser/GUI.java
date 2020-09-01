@@ -1,46 +1,48 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version.
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
  */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.medical.SingleVesselAnalyser;
+ 
+package org.visnow.vn.lib.medical.SingleVesselAnalyser;
 
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.RegularField;
+import org.visnow.jscic.RegularField;
 
 /**
  *
@@ -71,11 +73,11 @@ public class GUI extends javax.swing.JPanel
 
         interpolateButton = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
-        extentsSlider = new pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider();
+        extentsSlider = new org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider();
         resolutionSlider = new javax.swing.JSlider();
-        radiusSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        radiusSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         smoothingSlider = new javax.swing.JSlider();
-        skeletonizerGUI1 = new pl.edu.icm.visnow.lib.medical.SingleVesselAnalyser.SkeletonizerGUI();
+        skeletonizerGUI1 = new org.visnow.vn.lib.medical.SingleVesselAnalyser.SkeletonizerGUI();
 
         setMaximumSize(new java.awt.Dimension(2147483647, 720));
         setMinimumSize(new java.awt.Dimension(150, 720));
@@ -137,18 +139,18 @@ public class GUI extends javax.swing.JPanel
         jPanel1.add(resolutionSlider, gridBagConstraints);
 
         radiusSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "tube width in voxels", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 9))); // NOI18N
-        radiusSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        radiusSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         radiusSlider.setMax(100);
         radiusSlider.setMin(1);
-        radiusSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        radiusSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         radiusSlider.setSubmitOnAdjusting(false);
         radiusSlider.setValue(5);
-        radiusSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        radiusSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 radiusSliderUserChangeAction(evt);
             }
@@ -219,7 +221,7 @@ public class GUI extends javax.swing.JPanel
         params.setInterpolate(true);
     }//GEN-LAST:event_interpolateButtonActionPerformed
 
-    private void radiusSliderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_radiusSliderUserChangeAction
+    private void radiusSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_radiusSliderUserChangeAction
     {//GEN-HEADEREND:event_radiusSliderUserChangeAction
             params.setDiameter((Float) radiusSlider.getValue());
     }//GEN-LAST:event_radiusSliderUserChangeAction
@@ -247,12 +249,12 @@ public class GUI extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider extentsSlider;
+    private org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider extentsSlider;
     private javax.swing.JButton interpolateButton;
     private javax.swing.JPanel jPanel1;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider radiusSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider radiusSlider;
     private javax.swing.JSlider resolutionSlider;
-    private pl.edu.icm.visnow.lib.medical.SingleVesselAnalyser.SkeletonizerGUI skeletonizerGUI1;
+    private org.visnow.vn.lib.medical.SingleVesselAnalyser.SkeletonizerGUI skeletonizerGUI1;
     private javax.swing.JSlider smoothingSlider;
     // End of variables declaration//GEN-END:variables
 }

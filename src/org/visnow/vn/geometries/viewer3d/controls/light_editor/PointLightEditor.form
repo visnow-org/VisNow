@@ -85,7 +85,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Container class="pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.PointLightColorEditor" name="lightColorEditor">
+    <Container class="org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightColorEditor" name="lightColorEditor">
       <Properties>
         <Property name="name" type="java.lang.String" value="lightColorEditor" noResource="true"/>
       </Properties>

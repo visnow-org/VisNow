@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.readers.ReadFluent;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.readers.ReadFluent;
 
 import java.io.File;
 import java.io.FilenameFilter;
@@ -44,10 +47,10 @@ import java.util.Arrays;
 import java.util.Comparator;
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.system.main.VisNow;
-import static pl.edu.icm.visnow.lib.basic.readers.ReadFluent.ReadFluentShared.*;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.system.main.VisNow;
+import static org.visnow.vn.lib.basic.readers.ReadFluent.ReadFluentShared.*;
 
 /**
  *
@@ -106,7 +109,7 @@ public class GUI extends javax.swing.JPanel
         fileNameField = new javax.swing.JTextField();
         moduleLabel = new javax.swing.JLabel();
         rereadButton = new javax.swing.JButton();
-        scaleSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         dropConstantCB = new javax.swing.JCheckBox();
         rescaleCB = new javax.swing.JCheckBox();
         cellToNodeCB = new javax.swing.JCheckBox();
@@ -188,20 +191,20 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(1, 0, 0, 0);
         add(rereadButton, gridBagConstraints);
 
-        scaleSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
+        scaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         scaleSlider.setGlobalMin(new Float(0.0f));
         scaleSlider.setMax(new Float(1000));
         scaleSlider.setMin(new Float(0.1));
-        scaleSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         scaleSlider.setShowingFields(true);
         scaleSlider.setValue(new Float(1));
         scaleSlider.setEnabled(false);
-        scaleSlider.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 scaleSliderUserAction(evt);
             }
@@ -378,7 +381,7 @@ public class GUI extends javax.swing.JPanel
         processCasFileSelection(fileNameField.getText());
     }//GEN-LAST:event_fileNameFieldActionPerformed
 
-    private void scaleSliderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_scaleSliderUserAction
+    private void scaleSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_scaleSliderUserAction
         parameters.setParameterActive(false);
         parameters.set(SCALE, (Float) scaleSlider.getValue());
         parameters.setParameterActive(true);
@@ -520,7 +523,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JLabel moduleLabel;
     private javax.swing.JButton rereadButton;
     private javax.swing.JCheckBox rescaleCB;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider scaleSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JButton selectButton;
     // End of variables declaration//GEN-END:variables
   

@@ -1,43 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-
-package pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.ComponentCalculator;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -67,16 +69,16 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jscic.utils.PhysicalConstants;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.gui.swingwrappers.RadioButton;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.gui.widgets.SectionHeader;
-import static pl.edu.icm.visnow.lib.basic.filters.ComponentCalculator.ComponentCalculatorShared.*;
-import pl.edu.icm.visnow.lib.utils.StringUtils;
-import pl.edu.icm.visnow.lib.utils.expressions.Operator;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.UIStyle;
+import org.visnow.jscic.utils.PhysicalConstants;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.gui.swingwrappers.RadioButton;
+import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.gui.widgets.SectionHeader;
+import static org.visnow.vn.lib.basic.filters.ComponentCalculator.ComponentCalculatorShared.*;
+import org.visnow.vn.lib.utils.StringUtils;
+import org.visnow.vn.lib.utils.expressions.Operator;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.UIStyle;
 
 /**
  *
@@ -476,17 +478,17 @@ public class GUI extends javax.swing.JPanel
         generatorPanel = new javax.swing.JPanel();
         generatorLabel = new javax.swing.JLabel();
         dimPanel = new javax.swing.JPanel();
-        dim1RB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        dim2RB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        dim3RB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        dim1RB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        dim2RB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        dim3RB = new org.visnow.vn.gui.swingwrappers.RadioButton();
         generatorTablePanel = new javax.swing.JPanel();
         generatorTable = new javax.swing.JTable();
-        varHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        varHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         varPanel = new javax.swing.JPanel();
         variablesPane = new javax.swing.JScrollPane();
         componentTable = new javax.swing.JTable();
         pseudoVarsTable = new javax.swing.JTable();
-        constHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        constHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         constPanel = new javax.swing.JPanel();
         constPane = new javax.swing.JScrollPane();
         constantsTable = new JTable()
@@ -504,7 +506,7 @@ public class GUI extends javax.swing.JPanel
                 return tip;
             }
         };
-        operatorHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        operatorHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         operatorsPanel = new javax.swing.JPanel();
         exprPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -514,13 +516,13 @@ public class GUI extends javax.swing.JPanel
         retainCB = new javax.swing.JCheckBox();
         jLabel3 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        singlePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        doublePrecisionRB = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
+        singlePrecisionRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        doublePrecisionRB = new org.visnow.vn.gui.swingwrappers.RadioButton();
         errorMessage = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         saveButton = new javax.swing.JButton();
         loadButton = new javax.swing.JButton();
-        runButton = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
         jPanel3 = new javax.swing.JPanel();
         detachButton = new javax.swing.JToggleButton();
 
@@ -550,10 +552,10 @@ public class GUI extends javax.swing.JPanel
 
         generatorRBG.add(dim1RB);
         dim1RB.setText("1D");
-        dim1RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        dim1RB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
             }
         });
@@ -561,10 +563,10 @@ public class GUI extends javax.swing.JPanel
 
         generatorRBG.add(dim2RB);
         dim2RB.setText("2D");
-        dim2RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        dim2RB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
             }
         });
@@ -572,10 +574,10 @@ public class GUI extends javax.swing.JPanel
 
         generatorRBG.add(dim3RB);
         dim3RB.setText("3D");
-        dim3RB.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        dim3RB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
             }
         });
@@ -638,11 +640,11 @@ public class GUI extends javax.swing.JPanel
 
         varHeader.setShowCheckBox(false);
         varHeader.setText("Variables and coordinates");
-        varHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        varHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 varHeaderUserAction(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 varHeaderUserChangeAction(evt);
             }
         });
@@ -758,11 +760,11 @@ public class GUI extends javax.swing.JPanel
         constHeader.setExpanded(false);
         constHeader.setShowCheckBox(false);
         constHeader.setText("Mathematical and physical constants");
-        constHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        constHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 constHeaderUserAction(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 constHeaderUserChangeAction(evt);
             }
         });
@@ -843,11 +845,11 @@ public class GUI extends javax.swing.JPanel
 
         operatorHeader.setShowCheckBox(false);
         operatorHeader.setText("Operators and functions");
-        operatorHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        operatorHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 operatorHeaderUserAction(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 operatorHeaderUserChangeAction(evt);
             }
         });
@@ -1003,10 +1005,10 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 16, 0, 16);
         jPanel2.add(loadButton, gridBagConstraints);
 
-        runButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
             }
         });
@@ -1062,7 +1064,7 @@ public class GUI extends javax.swing.JPanel
         parameterProxy.set(RETAIN, retainCB.isSelected());
     }//GEN-LAST:event_retainCBActionPerformed
 
-    private void runButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
+    private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         
         String[] aliases = new String[componentTable.getRowCount()];
@@ -1073,7 +1075,7 @@ public class GUI extends javax.swing.JPanel
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
-    private void generatorDimRBUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_generatorDimRBUserChangeAction
+    private void generatorDimRBUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_generatorDimRBUserChangeAction
     {//GEN-HEADEREND:event_generatorDimRBUserChangeAction
         int dimNum = dim1RB.isSelected() ? 1 : dim2RB.isSelected() ? 2 : 3;
         int[] dims = Arrays.copyOf(generatorFullDims, dimNum);
@@ -1130,27 +1132,27 @@ public class GUI extends javax.swing.JPanel
         expressionsTA.setCaretPosition(c + name.length());
     }//GEN-LAST:event_pseudoVarsTableMouseClicked
 
-    private void varHeaderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_varHeaderUserAction
+    private void varHeaderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_varHeaderUserAction
         varPanel.setVisible(varHeader.isExpanded());
     }//GEN-LAST:event_varHeaderUserAction
 
-    private void constHeaderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_constHeaderUserAction
+    private void constHeaderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_constHeaderUserAction
         constPanel.setVisible(constHeader.isExpanded());
     }//GEN-LAST:event_constHeaderUserAction
 
-    private void constHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_constHeaderUserChangeAction
+    private void constHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_constHeaderUserChangeAction
         constPanel.setVisible(constHeader.isExpanded());
     }//GEN-LAST:event_constHeaderUserChangeAction
 
-    private void varHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_varHeaderUserChangeAction
+    private void varHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_varHeaderUserChangeAction
         varPanel.setVisible(varHeader.isExpanded());
     }//GEN-LAST:event_varHeaderUserChangeAction
 
-    private void operatorHeaderUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_operatorHeaderUserAction
+    private void operatorHeaderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_operatorHeaderUserAction
         operatorsPanel.setVisible(operatorHeader.isExpanded());
     }//GEN-LAST:event_operatorHeaderUserAction
 
-    private void operatorHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_operatorHeaderUserChangeAction
+    private void operatorHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_operatorHeaderUserChangeAction
         operatorsPanel.setVisible(operatorHeader.isExpanded());
     }//GEN-LAST:event_operatorHeaderUserChangeAction
 
@@ -1245,16 +1247,16 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JFrame CalculatorFrame;
     private javax.swing.JPanel calculatorPanel;
     private javax.swing.JTable componentTable;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader constHeader;
+    private org.visnow.vn.gui.widgets.SectionHeader constHeader;
     private javax.swing.JScrollPane constPane;
     private javax.swing.JPanel constPanel;
     private javax.swing.JTable constantsTable;
     private javax.swing.JToggleButton detachButton;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim1RB;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim2RB;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton dim3RB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim1RB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim2RB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton dim3RB;
     private javax.swing.JPanel dimPanel;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton doublePrecisionRB;
+    private org.visnow.vn.gui.swingwrappers.RadioButton doublePrecisionRB;
     private javax.swing.JLabel errorMessage;
     private javax.swing.JPanel exprPanel;
     private javax.swing.JTextArea expressionsTA;
@@ -1272,16 +1274,16 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JButton loadButton;
     private javax.swing.JFileChooser loadFileChooser;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader operatorHeader;
+    private org.visnow.vn.gui.widgets.SectionHeader operatorHeader;
     private javax.swing.JPanel operatorsPanel;
     private javax.swing.ButtonGroup precisionRBG;
     private javax.swing.JTable pseudoVarsTable;
     private javax.swing.JCheckBox retainCB;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton;
+    private org.visnow.vn.gui.widgets.RunButton runButton;
     private javax.swing.JButton saveButton;
     private javax.swing.JFileChooser saveFileChooser;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton singlePrecisionRB;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader varHeader;
+    private org.visnow.vn.gui.swingwrappers.RadioButton singlePrecisionRB;
+    private org.visnow.vn.gui.widgets.SectionHeader varHeader;
     private javax.swing.JPanel varPanel;
     private javax.swing.JScrollPane variablesPane;
     // End of variables declaration//GEN-END:variables

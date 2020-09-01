@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.applications;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.applications;
 
 import java.awt.Color;
 import java.awt.Frame;
@@ -43,25 +48,25 @@ import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.engine.core.Parameter;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
-import pl.edu.icm.visnow.lib.basic.filters.VolumeSegmentation.VolumeSegmentation;
-import pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickEvent;
-import pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickListener;
-import pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.VolumeRenderer;
-import pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMShared;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider.DataProviderParams;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.FieldDisplay3DFrame;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GUI;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.Glypher;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.GeometryToolsStorage;
-import pl.edu.icm.visnow.system.main.VisNow;
-import static pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMShared.*;
+import org.visnow.jscic.RegularField;
+import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.viewer3d.Display3DPanel;
+import org.visnow.vn.lib.basic.filters.VolumeSegmentation.VolumeSegmentation;
+import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickEvent;
+import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickListener;
+import org.visnow.vn.lib.basic.mappers.VolumeRenderer.VolumeRenderer;
+import org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMShared;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.DataProviderParams;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DFrame;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.GUI;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.Glypher;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.GeometryToolsStorage;
+import org.visnow.vn.system.main.VisNow;
+import static org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMShared.*;
 
 /**
  * @author Krzysztof Nowinski (know@icm.edu.pl) University of Warsaw, Interdisciplinary Centre for
@@ -78,10 +83,10 @@ public class DicomSegmentation
     private static DataProvider dataProvider;
     private static GeometryParams _gparams;
     private static Glypher _glypher;
-    private static pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.GUI _dicomui;
+    private static org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.GUI _dicomui;
     private static Parameters _dicomParams;
-    private static pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMCore _dicomCore;
-    private static pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.ReadProgressDialog _dicomReadProgressDialog;
+    private static org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMCore _dicomCore;
+    private static org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadProgressDialog _dicomReadProgressDialog;
     private static CalculableParams _cparams = new CalculableParams();
     private static int[] segTransparency = {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -174,17 +179,17 @@ public class DicomSegmentation
                     _dicomParams = new Parameters(ReadDICOMShared.getDefaultParameters());
                     DataProviderParams dpParams = dataProvider.getParams();
 
-                    _dicomui = new pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.GUI();
+                    _dicomui = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.GUI();
                     _dicomParams.set(READ_AS, ReadDICOMShared.READ_AS_BYTES);
                     _dicomParams.set(LOW, 0);
                     _dicomParams.set(HIGH, 64);
                     _dicomParams.set(INTERPOLATE_DATA, true);
                     _dicomParams.set(INTERPOLATE_DATA_VOXEL_SIZE_FROM, ReadDICOMShared.VOXELSIZE_FROM_MANUALVALUE);
                     _dicomui.setParameters(_dicomParams);
-                    _dicomCore = new pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMCore();
+                    _dicomCore = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMCore();
                     _dicomCore.setParameters(_dicomParams);
 
-                    _dicomReadProgressDialog = new pl.edu.icm.visnow.lib.basic.readers.medreaders.ReadDICOM.ReadProgressDialog(_display3DFrame, true, _dicomCore);
+                    _dicomReadProgressDialog = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadProgressDialog(_display3DFrame, true, _dicomCore);
 
                     _dicomParams.addChangeListener(new ChangeListener()
                     {

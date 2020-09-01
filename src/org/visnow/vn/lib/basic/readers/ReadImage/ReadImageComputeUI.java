@@ -1,4 +1,45 @@
-package pl.edu.icm.visnow.lib.basic.readers.ReadImage;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.readers.ReadImage;
 
 import java.awt.CardLayout;
 import java.io.File;
@@ -8,15 +49,15 @@ import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jscic.utils.UnitUtils;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImage.LayeringMode;
-import static pl.edu.icm.visnow.lib.basic.readers.ReadImage.ReadImageShared.*;
-import pl.edu.icm.visnow.lib.utils.StringUtils;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.FixedGridBagLayoutPanel;
-import pl.edu.icm.visnow.system.swing.UIStyle;
+import org.visnow.jscic.utils.UnitUtils;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.lib.basic.readers.ReadImage.ReadImage.LayeringMode;
+import static org.visnow.vn.lib.basic.readers.ReadImage.ReadImageShared.*;
+import org.visnow.vn.lib.utils.StringUtils;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.FixedGridBagLayoutPanel;
+import org.visnow.vn.system.swing.UIStyle;
 
 /**
  * @author szpak, Bartosz Borucki (babor@icm.edu.pl) Warsaw University)
@@ -166,35 +207,35 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        titledSeparator1 = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        titledSeparator1 = new org.visnow.vn.gui.widgets.SectionHeader();
         browsePanel = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        filenameTF = new pl.edu.icm.visnow.gui.swingwrappers.TextField();
+        filenameTF = new org.visnow.vn.gui.swingwrappers.TextField();
         browseButton = new javax.swing.JButton();
         colorOptionsPanel1 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        colorMode = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
+        colorMode = new org.visnow.vn.gui.widgets.WidePopupComboBox();
         rgbRatiosCards = new javax.swing.JPanel();
         rgbRatioPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        redNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        redNTF = new org.visnow.vn.gui.components.NumericTextField();
         jLabel5 = new javax.swing.JLabel();
-        greenNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        greenNTF = new org.visnow.vn.gui.components.NumericTextField();
         jLabel6 = new javax.swing.JLabel();
-        blueNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        blueNTF = new org.visnow.vn.gui.components.NumericTextField();
         hideRGBPanel = new javax.swing.JPanel();
         retainOriginal = new javax.swing.JCheckBox();
-        titledSeparator2 = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        titledSeparator2 = new org.visnow.vn.gui.widgets.SectionHeader();
         readOptionsPanel = new javax.swing.JPanel();
-        layeringMode = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
+        layeringMode = new org.visnow.vn.gui.widgets.WidePopupComboBox();
         jLabel4 = new javax.swing.JLabel();
         automaticScalingCB = new javax.swing.JCheckBox();
         xL = new javax.swing.JLabel();
-        xNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        xNTF = new org.visnow.vn.gui.components.NumericTextField();
         yL = new javax.swing.JLabel();
-        yNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        yNTF = new org.visnow.vn.gui.components.NumericTextField();
         zL = new javax.swing.JLabel();
-        zNTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        zNTF = new org.visnow.vn.gui.components.NumericTextField();
         xUnitsTF = new javax.swing.JTextField();
         yUnitsTF = new javax.swing.JTextField();
         zUnitsTF = new javax.swing.JTextField();
@@ -218,12 +259,12 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         browsePanel.add(jLabel7, new java.awt.GridBagConstraints());
 
         filenameTF.setToolTipText("Browse image files");
-        filenameTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        filenameTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 filenameTFUserChangeAction(evt);
             }
@@ -269,12 +310,12 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         colorMode.setToolTipText("<html>Keep original color or convert color to grayscale according to specified luminance coefficients.");
         colorMode.setListData(ColorMode.values());
-        colorMode.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        colorMode.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 colorModeUserChangeAction(evt);
             }
@@ -294,13 +335,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         rgbRatioPanel.add(jLabel1, new java.awt.GridBagConstraints());
 
         redNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
-        redNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        redNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        redNTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        redNTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 ratiosUserChangeAction(evt);
             }
@@ -318,13 +359,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
         greenNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         greenNTF.setText("1.0");
-        greenNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        greenNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        greenNTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        greenNTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 ratiosUserChangeAction(evt);
             }
@@ -341,13 +382,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         rgbRatioPanel.add(jLabel6, gridBagConstraints);
 
         blueNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
-        blueNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        blueNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        blueNTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        blueNTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 ratiosUserChangeAction(evt);
             }
@@ -401,12 +442,12 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         readOptionsPanel.setLayout(new java.awt.GridBagLayout());
 
         layeringMode.setListData(LayeringMode.values());
-        layeringMode.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        layeringMode.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 layeringModeUserChangeAction(evt);
             }
@@ -451,13 +492,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         xNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         xNTF.setText("1.0");
         xNTF.setEnabled(false);
-        xNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        xNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        xNTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        xNTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 xNTFratiosUserChangeAction(evt);
             }
@@ -480,13 +521,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         yNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         yNTF.setText("1.0");
         yNTF.setEnabled(false);
-        yNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        yNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        yNTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        yNTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 yNTFratiosUserChangeAction(evt);
             }
@@ -509,13 +550,13 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         zNTF.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         zNTF.setText("1.0");
         zNTF.setEnabled(false);
-        zNTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.FLOAT);
-        zNTF.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        zNTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        zNTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 zNTFratiosUserChangeAction(evt);
             }
@@ -716,19 +757,19 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
         parameters.set(AFFINE_UNITS, new String[]{xu, yu, zu}, AFFINE_SCALING_FACTORS, new float[]{(float) xNTF.getValue(), (float) yNTF.getValue(), (float) zNTF.getValue()});
     }
 
-    private void xNTFratiosUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_xNTFratiosUserChangeAction
+    private void xNTFratiosUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_xNTFratiosUserChangeAction
         parseAndSetAffineFactorsAndUnits();
     }//GEN-LAST:event_xNTFratiosUserChangeAction
 
-    private void yNTFratiosUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_yNTFratiosUserChangeAction
+    private void yNTFratiosUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_yNTFratiosUserChangeAction
         parseAndSetAffineFactorsAndUnits();
     }//GEN-LAST:event_yNTFratiosUserChangeAction
 
-    private void zNTFratiosUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_zNTFratiosUserChangeAction
+    private void zNTFratiosUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_zNTFratiosUserChangeAction
         parseAndSetAffineFactorsAndUnits();
     }//GEN-LAST:event_zNTFratiosUserChangeAction
 
-    private void layeringModeUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_layeringModeUserChangeAction
+    private void layeringModeUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {//GEN-FIRST:event_layeringModeUserChangeAction
         parameters.set(LAYERING_MODE, (LayeringMode) layeringMode.getSelectedItem());
     }//GEN-LAST:event_layeringModeUserChangeAction
 
@@ -779,14 +820,14 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox automaticScalingCB;
-    private pl.edu.icm.visnow.gui.components.NumericTextField blueNTF;
+    private org.visnow.vn.gui.components.NumericTextField blueNTF;
     private javax.swing.JButton browseButton;
     private javax.swing.JPanel browsePanel;
-    private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox colorMode;
+    private org.visnow.vn.gui.widgets.WidePopupComboBox colorMode;
     private javax.swing.JPanel colorOptionsPanel1;
-    private pl.edu.icm.visnow.gui.swingwrappers.TextField filenameTF;
+    private org.visnow.vn.gui.swingwrappers.TextField filenameTF;
     private javax.swing.Box.Filler filler1;
-    private pl.edu.icm.visnow.gui.components.NumericTextField greenNTF;
+    private org.visnow.vn.gui.components.NumericTextField greenNTF;
     private javax.swing.JPanel hideRGBPanel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
@@ -794,22 +835,22 @@ public class ReadImageComputeUI extends FixedGridBagLayoutPanel
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
-    private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox layeringMode;
+    private org.visnow.vn.gui.widgets.WidePopupComboBox layeringMode;
     private javax.swing.JPanel readOptionsPanel;
-    private pl.edu.icm.visnow.gui.components.NumericTextField redNTF;
+    private org.visnow.vn.gui.components.NumericTextField redNTF;
     private javax.swing.JCheckBox retainOriginal;
     private javax.swing.JPanel rgbRatioPanel;
     private javax.swing.JPanel rgbRatiosCards;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader titledSeparator1;
-    private pl.edu.icm.visnow.gui.widgets.SectionHeader titledSeparator2;
+    private org.visnow.vn.gui.widgets.SectionHeader titledSeparator1;
+    private org.visnow.vn.gui.widgets.SectionHeader titledSeparator2;
     private javax.swing.JLabel xL;
-    private pl.edu.icm.visnow.gui.components.NumericTextField xNTF;
+    private org.visnow.vn.gui.components.NumericTextField xNTF;
     private javax.swing.JTextField xUnitsTF;
     private javax.swing.JLabel yL;
-    private pl.edu.icm.visnow.gui.components.NumericTextField yNTF;
+    private org.visnow.vn.gui.components.NumericTextField yNTF;
     private javax.swing.JTextField yUnitsTF;
     private javax.swing.JLabel zL;
-    private pl.edu.icm.visnow.gui.components.NumericTextField zNTF;
+    private org.visnow.vn.gui.components.NumericTextField zNTF;
     private javax.swing.JTextField zUnitsTF;
     // End of variables declaration//GEN-END:variables
     public static void main(String[] a)

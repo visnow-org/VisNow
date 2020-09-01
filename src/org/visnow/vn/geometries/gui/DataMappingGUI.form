@@ -35,14 +35,14 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="mappingSectionHeader">
+    <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="mappingSectionHeader">
       <Properties>
         <Property name="name" type="java.lang.String" value="mappingSectionHeader" noResource="true"/>
         <Property name="showCheckBox" type="boolean" value="false"/>
         <Property name="text" type="java.lang.String" value="Mapping"/>
       </Properties>
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="mappingSectionHeaderUserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="mappingSectionHeaderUserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -145,7 +145,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.WidePopupComboBox" name="mappingTypeComboBox">
+            <Component class="org.visnow.vn.gui.widgets.WidePopupComboBox" name="mappingTypeComboBox">
               <Properties>
                 <Property name="listData" type="[Ljava.lang.Object;" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
                   <Connection code="MappingType.values()" type="code"/>
@@ -153,7 +153,7 @@
                 <Property name="name" type="java.lang.String" value="mappingTypeComboBox" noResource="true"/>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="mappingTypeComboBoxUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="mappingTypeComboBoxUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -163,7 +163,7 @@
             </Component>
           </SubComponents>
         </Container>
-        <Component class="pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel" name="indexedPanel">
+        <Component class="org.visnow.vn.geometries.gui.ComponentColormappingPanel" name="indexedPanel">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="null"/>
@@ -188,7 +188,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.geometries.gui.ColorComponentPanel" name="redComponentPanel">
+            <Component class="org.visnow.vn.geometries.gui.ColorComponentPanel" name="redComponentPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -206,7 +206,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.geometries.gui.ColorComponentPanel" name="greenComponentPanel">
+            <Component class="org.visnow.vn.geometries.gui.ColorComponentPanel" name="greenComponentPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -224,7 +224,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.geometries.gui.ColorComponentPanel" name="blueComponentPanel">
+            <Component class="org.visnow.vn.geometries.gui.ColorComponentPanel" name="blueComponentPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -275,7 +275,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.geometries.gui.TextureComponentPanel" name="uComponentPanel">
+            <Component class="org.visnow.vn.geometries.gui.TextureComponentPanel" name="uComponentPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -292,7 +292,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.geometries.gui.TextureComponentPanel" name="vComponentPanel">
+            <Component class="org.visnow.vn.geometries.gui.TextureComponentPanel" name="vComponentPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -406,7 +406,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
-                <Container class="pl.edu.icm.visnow.gui.widgets.ImagePanel" name="imagePanel">
+                <Container class="org.visnow.vn.gui.widgets.ImagePanel" name="imagePanel">
                   <Properties>
                     <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                       <Dimension value="[200, 200]"/>
@@ -441,7 +441,7 @@
         </Container>
       </SubComponents>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="transparencySectionHeader">
+    <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="transparencySectionHeader">
       <Properties>
         <Property name="expanded" type="boolean" value="false"/>
         <Property name="name" type="java.lang.String" value="transparencySectionHeader" noResource="true"/>
@@ -449,7 +449,7 @@
         <Property name="text" type="java.lang.String" value="Transparency"/>
       </Properties>
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="transparencySectionHeaderUserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="transparencySectionHeaderUserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -457,7 +457,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.geometries.gui.TransparencyEditor.TransparencyEditor" name="transparencyEditor">
+    <Component class="org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor" name="transparencyEditor">
       <Properties>
         <Property name="name" type="java.lang.String" value="transparencyEditor" noResource="true"/>
       </Properties>
@@ -467,14 +467,14 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="blendingSectionHeader">
+    <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="blendingSectionHeader">
       <Properties>
         <Property name="expanded" type="boolean" value="false"/>
         <Property name="name" type="java.lang.String" value="blendingSectionHeader" noResource="true"/>
         <Property name="text" type="java.lang.String" value="Blending"/>
       </Properties>
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="blendingSectionHeaderUserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="blendingSectionHeaderUserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -518,7 +518,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.swingwrappers.ComboBox" name="blendingTypeComboBox">
+            <Component class="org.visnow.vn.gui.swingwrappers.ComboBox" name="blendingTypeComboBox">
               <Properties>
                 <Property name="enabled" type="boolean" value="false"/>
                 <Property name="listData" type="[Ljava.lang.Object;" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -527,7 +527,7 @@
                 <Property name="name" type="java.lang.String" value="blendingTypeComboBox" noResource="true"/>
               </Properties>
               <Events>
-                <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="blendingTypeComboBoxUserChangeAction"/>
+                <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="blendingTypeComboBoxUserChangeAction"/>
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
@@ -597,7 +597,7 @@
                 </Component>
               </SubComponents>
             </Container>
-            <Component class="pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel" name="blendingAlphaMapPanel">
+            <Component class="org.visnow.vn.geometries.gui.ComponentColormappingPanel" name="blendingAlphaMapPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="null"/>
@@ -641,7 +641,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.geometries.gui.ColorComponentPanel" name="blendingSBColorComponentPanel">
+            <Component class="org.visnow.vn.geometries.gui.ColorComponentPanel" name="blendingSBColorComponentPanel">
               <Properties>
                 <Property name="enabled" type="boolean" value="false"/>
                 <Property name="name" type="java.lang.String" value="blendingSBColorComponentPanel" noResource="true"/>
@@ -656,14 +656,14 @@
         </Container>
       </SubComponents>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="legendSectionHeader">
+    <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="legendSectionHeader">
       <Properties>
         <Property name="expanded" type="boolean" value="false"/>
         <Property name="name" type="java.lang.String" value="legendSectionHeader" noResource="true"/>
         <Property name="text" type="java.lang.String" value="Legend"/>
       </Properties>
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="legendSectionHeaderUserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="legendSectionHeaderUserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -683,7 +683,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.geometries.gui.ColormapLegendGUI" name="colormapLegendGUI">
+        <Component class="org.visnow.vn.geometries.gui.ColormapLegendGUI" name="colormapLegendGUI">
           <Properties>
             <Property name="name" type="java.lang.String" value="colormapLegendGUI" noResource="true"/>
           </Properties>

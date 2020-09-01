@@ -16,7 +16,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="shiftSlider">
+    <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="shiftSlider">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -36,7 +36,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="opacitySlider">
+    <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="opacitySlider">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -86,7 +86,7 @@
             <Property name="text" type="java.lang.String" value="  background color"/>
           </Properties>
         </Component>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="bgColorEditor">
+        <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="bgColorEditor">
           <Events>
             <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="bgColorEditorStateChanged"/>
           </Events>

@@ -1,46 +1,47 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version.
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
  */
-//</editor-fold>
+ 
+package org.visnow.vn.geometries.gui;
 
-package pl.edu.icm.visnow.geometries.gui;
-
-import pl.edu.icm.visnow.geometries.parameters.RegularField3DParams;
+import org.visnow.vn.geometries.parameters.RegularField3DParams;
 
 /**
  *
@@ -86,11 +87,11 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
         jLabel10 = new javax.swing.JLabel();
         faceMapCombo = new javax.swing.JComboBox();
         boxDisplayCombo = new javax.swing.JComboBox();
-        colorEditor = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        colorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         gridDensityBox = new javax.swing.JComboBox();
         lineWidthSlider = new javax.swing.JSlider();
         outlineBox = new javax.swing.JCheckBox();
-        volumeShadingGUI = new pl.edu.icm.visnow.geometries.gui.VolumeShadingGUI();
+        volumeShadingGUI = new org.visnow.vn.geometries.gui.VolumeShadingGUI();
         jPanel1 = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createEtchedBorder());
@@ -493,7 +494,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JComboBox boxDisplayCombo;
-    protected pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor;
+    protected org.visnow.vn.gui.widgets.ColorEditor colorEditor;
     protected javax.swing.JPanel dataPanel;
     protected javax.swing.JComboBox faceMapCombo;
     protected javax.swing.JComboBox gridDensityBox;
@@ -513,7 +514,7 @@ public class RegularField3DMapPanel extends javax.swing.JPanel
     protected javax.swing.JSlider lineWidthSlider;
     protected javax.swing.JCheckBox outlineBox;
     protected javax.swing.JPanel showExternFacesPanel;
-    protected pl.edu.icm.visnow.geometries.gui.VolumeShadingGUI volumeShadingGUI;
+    protected org.visnow.vn.geometries.gui.VolumeShadingGUI volumeShadingGUI;
     // End of variables declaration//GEN-END:variables
 
 }

@@ -1,4 +1,45 @@
-package pl.edu.icm.visnow.system.framework;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.system.framework;
 
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -13,10 +54,10 @@ import javax.swing.JLabel;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.UIManagerKey;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.UIManagerKey;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
 
 /**
  *
@@ -56,7 +97,7 @@ public class StartPagePanel extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         headerPanel = new javax.swing.JPanel();
-        menuBgPanel = new pl.edu.icm.visnow.gui.widgets.ImageBackgroundPanel();
+        menuBgPanel = new org.visnow.vn.gui.widgets.ImageBackgroundPanel();
         menuPanel = new javax.swing.JPanel();
         aboutLabel = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
@@ -66,7 +107,7 @@ public class StartPagePanel extends javax.swing.JPanel
         showOnStartupCheckBox = new javax.swing.JCheckBox();
         contentCardPanel = new javax.swing.JPanel();
         demosScrollPane = new javax.swing.JScrollPane();
-        demosPanel = new pl.edu.icm.visnow.gui.widgets.GradientBackgroundPanel();
+        demosPanel = new org.visnow.vn.gui.widgets.GradientBackgroundPanel();
         jLabel10 = new javax.swing.JLabel();
         jLabel11 = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
@@ -88,7 +129,7 @@ public class StartPagePanel extends javax.swing.JPanel
         headerPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 4, 0, new java.awt.Color(76, 77, 248)));
         headerPanel.setLayout(new java.awt.GridBagLayout());
 
-        menuBgPanel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/gfx/logoVNHorizTrans191x65.png"))); // NOI18N
+        menuBgPanel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logoVNHorizTrans191x65.png"))); // NOI18N
         menuBgPanel.setOpaque(false);
         menuBgPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -177,7 +218,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel10.setFont(jLabel10.getFont().deriveFont(jLabel10.getFont().getSize()+3f));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/system/framework/resources/startEar.png"))); // NOI18N
+        jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/system/framework/resources/startEar.png"))); // NOI18N
         jLabel10.setText("<html><b>Human ear</b><br/><br/>\nTomogram of human ear.<br/> Here shown as isosurface<br/> along with 2D and 1D slices<br/> followed by planar graph.<br/></html>");
         jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel10.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -194,7 +235,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel11.setFont(jLabel11.getFont().deriveFont(jLabel11.getFont().getSize()+3f));
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
-        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/system/framework/resources/startDental.png"))); // NOI18N
+        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/system/framework/resources/startDental.png"))); // NOI18N
         jLabel11.setText("<html><b>Panoramic X-ray</b><br/><br/> Pantomogram evaluation<br/> with use of convolution<br/> filter and isolines.<br/></html>");
         jLabel11.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel11.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -211,7 +252,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel13.setFont(jLabel13.getFont().deriveFont(jLabel13.getFont().getSize()+3f));
         jLabel13.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/system/framework/resources/startEarth.png"))); // NOI18N
+        jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/system/framework/resources/startEarth.png"))); // NOI18N
         jLabel13.setText("<html><b>Orography 3D</b><br/><br/>\nEurope orography height<br/>\nmap projected on sphere<br/>\nembossed with graph 3D.</br></html>");
         jLabel13.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel13.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -229,7 +270,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel12.setFont(jLabel12.getFont().deriveFont(jLabel12.getFont().getSize()+3f));
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
-        jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/system/framework/resources/startFoot.png"))); // NOI18N
+        jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/system/framework/resources/startFoot.png"))); // NOI18N
         jLabel12.setText("<html><b>Foot CT</b><br/><br/>\nSample volume rendering<br/>\nof regular, orthogonal field<br/>\nwhich resolution was sized<br/> \ndown.<br/>\nScene completed with<br/>\n3D axes.<br/></html>");
         jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         jLabel12.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -297,7 +338,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         icmLabel.setFont(icmLabel.getFont().deriveFont((float)10));
         icmLabel.setForeground(new java.awt.Color(71, 171, 155));
-        icmLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/gfx/logoICMBkgWhite66x42.png"))); // NOI18N
+        icmLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logoICMBkgWhite66x42.png"))); // NOI18N
         icmLabel.setText("<html>Interdisciplinary Centre<br/>\nfor Mathematical<br/>\nand Computational<br/>\nModelling<br/></html>");
         icmLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         icmLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
@@ -334,7 +375,7 @@ public class StartPagePanel extends javax.swing.JPanel
         try {
             Desktop.getDesktop().browse(URI.create("http://www.icm.edu.pl"));
         } catch (Exception ex) {
-            VisNow.get().userMessageSend(null, "Can't start browser", "Can't start browser on this platform (JAVA error).<br/>Please browse to http://www.icm.edu.pl", pl.edu.icm.visnow.system.utils.usermessage.Level.WARNING);
+            VisNow.get().userMessageSend(null, "Can't start browser", "Can't start browser on this platform (JAVA error).<br/>Please browse to http://www.icm.edu.pl", org.visnow.vn.system.utils.usermessage.Level.WARNING);
             LOGGER.info("Can't start browser", ex);
         }
     }//GEN-LAST:event_icmLabelMouseClicked
@@ -404,7 +445,7 @@ public class StartPagePanel extends javax.swing.JPanel
     private javax.swing.JScrollPane aboutScrollPane;
     private javax.swing.JPanel contentCardPanel;
     private javax.swing.JLabel demosLabel;
-    private pl.edu.icm.visnow.gui.widgets.GradientBackgroundPanel demosPanel;
+    private org.visnow.vn.gui.widgets.GradientBackgroundPanel demosPanel;
     private javax.swing.JScrollPane demosScrollPane;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JPanel footerPanel;
@@ -419,7 +460,7 @@ public class StartPagePanel extends javax.swing.JPanel
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel7;
-    private pl.edu.icm.visnow.gui.widgets.ImageBackgroundPanel menuBgPanel;
+    private org.visnow.vn.gui.widgets.ImageBackgroundPanel menuBgPanel;
     private javax.swing.JPanel menuPanel;
     private javax.swing.JCheckBox showOnStartupCheckBox;
     private javax.swing.JLabel whatsNewLabel;

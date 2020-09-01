@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.viewers.FieldViewer3D;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -45,17 +48,17 @@ import javax.swing.ImageIcon;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JToolBar;
-import pl.edu.icm.visnow.geometries.viewer3d.Display3DPanel;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.TabbedUI.UITab;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceViewPanel;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Views.DoubleViewHorizontal;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Views.DoubleViewVertical;
-import pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.Views.QuadView;
-import pl.edu.icm.visnow.lib.utils.SwingInstancer;
+import org.visnow.vn.geometries.viewer3d.Display3DPanel;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.TabbedUI.UITab;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceViewPanel;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Views.DoubleViewHorizontal;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Views.DoubleViewVertical;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Views.QuadView;
+import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -554,7 +557,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
         viewSetupButtonGroup = new javax.swing.ButtonGroup();
         modeButtonGroup = new javax.swing.ButtonGroup();
         graphicToolsGroup = new javax.swing.ButtonGroup();
-        tabbedUI = new pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.TabbedUI.TabbedUI();
+        tabbedUI = new org.visnow.vn.lib.basic.viewers.FieldViewer3D.TabbedUI.TabbedUI();
         rightPanel = new javax.swing.JPanel();
         displayToolbar = new javax.swing.JToolBar();
         resetButton = new javax.swing.JButton();
@@ -607,7 +610,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
         resetViewMI = new javax.swing.JMenuItem();
 
         setTitle("Field Viewer 3D");
-        setIconImage(new ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/big/visnow.png")).getImage());
+        setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());
         setMinimumSize(new java.awt.Dimension(724, 550));
         getContentPane().setLayout(new java.awt.GridBagLayout());
 
@@ -832,7 +835,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
         graphicToolsGroup.add(pointToolButton);
         pointToolButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        pointToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tools/icon_tool_point_16.png"))); // NOI18N
+        pointToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tools/icon_tool_point_16.png"))); // NOI18N
         pointToolButton.setSelected(true);
         pointToolButton.setToolTipText("Point Tool");
         pointToolButton.setFocusable(false);
@@ -850,7 +853,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
         graphicToolsGroup.add(lineToolButton);
         lineToolButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        lineToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tools/icon_tool_line_16.png"))); // NOI18N
+        lineToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tools/icon_tool_line_16.png"))); // NOI18N
         lineToolButton.setToolTipText("Line Tool");
         lineToolButton.setFocusable(false);
         lineToolButton.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -868,7 +871,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
         graphicToolsGroup.add(centerPointToolButton);
         centerPointToolButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        centerPointToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tools/icon_tool_center_16.png"))); // NOI18N
+        centerPointToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tools/icon_tool_center_16.png"))); // NOI18N
         centerPointToolButton.setToolTipText("Center Point Tool");
         centerPointToolButton.setFocusable(false);
         centerPointToolButton.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -885,7 +888,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
         graphicToolsGroup.add(radiusToolButton);
         radiusToolButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        radiusToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tools/icon_tool_radius_16.png"))); // NOI18N
+        radiusToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tools/icon_tool_radius_16.png"))); // NOI18N
         radiusToolButton.setToolTipText("Radius Tool");
         radiusToolButton.setFocusable(false);
         radiusToolButton.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -903,7 +906,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
         graphicToolsGroup.add(diameterToolButton);
         diameterToolButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        diameterToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tools/icon_tool_diameter_16.png"))); // NOI18N
+        diameterToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tools/icon_tool_diameter_16.png"))); // NOI18N
         diameterToolButton.setToolTipText("Diameter Tool");
         diameterToolButton.setFocusable(false);
         diameterToolButton.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -921,7 +924,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
         graphicToolsGroup.add(polylineToolButton);
         polylineToolButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        polylineToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tools/icon_tool_polyline_16.png"))); // NOI18N
+        polylineToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tools/icon_tool_polyline_16.png"))); // NOI18N
         polylineToolButton.setToolTipText("Polyline Tool");
         polylineToolButton.setFocusable(false);
         polylineToolButton.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -939,7 +942,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
         graphicToolsGroup.add(polygonToolButton);
         polygonToolButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        polygonToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tools/icon_tool_polygon_16.png"))); // NOI18N
+        polygonToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tools/icon_tool_polygon_16.png"))); // NOI18N
         polygonToolButton.setToolTipText("Polygon Tool");
         polygonToolButton.setFocusable(false);
         polygonToolButton.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -957,7 +960,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
 
         graphicToolsGroup.add(angleToolButton);
         angleToolButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        angleToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/edu/icm/visnow/gui/icons/tools/icon_tool_angle_16.png"))); // NOI18N
+        angleToolButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/tools/icon_tool_angle_16.png"))); // NOI18N
         angleToolButton.setToolTipText("Angle Tool");
         angleToolButton.setFocusable(false);
         angleToolButton.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -1451,7 +1454,7 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
     private javax.swing.JComboBox sliceLinesModeCB;
     private javax.swing.JTextField sliceLinesWidthTF;
     private javax.swing.JPanel statusBar;
-    private pl.edu.icm.visnow.lib.basic.viewers.FieldViewer3D.TabbedUI.TabbedUI tabbedUI;
+    private org.visnow.vn.lib.basic.viewers.FieldViewer3D.TabbedUI.TabbedUI tabbedUI;
     private javax.swing.JMenu viewMenu;
     private javax.swing.ButtonGroup viewSetupButtonGroup;
     private javax.swing.JMenu viewSetupMenu;

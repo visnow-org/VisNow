@@ -2,7 +2,7 @@
 
 <module name="anisotropic denoiser" class="AnisotropicDenoiser">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="2"/>
                 <param name="AFFINE" value="true"/>
@@ -14,7 +14,7 @@
                 <param name="DATA_VECLEN" value="1"/>
             </acceptor>
         </input>
-        <input name="anisotropyField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="TRIGGERING">
+        <input name="anisotropyField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="2"/>
                 <param name="AFFINE" value="true"/>
@@ -28,7 +28,7 @@
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="2"/>
                 <param name="AFFINE" value="true"/>
@@ -40,7 +40,7 @@
                 <param name="DATA_VECLEN" value="1"/>
             </schema>
         </output>
-        <output name="weights" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="weights" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="2"/>
                 <param name="AFFINE" value="true"/>

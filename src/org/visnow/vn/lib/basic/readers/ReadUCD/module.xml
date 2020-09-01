@@ -4,7 +4,7 @@
     <reader datatype="AVS UCD"/>
     <description value="Reads AVS/Express Unstructured Cell Data (UCD) format."/>
     <outputs>
-        <output name="UCD field" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="UCD field" type="org.visnow.vn.lib.types.VNIrregularField">
             <schema>
                 <param name="IRREGULAR" value="true"/>
      </schema>

@@ -24,14 +24,14 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="preprocessingSectionHeader">
+        <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="preprocessingSectionHeader">
           <Properties>
             <Property name="expanded" type="boolean" value="false"/>
             <Property name="showCheckBox" type="boolean" value="false"/>
             <Property name="text" type="java.lang.String" value="Preprocessing"/>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="preprocessingSectionHeaderUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="preprocessingSectionHeaderUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -57,7 +57,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
               <SubComponents>
-                <Component class="pl.edu.icm.visnow.lib.gui.cropUI.CropUI" name="cropUI">
+                <Component class="org.visnow.vn.lib.gui.cropUI.CropUI" name="cropUI">
                   <Properties>
                     <Property name="dynamic" type="boolean" value="false"/>
                   </Properties>
@@ -69,7 +69,7 @@
                 </Component>
               </SubComponents>
             </Container>
-            <Component class="pl.edu.icm.visnow.lib.gui.DownsizeUI" name="downsizeUI">
+            <Component class="org.visnow.vn.lib.gui.DownsizeUI" name="downsizeUI">
               <Properties>
                 <Property name="dynamicButtonVisible" type="boolean" value="false"/>
               </Properties>
@@ -83,13 +83,13 @@
         </Container>
       </SubComponents>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.SectionHeader" name="thresholdSectionHeader">
+    <Component class="org.visnow.vn.gui.widgets.SectionHeader" name="thresholdSectionHeader">
       <Properties>
         <Property name="showCheckBox" type="boolean" value="false"/>
         <Property name="text" type="java.lang.String" value="Isosurface thresholds"/>
       </Properties>
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="thresholdSectionHeaderUserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="thresholdSectionHeaderUserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -106,7 +106,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
       <SubComponents>
-        <Component class="pl.edu.icm.visnow.gui.widgets.WidePopupComboBox" name="selectedComponentCB">
+        <Component class="org.visnow.vn.gui.widgets.WidePopupComboBox" name="selectedComponentCB">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -115,7 +115,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="selectedComponentCBUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="selectedComponentCBUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -123,9 +123,9 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.ExtendedSlider" name="timeSlider">
+        <Component class="org.visnow.vn.gui.widgets.ExtendedSlider" name="timeSlider">
           <Properties>
-            <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+            <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
               <Value id="FLOAT"/>
             </Property>
             <Property name="globalMax" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
@@ -145,7 +145,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="timeSliderUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="timeSliderUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
@@ -153,7 +153,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.lib.gui.FloatArrayEditor" name="thresholdEditor">
+        <Component class="org.visnow.vn.lib.gui.FloatArrayEditor" name="thresholdEditor">
           <Events>
             <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="thresholdEditorStateChanged"/>
           </Events>
@@ -242,9 +242,9 @@
         </Container>
       </SubComponents>
     </Container>
-    <Component class="pl.edu.icm.visnow.gui.widgets.RunButton" name="runButton">
+    <Component class="org.visnow.vn.gui.widgets.RunButton" name="runButton">
       <Events>
-        <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="runButtonUserChangeAction"/>
+        <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="runButtonUserChangeAction"/>
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">

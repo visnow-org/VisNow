@@ -228,7 +228,7 @@
 
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
                   <SubComponents>
-                    <Component class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="backgroundColorEditor">
+                    <Component class="org.visnow.vn.gui.widgets.ColorEditor" name="backgroundColorEditor">
                       <Properties>
                         <Property name="brightness" type="int" value="0"/>
                         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -318,7 +318,7 @@
                         </Constraint>
                       </Constraints>
                     </Component>
-                    <Component class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="backgroundColorEditor1">
+                    <Component class="org.visnow.vn.gui.widgets.ColorEditor" name="backgroundColorEditor1">
                       <Properties>
                         <Property name="brightness" type="int" value="0"/>
                         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -367,7 +367,7 @@
                         </Constraint>
                       </Constraints>
                     </Component>
-                    <Component class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="backgroundColorEditor2">
+                    <Component class="org.visnow.vn.gui.widgets.ColorEditor" name="backgroundColorEditor2">
                       <Properties>
                         <Property name="brightness" type="int" value="0"/>
                         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -494,7 +494,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBoxLayout"/>
               <SubComponents>
-                <Container class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="fogRangeSlider">
+                <Container class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider" name="fogRangeSlider">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -664,7 +664,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBoxLayout"/>
               <SubComponents>
-                <Component class="pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="clipRangeSlider">
+                <Component class="org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider" name="clipRangeSlider">
                   <Properties>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -713,7 +713,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.TitleEditorPanel" name="titleEditor">
+            <Component class="org.visnow.vn.geometries.viewer3d.controls.TitleEditorPanel" name="titleEditor">
               <Properties>
                 <Property name="name" type="java.lang.String" value="titleEditor" noResource="true"/>
               </Properties>
@@ -804,7 +804,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout"/>
             </Container>
-            <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel" name="directionalLightsEditorPanel">
+            <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel" name="directionalLightsEditorPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -827,7 +827,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel" name="pointLightsEditorPanel">
+            <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel" name="pointLightsEditorPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -866,7 +866,7 @@
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
           <SubComponents>
-            <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.clip_editor.ClipPlanesUI" name="clipPlanesUI">
+            <Component class="org.visnow.vn.geometries.viewer3d.controls.clip_editor.ClipPlanesUI" name="clipPlanesUI">
               <Properties>
                 <Property name="name" type="java.lang.String" value="clipPlanesUI" noResource="true"/>
               </Properties>
@@ -967,7 +967,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
-                <Container class="pl.edu.icm.visnow.gui.widgets.DoubleSlider" name="xyRotSlider">
+                <Container class="org.visnow.vn.gui.widgets.DoubleSlider" name="xyRotSlider">
                   <Properties>
                     <Property name="maxX" type="double" value="0.1"/>
                     <Property name="maxY" type="double" value="0.1"/>
@@ -1008,7 +1008,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
-                <Container class="pl.edu.icm.visnow.gui.widgets.DoubleSlider" name="xyTransSlider">
+                <Container class="org.visnow.vn.gui.widgets.DoubleSlider" name="xyTransSlider">
                   <Properties>
                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="fa" green="eb" red="eb" type="rgb"/>
@@ -1349,7 +1349,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.geometries.viewer3d.controls.MovieCreationPanel" name="movieCreationPanel">
+            <Component class="org.visnow.vn.geometries.viewer3d.controls.MovieCreationPanel" name="movieCreationPanel">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -1478,7 +1478,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider" name="cameraFoVSlider">
+            <Component class="org.visnow.vn.gui.widgets.EnhancedIntSlider" name="cameraFoVSlider">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -1597,7 +1597,7 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider" name="knotsNumberSlider">
+            <Component class="org.visnow.vn.gui.widgets.EnhancedIntSlider" name="knotsNumberSlider">
               <Properties>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">

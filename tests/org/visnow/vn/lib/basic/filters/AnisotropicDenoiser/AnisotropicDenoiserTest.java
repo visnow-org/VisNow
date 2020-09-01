@@ -1,40 +1,45 @@
-/* VisNow
-   Copyright (C) 2006-2014 University of Warsaw, ICM
-
-This file is part of GNU Classpath.
-
-GNU Classpath is free software; you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2, or (at your option)
-any later version.
-
-GNU Classpath is distributed in the hope that it will be useful, but
-WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with GNU Classpath; see the file COPYING.  If not, write to the 
-University of Warsaw, Interdisciplinary Centre for Mathematical and 
-Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
-Linking this library statically or dynamically with other modules is
-making a combined work based on this library.  Thus, the terms and
-conditions of the GNU General Public License cover the whole
-combination.
-
-As a special exception, the copyright holders of this library give you
-permission to link this library with independent modules to produce an
-executable, regardless of the license terms of these independent
-modules, and to copy and distribute the resulting executable under
-terms of your choice, provided that you also meet, for each linked
-independent module, the terms and conditions of the license of that
-module.  An independent module is a module which is not derived from
-or based on this library.  If you modify this library, you may extend
-this exception to your version of the library, but you are not
-obligated to do so.  If you do not wish to do so, delete this
-exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.filters.AnisotropicDenoiser;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.filters.AnisotropicDenoiser;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
@@ -48,21 +53,21 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import pl.edu.icm.visnow.application.application.Application;
-import pl.edu.icm.visnow.engine.commands.LinkAddCommand;
-import pl.edu.icm.visnow.engine.core.LinkName;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperations;
-import pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperationsShared;
-import pl.edu.icm.visnow.lib.basic.testdata.TestField.TestField;
-import pl.edu.icm.visnow.lib.basic.testdata.TestField.TestFieldShared;
-import pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D;
-import pl.edu.icm.visnow.lib.types.VNRegularField;
-import pl.edu.icm.visnow.lib.utils.tests.application.SimpleApplication;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessageListener;
+import org.visnow.vn.application.application.Application;
+import org.visnow.vn.engine.commands.LinkAddCommand;
+import org.visnow.vn.engine.core.LinkName;
+import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.lib.basic.filters.ComponentOperations.ComponentOperations;
+import org.visnow.vn.lib.basic.filters.ComponentOperations.ComponentOperationsShared;
+import org.visnow.vn.lib.basic.testdata.TestField.TestField;
+import org.visnow.vn.lib.basic.testdata.TestField.TestFieldShared;
+import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
+import org.visnow.vn.lib.types.VNRegularField;
+import org.visnow.vn.lib.utils.tests.application.SimpleApplication;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
+import org.visnow.vn.system.utils.usermessage.UserMessageListener;
 
 /**
  * Tests of AnisotropicDenoiser
@@ -327,7 +332,7 @@ public class AnisotropicDenoiserTest
                 }
                 ex.printStackTrace();
             }
-            final pl.edu.icm.visnow.engine.core.Parameters pTest = application.getEngine().getModule(testModuleVNName).getCore().getParameters();
+            final org.visnow.vn.engine.core.Parameters pTest = application.getEngine().getModule(testModuleVNName).getCore().getParameters();
             SwingUtilities.invokeAndWait(new Runnable()
             {
                 @Override
@@ -363,7 +368,7 @@ public class AnisotropicDenoiserTest
                 ex.printStackTrace();
             }
 
-            final pl.edu.icm.visnow.engine.core.Parameters pModify = application.getEngine().getModule(modifyModuleVNName).getCore().getParameters();
+            final org.visnow.vn.engine.core.Parameters pModify = application.getEngine().getModule(modifyModuleVNName).getCore().getParameters();
             SwingUtilities.invokeAndWait(new Runnable()
             {
                 @Override
@@ -401,7 +406,7 @@ public class AnisotropicDenoiserTest
                 ex.printStackTrace();
             }
 
-            final pl.edu.icm.visnow.engine.core.Parameters pModule = application.getEngine().getModule(currentModuleVNName).getCore().getParameters();
+            final org.visnow.vn.engine.core.Parameters pModule = application.getEngine().getModule(currentModuleVNName).getCore().getParameters();
             SwingUtilities.invokeLater(new Runnable()
             {
                 @Override

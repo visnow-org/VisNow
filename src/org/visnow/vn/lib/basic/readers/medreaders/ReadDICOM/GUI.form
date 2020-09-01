@@ -597,7 +597,7 @@
         </Component>
       </SubComponents>
     </Container>
-    <Component class="pl.edu.icm.visnow.lib.gui.DownsizeUI" name="downsizeUI">
+    <Component class="org.visnow.vn.lib.gui.DownsizeUI" name="downsizeUI">
       <Properties>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[120, 70]"/>
@@ -621,7 +621,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
       <SubComponents>
-        <Container class="pl.edu.icm.visnow.lib.gui.HistoArea" name="histoArea">
+        <Container class="org.visnow.vn.lib.gui.HistoArea" name="histoArea">
           <Properties>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
               <Dimension value="[180, 120]"/>

@@ -2,7 +2,7 @@
 
 <module name="skeletonizer" class="Skeletonizer">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="3"/>
             </acceptor>
@@ -10,17 +10,17 @@
                 <param name="NDIMS" value="2"/>
             </acceptor>
         </input>
-        <input name="start points" type="pl.edu.icm.visnow.lib.types.VNField" modifiers="TRIGGERING">
+        <input name="start points" type="org.visnow.vn.lib.types.VNField" modifiers="TRIGGERING">
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
-        <output name="treeField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="treeField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
-        <output name="mapField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="mapField" type="org.visnow.vn.lib.types.VNRegularField">
         </output>
-        <output name="segmentField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="segmentField" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="1"/>
             </schema>

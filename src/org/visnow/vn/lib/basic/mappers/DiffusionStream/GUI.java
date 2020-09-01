@@ -1,40 +1,45 @@
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-package pl.edu.icm.visnow.lib.basic.mappers.DiffusionStream;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.mappers.DiffusionStream;
 
 import java.awt.CardLayout;
 import java.util.HashMap;
@@ -43,10 +48,10 @@ import java.util.Map;
 import javax.swing.JLabel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.RegularField;
-import pl.edu.icm.visnow.lib.utils.SwingInstancer;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.jscic.Field;
+import org.visnow.jscic.RegularField;
+import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**
@@ -217,15 +222,15 @@ public class GUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        vectorComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        stepSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        vectorComponentSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
+        stepSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jPanel1 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         downsizeSlider = new javax.swing.JSlider();
-        regularFieldDownsizeUI = new pl.edu.icm.visnow.lib.gui.DownsizeUI();
-        stepsSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        diffusionCoeffSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
-        multSlider = new pl.edu.icm.visnow.gui.widgets.ExtendedSlider();
+        regularFieldDownsizeUI = new org.visnow.vn.lib.gui.DownsizeUI();
+        stepsSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        diffusionCoeffSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        multSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         runButton = new javax.swing.JButton();
         previewButton = new javax.swing.JButton();
 
@@ -251,7 +256,7 @@ public class GUI extends javax.swing.JPanel
         stepSlider.setMin(1e-4);
         stepSlider.setMinimumSize(new java.awt.Dimension(90, 62));
         stepSlider.setPreferredSize(new java.awt.Dimension(200, 65));
-        stepSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        stepSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         stepSlider.setValue(2e-3);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -305,13 +310,13 @@ public class GUI extends javax.swing.JPanel
         add(jPanel5, gridBagConstraints);
 
         stepsSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Runge-Kutta steps"));
-        stepsSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        stepsSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         stepsSlider.setMax(1000);
         stepsSlider.setMin(10);
         stepsSlider.setMinimumSize(new java.awt.Dimension(90, 56));
         stepsSlider.setName(""); // NOI18N
         stepsSlider.setPreferredSize(new java.awt.Dimension(200, 60));
-        stepsSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        stepsSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
@@ -325,7 +330,7 @@ public class GUI extends javax.swing.JPanel
         diffusionCoeffSlider.setMin(1e-5);
         diffusionCoeffSlider.setMinimumSize(new java.awt.Dimension(90, 56));
         diffusionCoeffSlider.setPreferredSize(new java.awt.Dimension(200, 60));
-        diffusionCoeffSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        diffusionCoeffSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         diffusionCoeffSlider.setValue(1e-3);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -335,13 +340,13 @@ public class GUI extends javax.swing.JPanel
         add(diffusionCoeffSlider, gridBagConstraints);
 
         multSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("starting point multiplicity"));
-        multSlider.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        multSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         multSlider.setMax(100000);
         multSlider.setMin(1);
         multSlider.setMinimumSize(new java.awt.Dimension(90, 56));
         multSlider.setOpaque(false);
         multSlider.setPreferredSize(new java.awt.Dimension(200, 60));
-        multSlider.setScaleType(pl.edu.icm.visnow.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        multSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         multSlider.setValue(100);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -417,16 +422,16 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_previewButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider diffusionCoeffSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider diffusionCoeffSlider;
     private javax.swing.JSlider downsizeSlider;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel5;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider multSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider multSlider;
     private javax.swing.JButton previewButton;
-    private pl.edu.icm.visnow.lib.gui.DownsizeUI regularFieldDownsizeUI;
+    private org.visnow.vn.lib.gui.DownsizeUI regularFieldDownsizeUI;
     private javax.swing.JButton runButton;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider stepSlider;
-    private pl.edu.icm.visnow.gui.widgets.ExtendedSlider stepsSlider;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector vectorComponentSelector;
+    private org.visnow.vn.gui.widgets.ExtendedSlider stepSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider stepsSlider;
+    private org.visnow.vn.lib.gui.DataComponentSelector vectorComponentSelector;
     // End of variables declaration//GEN-END:variables
 }

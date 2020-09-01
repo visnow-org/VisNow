@@ -1,43 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version.
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
  */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.readers.ReadUnknownVolume;
+ 
+package org.visnow.vn.lib.basic.readers.ReadUnknownVolume;
 
 import java.awt.*;
 import java.awt.color.ColorSpace;
@@ -55,8 +57,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -990,7 +992,7 @@ public class InteractiveStructureFinder extends javax.swing.JPanel {
         selectButton = new javax.swing.JButton();
         rereadButton = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
-        datamapRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        datamapRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         offsetSpinner = new javax.swing.JSpinner();
         jPanel8 = new javax.swing.JPanel();
         bigEndianButton = new javax.swing.JRadioButton();
@@ -1005,17 +1007,17 @@ public class InteractiveStructureFinder extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         dimsPanel = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
-        zRoller = new pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller();
+        zRoller = new org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller();
         skipPixelsSlider = new javax.swing.JSlider();
         skipLinesSlider = new javax.swing.JSlider();
         sliceSkipSlider = new javax.swing.JSlider();
         fullReadButton = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         guessXButton = new javax.swing.JButton();
-        xRoller = new pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller();
+        xRoller = new org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller();
         jPanel2 = new javax.swing.JPanel();
         guessYButton = new javax.swing.JButton();
-        yRoller = new pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller();
+        yRoller = new org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller();
         jLabel3 = new javax.swing.JLabel();
         geomPanel = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
@@ -1721,7 +1723,7 @@ public class InteractiveStructureFinder extends javax.swing.JPanel {
     private javax.swing.JPanel centerSlicePanel;
     private javax.swing.JPanel controlPanel;
     private javax.swing.ButtonGroup dataGroup;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider datamapRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider datamapRangeSlider;
     private javax.swing.JRadioButton dimButton;
     private javax.swing.JPanel dimsPanel;
     private javax.swing.JRadioButton fileButton;
@@ -1762,11 +1764,11 @@ public class InteractiveStructureFinder extends javax.swing.JPanel {
     private javax.swing.JSlider skipPixelsSlider;
     private javax.swing.JSlider sliceSkipSlider;
     private javax.swing.JPanel structPanel;
-    private pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller xRoller;
+    private org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller xRoller;
     private javax.swing.JSlider xSlider;
-    private pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller yRoller;
+    private org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller yRoller;
     private javax.swing.JSlider ySlider;
-    private pl.edu.icm.visnow.gui.widgets.UnboundedRoller.ExtendedIntRoller zRoller;
+    private org.visnow.vn.gui.widgets.UnboundedRoller.ExtendedIntRoller zRoller;
     private javax.swing.JSlider zSlider;
     // End of variables declaration//GEN-END:variables
 

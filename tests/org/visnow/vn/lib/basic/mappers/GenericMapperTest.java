@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2014 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.mappers;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.mappers;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -52,56 +55,56 @@ import static org.junit.Assert.*;
 
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import pl.edu.icm.jscic.FieldType;
+import org.visnow.jscic.FieldType;
 
-import pl.edu.icm.visnow.application.application.Application;
-import pl.edu.icm.visnow.engine.commands.LinkAddCommand;
-import pl.edu.icm.visnow.engine.core.LinkName;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.lib.basic.Argument;
+import org.visnow.vn.application.application.Application;
+import org.visnow.vn.engine.commands.LinkAddCommand;
+import org.visnow.vn.engine.core.LinkName;
+import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.lib.basic.Argument;
 
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessage;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
 
-import pl.edu.icm.visnow.lib.basic.mappers.AnimatedStream.AnimatedStream;
-import pl.edu.icm.visnow.lib.basic.mappers.Axes3D.Axes3D;
-import pl.edu.icm.visnow.lib.basic.mappers.CellCenters.CellCenters;
-import pl.edu.icm.visnow.lib.basic.mappers.CityPlot.CityPlot;
-import pl.edu.icm.visnow.lib.basic.mappers.DiffusionStream.Streamlines;
-// import pl.edu.icm.visnow.lib.basic.mappers.DitheredGlyphs.DitheredGlyphs; // Moved to experimental projects (common subdirectory) as of 2015/01/15
-import pl.edu.icm.visnow.lib.basic.mappers.FieldMapper.FieldMapper;
-import pl.edu.icm.visnow.lib.basic.mappers.Glyphs.Glyphs;
-import pl.edu.icm.visnow.lib.basic.mappers.Graph.GraphObject;
-import pl.edu.icm.visnow.lib.basic.mappers.Graph3D.Graph3D;
-import pl.edu.icm.visnow.lib.basic.mappers.InterpolatedSlice.InterpolatedSlice;
-import pl.edu.icm.visnow.lib.basic.mappers.Isolines.Isolines;
-import pl.edu.icm.visnow.lib.basic.mappers.Isosurface.Isosurface;
-import pl.edu.icm.visnow.lib.basic.mappers.Isovolume.Isovolume;
-import pl.edu.icm.visnow.lib.basic.mappers.LineSlice.LineSlice;
-import pl.edu.icm.visnow.lib.basic.mappers.ObjectFlow.ObjectFlow;
-import pl.edu.icm.visnow.lib.basic.mappers.ParallelCoordinates.ParallelCoordinates;
-import pl.edu.icm.visnow.lib.basic.mappers.PlanarSlice.PlanarSlice;
-import pl.edu.icm.visnow.lib.basic.mappers.RegularFieldSlice.RegularFieldSlice;
-import pl.edu.icm.visnow.lib.basic.mappers.RibbonPlot.RibbonPlot;
-import pl.edu.icm.visnow.lib.basic.mappers.ScaleCells.ScaleCells;
-import pl.edu.icm.visnow.lib.basic.mappers.SegmentedSurfaces.SegmentedSurfaces;
-import pl.edu.icm.visnow.lib.basic.mappers.Skeletonizer.Skeletonizer;
-import pl.edu.icm.visnow.lib.basic.mappers.ConnectedComponents.ConnectedComponents;
-// import pl.edu.icm.visnow.lib.basic.mappers.TensorGlyphs.TensorGlyphs; // Moved to experimental projects (common subdirectory) as of 2015/01/15
-import pl.edu.icm.visnow.lib.basic.mappers.TextGlyphs.TextGlyphs;
-import pl.edu.icm.visnow.lib.basic.mappers.Trajectories.Trajectories;
-import pl.edu.icm.visnow.lib.basic.mappers.TubeGlyphs.TubeGlyphs;
-import pl.edu.icm.visnow.lib.basic.mappers.VectorFieldDisplacement.VectorFieldDisplacement;
-import pl.edu.icm.visnow.lib.basic.mappers.VolumeRenderer.VolumeRenderer;
-import pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField.Geometries.AffineOrthogonal;
-import pl.edu.icm.visnow.lib.basic.testdata.TestIrregularFieldFlow.TestIrregularFieldFlow;
-import pl.edu.icm.visnow.lib.basic.testdata.VNLogo.VNLogo;
-import pl.edu.icm.visnow.lib.basic.viewers.Viewer2D.Viewer2D;
+import org.visnow.vn.lib.basic.mappers.AnimatedStream.AnimatedStream;
+import org.visnow.vn.lib.basic.mappers.Axes3D.Axes3D;
+import org.visnow.vn.lib.basic.mappers.CellCenters.CellCenters;
+import org.visnow.vn.lib.basic.mappers.CityPlot.CityPlot;
+import org.visnow.vn.lib.basic.mappers.DiffusionStream.Streamlines;
+// import org.visnow.vn.lib.basic.mappers.DitheredGlyphs.DitheredGlyphs; // Moved to experimental projects (common subdirectory) as of 2015/01/15
+import org.visnow.vn.lib.basic.mappers.FieldMapper.FieldMapper;
+import org.visnow.vn.lib.basic.mappers.Glyphs.Glyphs;
+import org.visnow.vn.lib.basic.mappers.Graph.GraphObject;
+import org.visnow.vn.lib.basic.mappers.Graph3D.Graph3D;
+import org.visnow.vn.lib.basic.mappers.InterpolatedSlice.InterpolatedSlice;
+import org.visnow.vn.lib.basic.mappers.Isolines.Isolines;
+import org.visnow.vn.lib.basic.mappers.Isosurface.Isosurface;
+import org.visnow.vn.lib.basic.mappers.Isovolume.Isovolume;
+import org.visnow.vn.lib.basic.mappers.LineSlice.LineSlice;
+import org.visnow.vn.lib.basic.mappers.ObjectFlow.ObjectFlow;
+import org.visnow.vn.lib.basic.mappers.ParallelCoordinates.ParallelCoordinates;
+import org.visnow.vn.lib.basic.mappers.PlanarSlice.PlanarSlice;
+import org.visnow.vn.lib.basic.mappers.RegularFieldSlice.RegularFieldSlice;
+import org.visnow.vn.lib.basic.mappers.RibbonPlot.RibbonPlot;
+import org.visnow.vn.lib.basic.mappers.ScaleCells.ScaleCells;
+import org.visnow.vn.lib.basic.mappers.SegmentedSurfaces.SegmentedSurfaces;
+import org.visnow.vn.lib.basic.mappers.Skeletonizer.Skeletonizer;
+import org.visnow.vn.lib.basic.mappers.ConnectedComponents.ConnectedComponents;
+// import org.visnow.vn.lib.basic.mappers.TensorGlyphs.TensorGlyphs; // Moved to experimental projects (common subdirectory) as of 2015/01/15
+import org.visnow.vn.lib.basic.mappers.TextGlyphs.TextGlyphs;
+import org.visnow.vn.lib.basic.mappers.Trajectories.Trajectories;
+import org.visnow.vn.lib.basic.mappers.TubeGlyphs.TubeGlyphs;
+import org.visnow.vn.lib.basic.mappers.VectorFieldDisplacement.VectorFieldDisplacement;
+import org.visnow.vn.lib.basic.mappers.VolumeRenderer.VolumeRenderer;
+import org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField.Geometries.AffineOrthogonal;
+import org.visnow.vn.lib.basic.testdata.TestIrregularFieldFlow.TestIrregularFieldFlow;
+import org.visnow.vn.lib.basic.testdata.VNLogo.VNLogo;
+import org.visnow.vn.lib.basic.viewers.Viewer2D.Viewer2D;
 
-import pl.edu.icm.visnow.lib.utils.tests.application.SimpleApplication;
+import org.visnow.vn.lib.utils.tests.application.SimpleApplication;
 
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.utils.usermessage.Level;
-import pl.edu.icm.visnow.system.utils.usermessage.UserMessageListener;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessageListener;
 
 /**
  * A mapper test suite.
@@ -267,7 +270,7 @@ public class GenericMapperTest
                 while (application.isLockupBusy()) {
                     Thread.sleep(SLEEP_TIME);
                 }
-                final pl.edu.icm.visnow.engine.core.Parameters p = application.getEngine().getModule(testModuleVNName).getCore().getParameters();
+                final org.visnow.vn.engine.core.Parameters p = application.getEngine().getModule(testModuleVNName).getCore().getParameters();
                 while (application.isLockupBusy()) {
                     Thread.sleep(SLEEP_TIME);
                 }
@@ -324,7 +327,7 @@ public class GenericMapperTest
                 }
             }
 
-            final pl.edu.icm.visnow.engine.core.Parameters p = application.getEngine().getModule(currentModuleVNName).getCore().getParameters();
+            final org.visnow.vn.engine.core.Parameters p = application.getEngine().getModule(currentModuleVNName).getCore().getParameters();
             while (application.isLockupBusy()) {
                 Thread.sleep(SLEEP_TIME);
             }
@@ -333,7 +336,7 @@ public class GenericMapperTest
                 @Override
                 public void run()
                 {
-                    HashMap<String, pl.edu.icm.visnow.engine.core.Parameter> map = p.getParameters();
+                    HashMap<String, org.visnow.vn.engine.core.Parameter> map = p.getParameters();
                     if (map.containsKey("Running message"))
                         p.setValue("Running message", RunButton.RunState.RUN_DYNAMICALLY);
                 }

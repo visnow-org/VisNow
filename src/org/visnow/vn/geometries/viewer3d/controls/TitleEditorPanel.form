@@ -206,7 +206,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Container class="pl.edu.icm.visnow.gui.widgets.ColorEditor" name="colorEditor">
+        <Container class="org.visnow.vn.gui.widgets.ColorEditor" name="colorEditor">
           <Events>
             <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="colorEditorStateChanged"/>
           </Events>
@@ -220,7 +220,7 @@
             <Property name="useNullLayout" type="boolean" value="true"/>
           </Layout>
         </Container>
-        <Component class="pl.edu.icm.visnow.gui.widgets.FloatSlider" name="fontSizeSlider">
+        <Component class="org.visnow.vn.gui.widgets.FloatSlider" name="fontSizeSlider">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
@@ -248,7 +248,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.widgets.FontComboBox" name="fontComboBox">
+        <Component class="org.visnow.vn.gui.widgets.FontComboBox" name="fontComboBox">
           <Events>
             <EventHandler event="itemStateChanged" listener="java.awt.event.ItemListener" parameters="java.awt.event.ItemEvent" handler="fontComboBoxItemStateChanged"/>
           </Events>

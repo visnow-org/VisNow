@@ -1,43 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version.
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
  */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.filters.ComponentOperations;
+ 
+package org.visnow.vn.lib.basic.filters.ComponentOperations;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
@@ -56,14 +58,14 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableColumn;
-import pl.edu.icm.jscic.DataContainerSchema;
-import pl.edu.icm.jscic.dataarrays.DataArrayType;
-import pl.edu.icm.visnow.engine.core.ParameterProxy;
-import pl.edu.icm.visnow.engine.core.Parameters;
-import pl.edu.icm.visnow.gui.utils.Tableutilities;
-import pl.edu.icm.visnow.gui.widgets.RunButton;
-import pl.edu.icm.visnow.gui.widgets.SteppedComboBox;
-import static pl.edu.icm.visnow.lib.basic.filters.ComponentOperations.ComponentOperationsShared.*;
+import org.visnow.jscic.DataContainerSchema;
+import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.utils.Tableutilities;
+import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.gui.widgets.SteppedComboBox;
+import static org.visnow.vn.lib.basic.filters.ComponentOperations.ComponentOperationsShared.*;
 
 /**
  *
@@ -642,10 +644,10 @@ public class GUI extends javax.swing.JPanel
         complexSplitTable = new javax.swing.JTable();
         filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         maskPanel = new javax.swing.JPanel();
-        addToMaskRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        replaceMaskRadioButton = new pl.edu.icm.visnow.gui.swingwrappers.RadioButton();
-        maskComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
-        maskRangeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        addToMaskRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        replaceMaskRadioButton = new org.visnow.vn.gui.swingwrappers.RadioButton();
+        maskComponentSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
+        maskRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         recomputeMinMaxBox = new javax.swing.JCheckBox();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         coordsPanel = new javax.swing.JPanel();
@@ -654,30 +656,30 @@ public class GUI extends javax.swing.JPanel
         jPanel3 = new javax.swing.JPanel();
         indexComponentCB = new javax.swing.JCheckBox();
         xPanel = new javax.swing.JPanel();
-        xComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
+        xComponentSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
         yPanel = new javax.swing.JPanel();
-        yComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
+        yComponentSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
         zPanel = new javax.swing.JPanel();
-        zComponentSelector = new pl.edu.icm.visnow.lib.gui.DataComponentSelector();
+        zComponentSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        xScaleField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
-        xShiftField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
-        yScaleField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
+        xScaleField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        xShiftField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        yScaleField = new org.visnow.vn.gui.components.FloatFormattedTextField();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
-        yShiftField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
-        zScaleField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
-        zShiftField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
+        yShiftField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        zScaleField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        zShiftField = new org.visnow.vn.gui.components.FloatFormattedTextField();
         jLabel9 = new javax.swing.JLabel();
-        xVarShiftField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
+        xVarShiftField = new org.visnow.vn.gui.components.FloatFormattedTextField();
         jLabel10 = new javax.swing.JLabel();
-        yVarShiftField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
+        yVarShiftField = new org.visnow.vn.gui.components.FloatFormattedTextField();
         jLabel11 = new javax.swing.JLabel();
-        zVarShiftField = new pl.edu.icm.visnow.gui.components.FloatFormattedTextField();
-        runButton1 = new pl.edu.icm.visnow.gui.widgets.RunButton();
+        zVarShiftField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        runButton1 = new org.visnow.vn.gui.widgets.RunButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -950,12 +952,12 @@ public class GUI extends javax.swing.JPanel
 
         maskButtonGroup.add(addToMaskRadioButton);
         addToMaskRadioButton.setText("add to mask");
-        addToMaskRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        addToMaskRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 addToMaskRadioButtonUserChangeAction(evt);
             }
@@ -964,12 +966,12 @@ public class GUI extends javax.swing.JPanel
 
         maskButtonGroup.add(replaceMaskRadioButton);
         replaceMaskRadioButton.setText("replace mask");
-        replaceMaskRadioButton.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        replaceMaskRadioButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 replaceMaskRadioButtonUserChangeAction(evt);
             }
@@ -1372,12 +1374,12 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 0.5;
         mainPanel.add(functionPane, gridBagConstraints);
 
-        runButton1.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        runButton1.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButton1UserChangeAction(evt);
             }
@@ -1517,7 +1519,7 @@ public class GUI extends javax.swing.JPanel
         runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_recomputeMinMaxBoxActionPerformed
 
-    private void runButton1UserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButton1UserChangeAction
+    private void runButton1UserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButton1UserChangeAction
     {//GEN-HEADEREND:event_runButton1UserChangeAction
         updateParameters();
         parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
@@ -1544,13 +1546,13 @@ public class GUI extends javax.swing.JPanel
         runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_force3DBoxActionPerformed
 
-    private void replaceMaskRadioButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_replaceMaskRadioButtonUserChangeAction
+    private void replaceMaskRadioButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_replaceMaskRadioButtonUserChangeAction
     {//GEN-HEADEREND:event_replaceMaskRadioButtonUserChangeAction
         parameters.set(ADD_TO_MASK, false);
         runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_replaceMaskRadioButtonUserChangeAction
 
-    private void addToMaskRadioButtonUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_addToMaskRadioButtonUserChangeAction
+    private void addToMaskRadioButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_addToMaskRadioButtonUserChangeAction
     {//GEN-HEADEREND:event_addToMaskRadioButtonUserChangeAction
         parameters.set(ADD_TO_MASK, true);
         runButton1.setPendingIfNoAuto();
@@ -1739,7 +1741,7 @@ public class GUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable actionTable;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton addToMaskRadioButton;
+    private org.visnow.vn.gui.swingwrappers.RadioButton addToMaskRadioButton;
     private javax.swing.JPanel complexCombinePanel;
     private javax.swing.JTable complexCombineTable;
     private javax.swing.JPanel complexPanel;
@@ -1774,29 +1776,29 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JScrollPane jScrollPane6;
     private javax.swing.JPanel mainPanel;
     private javax.swing.ButtonGroup maskButtonGroup;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector maskComponentSelector;
+    private org.visnow.vn.lib.gui.DataComponentSelector maskComponentSelector;
     private javax.swing.JPanel maskPanel;
-    private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider maskRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider maskRangeSlider;
     private javax.swing.JCheckBox recomputeMinMaxBox;
-    private pl.edu.icm.visnow.gui.swingwrappers.RadioButton replaceMaskRadioButton;
-    private pl.edu.icm.visnow.gui.widgets.RunButton runButton1;
+    private org.visnow.vn.gui.swingwrappers.RadioButton replaceMaskRadioButton;
+    private org.visnow.vn.gui.widgets.RunButton runButton1;
     private javax.swing.JCheckBox useCoordsCB;
     private javax.swing.JTable vectorOperationsTable;
     private javax.swing.JPanel vectorPanel;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector xComponentSelector;
+    private org.visnow.vn.lib.gui.DataComponentSelector xComponentSelector;
     private javax.swing.JPanel xPanel;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField xScaleField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField xShiftField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField xVarShiftField;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector yComponentSelector;
+    private org.visnow.vn.gui.components.FloatFormattedTextField xScaleField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField xShiftField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField xVarShiftField;
+    private org.visnow.vn.lib.gui.DataComponentSelector yComponentSelector;
     private javax.swing.JPanel yPanel;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField yScaleField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField yShiftField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField yVarShiftField;
-    private pl.edu.icm.visnow.lib.gui.DataComponentSelector zComponentSelector;
+    private org.visnow.vn.gui.components.FloatFormattedTextField yScaleField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField yShiftField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField yVarShiftField;
+    private org.visnow.vn.lib.gui.DataComponentSelector zComponentSelector;
     private javax.swing.JPanel zPanel;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField zScaleField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField zShiftField;
-    private pl.edu.icm.visnow.gui.components.FloatFormattedTextField zVarShiftField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField zScaleField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField zShiftField;
+    private org.visnow.vn.gui.components.FloatFormattedTextField zVarShiftField;
     // End of variables declaration//GEN-END:variables
 }

@@ -23,7 +23,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Container class="pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer" name="uIStyleFakeInitializer1">
+    <Container class="org.visnow.vn.system.swing.UIStyleFakeInitializer" name="uIStyleFakeInitializer1">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
           <GridBagConstraints gridX="-1" gridY="-1" gridWidth="1" gridHeight="1" fill="0" ipadX="0" ipadY="0" insetsTop="0" insetsLeft="0" insetsBottom="0" insetsRight="0" anchor="10" weightX="0.0" weightY="0.0"/>
@@ -53,7 +53,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
       <SubComponents>
-        <Container class="pl.edu.icm.visnow.gui.widgets.HyperrectangleSelectTool" name="rectangleSelectTool">
+        <Container class="org.visnow.vn.gui.widgets.HyperrectangleSelectTool" name="rectangleSelectTool">
           <Properties>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
@@ -65,7 +65,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="userChangeAction" listener="pl.edu.icm.visnow.gui.swingwrappers.UserActionListener" parameters="pl.edu.icm.visnow.gui.swingwrappers.UserEvent" handler="rectangleSelectToolUserChangeAction"/>
+            <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="rectangleSelectToolUserChangeAction"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
@@ -130,10 +130,10 @@
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="noOfDimensionsTF">
+            <Component class="org.visnow.vn.gui.components.NumericTextField" name="noOfDimensionsTF">
               <Properties>
                 <Property name="text" type="java.lang.String" value="2"/>
-                <Property name="fieldType" type="pl.edu.icm.visnow.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
+                <Property name="fieldType" type="org.visnow.vn.gui.components.NumericTextField$FieldType" editor="org.netbeans.modules.form.editors.EnumEditor">
                   <Value id="INT"/>
                 </Property>
                 <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -175,7 +175,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="base1TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="base1TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -191,7 +191,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="base2TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="base2TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -207,7 +207,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="base3TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="base3TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -247,7 +247,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="selectionSize1TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="selectionSize1TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -263,7 +263,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="selectionSize2TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="selectionSize2TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -279,7 +279,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="selectionSize3TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="selectionSize3TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -319,7 +319,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="selectionOffset1TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="selectionOffset1TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -335,7 +335,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="selectionOffset2TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="selectionOffset2TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -351,7 +351,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="pl.edu.icm.visnow.gui.components.NumericTextField" name="selectionOffset3TF">
+        <Component class="org.visnow.vn.gui.components.NumericTextField" name="selectionOffset3TF">
           <Properties>
             <Property name="horizontalAlignment" type="int" value="11"/>
             <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">

@@ -1,47 +1,49 @@
-//<editor-fold defaultstate="collapsed" desc=" License ">
-
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.gui.widgets;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.gui.widgets;
 
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.system.swing.UIStyle;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.UIStyle;
 
 /**
  *
@@ -75,29 +77,29 @@ public class HyperrectangleSelectToolTestFrame extends javax.swing.JFrame
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        uIStyleFakeInitializer1 = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
+        uIStyleFakeInitializer1 = new org.visnow.vn.system.swing.UIStyleFakeInitializer();
         marginPanel = new javax.swing.JPanel();
-        rectangleSelectTool = new pl.edu.icm.visnow.gui.widgets.HyperrectangleSelectTool();
+        rectangleSelectTool = new org.visnow.vn.gui.widgets.HyperrectangleSelectTool();
         controPanel = new javax.swing.JPanel();
         allowOverflow = new javax.swing.JToggleButton();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        noOfDimensionsTF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        noOfDimensionsTF = new org.visnow.vn.gui.components.NumericTextField();
         jButton1 = new javax.swing.JButton();
         baseSizeLabel = new javax.swing.JLabel();
-        base1TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        base2TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        base3TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        base1TF = new org.visnow.vn.gui.components.NumericTextField();
+        base2TF = new org.visnow.vn.gui.components.NumericTextField();
+        base3TF = new org.visnow.vn.gui.components.NumericTextField();
         setBaseButton = new javax.swing.JButton();
         baseSizeLabel1 = new javax.swing.JLabel();
-        selectionSize1TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        selectionSize2TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        selectionSize3TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        selectionSize1TF = new org.visnow.vn.gui.components.NumericTextField();
+        selectionSize2TF = new org.visnow.vn.gui.components.NumericTextField();
+        selectionSize3TF = new org.visnow.vn.gui.components.NumericTextField();
         setSelectionSizeButton = new javax.swing.JButton();
         baseSizeLabel2 = new javax.swing.JLabel();
-        selectionOffset1TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        selectionOffset2TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
-        selectionOffset3TF = new pl.edu.icm.visnow.gui.components.NumericTextField();
+        selectionOffset1TF = new org.visnow.vn.gui.components.NumericTextField();
+        selectionOffset2TF = new org.visnow.vn.gui.components.NumericTextField();
+        selectionOffset3TF = new org.visnow.vn.gui.components.NumericTextField();
         setSelectionSizeButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -110,13 +112,13 @@ public class HyperrectangleSelectToolTestFrame extends javax.swing.JFrame
 
         rectangleSelectTool.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 20, 20, 20));
         rectangleSelectTool.setPreferredSize(new java.awt.Dimension(80, 250));
-        rectangleSelectTool.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        rectangleSelectTool.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 rectangleSelectToolUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -165,7 +167,7 @@ public class HyperrectangleSelectToolTestFrame extends javax.swing.JFrame
         jPanel1.add(jLabel1, new java.awt.GridBagConstraints());
 
         noOfDimensionsTF.setText("2");
-        noOfDimensionsTF.setFieldType(pl.edu.icm.visnow.gui.components.NumericTextField.FieldType.INT);
+        noOfDimensionsTF.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
         noOfDimensionsTF.setMinimumSize(new java.awt.Dimension(40, 20));
         noOfDimensionsTF.setPreferredSize(new java.awt.Dimension(40, 20));
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -456,9 +458,9 @@ public class HyperrectangleSelectToolTestFrame extends javax.swing.JFrame
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JToggleButton allowOverflow;
-    private pl.edu.icm.visnow.gui.components.NumericTextField base1TF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField base2TF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField base3TF;
+    private org.visnow.vn.gui.components.NumericTextField base1TF;
+    private org.visnow.vn.gui.components.NumericTextField base2TF;
+    private org.visnow.vn.gui.components.NumericTextField base3TF;
     private javax.swing.JLabel baseSizeLabel;
     private javax.swing.JLabel baseSizeLabel1;
     private javax.swing.JLabel baseSizeLabel2;
@@ -467,17 +469,17 @@ public class HyperrectangleSelectToolTestFrame extends javax.swing.JFrame
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel marginPanel;
-    private pl.edu.icm.visnow.gui.components.NumericTextField noOfDimensionsTF;
-    private pl.edu.icm.visnow.gui.widgets.HyperrectangleSelectTool rectangleSelectTool;
-    private pl.edu.icm.visnow.gui.components.NumericTextField selectionOffset1TF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField selectionOffset2TF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField selectionOffset3TF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField selectionSize1TF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField selectionSize2TF;
-    private pl.edu.icm.visnow.gui.components.NumericTextField selectionSize3TF;
+    private org.visnow.vn.gui.components.NumericTextField noOfDimensionsTF;
+    private org.visnow.vn.gui.widgets.HyperrectangleSelectTool rectangleSelectTool;
+    private org.visnow.vn.gui.components.NumericTextField selectionOffset1TF;
+    private org.visnow.vn.gui.components.NumericTextField selectionOffset2TF;
+    private org.visnow.vn.gui.components.NumericTextField selectionOffset3TF;
+    private org.visnow.vn.gui.components.NumericTextField selectionSize1TF;
+    private org.visnow.vn.gui.components.NumericTextField selectionSize2TF;
+    private org.visnow.vn.gui.components.NumericTextField selectionSize3TF;
     private javax.swing.JButton setBaseButton;
     private javax.swing.JButton setSelectionSizeButton;
     private javax.swing.JButton setSelectionSizeButton1;
-    private pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer1;
+    private org.visnow.vn.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer1;
     // End of variables declaration//GEN-END:variables
 }

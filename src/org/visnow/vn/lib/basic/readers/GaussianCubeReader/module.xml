@@ -4,7 +4,7 @@
     <reader datatype="Gaussian cube file"/>
     <description value="Reads Gaussian cube data files."/>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="3"/>

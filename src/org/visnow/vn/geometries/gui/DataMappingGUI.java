@@ -1,43 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-
-package pl.edu.icm.visnow.geometries.gui;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.geometries.gui;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -45,16 +47,16 @@ import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.apache.log4j.Logger;
-import pl.edu.icm.jscic.CellSet;
-import pl.edu.icm.jscic.DataContainerSchema;
-import pl.edu.icm.jscic.Field;
-import pl.edu.icm.jscic.IrregularField;
-import pl.edu.icm.visnow.geometries.events.ColorListener;
-import pl.edu.icm.visnow.geometries.gui.TransparencyEditor.TransparencyEditor;
-import pl.edu.icm.visnow.geometries.parameters.DataMappingParams;
-import pl.edu.icm.visnow.system.main.VisNow;
-import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import pl.edu.icm.visnow.gui.widgets.SectionHeader;
+import org.visnow.jscic.CellSet;
+import org.visnow.jscic.DataContainerSchema;
+import org.visnow.jscic.Field;
+import org.visnow.jscic.IrregularField;
+import org.visnow.vn.geometries.events.ColorListener;
+import org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor;
+import org.visnow.vn.geometries.parameters.DataMappingParams;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import org.visnow.vn.gui.widgets.SectionHeader;
 
 /**
  *
@@ -81,7 +83,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected BufferedImage image = null;
 
     protected boolean showNodeCellPanel = true;
-    private static final String TEXTURE_FILE_PROPERTY = "visnow.paths.data.last.pl.edu.icm.visnow.geometries.gui.DataMappingGUI";
+    private static final String TEXTURE_FILE_PROPERTY = "visnow.paths.data.last.org.visnow.vn.geometries.gui.DataMappingGUI";
 
     public static enum MappingType
     {
@@ -457,7 +459,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         nodeCellGroup = new javax.swing.ButtonGroup();
         colormapTextureGroup = new javax.swing.ButtonGroup();
         buttonGroup1 = new javax.swing.ButtonGroup();
-        mappingSectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        mappingSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         dataMappingPanel = new javax.swing.JPanel();
         nodeCellPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -465,41 +467,41 @@ public class DataMappingGUI extends javax.swing.JPanel
         cellDataButton = new javax.swing.JRadioButton();
         mappingTypePanel = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        mappingTypeComboBox = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
-        indexedPanel = new pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel();
+        mappingTypeComboBox = new org.visnow.vn.gui.widgets.WidePopupComboBox();
+        indexedPanel = new org.visnow.vn.geometries.gui.ComponentColormappingPanel();
         rgbPanel = new javax.swing.JPanel();
-        redComponentPanel = new pl.edu.icm.visnow.geometries.gui.ColorComponentPanel();
-        greenComponentPanel = new pl.edu.icm.visnow.geometries.gui.ColorComponentPanel();
-        blueComponentPanel = new pl.edu.icm.visnow.geometries.gui.ColorComponentPanel();
+        redComponentPanel = new org.visnow.vn.geometries.gui.ColorComponentPanel();
+        greenComponentPanel = new org.visnow.vn.geometries.gui.ColorComponentPanel();
+        blueComponentPanel = new org.visnow.vn.geometries.gui.ColorComponentPanel();
         filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         texturePanel = new javax.swing.JPanel();
-        uComponentPanel = new pl.edu.icm.visnow.geometries.gui.TextureComponentPanel();
-        vComponentPanel = new pl.edu.icm.visnow.geometries.gui.TextureComponentPanel();
+        uComponentPanel = new org.visnow.vn.geometries.gui.TextureComponentPanel();
+        vComponentPanel = new org.visnow.vn.geometries.gui.TextureComponentPanel();
         textureFilePanel = new javax.swing.JPanel();
         readTextureButton = new javax.swing.JButton();
         imagePathField = new javax.swing.JTextField();
         textureImageFlipXCB = new javax.swing.JCheckBox();
         textureImageFlipYCB = new javax.swing.JCheckBox();
         textureImagePanel = new javax.swing.JPanel();
-        imagePanel = new pl.edu.icm.visnow.gui.widgets.ImagePanel();
-        transparencySectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
-        transparencyEditor = new pl.edu.icm.visnow.geometries.gui.TransparencyEditor.TransparencyEditor();
-        blendingSectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        imagePanel = new org.visnow.vn.gui.widgets.ImagePanel();
+        transparencySectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
+        transparencyEditor = new org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor();
+        blendingSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         blendingPanel = new javax.swing.JPanel();
         blendingTypePanel = new javax.swing.JPanel();
         blendingTypeLabel = new javax.swing.JLabel();
-        blendingTypeComboBox = new pl.edu.icm.visnow.gui.swingwrappers.ComboBox();
+        blendingTypeComboBox = new org.visnow.vn.gui.swingwrappers.ComboBox();
         blendingAlphaPanel = new javax.swing.JPanel();
         ratioPanel = new javax.swing.JPanel();
         blendingAlphaRatioLabel = new javax.swing.JLabel();
         blendingAlphaRatioSlider = new javax.swing.JSlider();
-        blendingAlphaMapPanel = new pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel();
+        blendingAlphaMapPanel = new org.visnow.vn.geometries.gui.ComponentColormappingPanel();
         filler4 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         blendingSBPanel = new javax.swing.JPanel();
-        blendingSBColorComponentPanel = new pl.edu.icm.visnow.geometries.gui.ColorComponentPanel();
-        legendSectionHeader = new pl.edu.icm.visnow.gui.widgets.SectionHeader();
+        blendingSBColorComponentPanel = new org.visnow.vn.geometries.gui.ColorComponentPanel();
+        legendSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         legendPanel = new javax.swing.JPanel();
-        colormapLegendGUI = new pl.edu.icm.visnow.geometries.gui.ColormapLegendGUI();
+        colormapLegendGUI = new org.visnow.vn.geometries.gui.ColormapLegendGUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         textureFileChooser.setName("textureFileChooser"); // NOI18N
@@ -515,11 +517,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         mappingSectionHeader.setName("mappingSectionHeader"); // NOI18N
         mappingSectionHeader.setShowCheckBox(false);
         mappingSectionHeader.setText("Mapping");
-        mappingSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        mappingSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 mappingSectionHeaderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -575,11 +577,11 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         mappingTypeComboBox.setListData(MappingType.values());
         mappingTypeComboBox.setName("mappingTypeComboBox"); // NOI18N
-        mappingTypeComboBox.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        mappingTypeComboBox.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 mappingTypeComboBoxUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -782,11 +784,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         transparencySectionHeader.setName("transparencySectionHeader"); // NOI18N
         transparencySectionHeader.setShowCheckBox(false);
         transparencySectionHeader.setText("Transparency");
-        transparencySectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        transparencySectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 transparencySectionHeaderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -806,11 +808,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingSectionHeader.setExpanded(false);
         blendingSectionHeader.setName("blendingSectionHeader"); // NOI18N
         blendingSectionHeader.setText("Blending");
-        blendingSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        blendingSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 blendingSectionHeaderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -833,11 +835,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingTypeComboBox.setEnabled(false);
         blendingTypeComboBox.setListData(BlendingMode.values());
         blendingTypeComboBox.setName("blendingTypeComboBox"); // NOI18N
-        blendingTypeComboBox.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        blendingTypeComboBox.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 blendingTypeComboBoxUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         blendingTypePanel.add(blendingTypeComboBox, java.awt.BorderLayout.CENTER);
@@ -936,11 +938,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         legendSectionHeader.setExpanded(false);
         legendSectionHeader.setName("legendSectionHeader"); // NOI18N
         legendSectionHeader.setText("Legend");
-        legendSectionHeader.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener() {
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+        legendSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 legendSectionHeaderUserChangeAction(evt);
             }
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt) {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -1013,20 +1015,20 @@ public class DataMappingGUI extends javax.swing.JPanel
 //        LOGGER.debug(getPreferredSize());
     }//GEN-LAST:event_formComponentResized
 
-    private void transparencySectionHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_transparencySectionHeaderUserChangeAction
+    private void transparencySectionHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_transparencySectionHeaderUserChangeAction
     {//GEN-HEADEREND:event_transparencySectionHeaderUserChangeAction
         if (evt.getEventType() == SectionHeader.EVENT_TOGGLE_EXPANDED)
             panelsUpdate();
     }//GEN-LAST:event_transparencySectionHeaderUserChangeAction
 
-    private void mappingSectionHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_mappingSectionHeaderUserChangeAction
+    private void mappingSectionHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_mappingSectionHeaderUserChangeAction
     {//GEN-HEADEREND:event_mappingSectionHeaderUserChangeAction
         if (evt.getEventType() == SectionHeader.EVENT_TOGGLE_EXPANDED)
             panelsUpdate();
     }//GEN-LAST:event_mappingSectionHeaderUserChangeAction
 
 
-    private void mappingTypeComboBoxUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_mappingTypeComboBoxUserChangeAction
+    private void mappingTypeComboBoxUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_mappingTypeComboBoxUserChangeAction
     {//GEN-HEADEREND:event_mappingTypeComboBoxUserChangeAction
         panelsUpdate();
         if (params != null) {
@@ -1050,14 +1052,14 @@ public class DataMappingGUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_mappingTypeComboBoxUserChangeAction
 
-    private void blendingSectionHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_blendingSectionHeaderUserChangeAction
+    private void blendingSectionHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_blendingSectionHeaderUserChangeAction
     {//GEN-HEADEREND:event_blendingSectionHeaderUserChangeAction
         panelsUpdate();
         if (evt.getEventType() == SectionHeader.EVENT_CHECKBOX_SWITCHED)
             if (params != null) updateBlendingMode();
     }//GEN-LAST:event_blendingSectionHeaderUserChangeAction
 
-    private void blendingTypeComboBoxUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_blendingTypeComboBoxUserChangeAction
+    private void blendingTypeComboBoxUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_blendingTypeComboBoxUserChangeAction
     {//GEN-HEADEREND:event_blendingTypeComboBoxUserChangeAction
         panelsUpdate();
         if (params != null) updateBlendingMode();
@@ -1069,7 +1071,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         params.setBlendRatio(blendingAlphaRatioSlider.getValue() / 100.f);
     }//GEN-LAST:event_blendingAlphaRatioSliderStateChanged
 
-    private void legendSectionHeaderUserChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_legendSectionHeaderUserChangeAction
+    private void legendSectionHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_legendSectionHeaderUserChangeAction
     {//GEN-HEADEREND:event_legendSectionHeaderUserChangeAction
         panelsUpdate();
         if (evt.getEventType() == SectionHeader.EVENT_CHECKBOX_SWITCHED)
@@ -1172,43 +1174,43 @@ public class DataMappingGUI extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    protected pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel blendingAlphaMapPanel;
+    protected org.visnow.vn.geometries.gui.ComponentColormappingPanel blendingAlphaMapPanel;
     protected javax.swing.JPanel blendingAlphaPanel;
     protected javax.swing.JLabel blendingAlphaRatioLabel;
     protected javax.swing.JSlider blendingAlphaRatioSlider;
     protected javax.swing.JPanel blendingPanel;
-    protected pl.edu.icm.visnow.geometries.gui.ColorComponentPanel blendingSBColorComponentPanel;
+    protected org.visnow.vn.geometries.gui.ColorComponentPanel blendingSBColorComponentPanel;
     protected javax.swing.JPanel blendingSBPanel;
-    protected pl.edu.icm.visnow.gui.widgets.SectionHeader blendingSectionHeader;
-    protected pl.edu.icm.visnow.gui.swingwrappers.ComboBox blendingTypeComboBox;
+    protected org.visnow.vn.gui.widgets.SectionHeader blendingSectionHeader;
+    protected org.visnow.vn.gui.swingwrappers.ComboBox blendingTypeComboBox;
     protected javax.swing.JLabel blendingTypeLabel;
     protected javax.swing.JPanel blendingTypePanel;
-    protected pl.edu.icm.visnow.geometries.gui.ColorComponentPanel blueComponentPanel;
+    protected org.visnow.vn.geometries.gui.ColorComponentPanel blueComponentPanel;
     protected javax.swing.ButtonGroup buttonGroup1;
     protected javax.swing.JRadioButton cellDataButton;
-    protected pl.edu.icm.visnow.geometries.gui.ColormapLegendGUI colormapLegendGUI;
+    protected org.visnow.vn.geometries.gui.ColormapLegendGUI colormapLegendGUI;
     protected javax.swing.ButtonGroup colormapTextureGroup;
     protected javax.swing.JPanel dataMappingPanel;
     protected javax.swing.Box.Filler filler1;
     protected javax.swing.Box.Filler filler2;
     protected javax.swing.Box.Filler filler4;
-    protected pl.edu.icm.visnow.geometries.gui.ColorComponentPanel greenComponentPanel;
-    protected pl.edu.icm.visnow.gui.widgets.ImagePanel imagePanel;
+    protected org.visnow.vn.geometries.gui.ColorComponentPanel greenComponentPanel;
+    protected org.visnow.vn.gui.widgets.ImagePanel imagePanel;
     protected javax.swing.JTextField imagePathField;
-    protected pl.edu.icm.visnow.geometries.gui.ComponentColormappingPanel indexedPanel;
+    protected org.visnow.vn.geometries.gui.ComponentColormappingPanel indexedPanel;
     protected javax.swing.JLabel jLabel1;
     protected javax.swing.JLabel jLabel3;
     protected javax.swing.JPanel legendPanel;
-    protected pl.edu.icm.visnow.gui.widgets.SectionHeader legendSectionHeader;
-    protected pl.edu.icm.visnow.gui.widgets.SectionHeader mappingSectionHeader;
-    protected pl.edu.icm.visnow.gui.widgets.WidePopupComboBox mappingTypeComboBox;
+    protected org.visnow.vn.gui.widgets.SectionHeader legendSectionHeader;
+    protected org.visnow.vn.gui.widgets.SectionHeader mappingSectionHeader;
+    protected org.visnow.vn.gui.widgets.WidePopupComboBox mappingTypeComboBox;
     protected javax.swing.JPanel mappingTypePanel;
     protected javax.swing.ButtonGroup nodeCellGroup;
     protected javax.swing.JPanel nodeCellPanel;
     protected javax.swing.JRadioButton nodeDataButton;
     protected javax.swing.JPanel ratioPanel;
     protected javax.swing.JButton readTextureButton;
-    protected pl.edu.icm.visnow.geometries.gui.ColorComponentPanel redComponentPanel;
+    protected org.visnow.vn.geometries.gui.ColorComponentPanel redComponentPanel;
     protected javax.swing.JPanel rgbPanel;
     protected javax.swing.JFileChooser textureFileChooser;
     protected javax.swing.JPanel textureFilePanel;
@@ -1216,10 +1218,10 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected javax.swing.JCheckBox textureImageFlipYCB;
     protected javax.swing.JPanel textureImagePanel;
     protected javax.swing.JPanel texturePanel;
-    protected pl.edu.icm.visnow.geometries.gui.TransparencyEditor.TransparencyEditor transparencyEditor;
-    protected pl.edu.icm.visnow.gui.widgets.SectionHeader transparencySectionHeader;
-    protected pl.edu.icm.visnow.geometries.gui.TextureComponentPanel uComponentPanel;
-    protected pl.edu.icm.visnow.geometries.gui.TextureComponentPanel vComponentPanel;
+    protected org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor transparencyEditor;
+    protected org.visnow.vn.gui.widgets.SectionHeader transparencySectionHeader;
+    protected org.visnow.vn.geometries.gui.TextureComponentPanel uComponentPanel;
+    protected org.visnow.vn.geometries.gui.TextureComponentPanel vComponentPanel;
     // End of variables declaration//GEN-END:variables
 
 }

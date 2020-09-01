@@ -2,23 +2,23 @@
 
 <module name="skeletonizer" class="Skeletonizer">
     <inputs>
-        <input name="inField" type="pl.edu.icm.visnow.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="3"/>
             </acceptor>
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="outField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
-        <output name="treeField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
+        <output name="treeField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
-        <output name="tubeField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="tubeField" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="3"/>
             </schema>
         </output>
-        <output name="straightTubeField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
+        <output name="straightTubeField" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="3"/>
                 <param name="AFFINE" value="true"/>

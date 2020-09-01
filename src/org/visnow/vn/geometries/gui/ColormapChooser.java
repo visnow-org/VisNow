@@ -1,56 +1,59 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2013 University of Warsaw, ICM
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.geometries.gui;
 
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the
- University of Warsaw, Interdisciplinary Centre for Mathematical and
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.geometries.gui;
-
-import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
+import org.visnow.vn.geometries.parameters.ComponentColorMap;
 import java.awt.Color;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.swing.JFrame;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
-import pl.edu.icm.visnow.datamaps.ColorMapManager;
-import pl.edu.icm.visnow.datamaps.widgets.ColorMapCellRenderer;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
-import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
-import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
-import pl.edu.icm.visnow.system.main.VisNow;
+import org.visnow.vn.datamaps.ColorMapManager;
+import org.visnow.vn.datamaps.widgets.ColorMapCellRenderer;
+import org.visnow.vn.gui.events.FloatValueModificationEvent;
+import org.visnow.vn.gui.events.FloatValueModificationListener;
+import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -132,22 +135,22 @@ public class ColormapChooser extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        uIStyleFakeInitializer1 = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
+        uIStyleFakeInitializer1 = new org.visnow.vn.system.swing.UIStyleFakeInitializer();
         colorMapCombo = new javax.swing.JComboBox();
         stdEditPanel = new javax.swing.JPanel();
         reverseCheckBox = new javax.swing.JCheckBox();
-        brightnessEditor = new pl.edu.icm.visnow.datamaps.RGBCorrectionEditor();
+        brightnessEditor = new org.visnow.vn.datamaps.RGBCorrectionEditor();
         cmap2EditPanel = new javax.swing.JPanel();
-        colorEditor0 = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
-        colorEditor1 = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        colorEditor0 = new org.visnow.vn.gui.widgets.ColorEditor();
+        colorEditor1 = new org.visnow.vn.gui.widgets.ColorEditor();
         cmap3EditPanel = new javax.swing.JPanel();
-        colorEditor00 = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
-        colorEditor05 = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
-        colorEditor10 = new pl.edu.icm.visnow.gui.widgets.ColorEditor();
+        colorEditor00 = new org.visnow.vn.gui.widgets.ColorEditor();
+        colorEditor05 = new org.visnow.vn.gui.widgets.ColorEditor();
+        colorEditor10 = new org.visnow.vn.gui.widgets.ColorEditor();
         colormapDiscretizationPanel = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         discreteColormapBox = new javax.swing.JCheckBox();
-        stepCombo = new pl.edu.icm.visnow.gui.widgets.IntervalCombo();
+        stepCombo = new org.visnow.vn.gui.widgets.IntervalCombo();
         unitLabel = new javax.swing.JLabel();
 
         setLayout(new java.awt.GridBagLayout());
@@ -182,13 +185,13 @@ public class ColormapChooser extends javax.swing.JPanel
         stdEditPanel.add(reverseCheckBox, new java.awt.GridBagConstraints());
 
         brightnessEditor.setToolTipText("<html>drag  to change brightness<p>click to return to normal brightness");
-        brightnessEditor.addUserActionListener(new pl.edu.icm.visnow.gui.swingwrappers.UserActionListener()
+        brightnessEditor.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 brightnessEditorUserAction(evt);
             }
-            public void userChangeAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
             }
         });
@@ -379,7 +382,7 @@ public class ColormapChooser extends javax.swing.JPanel
         map.setColorTables(colorEditor00.getColorComponents(), colorEditor05.getColorComponents(), colorEditor10.getColorComponents());
     }//GEN-LAST:event_colorEditor10StateChanged
 
-    private void brightnessEditorUserAction(pl.edu.icm.visnow.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_brightnessEditorUserAction
+    private void brightnessEditorUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_brightnessEditorUserAction
     {//GEN-HEADEREND:event_brightnessEditorUserAction
         map.setFinalBrightness(brightnessEditor.getValue());
         brightnessEditor.updateView(map.getRGBColorTable());
@@ -437,22 +440,22 @@ public class ColormapChooser extends javax.swing.JPanel
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private pl.edu.icm.visnow.datamaps.RGBCorrectionEditor brightnessEditor;
+    private org.visnow.vn.datamaps.RGBCorrectionEditor brightnessEditor;
     private javax.swing.JPanel cmap2EditPanel;
     private javax.swing.JPanel cmap3EditPanel;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor0;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor00;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor05;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor1;
-    private pl.edu.icm.visnow.gui.widgets.ColorEditor colorEditor10;
+    private org.visnow.vn.gui.widgets.ColorEditor colorEditor0;
+    private org.visnow.vn.gui.widgets.ColorEditor colorEditor00;
+    private org.visnow.vn.gui.widgets.ColorEditor colorEditor05;
+    private org.visnow.vn.gui.widgets.ColorEditor colorEditor1;
+    private org.visnow.vn.gui.widgets.ColorEditor colorEditor10;
     private javax.swing.JComboBox colorMapCombo;
     private javax.swing.JPanel colormapDiscretizationPanel;
     private javax.swing.JCheckBox discreteColormapBox;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JCheckBox reverseCheckBox;
     private javax.swing.JPanel stdEditPanel;
-    private pl.edu.icm.visnow.gui.widgets.IntervalCombo stepCombo;
-    private pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer1;
+    private org.visnow.vn.gui.widgets.IntervalCombo stepCombo;
+    private org.visnow.vn.system.swing.UIStyleFakeInitializer uIStyleFakeInitializer1;
     private javax.swing.JLabel unitLabel;
     // End of variables declaration//GEN-END:variables
     private void processSelectedIndex(int k)

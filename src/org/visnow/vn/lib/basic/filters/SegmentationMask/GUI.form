@@ -23,7 +23,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Component class="pl.edu.icm.visnow.lib.gui.DataComponentSelector" name="fieldComponentSelector">
+    <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="fieldComponentSelector">
       <Properties>
         <Property name="title" type="java.lang.String" value="Field component"/>
       </Properties>

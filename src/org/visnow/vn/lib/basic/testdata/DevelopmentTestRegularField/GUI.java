@@ -1,42 +1,45 @@
-//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
-/* VisNow
- Copyright (C) 2006-2014 University of Warsaw, ICM
-
- This file is part of GNU Classpath.
-
- GNU Classpath is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2, or (at your option)
- any later version.
-
- GNU Classpath is distributed in the hope that it will be useful, but
- WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- General Public License for more details.
-
- You should have received a copy of the GNU General Public License
- along with GNU Classpath; see the file COPYING.  If not, write to the 
- University of Warsaw, Interdisciplinary Centre for Mathematical and 
- Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
-
- Linking this library statically or dynamically with other modules is
- making a combined work based on this library.  Thus, the terms and
- conditions of the GNU General Public License cover the whole
- combination.
-
- As a special exception, the copyright holders of this library give you
- permission to link this library with independent modules to produce an
- executable, regardless of the license terms of these independent
- modules, and to copy and distribute the resulting executable under
- terms of your choice, provided that you also meet, for each linked
- independent module, the terms and conditions of the license of that
- module.  An independent module is a module which is not derived from
- or based on this library.  If you modify this library, you may extend
- this exception to your version of the library, but you are not
- obligated to do so.  If you do not wish to do so, delete this
- exception statement from your version. */
-//</editor-fold>
-package pl.edu.icm.visnow.lib.basic.testdata.DevelopmentTestRegularField;
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+ 
+package org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField;
 
 import java.awt.event.ItemEvent;
 
@@ -48,7 +51,7 @@ import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import pl.edu.icm.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LargeArray;
 
 /**
  *
@@ -125,7 +128,7 @@ public class GUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        myUIStyleFakeInitializer = new pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer();
+        myUIStyleFakeInitializer = new org.visnow.vn.system.swing.UIStyleFakeInitializer();
         dataDimChoosingGroup = new javax.swing.ButtonGroup();
         geometryDimChoosingGroup = new javax.swing.ButtonGroup();
         dataOptionsPanel = new javax.swing.JPanel();
@@ -134,14 +137,14 @@ public class GUI extends javax.swing.JPanel
         dataChoose2DRadioButton = new javax.swing.JRadioButton();
         dataChoose3DRadioButton = new javax.swing.JRadioButton();
         dimSlidersPanel = new javax.swing.JPanel();
-        xDimSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
-        yDimSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
-        zDimSlider = new pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider();
+        xDimSlider = new org.visnow.vn.gui.widgets.EnhancedIntSlider();
+        yDimSlider = new org.visnow.vn.gui.widgets.EnhancedIntSlider();
+        zDimSlider = new org.visnow.vn.gui.widgets.EnhancedIntSlider();
         firstComponentChoosePanel = new javax.swing.JPanel();
-        firstComponentChooser = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
+        firstComponentChooser = new org.visnow.vn.gui.widgets.WidePopupComboBox();
         geometryOptionsPanel = new javax.swing.JPanel();
         geometryChoosingPanel = new javax.swing.JPanel();
-        geometryChooser = new pl.edu.icm.visnow.gui.widgets.WidePopupComboBox();
+        geometryChooser = new org.visnow.vn.gui.widgets.WidePopupComboBox();
         maskCheckBox = new javax.swing.JCheckBox();
         runButton = new javax.swing.JButton();
         verticalFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
@@ -477,18 +480,18 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel dataOptionsPanel;
     private javax.swing.JPanel dimSlidersPanel;
     private javax.swing.JPanel firstComponentChoosePanel;
-    private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox firstComponentChooser;
-    private pl.edu.icm.visnow.gui.widgets.WidePopupComboBox geometryChooser;
+    private org.visnow.vn.gui.widgets.WidePopupComboBox firstComponentChooser;
+    private org.visnow.vn.gui.widgets.WidePopupComboBox geometryChooser;
     private javax.swing.JPanel geometryChoosingPanel;
     private javax.swing.ButtonGroup geometryDimChoosingGroup;
     private javax.swing.JPanel geometryOptionsPanel;
     private javax.swing.JCheckBox maskCheckBox;
-    private pl.edu.icm.visnow.system.swing.UIStyleFakeInitializer myUIStyleFakeInitializer;
+    private org.visnow.vn.system.swing.UIStyleFakeInitializer myUIStyleFakeInitializer;
     private javax.swing.JButton runButton;
     private javax.swing.Box.Filler verticalFiller;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider xDimSlider;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider yDimSlider;
-    private pl.edu.icm.visnow.gui.widgets.EnhancedIntSlider zDimSlider;
+    private org.visnow.vn.gui.widgets.EnhancedIntSlider xDimSlider;
+    private org.visnow.vn.gui.widgets.EnhancedIntSlider yDimSlider;
+    private org.visnow.vn.gui.widgets.EnhancedIntSlider zDimSlider;
     // End of variables declaration//GEN-END:variables
     
     public static void main(String[] args)
