@@ -128,907 +128,945 @@
             <default></default>
         </booleanParameter>
     </parameterList>
-    <postInstallationActionList>
+    
+   <!-- set Java information -->
+    <readyToInstallActionList>
+	<if>
+	    <actionList>
+		<setInstallerVariable name="java_version_major" value="1.8" />
+		<setInstallerVariable name="java_version" value="1.8.0" />
+		<setInstallerVariable name="java_version_full" value="1.8.0_171" />
+		<setInstallerVariable name="java_version_vendor" value="Sun" />
+		<setInstallerVariable name="java_bitness" value="64" />
+		<!-- determine Java binary name - javaw.exe on Windows, java otherwise -->
+		<setInstallerVariable>
+		    <name>java_executable</name>
+		    <value>${installdir}/java/bin/java</value>
+		</setInstallerVariable>
+		<setInstallerVariable>
+		    <name>java_executable</name>
+		    <value>${installdir}/java/bin/javaw.exe</value>
+		    <ruleList>
+			<platformTest type="windows" />
+		    </ruleList>
+		</setInstallerVariable>
+	    </actionList>
+	    <elseActionList>
+		<setInstallerVariable>
+		    <name>java_executable</name>
+		    <value></value>
+		</setInstallerVariable>
+	    </elseActionList>
+	    <conditionRuleList>
+		<isTrue value="${java_install_jre}" />
+	    </conditionRuleList>
+	</if>
+    </readyToInstallActionList>
+    
+     <postInstallationActionList>
         <!-- change permissions of all binaries -->
-        <changePermissions abortOnError="0" files="${installdir}/java/bin/*" permissions="0755" showMessageOnError="0">
+        <changePermissions files="${installdir}/java/bin/*" permissions="0755" abortOnError="0" showMessageOnError="0">
             <ruleList>
-                <fileExists path="${installdir}/java/bin"/>
-                <platformTest negate="1" type="windows"/>
+                <fileExists path="${installdir}/java/bin" />
+                <platformTest negate="1" type="windows" />
             </ruleList>
         </changePermissions>
 
         <!-- Create symbolic links on various platforms -->
         <actionGroup>
+            <ruleList>
+                <platformTest type="linux" />
+            </ruleList>
             <actionList>
-                <createSymLink linkName="${installdir}/java/bin/ControlPanel" target="jcontrol">
+                <createSymLink target="jcontrol" linkName="${installdir}/java/bin/ControlPanel">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin"/>
-                        <fileExists path="${installdir}/java/bin/jcontrol"/>
+                        <fileExists path="${installdir}/java/bin" />
+                        <fileExists path="${installdir}/java/bin/jcontrol" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/ControlPanel" target="jcontrol">
+                <createSymLink target="jcontrol" linkName="${installdir}/java/jre/bin/ControlPanel">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin"/>
-                        <fileExists path="${installdir}/java/jre/bin/jcontrol"/>
+                        <fileExists path="${installdir}/java/jre/bin" />
+                        <fileExists path="${installdir}/java/jre/bin/jcontrol" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/lib/i386/client/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/jre/lib/i386/client/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/lib/i386/client"/>
-                        <fileExists path="${installdir}/java/jre/lib/i386/libjsig.so"/>
+                        <fileExists path="${installdir}/java/jre/lib/i386/client" />
+                        <fileExists path="${installdir}/java/jre/lib/i386/libjsig.so" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/lib/i386/server/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/jre/lib/i386/server/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/lib/i386/server"/>
-                        <fileExists path="${installdir}/java/jre/lib/i386/libjsig.so"/>
+                        <fileExists path="${installdir}/java/jre/lib/i386/server" />
+                        <fileExists path="${installdir}/java/jre/lib/i386/libjsig.so" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/ControlPanel" target="jcontrol">
+                <createSymLink target="jcontrol" linkName="${installdir}/java/bin/ControlPanel">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin"/>
-                        <fileExists path="${installdir}/java/bin/jcontrol"/>
+                        <fileExists path="${installdir}/java/bin" />
+                        <fileExists path="${installdir}/java/bin/jcontrol" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/lib/i386/client/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/lib/i386/client/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/lib/i386/client"/>
-                        <fileExists path="${installdir}/java/lib/i386/libjsig.so"/>
+                        <fileExists path="${installdir}/java/lib/i386/client" />
+                        <fileExists path="${installdir}/java/lib/i386/libjsig.so" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/lib/i386/server/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/lib/i386/server/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/lib/i386/server"/>
-                        <fileExists path="${installdir}/java/lib/i386/libjsig.so"/>
+                        <fileExists path="${installdir}/java/lib/i386/server" />
+                        <fileExists path="${installdir}/java/lib/i386/libjsig.so" />
                     </ruleList>
                 </createSymLink>
             </actionList>
-            <ruleList>
-                <platformTest type="linux"/>
-            </ruleList>
         </actionGroup>
+
         <actionGroup>
+            <ruleList>
+                <platformTest type="linux-x64" />
+            </ruleList>
             <actionList>
-                <createSymLink linkName="${installdir}/java/bin/ControlPanel" target="jcontrol">
+                <createSymLink target="jcontrol" linkName="${installdir}/java/bin/ControlPanel">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin"/>
-                        <fileExists path="${installdir}/java/bin/jcontrol"/>
+                        <fileExists path="${installdir}/java/bin" />
+                        <fileExists path="${installdir}/java/bin/jcontrol" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/ControlPanel" target="jcontrol">
+                <createSymLink target="jcontrol" linkName="${installdir}/java/jre/bin/ControlPanel">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin"/>
-                        <fileExists path="${installdir}/java/jre/bin/jcontrol"/>
+                        <fileExists path="${installdir}/java/jre/bin" />
+                        <fileExists path="${installdir}/java/jre/bin/jcontrol" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/lib/amd64/server/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/jre/lib/amd64/server/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/lib/amd64/server"/>
-                        <fileExists path="${installdir}/java/jre/lib/amd64/libjsig.so"/>
+                        <fileExists path="${installdir}/java/jre/lib/amd64/server" />
+                        <fileExists path="${installdir}/java/jre/lib/amd64/libjsig.so" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/ControlPanel" target="jcontrol">
+                <createSymLink target="jcontrol" linkName="${installdir}/java/bin/ControlPanel">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin"/>
-                        <fileExists path="${installdir}/java/bin/jcontrol"/>
+                        <fileExists path="${installdir}/java/bin" />
+                        <fileExists path="${installdir}/java/bin/jcontrol" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/lib/amd64/server/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/lib/amd64/server/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/lib/amd64/server"/>
-                        <fileExists path="${installdir}/java/lib/amd64/libjsig.so"/>
+                        <fileExists path="${installdir}/java/lib/amd64/server" />
+                        <fileExists path="${installdir}/java/lib/amd64/libjsig.so" />
                     </ruleList>
                 </createSymLink>
             </actionList>
-            <ruleList>
-                <platformTest type="linux-x64"/>
-            </ruleList>
         </actionGroup>
+
         <actionGroup>
+            <ruleList>
+                <platformTest type="solaris-intel" />
+            </ruleList>
             <actionList>
-                <createSymLink linkName="${installdir}/java/bin/amd64/appletviewer" target="../appletviewer">
+                <createSymLink target="../appletviewer" linkName="${installdir}/java/bin/amd64/appletviewer">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/appletviewer"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/appletviewer" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/extcheck" target="../extcheck">
+                <createSymLink target="../extcheck" linkName="${installdir}/java/bin/amd64/extcheck">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/extcheck"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/extcheck" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/idlj" target="../idlj">
+                <createSymLink target="../idlj" linkName="${installdir}/java/bin/amd64/idlj">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/idlj"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/idlj" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jar" target="../jar">
+                <createSymLink target="../jar" linkName="${installdir}/java/bin/amd64/jar">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jar"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jar" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jarsigner" target="../jarsigner">
+                <createSymLink target="../jarsigner" linkName="${installdir}/java/bin/amd64/jarsigner">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jarsigner"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jarsigner" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/java" target="../java">
+                <createSymLink target="../java" linkName="${installdir}/java/bin/amd64/java">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/java"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/java" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/java-rmi.cgi" target="../java-rmi.cgi">
+                <createSymLink target="../java-rmi.cgi" linkName="${installdir}/java/bin/amd64/java-rmi.cgi">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/java-rmi.cgi"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/java-rmi.cgi" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/javac" target="../javac">
+                <createSymLink target="../javac" linkName="${installdir}/java/bin/amd64/javac">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/javac"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/javac" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/javadoc" target="../javadoc">
+                <createSymLink target="../javadoc" linkName="${installdir}/java/bin/amd64/javadoc">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/javadoc"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/javadoc" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/javah" target="../javah">
+                <createSymLink target="../javah" linkName="${installdir}/java/bin/amd64/javah">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/javah"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/javah" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/javap" target="../javap">
+                <createSymLink target="../javap" linkName="${installdir}/java/bin/amd64/javap">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/javap"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/javap" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jcmd" target="../jcmd">
+                <createSymLink target="../jcmd" linkName="${installdir}/java/bin/amd64/jcmd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jcmd"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jcmd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jconsole" target="../jconsole">
+                <createSymLink target="../jconsole" linkName="${installdir}/java/bin/amd64/jconsole">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jconsole"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jconsole" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jdb" target="../jdb">
+                <createSymLink target="../jdb" linkName="${installdir}/java/bin/amd64/jdb">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jdb"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jdb" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jdeps" target="../jdeps">
+                <createSymLink target="../jdeps" linkName="${installdir}/java/bin/amd64/jdeps">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jdeps"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jdeps" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jhat" target="../jhat">
+                <createSymLink target="../jhat" linkName="${installdir}/java/bin/amd64/jhat">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jhat"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jhat" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jinfo" target="../jinfo">
+                <createSymLink target="../jinfo" linkName="${installdir}/java/bin/amd64/jinfo">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jinfo"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jinfo" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jjs" target="../jjs">
+                <createSymLink target="../jjs" linkName="${installdir}/java/bin/amd64/jjs">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jjs"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jjs" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jmap" target="../jmap">
+                <createSymLink target="../jmap" linkName="${installdir}/java/bin/amd64/jmap">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jmap"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jmap" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jps" target="../jps">
+                <createSymLink target="../jps" linkName="${installdir}/java/bin/amd64/jps">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jps"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jps" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jrunscript" target="../jrunscript">
+                <createSymLink target="../jrunscript" linkName="${installdir}/java/bin/amd64/jrunscript">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jrunscript"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jrunscript" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jsadebugd" target="../jsadebugd">
+                <createSymLink target="../jsadebugd" linkName="${installdir}/java/bin/amd64/jsadebugd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jsadebugd"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jsadebugd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jstack" target="../jstack">
+                <createSymLink target="../jstack" linkName="${installdir}/java/bin/amd64/jstack">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jstack"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jstack" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jstat" target="../jstat">
+                <createSymLink target="../jstat" linkName="${installdir}/java/bin/amd64/jstat">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jstat"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jstat" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jstatd" target="../jstatd">
+                <createSymLink target="../jstatd" linkName="${installdir}/java/bin/amd64/jstatd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jstatd"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jstatd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/keytool" target="../keytool">
+                <createSymLink target="../keytool" linkName="${installdir}/java/bin/amd64/keytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/keytool"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/keytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/native2ascii" target="../native2ascii">
+                <createSymLink target="../native2ascii" linkName="${installdir}/java/bin/amd64/native2ascii">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/native2ascii"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/native2ascii" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/orbd" target="../orbd">
+                <createSymLink target="../orbd" linkName="${installdir}/java/bin/amd64/orbd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/orbd"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/orbd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/pack200" target="../pack200">
+                <createSymLink target="../pack200" linkName="${installdir}/java/bin/amd64/pack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/pack200"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/pack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/policytool" target="../policytool">
+                <createSymLink target="../policytool" linkName="${installdir}/java/bin/amd64/policytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/policytool"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/policytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/rmic" target="../rmic">
+                <createSymLink target="../rmic" linkName="${installdir}/java/bin/amd64/rmic">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/rmic"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/rmic" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/rmid" target="../rmid">
+                <createSymLink target="../rmid" linkName="${installdir}/java/bin/amd64/rmid">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/rmid"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/rmid" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/rmiregistry" target="../rmiregistry">
+                <createSymLink target="../rmiregistry" linkName="${installdir}/java/bin/amd64/rmiregistry">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/rmiregistry"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/rmiregistry" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/schemagen" target="../schemagen">
+                <createSymLink target="../schemagen" linkName="${installdir}/java/bin/amd64/schemagen">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/schemagen"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/schemagen" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/serialver" target="../serialver">
+                <createSymLink target="../serialver" linkName="${installdir}/java/bin/amd64/serialver">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/serialver"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/serialver" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/servertool" target="../servertool">
+                <createSymLink target="../servertool" linkName="${installdir}/java/bin/amd64/servertool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/servertool"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/servertool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/tnameserv" target="../tnameserv">
+                <createSymLink target="../tnameserv" linkName="${installdir}/java/bin/amd64/tnameserv">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/tnameserv"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/tnameserv" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/unpack200" target="../unpack200">
+                <createSymLink target="../unpack200" linkName="${installdir}/java/bin/amd64/unpack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/unpack200"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/unpack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/wsgen" target="../wsgen">
+                <createSymLink target="../wsgen" linkName="${installdir}/java/bin/amd64/wsgen">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/wsgen"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/wsgen" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/wsimport" target="../wsimport">
+                <createSymLink target="../wsimport" linkName="${installdir}/java/bin/amd64/wsimport">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/wsimport"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/wsimport" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/xjc" target="../xjc">
+                <createSymLink target="../xjc" linkName="${installdir}/java/bin/amd64/xjc">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/xjc"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/xjc" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/java" target="../java">
+                <createSymLink target="../java" linkName="${installdir}/java/jre/bin/amd64/java">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/java"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/java" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/jjs" target="../jjs">
+                <createSymLink target="../jjs" linkName="${installdir}/java/jre/bin/amd64/jjs">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/jjs"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/jjs" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/keytool" target="../keytool">
+                <createSymLink target="../keytool" linkName="${installdir}/java/jre/bin/amd64/keytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/keytool"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/keytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/orbd" target="../orbd">
+                <createSymLink target="../orbd" linkName="${installdir}/java/jre/bin/amd64/orbd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/orbd"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/orbd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/pack200" target="../pack200">
+                <createSymLink target="../pack200" linkName="${installdir}/java/jre/bin/amd64/pack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/pack200"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/pack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/policytool" target="../policytool">
+                <createSymLink target="../policytool" linkName="${installdir}/java/jre/bin/amd64/policytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/policytool"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/policytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/rmid" target="../rmid">
+                <createSymLink target="../rmid" linkName="${installdir}/java/jre/bin/amd64/rmid">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/rmid"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/rmid" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/rmiregistry" target="../rmiregistry">
+                <createSymLink target="../rmiregistry" linkName="${installdir}/java/jre/bin/amd64/rmiregistry">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/rmiregistry"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/rmiregistry" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/servertool" target="../servertool">
+                <createSymLink target="../servertool" linkName="${installdir}/java/jre/bin/amd64/servertool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/servertool"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/servertool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/tnameserv" target="../tnameserv">
+                <createSymLink target="../tnameserv" linkName="${installdir}/java/jre/bin/amd64/tnameserv">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/tnameserv"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/tnameserv" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/amd64/unpack200" target="../unpack200">
+                <createSymLink target="../unpack200" linkName="${installdir}/java/jre/bin/amd64/unpack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/amd64"/>
-                        <fileExists path="${installdir}/java/jre/bin/unpack200"/>
+                        <fileExists path="${installdir}/java/jre/bin/amd64" />
+                        <fileExists path="${installdir}/java/jre/bin/unpack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/lib/amd64/server/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/jre/lib/amd64/server/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/lib/amd64/server"/>
-                        <fileExists path="${installdir}/java/jre/lib/amd64/libjsig.so"/>
+                        <fileExists path="${installdir}/java/jre/lib/amd64/server" />
+                        <fileExists path="${installdir}/java/jre/lib/amd64/libjsig.so" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/java" target="../java">
+                <createSymLink target="../java" linkName="${installdir}/java/bin/amd64/java">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/java"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/java" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/jjs" target="../jjs">
+                <createSymLink target="../jjs" linkName="${installdir}/java/bin/amd64/jjs">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/jjs"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/jjs" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/keytool" target="../keytool">
+                <createSymLink target="../keytool" linkName="${installdir}/java/bin/amd64/keytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/keytool"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/keytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/orbd" target="../orbd">
+                <createSymLink target="../orbd" linkName="${installdir}/java/bin/amd64/orbd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/orbd"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/orbd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/pack200" target="../pack200">
+                <createSymLink target="../pack200" linkName="${installdir}/java/bin/amd64/pack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/pack200"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/pack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/policytool" target="../policytool">
+                <createSymLink target="../policytool" linkName="${installdir}/java/bin/amd64/policytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/policytool"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/policytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/rmid" target="../rmid">
+                <createSymLink target="../rmid" linkName="${installdir}/java/bin/amd64/rmid">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/rmid"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/rmid" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/rmiregistry" target="../rmiregistry">
+                <createSymLink target="../rmiregistry" linkName="${installdir}/java/bin/amd64/rmiregistry">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/rmiregistry"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/rmiregistry" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/servertool" target="../servertool">
+                <createSymLink target="../servertool" linkName="${installdir}/java/bin/amd64/servertool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/servertool"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/servertool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/tnameserv" target="../tnameserv">
+                <createSymLink target="../tnameserv" linkName="${installdir}/java/bin/amd64/tnameserv">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/tnameserv"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/tnameserv" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/amd64/unpack200" target="../unpack200">
+                <createSymLink target="../unpack200" linkName="${installdir}/java/bin/amd64/unpack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/amd64"/>
-                        <fileExists path="${installdir}/java/bin/unpack200"/>
+                        <fileExists path="${installdir}/java/bin/amd64" />
+                        <fileExists path="${installdir}/java/bin/unpack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/lib/amd64/server/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/lib/amd64/server/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/lib/amd64/server"/>
-                        <fileExists path="${installdir}/java/lib/amd64/libjsig.so"/>
+                        <fileExists path="${installdir}/java/lib/amd64/server" />
+                        <fileExists path="${installdir}/java/lib/amd64/libjsig.so" />
                     </ruleList>
                 </createSymLink>
             </actionList>
-            <ruleList>
-                <platformTest type="solaris-intel"/>
-            </ruleList>
         </actionGroup>
+
         <actionGroup>
+            <ruleList>
+                <platformTest type="solaris-sparc" />
+            </ruleList>
             <actionList>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/appletviewer" target="../appletviewer">
+                <createSymLink target="../appletviewer" linkName="${installdir}/java/bin/sparcv9/appletviewer">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/appletviewer"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/appletviewer" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/extcheck" target="../extcheck">
+                <createSymLink target="../extcheck" linkName="${installdir}/java/bin/sparcv9/extcheck">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/extcheck"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/extcheck" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/idlj" target="../idlj">
+                <createSymLink target="../idlj" linkName="${installdir}/java/bin/sparcv9/idlj">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/idlj"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/idlj" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jar" target="../jar">
+                <createSymLink target="../jar" linkName="${installdir}/java/bin/sparcv9/jar">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jar"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jar" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jarsigner" target="../jarsigner">
+                <createSymLink target="../jarsigner" linkName="${installdir}/java/bin/sparcv9/jarsigner">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jarsigner"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jarsigner" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/java" target="../java">
+                <createSymLink target="../java" linkName="${installdir}/java/bin/sparcv9/java">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/java"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/java" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/java-rmi.cgi" target="../java-rmi.cgi">
+                <createSymLink target="../java-rmi.cgi" linkName="${installdir}/java/bin/sparcv9/java-rmi.cgi">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/java-rmi.cgi"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/java-rmi.cgi" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/javac" target="../javac">
+                <createSymLink target="../javac" linkName="${installdir}/java/bin/sparcv9/javac">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/javac"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/javac" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/javadoc" target="../javadoc">
+                <createSymLink target="../javadoc" linkName="${installdir}/java/bin/sparcv9/javadoc">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/javadoc"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/javadoc" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/javah" target="../javah">
+                <createSymLink target="../javah" linkName="${installdir}/java/bin/sparcv9/javah">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/javah"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/javah" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/javap" target="../javap">
+                <createSymLink target="../javap" linkName="${installdir}/java/bin/sparcv9/javap">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/javap"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/javap" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jcmd" target="../jcmd">
+                <createSymLink target="../jcmd" linkName="${installdir}/java/bin/sparcv9/jcmd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jcmd"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jcmd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jconsole" target="../jconsole">
+                <createSymLink target="../jconsole" linkName="${installdir}/java/bin/sparcv9/jconsole">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jconsole"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jconsole" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jdb" target="../jdb">
+                <createSymLink target="../jdb" linkName="${installdir}/java/bin/sparcv9/jdb">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jdb"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jdb" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jdeps" target="../jdeps">
+                <createSymLink target="../jdeps" linkName="${installdir}/java/bin/sparcv9/jdeps">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jdeps"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jdeps" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jhat" target="../jhat">
+                <createSymLink target="../jhat" linkName="${installdir}/java/bin/sparcv9/jhat">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jhat"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jhat" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jinfo" target="../jinfo">
+                <createSymLink target="../jinfo" linkName="${installdir}/java/bin/sparcv9/jinfo">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jinfo"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jinfo" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jjs" target="../jjs">
+                <createSymLink target="../jjs" linkName="${installdir}/java/bin/sparcv9/jjs">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jjs"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jjs" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jmap" target="../jmap">
+                <createSymLink target="../jmap" linkName="${installdir}/java/bin/sparcv9/jmap">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jmap"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jmap" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jps" target="../jps">
+                <createSymLink target="../jps" linkName="${installdir}/java/bin/sparcv9/jps">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jps"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jps" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jrunscript" target="../jrunscript">
+                <createSymLink target="../jrunscript" linkName="${installdir}/java/bin/sparcv9/jrunscript">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jrunscript"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jrunscript" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jsadebugd" target="../jsadebugd">
+                <createSymLink target="../jsadebugd" linkName="${installdir}/java/bin/sparcv9/jsadebugd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jsadebugd"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jsadebugd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jstack" target="../jstack">
+                <createSymLink target="../jstack" linkName="${installdir}/java/bin/sparcv9/jstack">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jstack"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jstack" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jstat" target="../jstat">
+                <createSymLink target="../jstat" linkName="${installdir}/java/bin/sparcv9/jstat">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jstat"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jstat" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jstatd" target="../jstatd">
+                <createSymLink target="../jstatd" linkName="${installdir}/java/bin/sparcv9/jstatd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jstatd"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jstatd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/keytool" target="../keytool">
+                <createSymLink target="../keytool" linkName="${installdir}/java/bin/sparcv9/keytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/keytool"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/keytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/native2ascii" target="../native2ascii">
+                <createSymLink target="../native2ascii" linkName="${installdir}/java/bin/sparcv9/native2ascii">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/native2ascii"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/native2ascii" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/orbd" target="../orbd">
+                <createSymLink target="../orbd" linkName="${installdir}/java/bin/sparcv9/orbd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/orbd"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/orbd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/pack200" target="../pack200">
+                <createSymLink target="../pack200" linkName="${installdir}/java/bin/sparcv9/pack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/pack200"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/pack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/policytool" target="../policytool">
+                <createSymLink target="../policytool" linkName="${installdir}/java/bin/sparcv9/policytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/policytool"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/policytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/rmic" target="../rmic">
+                <createSymLink target="../rmic" linkName="${installdir}/java/bin/sparcv9/rmic">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/rmic"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/rmic" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/rmid" target="../rmid">
+                <createSymLink target="../rmid" linkName="${installdir}/java/bin/sparcv9/rmid">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/rmid"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/rmid" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/rmiregistry" target="../rmiregistry">
+                <createSymLink target="../rmiregistry" linkName="${installdir}/java/bin/sparcv9/rmiregistry">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/rmiregistry"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/rmiregistry" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/schemagen" target="../schemagen">
+                <createSymLink target="../schemagen" linkName="${installdir}/java/bin/sparcv9/schemagen">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/schemagen"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/schemagen" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/serialver" target="../serialver">
+                <createSymLink target="../serialver" linkName="${installdir}/java/bin/sparcv9/serialver">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/serialver"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/serialver" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/servertool" target="../servertool">
+                <createSymLink target="../servertool" linkName="${installdir}/java/bin/sparcv9/servertool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/servertool"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/servertool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/tnameserv" target="../tnameserv">
+                <createSymLink target="../tnameserv" linkName="${installdir}/java/bin/sparcv9/tnameserv">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/tnameserv"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/tnameserv" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/unpack200" target="../unpack200">
+                <createSymLink target="../unpack200" linkName="${installdir}/java/bin/sparcv9/unpack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/unpack200"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/unpack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/wsgen" target="../wsgen">
+                <createSymLink target="../wsgen" linkName="${installdir}/java/bin/sparcv9/wsgen">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/wsgen"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/wsgen" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/wsimport" target="../wsimport">
+                <createSymLink target="../wsimport" linkName="${installdir}/java/bin/sparcv9/wsimport">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/wsimport"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/wsimport" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/xjc" target="../xjc">
+                <createSymLink target="../xjc" linkName="${installdir}/java/bin/sparcv9/xjc">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/xjc"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/xjc" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/java" target="../java">
+                <createSymLink target="../java" linkName="${installdir}/java/jre/bin/sparcv9/java">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/java"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/java" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/jjs" target="../jjs">
+                <createSymLink target="../jjs" linkName="${installdir}/java/jre/bin/sparcv9/jjs">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/jjs"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/jjs" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/keytool" target="../keytool">
+                <createSymLink target="../keytool" linkName="${installdir}/java/jre/bin/sparcv9/keytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/keytool"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/keytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/orbd" target="../orbd">
+                <createSymLink target="../orbd" linkName="${installdir}/java/jre/bin/sparcv9/orbd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/orbd"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/orbd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/pack200" target="../pack200">
+                <createSymLink target="../pack200" linkName="${installdir}/java/jre/bin/sparcv9/pack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/pack200"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/pack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/policytool" target="../policytool">
+                <createSymLink target="../policytool" linkName="${installdir}/java/jre/bin/sparcv9/policytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/policytool"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/policytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/rmid" target="../rmid">
+                <createSymLink target="../rmid" linkName="${installdir}/java/jre/bin/sparcv9/rmid">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/rmid"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/rmid" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/rmiregistry" target="../rmiregistry">
+                <createSymLink target="../rmiregistry" linkName="${installdir}/java/jre/bin/sparcv9/rmiregistry">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/rmiregistry"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/rmiregistry" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/servertool" target="../servertool">
+                <createSymLink target="../servertool" linkName="${installdir}/java/jre/bin/sparcv9/servertool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/servertool"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/servertool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/tnameserv" target="../tnameserv">
+                <createSymLink target="../tnameserv" linkName="${installdir}/java/jre/bin/sparcv9/tnameserv">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/tnameserv"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/tnameserv" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/bin/sparcv9/unpack200" target="../unpack200">
+                <createSymLink target="../unpack200" linkName="${installdir}/java/jre/bin/sparcv9/unpack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/bin/unpack200"/>
+                        <fileExists path="${installdir}/java/jre/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/bin/unpack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/lib/sparcv9/libjdgaSUNWafb.so" target="libjdgaSUNWffb.so">
+                <createSymLink target="libjdgaSUNWffb.so" linkName="${installdir}/java/jre/lib/sparcv9/libjdgaSUNWafb.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/lib/sparcv9"/>
-                        <fileExists path="${installdir}/java/jre/lib/sparcv9/libjdgaSUNWffb.so"/>
+                        <fileExists path="${installdir}/java/jre/lib/sparcv9" />
+                        <fileExists path="${installdir}/java/jre/lib/sparcv9/libjdgaSUNWffb.so" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/jre/lib/sparcv9/server/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/jre/lib/sparcv9/server/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/jre/lib/sparcv9/server"/>
-                        <fileExists path="${installdir}/java/jre/lib/sparcv9/libjsig.so"/>
+                        <fileExists path="${installdir}/java/jre/lib/sparcv9/server" />
+                        <fileExists path="${installdir}/java/jre/lib/sparcv9/libjsig.so" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/java" target="../java">
+                <createSymLink target="../java" linkName="${installdir}/java/bin/sparcv9/java">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/java"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/java" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/jjs" target="../jjs">
+                <createSymLink target="../jjs" linkName="${installdir}/java/bin/sparcv9/jjs">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/jjs"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/jjs" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/keytool" target="../keytool">
+                <createSymLink target="../keytool" linkName="${installdir}/java/bin/sparcv9/keytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/keytool"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/keytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/orbd" target="../orbd">
+                <createSymLink target="../orbd" linkName="${installdir}/java/bin/sparcv9/orbd">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/orbd"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/orbd" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/pack200" target="../pack200">
+                <createSymLink target="../pack200" linkName="${installdir}/java/bin/sparcv9/pack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/pack200"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/pack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/policytool" target="../policytool">
+                <createSymLink target="../policytool" linkName="${installdir}/java/bin/sparcv9/policytool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/policytool"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/policytool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/rmid" target="../rmid">
+                <createSymLink target="../rmid" linkName="${installdir}/java/bin/sparcv9/rmid">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/rmid"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/rmid" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/rmiregistry" target="../rmiregistry">
+                <createSymLink target="../rmiregistry" linkName="${installdir}/java/bin/sparcv9/rmiregistry">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/rmiregistry"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/rmiregistry" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/servertool" target="../servertool">
+                <createSymLink target="../servertool" linkName="${installdir}/java/bin/sparcv9/servertool">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/servertool"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/servertool" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/tnameserv" target="../tnameserv">
+                <createSymLink target="../tnameserv" linkName="${installdir}/java/bin/sparcv9/tnameserv">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/tnameserv"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/tnameserv" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/bin/sparcv9/unpack200" target="../unpack200">
+                <createSymLink target="../unpack200" linkName="${installdir}/java/bin/sparcv9/unpack200">
                     <ruleList>
-                        <fileExists path="${installdir}/java/bin/sparcv9"/>
-                        <fileExists path="${installdir}/java/bin/unpack200"/>
+                        <fileExists path="${installdir}/java/bin/sparcv9" />
+                        <fileExists path="${installdir}/java/bin/unpack200" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/lib/sparcv9/libjdgaSUNWafb.so" target="libjdgaSUNWffb.so">
+                <createSymLink target="libjdgaSUNWffb.so" linkName="${installdir}/java/lib/sparcv9/libjdgaSUNWafb.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/lib/sparcv9"/>
-                        <fileExists path="${installdir}/java/lib/sparcv9/libjdgaSUNWffb.so"/>
+                        <fileExists path="${installdir}/java/lib/sparcv9" />
+                        <fileExists path="${installdir}/java/lib/sparcv9/libjdgaSUNWffb.so" />
                     </ruleList>
                 </createSymLink>
-                <createSymLink linkName="${installdir}/java/lib/sparcv9/server/libjsig.so" target="../libjsig.so">
+                <createSymLink target="../libjsig.so" linkName="${installdir}/java/lib/sparcv9/server/libjsig.so">
                     <ruleList>
-                        <fileExists path="${installdir}/java/lib/sparcv9/server"/>
-                        <fileExists path="${installdir}/java/lib/sparcv9/libjsig.so"/>
+                        <fileExists path="${installdir}/java/lib/sparcv9/server" />
+                        <fileExists path="${installdir}/java/lib/sparcv9/libjsig.so" />
                     </ruleList>
                 </createSymLink>
             </actionList>
-            <ruleList>
-                <platformTest type="solaris-sparc"/>
-            </ruleList>
         </actionGroup>
 
         <!-- create Java launcher using preferred JRE -->
@@ -1106,39 +1144,4 @@
             </ruleList>
         </actionGroup>
     </postInstallationActionList>
-
-    <!-- set Java information -->
-    <readyToInstallActionList>
-        <if>
-            <actionList>
-                <setInstallerVariable name="java_version_major" value="1.8"/>
-                <setInstallerVariable name="java_version" value="1.8.0"/>
-                <setInstallerVariable name="java_version_full" value="1.8.0_171"/>
-                <setInstallerVariable name="java_version_vendor" value="Sun"/>
-                <setInstallerVariable name="java_bitness" value="64"/>
-
-                <!-- determine Java binary name - javaw.exe on Windows, java otherwise -->
-                <setInstallerVariable>
-                    <name>java_executable</name>
-                    <value>${installdir}/java/bin/java</value>
-                </setInstallerVariable>
-                <setInstallerVariable>
-                    <name>java_executable</name>
-                    <value>${installdir}/java/bin/javaw.exe</value>
-                    <ruleList>
-                        <platformTest type="windows"/>
-                    </ruleList>
-                </setInstallerVariable>
-            </actionList>
-            <conditionRuleList>
-                <isTrue value="${java_install_jre}"/>
-            </conditionRuleList>
-            <elseActionList>
-                <setInstallerVariable>
-                    <name>java_executable</name>
-                    <value></value>
-                </setInstallerVariable>
-            </elseActionList>
-        </if>
-    </readyToInstallActionList>
 </component>

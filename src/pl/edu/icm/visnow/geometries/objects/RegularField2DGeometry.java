@@ -97,7 +97,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
     protected int renderAs = NOT_RENDERED_YET, lastRender = NOT_RENDERED_YET;
     protected int textureRenderingLimit
             = Integer.parseInt(VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit")) / 10;
-    
+
     private final void init()
     {
         geometries.removeAllChildren();
@@ -121,7 +121,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                     updateShapes();
                     return;
                 }
-                if (extent == RenderEvent.COLORS || extent == RenderEvent.TRANSPARENCY | extent == RenderEvent.TEXTURE) {
+                if (extent == RenderEvent.COLORS || extent == RenderEvent.TRANSPARENCY || extent == RenderEvent.TEXTURE) {
                     validateColorMode();
                     if (resetGeometry[currentColorMode][cMode])
                         updateShapes();
@@ -139,7 +139,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 currentColorMode = cMode;
             }
         };
-        
+
     }
 
     public RegularField2DGeometry(String name)
@@ -918,7 +918,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         edges2D = null;
         points2D = null;
 //        String[] shModes = new String[]{"unshaded", "smooth", "flat", "background"};
-//        if (showSurface) 
+//        if (showSurface)
 //            System.out.print("surfaces " + shModes[renderingParams.getShadingMode()] + ", ");
 //        if (showEdges)
 //            System.out.print("edges, ");
@@ -927,7 +927,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        System.out.println("");
 
 //        if (
-////                !regularField.hasCoords() && regularField.getNNodes()  >  textureRenderingLimit && 
+////                !regularField.hasCoords() && regularField.getNNodes()  >  textureRenderingLimit &&
 //            showSurface && !showEdges && !showNodes &&
 //            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED) {
 //            appearance = renderingParams.getAppearance().cloneNodeComponent(true);

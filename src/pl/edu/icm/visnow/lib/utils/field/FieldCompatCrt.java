@@ -47,8 +47,12 @@ import pl.edu.icm.jscic.RegularField;
 
 /**
  *
- * @author know
+ * Field compatibility criteria organized as an enum of atomic criteria that can be combined according to actual requirements
+ * by the compatible method
+ *
+ * @author Krzysztof S. Nowinski (VisNow.org, University of Warsaw, ICM)
  */
+
 
 
 public enum FieldCompatCrt
