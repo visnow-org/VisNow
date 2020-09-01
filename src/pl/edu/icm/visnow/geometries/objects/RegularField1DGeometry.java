@@ -94,8 +94,6 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                     return;
                 int extent = e.getUpdateExtent();
                 int cMode = dataMappingParams.getColorMode();
-                if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND)
-                    cMode = DataMappingParams.UNCOLORED;
                 if (currentColorMode < 0) {
                     currentColorMode = cMode;
                     updateShapes();
@@ -268,7 +266,6 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     public void updateCoords(FloatLargeArray newCoords)
     {
         if (regularField == null || regularField.getDims() == null || newCoords.length() != 3 * regularField.getNNodes()) {
-            System.out.println("bad new coords");
             return;
         }
         boolean detach = geometry.postdetach();
@@ -311,7 +308,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     public void updateShapes()
     {
         updateGeometry((renderingParams.getDisplayMode() & RenderingParams.EDGES) != 0,
-                       (renderingParams.getDisplayMode() & RenderingParams.POINT_CELLS) != 0,
+                       (renderingParams.getDisplayMode() & RenderingParams.NODES) != 0,
                        (renderingParams.getDisplayMode() & RenderingParams.IMAGE) != 0,
                        (renderingParams.getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0);
         if (geometries.getParent() == null)

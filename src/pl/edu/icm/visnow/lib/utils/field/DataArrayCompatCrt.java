@@ -46,7 +46,10 @@ import pl.edu.icm.jscic.dataarrays.DataArray;
 
 /**
  *
- * @author know
+ * DataArray compatibility criteria organized as an enum of atomic criteria that can be combined according to actual requirements
+ * by the compatible method
+ *
+ * @author Krzysztof S. Nowinski (VisNow.org, University of Warsaw, ICM)
  */
 
 
@@ -58,6 +61,8 @@ public enum DataArrayCompatCrt
     SIZE_EQUAL     ((x, y) -> x.getNElements()   == y.getNElements()),
     MATRIX_EQUIV   ((x, y) -> Arrays.equals(x.getMatrixDims(), y.getMatrixDims())),
     SAME_TIMESTEPS ((x, y) -> Arrays.equals(x.getTimeData().getTimesAsArray(), y.getTimeData().getTimesAsArray())),
+    // new compatibility criteria can be inserted here according to the template
+    // CRITERION_NAME  lambda ((x, y) -> check), where check is a boolean function of the DataArrays x,y describing atomic compatibility CRITERION_NAME
     ;
     private final BiPredicate<DataArray, DataArray> compat;
 
@@ -70,7 +75,7 @@ public enum DataArrayCompatCrt
      * checks if two data arrays are compatible according to given criteria
      * @param x first data array
      * @param y second data array
-     * @param criteria array of criteria to be checked
+     * @param criteria array of atomic criteria to be checked
      * @return true if x and y are not null and satisfy the given criteria, false otherwise
      * Examples: <p>
      * <code>areCompatible(x, y, new DataArrayCompatibilityCriterion[]{BOTH_NUMERIC, VECLEN_EQUAL, SIZE_EQUAL})</code>
