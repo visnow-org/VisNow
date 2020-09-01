@@ -189,8 +189,11 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
                 isVolumeRenderable = true;
             }
-            if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != dimCount)
+            if (regularFieldGeometry == null || regularFieldGeometry.getDimension() != dimCount) {
+                presentationParams.getRenderingParams().clearRenderEventListeners();
+                presentationParams.getDataMappingParams().clearRenderEventListeners();
                 regularFieldGeometry = RegularFieldGeometry.create(outRegularField, presentationParams);
+            }
             regularFieldGeometry.setIgnoreUpdate(true);
             if (!presentationParamString.isEmpty())
                 presentationParams.restorePassivelyValuesFrom(presentationParamString);

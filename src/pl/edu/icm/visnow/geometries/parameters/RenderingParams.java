@@ -75,7 +75,7 @@ import pl.edu.icm.visnow.system.main.VisNow;
  */
 public class RenderingParams
 {
-    
+
     private static final Logger LOGGER = Logger.getLogger(RenderingParams.class);
 
     public static final int OUTLINE_BOX = 128;
@@ -103,7 +103,7 @@ public class RenderingParams
     protected float minEdgeDihedral = 0;
     protected byte surfaceOrientation = 1;
     protected FieldType type;
-    
+
     protected OpenAppearance appearance = new OpenAppearance();
     protected OpenMaterial material = (OpenMaterial) appearance.getMaterial();
     protected OpenAppearance lineAppearance = new OpenAppearance();
@@ -121,11 +121,11 @@ public class RenderingParams
     protected RenderingGUI gui = null;
     protected int maxCellDims = 2;
     protected boolean regularFieldData = true;
-    
+
     protected boolean objectHasNodeCells = false;
     protected boolean objectHasSegmentCells = false;
     protected boolean objectHasSurfaceCells = false;
-    
+
     protected boolean silentInheritingStatus = false;
 
     protected RenderEventListener transparencyChangeListener = new RenderEventListener()
@@ -144,7 +144,7 @@ public class RenderingParams
             }
         }
     };
-    
+
     protected RenderEventListener parentChangeListener = new RenderEventListener()
     {
         @Override
@@ -183,12 +183,12 @@ public class RenderingParams
         this();
         this.object = object;
     }
-    
+
     public void setParentParams(PresentationParams parentParams)
     {
         this.parentPresentationParams = parentParams;
     }
-    
+
 
     public String getName()
     {
@@ -232,7 +232,7 @@ public class RenderingParams
         else
             fireStateChanged(RenderEvent.APPEARANCE);
     }
-    
+
     @Override
     public String toString()
     {
@@ -249,7 +249,7 @@ public class RenderingParams
      * <p>
      * @return Value of property color.
      */
-    
+
     public Color getColor()
     {
         if (color != null) {
@@ -260,46 +260,46 @@ public class RenderingParams
         return DEFAULT_COLOR;
     }
 
-    
+
     public OpenAppearance getAppearance()
     {
         return appearance;
     }
 
-    
+
     public OpenAppearance getLineAppearance()
     {
         return lineAppearance;
     }
 
-    
+
     public int getDisplayMode()
     {
         return displayMode;
     }
 
-    
+
     public void setDisplayMode(int displayMode)
     {
         this.displayMode = displayMode;
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         if (gui != null)
             gui.updateDataValuesFromParams();
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-    
+
     public byte getSurfaceOrientation()
     {
         return surfaceOrientation;
     }
 
-    
+
     public void setSurfaceOrientation(byte orientation)
     {
         this.surfaceOrientation = orientation == 0 ? 0 : (byte)1;
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.GEOMETRY);
     }
@@ -309,7 +309,7 @@ public class RenderingParams
      * <p>
      * @param color New value of property color.
      */
-    
+
     public void setColor(Color color)
     {
         boolean detach = detachUserData(appearance.getUserData());
@@ -324,7 +324,7 @@ public class RenderingParams
             object.setColor();
         if (detach)
             attachUserData(appearance.getUserData());
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.COLORS);
     }
@@ -340,7 +340,7 @@ public class RenderingParams
      * <p>
      * @return Value of property ambientColor.
      */
-    
+
     public Color3f getAmbientColor()
     {
         Color3f c = new Color3f(0, 0, 0);
@@ -353,11 +353,11 @@ public class RenderingParams
      * <p>
      * @param ambientColor New value of property fColor.
      */
-    
+
     public void setAmbientColor(Color3f ambientColor)
     {
         material.setAmbientColor(ambientColor);
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.COLORS);
     }
@@ -367,7 +367,7 @@ public class RenderingParams
      * <p>
      * @return Value of property diffuseColor.
      */
-    
+
     public Color3f getDiffuseColor()
     {
         Color3f c = new Color3f();
@@ -380,12 +380,12 @@ public class RenderingParams
      * <p>
      * @param diffuseColor New value of property fColor.
      */
-    
+
     public void setDiffuseColor(Color3f diffuseColor)
     {
         material.setDiffuseColor(diffuseColor);
         lineAppearance.getColoringAttributes().setColor(diffuseColor);
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.COLORS);
     }
@@ -395,7 +395,7 @@ public class RenderingParams
      * <p>
      * @return Value of property specularColor.
      */
-    
+
     public Color3f getSpecularColor()
     {
         Color3f c = new Color3f();
@@ -408,11 +408,11 @@ public class RenderingParams
      * <p>
      * @param specularColor New value of property fColor.
      */
-    
+
     public void setSpecularColor(Color3f specularColor)
     {
         material.setSpecularColor(specularColor);
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.COLORS);
     }
@@ -422,7 +422,7 @@ public class RenderingParams
      * <p>
      * @return Value of property transparency.
      */
-    
+
     public float getTransparency()
     {
         return appearance.getTransparencyAttributes().getTransparency();
@@ -433,7 +433,7 @@ public class RenderingParams
      * <p>
      * @param transparency New value of property transparency.
      */
-    
+
     public void setTransparency(float transparency)
     {
         boolean detach = detachUserData(appearance.getUserData());
@@ -446,29 +446,29 @@ public class RenderingParams
             object.setTransparency();
         if (detach)
             attachUserData(appearance.getUserData());
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.TRANSPARENCY);
     }
-    
+
     protected int[] culling = new int[] {PolygonAttributes.CULL_NONE,
                                          PolygonAttributes.CULL_BACK,
                                          PolygonAttributes.CULL_FRONT
     };
 
     protected int cullFace = 0;
-    
+
     public int getCullMode()
     {
         return cullFace;
     }
-    
+
     public void setCullMode(int cullFace)
     {
         this.cullFace = cullFace;
         boolean detach = detachUserData(appearance.getUserData());
         appearance.getPolygonAttributes().setCullFace(culling[cullFace]);
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         if (detach)
             attachUserData(appearance.getUserData());
@@ -479,7 +479,7 @@ public class RenderingParams
      * <p>
      * @return Value of property shininess.
      */
-    
+
     public float getShininess()
     {
         return material.getShininess();
@@ -490,13 +490,13 @@ public class RenderingParams
      * <p>
      * @param shininess New value of property shininess.
      */
-    
+
     public void setShininess(float shininess)
     {
         material.setShininess(shininess);
         if (object != null)
             object.setShininess();
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
     }
 
@@ -508,7 +508,7 @@ public class RenderingParams
      * <p>
      * @return Value of property lineThickness.
      */
-    
+
     public float getLineThickness()
     {
         return lineAppearance.getLineAttributes().getLineWidth();
@@ -519,7 +519,7 @@ public class RenderingParams
      * <p>
      * @param lineThickness New value of property lineThickness.
      */
-    
+
     public void setLineThickness(float lineThickness)
     {
 
@@ -530,18 +530,18 @@ public class RenderingParams
             object.setLineThickness();
         if (detach)
             attachUserData(lineAppearance.getUserData());
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.APPEARANCE);
     }
 
-    
+
     public int getLineStyle()
     {
         return lineAppearance.getLineAttributes().getLinePattern();
     }
 
-    
+
     public void setLineStyle(int lineStyle)
     {
         boolean detach = detachUserData(lineAppearance.getUserData());
@@ -550,29 +550,29 @@ public class RenderingParams
             object.setLineStyle();
         if (detach)
             attachUserData(lineAppearance.getUserData());
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.APPEARANCE);
     }
 
-    
+
     public boolean isLineLighting()
     {
         return lineLighting;
     }
 
-    
+
     public void setLineLighting(boolean lineLighting)
     {
         this.lineLighting = lineLighting;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
-    
+
     public Color getBackgroundColor()
     {
         return bgrColor;
     }
-    
+
     public void setBackgroundColor(Color backgroundColor)
     {
         bgrColor3f = ColorMapper.convertColorToColor3f(backgroundColor);
@@ -582,7 +582,7 @@ public class RenderingParams
         material.setEmissiveColor(bgrColor3f);
         fireStateChanged(RenderEvent.COLORS);
     }
-    
+
     public int getShadingMode()
     {
         return shadingMode;
@@ -593,7 +593,7 @@ public class RenderingParams
         boolean detach = detachUserData(appearance.getUserData());
         this.shadingMode = shadingMode;
         switch (shadingMode) {
-        case GOURAUD_SHADED: 
+        case GOURAUD_SHADED:
 //            appearance.getColoringAttributes().setShadeModel(ColoringAttributes.SHADE_GOURAUD);
             appearance.setMaterial(material);
             break;
@@ -616,43 +616,43 @@ public class RenderingParams
                 gui.updateDataValuesFromParams();
             break;
         }
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.GEOMETRY);
         if (detach)
             attachUserData(appearance.getUserData());
     }
 
-    
+
     public void setAppearance(OpenAppearance appearance)
     {
         this.appearance = appearance;
     }
 
-    
+
     public void setLineAppearance(OpenAppearance appearance)
     {
         this.lineAppearance = appearance;
     }
 
-    
+
     public float getMinEdgeDihedral()
     {
         return minEdgeDihedral;
     }
 
-    
+
     public void setMinEdgeDihedral(float minEdgeDihedral)
     {
         this.minEdgeDihedral = minEdgeDihedral;
-        if (parentPresentationParams != null && !silentInheritingStatus) 
+        if (parentPresentationParams != null && !silentInheritingStatus)
             parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.GEOMETRY);
     }
-    
+
     public void setObjectCharacteristics(Object field)
     {
-        
+
         regularFieldData = false;
         if (field instanceof RegularField) {
             type = FieldType.FIELD_REGULAR;
@@ -699,23 +699,23 @@ public class RenderingParams
         if (gui != null)
             gui.setFieldType(type, maxCellDims);
     }
-    
+
     public boolean isRenderingRegularField()
     {
         return regularFieldData;
     }
-    
+
     public int getMaxCellDims()
     {
         return maxCellDims;
     }
-    
+
     public float getPointSize()
     {
         return lineAppearance.getPointAttributes().getPointSize();
     }
 
-    
+
     public void setPointSize(float pointSize)
     {
         boolean detach = detachUserData(lineAppearance.getUserData());
@@ -734,13 +734,13 @@ public class RenderingParams
         this.inherited = inherited;
     }
 
-    
+
     public boolean ignoreMask()
     {
         return ignoreMask;
     }
 
-    
+
     public void setIgnoreMask(boolean ignoreMask)
     {
         this.ignoreMask = ignoreMask;
@@ -752,7 +752,7 @@ public class RenderingParams
      *
      * @return the value of lightedBackground
      */
-    
+
     public boolean isLightedBackside()
     {
         return lightedBackground;
@@ -763,7 +763,7 @@ public class RenderingParams
      *
      * @param lightedBackground new value of lightedBackground
      */
-    
+
     public void setLightedBackside(boolean lightedBackground)
     {
         this.lightedBackground = lightedBackground;
@@ -781,7 +781,7 @@ public class RenderingParams
      * <p>
      * @param listener The listener to register.
      */
-    
+
     public synchronized void addRenderEventListener(RenderEventListener listener)
     {
         if (!renderEventListenerList.contains(listener))
@@ -793,10 +793,18 @@ public class RenderingParams
      * <p>
      * @param listener The listener to remove.
      */
-    
+
     public synchronized void removeRenderEventListener(RenderEventListener listener)
     {
         renderEventListenerList.remove(listener);
+    }
+
+    /**
+     * Removes all RenderEventListeners
+     */
+    public synchronized void clearRenderEventListeners()
+    {
+        renderEventListenerList.clear();
     }
 
     /**
@@ -830,7 +838,7 @@ public class RenderingParams
      * @return true if nodes with mask=false are rendered as transparent,
      *         false if cells containing masked nodes are not rendered
      */
-    
+
     public boolean isTransparentlyRenderedMaskedNodes()
     {
         return transparentlyRenderedMaskedNodes;
@@ -842,7 +850,7 @@ public class RenderingParams
      * @param transparentlyRenderedMaskedNodes true if nodes with mask=false are rendered as transparent,
      *                                         false if cells containing masked nodes are not rendered
      */
-    
+
     public void setTransparentlyRenderedMaskedNodes(boolean transparentlyRenderedMaskedNodes)
     {
         boolean change = this.transparentlyRenderedMaskedNodes != transparentlyRenderedMaskedNodes;
@@ -850,7 +858,7 @@ public class RenderingParams
         if (change)
             fireStateChanged(RenderEvent.GEOMETRY);
     }
-    
+
     public void setSurfaceOffset(float offset)
     {
         boolean detach = detachUserData(appearance.getUserData());
@@ -913,7 +921,7 @@ public class RenderingParams
     {
         this.active = active;
     }
-    
+
     public String[] valuesToStringArray()
     {
         ArrayList<String> res = new ArrayList<>();
@@ -928,19 +936,19 @@ public class RenderingParams
             material.getSpecularColor(specColor);
             float[] dc = new float[3];
             specColor.get(dc);
-            res.add(String.format("specularColor: %6.3f %6.3f %6.3f", dc[0], dc[1], dc[2])); 
+            res.add(String.format("specularColor: %6.3f %6.3f %6.3f", dc[0], dc[1], dc[2]));
         }
         if (lineAppearance != null) {
             res.add("lineStyle: " + lineAppearance.getLineAttributes().getLinePattern());
             res.add("lineThickness: " + lineAppearance.getLineAttributes().getLineWidth());
         }
-        
+
         String[] r = new String[res.size()];
-        for (int i = 0; i < r.length; i++) 
+        for (int i = 0; i < r.length; i++)
            r[i] = res.get(i);
         return r;
     }
-    
+
     public void restoreValuesFrom(String[] saved)
     {
         LOGGER.debug("restoring presentationParams");

@@ -79,7 +79,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     protected OpenShape3D frameShape = new OpenShape3D();
     protected LineStripArray polyline = null;
     protected LogicLargeArray lastMask = null;
-    
+
     private final void init()
     {
         geometries.removeAllChildren();
@@ -95,8 +95,6 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                     return;
                 int extent = e.getUpdateExtent();
                 int cMode = dataMappingParams.getColorMode();
-                if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND)
-                    cMode = DataMappingParams.UNCOLORED;
                 if (currentColorMode < 0) {
                     currentColorMode = cMode;
                     updateShapes();
@@ -118,7 +116,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                 currentColorMode = cMode;
             }
         };
-        
+
     }
 
     public RegularField1DGeometry(String name)
@@ -270,7 +268,6 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     public void updateCoords(FloatLargeArray newCoords)
     {
         if (regularField == null || regularField.getDims() == null || newCoords.length() != 3 * regularField.getNNodes()) {
-            System.out.println("bad new coords");
             return;
         }
         boolean detach = geometry.postdetach();
@@ -313,7 +310,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
     public void updateShapes()
     {
         updateGeometry((renderingParams.getDisplayMode() & RenderingParams.EDGES) != 0,
-                       (renderingParams.getDisplayMode() & RenderingParams.POINT_CELLS) != 0,
+                       (renderingParams.getDisplayMode() & RenderingParams.NODES) != 0,
                        (renderingParams.getDisplayMode() & RenderingParams.IMAGE) != 0,
                        (renderingParams.getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0);
         if (geometries.getParent() == null)
