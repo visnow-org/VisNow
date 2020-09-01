@@ -64,8 +64,9 @@ public class LineSliceShared
     //>=0 <META_FIELD_DIMENSION_LENGTHS.length
     static final ParameterName<Axis> SELECTED_AXIS = new ParameterName<>("Selected axis");
     static final ParameterName<Boolean> RECALCULATE_MIN_MAX = new ParameterName<>("Recalculate min max");
+    static final ParameterName<Boolean> ADJUSTING = new ParameterName<>("Adjusting");
 
-    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)    
+    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)
     //array of integers, length: 2 or 3, values >=2
     static final ParameterName<int[]> META_FIELD_DIMENSION_LENGTHS = new ParameterName("META dimension lengths");
 }

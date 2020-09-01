@@ -41,15 +41,14 @@ package pl.edu.icm.visnow.lib.basic.mappers.Graph;
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
+import pl.edu.icm.jscic.DataContainer;
 import pl.edu.icm.jscic.Field;
+import pl.edu.icm.jscic.FieldType;
 import pl.edu.icm.jscic.RegularField;
 import pl.edu.icm.jscic.dataarrays.DataArray;
-import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import pl.edu.icm.visnow.engine.core.InputEgg;
 import pl.edu.icm.visnow.engine.core.OutputEgg;
-import pl.edu.icm.visnow.engine.core.ParameterChangeListener;
 import pl.edu.icm.visnow.geometries.events.ColorEvent;
-import pl.edu.icm.visnow.geometries.events.ColorListener;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import pl.edu.icm.visnow.geometries.viewer3d.eventslisteners.pick.PickListener;
 import pl.edu.icm.visnow.lib.templates.visualization.modules.VisualizationModule;
@@ -60,7 +59,7 @@ import pl.edu.icm.visnow.lib.utils.events.MouseRestingEvent;
 import pl.edu.icm.visnow.lib.utils.events.MouseRestingListener;
 import pl.edu.icm.visnow.lib.utils.field.ValueRanges;
 import pl.edu.icm.visnow.lib.utils.graphing.*;
-import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.EFFECTIVE_BGR_COLOR;
+import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.*;
 
 /**
  *
@@ -69,7 +68,6 @@ import static pl.edu.icm.visnow.lib.utils.graphing.GraphParams.EFFECTIVE_BGR_COL
 public class GraphObject extends VisualizationModule
 
 {
-    
     protected GraphWorld graphWorld;
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
@@ -83,13 +81,13 @@ public class GraphObject extends VisualizationModule
     protected float[] mMinima, mMaxima;
     protected float[] pMinima, physMinima, coeffs;
     protected int[] exponents;
-    
+
     protected PickListener pickListener = new PickListener(){
         @Override
         public void pickChanged(PickEvent e)
         {
             if (params.updateTop()) {
-                params.setTopRightCorner(e.getScreenPickCoordinates()[0] / (float)outObj.getRenderingWindow().getWidth(), 
+                params.setTopRightCorner(e.getScreenPickCoordinates()[0] / (float)outObj.getRenderingWindow().getWidth(),
                                          e.getScreenPickCoordinates()[1] / (float)outObj.getRenderingWindow().getHeight());
                 outObj.getRenderingWindow().refresh();
                 ui.updatePositionSliders(params.getXPosition(), params.getGraphWidth(), params.getYPosition(), params.getGraphHeight());
@@ -104,7 +102,7 @@ public class GraphObject extends VisualizationModule
             }
         }
     };
-    
+
     protected MouseRestingListener toolTipListener = new MouseRestingListener(){
         @Override
         public void mouseResting(MouseRestingEvent e)
@@ -123,7 +121,7 @@ public class GraphObject extends VisualizationModule
     {
         return toolTipListener;
     }
-    
+
     public GraphObject()
     {
         parameters = params = new GraphParams();
@@ -131,39 +129,50 @@ public class GraphObject extends VisualizationModule
         graphWorld = new GraphWorld(params);
         graphWorld.setDrawArgLegend(true);
         graphWorld.setDrawLegendParams(true, params.vertical());
-        backGroundColorListener = new ColorListener()
-        {
-            @Override
-            public void colorChoosen(ColorEvent e) 
-            {
-                params.setWindowBgrColor(e.getSelectedColor());
-            }
+        backGroundColorListener = (ColorEvent e) -> {
+            params.setWindowBgrColor(e.getSelectedColor());
         };
-        params.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (name.equalsIgnoreCase(EFFECTIVE_BGR_COLOR) && ui != null)
-                    ui.updateEffectiveBgrColor();
-                if (inField == null)
-                    return;
-                if (outObj.getRenderingWindow() != null)
-                    outObj.getRenderingWindow().refresh();
+        params.addParameterChangelistener((String name) -> {
+            switch (name) {
+                case EFFECTIVE_BGR_COLOR:
+                    if (ui != null)
+                        ui.updateEffectiveBgrColor();
+                    if (inField == null)
+                        return;
+                    if (outObj.getRenderingWindow() != null)
+                        outObj.getRenderingWindow().refresh();
+                    break;
+                case KEEP_PREFERRED_RANGES:
+                    updateDataExtents();
+                    update();
+                    break;
             }
+            if (outObj.getRenderingWindow() != null)
+                outObj.getRenderingWindow().refresh();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new GUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new GUI();
         });
         ui.setParams(params);
         setPanel(ui);
     }
-    
+
+    private boolean isGraphCompatible(Field x, Field y)
+    {
+        if ((x == null) || (y == null) ||x.getNComponents() != y.getNComponents() ||
+            (x.getType() == FieldType.FIELD_REGULAR && ((RegularField)x).getDimNum() == 1) !=
+            (y.getType() == FieldType.FIELD_REGULAR && ((RegularField)y).getDimNum() == 1))
+            return false;
+        for (int i = 0; i < x.getNComponents(); i++) {
+            DataArray dX = x.getComponent(i);
+            DataArray dY = y.getComponent(dX.getName());
+            if (dY == null || (dY.isNumeric() != dX.isNumeric()))
+                return false;
+        }
+        return true;
+    }
+
+
     protected void initValueRanges()
     {
         int nCmp = inField.getNComponents();
@@ -178,7 +187,7 @@ public class GraphObject extends VisualizationModule
         coeffs = new float[nCmp];
         exponents = new int[nCmp];
     }
-    
+
     public void updateTimeRange()
     {
         if (params.getDisplayedData() == null || params.getDisplayedData().length < 1)
@@ -186,8 +195,8 @@ public class GraphObject extends VisualizationModule
         startTime =  Float.MAX_VALUE;
         endTime   = -Float.MAX_VALUE;
         DisplayedData[] displayedData = params.getDisplayedData();
-        try {        
-            for (int i = 0, j = 0; i < displayedData.length; i++) 
+        try {
+            for (int i = 0, j = 0; i < displayedData.length; i++)
             if (displayedData[i].isDisplayed()) {
                 int iData = displayedData[i].getIndex();
                 DataArray da = inField.getComponent(iData);
@@ -201,7 +210,19 @@ public class GraphObject extends VisualizationModule
         if (startTime > endTime)
             startTime = endTime = 0;
     }
-    
+
+    private void updateDataExtents()
+    {
+        initValueRanges();
+        ValueRanges.updateValueRanges(inField,
+                                      minima,  maxima,     mMinima, mMaxima,
+                                      pMinima, physMinima, coeffs,  params.keepPreferredRanges());
+        ValueRanges.updateExponentRanges(minima, maxima, mMinima, mMaxima,
+                                         pMinima, physMinima, coeffs, exponents);
+        graphWorld.setInData(minima,  maxima,     mMinima, mMaxima,
+                             pMinima, physMinima, coeffs,  exponents);
+    }
+
     protected void update()
     {
         outObj.clearGeometries2D();
@@ -230,37 +251,16 @@ public class GraphObject extends VisualizationModule
             Field in = ((VNField) getInputFirstValue("inField")).getField();
             if (in == null || in.isEmpty())
                 return;
-            boolean updateUI = inField == null;
-            if (!updateUI) {
-                float nComp = in.getNComponents();
-                if (nComp != inField.getNComponents())  
-                    updateUI = true;
-                else
-                    for (int i = 0; i < nComp; i++) {
-                        DataArraySchema s0 = in.getComponent(i).getSchema();
-                        DataArraySchema s1 = inField.getComponent(i).getSchema();
-                        if (s0.getType() != s1.getType() || !s0.getName().equals(s1.getName()) ||
-                            s0.getVectorLength() != s1.getVectorLength()) {
-                            updateUI = true;
-                            break;
-                        }
-                    }
-            }
+            boolean updateUI = inField == null || !isGraphCompatible(in, inField);
             inField = in;
             if (inField instanceof RegularField && ((RegularField)in).getDims().length != 1)
                 params.setDrawPointCloud(true);
-            if (updateUI || params.getDisplayedData() == null || 
+
+            if (updateUI || params.getDisplayedData() == null ||
                             params.getDisplayedData().length == 0)
                 ui.setInField(inField);
-            
-            initValueRanges();
             graphWorld.setInField(inField);
-            ValueRanges.updateValueRanges(inField, minima, maxima, mMinima, mMaxima,
-                                          pMinima, physMinima, coeffs, exponents);
-            ValueRanges.updateExponentRanges(minima, maxima, mMinima, mMaxima, 
-                                             pMinima, physMinima, coeffs, exponents);
-            graphWorld.setInData(minima, maxima, mMinima, mMaxima,
-                                 pMinima, physMinima, coeffs, exponents);
+            updateDataExtents();
             fromInput = false;
         }
         fromParams = false;

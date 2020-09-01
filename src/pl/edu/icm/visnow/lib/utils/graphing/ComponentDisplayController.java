@@ -108,7 +108,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         public void setSelectedRow(int selectedRow) {
             this.selectedRow = selectedRow;
         }
-        
+
     }
 
     class ComponentRenderer extends DefaultTableCellRenderer
@@ -126,7 +126,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             return this;
         }
     }
-    
+
     ComboBoxRenderer shadingBoxRenderer = new ComboBoxRenderer();
 
     class IconString
@@ -192,7 +192,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             return renderer;
         }
     }
-    
+
     class ComboBoxRenderer extends JLabel implements ListCellRenderer {
         public ComboBoxRenderer() {
             setOpaque(true);
@@ -236,17 +236,17 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     protected float[] timeRange = new  float[2];
     protected boolean active = true;
     protected DisplayedData updatedData;
-    
-    
+
+
     protected int clickedRow = -1;
     protected boolean[] selectedRows = {};
-    
+
     /**
      * Creates new form componentDisplayController
      */
     public ComponentDisplayController() {
         initComponents();
-        setTableLAF();     
+        setTableLAF();
         Dimension dim = new Dimension(280, 150);
         presentationFrame.setSize(dim);
         presentationFrame.setPreferredSize(dim);
@@ -254,7 +254,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         componentTable.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         componentTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             public void valueChanged(ListSelectionEvent lse) {
-                if (!lse.getValueIsAdjusting()) 
+                if (!lse.getValueIsAdjusting())
                     fire();
             }
         });
@@ -265,7 +265,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             {
                 if (evt.getButton() != MouseEvent.BUTTON1) {
                     selectedRows = new boolean[componentTable.getRowCount()];
-                    for (int i = 0; i < selectedRows.length; i++) 
+                    for (int i = 0; i < selectedRows.length; i++)
                         selectedRows[i] = componentTable.isRowSelected(i);
                     clickedRow = componentTable.rowAtPoint(evt.getPoint());
                     updatedData = data[clickedRow];
@@ -309,7 +309,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         colModel.getColumn(3).setPreferredWidth(35);
         colModel.getColumn(4).setPreferredWidth(35);
     }
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -471,17 +471,17 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         double r = (v - da.getPreferredMinValue()) / (da.getPreferredMaxValue() - da.getPreferredMinValue());
         return (float) (da.getPreferredPhysMinValue() + r * (da.getPreferredPhysMaxValue() - da.getPreferredPhysMinValue()));
     }
-    
+
     private boolean skip(DataArray da)
     {
         if (!da.isNumeric())
             return true;
         String name = da.getName();
-        return (name.equalsIgnoreCase(NODE_POSITIONS) || 
+        return (name.equalsIgnoreCase(NODE_POSITIONS) ||
                 name.equalsIgnoreCase(INDEX_COORDS));
     }
 
-    
+
     public void setInField(DataContainer inField)
     {
         if (inField == null)
@@ -511,13 +511,13 @@ public class ComponentDisplayController extends javax.swing.JPanel {
                 return;
             data = new DisplayedData[n];
             timeRanges = new float[n][2];
-            for (int i = 0; i < n; i++) 
+            for (int i = 0; i < n; i++)
                 data[i] = new DisplayedData(indices[i], defaultColors[i % defaultColors.length]);
             for (int i = 0; i < n; i++) {
                 DataArray dta = inData.get(indices[i]);
                 timeRanges[i][0] = dta.getStartTime();
                 timeRanges[i][1] = dta.getEndTime();
-                componentTableModel.addRow(new Object[]{dta.getName(), 
+                componentTableModel.addRow(new Object[]{dta.getName(),
                     String.format("%7.3f", dta.getPreferredPhysMinValue()),
                     String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
                     String.format("%7.3f", dta.getPreferredPhysMaxValue()),
@@ -556,7 +556,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
 
     private void fire()
     {
-        if (params == null || !active) 
+        if (params == null || !active)
             return;
         for (int i = 0; i < componentTable.getRowCount(); i++) {
             data[i].setDisplayed(componentTable.isRowSelected(i));
@@ -565,14 +565,15 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         fireStateChanged();
     }
 
+
     public DisplayedData[] getDisplayedData() {
         return data;
     }
-    
+
     public int getNDisplayedData()
     {
         int n = 0;
-        for (DisplayedData displayedData : data) 
+        for (DisplayedData displayedData : data)
             if (displayedData.isDisplayed())
                 n += 1;
         return n;
@@ -581,14 +582,14 @@ public class ComponentDisplayController extends javax.swing.JPanel {
     public float[] getTimeRange() {
         timeRange[0] =  Float.MAX_VALUE;
         timeRange[1] = -Float.MAX_VALUE;
-        for (int i = 0; i < data.length; i++) 
+        for (int i = 0; i < data.length; i++)
             if (data[i].isDisplayed()) {
                 timeRange[0] = Math.min(timeRange[0], timeRanges[i][0]);
                 timeRange[1] = Math.max(timeRange[1], timeRanges[i][1]);
             }
         return timeRange;
     }
-    
+
     /**
      * Utility field holding list of global ChangeListeners.
      */

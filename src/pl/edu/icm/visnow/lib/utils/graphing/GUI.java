@@ -80,18 +80,15 @@ public class GUI extends javax.swing.JPanel
             componentDisplayController.repaint();
         }
     };
-    
+
     /**
      * Creates new form GUI
      */
     public GUI()
     {
         initComponents();
-        componentDisplayController.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                updateComponentTable();
-            }
+        componentDisplayController.addChangeListener((ChangeEvent e) -> {
+            updateComponentTable();
         });
         bgrColorEditor.setVisible(false);
         horizontalExtentsSlider.setExtent(.1f);
@@ -99,13 +96,13 @@ public class GUI extends javax.swing.JPanel
         verticalExtentsSlider.setExtent(.1f);
         verticalExtentsSlider.setPolicy(FloatSubRangeModel.PUSH);
     }
-    
+
     private boolean skip(DataArraySchema da)
     {
         if (!da.isNumeric())
             return true;
         String name = da.getName();
-        return (name.equalsIgnoreCase(NODE_POSITIONS) || 
+        return (name.equalsIgnoreCase(NODE_POSITIONS) ||
                 name.equalsIgnoreCase(INDEX_COORDS));
     }
 
@@ -123,7 +120,7 @@ public class GUI extends javax.swing.JPanel
             if (n < 0 || n > 2)
                 argNames.add("z");
         }
-        if (lastFieldSchema == null || inFieldSchema == null || 
+        if (lastFieldSchema == null || inFieldSchema == null ||
             !inFieldSchema.isCompatibleWith(lastFieldSchema, true)) {
             if (inField instanceof RegularField && ((RegularField)inField).getDimNum() > 1 ||
                 inField instanceof IrregularField && !((IrregularField)inField).hasCells1D())
@@ -141,9 +138,9 @@ public class GUI extends javax.swing.JPanel
                 if (argName.equalsIgnoreCase(LINE_SLICE_COORDS))
                     lineCoord = i;
                 if (argName.equalsIgnoreCase(params.getArgument()))
-                     previousArg = i;   
+                     previousArg = i;
             }
-            
+
             argumentSelector.setModel(new DefaultComboBoxModel(argNamesArray));
             if (previousArg >= 0)
                 argumentSelector.setSelectedIndex(previousArg);
@@ -181,7 +178,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         positionPanel.add(multiGraphPostionPanel, gridBagConstraints);
     }
-    
+
     public void requestArgument(String str)
     {
         argumentSelector.setSelectedItem(str);
@@ -210,6 +207,7 @@ public class GUI extends javax.swing.JPanel
         commonRangeBox = new javax.swing.JCheckBox();
         componentDisplayController = new pl.edu.icm.visnow.lib.utils.graphing.ComponentDisplayController();
         pointCloudsBox = new javax.swing.JCheckBox();
+        preferredRangesCheckBox = new javax.swing.JCheckBox();
         timeSlider = new pl.edu.icm.visnow.gui.widgets.FloatSlider();
         positionPanel = new javax.swing.JPanel();
         orientationCheckBox = new javax.swing.JCheckBox();
@@ -341,7 +339,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(valueRangeSlider, gridBagConstraints);
 
@@ -356,7 +354,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(commonRangeBox, gridBagConstraints);
 
@@ -380,10 +378,26 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 1, 0, 0);
         valuesPanel.add(pointCloudsBox, gridBagConstraints);
+
+        preferredRangesCheckBox.setSelected(true);
+        preferredRangesCheckBox.setText("use preferred ranges ");
+        preferredRangesCheckBox.setName("preferredRangesCheckBox"); // NOI18N
+        preferredRangesCheckBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                preferredRangesCheckBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        valuesPanel.add(preferredRangesCheckBox, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -978,7 +992,7 @@ public class GUI extends javax.swing.JPanel
             t0 = (t - v) / 2;
         }
         if (params != null && !argumentRangeSlider.isAdjusting())
-            params.setArgumentRange(t0, t1);      
+            params.setArgumentRange(t0, t1);
     }//GEN-LAST:event_argumentRangeSliderStateChanged
 
     private void valueRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_valueRangeSliderStateChanged
@@ -1015,7 +1029,7 @@ public class GUI extends javax.swing.JPanel
     private void bgrColorEditorStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_bgrColorEditorStateChanged
         if (params != null)
             params.setUserBgrColor(bgrColorEditor.getColor());
-        
+
     }//GEN-LAST:event_bgrColorEditorStateChanged
 
     private void bgrSelect()
@@ -1080,7 +1094,7 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_setTopRightButtonActionPerformed
 
     private void horizontalExtentsSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_horizontalExtentsSliderStateChanged
-        if (params != null) {  
+        if (params != null) {
             params.setGraphWidth((horizontalExtentsSlider.getUp() - horizontalExtentsSlider.getLow()) / 100);
             params.setXPosition(horizontalExtentsSlider.getLow() / 100);
         }
@@ -1105,6 +1119,12 @@ public class GUI extends javax.swing.JPanel
             params.setLineWidth(lineWidthSlider.getValue() / 20.f);
     }//GEN-LAST:event_lineWidthSliderStateChanged
 
+    private void preferredRangesCheckBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_preferredRangesCheckBoxActionPerformed
+    {//GEN-HEADEREND:event_preferredRangesCheckBoxActionPerformed
+        if (params != null)
+            params.setPreferredRanges(preferredRangesCheckBox.isSelected());
+    }//GEN-LAST:event_preferredRangesCheckBoxActionPerformed
+
     private void updateComponentTable()
     {
         if (params != null)
@@ -1112,34 +1132,34 @@ public class GUI extends javax.swing.JPanel
         float[] timeRange = componentDisplayController.getTimeRange();
         setTimeRange(timeRange[0], timeRange[1]);
     }
-    
+
     public void updatePositionSliders(float x, float w, float y, float h)
     {
         horizontalExtentsSlider.setLowUp(100 * x, 100 * (x + w));
         verticalExtentsSlider.setLowUp(100 * (1 - y), 100 * (1 - y + h));
     }
-   
-    public void setTimeRange(float startTime, float endTime) 
+
+    public void setTimeRange(float startTime, float endTime)
     {
         if (startTime < endTime) {
             timeSlider.setEnabled(true);
             timeSlider.setMinMax(startTime, endTime);
         }
-        else 
+        else
             timeSlider.setEnabled(false);
     }
-    
+
     public void updateEffectiveBgrColor()
     {
         componentDisplayController.repaint();
     }
-    
+
     public void hideTitleGUI()
     {
         jLabel5.setVisible(false);
         titleField.setVisible(false);
     }
-    
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pl.edu.icm.visnow.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider argumentRangeSlider;
     private javax.swing.JComboBox argumentSelector;
@@ -1173,6 +1193,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JCheckBox orientationCheckBox;
     private javax.swing.JCheckBox pointCloudsBox;
     private javax.swing.JPanel positionPanel;
+    private javax.swing.JCheckBox preferredRangesCheckBox;
     private javax.swing.JPanel presentationPanel;
     private javax.swing.JButton refreshButton;
     private javax.swing.JButton resetButton;
