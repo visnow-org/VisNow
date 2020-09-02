@@ -112,7 +112,7 @@
             <actionList>
                 <runProgram>
                     <program>defaults</program>
-                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier pl.edu.icm.VisNow</programArguments>
+                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier org.visnow.vn</programArguments>
                 </runProgram>
                 <runProgram>
                     <program>plutil</program>
@@ -237,7 +237,7 @@ MimeType=application/visnow
 <string>-</string>
 </dict>
 <key>LSHandlerRoleAll</key>
-<string>pl.edu.icm.VisNow</string></dict>"]]>
+<string>org.visnow.vn</string></dict>"]]>
                     </programArguments>
                     <showMessageOnError>1</showMessageOnError>
                 </runProgram>
@@ -253,7 +253,7 @@ MimeType=application/visnow
 <string>-</string>
 </dict>
 <key>LSHandlerRoleAll</key>
-<string>pl.edu.icm.VisNow</string></dict>"]]>
+<string>org.visnow.vn</string></dict>"]]>
                     </programArguments>
                     <showMessageOnError>1</showMessageOnError>
                 </runProgram>
@@ -269,7 +269,7 @@ MimeType=application/visnow
 <string>-</string>
 </dict>
 <key>LSHandlerRoleAll</key>
-<string>pl.edu.icm.VisNow</string></dict>"]]>
+<string>org.visnow.vn</string></dict>"]]>
                     </programArguments>
                     <showMessageOnError>1</showMessageOnError>
                 </runProgram>
