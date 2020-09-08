@@ -47,6 +47,7 @@ import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.jscic.dataarrays.DataArraySchema;
 import static pl.edu.icm.visnow.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 public class ComponentFeature implements Cloneable
 {
@@ -194,8 +195,13 @@ public class ComponentFeature implements Cloneable
         containerSchema = src.containerSchema;
         acceptableComponentNames = src.acceptableComponentNames;
         if (ui != null) {
-            ui.setComponentNames(acceptableComponentNames);
-            ui.setSelectedName(src.getComponentName());
+            SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        ui.setComponentNames(acceptableComponentNames);
+                        ui.setSelectedName(src.getComponentName());
+                    }
+                });
         }
         setComponentSchema(src.componentSchema);
         restoreActive();
@@ -415,7 +421,12 @@ public class ComponentFeature implements Cloneable
             System.arraycopy(newAcceptableComponentNames, 0,
                              acceptableComponentNames, 0, nNewAcceptableComponents);
             if (ui != null)
-                ui.setComponentNames(acceptableComponentNames);
+                SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        ui.setComponentNames(acceptableComponentNames);
+                    }
+                });
         }
         oldComponentNameInvalid = true;
         if (componentSchema != null)
@@ -446,10 +457,15 @@ public class ComponentFeature implements Cloneable
 
         localUpdateComponent();
         if (ui != null) {
-            if (componentSchema != null)
-                ui.componentSelector.setSelectedItem(componentSchema.getName());
-            else
-                ui.componentSelector.setSelectedItem("null");
+            SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (componentSchema != null)
+                            ui.componentSelector.setSelectedItem(componentSchema.getName());
+                        else
+                            ui.componentSelector.setSelectedItem("null");
+                    }
+                });
         }
     }
 
@@ -466,13 +482,23 @@ public class ComponentFeature implements Cloneable
             pseudoComponentsAllowed &&
             containerSchema.getPseudoComponentSchemas().contains(daSchema))) {
             if (ui != null)
-                ui.setSelectedName("null");
+                SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        ui.setSelectedName("null");
+                    }
+                });
             componentSchema = null;
             componentMin = componentPhysMin = 0;
             componentMax = componentPhysMax = 1;
         } else {
             if (ui != null) {
-                ui.setSelectedName(daSchema.getName());
+                SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        ui.setSelectedName(daSchema.getName());
+                    }
+                });
             }
             componentSchema = daSchema;
             componentMin = (float) daSchema.getPreferredMinValue();
@@ -622,8 +648,17 @@ public class ComponentFeature implements Cloneable
     {
         if (fireOnUpdate && active) {
             ChangeEvent e = new ChangeEvent(this);
-            for (ChangeListener listener : changeListenerList)
+            for (ChangeListener listener : changeListenerList) {
                 listener.stateChanged(e);
+//                SwingInstancer.swingRunLater(new Runnable() {
+//                    @Override
+//                    public void run() {
+//                        listener.stateChanged(e);
+//                    }
+//                });
+//                //This is an ugly solution because we're not certain that the one who is listening should be run in Swing.
+//                //Thus should be implemented in stateChanged() in every listener where needed.
+            }
         }
     }
 
@@ -659,8 +694,18 @@ public class ComponentFeature implements Cloneable
     protected void updateUIs()
     {
         ChangeEvent e = new ChangeEvent(this);
-        for (ChangeListener listener : uiListenerList)
+        for (ChangeListener listener : uiListenerList) {
             listener.stateChanged(e);
+//            SwingInstancer.swingRunLater(new Runnable() {
+//                    @Override
+//                    public void run() {
+//                        listener.stateChanged(e);
+//                    }
+//                });
+//            //This is an ugly solution because we're not certain that the one who is listening should be run in Swing.
+//            //Thus should be implemented in stateChanged() in every listener where needed.
+        }
+            
     }
 
     protected ChangeListener localListener = null;

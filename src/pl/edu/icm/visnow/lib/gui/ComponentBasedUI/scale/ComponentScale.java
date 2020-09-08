@@ -46,6 +46,7 @@ import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import static pl.edu.icm.visnow.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.*;
 import static pl.edu.icm.visnow.lib.gui.ComponentBasedUI.scale.ComponentScale.ScaleAlgorithm.*;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
  * This parameter class is designed for automatic scaling of componentSchema values to match (usually)
@@ -271,8 +272,13 @@ public class ComponentScale extends ComponentFeature
             setValue(scaleTo / geometryExtent);
         if (valUI == null)
            return;
-        valUI.updateRange();
-        valUI.updateValue();
+        SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        valUI.updateRange();
+                        valUI.updateValue();
+                    }
+                });
     }
 
 }

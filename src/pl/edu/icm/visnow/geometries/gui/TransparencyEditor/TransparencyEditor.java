@@ -65,6 +65,7 @@ import org.apache.log4j.Logger;
 import pl.edu.icm.jscic.DataContainerSchema;
 import pl.edu.icm.jscic.dataarrays.DataArray;
 import pl.edu.icm.visnow.gui.icons.IconsContainer;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
  *
@@ -497,7 +498,12 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                updateComponent();
+                SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        updateComponent();
+                    }
+                });
             }
         };
         params.getComponentRange().addChangeListener(componentRangeChangeListener);

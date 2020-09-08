@@ -50,6 +50,7 @@ import org.jogamp.vecmath.Color3f;
 import pl.edu.icm.visnow.geometries.parameters.ComponentColorMap;
 import pl.edu.icm.visnow.geometries.utils.ColorMapper;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
  *
@@ -81,8 +82,13 @@ public class ComponentColormappingPanel extends javax.swing.JPanel
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                String s = ((ComponentSubrange)e.getSource()).getComponentName();
-                setColorMapEdit(s != null && !s.equals("null"));
+                SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        String s = ((ComponentSubrange)e.getSource()).getComponentName();
+                        setColorMapEdit(s != null && !s.equals("null"));
+                    }
+                });
             }
         });
         String name = map.getComponentRange().getComponentName();

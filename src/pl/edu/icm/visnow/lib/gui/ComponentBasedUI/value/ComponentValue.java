@@ -45,6 +45,7 @@ import pl.edu.icm.visnow.gui.events.FloatValueModificationEvent;
 import pl.edu.icm.visnow.gui.events.FloatValueModificationListener;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.ComponentFeature;
 import static pl.edu.icm.visnow.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.KEEP_IF_INSIDE;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -202,8 +203,13 @@ public class ComponentValue extends ComponentFeature
             setPhysicalValue((componentPhysMin + componentPhysMax) / 2);
         if (valUI == null)
            return;
-        valUI.updateRange();
-        valUI.updateValue();
+        SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        valUI.updateRange();
+                        valUI.updateValue();
+                    }
+                });
     }
 
     @Override

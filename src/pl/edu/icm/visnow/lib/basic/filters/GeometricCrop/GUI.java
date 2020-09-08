@@ -46,6 +46,7 @@ import static pl.edu.icm.visnow.geometries.interactiveGlyphs.InteractiveGlyph.Gl
 import pl.edu.icm.visnow.gui.widgets.RunButton;
 import static pl.edu.icm.visnow.lib.basic.filters.GeometricCrop.GeometricCropShared.*;
 import pl.edu.icm.visnow.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import pl.edu.icm.visnow.lib.utils.SwingInstancer;
 import static pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
 import static pl.edu.icm.visnow.lib.utils.field.subset.GeometricSubsetParams.Position.*;
 
@@ -463,7 +464,12 @@ public class GUI extends javax.swing.JPanel
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                armRunButton();
+                SwingInstancer.swingRunLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        armRunButton();
+                    }
+                });
             }
         });
     }
