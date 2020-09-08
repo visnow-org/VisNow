@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 import org.visnow.jscic.CellSet;
@@ -56,10 +57,8 @@ public class IntArrayIOSchema extends DataElementIOSchema
 
     public IntArrayIOSchema(CellSet dataset, IntLargeArray intArray, int veclen, int nData, int coord, int offsetFrom, int offsetTo)
     {
-//    public DataElementIOSchema(DataContainer dataset, int coord, DataArrayType type, int veclen, long nData, int offsetFrom, int offsetTo)
         super(dataset, coord, DataArrayType.FIELD_DATA_INT, veclen, nData, offsetFrom, offsetTo);
         this.intArray = intArray;
-        type = DataArrayType.FIELD_DATA_INT;
     }
 
     public IntLargeArray getIntArray()
@@ -73,7 +72,7 @@ public class IntArrayIOSchema extends DataElementIOSchema
         StringBuilder s = new StringBuilder("[");
         if (coord != -1)
             s.append("." + coord + " ");
-        s.append(" " + typeNames[type.getValue()]);
+        s.append(" " + TYPE_NAMES[type.getValue()]);
         s.append(" off " + offsetFrom);
         if (offsetTo != -1)
             s.append("-" + offsetTo);

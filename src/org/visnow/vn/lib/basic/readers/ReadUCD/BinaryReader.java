@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers.ReadUCD;
 
 import java.io.File;
@@ -95,7 +95,7 @@ public class BinaryReader extends Reader
     }
 
     @Override
-    public IrregularField readUCD(Parameters params, FileErrorFrame errorFrame)
+    public IrregularField readUCD(Parameters params)
     {
         IrregularField outField = null;
         int currentLine = 0;
@@ -202,7 +202,7 @@ public class BinaryReader extends Reader
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing UCD file ", filename, currentLine, e);
+            FileErrorFrame.display("Error parsing UCD file ", filename, currentLine, e);
             return null;
         }
         return outField;

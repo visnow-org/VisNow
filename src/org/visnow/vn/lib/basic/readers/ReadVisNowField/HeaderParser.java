@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.io.File;
@@ -49,27 +50,13 @@ import org.apache.log4j.Logger;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import static org.visnow.jscic.dataarrays.DataArrayType.*;
-import org.visnow.jscic.dataarrays.ByteDataArray;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import org.visnow.jscic.dataarrays.DataArrayType;
-import org.visnow.jscic.dataarrays.DoubleDataArray;
-import org.visnow.jscic.dataarrays.FloatDataArray;
-import org.visnow.jscic.dataarrays.IntDataArray;
-import org.visnow.jscic.dataarrays.ShortDataArray;
-import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.vn.gui.widgets.FileErrorFrame;
 import static org.visnow.vn.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ErrorMessage;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.SkipSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.TimestepSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -97,22 +84,20 @@ abstract public class HeaderParser
     protected int[] vlens;
     protected String fileName;
     protected File headerFile;
-    protected FileErrorFrame errorFrame = null;
     protected boolean parsingTimestep = false;
     protected boolean errorFlag = false;
     private boolean rangesSet = false;
 
-    public HeaderParser(LineNumberReader r, File headerFile, String fileName, FileErrorFrame errorFrame)
+    public HeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
         this.r = r;
         this.headerFile = headerFile;
         this.fileName = fileName;
-        this.errorFrame = errorFrame;
     }
 
     protected void outputError(String text, String fname, int lineNumber, Exception e)
     {
-        ErrorMessage.outputError(errorFrame, text, fname, lineNumber, e);
+        FileErrorFrame.display(text, fname, lineNumber, e);
     }
 
     protected String nextLine()
@@ -205,7 +190,7 @@ abstract public class HeaderParser
             result.add(res);
         }
     }
-    
+
     protected int getComponentIndex(DataContainer d, String s)
     {
         if (s == null || s.isEmpty() || d == null || d.isEmpty())
@@ -213,9 +198,10 @@ abstract public class HeaderParser
         for (int i = 0; i < d.getNComponents(); i++)
             if (s.equalsIgnoreCase(d.getComponent(i).getName()))
                 return i;
+
         return -1;
     }
-    
+
     public class FieldUnits
     {
         public final String[] geomUnits;
@@ -226,7 +212,7 @@ abstract public class HeaderParser
             this.timeUnit = timeUnit;
         }
     }
-    
+
     protected FieldUnits parseUnitsEntry(String line)
     {
         if (!line.startsWith("unit"))
@@ -247,26 +233,26 @@ abstract public class HeaderParser
                 if (res[0].startsWith("time"))
                     timeUnit = res[1];
                 else if (res[0].startsWith("x"))
-                    xUnit = res[1];  
+                    xUnit = res[1];
                 else if (res[0].startsWith("y"))
-                    yUnit = res[1];  
+                    yUnit = res[1];
                 else if (res[0].startsWith("z"))
-                    zUnit = res[1];  
+                    zUnit = res[1];
                 else if (res[0].startsWith("geom") || res[0].startsWith("coords") || res[0].startsWith("len") || res[0].startsWith("dist"))
-                    geomUnit = res[1];  
+                    geomUnit = res[1];
             }
         if (!geomUnit.isEmpty())
             return new FieldUnits(new String[]{geomUnit, geomUnit, geomUnit}, timeUnit);
-        else 
+        else
             return new FieldUnits(new String[]{xUnit, yUnit, zUnit}, timeUnit);
     }
-    
-    protected DataArray parseComponentEntry(String line, long nNodes, String fileName, FileErrorFrame errorFrame, int lineNumber)
+
+    protected DataArray parseComponentEntry(String line, long nNodes, String fileName, int lineNumber)
     {
         Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
         if (result == ParseResult.ERROR) {
-            outputError("bad keyword in ", fileName, r.getLineNumber(), null);
+            FileErrorFrame.display("bad keyword in ", fileName, r.getLineNumber(), null);
             errorFlag = true;
             return null;
         }
@@ -452,13 +438,12 @@ abstract public class HeaderParser
             return null;
         return timestep;
     }
-    
-    // parseFileSectionEntry valid for Irrregular and PointFieldHeaderParser, overriden (tiles) for Regular 
+
+    // parseFileSectionEntry valid for Irrregular and PointFieldHeaderParser, overriden (tiles) for Regular
     protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
     {
         int stride = -1;
         int[][] tile = null;
-        String separator = "";
         int cOffset = 0;
         Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
 
@@ -466,22 +451,17 @@ abstract public class HeaderParser
             String[] strings = tokens.get(i); // parsing i-th item with file part description line
             if (strings[0].startsWith("stride") && strings.length > 1)
                 stride = Integer.parseInt(strings[1]);
-            else if (strings[0].startsWith("separator") && strings.length > 1)
-                separator = strings[1];
             else
                 cOffset = parseComponentSchema(field, strings, fileType, compSchemas, cOffset);
         }
         if (stride == -1)
             stride = cOffset;
         FileSectionSchema secSchema;
-        if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || 
-                                                                          fileType == DataFileSchema.BIG_ENDIAN ||                              
-                                                                          fileType == DataFileSchema.LITTLE_ENDIAN));
-        else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || 
-                                                                           fileType == DataFileSchema.BIG_ENDIAN || 
-                                                                           fileType == DataFileSchema.LITTLE_ENDIAN));
+        secSchema = new FileSectionSchema(stride, compSchemas,
+                                          compSchemas.isEmpty() ? null : vlens,
+                                          fileType == DataFileSchema.BINARY ||
+                                          fileType == DataFileSchema.BIG_ENDIAN ||
+                                          fileType == DataFileSchema.LITTLE_ENDIAN);
         if (tile != null)
             secSchema.setTile(tile);
         return secSchema;
@@ -491,9 +471,9 @@ abstract public class HeaderParser
     protected DataFileSchema parseFileEntry()
     {
         String[] fileTypeNames = new String[]{"bin", "asc"};
-        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN}, 
+        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN},
                                           {DataFileSchema.ASCII, DataFileSchema.COLUMN, DataFileSchema.FIXED_COLUMN}};
-        String[][] fileSubTypes = new String[][]{{"b", "l"}, 
+        String[][] fileSubTypes = new String[][]{{"b", "l"},
                                                  {"???", "col", "fix"}};
         DataFileSchema fileSchema;
         String name = "";
@@ -572,7 +552,7 @@ abstract public class HeaderParser
             }
             return fileSchema;
         } catch (Exception e) {
-            outputError("error parsing file entry ", fileName, r.getLineNumber(), null);
+            outputError("error parsing file entry ", fileName, r.getLineNumber(), e);
             return null;
         }
 
@@ -608,7 +588,7 @@ abstract public class HeaderParser
                         }
                     }
                 } catch (NumberFormatException e) {
-                    outputError(" error in columns offset ", fileName, r.getLineNumber(), null);
+                    outputError(" error in columns offset ", fileName, r.getLineNumber(), e);
                     offsets[0] = cOffset;
                 }
             else
@@ -624,7 +604,7 @@ abstract public class HeaderParser
         int nData = field.getNComponents();
         if (keyData.length == 1) {
             for (int j = 0; j < names.length; j++)
-                if (DataArraySchema.correctDataArrayName(keyData[0]).equalsIgnoreCase(names[j]) || 
+                if (DataArraySchema.correctDataArrayName(keyData[0]).equalsIgnoreCase(names[j]) ||
                                                          j >= nData && keyData[0].startsWith(names[j])) {
                     cmp = j;
                     crd = -1;
@@ -646,7 +626,7 @@ abstract public class HeaderParser
                 }
         }
         if (cmp == -1) {
-            LOGGER.info("warning: no proper component name in line: " + r.getLineNumber());
+            outputError("bad component name", fileName, r.getLineNumber(), null);
             return cOffset;
         }
         int[] offsets = {-1, -1};
@@ -675,14 +655,14 @@ abstract public class HeaderParser
         else
             return cOffset + offUnit;
     }
-   
+
     /**
      * @return the rangesSet
      */
     public boolean isRangesSet() {
         return rangesSet;
     }
-    
+
     public static void main(String[] args)
     {
         try {

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,14 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.io.*;
 import java.net.URL;
 import java.net.URLConnection;
 import org.visnow.vn.gui.widgets.FileErrorFrame;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ErrorMessage;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 
 /**
@@ -58,10 +58,9 @@ public class Parser
     private LineNumberReader r;
     private String fileName;
     private File headerFile;
-    private FileErrorFrame errorFrame = null;
     private String line;
     private boolean rangesSet = false;
-    
+
     public Parser(String fileName, boolean isURL, FileErrorFrame errorFrame) throws IOException
     {
         this.fileName = fileName;
@@ -74,7 +73,6 @@ public class Parser
             r = new LineNumberReader(new FileReader(headerFile));
         }
         line = "";
-        this.errorFrame = errorFrame;
     }
 
     public FieldIOSchema parseFieldHeader()
@@ -84,27 +82,25 @@ public class Parser
         try {
             line = r.readLine().trim();
             if (line.startsWith("#VisNow regular field")) {
-                parser = new RegularFieldHeaderParser(r, headerFile, fileName, errorFrame);
+                parser = new RegularFieldHeaderParser(r, headerFile, fileName);
                 out = ((RegularFieldHeaderParser)parser).parseHeader();
             } else if (line.startsWith("#VisNow irregular field")) {
-                parser = new IrregularFieldHeaderParser(r, headerFile, fileName, errorFrame);
+                parser = new IrregularFieldHeaderParser(r, headerFile, fileName);
                 out = ((IrregularFieldHeaderParser)parser).parseHeader();
             } else if (line.startsWith("#VisNow point field")) {
-                parser = new PointFieldHeaderParser(r, headerFile, fileName, errorFrame);
+                parser = new PointFieldHeaderParser(r, headerFile, fileName);
                 out = ((PointFieldHeaderParser)parser).parseHeader();
+            } else {
+                FileErrorFrame.display("field description file should start with \"#VisNow (ir)regular field\" or \"#VisNow point field\"", fileName, 0, null);
+                return null;
             }
-            //        } else if (line.startsWith("#VisNow components")) {
-            //            return new DataComponentsHeaderParser(r, headerFile, fileName, errorFrame).parseHeader();
-            //        }
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (IOException e) {
+            FileErrorFrame.display("could not read", fileName, -1, e);
+            return null;
         }
         rangesSet = false;
         if(parser != null)
-            rangesSet = parser.isRangesSet();
-        
-        if(out == null)
-            ErrorMessage.outputError(null, "field description line should start with\"#VisNow (ir)regular field\"", fileName, r.getLineNumber(), null);
+           rangesSet = parser.isRangesSet();
         return out;
     }
 

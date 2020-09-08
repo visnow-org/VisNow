@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 import org.apache.log4j.Logger;
@@ -53,7 +53,7 @@ import org.visnow.vn.system.utils.usermessage.Level;
 public class ErrorMessage
 {
     private static final Logger LOGGER = Logger.getLogger(ErrorMessage.class);
-    
+
     private ErrorMessage()
     {
     }
@@ -61,7 +61,7 @@ public class ErrorMessage
     public static void outputError(FileErrorFrame errorFrame, String text, String fname, int lineNumber, Exception e)
     {
         if (errorFrame != null)
-            errorFrame.setErrorData(text, fname, lineNumber, e);
+            FileErrorFrame.display(text, fname, lineNumber, e);
         else {
             String message = "ERROR: " + text + "\nin function " + fname + "\nline " + lineNumber + "\nSee log for details\n";
             VisNow.get().userMessageSend(null, "Error", message, Level.ERROR);

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers.ReadUCD;
 
 import java.io.FileInputStream;
@@ -88,7 +88,7 @@ public class ReadUCD extends OutFieldVisualizationModule
     {
         for (int i = 0; i < stdCells.length; i++)
             stdCells[i] = Cell.createCell(CellType.getType(i), 3, new int[CellType.getType(i).getNVertices()], (byte)1);
-        
+
         parameters.addParameterChangelistener(new ParameterChangeListener()
         {
             @Override
@@ -103,14 +103,13 @@ public class ReadUCD extends OutFieldVisualizationModule
             public void run()
             {
                 computeUI = new GUI();
-                errorFrame = new FileErrorFrame();
                 computeUI.setParameters(parameters);
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
             }
         });
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -132,7 +131,7 @@ public class ReadUCD extends OutFieldVisualizationModule
     }
 
     public static OutputEgg[] outputEggs = null;
-    
+
     @Override
     protected void notifySwingGUIs(final org.visnow.vn.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
@@ -140,7 +139,7 @@ public class ReadUCD extends OutFieldVisualizationModule
     }
 
     IrregularField tmpField;
-    
+
     @Override
     public void onActive()
     {
@@ -149,7 +148,7 @@ public class ReadUCD extends OutFieldVisualizationModule
             return;
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, isFromVNA(), false);
-        
+
         if (p.get(FILENAME) != null && !p.get(FILENAME).isEmpty()  && !p.get(FILENAME).equals(lastFileName)) {
             lastFileName = p.get(FILENAME);
             try {
@@ -160,13 +159,13 @@ public class ReadUCD extends OutFieldVisualizationModule
             }
 
             if (binary)
-                tmpField = new BinaryReader().readUCD(p, errorFrame);
+                tmpField = new BinaryReader().readUCD(p);
             else
-                tmpField = new ASCIIReader().readUCD(p, errorFrame);
+                tmpField = new ASCIIReader().readUCD(p);
             if (tmpField == null)
-                return;         
+                return;
             GeometricOrientation.recomputeOrientations(tmpField);
-            IrregularField transientField = 
+            IrregularField transientField =
                     parameters.get(CELL_TO_NODE) ?
                     convertCellDataToNodeData(parameters.get(DROP_CELL_DATA), tmpField) :
                     tmpField.cloneShallow();
@@ -179,7 +178,7 @@ public class ReadUCD extends OutFieldVisualizationModule
                     outIrregularField.addComponent(component.cloneShallow());
             }
             VectorComponentCombiner.combineVectors(outIrregularField);
-            
+
             if (parameters.get(MERGE_CELL_SETS))
                 outIrregularField = mergeCellSet(outIrregularField);
 
@@ -191,7 +190,7 @@ public class ReadUCD extends OutFieldVisualizationModule
         outField = outIrregularField;
         prepareOutputGeometry();
         renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-        for (PresentationParams csParams : presentationParams.getChildrenParams()) 
+        for (PresentationParams csParams : presentationParams.getChildrenParams())
             csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
         if (VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
             ui.getPresentationGUI().getRenderingGUI().setOutlineMode(true);

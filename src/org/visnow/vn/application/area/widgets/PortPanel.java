@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.application.area.widgets;
 
 import java.awt.Graphics;
@@ -200,7 +201,7 @@ public class PortPanel extends javax.swing.JComponent
             popupMenu.add(mbShowContent);
 
             popupMenu.add(new Separator());
-            
+
             mbCopyToClipboard = new javax.swing.JMenuItem();
             mbCopyToClipboard.setText("Copy to clipboard");
             mbCopyToClipboard.addActionListener(new java.awt.event.ActionListener()
@@ -210,9 +211,9 @@ public class PortPanel extends javax.swing.JComponent
                 {
                     if (getPort() instanceof Output) {
                         Object obj = ((Output) getPort()).getValue();
-                        if (!(obj instanceof VNField)) 
+                        if (!(obj instanceof VNField))
                             return;
-                        Clipboard.add((String)JOptionPane.showInputDialog(null, "Copy to clipboard as", ((VNField)obj).getField().getName()), 
+                        Clipboard.add((String)JOptionPane.showInputDialog(null, "Copy to clipboard as", ((VNField)obj).getField().getName()),
                                      ((VNField)obj).getField() );
                     }
                 }
@@ -299,14 +300,10 @@ public class PortPanel extends javax.swing.JComponent
             return;
         }
 
-        if (asAscii && ((VNField) obj).getField().getNNodes() > 10000) {
-            if (JOptionPane.showConfirmDialog(null,
-                                              "Writing large field in ASCII form is not particularly efficient. " +
-                                              "Proceed anyway?",
-                                              "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.NO_OPTION) {
-                return;
-            }
-        }
+        if (asAscii && ((VNField) obj).getField().getNNodes() > 10000)
+            asAscii = (JOptionPane.showConfirmDialog(null,
+                    "Writing large field in ASCII form is not particularly efficient. Force ASCII format?",
+                    "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION);
 
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));

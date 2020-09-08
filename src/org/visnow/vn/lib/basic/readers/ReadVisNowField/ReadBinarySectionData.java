@@ -39,10 +39,12 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.io.IOException;
 import javax.imageio.stream.ImageInputStream;
+import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.UnsignedByteLargeArray;
@@ -51,6 +53,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.vn.gui.widgets.FileErrorFrame;
 import static org.visnow.vn.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 
@@ -69,12 +72,13 @@ public class ReadBinarySectionData
         DataArrayType[] types = model.types;
         int[] vlens = model.vlens;
         long[] ind = model.ind;
-        LogicLargeArray[] boolArrs = model.boolArrs;
+        LogicLargeArray[] boolArrs =        model.boolArrs;
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
-        ShortLargeArray[] shortArrs = model.shortArrs;
-        IntLargeArray[] intArrs = model.intArrs;
-        FloatLargeArray[] floatArrs = model.floatArrs;
-        DoubleLargeArray[] dblArrs = model.dblArrs;
+        ShortLargeArray[] shortArrs =       model.shortArrs;
+        IntLargeArray[] intArrs =           model.intArrs;
+        FloatLargeArray[] floatArrs =       model.floatArrs;
+        DoubleLargeArray[] dblArrs =        model.dblArrs;
+        ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
         FileSectionSchema schema = model.sectionSchema;
         try {
             if (schema.getComponents().isEmpty())
@@ -85,12 +89,10 @@ public class ReadBinarySectionData
                     {
                         long bufferlen = (int)Math.min(boolArrs[0].length(), 1 << 27);
                         byte[] buffer = new byte[(int)bufferlen];
-                        int iters = boolArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)boolArrs[0].length() / (double)bufferlen); 
+                        int iters = boolArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)boolArrs[0].length() / (double)bufferlen);
                         long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1) {
                                 length = boolArrs[0].length() - i*bufferlen;
-                            }
                             inStream.readFully(buffer, 0, (int)length);
                             int k = 0;
                             for (long j = i*bufferlen; j < i*bufferlen + length; j++) {
@@ -103,12 +105,10 @@ public class ReadBinarySectionData
                     {
                         long bufferlen = (int)Math.min(byteArrs[0].length(), 1 << 27);
                         byte[] buffer = new byte[(int)bufferlen];
-                        int iters = byteArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)byteArrs[0].length() / (double)bufferlen); 
+                        int iters = byteArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)byteArrs[0].length() / (double)bufferlen);
                         long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1) {
                                 length = byteArrs[0].length() - i*bufferlen;
-                            }
                             inStream.readFully(buffer, 0, (int)length);
                             LargeArrayUtils.arraycopy(buffer, 0, byteArrs[0], i*bufferlen, length);
                         }
@@ -118,42 +118,38 @@ public class ReadBinarySectionData
                     {
                         long bufferlen = (int)Math.min(shortArrs[0].length(), 1 << 27);
                         short[] buffer = new short[(int)bufferlen];
-                        int iters = shortArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)shortArrs[0].length() / (double)bufferlen); 
+                        int iters = shortArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)shortArrs[0].length() / (double)bufferlen);
                         long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1) {
                                 length = shortArrs[0].length() - i*bufferlen;
-                            }
                             inStream.readFully(buffer, 0, (int)length);
                             LargeArrayUtils.arraycopy(buffer, 0, shortArrs[0], i*bufferlen, length);
                         }
-                    }    
+                    }
                     break;
                     case FIELD_DATA_INT:
                     {
                         long bufferlen = (int)Math.min(intArrs[0].length(), 1 << 27);
                         int[] buffer = new int[(int)bufferlen];
-                        int iters = intArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)intArrs[0].length() / (double)bufferlen); 
+                        int iters = intArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)intArrs[0].length() / (double)bufferlen);
                         long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1) {
+                            if(i == iters - 1)
                                 length = intArrs[0].length() - i*bufferlen;
-                            }
                             inStream.readFully(buffer, 0, (int)length);
                             LargeArrayUtils.arraycopy(buffer, 0, intArrs[0], i*bufferlen, length);
                         }
-                    }    
+                    }
                     break;
                     case FIELD_DATA_FLOAT:
                     {
                         long bufferlen = (int)Math.min(floatArrs[0].length(), 1 << 27);
                         float[] buffer = new float[(int)bufferlen];
-                        int iters = floatArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)floatArrs[0].length() / (double)bufferlen); 
+                        int iters = floatArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)floatArrs[0].length() / (double)bufferlen);
                         long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1) {
+                            if(i == iters - 1)
                                 length = floatArrs[0].length() - i*bufferlen;
-                            }
                             inStream.readFully(buffer, 0, (int)length);
                             LargeArrayUtils.arraycopy(buffer, 0, floatArrs[0], i*bufferlen, length);
                         }
@@ -163,14 +159,33 @@ public class ReadBinarySectionData
                     {
                         long bufferlen = (int)Math.min(dblArrs[0].length(), 1 << 27);
                         double[] buffer = new double[(int)bufferlen];
-                        int iters = dblArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)dblArrs[0].length() / (double)bufferlen); 
+                        int iters = dblArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)dblArrs[0].length() / (double)bufferlen);
                         long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1) {
+                            if(i == iters - 1)
                                 length = dblArrs[0].length() - i*bufferlen;
-                            }
                             inStream.readFully(buffer, 0, (int)length);
                             LargeArrayUtils.arraycopy(buffer, 0, dblArrs[0], i*bufferlen, length);
+                        }
+                    }
+                    break;
+                    case FIELD_DATA_COMPLEX:
+                    {
+                        long bufferlen = (int)Math.min(cplxArrs[0].length(), 1 << 27);
+                        float[] buffer = new float[(int)bufferlen];
+                        int iters = cplxArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)cplxArrs[0].length() / (double)bufferlen);
+                        long length = bufferlen;
+                        for (int i = 0; i < iters; i++) {
+                            if(i == iters - 1)
+                                length = cplxArrs[0].length() - i*bufferlen;
+                            inStream.readFully(buffer, 0, (int)length);
+                            LargeArrayUtils.arraycopy(buffer, 0, cplxArrs[0].getRealArray(), i*bufferlen, length);
+                        }
+                        for (int i = 0; i < iters; i++) {
+                            if(i == iters - 1)
+                                length = cplxArrs[0].length() - i*bufferlen;
+                            inStream.readFully(buffer, 0, (int)length);
+                            LargeArrayUtils.arraycopy(buffer, 0, cplxArrs[0].getImaginaryArray(), i*bufferlen, length);
                         }
                     }
                     break;
@@ -208,12 +223,14 @@ public class ReadBinarySectionData
                                 dblArrs[l].setDouble(ind[l], inStream.readDouble());
                                 ind[l] += vlens[l];
                                 break;
+                            case FIELD_DATA_COMPLEX:
+                                cplxArrs[l].setComplexFloat(ind[l], new float[]{inStream.readFloat(), inStream.readFloat()});
+
                         }
                     }
                 }
         } catch (IOException e) {
-            System.err.println("ERROR: inStream data file");
-            e.printStackTrace();
+            FileErrorFrame.display("error in data file: line too short " + filePath, filePath, -1, e);
             return 1;
         }
         return 0;

@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.io.BufferedInputStream;
@@ -231,7 +232,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             ProgressAgent progressAgent = getProgressAgent(100 * (1 + schema.getFileSchemas().size()));
 
             for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
+                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
                 if (!rf.isCorrect())
                     return;
                 rf.run();
@@ -256,10 +257,10 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             }
 
         }
-        if (outField != null) {
-            outRegularField = null;
-            outIrregularField = null;
-            outPointField = null;
+        outRegularField = null;
+        outIrregularField = null;
+        outPointField = null;
+        if (outField != null && outField.getNComponents() > 0) {
             switch (outField.getType()) {
             case FIELD_REGULAR:
                 outRegularField = (RegularField) outField;
@@ -298,6 +299,11 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             long endTime = System.nanoTime();
             long duration = (endTime - startTime);
             LOGGER.info("duration (s): " + (double) duration / 1000000000.0);
+        }
+        else {
+            setOutputValue("regularOutField", null);
+            setOutputValue("irregularOutField", null);
+            setOutputValue("pointOutField", null);
         }
     }
 
@@ -344,7 +350,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
         }
         ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
         for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), true, null, progressAgent);
+            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), true, progressAgent);
             if (!rf.isCorrect())
                 return null;
             rf.run();
@@ -403,7 +409,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             return null;
         }
         for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, null, progressAgent);
+            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
             if (!rf.isCorrect())
                 return null;
             rf.run();

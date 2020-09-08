@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.Skip;
@@ -58,12 +59,12 @@ import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.ProgressAgent;
 import org.visnow.vn.gui.widgets.FileErrorFrame;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ErrorMessage;
+import org.visnow.vn.lib.utils.io.ErrorMessage;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 
 /**
  * VisNow field format file parser.
- * 
+ *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
 public class ReadFile implements Runnable
@@ -85,11 +86,11 @@ public class ReadFile implements Runnable
     protected ProgressAgent progressAgent = null;
     protected int file = 0;
     protected int nFiles = 1;
-    
+
    /**
      * Parse VNF file.
      * Creates object that represents a VNF file.
-     * 
+     *
      * @param outField output field
      * @param schema creates schema of the output field
      * @param file iterates through files in a VNF
@@ -98,8 +99,7 @@ public class ReadFile implements Runnable
      * @param errorFrame error handling
      * @param progressAgent progress bar handling agent
      */
-    public ReadFile(Field outField, FieldIOSchema schema, int file, int nFiles, boolean isURL,
-                    FileErrorFrame errorFrame, ProgressAgent progressAgent)
+    public ReadFile(Field outField, FieldIOSchema schema, int file, int nFiles, boolean isURL, ProgressAgent progressAgent)
     {
         this.outField = outField;
         this.schema = schema;
@@ -125,7 +125,7 @@ public class ReadFile implements Runnable
                     urlConnection = url.openConnection();
                 } catch (IOException e) {
                     correct = false;
-                    ErrorMessage.outputError(errorFrame, "could not open URL ", schema.getHeaderURL() + filePath, -1, null);
+                    FileErrorFrame.display("could not open URL ", schema.getHeaderURL() + filePath, -1, null);
                 }
         } else if (new File(fileSchema.getName()).isAbsolute())
             filePath = fileSchema.getName();
@@ -142,12 +142,12 @@ public class ReadFile implements Runnable
                             File inFile = new File(filePath);
                             if (!inFile.isFile() || !inFile.canRead()) {
                                 correct = false;
-                                ErrorMessage.outputError(errorFrame, "cannot open " + filePath, "", -1, null);
+                                FileErrorFrame.display("cannot open " + filePath, "", -1, null);
                             }
                             inStream = new FileImageInputStream(inFile);
                         } catch (IOException e) {
                             correct = false;
-                            ErrorMessage.outputError(errorFrame, "cannot open " + filePath, "", -1, null);
+                            FileErrorFrame.display("cannot open " + filePath, "", -1, null);
                         }
 
                     if (fileSchema.getType() == DataFileSchema.BIG_ENDIAN)
@@ -174,13 +174,13 @@ public class ReadFile implements Runnable
             }
             sectionReader = new FileSectionReader(outField, schema, reader, inStream, scanner, fileSchema.getType(), filePath);
         } catch (FileNotFoundException e) {
-            ErrorMessage.outputError(errorFrame, "cannot open " + filePath, "", -1, null);
+            FileErrorFrame.display("cannot open " + filePath, "", -1, null);
         } catch (IOException e) {
             correct = false;
             if (inStream != null)
-                ErrorMessage.outputError(errorFrame, "error in " + filePath, "", 0, e);
+                FileErrorFrame.display("error in " + filePath, "", 0, e);
             if (reader != null)
-                ErrorMessage.outputError(errorFrame, "error in data file " + filePath, "", reader.getLineNumber(), e);
+                FileErrorFrame.display("error in data file " + filePath, "", reader.getLineNumber(), e);
         }
     }
 
@@ -247,18 +247,18 @@ public class ReadFile implements Runnable
                 reader.close();
 
         } catch (FileNotFoundException e) {
-            ErrorMessage.outputError(errorFrame, "cannot open " + filePath, "", -1, null);
+            FileErrorFrame.display("cannot open " + filePath, "", -1, null);
         } catch (IOException e) {
             if (reader != null)
-                ErrorMessage.outputError(errorFrame, "error in " + filePath, "", reader.getLineNumber(), null);
+                FileErrorFrame.display("error in " + filePath, "", reader.getLineNumber(), null);
             if (inStream != null)
-                ErrorMessage.outputError(errorFrame, "error in data file " + filePath, "", -1, null);
+                FileErrorFrame.display("error in data file " + filePath, "", -1, null);
         }
     }
 
     /**
      * Checks if given VNF is a valid one.
-     * 
+     *
      * @return the result
      */
     public boolean isCorrect()

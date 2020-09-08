@@ -39,11 +39,13 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.io.LineNumberReader;
 import java.util.Scanner;
 import javax.imageio.stream.ImageInputStream;
+import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
@@ -83,13 +85,14 @@ public class FileSectionReader
     protected SectionModel model = null;
     protected int nComps;
     protected long nData;
-    protected LogicLargeArray[] boolArrs;
+    protected LogicLargeArray[]        boolArrs;
     protected UnsignedByteLargeArray[] byteArrs;
-    protected ShortLargeArray[] shortArrs;
-    protected IntLargeArray[] intArrs;
-    protected FloatLargeArray[] floatArrs;
-    protected DoubleLargeArray[] dblArrs;
-    protected StringLargeArray[] strArrs;
+    protected ShortLargeArray[]        shortArrs;
+    protected IntLargeArray[]          intArrs;
+    protected FloatLargeArray[]        floatArrs;
+    protected DoubleLargeArray[]       dblArrs;
+    protected ComplexFloatLargeArray[] cplxArrs;
+    protected StringLargeArray[]       strArrs;
     protected int[][] tileBds;
     protected String filePath;
     protected boolean streamRead = false;
@@ -114,15 +117,16 @@ public class FileSectionReader
     {
         this.sectionSchema = sectionSchema;
         model = new SectionModel(sectionSchema, outField, time);
-        nComps = model.nItems;
-        nData = model.nData;
-        boolArrs = model.boolArrs;
-        byteArrs = model.byteArrs;
+        nComps =    model.nItems;
+        nData =     model.nData;
+        boolArrs =  model.boolArrs;
+        byteArrs =  model.byteArrs;
         shortArrs = model.shortArrs;
-        intArrs = model.intArrs;
+        intArrs =   model.intArrs;
         floatArrs = model.floatArrs;
-        dblArrs = model.dblArrs;
-        strArrs = model.strArrs;
+        dblArrs =   model.dblArrs;
+        strArrs =   model.strArrs;
+        cplxArrs =  model.cplxArrs;
         tileBds = sectionSchema.getTile();
         this.time = time;
         if (decimalSeparator != null) {
@@ -166,20 +170,24 @@ public class FileSectionReader
         switch (fileType) {
             case DataFileSchema.BIG_ENDIAN:
             case DataFileSchema.LITTLE_ENDIAN:
-                ReadBinarySectionData.readSectionData(model, inStream, filePath);
+                if (ReadBinarySectionData.readSectionData(model, inStream, filePath) > 0)
+                    return 2;
                 break;
             case DataFileSchema.ASCII:
-                ReadASCIIContinuousSectionData.readSectionData(model, scanner, filePath, decimalSeparator, entrySeparator);
+                if (ReadASCIIContinuousSectionData.readSectionData(model, scanner, filePath, decimalSeparator, entrySeparator) > 0)
+                    return 2;
                 break;
             case DataFileSchema.COLUMN:
-                ReadASCIIColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator, entrySeparator);
+                if (ReadASCIIColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator, entrySeparator) > 0)
+                    return 2;
                 break;
             case DataFileSchema.FIXED_COLUMN:
-                ReadASCIIFixedColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator);
+                if (ReadASCIIFixedColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator) > 0)
+                    return 2;
         }
         if (sectionSchema.getComponents().isEmpty())
             return 0;
-        
+
         if (tileBds != null && regularField != null) {
             for (int iComp = 0; iComp < model.nItems; iComp++) {
                 int cmp = model.comps[iComp];
@@ -187,6 +195,11 @@ public class FileSectionReader
                 if (cmp < regularField.getNComponents()) {
                     DataArray ar = regularField.getComponent(cmp);
                     switch (ar.getType()) {
+                        case FIELD_DATA_LOGIC:
+                            TileUtils.putTile(tileBds, regularField.getDims(),
+                                         ar.produceData(time), boolArrs[iComp],
+                                         ar.getVectorLength(), coord);
+                            break;
                         case FIELD_DATA_BYTE:
                             TileUtils.putTile(tileBds, regularField.getDims(),
                                          ar.produceData(time), byteArrs[iComp],
@@ -212,6 +225,15 @@ public class FileSectionReader
                                          ar.produceData(time), dblArrs[iComp],
                                          ar.getVectorLength(), coord);
                             break;
+                        case FIELD_DATA_COMPLEX:
+                            TileUtils.putTile(tileBds, regularField.getDims(),
+                                         ar.produceData(time), cplxArrs[iComp],
+                                         ar.getVectorLength(), coord);
+                            break;
+                        case FIELD_DATA_STRING:
+                            TileUtils.putTile(tileBds, regularField.getDims(),
+                                         ar.produceData(time), strArrs[iComp],
+                                         ar.getVectorLength(), coord);
                         default:
                             break;
                     }
@@ -249,9 +271,9 @@ public class FileSectionReader
                         switch (ar.getType()) {
                             case FIELD_DATA_LOGIC:
                                 LogicLargeArray blTarget = (LogicLargeArray) (ar.produceData(time));
-                                UnsignedByteLargeArray blSource = byteArrs[iComp];
+                                LogicLargeArray blSource = boolArrs[iComp];
                                 for (int i = 0, j = coord; i < nData; i++, j += vlen)
-                                    blTarget.setByte(j, blSource.getByte(i));
+                                    blTarget.setBoolean(j, blSource.getBoolean(i));
                                 break;
                             case FIELD_DATA_BYTE:
                                 UnsignedByteLargeArray bTarget = ((UnsignedByteLargeArray) ar.produceData(time));
@@ -308,6 +330,17 @@ public class FileSectionReader
                                         dTarget.setDouble(j, dSource.getDouble(i));
                                 }
                                 break;
+                            case FIELD_DATA_COMPLEX:
+                                ComplexFloatLargeArray cplTarget = ((ComplexFloatLargeArray) ar.produceData(time));
+                                ComplexFloatLargeArray cplSource = cplxArrs[iComp];
+                                if (cplTarget != cplSource) {
+                                    if (cplTarget.length() == cplSource.length())
+                                        LargeArrayUtils.arraycopy(cplSource, 0, cplTarget, 0, cplSource.length());
+                                    else
+                                    for (long i = 0, j = coord; i < nData; i++, j += vlen)
+                                        cplTarget.setComplexFloat(j, cplSource.getComplexFloat(i));
+                                }
+                                break;
                             case FIELD_DATA_STRING:
                                 StringLargeArray stTarget = ((StringDataArray) ar).produceData(time);
                                 StringLargeArray stSource = strArrs[iComp];
@@ -335,7 +368,7 @@ public class FileSectionReader
                         }
                     } else if (cmp == container.getNComponents() + 1) {
                         LogicLargeArray mask = outField.produceMask(time);
-                        for (long i = 0; i < boolArrs[iComp].length(); i++) 
+                        for (long i = 0; i < boolArrs[iComp].length(); i++)
                             mask.setByte(i, boolArrs[iComp].getByte(i));
                     }
                 }

@@ -39,11 +39,13 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.io.IOException;
 import java.io.LineNumberReader;
 import java.util.Vector;
+import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.UnsignedByteLargeArray;
@@ -52,6 +54,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.StringLargeArray;
+import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.utils.StringUtils;
 import org.visnow.vn.lib.utils.io.FileIOUtils;
@@ -71,13 +74,14 @@ public class ReadASCIIColumnSectionData
         DataArrayType[] types = model.types;
         int[] vlens = model.vlens;
         long[] ind = model.ind;
-        LogicLargeArray[] boolArrs = model.boolArrs;
+        LogicLargeArray[] boolArrs =        model.boolArrs;
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
-        ShortLargeArray[] shortArrs = model.shortArrs;
-        IntLargeArray[] intArrs = model.intArrs;
-        FloatLargeArray[] floatArrs = model.floatArrs;
-        DoubleLargeArray[] dblArrs = model.dblArrs;
-        StringLargeArray[] strArrs = model.strArrs;
+        ShortLargeArray[] shortArrs =       model.shortArrs;
+        IntLargeArray[] intArrs =           model.intArrs;
+        FloatLargeArray[] floatArrs =       model.floatArrs;
+        DoubleLargeArray[] dblArrs =        model.dblArrs;
+        ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
+        StringLargeArray[] strArrs =        model.strArrs;
         FileSectionSchema schema = model.sectionSchema;
         try {
             String line = "";
@@ -95,64 +99,56 @@ public class ReadASCIIColumnSectionData
                 line = line.trim();
                 Vector<String> substrings = new Vector<>();
                 String[] items = StringUtils.findSubstrings(line, substrings).split(sep);
-                for (int i = 0; i < items.length; i++) 
-                    if (items[i].startsWith("__")) 
+                for (int i = 0; i < items.length; i++)
+                    if (items[i].startsWith("__"))
                         items[i] = substrings.get(Integer.parseInt(items[i].substring(2)));
                 for (int l = 0; l < nComps; l++) {
                     int ll = offsets[l];
-                    
+
                     if (decimalSep != null && !decimalSep.isEmpty()) //decimalSep is null by default if not specified
                         items[ll] = items[ll].replaceAll(decimalSep, ".");
 
                     switch (types[l]) {
                         case FIELD_DATA_LOGIC:
                             boolArrs[l].setBoolean(ind[l], items[ll].startsWith("1") || items[ll].startsWith("t"));
-                            ind[l] += vlens[l];
                             break;
                         case FIELD_DATA_BYTE:
                             byteArrs[l].setByte(ind[l], (byte) (0xff & Integer.parseInt(items[ll])));
-                            ind[l] += vlens[l];
                             break;
                         case FIELD_DATA_SHORT:
                             shortArrs[l].setShort(ind[l], Short.parseShort(items[ll]));
-                            ind[l] += vlens[l];
                             break;
                         case FIELD_DATA_INT:
                             intArrs[l].setInt(ind[l], Integer.parseInt(items[ll]));
-                            ind[l] += vlens[l];
                             break;
                         case FIELD_DATA_FLOAT:
                             floatArrs[l].setFloat(ind[l], Float.parseFloat(items[ll]));
-                            ind[l] += vlens[l];
                             break;
                         case FIELD_DATA_DOUBLE:
                             dblArrs[l].setDouble(ind[l], Double.parseDouble(items[ll]));
-                            ind[l] += vlens[l];
+                            break;
+                        case FIELD_DATA_COMPLEX:
+                            cplxArrs[l].setComplexFloat(ind[l], new float[] {Float.parseFloat(items[ll]), Float.parseFloat(items[ll + 1])});
                             break;
                         case FIELD_DATA_STRING:
                             strArrs[l].set(ind[l], items[ll].replaceAll("_;_", "\n"));
-                            ind[l] += vlens[l];
                             break;
                     }
+                    ind[l] += vlens[l];
+
                 }
             }
             return 0;
 
         } catch (ArrayIndexOutOfBoundsException e) {
-            outputError("error in data file: line too short " + filePath, filePath, reader.getLineNumber(), null);
+            FileErrorFrame.display("error in data file: line too short " + filePath, filePath, reader.getLineNumber(), e);
             return 2;
         } catch (NumberFormatException e) {
-            outputError("error in data file: bad number format " + filePath, filePath, reader.getLineNumber(), null);
+            FileErrorFrame.display("error in data file: bad number format " + filePath, filePath, reader.getLineNumber(), e);
             return 2;
         } catch (IOException e) {
-            outputError("error in data file " + filePath, filePath, reader.getLineNumber(), null);
+            FileErrorFrame.display("error in data file " + filePath, filePath, reader.getLineNumber(), e);
             return 2;
         }
-    }
-
-    static void outputError(String text, String fname, int lineNumber, Exception e)
-    {
-        System.err.println("ERROR: " + text + "; in function " + fname + " line " + lineNumber);
-        //e.printStackTrace();
     }
 }

@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.application.area.widgets;
 
 import java.awt.BasicStroke;
@@ -264,14 +265,14 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
                 Object obj = getLink().getOutput().getValue();
                 if (obj == null || !(obj instanceof VNField))
                     return;
-                Clipboard.add((String)JOptionPane.showInputDialog(null, "Copy to clipboard as", ((VNField)obj).getField().getName()), 
+                Clipboard.add((String)JOptionPane.showInputDialog(null, "Copy to clipboard as", ((VNField)obj).getField().getName()),
                               ((VNField)obj).getField() );
             }
         });
         popupMenu.add(mbCopyToClipboard);
 
-        popupMenu.add(new JPopupMenu.Separator());        
-        
+        popupMenu.add(new JPopupMenu.Separator());
+
         mbSaveDataSerialized = new javax.swing.JMenuItem();
         mbSaveDataSerialized.setEnabled(false);
         mbSaveDataSerialized.setText("Write field...");
@@ -284,7 +285,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
             }
         });
         popupMenu.add(mbSaveDataSerialized);
-        
+
         mbSaveDataBinary = new javax.swing.JMenuItem();
         mbSaveDataBinary.setEnabled(false);
         mbSaveDataBinary.setText("Write VNF (binary)...");
@@ -320,7 +321,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
     {
         Object obj = getLink().getOutput().getValue();
         mbCopyToClipboard.setEnabled(obj != null && obj instanceof VNField);
-        mbSaveDataSerialized.setEnabled(obj != null && obj instanceof VNField); 
+        mbSaveDataSerialized.setEnabled(obj != null && obj instanceof VNField);
         mbSaveDataBinary.setEnabled(obj != null && obj instanceof VNField);
         mbSaveDataAscii.setEnabled(obj != null && obj instanceof VNField);
         popupMenu.show(this, (int) p.getX(), (int) p.getY());
@@ -352,14 +353,11 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
             return;
         }
 
-        if (asAscii && ((VNField) obj).getField().getNNodes() > 10000) {
-            if (JOptionPane.showConfirmDialog(null,
-                                              "Writing large field in ASCII form is not particularly efficient. " +
-                                              "Proceed anyway?",
-                                              "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.NO_OPTION) {
-                return;
-            }
-        }
+        if (asAscii && ((VNField) obj).getField().getNNodes() > 10000)
+            asAscii = (JOptionPane.showConfirmDialog(null,
+                    "Writing large field in ASCII form is not particularly efficient. Force ASCII format?",
+                    "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION);
+
 
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));

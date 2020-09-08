@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.utils.io;
 
 import java.io.File;
@@ -74,7 +75,7 @@ public class VisNowFieldWriter
                     coordUnitType = 2;
         }
         boolean isTimeUnit = timeUnit != null && !timeUnit.isEmpty() && !timeUnit.equals("1");
-        if (coordUnitType == 0 && !isTimeUnit) 
+        if (coordUnitType == 0 && !isTimeUnit)
             return (null);
         StringBuilder unitBuilder = new StringBuilder("units ");
         if (isTimeUnit)
@@ -95,7 +96,7 @@ public class VisNowFieldWriter
         }
         return unitBuilder.toString();
     }
-    
+
     /**
      * Writes field to a file.
      *
@@ -111,21 +112,10 @@ public class VisNowFieldWriter
      */
     public static boolean writeField(Field field, String path, FieldWriterFileFormat format, boolean overwrite) throws FileSystemException
     {
-        String baseName = FilenameUtils.removeExtension(path);
-        File headerFile = format != FieldWriterFileFormat.SERIALIZED ? new File(baseName + "." + format.getHeaderFileExtension()) : null;
-        File dataFile = new File(baseName + "." + format.getDataFileExtension());
-
-        if (format == FieldWriterFileFormat.SERIALIZED) {
-            return new SerializedFieldWriter(field, dataFile, overwrite).writeField();
-        } else {
-            if (field instanceof RegularField)
-                return new RegularFieldWriter((RegularField) field, headerFile, dataFile, format == FieldWriterFileFormat.VNF_ASCII, overwrite).writeField();
-            else if (field instanceof IrregularField)
-                return new IrregularFieldWriter((IrregularField) field, headerFile, dataFile, format == FieldWriterFileFormat.VNF_ASCII, overwrite).writeField();
-            else if (field instanceof PointField)
-                return new PointFieldWriter((PointField) field, headerFile, dataFile, format == FieldWriterFileFormat.VNF_ASCII, overwrite).writeField();
-        }
-        return false;
+        if (format == FieldWriterFileFormat.SERIALIZED)
+            return SerializedFieldWriter.writeField(field, FilenameUtils.removeExtension(path) + ".vns", overwrite);
+        else
+            return FieldWriter.writeField(field, path, format == FieldWriterFileFormat.VNF_BINARY, overwrite);
     }
 
     /**

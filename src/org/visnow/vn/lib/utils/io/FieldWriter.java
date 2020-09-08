@@ -39,14 +39,26 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.utils.io;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.RandomAccessFile;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
+import java.util.Locale;
 import javax.imageio.stream.FileImageOutputStream;
+import org.apache.commons.io.FilenameUtils;
+import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
+import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.PointField;
+import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.dataarrays.DataArrayType;
 
 /**
  *
@@ -54,46 +66,121 @@ import org.visnow.jscic.Field;
  */
 public abstract class FieldWriter
 {
-    protected Field inField = null;
+    protected final Field inField;
     protected final File headerFile;
     protected final File dataFile;
+    protected final File stringFile;
+    protected final String baseName;
+    protected boolean binary;
+    protected boolean strings = false;
     protected boolean overwrite;
     protected PrintWriter headerWriter;
     protected PrintWriter contentWriter;
     protected FileImageOutputStream contentOutput;
     protected MemoryMappedFileWriter largeContentOutput;
 
+
     /**
      * Creates a new instance of FieldWriter.
      *
-     * @param field    field
-     * @param headerFile header file
-     * @param dataFile   data file
+     * @param inField    field
+     * @param path       a string indicating the directory and the base file name for the .vnf file
+     * @param binary     true if writing binary data files and ascii string components file, false if all data will be written to an ASCII file
      * @param overwrite  if true, then existing header and data files will be overwritten
-     *
      * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
      * @throws FileSystemException        if cannot write to output files.
      */
-    public FieldWriter(Field field, File headerFile, File dataFile, boolean overwrite) throws FileSystemException
+    public FieldWriter(Field inField, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
     {
-        this.inField = field;
-        this.overwrite = overwrite;
-        this.headerFile = headerFile;
-        this.dataFile = dataFile;
-        if (this.headerFile != null) {
-            if (this.headerFile.isDirectory()) 
+        this.inField = inField;
+        for (DataArray component : inField.getComponents())
+            if (component.getType() == DataArrayType.FIELD_DATA_STRING)
+                strings = true;
+        if (inField instanceof IrregularField)
+            for (CellSet cellSet : ((IrregularField)inField).getCellSets())
+                for (DataArray component : cellSet.getComponents())
+                    if (component.getType() == DataArrayType.FIELD_DATA_STRING)
+                        strings = true;
+        this.binary  = binary;
+        baseName = FilenameUtils.removeExtension(path);
+        headerFile = new File(baseName + "." + "vnf");
+        if (headerFile != null) {
+            if (headerFile.isDirectory())
                 throw new IllegalArgumentException("Expected file instead of directory.");
-            if (!this.headerFile.getParentFile().canWrite()) 
+            if (!headerFile.getParentFile().canWrite())
                 throw new FileSystemException("cannot write to file " + this.headerFile.getAbsolutePath());
-            if (this.overwrite == false && this.headerFile.exists()) 
+            if (overwrite == false && this.headerFile.exists())
                 throw new FileAlreadyExistsException(this.headerFile.getAbsolutePath());
         }
-        if (this.dataFile.isDirectory()) 
-            throw new IllegalArgumentException("Expected file instead of directory.");
-        if (!this.dataFile.getParentFile().canWrite()) 
-            throw new FileSystemException("cannot write to file " + this.dataFile.getAbsolutePath());
-        if (this.overwrite == false && this.dataFile.exists()) 
-            throw new FileAlreadyExistsException(this.dataFile.getAbsolutePath());
+        headerWriter = new PrintWriter(new FileOutputStream(headerFile));
+        if (binary) {
+            dataFile = new File(baseName + "." + "dat");
+            if (dataFile != null) {
+                if (dataFile.isDirectory())
+                    throw new IllegalArgumentException("Expected file instead of directory.");
+                if (!dataFile.getParentFile().canWrite())
+                    throw new FileSystemException("cannot write to file " + dataFile.getAbsolutePath());
+                if (overwrite == false && this.dataFile.exists())
+                    throw new FileAlreadyExistsException(this.dataFile.getAbsolutePath());
+            }
+            largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(dataFile, "rw"));
+        }
+        else
+            dataFile = null;
+        if (!binary || strings) {
+            stringFile =new File(baseName + "." + "txt");
+            if (stringFile != null) {
+                if (stringFile.isDirectory())
+                    throw new IllegalArgumentException("Expected file instead of directory.");
+                if (!stringFile.getParentFile().canWrite())
+                    throw new FileSystemException("cannot write to file " + stringFile.getAbsolutePath());
+                if (overwrite == false && this.stringFile.exists())
+                    throw new FileAlreadyExistsException(this.stringFile.getAbsolutePath());
+            }
+            contentWriter = new PrintWriter(new FileOutputStream(stringFile));
+        }
+        else
+            stringFile = null;
+    }
+
+    abstract public boolean writeField();
+
+    protected void writeExtents()
+    {
+        float[][] userExtents = inField.getPreferredPhysicalExtents();
+        String[] cu = new String[] {"", "", ""};
+        if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3)
+            cu = inField.getCoordsUnits();
+        else if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 1) {
+            String u = inField.getCoordsUnits()[0];
+            cu = new String[] {u, u, u };
+        }
+        headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
+        headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
+        headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
+    }
+
+    protected void printDataFileHeader()
+    {
+        headerWriter.println("file  \"" + baseName + "." + "dat\" binary");
+    }
+
+    protected void printAsciiFileHeader()
+    {
+        headerWriter.println("file  \"" + baseName + "." + "txt\" ascii column");
+    }
+
+    protected void closeAll()
+    {
+        if (headerWriter != null)
+            headerWriter.close();
+        if (contentWriter != null)
+            contentWriter.close();
+        try {
+            if (largeContentOutput != null)
+                largeContentOutput.close();
+        } catch (Exception e) {
+        }
     }
 
     /**
@@ -101,6 +188,25 @@ public abstract class FieldWriter
      *
      * @return true if the operation was successful, false otherwise
      */
-    public abstract boolean writeField();
+    public static boolean writeField(Field field, String path, boolean binary, boolean overwrite)
+    {
+        if (field == null)
+            return false;
+        boolean success = false;
+        FieldWriter writer = null;
+        try {
+            writer = field instanceof RegularField ?
+                     new RegularFieldWriter((RegularField)field, path, binary, overwrite) :
+                     field instanceof IrregularField ?
+                     new IrregularFieldWriter((IrregularField)field, path, binary, overwrite) :
+                     new PointFieldWriter((PointField)field, path, binary, overwrite);
+
+            success =  writer.writeField();
+        } catch (Exception e) {
+        }
+        if (writer != null)
+            writer.closeAll();
+        return success;
+    }
 
 }

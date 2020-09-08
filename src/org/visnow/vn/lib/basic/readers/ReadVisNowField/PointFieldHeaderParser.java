@@ -39,20 +39,18 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
-import java.io.BufferedReader;
 import org.apache.log4j.Logger;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.LineNumberReader;
 import java.util.Vector;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
@@ -66,17 +64,17 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.PointFieldIOSchema;
 public class PointFieldHeaderParser extends HeaderParser
 {
     private static final Logger LOGGER = Logger.getLogger(PointFieldHeaderParser.class);
-    
+
     String[] axesNames = new String[]{"x", "y", "z"};
 
     //   private String line = "";
     protected PointField pointField;
 
-    public PointFieldHeaderParser(LineNumberReader r, File headerFile, String fileName, FileErrorFrame errorFrame)
+    public PointFieldHeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
-        super(r, headerFile, fileName, errorFrame);
+        super(r, headerFile, fileName);
     }
-    
+
     public PointFieldIOSchema parseHeader()
     {
         PointFieldIOSchema schema;
@@ -187,7 +185,7 @@ public class PointFieldHeaderParser extends HeaderParser
             DataArray currentComponent = null;
             component_loop:
             while ((currentComponent = parseComponentEntry(line, pointField.getNNodes(),
-                                                           fileName, errorFrame, r.getLineNumber())) != null) {
+                                                           fileName, r.getLineNumber())) != null) {
                 for (int i = 0; i < tNames.size(); i++)
                     if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
                         outputError("duplicate component name " + currentComponent.getName() +
@@ -222,7 +220,7 @@ public class PointFieldHeaderParser extends HeaderParser
             for (int i = 0; i < vlens.length; i++)
                 vlens[i] = tVlens.get(i);
             DataFileSchema dataFileSchema;
-            
+
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)
                 schema.addFileSchema(dataFileSchema);
@@ -257,32 +255,14 @@ public class PointFieldHeaderParser extends HeaderParser
             stride = cOffset;
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || 
-                                                                          fileType == DataFileSchema.BIG_ENDIAN || 
+            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY ||
+                                                                          fileType == DataFileSchema.BIG_ENDIAN ||
                                                                           fileType == DataFileSchema.LITTLE_ENDIAN));
         else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || 
-                                                                           fileType == DataFileSchema.BIG_ENDIAN || 
+            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY ||
+                                                                           fileType == DataFileSchema.BIG_ENDIAN ||
                                                                            fileType == DataFileSchema.LITTLE_ENDIAN));
         return secSchema;
     }
 
-
-    public static void main(String[] args)
-    {
-        boolean[] x = new boolean[]{true,false,true,false};
-        LogicLargeArray xx = new LogicLargeArray(x);
-        System.out.println("");
-        FileErrorFrame errorFrame = new FileErrorFrame();
-        try {
-            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-            System.out.println("Enter path ");
-            String fName = br.readLine();
-            Parser parser = new Parser(fName, false, errorFrame);
-            PointFieldIOSchema schema = (PointFieldIOSchema) parser.parseFieldHeader();
-            System.out.println("" + schema);
-        } catch (IOException ex) {
-            ex.printStackTrace();
-        }
-    }
 }

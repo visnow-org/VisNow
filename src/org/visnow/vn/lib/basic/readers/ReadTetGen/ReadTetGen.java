@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers.ReadTetGen;
 
 import java.io.File;
@@ -71,7 +71,6 @@ public class ReadTetGen extends OutFieldVisualizationModule
     protected GUI computeUI = null;
     protected Params params;
     protected String fileName = " ";
-    protected FileErrorFrame errorFrame = null;
     protected Cell[] stdCells = new Cell[Cell.getNProperCellTypes()];
     protected boolean ignoreUI = false;
     private String line = "";
@@ -99,7 +98,6 @@ public class ReadTetGen extends OutFieldVisualizationModule
             public void run()
             {
                 computeUI = new GUI();
-                errorFrame = new FileErrorFrame();
             }
         });
         computeUI.setParams(params);
@@ -220,6 +218,7 @@ public class ReadTetGen extends OutFieldVisualizationModule
                 outIrregularField.addCellSet(cs);
                 r.close();
             } catch (Exception e) {
+                FileErrorFrame.display("bad input line", fName, r.getLineNumber(), e);
                 System.out.println(fName + ":" + r.getLineNumber());
                 System.out.println(line);
                 return;

@@ -4,17 +4,17 @@
     <reader datatype="VisNow Field"/>
     <description value="Reads VisNow Field (VNF) data files."/>
     <outputs>
-        <output name="regularOutField" type="org.visnow.vn.lib.types.VNRegularField">
+        <output name="regularOutField" type="pl.edu.icm.visnow.lib.types.VNRegularField">
             <schema>
                 <param name="REGULAR" value="true"/>
             </schema>
         </output>
-        <output name="irregularOutField" type="org.visnow.vn.lib.types.VNIrregularField">
+        <output name="irregularOutField" type="pl.edu.icm.visnow.lib.types.VNIrregularField">
             <schema>
                 <param name="IRREGULAR" value="true"/>
             </schema>
         </output>
-        <output name="pointOutField" type="org.visnow.vn.lib.types.VNPointField">
+        <output name="pointOutField" type="pl.edu.icm.visnow.lib.types.VNPointField">
             <schema>
                 <param name="LARGE" value="true"/>
             </schema>

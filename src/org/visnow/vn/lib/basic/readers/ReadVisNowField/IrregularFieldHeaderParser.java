@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import org.apache.log4j.Logger;
@@ -73,18 +74,18 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IrregularFieldIOSch
 public class IrregularFieldHeaderParser extends HeaderParser
 {
     private static final Logger LOGGER = Logger.getLogger(IrregularFieldHeaderParser.class);
-    
+
     public static final String[][] PREFIXES        = {{"point", "pt"}, {"line", "seg"}, {"tri"}, {"quad"}, {"tet"}, {"pyr"}, {"prism"}, {"hex"}};
     public static final String[] FLAT_CELL_PREFIXES = {"point", "pt",   "line", "seg",   "tri",   "quad",   "tet",   "pyr",   "prism",   "hex"};
-        
+
     String[] axesNames = new String[]{"x", "y", "z"};
 
     //   private String line = "";
     protected IrregularField irregularField;
 
-    public IrregularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName, FileErrorFrame errorFrame)
+    public IrregularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
-        super(r, headerFile, fileName, errorFrame);
+        super(r, headerFile, fileName);
     }
 
     protected CellSet parseCellSetEntry()
@@ -157,7 +158,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
         DataArray currentComponent = null;
         component_loop:
         while ((currentComponent = parseComponentEntry(line, cellSet.getNDataValues(),
-                                                       fileName, errorFrame, r.getLineNumber())) != null) {
+                                                       fileName, r.getLineNumber())) != null) {
             for (int i = 0; i < tNames.size(); i++)
                 if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
                     outputError("duplicate component name " + currentComponent.getName() +
@@ -286,7 +287,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             DataArray currentComponent = null;
             component_loop:
             while ((currentComponent = parseComponentEntry(line, (int) irregularField.getNNodes(),
-                                                           fileName, errorFrame, r.getLineNumber())) != null) {
+                                                           fileName, r.getLineNumber())) != null) {
                 for (int i = 0; i < tNames.size(); i++)
                     if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
                         outputError("duplicate component name " + currentComponent.getName() +

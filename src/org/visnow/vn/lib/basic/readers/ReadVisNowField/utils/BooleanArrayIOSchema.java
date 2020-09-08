@@ -39,6 +39,7 @@
  *  exception statement from your version.
  */
  
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 import org.visnow.jscic.CellSet;
@@ -58,7 +59,6 @@ public class BooleanArrayIOSchema extends DataElementIOSchema
     {
         super(dataset, coord, DataArrayType.FIELD_DATA_LOGIC, veclen, nData, offsetFrom, offsetTo);
         this.boolArray = boolArray;
-        type = DataArrayType.FIELD_DATA_LOGIC;
     }
 
     public LogicLargeArray getBoolArray()
@@ -72,7 +72,7 @@ public class BooleanArrayIOSchema extends DataElementIOSchema
         StringBuilder s = new StringBuilder("[");
         if (coord != -1)
             s.append("." + coord + " ");
-        s.append(" " + typeNames[type.getValue()]);
+        s.append(" " + TYPE_NAMES[type.getValue()]);
         s.append(" off " + offsetFrom);
         if (offsetTo != -1)
             s.append("-" + offsetTo);
