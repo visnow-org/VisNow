@@ -2,23 +2,23 @@
 
 @library name<internal> file<dist/VisNow.jar>
 
-@module name<test line mesh[12]> class<pl.edu.icm.visnow.lib.basic.testdata.TestLineMesh.TestLineMesh> library<internal> x<6> y<235>
+@module name<test line mesh[12]> class<org.visnow.vn.lib.basic.testdata.TestLineMesh.TestLineMesh> library<internal> x<6> y<235>
 @params
             <parameter name="Number of points">
             [int]101[/int]</parameter>
-            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            <parameter name="org.visnow.vn.geometries.parameters.PresenetationParams">
             [string]presentation params {;children params {;    presentation params {;    data mapping inherited: true;    rendering inherited: true;};data mapping inherited: false;rendering inherited: false;rendering params {;    displayMode: 75;    shadingMode: 0;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.200  0.200  0.200;    lineStyle: 0;    lineThickness: 1.0;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            z: float   nelements: 546 veclen: 1 range: -1.0 1.0 phys:-1.0 1.0;            selected range:  -1.000   1.000;        };        mapIndex: 0;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
 @end
 
-@module name<VisNow field reader[1]> class<pl.edu.icm.visnow.lib.basic.readers.ReadVisNowField.ReadVisNowField> library<internal> x<158> y<67>
+@module name<VisNow field reader[1]> class<org.visnow.vn.lib.basic.readers.ReadVisNowField.ReadVisNowField> library<internal> x<158> y<67>
 @params
             <parameter name="File name">
             [string]sample_data/VisNowFields/orographyEurope1000x1000.vnf[/string]</parameter>
-            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            <parameter name="org.visnow.vn.geometries.parameters.PresenetationParams">
             [string]presentation params {;data mapping inherited: false;rendering inherited: false;regular field 3d rendering params {;    outline: true;    surFaces: false false false false false false;    boxColor:  0.753  0.753  0.753  1.000;    dataMap: 0;    gridLines: 20;    gridWidth: 10;    gridType: 0;    inside: true;};rendering params {;    displayMode: 75;    shadingMode: 2;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.200  0.200  0.200;    lineStyle: 0;    lineThickness: 1.0;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            image_data: float   nelements: 1000000 veclen: 1 range: -406.0 4711.0 phys:-406.0 4711.0;            selected range: -406.000 4711.000;        };        mapIndex: 0;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
 @end
 
-@module name<create radial coordinates[11]> class<pl.edu.icm.visnow.lib.basic.filters.RadialCoordinates.RadialCoordinates> library<internal> x<164> y<221>
+@module name<create radial coordinates[11]> class<org.visnow.vn.lib.basic.filters.RadialCoordinates.RadialCoordinates> library<internal> x<164> y<221>
     @link from<VisNow field reader[1]> out<regularOutField> to<create radial coordinates[11]> in<inField>
 @params
             <parameter name="Psi maximum">
@@ -53,11 +53,11 @@
             [int]-1[/int]</parameter>
             <parameter name="Radius maximum">
             [float]1.0[/float]</parameter>
-            <parameter name="pl.edu.icm.visnow.geometries.parameters.PresenetationParams">
+            <parameter name="org.visnow.vn.geometries.parameters.PresenetationParams">
             [string]presentation params {;data mapping inherited: false;rendering inherited: false;regular field 3d rendering params {;    outline: true;    surFaces: false false false false false false;    boxColor:  0.753  0.753  0.753  1.000;    dataMap: 0;    gridLines: 20;    gridWidth: 10;    gridType: 0;    inside: true;};rendering params {;    displayMode: 75;    shadingMode: 0;    minEdgeDihedral: 0.0;    surfaceOrientation: true;    surfaceOffset: 500.0;    lightedBackground: true;    specularColor:  0.000  0.000  0.000;    lineStyle: 0;    lineThickness: 1.0;};data mapping params {;    cell data mapped: false;    colorMap0 {;        componentRange {;            image_data: float   nelements: 1000000 veclen: 1 range: -406.0 4711.0 phys:-406.0 4711.0;            selected range: -406.000 4711.000;        };        mapIndex: 0;    };    colorMap1 {;        componentRange {;            null;        };        mapIndex: 0;    };    transparency {;        mapType: 0;        exponent: 1.0;        nPeriods: 3;        multiplier: 0.5;        threshold: 0;    };    modification: 0;    blendRatio: 0.5;    mode: 1;}[/string]</parameter>
 @end
 
-@module name<graph 3D[13]> class<pl.edu.icm.visnow.lib.basic.mappers.Graph3D.Graph3D> library<internal> x<166> y<325>
+@module name<graph 3D[13]> class<org.visnow.vn.lib.basic.mappers.Graph3D.Graph3D> library<internal> x<166> y<325>
     @link from<create radial coordinates[11]> out<outField> to<graph 3D[13]> in<inField>
 @params
             <parameter name="zFromData">
@@ -70,7 +70,7 @@
             [boolean]false[/boolean]</parameter>
 @end
 
-@module name<viewer 3D[6]> class<pl.edu.icm.visnow.lib.basic.viewers.Viewer3D.Viewer3D> library<internal> x<140> y<583>
+@module name<viewer 3D[6]> class<org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D> library<internal> x<140> y<583>
     @link from<test line mesh[12]> out<outObj> to<viewer 3D[6]> in<inObject>
     @link from<graph 3D[13]> out<outObj> to<viewer 3D[6]> in<inObject>
 @params

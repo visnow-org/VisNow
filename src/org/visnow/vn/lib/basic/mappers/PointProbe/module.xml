@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="point probe" class="PointProbe">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="TRUENSPACE" value="3"/>
+            </acceptor>
+            <acceptor>
+                <param name="TRUENSPACE" value="2"/>
+            </acceptor>
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="2"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <output name="accumulatedOutField" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
+        <geometryOutput/>
+    </outputs>    
+    <parameters>
+    </parameters>
+    <description value="select points and display field values at selected points"/>
+</module>

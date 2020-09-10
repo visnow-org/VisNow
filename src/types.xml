@@ -20,11 +20,11 @@
     <type classname="java.lang.Object" color="#f66"/>
     <type classname="java.lang.Void" color="#aac"/>
 
-    <type classname="pl.edu.icm.visnow.lib.types.IntImage" color="#ee0"/>
-    <type classname="pl.edu.icm.visnow.lib.types.VNGeometryTransform" color="#800"/>
-    <type classname="pl.edu.icm.visnow.lib.types.VNGeometryObject" color="#e00"/>
-    <type classname="pl.edu.icm.visnow.lib.types.VNRegularField" color="#08f"/>
-    <type classname="pl.edu.icm.visnow.lib.types.VNIrregularField" color="#80f"/>
-    <type classname="pl.edu.icm.visnow.lib.types.VNPointField" color="#88f"/>
-    <type classname="pl.edu.icm.visnow.lib.types.VNField" color="#00f"/>
+    <type classname="org.visnow.vn.lib.types.IntImage" color="#ee0"/>
+    <type classname="org.visnow.vn.lib.types.VNGeometryTransform" color="#800"/>
+    <type classname="org.visnow.vn.lib.types.VNGeometryObject" color="#e00"/>
+    <type classname="org.visnow.vn.lib.types.VNRegularField" color="#08f"/>
+    <type classname="org.visnow.vn.lib.types.VNIrregularField" color="#80f"/>
+    <type classname="org.visnow.vn.lib.types.VNPointField" color="#88f"/>
+    <type classname="org.visnow.vn.lib.types.VNField" color="#00f"/>
 </types>

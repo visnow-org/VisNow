@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="fourier transform" class="FFT">
+
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="VECLEN" value="1"/>
+                <param name="LARGE" value="true"/>
+            </acceptor>
+        </input>
+    </inputs>
+
+    <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="VECLEN" value="1"/>
+                <param name="DATA_TYPE" value="ComplexDataArray"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    
+    <parameters>
+
+    </parameters>
+</module>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="interpolate to mesh" class="InterpolateToMesh">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="3"/>
+            </acceptor>
+            <acceptor>
+                <param name="TRUENSPACE" value="2"/>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="2"/>
+            </acceptor>
+            <acceptor>
+                <param name="IRREGULAR" value="true"/>
+            </acceptor>
+        </input>
+        <input name="inMesh" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        </input>
+    </inputs>
+    <outputs>
+        <output name="outRegularField" type="org.visnow.vn.lib.types.VNRegularField">
+        </output>
+        <output name="outIrregularField" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
+        <geometryOutput/>
+    </outputs>    
+    <parameters>
+    </parameters>
+</module>

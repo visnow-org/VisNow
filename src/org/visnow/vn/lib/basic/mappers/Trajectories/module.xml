@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="trajectories" class="Trajectories">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+            <param name="TIME" value="true"/>
+            <param name="DATA_VECLEN" value="1"/>
+            </acceptor>
+        </input>
+    </inputs>
+
+    <outputs>
+        <output name="trajectoriesField" type="org.visnow.vn.lib.types.VNIrregularField">
+            <acceptor>
+                <param name="DATA_VECLEN" value="1"/>
+            </acceptor>
+        </output>
+        <output name="mappedTrajectoriesField" type="org.visnow.vn.lib.types.VNRegularField">
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <parameters>
+    </parameters>
+    <description value="Traces geometry trjectories in timeframe fields."/>
+</module>
