@@ -50,6 +50,6 @@ import org.visnow.vn.engine.core.ParameterName;
  */
 public class ReadVisNowFieldShared
 {
-     //not null (may be empty)
-    public static final ParameterName<String> FILENAME = new ParameterName("File name");    
+    public static final ParameterName<String> FILENAME =    new ParameterName("File name");    
+    public static final ParameterName<Boolean> REREAD =     new ParameterName("reread");      
 }

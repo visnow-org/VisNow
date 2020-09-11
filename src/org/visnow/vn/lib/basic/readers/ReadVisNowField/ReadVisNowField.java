@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
@@ -109,7 +109,8 @@ public class ReadVisNowField extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(ReadVisNowFieldShared.FILENAME, "")};
+            new Parameter<>(ReadVisNowFieldShared.FILENAME, ""),
+            new Parameter<>(ReadVisNowFieldShared.REREAD, false)};
     }
 
     @Override
@@ -261,6 +262,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
         outIrregularField = null;
         outPointField = null;
         if (outField != null && outField.getNComponents() > 0) {
+            computeUI.setDescription(outField.description());
             switch (outField.getType()) {
             case FIELD_REGULAR:
                 outRegularField = (RegularField) outField;

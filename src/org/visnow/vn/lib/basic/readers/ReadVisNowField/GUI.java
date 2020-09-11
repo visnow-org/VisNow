@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
@@ -60,7 +60,7 @@ public class GUI extends JPanel //implements VariablePresentation
 {
     private JFileChooser fileChooser = new JFileChooser();
     private Parameters parameters;
-    
+
     /**
      * Creates new form GUI
      */
@@ -70,17 +70,16 @@ public class GUI extends JPanel //implements VariablePresentation
         fileChooser.setFileFilter(new FileNameExtensionFilter("VisNow Field files", "vns", "VNS", "vnf", "VNF"));
     }
 
-    
     void setParameters(Parameters parameters)
     {
         this.parameters = parameters;
     }
-    
+
     void updateGUI(ParameterProxy p)
     {
         fileNameTF.setText(p.get(ReadVisNowFieldShared.FILENAME));
     }
-    
+
     /**
      * This method is called from within the constructor to
      * initialize the form.
@@ -94,32 +93,33 @@ public class GUI extends JPanel //implements VariablePresentation
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup = new javax.swing.ButtonGroup();
-        browsePanel = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        description = new javax.swing.JLabel();
         fileNameTF = new org.visnow.vn.gui.swingwrappers.TextField();
         browseButton = new javax.swing.JButton();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        rereadButton = new javax.swing.JButton();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
 
-        browsePanel.setLayout(new java.awt.GridBagLayout());
+        description.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        description.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
+        jScrollPane1.setViewportView(description);
 
-        fileNameTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                fileNameTFUserAction(evt);
-            }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
-        browsePanel.add(fileNameTF, gridBagConstraints);
+        add(jScrollPane1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        add(fileNameTF, gridBagConstraints);
 
         browseButton.setText("Browse...");
         browseButton.addActionListener(new java.awt.event.ActionListener()
@@ -130,18 +130,26 @@ public class GUI extends JPanel //implements VariablePresentation
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
-        browsePanel.add(browseButton, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(browsePanel, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
+        add(browseButton, gridBagConstraints);
+
+        rereadButton.setText("reread");
+        rereadButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                rereadButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(rereadButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     public void activateOpenDialog()
@@ -158,8 +166,8 @@ public class GUI extends JPanel //implements VariablePresentation
     private void browseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_browseButtonActionPerformed
     {//GEN-HEADEREND:event_browseButtonActionPerformed
         String currentPath = parameters.get(FILENAME);
-        if(currentPath == null || currentPath.isEmpty())        
-            currentPath = VisNow.get().getMainConfig().getUsableDataPath(ReadVisNowField.class);                    
+        if(currentPath == null || currentPath.isEmpty())
+            currentPath = VisNow.get().getMainConfig().getUsableDataPath(ReadVisNowField.class);
         fileChooser.setCurrentDirectory(new File(currentPath));
 
         if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
@@ -171,12 +179,22 @@ public class GUI extends JPanel //implements VariablePresentation
         }
     }//GEN-LAST:event_browseButtonActionPerformed
 
+    private void rereadButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_rereadButtonActionPerformed
+    {//GEN-HEADEREND:event_rereadButtonActionPerformed
+        parameters.set(ReadVisNowFieldShared.REREAD, true);
+    }//GEN-LAST:event_rereadButtonActionPerformed
+
+    public void setDescription(String desc)
+    {
+        description.setText(desc);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JButton browseButton;
-    protected javax.swing.JPanel browsePanel;
     protected javax.swing.ButtonGroup buttonGroup;
+    protected javax.swing.JLabel description;
     protected org.visnow.vn.gui.swingwrappers.TextField fileNameTF;
-    protected javax.swing.Box.Filler filler1;
+    protected javax.swing.JScrollPane jScrollPane1;
+    protected javax.swing.JButton rereadButton;
     // End of variables declaration//GEN-END:variables
 }

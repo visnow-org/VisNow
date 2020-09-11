@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
@@ -95,10 +95,6 @@ abstract public class HeaderParser
         this.fileName = fileName;
     }
 
-    protected void outputError(String text, String fname, int lineNumber, Exception e)
-    {
-        FileErrorFrame.display(text, fname, lineNumber, e);
-    }
 
     protected String nextLine()
     {
@@ -107,7 +103,7 @@ abstract public class HeaderParser
             while (lineIn != null && (lineIn.isEmpty() || lineIn.startsWith("#")))
                 lineIn = r.readLine();
         } catch (IOException ex) {
-            outputError("line could not be read ", fileName, r.getLineNumber(), null);
+            FileErrorFrame.display("line could not be read ", fileName, r.getLineNumber(), null);
             errorFlag = true;
         }
         return lineIn;
@@ -116,7 +112,7 @@ abstract public class HeaderParser
     public ParseResult processLine(String lineIn, String[] acceptStrings, String[] endStrings, Vector<String[]> result)
     {
         if (result == null) {
-            outputError("bad keyword in ", fileName, r.getLineNumber(), null);
+            FileErrorFrame.display("bad keyword in ", fileName, r.getLineNumber(), null);
             errorFlag = true;
             return ParseResult.ERROR;
         }
@@ -270,7 +266,7 @@ abstract public class HeaderParser
                     }
         }
         if (type == DataArrayType.FIELD_DATA_UNKNOWN)  {
-            outputError("data type specification missing ", fileName, lineNumber, null);
+            FileErrorFrame.display("data type specification missing ", fileName, lineNumber, null);
             errorFlag = true;
             return null;
         }
@@ -348,7 +344,7 @@ abstract public class HeaderParser
                     preferredMax = Double.parseDouble(strings[1]);
                 }
             } catch (NumberFormatException e) {
-                outputError("bad number in ", fileName, lineNumber, null);
+                FileErrorFrame.display("bad number in ", fileName, lineNumber, null);
                 errorFlag = true;
                 return null;
             }
@@ -391,14 +387,14 @@ abstract public class HeaderParser
                     try {
                         timestep.setTime(Float.parseFloat(res.get(0)[1]));
                     } catch (NumberFormatException e) {
-                        outputError("time value format error", fileName, r.getLineNumber(), null);
+                        FileErrorFrame.display("time value format error", fileName, r.getLineNumber(), null);
                         return null;
                     }
                 if (res.get(0).length > 2)
                     try {
                         timestep.setDt(Float.parseFloat(res.get(0)[2]));
                     } catch (NumberFormatException e) {
-                        outputError("delta time format error", fileName, r.getLineNumber(), null);
+                        FileErrorFrame.display("delta time format error", fileName, r.getLineNumber(), null);
                         return null;
                     }
                 timestep_loop:
@@ -422,7 +418,7 @@ abstract public class HeaderParser
                         case EOF:
                             break timestep_loop;
                         case ERROR:
-                            outputError("bad component name", fileName, r.getLineNumber(), null);
+                            FileErrorFrame.display("bad component name", fileName, r.getLineNumber(), null);
                             errorFlag = true;
                             break timestep_loop;
                         case BREAK:
@@ -486,7 +482,7 @@ abstract public class HeaderParser
             switch (result) {
                 case ACCEPTED:
                     if (res.get(0).length < 3) {
-                        outputError("bad data file entry ", fileName, r.getLineNumber(), null);
+                        FileErrorFrame.display("bad data file entry ", fileName, r.getLineNumber(), null);
                         return null;
                     }
                     String[] strings = res.get(0);
@@ -509,16 +505,36 @@ abstract public class HeaderParser
                                 entrySeparator = strings[1];
                         }
                     }
+                    try {
+                        String filePath = new File(name).isAbsolute() ? name :
+                                          headerFile.getParent() + File.separator + name;
+                        File f = new File(filePath);
+                        if (!f.exists()) {
+                            FileErrorFrame.display("file does not exist: ", fileName, r.getLineNumber(), null);
+                            return null;
+                        }
+                        if (f.isDirectory()) {
+                            FileErrorFrame.display("file is a directory: ", fileName, r.getLineNumber(), null);
+                            return null;
+                        }
+                        if (!f.canRead())  {
+                            FileErrorFrame.display("can not read file: ", fileName, r.getLineNumber(), null);
+                            return null;
+                        }
+                    } catch (Exception e) {
+                        FileErrorFrame.display("bad file: ", fileName, r.getLineNumber(), null);
+                        return null;
+                    }
                     break;
                 case EOF:
                     return null;
                 case ERROR:
                     return null;
                 case BREAK:
-                    outputError("bad data file entry ", fileName, r.getLineNumber(), null);
+                    FileErrorFrame.display("bad data file entry ", fileName, r.getLineNumber(), null);
                     return null;
                 case UNKNOWN:
-                    outputError("bad data file entry ", fileName, r.getLineNumber(), null);
+                    FileErrorFrame.display("bad data file entry ", fileName, r.getLineNumber(), null);
                     return null;
                 default:
                     break;
@@ -542,7 +558,7 @@ abstract public class HeaderParser
                     case EOF:
                         return fileSchema;
                     case ERROR:
-                        outputError("bad file section entry ", fileName, r.getLineNumber(), null);
+                        FileErrorFrame.display("bad file section entry ", fileName, r.getLineNumber(), null);
                         return null;
                     case BREAK:
                         return fileSchema;
@@ -552,7 +568,7 @@ abstract public class HeaderParser
             }
             return fileSchema;
         } catch (Exception e) {
-            outputError("error parsing file entry ", fileName, r.getLineNumber(), e);
+            FileErrorFrame.display("error parsing file entry ", fileName, r.getLineNumber(), e);
             return null;
         }
 
@@ -572,7 +588,7 @@ abstract public class HeaderParser
                 }
                 cOffset = offsets[1];
             } catch (NumberFormatException e) {
-                outputError(" error in fixed char columns offset ", fileName, r.getLineNumber(), null);
+                FileErrorFrame.display(" error in fixed char columns offset ", fileName, r.getLineNumber(), null);
                 return cOffset;
             }
         } else {
@@ -583,12 +599,12 @@ abstract public class HeaderParser
                     else {
                         offsets[0] = Integer.parseInt(strings[1]);
                         if (offsets[0] < 0) {
-                            outputError(" error in columns offset ", fileName, r.getLineNumber(), null);
+                            FileErrorFrame.display(" error in columns offset ", fileName, r.getLineNumber(), null);
                             offsets[0] = cOffset;
                         }
                     }
                 } catch (NumberFormatException e) {
-                    outputError(" error in columns offset ", fileName, r.getLineNumber(), e);
+                    FileErrorFrame.display(" error in columns offset ", fileName, r.getLineNumber(), e);
                     offsets[0] = cOffset;
                 }
             else
@@ -626,7 +642,7 @@ abstract public class HeaderParser
                 }
         }
         if (cmp == -1) {
-            outputError("bad component name", fileName, r.getLineNumber(), null);
+            FileErrorFrame.display("bad component name", fileName, r.getLineNumber(), null);
             return cOffset;
         }
         int[] offsets = {-1, -1};

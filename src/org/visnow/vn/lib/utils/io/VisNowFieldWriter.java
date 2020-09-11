@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.utils.io;
 
@@ -48,9 +48,6 @@ import java.nio.file.FileSystemException;
 import javax.swing.JOptionPane;
 import org.apache.commons.io.FilenameUtils;
 import org.visnow.jscic.Field;
-import org.visnow.jscic.IrregularField;
-import org.visnow.jscic.PointField;
-import org.visnow.jscic.RegularField;
 import org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 
 /**
@@ -140,7 +137,9 @@ public class VisNowFieldWriter
                 return false;
             }
             if (outHeaderFile.exists()) {
-                Object ans = JOptionPane.showConfirmDialog(null, "File " + outHeaderFile.getName() + " exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                Object ans = JOptionPane.showConfirmDialog(null,
+                                                           "File " + outHeaderFile.getName() + " exists.\nOwerwrite?", "",
+                                                           JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
                 result = ans instanceof Integer && (Integer) ans == JOptionPane.YES_OPTION;
             }
         }
@@ -152,7 +151,10 @@ public class VisNowFieldWriter
         if (outDataFile.exists()) {
             Object ans;
             if (format != FieldWriterFileFormat.SERIALIZED) {
-                ans = JOptionPane.showConfirmDialog(null, "Data file " + outDataFile.getName() + " exists in the selected target directory\nand may be referenced by other VNF files.\nThis operation will overwrite this data file.\nContinue?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                ans = JOptionPane.showConfirmDialog(null, "Data file " + outDataFile.getName() + " exists in the selected target directory\n" +
+                                                          "and may be referenced by other VNF files.\n"  +
+                                                          "This operation will overwrite this data file.\nContinue?", "",
+                                                          JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             } else {
                 ans = JOptionPane.showConfirmDialog(null, "File " + outDataFile.getName() + " exists.\nOwerwrite?", "", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             }

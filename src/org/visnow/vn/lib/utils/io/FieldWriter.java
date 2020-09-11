@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.utils.io;
 
@@ -51,7 +51,7 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.util.Locale;
 import javax.imageio.stream.FileImageOutputStream;
-import org.apache.commons.io.FilenameUtils;
+import static org.apache.commons.io.FilenameUtils.*;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -70,6 +70,7 @@ public abstract class FieldWriter
     protected final File headerFile;
     protected final File dataFile;
     protected final File stringFile;
+    protected final String path;
     protected final String baseName;
     protected boolean binary;
     protected boolean strings = false;
@@ -92,6 +93,7 @@ public abstract class FieldWriter
      */
     public FieldWriter(Field inField, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
     {
+        this.path    = path;
         this.inField = inField;
         for (DataArray component : inField.getComponents())
             if (component.getType() == DataArrayType.FIELD_DATA_STRING)
@@ -102,13 +104,13 @@ public abstract class FieldWriter
                     if (component.getType() == DataArrayType.FIELD_DATA_STRING)
                         strings = true;
         this.binary  = binary;
-        baseName = FilenameUtils.removeExtension(path);
+        baseName = removeExtension(path);
         headerFile = new File(baseName + "." + "vnf");
         if (headerFile != null) {
             if (headerFile.isDirectory())
-                throw new IllegalArgumentException("Expected file instead of directory.");
+                throw new IllegalArgumentException("Expected file instead of directory" + headerFile.getAbsolutePath());
             if (!headerFile.getParentFile().canWrite())
-                throw new FileSystemException("cannot write to file " + this.headerFile.getAbsolutePath());
+                throw new FileSystemException("cannot write to file " + headerFile.getAbsolutePath());
             if (overwrite == false && this.headerFile.exists())
                 throw new FileAlreadyExistsException(this.headerFile.getAbsolutePath());
         }
@@ -117,11 +119,11 @@ public abstract class FieldWriter
             dataFile = new File(baseName + "." + "dat");
             if (dataFile != null) {
                 if (dataFile.isDirectory())
-                    throw new IllegalArgumentException("Expected file instead of directory.");
+                    throw new IllegalArgumentException("Expected file instead of directory" + dataFile.getAbsolutePath());
                 if (!dataFile.getParentFile().canWrite())
                     throw new FileSystemException("cannot write to file " + dataFile.getAbsolutePath());
                 if (overwrite == false && this.dataFile.exists())
-                    throw new FileAlreadyExistsException(this.dataFile.getAbsolutePath());
+                    throw new FileAlreadyExistsException(dataFile.getAbsolutePath());
             }
             largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(dataFile, "rw"));
         }
@@ -162,12 +164,12 @@ public abstract class FieldWriter
 
     protected void printDataFileHeader()
     {
-        headerWriter.println("file  \"" + baseName + "." + "dat\" binary");
+        headerWriter.println("file  \"" + getBaseName(path) + "." + "dat\" binary");
     }
 
     protected void printAsciiFileHeader()
     {
-        headerWriter.println("file  \"" + baseName + "." + "txt\" ascii column");
+        headerWriter.println("file  \"" + getBaseName(path) + "." + "txt\" ascii column");
     }
 
     protected void closeAll()

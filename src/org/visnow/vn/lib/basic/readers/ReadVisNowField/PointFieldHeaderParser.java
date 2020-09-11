@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
@@ -51,6 +51,7 @@ import org.visnow.jscic.PointField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
+import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
@@ -92,14 +93,14 @@ public class PointFieldHeaderParser extends HeaderParser
                             name = strings[1];
                         else if (strings[0].startsWith("nnodes")) {
                             if (strings.length < 2) {
-                                outputError("no nodes count specified after \"nnodes\"", fileName, r.getLineNumber(), null);
+                                FileErrorFrame.display("no nodes count specified after \"nnodes\"", fileName, r.getLineNumber(), null);
                                 return null;
                             }
                             long nnodes = 0;
                             try {
                                 nnodes = Long.parseLong(strings[1]);
                             } catch (NumberFormatException e) {
-                                outputError(strings[1] + " is not integer ", fileName, r.getLineNumber(), null);
+                                FileErrorFrame.display(strings[1] + " is not integer ", fileName, r.getLineNumber(), null);
                                 return null;
                             }
                             pointField = new PointField(nnodes);
@@ -123,19 +124,19 @@ public class PointFieldHeaderParser extends HeaderParser
                     }
                     break;
                 case EOF:
-                    outputError("no field description line ", fileName, r.getLineNumber(), null);
+                    FileErrorFrame.display("no field description line ", fileName, r.getLineNumber(), null);
                     return null;
                 case ERROR:
-                    outputError("bad field file ", fileName, r.getLineNumber(), null);
+                    FileErrorFrame.display("bad field file ", fileName, r.getLineNumber(), null);
                     return null;
                 case BREAK:
-                    outputError("no field description line ", fileName, r.getLineNumber(), null);
+                    FileErrorFrame.display("no field description line ", fileName, r.getLineNumber(), null);
                     return null;
                 default:
                     break;
             }
             if (pointField.getNNodes() < 1) {
-                outputError("no nodes count specified ", fileName, r.getLineNumber(), null);
+                FileErrorFrame.display("no nodes count specified ", fileName, r.getLineNumber(), null);
                 return null;
             }
             schema = new PointFieldIOSchema(pointField, headerFile, fileName);
@@ -162,11 +163,11 @@ public class PointFieldHeaderParser extends HeaderParser
                                     break;
                                 }
                         } catch (NumberFormatException e) {
-                            outputError("invalid extents line ", fileName, r.getLineNumber(), null);
+                            FileErrorFrame.display("invalid extents line ", fileName, r.getLineNumber(), null);
                         }
                         break;
                     case EOF:
-                        outputError("no data section ", fileName, r.getLineNumber(), null);
+                        FileErrorFrame.display("no data section ", fileName, r.getLineNumber(), null);
                         return null;
                     case ERROR:
                         break user_extent_loop;
@@ -188,7 +189,7 @@ public class PointFieldHeaderParser extends HeaderParser
                                                            fileName, r.getLineNumber())) != null) {
                 for (int i = 0; i < tNames.size(); i++)
                     if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
-                        outputError("duplicate component name " + currentComponent.getName() +
+                        FileErrorFrame.display("duplicate component name " + currentComponent.getName() +
                             ", only first one is valid", fileName, r.getLineNumber(), null);
                         line = nextLine();
                         continue component_loop;
@@ -227,7 +228,7 @@ public class PointFieldHeaderParser extends HeaderParser
             r.close();
 
         } catch (IOException e) {
-            outputError("bad header file ", fileName, r.getLineNumber(), null);
+            FileErrorFrame.display("bad header file ", fileName, r.getLineNumber(), null);
             return null;
         }
         return schema;
