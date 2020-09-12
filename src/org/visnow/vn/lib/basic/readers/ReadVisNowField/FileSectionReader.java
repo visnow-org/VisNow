@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
@@ -50,7 +50,6 @@ import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.jscic.utils.TileUtils;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.UnsignedByteLargeArray;
@@ -60,12 +59,14 @@ import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.StringLargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -139,12 +140,6 @@ public class FileSectionReader
         this.entrySeparator = entrySeparator;
     }
 
-    protected void outputError(String text, String fname, int lineNumber, Exception e)
-    {
-        System.err.println("ERROR: " + text + "; in function " + fname + " line " + lineNumber);
-        //e.printStackTrace();
-    }
-
     public void setFilePath(String filePath)
     {
         this.filePath = filePath;
@@ -166,6 +161,7 @@ public class FileSectionReader
     }
 
     public int readSection()
+            throws VNIOException
     {
         switch (fileType) {
             case DataFileSchema.BIG_ENDIAN:
@@ -372,15 +368,6 @@ public class FileSectionReader
                             mask.setByte(i, boolArrs[iComp].getByte(i));
                     }
                 }
-                //            else if (cmp == outField.getNData() + 1)
-                //            {
-                //               System.arraycopy(boolArrs[iComp], 0, outField.produceMask(time), 0, boolArrs[iComp].length);
-                //            } else if (cmp < outField.getNData() && outField.getData(cmp).getType() == DataArray.FIELD_DATA_BOOLEAN)
-                //            {
-                //               boolean[] blTarget = ((BooleanDataArray)outField.getData(cmp)).produceBoolData(time);
-                //               System.arraycopy(boolArrs[iComp], 0, blTarget, 0, boolArrs[iComp].length);
-                //            }
-
             }
         }
         return 0;

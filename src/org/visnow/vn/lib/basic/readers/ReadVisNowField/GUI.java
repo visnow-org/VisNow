@@ -134,7 +134,7 @@ public class GUI extends JPanel //implements VariablePresentation
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
+        gridBagConstraints.weightx = 1.0;
         add(browseButton, gridBagConstraints);
 
         rereadButton.setText("reread");
@@ -149,6 +149,7 @@ public class GUI extends JPanel //implements VariablePresentation
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
         add(rereadButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 

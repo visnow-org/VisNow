@@ -43,12 +43,12 @@ package org.visnow.vn.gui.widgets;
 
 import org.apache.log4j.Logger;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import org.visnow.vn.system.main.VisNow;
-import org.visnow.vn.system.utils.usermessage.Level;
 
 /**
  *
@@ -58,10 +58,11 @@ public class FileErrorFrame extends javax.swing.JFrame
 {
 
     private static final Logger LOGGER = Logger.getLogger(FileErrorFrame.class);
-    private Exception e;
-    private String text;
-    private String fname;
-    private int lineNumber;
+    private final Exception e;
+    private final String text;
+    private final String fname;
+    private final int lineNumber;
+    private int cursorPosition;
 
     /**
      * Creates new form FileErrorFrame
@@ -94,13 +95,22 @@ public class FileErrorFrame extends javax.swing.JFrame
 
         jScrollPane2 = new javax.swing.JScrollPane();
         jList1 = new javax.swing.JList();
-        okButton = new javax.swing.JButton();
+        editorFrame = new javax.swing.JFrame();
+        jScrollPane4 = new javax.swing.JScrollPane();
+        editPane = new javax.swing.JEditorPane();
+        jMenuBar1 = new javax.swing.JMenuBar();
+        jMenu1 = new javax.swing.JMenu();
+        saveItem = new javax.swing.JMenuItem();
+        closeItem = new javax.swing.JMenuItem();
         errorLabel = new javax.swing.JLabel();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jScrollPane3 = new javax.swing.JScrollPane();
         fileLinesList = new javax.swing.JList();
         jScrollPane1 = new javax.swing.JScrollPane();
         errorTextArea = new javax.swing.JTextArea();
+        jPanel1 = new javax.swing.JPanel();
+        editButton = new javax.swing.JButton();
+        okButton = new javax.swing.JButton();
 
         jList1.setModel(new javax.swing.AbstractListModel()
         {
@@ -110,17 +120,52 @@ public class FileErrorFrame extends javax.swing.JFrame
         });
         jScrollPane2.setViewportView(jList1);
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        editorFrame.setMinimumSize(new java.awt.Dimension(300, 200));
+        editorFrame.setPreferredSize(new java.awt.Dimension(1000, 500));
+        editorFrame.setSize(new java.awt.Dimension(700, 500));
 
-        okButton.setText("OK, close");
-        okButton.addActionListener(new java.awt.event.ActionListener()
+        jScrollPane4.setMinimumSize(new java.awt.Dimension(300, 200));
+        jScrollPane4.setPreferredSize(new java.awt.Dimension(800, 600));
+
+        editPane.setFont(new java.awt.Font("DialogInput", 0, 14)); // NOI18N
+        jScrollPane4.setViewportView(editPane);
+
+        editorFrame.getContentPane().add(jScrollPane4, java.awt.BorderLayout.CENTER);
+
+        jMenu1.setText("File");
+        jMenu1.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                okButtonActionPerformed(evt);
+                jMenu1ActionPerformed(evt);
             }
         });
-        getContentPane().add(okButton, java.awt.BorderLayout.SOUTH);
+
+        saveItem.setText("save");
+        saveItem.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                saveItemActionPerformed(evt);
+            }
+        });
+        jMenu1.add(saveItem);
+
+        closeItem.setText("close");
+        closeItem.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                closeItemActionPerformed(evt);
+            }
+        });
+        jMenu1.add(closeItem);
+
+        jMenuBar1.add(jMenu1);
+
+        editorFrame.setJMenuBar(jMenuBar1);
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         errorLabel.setForeground(new java.awt.Color(204, 0, 0));
         errorLabel.setText("error");
@@ -152,6 +197,30 @@ public class FileErrorFrame extends javax.swing.JFrame
         getContentPane().add(jTabbedPane1, java.awt.BorderLayout.CENTER);
         jTabbedPane1.getAccessibleContext().setAccessibleName("file context");
 
+        jPanel1.setLayout(new java.awt.GridLayout());
+
+        editButton.setText("edit offending file");
+        editButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                editButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(editButton);
+
+        okButton.setText("OK, close");
+        okButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                okButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(okButton);
+
+        getContentPane().add(jPanel1, java.awt.BorderLayout.SOUTH);
+
         setSize(new java.awt.Dimension(593, 471));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
@@ -160,20 +229,61 @@ public class FileErrorFrame extends javax.swing.JFrame
         setVisible(false);
     }//GEN-LAST:event_okButtonActionPerformed
 
+    private void editButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_editButtonActionPerformed
+    {//GEN-HEADEREND:event_editButtonActionPerformed
+        if (fname != null) {
+            try {
+                File inFile = new File(fname);
+                FileReader in = new FileReader(inFile);
+                char[] buffer = new char[(int)inFile.length()];
+                int n = in.read(buffer);
+                String text = new String(buffer, 0, n);
+                editPane.setText(text);
+                editPane.setCaretPosition(cursorPosition);
+                in.close();
+                editorFrame.setVisible(true);
+            } catch (Exception e) {
+            }
+        }
+    }//GEN-LAST:event_editButtonActionPerformed
+
+    private void jMenu1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jMenu1ActionPerformed
+    {//GEN-HEADEREND:event_jMenu1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenu1ActionPerformed
+
+    private void saveItemActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_saveItemActionPerformed
+    {//GEN-HEADEREND:event_saveItemActionPerformed
+        try {
+            FileWriter out = new FileWriter(fname);
+            out.write(editPane.getText());
+            out.close();
+        } catch (Exception e) {
+        }
+    }//GEN-LAST:event_saveItemActionPerformed
+
+    private void closeItemActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_closeItemActionPerformed
+    {//GEN-HEADEREND:event_closeItemActionPerformed
+        editorFrame.setVisible(false);
+    }//GEN-LAST:event_closeItemActionPerformed
+
     @SuppressWarnings("empty-statement")
     private void displayFilePart()
     {
         String[] list = new String[31];
         String line = "";
         int i, k;
+        cursorPosition = 1;
         errorLabel.setText(text);
         try {
             BufferedReader r = new BufferedReader(new FileReader(fname));
             for (i = 1; i < lineNumber - 15 && (line = r.readLine()) != null; i++)
-                ;
+                cursorPosition += line.length() + 1;
 
-            for (k = 0; i < lineNumber && (line = r.readLine()) != null; i++, k++)
+            for (k = 0; i < lineNumber && (line = r.readLine()) != null; i++, k++) {
                 list[k] = "<html><PRE><font color=#000088>" + String.format("%1$5d  ", i) + "</font>" + line + "</html>";
+                cursorPosition += line.length() + 1;
+            }
             if ((line = r.readLine()) != null) {
                 list[k] = "<html><PRE><font color=#880000>" + String.format("%1$5d  ", i) + "<font color=#FF0000>" + line + "</PRE></html>";
                 k += 1;
@@ -190,23 +300,28 @@ public class FileErrorFrame extends javax.swing.JFrame
     public static void display(String text, String fname, int lineNumber, Exception e)
     {
         new FileErrorFrame(text, fname, lineNumber, e);
-        String message = "ERROR: " + text + "\nin file " + fname + "\nline " + lineNumber + "\nSee log for details\n";
-        VisNow.get().userMessageSend(null, "Error",
-                 message, Level.ERROR);
-        LOGGER.warn(message, e);
     }
 
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JMenuItem closeItem;
+    private javax.swing.JButton editButton;
+    private javax.swing.JEditorPane editPane;
+    private javax.swing.JFrame editorFrame;
     private javax.swing.JLabel errorLabel;
     private javax.swing.JTextArea errorTextArea;
     private javax.swing.JList fileLinesList;
     private javax.swing.JList jList1;
+    private javax.swing.JMenu jMenu1;
+    private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JButton okButton;
+    private javax.swing.JMenuItem saveItem;
     // End of variables declaration//GEN-END:variables
 }

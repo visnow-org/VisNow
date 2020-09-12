@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
@@ -52,6 +52,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -61,6 +62,7 @@ public class ReadASCIIContinuousSectionData
 {
 
     public static int readSectionData(SectionModel model, Scanner scanner, String filePath, String decimalSep, String entrySep)
+            throws VNIOException
     {
         int nComps = model.nItems;
         int nNodes = (int)model.nData;
@@ -127,16 +129,7 @@ public class ReadASCIIContinuousSectionData
             }
             return 0;
         } catch (Exception e) {
-            outputError("error in data file " + filePath, filePath, 0, null);
-            e.printStackTrace();
-            return 2;
+            throw new VNIOException("error in data file " + filePath, filePath, 0);
         }
-
-    }
-
-    static void outputError(String text, String fname, int lineNumber, Exception e)
-    {
-        System.err.println("ERROR: " + text + "; in function " + fname + " line " + lineNumber);
-        //e.printStackTrace();
     }
 }

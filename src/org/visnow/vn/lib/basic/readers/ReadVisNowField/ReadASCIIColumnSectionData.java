@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
@@ -58,6 +58,7 @@ import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.utils.StringUtils;
 import org.visnow.vn.lib.utils.io.FileIOUtils;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -67,6 +68,7 @@ public class ReadASCIIColumnSectionData
 {
 
     public static int readSectionData(SectionModel model, LineNumberReader reader, String filePath, String decimalSep, String entrySep)
+            throws VNIOException
     {
         int nComps = model.nItems;
         int nNodes = (int)model.nData;
@@ -141,14 +143,11 @@ public class ReadASCIIColumnSectionData
             return 0;
 
         } catch (ArrayIndexOutOfBoundsException e) {
-            FileErrorFrame.display("error in data file: line too short " + filePath, filePath, reader.getLineNumber(), e);
-            return 2;
+            throw new VNIOException("error in data file: line too short " + filePath, filePath, reader.getLineNumber());
         } catch (NumberFormatException e) {
-            FileErrorFrame.display("error in data file: bad number format " + filePath, filePath, reader.getLineNumber(), e);
-            return 2;
+            throw new VNIOException("error in data file: bad number format " + filePath, filePath, reader.getLineNumber());
         } catch (IOException e) {
-            FileErrorFrame.display("error in data file " + filePath, filePath, reader.getLineNumber(), e);
-            return 2;
+            throw new VNIOException("error in data file " + filePath, filePath, reader.getLineNumber());
         }
     }
 }

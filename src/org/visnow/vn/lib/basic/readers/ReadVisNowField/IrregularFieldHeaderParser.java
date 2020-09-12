@@ -57,7 +57,6 @@ import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.DataContainer;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
 import static org.visnow.vn.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
@@ -66,6 +65,7 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IrregularFieldIOSchema;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -89,6 +89,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
     }
 
     protected CellSet parseCellSetEntry()
+            throws VNIOException
     {
         CellSet cellSet = null;
         Vector<String[]> res = new Vector<>();
@@ -146,8 +147,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 case EOF:
                     return cellSet;
                 case ERROR:
-                    FileErrorFrame.display("bad cell array entry ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("bad cell array entry ", fileName, r.getLineNumber());
                 case BREAK:
                     break cell_array_loop;
                 default:
@@ -161,10 +161,8 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                                        fileName, r.getLineNumber())) != null) {
             for (int i = 0; i < tNames.size(); i++)
                 if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
-                    FileErrorFrame.display("duplicate component name " + currentComponent.getName() +
-                        ", only first one is valid", fileName, r.getLineNumber(), null);
-                    line = nextLine();
-                    continue component_loop;
+                    throw new VNIOException("duplicate component name " + currentComponent.getName() +
+                        ", only first one is valid", fileName, r.getLineNumber());
                 }
             tNames.add(currentComponent.getName());
             cellSet.addComponent(currentComponent);
@@ -174,6 +172,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
     }
 
     public IrregularFieldIOSchema parseHeader()
+            throws VNIOException
     {
         IrregularFieldIOSchema schema = null;
         Vector<String[]> res = new Vector<>();
@@ -189,16 +188,13 @@ public class IrregularFieldHeaderParser extends HeaderParser
                         if ((strings[0].startsWith("name") || strings[0].startsWith("field")) && strings.length > 1)
                             name = strings[1];
                         else if (strings[0].startsWith("nnodes")) {
-                            if (strings.length < 2) {
-                                FileErrorFrame.display("no nodes count specified after \"nnodes\"", fileName, r.getLineNumber(), null);
-                                return null;
-                            }
+                            if (strings.length < 2)
+                                throw new VNIOException("no nodes count specified after \"nnodes\"", fileName, r.getLineNumber());
                             int nnodes = 0;
                             try {
                                 nnodes = Integer.parseInt(strings[1]);
                             } catch (NumberFormatException e) {
-                                FileErrorFrame.display(strings[1] + " is not integer ", fileName, r.getLineNumber(), null);
-                                return null;
+                                throw new VNIOException(strings[1] + " is not integer ", fileName, r.getLineNumber());
                             }
                             irregularField = new IrregularField(nnodes);
                             irregularField.setName(name);
@@ -222,20 +218,16 @@ public class IrregularFieldHeaderParser extends HeaderParser
                     }
                     break;
                 case EOF:
-                    FileErrorFrame.display("no field description line ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("no field description line ", fileName, r.getLineNumber());
                 case ERROR:
-                    FileErrorFrame.display("bad field file ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("bad field file ", fileName, r.getLineNumber());
                 case BREAK:
-                    FileErrorFrame.display("no field description line ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("no field description line ", fileName, r.getLineNumber());
                 default:
                     break;
             }
             if (irregularField.getNNodes() < 1) {
-                FileErrorFrame.display("no nodes count specified ", fileName, r.getLineNumber(), null);
-                return null;
+                throw new VNIOException("no nodes count specified ", fileName, r.getLineNumber());
             }
             schema = new IrregularFieldIOSchema(irregularField, headerFile, fileName);
             line = nextLine();
@@ -264,12 +256,11 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                     break;
                                 }
                         } catch (NumberFormatException e) {
-                            FileErrorFrame.display("invalid extents line ", fileName, r.getLineNumber(), null);
+                            throw new VNIOException("invalid extents line ", fileName, r.getLineNumber());
                         }
                         break;
                     case EOF:
-                        FileErrorFrame.display("no data section ", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
                         break user_extent_loop;
                     case BREAK:
@@ -290,10 +281,8 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                                            fileName, r.getLineNumber())) != null) {
                 for (int i = 0; i < tNames.size(); i++)
                     if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
-                        FileErrorFrame.display("duplicate component name " + currentComponent.getName() +
-                            ", only first one is valid", fileName, r.getLineNumber(), null);
-                        line = nextLine();
-                        continue component_loop;
+                        throw new VNIOException("duplicate component name " + currentComponent.getName() +
+                            ", only first one is valid", fileName, r.getLineNumber());
                     }
                 tNames.add(currentComponent.getName());
                 tTypes.add(currentComponent.getType());
@@ -335,14 +324,14 @@ public class IrregularFieldHeaderParser extends HeaderParser
             r.close();
 
         } catch (IOException e) {
-            FileErrorFrame.display("bad header file ", fileName, r.getLineNumber(), null);
-            return null;
+            throw new VNIOException("bad header file ", fileName, r.getLineNumber());
         }
         return schema;
     }
 
     @Override
     protected int parseComponentSchema(DataContainer field, String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
+            throws VNIOException
     {
         int crd = 0, cmp = -1;
         int[] offsets = {-1, -1};
@@ -447,7 +436,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             }
         }
         LOGGER.info("warning: no proper component name in line: ");
-        return cOffset;
+        throw new VNIOException("can not find data item (component, cell array data etc: " + elementName, fileName, r.getLineNumber());
     }
 
     public static void main(String[] args)

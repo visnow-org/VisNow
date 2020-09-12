@@ -47,6 +47,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -76,6 +77,7 @@ public class Parser
     }
 
     public FieldIOSchema parseFieldHeader()
+            throws VNIOException
     {
         FieldIOSchema out = null;
         HeaderParser parser = null;
@@ -91,12 +93,10 @@ public class Parser
                 parser = new PointFieldHeaderParser(r, headerFile, fileName);
                 out = ((PointFieldHeaderParser)parser).parseHeader();
             } else {
-                FileErrorFrame.display("field description file should start with \"#VisNow (ir)regular field\" or \"#VisNow point field\"", fileName, 0, null);
-                return null;
+                throw new VNIOException("field description file should start with \"#VisNow (ir)regular field\" or \"#VisNow point field\"", fileName, 0);
             }
         } catch (IOException e) {
-            FileErrorFrame.display("could not read", fileName, -1, e);
-            return null;
+            throw new VNIOException("could not read", fileName, -1);
         }
         rangesSet = false;
         if(parser != null)

@@ -54,9 +54,9 @@ import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import org.visnow.jscic.dataarrays.DataArrayType;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
 import static org.visnow.vn.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -97,25 +97,23 @@ abstract public class HeaderParser
 
 
     protected String nextLine()
+            throws VNIOException
     {
         String lineIn = "";
         try {
             while (lineIn != null && (lineIn.isEmpty() || lineIn.startsWith("#")))
                 lineIn = r.readLine();
         } catch (IOException ex) {
-            FileErrorFrame.display("line could not be read ", fileName, r.getLineNumber(), null);
-            errorFlag = true;
+            throw new VNIOException("line could not be read ", fileName, r.getLineNumber());
         }
         return lineIn;
     }
 
     public ParseResult processLine(String lineIn, String[] acceptStrings, String[] endStrings, Vector<String[]> result)
+            throws VNIOException
     {
-        if (result == null) {
-            FileErrorFrame.display("bad keyword in ", fileName, r.getLineNumber(), null);
-            errorFlag = true;
-            return ParseResult.ERROR;
-        }
+        if (result == null)
+            throw new VNIOException("bad keyword in ", fileName, r.getLineNumber());
         if (lineIn == null)
             return ParseResult.EOF;
         if (lineIn.isEmpty() || lineIn.startsWith("#"))
@@ -210,6 +208,7 @@ abstract public class HeaderParser
     }
 
     protected FieldUnits parseUnitsEntry(String line)
+            throws VNIOException
     {
         if (!line.startsWith("unit"))
             return null;
@@ -244,14 +243,12 @@ abstract public class HeaderParser
     }
 
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, int lineNumber)
+            throws VNIOException
     {
         Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
-        if (result == ParseResult.ERROR) {
-            FileErrorFrame.display("bad keyword in ", fileName, r.getLineNumber(), null);
-            errorFlag = true;
-            return null;
-        }
+        if (result == ParseResult.ERROR)
+            throw new VNIOException("bad keyword in ", fileName, r.getLineNumber());
         if (result != ParseResult.ACCEPTED)
             return null;
         String name = res.get(0)[1];
@@ -265,11 +262,8 @@ abstract public class HeaderParser
                         break parse_type;
                     }
         }
-        if (type == DataArrayType.FIELD_DATA_UNKNOWN)  {
-            FileErrorFrame.display("data type specification missing ", fileName, lineNumber, null);
-            errorFlag = true;
-            return null;
-        }
+        if (type == DataArrayType.FIELD_DATA_UNKNOWN)
+            throw new VNIOException("data type specification missing ", fileName, lineNumber);
         String unit = "";
         int veclen = 1;
         int[] dims = new int[]{1};
@@ -344,9 +338,7 @@ abstract public class HeaderParser
                     preferredMax = Double.parseDouble(strings[1]);
                 }
             } catch (NumberFormatException e) {
-                FileErrorFrame.display("bad number in ", fileName, lineNumber, null);
-                errorFlag = true;
-                return null;
+                throw new VNIOException("bad number in ", fileName, lineNumber);
             }
         }
 
@@ -376,6 +368,7 @@ abstract public class HeaderParser
     }
 
     protected TimestepSchema parseTimestepEntry(int fileType)
+            throws VNIOException
     {
         TimestepSchema timestep = null;
         Vector<String[]> res = new Vector<String[]>();
@@ -387,15 +380,13 @@ abstract public class HeaderParser
                     try {
                         timestep.setTime(Float.parseFloat(res.get(0)[1]));
                     } catch (NumberFormatException e) {
-                        FileErrorFrame.display("time value format error", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("time value format error", fileName, r.getLineNumber());
                     }
                 if (res.get(0).length > 2)
                     try {
                         timestep.setDt(Float.parseFloat(res.get(0)[2]));
                     } catch (NumberFormatException e) {
-                        FileErrorFrame.display("delta time format error", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("delta time format error", fileName, r.getLineNumber());
                     }
                 timestep_loop:
                 while (true) {
@@ -412,15 +403,18 @@ abstract public class HeaderParser
                                 break timestep_loop;
                             } else if (tres.get(0)[0].equalsIgnoreCase("skip"))
                                 timestep.addSection(parseSkipSection(tres.get(0)));
-                            else
-                                timestep.addSection(parseFileSectionEntry(fileType, tres));
+                            else {
+                                FilePartSchema sch = parseFileSectionEntry(fileType, tres);
+                                if (sch != null)
+                                    timestep.addSection(sch);
+                                else
+                                    return null;
+                            }
                             break;
                         case EOF:
                             break timestep_loop;
                         case ERROR:
-                            FileErrorFrame.display("bad component name", fileName, r.getLineNumber(), null);
-                            errorFlag = true;
-                            break timestep_loop;
+                            throw new VNIOException("bad component name", fileName, r.getLineNumber());
                         case BREAK:
                             if (res.get(0)[0].startsWith("end"))
                                 line = nextLine();
@@ -437,6 +431,7 @@ abstract public class HeaderParser
 
     // parseFileSectionEntry valid for Irrregular and PointFieldHeaderParser, overriden (tiles) for Regular
     protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
+            throws VNIOException
     {
         int stride = -1;
         int[][] tile = null;
@@ -449,6 +444,8 @@ abstract public class HeaderParser
                 stride = Integer.parseInt(strings[1]);
             else
                 cOffset = parseComponentSchema(field, strings, fileType, compSchemas, cOffset);
+            if (cOffset == -1)
+                return null;
         }
         if (stride == -1)
             stride = cOffset;
@@ -465,6 +462,7 @@ abstract public class HeaderParser
 
 
     protected DataFileSchema parseFileEntry()
+            throws VNIOException
     {
         String[] fileTypeNames = new String[]{"bin", "asc"};
         int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN},
@@ -481,10 +479,8 @@ abstract public class HeaderParser
             ParseResult result = processLine(line, new String[]{"file"}, new String[]{"end"}, res);
             switch (result) {
                 case ACCEPTED:
-                    if (res.get(0).length < 3) {
-                        FileErrorFrame.display("bad data file entry ", fileName, r.getLineNumber(), null);
-                        return null;
-                    }
+                    if (res.get(0).length < 3)
+                        throw new VNIOException("bad data file entry ", fileName, r.getLineNumber());
                     String[] strings = res.get(0);
                     name = strings[1];
                     int baseType = -1;
@@ -510,20 +506,16 @@ abstract public class HeaderParser
                                           headerFile.getParent() + File.separator + name;
                         File f = new File(filePath);
                         if (!f.exists()) {
-                            FileErrorFrame.display("file does not exist: ", fileName, r.getLineNumber(), null);
-                            return null;
+                            throw new VNIOException("file does not exist: ", fileName, r.getLineNumber());
                         }
                         if (f.isDirectory()) {
-                            FileErrorFrame.display("file is a directory: ", fileName, r.getLineNumber(), null);
-                            return null;
+                            throw new VNIOException("file is a directory: ", fileName, r.getLineNumber());
                         }
                         if (!f.canRead())  {
-                            FileErrorFrame.display("can not read file: ", fileName, r.getLineNumber(), null);
-                            return null;
+                            throw new VNIOException("can not read file: ", fileName, r.getLineNumber());
                         }
                     } catch (Exception e) {
-                        FileErrorFrame.display("bad file: ", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("bad file: ", fileName, r.getLineNumber());
                     }
                     break;
                 case EOF:
@@ -531,11 +523,9 @@ abstract public class HeaderParser
                 case ERROR:
                     return null;
                 case BREAK:
-                    FileErrorFrame.display("bad data file entry ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("bad data file entry ", fileName, r.getLineNumber());
                 case UNKNOWN:
-                    FileErrorFrame.display("bad data file entry ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("bad data file entry ", fileName, r.getLineNumber());
                 default:
                     break;
             }
@@ -558,8 +548,7 @@ abstract public class HeaderParser
                     case EOF:
                         return fileSchema;
                     case ERROR:
-                        FileErrorFrame.display("bad file section entry ", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("bad file section entry ", fileName, r.getLineNumber());
                     case BREAK:
                         return fileSchema;
                     default:
@@ -568,13 +557,15 @@ abstract public class HeaderParser
             }
             return fileSchema;
         } catch (Exception e) {
-            FileErrorFrame.display("error parsing file entry ", fileName, r.getLineNumber(), e);
-            return null;
+            if (e instanceof VNIOException)
+                throw e;
+            throw new VNIOException("error parsing file entry ", fileName, r.getLineNumber());
         }
 
     }
 
     protected int parseOffset(String[] strings, int fileType, int cOffset, int[] offsets)
+            throws VNIOException
     {
         if (fileType == DataFileSchema.FIXED_COLUMN) {
             String[] keyData = strings[1].split("-");
@@ -588,8 +579,7 @@ abstract public class HeaderParser
                 }
                 cOffset = offsets[1];
             } catch (NumberFormatException e) {
-                FileErrorFrame.display(" error in fixed char columns offset ", fileName, r.getLineNumber(), null);
-                return cOffset;
+                throw new VNIOException(" error in fixed char columns offset ", fileName, r.getLineNumber());
             }
         } else {
             if (strings.length > 1)
@@ -599,13 +589,11 @@ abstract public class HeaderParser
                     else {
                         offsets[0] = Integer.parseInt(strings[1]);
                         if (offsets[0] < 0) {
-                            FileErrorFrame.display(" error in columns offset ", fileName, r.getLineNumber(), null);
-                            offsets[0] = cOffset;
+                            throw new VNIOException(" error in columns offset ", fileName, r.getLineNumber());
                         }
                     }
                 } catch (NumberFormatException e) {
-                    FileErrorFrame.display(" error in columns offset ", fileName, r.getLineNumber(), e);
-                    offsets[0] = cOffset;
+                    throw new VNIOException(" error in columns offset ", fileName, r.getLineNumber());
                 }
             else
                 offsets[0] = cOffset;
@@ -614,6 +602,7 @@ abstract public class HeaderParser
     }
 
     protected int parseComponentSchema(DataContainer field, String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
+            throws VNIOException
     {
         int crd = 0, cmp = -1;
         String[] keyData = strings[0].split("\\.");
@@ -641,10 +630,8 @@ abstract public class HeaderParser
                     break;
                 }
         }
-        if (cmp == -1) {
-            FileErrorFrame.display("bad component name", fileName, r.getLineNumber(), null);
-            return cOffset;
-        }
+        if (cmp == -1)
+            throw new VNIOException("bad component name", fileName, r.getLineNumber());
         int[] offsets = {-1, -1};
         cOffset = parseOffset(strings, fileType, cOffset, offsets);
         ComponentIOSchema cmpSchema;

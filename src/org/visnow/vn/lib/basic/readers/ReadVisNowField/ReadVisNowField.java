@@ -63,6 +63,7 @@ import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.engine.core.ProgressAgent;
 import org.visnow.vn.geometries.parameters.PresentationParams;
 import org.visnow.vn.geometries.parameters.RenderingParams;
+import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
@@ -70,6 +71,7 @@ import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationMo
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.utils.field.RemoveEmptyComponents;
+import org.visnow.vn.lib.utils.io.VNIOException;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -225,36 +227,44 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                     outputNullField();
                     return;
                 }
-            } catch (IOException e) {
+            } catch (VNIOException e) {
+                FileErrorFrame.display(e.text, e.fname, e.lineNumber, e);
+                outputNullField();
+                return;
+            }catch (IOException e) {
                 outputNullField();
                 return;
             }
 
             ProgressAgent progressAgent = getProgressAgent(100 * (1 + schema.getFileSchemas().size()));
 
-            for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
-                if (!rf.isCorrect())
-                    return;
-                rf.run();
-                setProgress((float) i / schema.getFileSchemas().size());
-            }
-            outField = RemoveEmptyComponents.removeEmptyData(outField);
-            outField.setCurrentTime(0);
-            if (outField.hasCoords())
-                outField.updatePreferredExtents();
+            try {
+                for (int i = 0; i < schema.getFileSchemas().size(); i++) {
+                    ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
+                    rf.run();
+                    setProgress((float) i / schema.getFileSchemas().size());
+                }
+                outField = RemoveEmptyComponents.removeEmptyData(outField);
+                outField.setCurrentTime(0);
+                if (outField.hasCoords())
+                    outField.updatePreferredExtents();
 
-            if (outField.hasMask())
-                for (DataArray da : outField.getComponents())
-                    da.recomputeStatistics(outField.getMask(), false);
-            else
-                for (DataArray da : outField.getComponents())
-                    da.recomputeStatistics(false);
-            if (outField instanceof IrregularField) {
-                outIrregularField = (IrregularField) outField;
-                for (CellSet cs : outIrregularField.getCellSets())
-                    for (DataArray da : cs.getComponents())
-                        da.recomputeStatistics();
+                if (outField.hasMask())
+                    for (DataArray da : outField.getComponents())
+                        da.recomputeStatistics(outField.getMask(), false);
+                else
+                    for (DataArray da : outField.getComponents())
+                        da.recomputeStatistics(false);
+                if (outField instanceof IrregularField) {
+                    outIrregularField = (IrregularField) outField;
+                    for (CellSet cs : outIrregularField.getCellSets())
+                        for (DataArray da : cs.getComponents())
+                            da.recomputeStatistics();
+                }
+            } catch (VNIOException e) {
+                FileErrorFrame.display(e.text, e.fname, e.lineNumber, e);
+                outputNullField();
+                return;
             }
 
         }
@@ -336,35 +346,33 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      * @return Field stored in a given file
      */
     public Field readVnfFromURL(String url)
+            throws VNIOException
     {
         try {
             headerParser = new Parser(url, true, null);
             schema = headerParser.parseFieldHeader();
-            if (schema == null) {
+            if (schema == null)
                 return null;
-            }
             outField = schema.getField();
-            if (outField == null) {
+            if (outField == null)
                 return null;
+            ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
+            for (int i = 0; i < schema.getFileSchemas().size(); i++) {
+                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), true, progressAgent);
+                rf.run();
             }
-        } catch (IOException e) {
+            outField.setCurrentTime(0);
+            if (outField.getCurrentCoords() != null)
+                outField.updatePreferredExtents();
+
+            for (DataArray da : outField.getComponents())
+                da.recomputeStatistics();
+
+            return outField;
+        }
+        catch (IOException e) {
             return null;
         }
-        ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
-        for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), true, progressAgent);
-            if (!rf.isCorrect())
-                return null;
-            rf.run();
-        }
-        outField.setCurrentTime(0);
-        if (outField.getCurrentCoords() != null)
-            outField.updatePreferredExtents();
-
-        for (DataArray da : outField.getComponents())
-            da.recomputeStatistics();
-
-        return outField;
     }
 
     /**
@@ -375,6 +383,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      * @return Field stored in a given file
      */
     public Field readVnf(String filePath)
+            throws VNIOException
     {
         ProgressAgent progressAgent = getProgressAgent(100 * schema.getFileSchemas().size());
         return readVnf(filePath, progressAgent);
@@ -389,46 +398,46 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      * @return Field stored in a given file
      */
     public static Field readVnf(String filePath, ProgressAgent progressAgent)
+            throws VNIOException
     {
-        FieldIOSchema schema;
-        Field outField;
-        Parser headerParser;
-
-        if (filePath == null)
-            return null;
-
-        File f = new File(filePath);
-        if (!f.exists() || !f.canRead())
-            return null;
-
         try {
+            FieldIOSchema schema;
+            Field outField;
+            Parser headerParser;
+
+            if (filePath == null)
+                return null;
+
+            File f = new File(filePath);
+            if (!f.exists() || !f.canRead())
+                return null;
+
             headerParser = new Parser(filePath, false, null);
             schema = headerParser.parseFieldHeader();
             if (schema == null)
                 return null;
             outField = schema.getField();
-        } catch (IOException e) {
+            for (int i = 0; i < schema.getFileSchemas().size(); i++) {
+                ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
+                rf.run();
+            }
+            outField.setCurrentTime(0);
+            if (outField.getCurrentCoords() != null)
+                outField.updatePreferredExtents();
+
+            for (DataArray da : outField.getComponents())
+                da.recomputeStatistics();
+
+            if (outField instanceof IrregularField) {
+                IrregularField outIrregularField = (IrregularField) outField;
+                for (CellSet cs : outIrregularField.getCellSets())
+                    for (DataArray da : cs.getComponents())
+                        da.recomputeStatistics();
+            }
+            return outField;
+        }
+        catch (IOException e) {
             return null;
         }
-        for (int i = 0; i < schema.getFileSchemas().size(); i++) {
-            ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
-            if (!rf.isCorrect())
-                return null;
-            rf.run();
-        }
-        outField.setCurrentTime(0);
-        if (outField.getCurrentCoords() != null)
-            outField.updatePreferredExtents();
-
-        for (DataArray da : outField.getComponents())
-            da.recomputeStatistics();
-
-        if (outField instanceof IrregularField) {
-            IrregularField outIrregularField = (IrregularField) outField;
-            for (CellSet cs : outIrregularField.getCellSets())
-                for (DataArray da : cs.getComponents())
-                    da.recomputeStatistics();
-        }
-        return outField;
     }
 }
