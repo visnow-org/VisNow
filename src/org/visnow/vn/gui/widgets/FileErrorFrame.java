@@ -41,14 +41,26 @@
 
 package org.visnow.vn.gui.widgets;
 
-import org.apache.log4j.Logger;
+import java.awt.Color;
+import java.awt.Container;
+import java.awt.Graphics;
+import java.awt.Insets;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.logging.Level;
+import javax.swing.JViewport;
+import javax.swing.SwingUtilities;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DefaultHighlighter;
+import javax.swing.text.Highlighter;
+import javax.swing.text.JTextComponent;
 
 /**
  *
@@ -57,12 +69,77 @@ import java.io.StringWriter;
 public class FileErrorFrame extends javax.swing.JFrame
 {
 
-    private static final Logger LOGGER = Logger.getLogger(FileErrorFrame.class);
-    private final Exception e;
-    private final String text;
+    /**
+     * Custom Highlight for highlighting a whole line, not just a word. Same
+     * thing than DefaultHighlighter, except for the width of the highlight.
+     *
+     * @author VonC
+     */
+    public class MyHighlighter extends DefaultHighlighter
+    {
+
+        private JTextComponent component;
+
+        /**
+         * @see
+         * javax.swing.text.DefaultHighlighter#install(javax.swing.text.JTextComponent)
+         */
+        @Override
+        public final void install(final JTextComponent c)
+        {
+            super.install(c);
+            this.component = c;
+        }
+
+        /**
+         * @see
+         * javax.swing.text.DefaultHighlighter#deinstall(javax.swing.text.JTextComponent)
+         */
+        @Override
+        public final void deinstall(final JTextComponent c)
+        {
+            super.deinstall(c);
+            this.component = null;
+        }
+
+        /**
+         * Same algo, except width is not modified with the insets.
+         *
+         * @see javax.swing.text.DefaultHighlighter#paint(java.awt.Graphics)
+         */
+        @Override
+        public final void paint(final Graphics g)
+        {
+            final Highlighter.Highlight[] highlights = getHighlights();
+            final int len = highlights.length;
+            for (int i = 0; i < len; i++) {
+                Highlighter.Highlight info = highlights[i];
+                if (info.getClass().getName().contains("LayeredHighlightInfo")) {
+                    // Avoid allocing unless we need it.
+                    final Rectangle a = this.component.getBounds();
+                    final Insets insets = this.component.getInsets();
+                    a.x = insets.left;
+                    a.y = insets.top;
+                    // a.width -= insets.left + insets.right + 100;
+                    a.height -= insets.top + insets.bottom;
+                    for (; i < len; i++) {
+                        info = highlights[i];
+                        if (info.getClass().getName().contains("LayeredHighlightInfo")) {
+                            final Highlighter.HighlightPainter p = info.getPainter();
+                            p.paint(g, info.getStartOffset(), info.getEndOffset(), a, this.component);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private final String fname;
     private final int lineNumber;
-    private int cursorPosition;
+    private int startSelection;
+    private int endSelection;
+    private final Highlighter.HighlightPainter redPainter =
+            new DefaultHighlighter.DefaultHighlightPainter(Color.red);
 
     /**
      * Creates new form FileErrorFrame
@@ -70,18 +147,19 @@ public class FileErrorFrame extends javax.swing.JFrame
     private FileErrorFrame(String text, String fname, int lineNumber, Exception e)
     {
         initComponents();
-        this.text = text;
+        editPane.setLineWrap(false);
+        errorLabel.setText(text);
         this.fname = fname;
         this.lineNumber = lineNumber;
-        this.e = e;
-        if (lineNumber >= 0)
-            displayFilePart();
         if (e != null) {
             StringWriter sw = new StringWriter();
             e.printStackTrace(new PrintWriter(sw));
-            errorTextArea.setText(sw.toString());
+            exceptionTextArea.setText(sw.toString());
         }
+        if (lineNumber >= 0)
+            editFile();
         setVisible(true);
+        centerLineInScrollPane(editPane);
     }
 
     /**
@@ -93,86 +171,17 @@ public class FileErrorFrame extends javax.swing.JFrame
     private void initComponents()
     {
 
-        jScrollPane2 = new javax.swing.JScrollPane();
-        jList1 = new javax.swing.JList();
-        editorFrame = new javax.swing.JFrame();
-        jScrollPane4 = new javax.swing.JScrollPane();
-        editPane = new javax.swing.JEditorPane();
-        jMenuBar1 = new javax.swing.JMenuBar();
-        jMenu1 = new javax.swing.JMenu();
-        saveItem = new javax.swing.JMenuItem();
-        closeItem = new javax.swing.JMenuItem();
-        errorLabel = new javax.swing.JLabel();
-        jTabbedPane1 = new javax.swing.JTabbedPane();
         jScrollPane3 = new javax.swing.JScrollPane();
         fileLinesList = new javax.swing.JList();
+        errorLabel = new javax.swing.JLabel();
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        editPane = new javax.swing.JTextArea();
         jScrollPane1 = new javax.swing.JScrollPane();
-        errorTextArea = new javax.swing.JTextArea();
+        exceptionTextArea = new javax.swing.JTextArea();
         jPanel1 = new javax.swing.JPanel();
         editButton = new javax.swing.JButton();
         okButton = new javax.swing.JButton();
-
-        jList1.setModel(new javax.swing.AbstractListModel()
-        {
-            String[] strings = { " " };
-            public int getSize() { return strings.length; }
-            public Object getElementAt(int i) { return strings[i]; }
-        });
-        jScrollPane2.setViewportView(jList1);
-
-        editorFrame.setMinimumSize(new java.awt.Dimension(300, 200));
-        editorFrame.setPreferredSize(new java.awt.Dimension(1000, 500));
-        editorFrame.setSize(new java.awt.Dimension(700, 500));
-
-        jScrollPane4.setMinimumSize(new java.awt.Dimension(300, 200));
-        jScrollPane4.setPreferredSize(new java.awt.Dimension(800, 600));
-
-        editPane.setFont(new java.awt.Font("DialogInput", 0, 14)); // NOI18N
-        jScrollPane4.setViewportView(editPane);
-
-        editorFrame.getContentPane().add(jScrollPane4, java.awt.BorderLayout.CENTER);
-
-        jMenu1.setText("File");
-        jMenu1.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jMenu1ActionPerformed(evt);
-            }
-        });
-
-        saveItem.setText("save");
-        saveItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                saveItemActionPerformed(evt);
-            }
-        });
-        jMenu1.add(saveItem);
-
-        closeItem.setText("close");
-        closeItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                closeItemActionPerformed(evt);
-            }
-        });
-        jMenu1.add(closeItem);
-
-        jMenuBar1.add(jMenu1);
-
-        editorFrame.setJMenuBar(jMenuBar1);
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-
-        errorLabel.setForeground(new java.awt.Color(204, 0, 0));
-        errorLabel.setText("error");
-        errorLabel.setMaximumSize(new java.awt.Dimension(30, 30));
-        errorLabel.setMinimumSize(new java.awt.Dimension(30, 30));
-        errorLabel.setPreferredSize(new java.awt.Dimension(30, 30));
-        getContentPane().add(errorLabel, java.awt.BorderLayout.NORTH);
 
         fileLinesList.setBackground(new java.awt.Color(231, 228, 228));
         fileLinesList.setBorder(javax.swing.BorderFactory.createEtchedBorder());
@@ -186,20 +195,39 @@ public class FileErrorFrame extends javax.swing.JFrame
         fileLinesList.setFixedCellHeight(15);
         jScrollPane3.setViewportView(fileLinesList);
 
-        jTabbedPane1.addTab("file context", jScrollPane3);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setSize(new java.awt.Dimension(1005, 469));
 
-        errorTextArea.setColumns(20);
-        errorTextArea.setRows(5);
-        jScrollPane1.setViewportView(errorTextArea);
+        errorLabel.setFont(new java.awt.Font("Dialog", 1, 16)); // NOI18N
+        errorLabel.setForeground(new java.awt.Color(153, 0, 51));
+        errorLabel.setText("error");
+        errorLabel.setMaximumSize(new java.awt.Dimension(30, 30));
+        errorLabel.setMinimumSize(new java.awt.Dimension(30, 30));
+        errorLabel.setPreferredSize(new java.awt.Dimension(30, 30));
+        getContentPane().add(errorLabel, java.awt.BorderLayout.NORTH);
+
+        editPane.setColumns(100);
+        editPane.setFont(new java.awt.Font("DialogInput", 1, 16)); // NOI18N
+        editPane.setRows(20);
+        editPane.setCaretColor(new java.awt.Color(153, 0, 51));
+        editPane.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
+        jScrollPane2.setViewportView(editPane);
+
+        jTabbedPane1.addTab("offending file", jScrollPane2);
+
+        exceptionTextArea.setColumns(20);
+        exceptionTextArea.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
+        exceptionTextArea.setRows(5);
+        jScrollPane1.setViewportView(exceptionTextArea);
 
         jTabbedPane1.addTab("exception", jScrollPane1);
 
         getContentPane().add(jTabbedPane1, java.awt.BorderLayout.CENTER);
         jTabbedPane1.getAccessibleContext().setAccessibleName("file context");
 
-        jPanel1.setLayout(new java.awt.GridLayout());
+        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
-        editButton.setText("edit offending file");
+        editButton.setText("save edits and close");
         editButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -221,7 +249,7 @@ public class FileErrorFrame extends javax.swing.JFrame
 
         getContentPane().add(jPanel1, java.awt.BorderLayout.SOUTH);
 
-        setSize(new java.awt.Dimension(593, 471));
+        setSize(new java.awt.Dimension(1287, 471));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -229,99 +257,108 @@ public class FileErrorFrame extends javax.swing.JFrame
         setVisible(false);
     }//GEN-LAST:event_okButtonActionPerformed
 
-    private void editButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_editButtonActionPerformed
-    {//GEN-HEADEREND:event_editButtonActionPerformed
+    private void computeCaretPosition()
+    {
+        startSelection = 0;
+        try {
+            String line = "";
+            BufferedReader r = new BufferedReader(new FileReader(fname));
+            for (int i = 0; i < lineNumber - 1 && (line = r.readLine()) != null; i++)
+                startSelection += line.length() + 1;
+            if ((line = r.readLine()) != null)
+                endSelection = startSelection + line.length();
+            r.close();
+        } catch (IOException ex) {
+        }
+    }
+
+    /*
+	 *  Attempt to center the line containing the caret at the center of the
+	 *  scroll pane.
+	 *
+	 *  @param component the text component in the sroll pane
+     */
+    public static void centerLineInScrollPane(JTextComponent component)
+    {
+        Container container = SwingUtilities.getAncestorOfClass(JViewport.class, component);
+
+        if (container == null)
+            return;
+
+        try {
+            Rectangle r = component.modelToView(component.getCaretPosition());
+            JViewport viewport = (JViewport) container;
+            int extentHeight = viewport.getExtentSize().height;
+            int viewHeight = viewport.getViewSize().height;
+
+            int y = Math.max(0, r.y - ((extentHeight - r.height) / 2));
+            y = Math.min(y, viewHeight - extentHeight);
+
+            viewport.setViewPosition(new Point(0, y));
+        } catch (BadLocationException ble) {
+        }
+    }
+
+    private void editFile()
+    {
         if (fname != null) {
             try {
                 File inFile = new File(fname);
                 FileReader in = new FileReader(inFile);
                 char[] buffer = new char[(int)inFile.length()];
                 int n = in.read(buffer);
-                String text = new String(buffer, 0, n);
-                editPane.setText(text);
-                editPane.setCaretPosition(cursorPosition);
                 in.close();
-                editorFrame.setVisible(true);
+                computeCaretPosition();
+                String txt = new String(buffer, 0, n);
+                editPane.setText(txt);
+                editPane.requestFocus();
+		editPane.setHighlighter(new MyHighlighter());
+		// The next line is important to avoid selection highlighting from interfering with custom paint
+		editPane.setSelectionColor(new Color(1.0f, 1.0f, 1.0f, 0.0f));
+		try
+		{
+                    editPane.getHighlighter().addHighlight(startSelection, endSelection, this.redPainter);
+		} catch (BadLocationException ble)
+		{
+                    System.err.println("Ignored in this example");
+		}
+                editPane.setCaretPosition(startSelection);
             } catch (Exception e) {
             }
         }
+    }
+
+    private void editButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_editButtonActionPerformed
+    {//GEN-HEADEREND:event_editButtonActionPerformed
+        try
+        {
+            PrintWriter w = new PrintWriter(fname);
+            w.print(editPane.getText());
+            w.close();
+        } catch (FileNotFoundException ex)
+        {
+            java.util.logging.Logger.getLogger(FileErrorFrame.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        this.setVisible(false);
     }//GEN-LAST:event_editButtonActionPerformed
 
-    private void jMenu1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jMenu1ActionPerformed
-    {//GEN-HEADEREND:event_jMenu1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jMenu1ActionPerformed
-
-    private void saveItemActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_saveItemActionPerformed
-    {//GEN-HEADEREND:event_saveItemActionPerformed
-        try {
-            FileWriter out = new FileWriter(fname);
-            out.write(editPane.getText());
-            out.close();
-        } catch (Exception e) {
-        }
-    }//GEN-LAST:event_saveItemActionPerformed
-
-    private void closeItemActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_closeItemActionPerformed
-    {//GEN-HEADEREND:event_closeItemActionPerformed
-        editorFrame.setVisible(false);
-    }//GEN-LAST:event_closeItemActionPerformed
-
-    @SuppressWarnings("empty-statement")
-    private void displayFilePart()
-    {
-        String[] list = new String[31];
-        String line = "";
-        int i, k;
-        cursorPosition = 1;
-        errorLabel.setText(text);
-        try {
-            BufferedReader r = new BufferedReader(new FileReader(fname));
-            for (i = 1; i < lineNumber - 15 && (line = r.readLine()) != null; i++)
-                cursorPosition += line.length() + 1;
-
-            for (k = 0; i < lineNumber && (line = r.readLine()) != null; i++, k++) {
-                list[k] = "<html><PRE><font color=#000088>" + String.format("%1$5d  ", i) + "</font>" + line + "</html>";
-                cursorPosition += line.length() + 1;
-            }
-            if ((line = r.readLine()) != null) {
-                list[k] = "<html><PRE><font color=#880000>" + String.format("%1$5d  ", i) + "<font color=#FF0000>" + line + "</PRE></html>";
-                k += 1;
-                i += 1;
-            }
-            for (; i < lineNumber + 15 && (line = r.readLine()) != null; i++, k++)
-                list[k] = "<html><PRE><font color=#000088>" + String.format("%1$5d  ", i) + "</font>" + line + "</PRE></html>";
-            r.close();
-            fileLinesList.setListData(list);
-        } catch (IOException ex) {
-        }
-    }
 
     public static void display(String text, String fname, int lineNumber, Exception e)
     {
         new FileErrorFrame(text, fname, lineNumber, e);
     }
 
-
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JMenuItem closeItem;
     private javax.swing.JButton editButton;
-    private javax.swing.JEditorPane editPane;
-    private javax.swing.JFrame editorFrame;
+    private javax.swing.JTextArea editPane;
     private javax.swing.JLabel errorLabel;
-    private javax.swing.JTextArea errorTextArea;
+    private javax.swing.JTextArea exceptionTextArea;
     private javax.swing.JList fileLinesList;
-    private javax.swing.JList jList1;
-    private javax.swing.JMenu jMenu1;
-    private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JButton okButton;
-    private javax.swing.JMenuItem saveItem;
     // End of variables declaration//GEN-END:variables
 }
