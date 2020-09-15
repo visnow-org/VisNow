@@ -54,6 +54,7 @@ import javax.swing.JLabel;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
+import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.UIManagerKey;
 import org.visnow.vn.system.utils.usermessage.Level;
@@ -402,7 +403,10 @@ public class StartPagePanel extends javax.swing.JPanel
                     } catch (InterruptedException ex) {
                         LOGGER.error("Interrupted", ex);
                     }
-                    setCursor(Cursor.getDefaultCursor());
+                    SwingInstancer.swingRunLater(() -> {
+                        setCursor(Cursor.getDefaultCursor());
+                    });    
+
                 }
             }).start();
     }

@@ -41,17 +41,12 @@
  
 package org.visnow.vn.geometries.gui;
 
-import java.awt.Color;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.jogamp.vecmath.Color3f;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
  *
@@ -83,8 +78,10 @@ public class ComponentColormappingPanel extends javax.swing.JPanel
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                String s = ((ComponentSubrange)e.getSource()).getComponentName();
-                setColorMapEdit(s != null && !s.equals("null"));
+                SwingInstancer.swingRunLater(() -> {
+                    String s1 = ((ComponentSubrange)e.getSource()).getComponentName();
+                    setColorMapEdit(s1 != null && !s1.equals("null"));
+                });
             }
         });
         String name = map.getComponentRange().getComponentName();
