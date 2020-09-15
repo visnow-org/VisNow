@@ -139,7 +139,7 @@ public class FileErrorFrame extends javax.swing.JFrame
     private int startSelection;
     private int endSelection;
     private final Highlighter.HighlightPainter redPainter =
-            new DefaultHighlighter.DefaultHighlightPainter(Color.red);
+            new DefaultHighlighter.DefaultHighlightPainter(new Color(1.f, .5f, .5f, .5f));
 
     /**
      * Creates new form FileErrorFrame
@@ -196,7 +196,8 @@ public class FileErrorFrame extends javax.swing.JFrame
         jScrollPane3.setViewportView(fileLinesList);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setSize(new java.awt.Dimension(1005, 469));
+        setPreferredSize(new java.awt.Dimension(805, 469));
+        setSize(new java.awt.Dimension(805, 469));
 
         errorLabel.setFont(new java.awt.Font("Dialog", 1, 16)); // NOI18N
         errorLabel.setForeground(new java.awt.Color(153, 0, 51));
@@ -207,7 +208,7 @@ public class FileErrorFrame extends javax.swing.JFrame
         getContentPane().add(errorLabel, java.awt.BorderLayout.NORTH);
 
         editPane.setColumns(100);
-        editPane.setFont(new java.awt.Font("DialogInput", 1, 16)); // NOI18N
+        editPane.setFont(new java.awt.Font("DialogInput", 0, 14)); // NOI18N
         editPane.setRows(20);
         editPane.setCaretColor(new java.awt.Color(153, 0, 51));
         editPane.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
@@ -249,7 +250,7 @@ public class FileErrorFrame extends javax.swing.JFrame
 
         getContentPane().add(jPanel1, java.awt.BorderLayout.SOUTH);
 
-        setSize(new java.awt.Dimension(1287, 471));
+        setSize(new java.awt.Dimension(838, 471));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
