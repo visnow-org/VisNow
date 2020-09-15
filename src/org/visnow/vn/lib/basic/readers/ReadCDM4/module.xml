@@ -37,25 +37,22 @@ this exception to your version of the library, but you are not
 obligated to do so.  If you do not wish to do so, delete this
 exception statement from your version. -->
 
-<module name="CDM4 reader" class="ReadCDM4">
+<module name="HDF5/CDM4 reader" class="ReadCDM4">
     <reader datatype="CDM"/>
-    <description value="Reads Unidata's Common Data Model Version 4 files."/>
+    <description value="Reads HDF5 and Unidata's Common Data Model Version 4 files."/>
     <outputs>
         <output name="outCDM4Datasets" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NSPACE" value="3"/>
                 <param name="NDIMS" value="3"/>
-                <param name="AFFINE" value="true"/>
             </schema>
             <schema>
                 <param name="NSPACE" value="2"/>
                 <param name="NDIMS" value="2"/>
-                <param name="AFFINE" value="true"/>
             </schema>
             <schema>
                 <param name="NSPACE" value="1"/>
                 <param name="NDIMS" value="1"/>
-                <param name="AFFINE" value="true"/>
             </schema>
         </output>
         <geometryOutput/>

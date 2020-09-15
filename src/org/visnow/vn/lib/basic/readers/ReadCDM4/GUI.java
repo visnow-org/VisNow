@@ -1,44 +1,41 @@
-/*
- *    VisNow
- *    Copyright (C) 2006-2019 University of Warsaw, ICM
- *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
- *
- *  This file is part of GNU Classpath.
- *
- *  GNU Classpath is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  GNU Classpath is distributed in the hope that it will be useful, but
- *  WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *  General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with GNU Classpath; see the file COPYING.  If not, write to the
- *  University of Warsaw, Interdisciplinary Centre for Mathematical and
- *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
- *
- *  Linking this library statically or dynamically with other modules is
- *  making a combined work based on this library.  Thus, the terms and
- *  conditions of the GNU General Public License cover the whole
- *  combination.
- *
- *  As a special exception, the copyright holders of this library give you
- *  permission to link this library with independent modules to produce an
- *  executable, regardless of the license terms of these independent
- *  modules, and to copy and distribute the resulting executable under
- *  terms of your choice, provided that you also meet, for each linked
- *  independent module, the terms and conditions of the license of that
- *  module.  An independent module is a module which is not derived from
- *  or based on this library.  If you modify this library, you may extend
- *  this exception to your version of the library, but you are not
- *  obligated to do so.  If you do not wish to do so, delete this
- *  exception statement from your version.
- */
- 
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/* VisNow
+ Copyright (C) 2006-2014 University of Warsaw, ICM
+
+ This file is part of GNU Classpath.
+
+ GNU Classpath is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2, or (at your option)
+ any later version.
+
+ GNU Classpath is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with GNU Classpath; see the file COPYING.  If not, write to the 
+ University of Warsaw, Interdisciplinary Centre for Mathematical and 
+ Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland. 
+
+ Linking this library statically or dynamically with other modules is
+ making a combined work based on this library.  Thus, the terms and
+ conditions of the GNU General Public License cover the whole
+ combination.
+
+ As a special exception, the copyright holders of this library give you
+ permission to link this library with independent modules to produce an
+ executable, regardless of the license terms of these independent
+ modules, and to copy and distribute the resulting executable under
+ terms of your choice, provided that you also meet, for each linked
+ independent module, the terms and conditions of the license of that
+ module.  An independent module is a module which is not derived from
+ or based on this library.  If you modify this library, you may extend
+ this exception to your version of the library, but you are not
+ obligated to do so.  If you do not wish to do so, delete this
+ exception statement from your version. */
+//</editor-fold>
 package org.visnow.vn.lib.basic.readers.ReadCDM4;
 
 import java.awt.Dimension;
@@ -58,6 +55,8 @@ import static org.visnow.vn.lib.basic.readers.ReadCDM4.ReadCDM4Shared.*;
 import org.visnow.vn.system.main.VisNow;
 
 /**
+ * GUI for HDF5/CDM4 reader.
+ * 
  * shape = dimension, variables = datasets.
  * <p>
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University, ICM
@@ -66,12 +65,13 @@ import org.visnow.vn.system.main.VisNow;
 public class GUI extends javax.swing.JPanel
 {
 
+    private static final long serialVersionUID = -1718435109778306265L;
+
     private Parameters parameters;
     private String lastPath = null;
 
     private final JFileChooser fileChooser = new JFileChooser();
-    private final FileNameExtensionFilter ncFilter = new FileNameExtensionFilter("NetCDF (*.nc, *.nc3, *.nc4, *.cdf)", "nc", "nc3", "nc4", "cdf");
-    private final FileNameExtensionFilter hdfFilter = new FileNameExtensionFilter("HDF (*.hdf, *.h4, *.hdf4, *.he2, *.h5, *.hdf5, *.he5)", "hdf", "h4", "hdf4", "he2", "h5", "hdf5", "he5");
+    private final FileNameExtensionFilter ncHdfFilter = new FileNameExtensionFilter("NetCDF / HDF files (*.nc, *.nc3, *.nc4, *.cdf, *.hdf, *.h4, *.hdf4, *.he2, *.h5, *.hdf5, *.he5)", "nc", "nc3", "nc4", "cdf", "hdf", "h4", "hdf4", "he2", "h5", "hdf5", "he5");
 
     /* This maps GUI-like human readable variable names (a string containing brief information of dimensions also)
      * to "official" names, read by NetCDF-Java API. */
@@ -84,9 +84,8 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        fileChooser.addChoosableFileFilter(ncFilter);
-        fileChooser.addChoosableFileFilter(hdfFilter);
-        fileChooser.setFileFilter(ncFilter);
+        fileChooser.addChoosableFileFilter(ncHdfFilter);
+        fileChooser.setFileFilter(ncHdfFilter);
     }
 
     void setParameters(Parameters parameters)
@@ -115,15 +114,27 @@ public class GUI extends javax.swing.JPanel
         chooseFilenameLabel = new javax.swing.JLabel();
         filenameField = new javax.swing.JTextField();
         browseButton = new javax.swing.JButton();
+        doneButton = new javax.swing.JButton();
+        verticalFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        tabbedPane = new javax.swing.JTabbedPane();
+        visNowTab = new javax.swing.JPanel();
+        identifiedVisNowFieldsLabel = new javax.swing.JLabel();
+        visNowFieldSelectorScrollPane = new javax.swing.JScrollPane();
+        visNowFieldSelectorList = new javax.swing.JList();
+        visNowComponentsLabel = new javax.swing.JLabel();
+        visNowComponentsSelectorScrollPane = new javax.swing.JScrollPane();
+        visNowComponentsSelectorList = new javax.swing.JList();
+        filler4 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        genericTab = new javax.swing.JPanel();
         identifiedVariablesLabel = new javax.swing.JLabel();
         shapeSelectorScrollPane = new javax.swing.JScrollPane();
         shapeSelectorList = new javax.swing.JList();
         conformingShapeVariablesLabel = new javax.swing.JLabel();
         variablesSelectorScrollPane = new javax.swing.JScrollPane();
         variablesSelectorList = new javax.swing.JList();
-        doneButton = new javax.swing.JButton();
-        verticalFiller = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         firstDimensionIsTimeCB = new javax.swing.JCheckBox();
+        lastDimensionIsVectorCB = new javax.swing.JCheckBox();
+        filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setMinimumSize(new java.awt.Dimension(180, 600));
@@ -165,6 +176,120 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 6, 0);
         add(browseButton, gridBagConstraints);
 
+        doneButton.setText("Done");
+        doneButton.setEnabled(false);
+        doneButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                doneButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 11;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
+        add(doneButton, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 12;
+        gridBagConstraints.weighty = 1.0;
+        add(verticalFiller, gridBagConstraints);
+
+        tabbedPane.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                tabbedPaneStateChanged(evt);
+            }
+        });
+
+        visNowTab.setLayout(new java.awt.GridBagLayout());
+
+        identifiedVisNowFieldsLabel.setText("<html>Identified VisNow fields:</html>");
+        identifiedVisNowFieldsLabel.setToolTipText("");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(10, 0, 10, 0);
+        visNowTab.add(identifiedVisNowFieldsLabel, gridBagConstraints);
+
+        visNowFieldSelectorScrollPane.setFocusable(false);
+        visNowFieldSelectorScrollPane.setMinimumSize(new java.awt.Dimension(150, 200));
+        visNowFieldSelectorScrollPane.setPreferredSize(new java.awt.Dimension(220, 300));
+
+        visNowFieldSelectorList.setBackground(new java.awt.Color(238, 238, 238));
+        visNowFieldSelectorList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        visNowFieldSelectorList.setEnabled(false);
+        visNowFieldSelectorList.setFocusable(false);
+        visNowFieldSelectorList.setMaximumSize(new java.awt.Dimension(400, 3000));
+        visNowFieldSelectorList.setMinimumSize(new java.awt.Dimension(150, 300));
+        visNowFieldSelectorList.setPreferredSize(new java.awt.Dimension(300, 800));
+        visNowFieldSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener()
+        {
+            public void valueChanged(javax.swing.event.ListSelectionEvent evt)
+            {
+                visNowFieldSelectorListValueChanged(evt);
+            }
+        });
+        visNowFieldSelectorScrollPane.setViewportView(visNowFieldSelectorList);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
+        visNowTab.add(visNowFieldSelectorScrollPane, gridBagConstraints);
+
+        visNowComponentsLabel.setText("<html>VisNow components:</html>");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(10, 0, 10, 0);
+        visNowTab.add(visNowComponentsLabel, gridBagConstraints);
+
+        visNowComponentsSelectorScrollPane.setEnabled(false);
+        visNowComponentsSelectorScrollPane.setMinimumSize(new java.awt.Dimension(150, 200));
+        visNowComponentsSelectorScrollPane.setPreferredSize(new java.awt.Dimension(220, 300));
+
+        visNowComponentsSelectorList.setBackground(new java.awt.Color(238, 238, 238));
+        visNowComponentsSelectorList.setToolTipText("Choose datasets with conforming dimensions...");
+        visNowComponentsSelectorList.setEnabled(false);
+        visNowComponentsSelectorList.setMaximumSize(new java.awt.Dimension(400, 1000));
+        visNowComponentsSelectorList.setMinimumSize(new java.awt.Dimension(150, 200));
+        visNowComponentsSelectorList.setPreferredSize(new java.awt.Dimension(300, 500));
+        visNowComponentsSelectorList.addListSelectionListener(new javax.swing.event.ListSelectionListener()
+        {
+            public void valueChanged(javax.swing.event.ListSelectionEvent evt)
+            {
+                visNowComponentsSelectorListValueChanged(evt);
+            }
+        });
+        visNowComponentsSelectorScrollPane.setViewportView(visNowComponentsSelectorList);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        visNowTab.add(visNowComponentsSelectorScrollPane, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.weighty = 1.0;
+        visNowTab.add(filler4, gridBagConstraints);
+
+        tabbedPane.addTab("VisNow Field", visNowTab);
+
+        genericTab.setLayout(new java.awt.GridBagLayout());
+
         identifiedVariablesLabel.setText("<html>Identified variables/datasets<br>(choose one to read shape/dimensions):</html>");
         identifiedVariablesLabel.setToolTipText("");
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -173,19 +298,13 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 2, 0);
-        add(identifiedVariablesLabel, gridBagConstraints);
+        genericTab.add(identifiedVariablesLabel, gridBagConstraints);
 
         shapeSelectorScrollPane.setFocusable(false);
         shapeSelectorScrollPane.setMinimumSize(new java.awt.Dimension(150, 200));
         shapeSelectorScrollPane.setPreferredSize(new java.awt.Dimension(220, 300));
 
         shapeSelectorList.setBackground(new java.awt.Color(238, 238, 238));
-        shapeSelectorList.setModel(new javax.swing.AbstractListModel()
-        {
-            String[] strings = { "Dataset 1", "Dataset 2", "Dataset 3", "Dataset 4", "Dataset 5" };
-            public int getSize() { return strings.length; }
-            public Object getElementAt(int i) { return strings[i]; }
-        });
         shapeSelectorList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         shapeSelectorList.setEnabled(false);
         shapeSelectorList.setFocusable(false);
@@ -207,7 +326,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
-        add(shapeSelectorScrollPane, gridBagConstraints);
+        genericTab.add(shapeSelectorScrollPane, gridBagConstraints);
 
         conformingShapeVariablesLabel.setText("<html>Variables/datasets with conforming<br>shape/dimensions:</html>");
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -216,19 +335,13 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 2, 0);
-        add(conformingShapeVariablesLabel, gridBagConstraints);
+        genericTab.add(conformingShapeVariablesLabel, gridBagConstraints);
 
         variablesSelectorScrollPane.setEnabled(false);
         variablesSelectorScrollPane.setMinimumSize(new java.awt.Dimension(150, 200));
         variablesSelectorScrollPane.setPreferredSize(new java.awt.Dimension(220, 300));
 
         variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));
-        variablesSelectorList.setModel(new javax.swing.AbstractListModel()
-        {
-            String[] strings = { "Dataset 2", "Dataset 5" };
-            public int getSize() { return strings.length; }
-            public Object getElementAt(int i) { return strings[i]; }
-        });
         variablesSelectorList.setToolTipText("Choose datasets with conforming dimensions...");
         variablesSelectorList.setEnabled(false);
         variablesSelectorList.setMaximumSize(new java.awt.Dimension(400, 1000));
@@ -248,28 +361,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(variablesSelectorScrollPane, gridBagConstraints);
-
-        doneButton.setText("Done");
-        doneButton.setEnabled(false);
-        doneButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                doneButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 10;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 0);
-        add(doneButton, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 11;
-        gridBagConstraints.weighty = 1.0;
-        add(verticalFiller, gridBagConstraints);
+        genericTab.add(variablesSelectorScrollPane, gridBagConstraints);
 
         firstDimensionIsTimeCB.setText("First dimension is time");
         firstDimensionIsTimeCB.addActionListener(new java.awt.event.ActionListener()
@@ -281,16 +373,55 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        genericTab.add(firstDimensionIsTimeCB, gridBagConstraints);
+
+        lastDimensionIsVectorCB.setText("List dimension is vector");
+        lastDimensionIsVectorCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                lastDimensionIsVectorCBActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 9;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
-        add(firstDimensionIsTimeCB, gridBagConstraints);
+        genericTab.add(lastDimensionIsVectorCB, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.weighty = 1.0;
+        genericTab.add(filler3, gridBagConstraints);
+
+        tabbedPane.addTab("Generic", genericTab);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(tabbedPane, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void initializeVisNowFieldNames(String filename)
+    {
+        String[] visNowFieldNamesAndDimensions = ReadHDF5Core.getVisNowFieldNamesAndDimensions(filename, false, true);
+        String[] visNowFieldStrictNames = ReadHDF5Core.getVisNowFieldNamesAndDimensions(filename, true, false);
+
+        if (visNowFieldNamesAndDimensions != null && visNowFieldStrictNames != null && visNowFieldNamesAndDimensions.length == visNowFieldStrictNames.length) {
+            strictName = new HashMap();
+            for (int i = 0; i < visNowFieldNamesAndDimensions.length; ++i) {
+                strictName.put(visNowFieldNamesAndDimensions[i], visNowFieldStrictNames[i]);
+            }
+        }
+    }
 
     private void initializeStrictNames(String filename)
     {
-        String[] variablesNamesAndDimensions = ReadCDM4.getVariablesNamesAndDimensionsUnescaped(filename);
-        String[] variablesStrictNames = ReadCDM4.getVariablesNames(filename);
+        String[] variablesNamesAndDimensions = ReadCDM4Core.getVariablesNamesAndDimensionsUnescaped(filename);
+        String[] variablesStrictNames = ReadCDM4Core.getVariablesNames(filename);
 
         if (variablesNamesAndDimensions != null && variablesStrictNames != null && variablesNamesAndDimensions.length == variablesStrictNames.length) {
             strictName = new HashMap();
@@ -300,31 +431,96 @@ public class GUI extends javax.swing.JPanel
         }
     }
 
+    private void initializeStrictComponentNames(String filename, String fieldName)
+    {
+        String[] componentNames = ReadHDF5Core.getVisNowComponentNames(filename, fieldName, false);
+        String[] cmponentStrictNames = ReadHDF5Core.getVisNowComponentNames(filename, fieldName, true);
+
+        if (componentNames != null && cmponentStrictNames != null && componentNames.length == cmponentStrictNames.length) {
+            for (int i = 0; i < componentNames.length; ++i) {
+                strictName.put(componentNames[i], cmponentStrictNames[i]);
+            }
+        }
+    }
+
+    private void clearVisNowFieldSelector()
+    {
+        visNowFieldSelectorList.removeAll();
+        visNowFieldSelectorList.setModel(new DefaultListModel<>());
+        visNowFieldSelectorList.setBackground(new java.awt.Color(238, 238, 238));
+        visNowFieldSelectorList.setEnabled(false);
+        visNowFieldSelectorScrollPane.setEnabled(false);
+    }
+
+    private void chooseVisNowField(String[] fieldNames)
+    {
+        if (fieldNames == null) {
+            return;
+        }
+
+        visNowFieldSelectorList.setBackground(new java.awt.Color(238, 238, 238));
+        visNowFieldSelectorList.setEnabled(false);
+        visNowFieldSelectorScrollPane.setEnabled(false);
+
+        doneButton.setEnabled(false);
+
+        DefaultListModel<String> visNowFieldListModel = new DefaultListModel<>();
+        for (int i = 0; i < fieldNames.length; ++i) {
+            visNowFieldListModel.addElement(fieldNames[i]);
+        }
+
+        /* Check for usable variables/datasets in file... */
+        if (visNowFieldListModel.isEmpty()) {
+            clearVisNowFieldSelector();
+            return;
+        }
+
+        visNowFieldSelectorScrollPane.setEnabled(true);
+        visNowFieldSelectorList.setEnabled(true);
+        visNowFieldSelectorList.setBackground(new java.awt.Color(255, 255, 255));
+        Dimension shapeListSize = new Dimension(visNowFieldSelectorList.getWidth(), visNowFieldListModel.getSize() * listRowHeight);
+        visNowFieldSelectorList.setPreferredSize(shapeListSize);
+        visNowFieldSelectorList.setSize(shapeListSize);
+        visNowFieldSelectorList.setModel(visNowFieldListModel);
+        visNowFieldSelectorScrollPane.revalidate();
+    }
+
+    private void clearVariablesSelector()
+    {
+        variablesSelectorList.removeAll();
+        variablesSelectorList.setModel(new DefaultListModel<>());
+        variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));
+        variablesSelectorList.setEnabled(false);
+        variablesSelectorScrollPane.setEnabled(false);
+    }
+
+    private void clearShapeSelector()
+    {
+        shapeSelectorList.removeAll();
+        shapeSelectorList.setModel(new DefaultListModel<>());
+        shapeSelectorList.setBackground(new java.awt.Color(238, 238, 238));
+        shapeSelectorList.setEnabled(false);
+        shapeSelectorScrollPane.setEnabled(false);
+    }
+
     private void chooseShape(String[] variablesNames)
     {
         if (variablesNames == null) {
             return;
         }
 
-        variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));
-        variablesSelectorList.setEnabled(false);
-        variablesSelectorScrollPane.setEnabled(false);
+        clearVariablesSelector();
 
         doneButton.setEnabled(false);
 
-        DefaultListModel<String> shapeListModel = new DefaultListModel<String>();
+        DefaultListModel<String> shapeListModel = new DefaultListModel<>();
         for (int i = 0; i < variablesNames.length; ++i) {
             shapeListModel.addElement(variablesNames[i]);
         }
 
         /* Check for usable variables/datasets in file... */
         if (shapeListModel.isEmpty()) {
-            /* Cannot use status bar from GUI object... */
-            // VisNow.get().userMessageSend(this, "Could not identify any variables/datasets in given file.", "(filename " + params.getFilename() + ")", Level.INFO);
-            variablesSelectorList.setBackground(new java.awt.Color(238, 238, 238));
-            variablesSelectorList.setEnabled(false);
-            variablesSelectorScrollPane.setEnabled(false);
-
+            clearShapeSelector();
             return;
         }
 
@@ -346,6 +542,11 @@ public class GUI extends javax.swing.JPanel
         for (int i = 0; i < variablesNames.length; ++i)
             variableListModel.addElement(variablesNames[i]);
 
+        if (variableListModel.isEmpty()) {
+            clearVariablesSelector();
+            return;
+        }
+
         variablesSelectorScrollPane.setEnabled(true);
         variablesSelectorList.setEnabled(true);
         variablesSelectorList.setBackground(new java.awt.Color(255, 255, 255));
@@ -356,16 +557,68 @@ public class GUI extends javax.swing.JPanel
         variablesSelectorScrollPane.revalidate();
     }
 
+    private void clearVisNowComponentsSelector()
+    {
+        visNowComponentsSelectorList.removeAll();
+        visNowComponentsSelectorList.setModel(new DefaultListModel<>());
+        visNowComponentsSelectorList.setBackground(new java.awt.Color(238, 238, 238));
+        visNowComponentsSelectorList.setEnabled(false);
+        visNowComponentsSelectorScrollPane.setEnabled(false);
+    }
+
+    private void clearVisNowFieldTab()
+    {
+        clearVisNowFieldSelector();
+        clearVisNowComponentsSelector();
+    }
+
+    private void clearGenericTab()
+    {
+        clearShapeSelector();
+        clearVariablesSelector();
+    }
+
+    private void chooseVisNowComponents(String[] componentNames)
+    {
+        if (componentNames == null)
+            return;
+        DefaultListModel<String> componentsListModel = new DefaultListModel<>();
+        for (int i = 0; i < componentNames.length; ++i)
+            componentsListModel.addElement(componentNames[i]);
+
+        if (componentsListModel.isEmpty()) {
+            clearVisNowComponentsSelector();
+            return;
+        }
+
+        visNowComponentsSelectorScrollPane.setEnabled(true);
+        visNowComponentsSelectorList.setEnabled(true);
+        visNowComponentsSelectorList.setBackground(new java.awt.Color(255, 255, 255));
+        visNowComponentsSelectorList.setModel(componentsListModel);
+        Dimension listSize = new Dimension(visNowComponentsSelectorList.getWidth(), componentsListModel.getSize() * listRowHeight);
+        visNowComponentsSelectorList.setPreferredSize(listSize);
+        visNowComponentsSelectorList.setSize(listSize);
+        visNowComponentsSelectorScrollPane.revalidate();
+    }
+
     private void filenameFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_filenameFieldActionPerformed
         String filename = filenameField.getText();
 
         parameters.setParameterActive(false);
-        parameters.set(FILENAME, filename, VARIABLE_NAMES, new String[]{});
+        parameters.set(FILENAME, filename, VISNOW_FIELD_NAME, "", VISNOW_COMPONENT_NAMES, new String[]{}, VARIABLE_NAMES, new String[]{});
         parameters.setParameterActive(true);
 
-        initializeStrictNames(filename);
-
-        chooseShape(ReadCDM4.getVariablesNamesAndDimensionsUnescaped(filename));
+        if (ReadHDF5Core.isVisNowField(filename)) {
+            clearGenericTab();
+            initializeVisNowFieldNames(filename);
+            chooseVisNowField(ReadHDF5Core.getVisNowFieldNamesAndDimensions(filename, false, true));
+            tabbedPane.setSelectedComponent(visNowTab);
+        } else {
+            clearVisNowFieldTab();
+            initializeStrictNames(filename);
+            chooseShape(ReadCDM4Core.getVariablesNamesAndDimensionsUnescaped(filename));
+            tabbedPane.setSelectedComponent(genericTab);
+        }
     }//GEN-LAST:event_filenameFieldActionPerformed
 
     private void browseButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_browseButtonActionPerformed
@@ -376,20 +629,28 @@ public class GUI extends javax.swing.JPanel
         }
 
         if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            String path = fileChooser.getSelectedFile().getAbsolutePath();
+            String filename = fileChooser.getSelectedFile().getAbsolutePath();
 
-            lastPath = path.substring(0, path.lastIndexOf(File.separator));
+            lastPath = filename.substring(0, filename.lastIndexOf(File.separator));
             VisNow.get().getMainConfig().setLastDataPath(lastPath, ReadCDM4.class);
 
-            filenameField.setText(path);
+            filenameField.setText(filename);
 
             parameters.setParameterActive(false);
-            parameters.set(FILENAME, path, VARIABLE_NAMES, new String[]{});
+            parameters.set(FILENAME, filename, VISNOW_FIELD_NAME, "", VISNOW_COMPONENT_NAMES, new String[]{}, VARIABLE_NAMES, new String[]{});
             parameters.setParameterActive(true);
 
-            initializeStrictNames(path);
-
-            chooseShape(ReadCDM4.getVariablesNamesAndDimensionsUnescaped(path));
+            if (ReadHDF5Core.isVisNowField(filename)) {
+                clearGenericTab();
+                initializeVisNowFieldNames(filename);
+                chooseVisNowField(ReadHDF5Core.getVisNowFieldNamesAndDimensions(filename, false, true));
+                tabbedPane.setSelectedComponent(visNowTab);
+            } else {
+                clearVisNowFieldTab();
+                initializeStrictNames(filename);
+                chooseShape(ReadCDM4Core.getVariablesNamesAndDimensionsUnescaped(filename));
+                tabbedPane.setSelectedComponent(genericTab);
+            }
         }
     }//GEN-LAST:event_browseButtonActionPerformed
 
@@ -438,9 +699,9 @@ public class GUI extends javax.swing.JPanel
             String selectedVariableName = strictName.get((String) shapeSelectorList.getSelectedValue());
             String filename = parameters.get(FILENAME);
 
-            int[] shape = ReadCDM4.getVariableShape(filename, selectedVariableName);
+            int[] shape = ReadCDM4Core.getVariableShape(filename, selectedVariableName);
             if (shape != null) {
-                chooseVariables(ReadCDM4.getVariablesNamesAndDimensionsUnescaped(filename, shape));
+                chooseVariables(ReadCDM4Core.getVariablesNamesAndDimensionsUnescaped(filename, shape));
             }
         }
         if (shapeSelectorList.getSelectedIndices().length == 0) {
@@ -459,20 +720,102 @@ public class GUI extends javax.swing.JPanel
         parameters.setParameterActive(true);
     }//GEN-LAST:event_firstDimensionIsTimeCBActionPerformed
 
+    private void lastDimensionIsVectorCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_lastDimensionIsVectorCBActionPerformed
+    {//GEN-HEADEREND:event_lastDimensionIsVectorCBActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(LAST_DIMENSION_IS_VECTOR, lastDimensionIsVectorCB.isSelected());
+        parameters.setParameterActive(true);
+    }//GEN-LAST:event_lastDimensionIsVectorCBActionPerformed
+
+    private void tabbedPaneStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_tabbedPaneStateChanged
+    {//GEN-HEADEREND:event_tabbedPaneStateChanged
+
+    }//GEN-LAST:event_tabbedPaneStateChanged
+
+    private void visNowFieldSelectorListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_visNowFieldSelectorListValueChanged
+    {//GEN-HEADEREND:event_visNowFieldSelectorListValueChanged
+        if (!evt.getValueIsAdjusting() && (visNowFieldSelectorList.getSelectedIndices().length != 0)) {
+            doneButton.setEnabled(false);
+
+            String visNowFieldName = strictName.get((String) visNowFieldSelectorList.getSelectedValue());
+            String filename = parameters.get(FILENAME);
+
+            chooseVisNowComponents(ReadHDF5Core.getVisNowComponentNames(filename, visNowFieldName, false));
+            if (visNowFieldSelectorList.getSelectedIndices().length == 0) {
+                visNowComponentsSelectorList.setBackground(new java.awt.Color(238, 238, 238));
+                visNowComponentsSelectorList.setEnabled(false);
+                visNowComponentsSelectorScrollPane.setEnabled(false);
+
+                doneButton.setEnabled(false);
+            } else {
+                parameters.setParameterActive(false);
+                parameters.set(VISNOW_FIELD_NAME, visNowFieldName);
+                parameters.setParameterActive(true);
+            }
+        }
+    }//GEN-LAST:event_visNowFieldSelectorListValueChanged
+
+    private void visNowComponentsSelectorListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_visNowComponentsSelectorListValueChanged
+    {//GEN-HEADEREND:event_visNowComponentsSelectorListValueChanged
+        if (visNowComponentsSelectorList.getSelectedIndices().length == 0)
+            visNowComponentsSelectorList.setToolTipText("Choose VisNow field components ...");
+        if (!evt.getValueIsAdjusting() && (visNowComponentsSelectorList.getSelectedIndices().length != 0)) {
+            initializeStrictComponentNames(parameters.get(FILENAME), parameters.get(VISNOW_FIELD_NAME));
+            List<String> selectedComponentNamesList = visNowComponentsSelectorList.getSelectedValuesList();
+            String[] selectedComponentNames = selectedComponentNamesList.toArray(new String[0]);
+
+            /* Translate to strict names */
+            for (int i = 0; i < selectedComponentNames.length; ++i) {
+                selectedComponentNames[i] = strictName.get((String) selectedComponentNames[i]);
+            }
+
+            parameters.setParameterActive(false);
+            parameters.set(VISNOW_COMPONENT_NAMES, selectedComponentNames);
+            parameters.setParameterActive(true);
+
+            if (selectedComponentNames.length > 0) {
+                doneButton.setEnabled(true);
+            } else {
+                doneButton.setEnabled(false);
+            }
+
+            String tt = "<html>";
+            for (String string : selectedComponentNamesList)
+                tt += string + "<br/>";
+
+            visNowComponentsSelectorList.setToolTipText(tt);
+        }
+        if ((visNowComponentsSelectorList.getSelectedIndices().length == 0) && visNowComponentsSelectorList.isEnabled()) {
+            doneButton.setEnabled(false);
+        }
+    }//GEN-LAST:event_visNowComponentsSelectorListValueChanged
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton browseButton;
     private javax.swing.JLabel chooseFilenameLabel;
     private javax.swing.JLabel conformingShapeVariablesLabel;
     private javax.swing.JButton doneButton;
     private javax.swing.JTextField filenameField;
+    private javax.swing.Box.Filler filler3;
+    private javax.swing.Box.Filler filler4;
     private javax.swing.JCheckBox firstDimensionIsTimeCB;
+    private javax.swing.JPanel genericTab;
     private javax.swing.JLabel identifiedVariablesLabel;
+    private javax.swing.JLabel identifiedVisNowFieldsLabel;
+    private javax.swing.JCheckBox lastDimensionIsVectorCB;
     private org.visnow.vn.system.swing.UIStyleFakeInitializer myUIStyleFakeInitializer;
     private javax.swing.JList shapeSelectorList;
     private javax.swing.JScrollPane shapeSelectorScrollPane;
+    private javax.swing.JTabbedPane tabbedPane;
     private javax.swing.JList variablesSelectorList;
     private javax.swing.JScrollPane variablesSelectorScrollPane;
     private javax.swing.Box.Filler verticalFiller;
+    private javax.swing.JLabel visNowComponentsLabel;
+    private javax.swing.JList visNowComponentsSelectorList;
+    private javax.swing.JScrollPane visNowComponentsSelectorScrollPane;
+    private javax.swing.JList visNowFieldSelectorList;
+    private javax.swing.JScrollPane visNowFieldSelectorScrollPane;
+    private javax.swing.JPanel visNowTab;
     // End of variables declaration//GEN-END:variables
 
     void activateOpenDialog()

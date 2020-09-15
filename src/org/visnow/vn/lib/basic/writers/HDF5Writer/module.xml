@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="write HDF5" class="HDF5Writer">
+    <inputs>
+        <input name="inField" type="org.visnow.vb.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+        </input>
+    </inputs>
+    <outputs>
+    </outputs>
+    <description value="writes regular field as HDF5 file"/>    
+</module>
