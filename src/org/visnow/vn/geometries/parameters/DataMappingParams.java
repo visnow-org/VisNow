@@ -65,6 +65,7 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import org.visnow.vn.lib.utils.ImageUtils;
 import org.visnow.vn.lib.utils.StringUtils;
+import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -231,8 +232,10 @@ public class DataMappingParams
         dataContainerSchema = this.nodeDataSchema = nodeDataSchema;
         updateContainer();
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
-                                cellDataSchema != null && !cellDataSchema.isEmpty());
+            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
+                                    cellDataSchema != null && !cellDataSchema.isEmpty());
+            });
     }
 
     public void setCellData(DataContainer cellData)
@@ -240,16 +243,20 @@ public class DataMappingParams
         this.cellData = cellData;
         cellDataSchema = cellData.getSchema();
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
-                                cellDataSchema != null && !cellDataSchema.isEmpty());
+            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
+                                    cellDataSchema != null && !cellDataSchema.isEmpty());
+            });
     }
 
     public void setCellDataSchema(DataContainerSchema cellDataSchema)
     {
         this.cellDataSchema = cellDataSchema;
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
-                                cellDataSchema != null && !cellDataSchema.isEmpty());
+            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
+                                    cellDataSchema != null && !cellDataSchema.isEmpty());
+            });
     }
 
     public final boolean setInData(DataContainer nodeData, DataContainer cellData)
@@ -266,8 +273,10 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() > -1);
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
-                                cellDataSchema != null && !cellDataSchema.isEmpty());
+            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
+                                    cellDataSchema != null && !cellDataSchema.isEmpty());
+            });
         return true;
     }
 
@@ -283,8 +292,10 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() > -1);
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
-                                cellDataSchema != null && !cellDataSchema.isEmpty());
+            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
+                        cellDataSchema != null && !cellDataSchema.isEmpty());
+            });         
         return true;
     }
 
@@ -298,8 +309,10 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() >= 0);
         if (gui != null)
-            gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
-                                cellDataSchema != null && !cellDataSchema.isEmpty());
+            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
+                                    cellDataSchema != null && !cellDataSchema.isEmpty());
+            });
         return true;
     }
 
@@ -340,7 +353,9 @@ public class DataMappingParams
             DataArraySchema bSchema = dataContainerSchema.getComponentSchema(col[2]);
             blueParams.setDataComponent(col[2],  (float)bSchema.getPhysMinValue(), (float)bSchema.getPhysMaxValue() );
             if (gui != null)
-                gui.panelsUpdateMappingTypeSelection(MappingType.RGB);
+                SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                    gui.panelsUpdateMappingTypeSelection(MappingType.RGB);
+                });
         }
         else
             for (int i = 0; i < cNames.length; i++)
@@ -350,7 +365,6 @@ public class DataMappingParams
                     colorMap0.getComponentRange().setComponentSchema(i);
                     colorMap0.getComponentRange().setLowUp(0, 255);
                 }
-
         setActive(true);
     }
 
@@ -442,7 +456,9 @@ public class DataMappingParams
             }
         }
         if (gui != null)
-            gui.updateDataValuesFromParams();
+            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                gui.updateDataValuesFromParams(); 
+            });
         active = true;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
@@ -466,8 +482,10 @@ public class DataMappingParams
         transparencyParams.copyValuesFrom(src.transparencyParams);
         colorMapModification = src.colorMapModification;
         colorMode = src.colorMode;
-        if (gui != null)
-            gui.updateDataValuesFromParams();
+        if (gui != null) 
+            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                gui.updateDataValuesFromParams();
+            });
         active = true;
         fireStateChanged(change);
     }

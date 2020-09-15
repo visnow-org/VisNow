@@ -42,6 +42,7 @@
 package org.visnow.vn.lib.utils;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.logging.Level;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
 
@@ -102,7 +103,41 @@ public class SwingInstancer
             SwingUtilities.invokeLater(r);
         }
 
-    }    
+    }   
+    
+    /**
+     * Pseudo-asynchronously runs <code>task</code> in Swing dispatch thread but the calling thread is forced to wait.
+     * This solves the problem of waiting for completion of an asynchronous Swing task.
+     * <p>
+     * @param monitor object on which the task is synchronized 
+     * @param task Runnable to be called
+     */
+    public static void swingRunWithAsyncWait(Object monitor, Runnable task)
+    {
+        if (SwingUtilities.isEventDispatchThread()) {
+            task.run();
+        } else {
+            Runnable syncedTask = new Runnable() {
+                @Override
+                public void run() {
+                    task.run();
+                    synchronized(monitor) {
+                        monitor.notify();
+                    }
+                }
+            };
+            SwingUtilities.invokeLater(syncedTask);
+            synchronized(monitor) {
+                try {
+                    monitor.wait();
+                } catch (InterruptedException ex) {
+                    LOGGER.warn("", ex);
+                }
+            }
+            
+        }
+
+    }
     
     private SwingInstancer()
     {
