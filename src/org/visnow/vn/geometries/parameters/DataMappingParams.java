@@ -232,7 +232,7 @@ public class DataMappingParams
         dataContainerSchema = this.nodeDataSchema = nodeDataSchema;
         updateContainer();
         if (gui != null)
-            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+            SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                     cellDataSchema != null && !cellDataSchema.isEmpty());
             });
@@ -243,7 +243,7 @@ public class DataMappingParams
         this.cellData = cellData;
         cellDataSchema = cellData.getSchema();
         if (gui != null)
-            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+            SwingInstancer.swingRunLater(() ->{
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                     cellDataSchema != null && !cellDataSchema.isEmpty());
             });
@@ -253,7 +253,7 @@ public class DataMappingParams
     {
         this.cellDataSchema = cellDataSchema;
         if (gui != null)
-            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+            SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                     cellDataSchema != null && !cellDataSchema.isEmpty());
             });
@@ -273,7 +273,7 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() > -1);
         if (gui != null)
-            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+            SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                     cellDataSchema != null && !cellDataSchema.isEmpty());
             });
@@ -292,7 +292,7 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() > -1);
         if (gui != null)
-            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+            SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                         cellDataSchema != null && !cellDataSchema.isEmpty());
             });         
@@ -309,7 +309,7 @@ public class DataMappingParams
                                             colorMapModification == NO_MAP_MODIFICATION &&
                                             colorMap0.getDataComponentIndex() >= 0);
         if (gui != null)
-            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+            SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                                     cellDataSchema != null && !cellDataSchema.isEmpty());
             });
@@ -353,11 +353,12 @@ public class DataMappingParams
             DataArraySchema bSchema = dataContainerSchema.getComponentSchema(col[2]);
             blueParams.setDataComponent(col[2],  (float)bSchema.getPhysMinValue(), (float)bSchema.getPhysMaxValue() );
             if (gui != null)
-                SwingInstancer.swingRunWithAsyncWait(this, () -> {
+                SwingInstancer.swingRunLater(() -> {
                     gui.panelsUpdateMappingTypeSelection(MappingType.RGB);
+                    setActive(true);
                 });
         }
-        else
+        else {
             for (int i = 0; i < cNames.length; i++)
                 if (cNames[i].toLowerCase().contains("gray") || cNames[i].toLowerCase().contains("grey")) {
                     colorMode = COLORMAPPED;
@@ -365,7 +366,9 @@ public class DataMappingParams
                     colorMap0.getComponentRange().setComponentSchema(i);
                     colorMap0.getComponentRange().setLowUp(0, 255);
                 }
-        setActive(true);
+            setActive(true);
+        }
+        
     }
 
     public String[] valuesToStringArray()
@@ -456,10 +459,10 @@ public class DataMappingParams
             }
         }
         if (gui != null)
-            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+            SwingInstancer.swingRunLater(() -> {
                 gui.updateDataValuesFromParams(); 
+                active = true;
             });
-        active = true;
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
@@ -483,7 +486,7 @@ public class DataMappingParams
         colorMapModification = src.colorMapModification;
         colorMode = src.colorMode;
         if (gui != null) 
-            SwingInstancer.swingRunWithAsyncWait(this, () -> {
+            SwingInstancer.swingRunLater(() -> {
                 gui.updateDataValuesFromParams();
             });
         active = true;

@@ -79,8 +79,7 @@ public class Viewer3D extends ModuleCore
      */
     public Viewer3D()
     {
-        System.out.println("Viewer3D called from thread: "+Thread.currentThread().getName());
-        SwingInstancer.swingRunWithAsyncWait(this, () -> {
+        SwingInstancer.swingRunAndWait(() -> {
             ui = new GUI();
             ui.setViewerModule(Viewer3D.this);
             window = new Display3DFrame();
