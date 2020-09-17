@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,10 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
+import java.util.Arrays;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
@@ -67,6 +68,7 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -92,14 +94,16 @@ class SectionModel
     Field outField;
     FileSectionSchema sectionSchema;
     float time = 0;
-    long nData = 1;
-    int nItems; //number of items to be read for each node
+    long  nData = 1;
+    int   nItems; //number of items to be read for each node
     /**
      *
      */
     int[] cindex;
     int[] comps;
     int[] coords;
+    double[] minVals;
+    double[] maxVals;
     /**
      * offset of the (first) item from the beginning of data series
      * in bytes for binary files
@@ -125,10 +129,10 @@ class SectionModel
     DoubleLargeArray[]       dblArrs;
     StringLargeArray[]       strArrs;
     ComplexFloatLargeArray[] cplxArrs;
-    DataElementIOSchema[] schemas;
+    DataElementIOSchema[]    schemas;
     long[] ind;
 
-    SectionModel(FileSectionSchema sectionSchema, Field outField, float time)
+    SectionModel(FileSectionSchema sectionSchema, Field outField, float time) throws VNIOException
     {
         this.sectionSchema = sectionSchema;
         nItems = 0;
@@ -138,10 +142,8 @@ class SectionModel
             long k = sectionSchema.getComponent(sectionSchemaCompIndex).getnData();
             if (nData == -1)
                 nData = k;
-            if (nData != k) {
-                LOGGER.info("all data items in a file section must have the same number of items");
-                return;
-            }
+            if (nData != k)
+                throw new VNIOException("all data specified in a file saction must have the same number of elements", sectionSchema.getHeaderFile(), sectionSchema.getHeaderLine());
             if (sectionSchema.getComponent(sectionSchemaCompIndex) instanceof IntArrayIOSchema) {
                 IntArrayIOSchema iArr = (IntArrayIOSchema) sectionSchema.getComponent(sectionSchemaCompIndex);
                 cindex[sectionSchemaCompIndex] = nItems;
@@ -186,6 +188,10 @@ class SectionModel
         types = new DataArrayType[nItems];
         vlens = new int[nItems];
         ind = new long[nItems];
+        minVals = new double[nItems];
+        maxVals = new double[nItems];
+        Arrays.fill(minVals, Double.NEGATIVE_INFINITY);
+        Arrays.fill(maxVals, Double.POSITIVE_INFINITY);
         boolArrs =  new LogicLargeArray[nItems];
         byteArrs =  new UnsignedByteLargeArray[nItems];
         shortArrs = new ShortLargeArray[nItems];
@@ -326,7 +332,7 @@ class SectionModel
         }
     }
 
-    SectionModel(FileSectionSchema sectionSchema, Field outField)
+    SectionModel(FileSectionSchema sectionSchema, Field outField) throws VNIOException
     {
         this(sectionSchema, outField, 0);
     }

@@ -236,14 +236,15 @@ public class ReadFile
                 inStream.close();
             if (reader != null)
                 reader.close();
-
+        } catch (VNIOException e) {
+            throw  e;
         } catch (FileNotFoundException e) {
             throw new VNIOException("cannot open " + filePath, "", -1);
         } catch (IOException e) {
             if (reader != null)
-                throw new VNIOException("error in " + filePath, "", reader.getLineNumber());
+                throw new VNIOException("error" + filePath, "", reader.getLineNumber());
             if (inStream != null)
-                throw new VNIOException("error in data file " + filePath, "", -1);
+                throw new VNIOException("error" + filePath, "", -1);
         }
     }
 }

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
@@ -56,6 +56,8 @@ public class FileSectionSchema extends FilePartSchema
         0, 1, 2, 4, 4, 8, 8
     };
 
+    protected String headerFile= "";
+    protected int headerLine = 0;
     protected int stride;
     protected Vector<DataElementIOSchema> components;
     protected boolean simpleComponent = false;
@@ -64,8 +66,10 @@ public class FileSectionSchema extends FilePartSchema
     protected int[][] tile;
     protected long tileSize = -1;
 
-    public FileSectionSchema(int stride, Vector<DataElementIOSchema> components, int[] vlens, boolean binary)
+    public FileSectionSchema(String headerFile, int headerLine, int stride, Vector<DataElementIOSchema> components, int[] vlens, boolean binary)
     {
+        this.headerFile = headerFile;
+        this.headerLine = headerLine;
         this.stride = stride;
         this.components = components;
         if (components != null && !components.isEmpty()) {
@@ -262,6 +266,16 @@ public class FileSectionSchema extends FilePartSchema
     public void setComponent(int component)
     {
         this.component = component;
+    }
+
+    public String getHeaderFile()
+    {
+        return headerFile;
+    }
+
+    public int getHeaderLine()
+    {
+        return headerLine;
     }
 
     /**

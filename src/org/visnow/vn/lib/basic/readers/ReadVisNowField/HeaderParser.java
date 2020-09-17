@@ -173,7 +173,6 @@ abstract public class HeaderParser
         result.clear();
         for (String entry : entries) {
             String[] res = entry.split("[=\\s]+");
-//            res[0] = res[0].toLowerCase();
             for (int i = 0; i < res.length; i++)
                 if (res[i].startsWith("__"))
                     try {
@@ -248,7 +247,7 @@ abstract public class HeaderParser
         Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
         if (result == ParseResult.ERROR)
-            throw new VNIOException("bad keyword in ", fileName, r.getLineNumber());
+            throw new VNIOException("bad keyword", fileName, r.getLineNumber());
         if (result != ParseResult.ACCEPTED)
             return null;
         String name = res.get(0)[1];
@@ -263,7 +262,7 @@ abstract public class HeaderParser
                     }
         }
         if (type == DataArrayType.FIELD_DATA_UNKNOWN)
-            throw new VNIOException("data type specification missing ", fileName, lineNumber);
+            throw new VNIOException("data type specification missing", fileName, lineNumber);
         String unit = "";
         int veclen = 1;
         int[] dims = new int[]{1};
@@ -279,8 +278,10 @@ abstract public class HeaderParser
             dims[0] = -1;
             symmetric = true;
             try {
-                if (strings[0].startsWith("vec") || strings[0].startsWith("vlen") && strings.length > 1)
+                if (strings[0].startsWith("vec") || strings[0].startsWith("vlen") && strings.length > 1) {
                     veclen = Integer.parseInt(strings[1]);
+                    continue;
+                }
                 if (strings[0].startsWith("arr") && strings.length > 1) {
                     int d = strings.length - 1;
                     if (strings[1].startsWith("sym") && d >= 2) {
@@ -297,19 +298,25 @@ abstract public class HeaderParser
                         }
                         veclen = vl;
                     }
+                    continue;
                 }
 
-                if (strings[0].startsWith("unit") && strings.length > 1)
+                if (strings[0].startsWith("unit") && strings.length > 1) {
                     unit = strings[1].trim();
+                    continue;
+                }
                 if (strings[0].startsWith("type") && strings.length > 1) {
-                    String val = strings[1].toLowerCase();
+                    String val = res.get(0)[2].toLowerCase();
+                    type = FIELD_DATA_UNKNOWN;
                     parse:
                     for (DataArrayType allowed : ALLOWED_TYPES)
                         for (String item : allowed.getNameAnalogies())
-                            if (res.get(0)[2].startsWith(item)) {
+                            if (val.startsWith(item)) {
                                 type = allowed;
                                 break parse;
-                            }
+                    }
+                    if (type == FIELD_DATA_UNKNOWN)
+                        throw new VNIOException("bad component type", fileName, lineNumber);
                 }
                 if (strings[0].startsWith("user:")) {
                     userData = strings[0].substring(5).split(";");
@@ -320,25 +327,31 @@ abstract public class HeaderParser
                                 userData[j] = stringsInLine[k];
                             } catch (NumberFormatException e) {
                             }
+                    continue;
                 }
                 if ((strings[0].startsWith("preferred_phys_min") || strings[0].startsWith("phys_min")) && strings.length > 1) {
                     isPreferredPhysMin = true;
                     preferredPhysMin = Double.parseDouble(strings[1]);
+                    continue;
                 }
                 if ((strings[0].startsWith("preferred_phys_max") || strings[0].startsWith("phys_max")) && strings.length > 1) {
                     isPreferredPhysMax = true;
                     preferredPhysMax = Double.parseDouble(strings[1]);
+                    continue;
                 }
                 if ((strings[0].startsWith("preferred_min") || strings[0].startsWith("min")) && strings.length > 1) {
                     isPreferredMin = true;
                     preferredMin = Double.parseDouble(strings[1]);
+                    continue;
                 }
                 if ((strings[0].startsWith("preferred_max") || strings[0].startsWith("max"))&& strings.length > 1) {
                     isPreferredMax = true;
                     preferredMax = Double.parseDouble(strings[1]);
+                    continue;
                 }
+                throw new VNIOException("bad keyword", fileName, lineNumber);
             } catch (NumberFormatException e) {
-                throw new VNIOException("bad number in ", fileName, lineNumber);
+                throw new VNIOException("bad number", fileName, lineNumber);
             }
         }
 
@@ -449,12 +462,11 @@ abstract public class HeaderParser
         }
         if (stride == -1)
             stride = cOffset;
-        FileSectionSchema secSchema;
-        secSchema = new FileSectionSchema(stride, compSchemas,
-                                          compSchemas.isEmpty() ? null : vlens,
-                                          fileType == DataFileSchema.BINARY ||
-                                          fileType == DataFileSchema.BIG_ENDIAN ||
-                                          fileType == DataFileSchema.LITTLE_ENDIAN);
+        FileSectionSchema secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas,
+                                                            compSchemas.isEmpty() ? null : vlens,
+                                                            fileType == DataFileSchema.BINARY ||
+                                                            fileType == DataFileSchema.BIG_ENDIAN ||
+                                                            fileType == DataFileSchema.LITTLE_ENDIAN);
         if (tile != null)
             secSchema.setTile(tile);
         return secSchema;
@@ -480,7 +492,7 @@ abstract public class HeaderParser
             switch (result) {
                 case ACCEPTED:
                     if (res.get(0).length < 3)
-                        throw new VNIOException("bad data file entry ", fileName, r.getLineNumber());
+                        throw new VNIOException("bad data file entry: no file type specified ", fileName, r.getLineNumber());
                     String[] strings = res.get(0);
                     name = strings[1];
                     int baseType = -1;

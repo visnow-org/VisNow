@@ -52,6 +52,8 @@ import org.visnow.jlargearrays.DoubleLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
+import static org.visnow.jscic.dataarrays.DataArrayType.FIELD_DATA_DOUBLE;
+import static org.visnow.jscic.dataarrays.DataArrayType.FIELD_DATA_FLOAT;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.utils.io.FileIOUtils;
 import org.visnow.vn.lib.utils.io.VNIOException;
@@ -131,27 +133,18 @@ public class ReadASCIIFixedColumnSectionData
                     }
                 }
             }
-            for (int l = 0; l < nComps; l++) {
-                switch (types[l]) {
-                    case FIELD_DATA_FLOAT:
-                        if (!FloatingPointUtils.processNaNs(floatArrs[l], FloatingPointUtils.defaultNanAction, FloatingPointUtils.defaultInfinityAction)) {
-                            throw new IOException("dataset contains NaN, Float.POSITIVE_INFINITY or Float.NEGATIVE_INFINITY elements");
-                        }
-                        break;
-                    case FIELD_DATA_DOUBLE:
-                        if (!FloatingPointUtils.processNaNs(dblArrs[l], FloatingPointUtils.defaultNanAction, FloatingPointUtils.defaultInfinityAction)) {
-                            throw new IOException("dataset contains NaN, Double.POSITIVE_INFINITY or Double.NEGATIVE_INFINITY elements");
-                        }
-                        break;
-                }
-            }
+            for (int l = 0; l < nComps; l++)
+                if ((types[l] == FIELD_DATA_FLOAT || types[l] == FIELD_DATA_DOUBLE) &&
+                    !FloatingPointUtils.processNaNs(floatArrs[l], FloatingPointUtils.defaultNanAction, FloatingPointUtils.defaultInfinityAction))
+                    throw new VNIOException("dataset contains NaN, Float.POSITIVE_INFINITY or Float.NEGATIVE_INFINITY elements",
+                    filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
             return 0;
         } catch (ArrayIndexOutOfBoundsException e) {
-            throw new VNIOException("error in data file: line too short " + filePath, filePath, reader.getLineNumber());
+            throw new VNIOException("error in data file: line too short ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         } catch (NumberFormatException e) {
-            throw new VNIOException("error in data file: bad number format " + filePath, filePath, reader.getLineNumber());
+            throw new VNIOException("error in data file: bad number format ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         } catch (IOException e) {
-            throw new VNIOException("error in data file " + filePath, filePath, reader.getLineNumber());
+            throw new VNIOException("error in data file ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         }
 
     }

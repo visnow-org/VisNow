@@ -205,7 +205,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 return;
             } catch (ClassNotFoundException ex) {
                 try (ObjectInputStream ois = substituteOISClassNames(new BufferedInputStream(new FileInputStream(fileName)),
-                                                                     "org.visnow",
+                                                                     "pl.edu.icm",
                                                                      "org.visnow")) {
                     outField = (Field) ois.readObject();
                     ois.close();
@@ -262,7 +262,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                             da.recomputeStatistics();
                 }
             } catch (VNIOException e) {
-                FileErrorFrame.display(e.text, e.fname, e.lineNumber, e);
+                FileErrorFrame.display(e);
                 outputNullField();
                 return;
             }

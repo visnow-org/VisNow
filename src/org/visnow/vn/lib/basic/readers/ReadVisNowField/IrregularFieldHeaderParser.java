@@ -262,7 +262,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                     case EOF:
                         throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break user_extent_loop;
+                        throw new VNIOException("invalid line ", fileName, r.getLineNumber());
                     case BREAK:
                         break user_extent_loop;
                     default:
@@ -435,7 +435,6 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 }
             }
         }
-        LOGGER.info("warning: no proper component name in line: ");
         throw new VNIOException("can not find data item (component, cell array data etc: " + elementName, fileName, r.getLineNumber());
     }
 

@@ -54,7 +54,6 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.StringLargeArray;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.utils.StringUtils;
 import org.visnow.vn.lib.utils.io.FileIOUtils;
@@ -70,12 +69,12 @@ public class ReadASCIIColumnSectionData
     public static int readSectionData(SectionModel model, LineNumberReader reader, String filePath, String decimalSep, String entrySep)
             throws VNIOException
     {
-        int nComps = model.nItems;
-        int nNodes = (int)model.nData;
-        int[] offsets = model.offsets;
-        DataArrayType[] types = model.types;
-        int[] vlens = model.vlens;
-        long[] ind = model.ind;
+        int nComps =                        model.nItems;
+        int nNodes =                   (int)model.nData;
+        int[] offsets =                     model.offsets;
+        DataArrayType[] types =             model.types;
+        int[] vlens =                       model.vlens;
+        long[] ind =                        model.ind;
         LogicLargeArray[] boolArrs =        model.boolArrs;
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
         ShortLargeArray[] shortArrs =       model.shortArrs;
@@ -84,7 +83,7 @@ public class ReadASCIIColumnSectionData
         DoubleLargeArray[] dblArrs =        model.dblArrs;
         ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
         StringLargeArray[] strArrs =        model.strArrs;
-        FileSectionSchema schema = model.sectionSchema;
+        FileSectionSchema schema =          model.sectionSchema;
         try {
             String line = "";
             String sep = entrySep;
@@ -143,11 +142,11 @@ public class ReadASCIIColumnSectionData
             return 0;
 
         } catch (ArrayIndexOutOfBoundsException e) {
-            throw new VNIOException("error in data file: line too short " + filePath, filePath, reader.getLineNumber());
+            throw new VNIOException("error in data file: line too short ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         } catch (NumberFormatException e) {
-            throw new VNIOException("error in data file: bad number format " + filePath, filePath, reader.getLineNumber());
+            throw new VNIOException("error in data file: bad number format ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         } catch (IOException e) {
-            throw new VNIOException("error in data file " + filePath, filePath, reader.getLineNumber());
+            throw new VNIOException("error in data file ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         }
     }
 }

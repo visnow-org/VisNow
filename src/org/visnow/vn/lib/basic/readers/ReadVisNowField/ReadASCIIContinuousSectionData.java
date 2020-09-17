@@ -43,6 +43,7 @@
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.util.Locale;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
@@ -128,8 +129,12 @@ public class ReadASCIIContinuousSectionData
                 }
             }
             return 0;
-        } catch (Exception e) {
-            throw new VNIOException("error in data file " + filePath, filePath, 0);
+        }
+        catch (NoSuchElementException e) {
+            throw new VNIOException("premature end of file ", filePath, 0, model.sectionSchema.getHeaderFile(), model.sectionSchema.getHeaderLine());
+        }
+        catch (Exception e) {
+            throw new VNIOException("error in data file ", filePath, 0, model.sectionSchema.getHeaderFile(), model.sectionSchema.getHeaderLine());
         }
     }
 }

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
@@ -53,9 +53,9 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
 import static org.visnow.vn.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -64,7 +64,7 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 public class ReadBinarySectionData
 {
 
-    public static int readSectionData(SectionModel model, ImageInputStream inStream, String filePath)
+    public static int readSectionData(SectionModel model, ImageInputStream inStream, String filePath) throws VNIOException
     {
         int nComps = model.nItems;
         long nNodes = model.nData;
@@ -230,8 +230,7 @@ public class ReadBinarySectionData
                     }
                 }
         } catch (IOException e) {
-            FileErrorFrame.display("error in data file: line too short " + filePath, filePath, -1, e);
-            return 1;
+            throw new VNIOException("error in data file ", filePath, -1, schema.getHeaderFile(), schema.getHeaderLine());
         }
         return 0;
     }

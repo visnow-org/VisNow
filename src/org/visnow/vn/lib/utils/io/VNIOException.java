@@ -50,6 +50,8 @@ public class VNIOException extends Exception
     public final String text;
     public final  String fname;
     public final  int lineNumber;
+    public String vnfName = "";
+    public int vnfLineNumber = -1;
 
     public VNIOException(String text, String fname, int lineNumber)
     {
@@ -57,4 +59,14 @@ public class VNIOException extends Exception
         this.fname = fname;
         this.lineNumber = lineNumber;
     }
+
+    public VNIOException(String text, String fname, int lineNumber, String vnfName, int vnfLineNumber)
+    {
+        this.text = text;
+        this.fname = fname;
+        this.lineNumber = lineNumber;
+        this.vnfName = vnfName;
+        this.vnfLineNumber = vnfLineNumber;
+    }
+
 }

@@ -137,12 +137,12 @@ public class RegularFieldHeaderParser extends HeaderParser
                 case ERROR:
                     throw new VNIOException("bad field file ", fileName, r.getLineNumber());
                 case BREAK:
-                    throw new VNIOException("no field description line ", fileName, r.getLineNumber());
+                    throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
                 default:
                     break;
             }
             if (regularField == null)
-                throw new VNIOException("no dimension specification in the description line ", fileName, r.getLineNumber());
+                throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
             if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
@@ -300,7 +300,6 @@ public class RegularFieldHeaderParser extends HeaderParser
     {
         int stride = -1;
         int[][] tile = null;
-        String separator = "";
         int cOffset = 0;
         Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
 
@@ -308,8 +307,6 @@ public class RegularFieldHeaderParser extends HeaderParser
             String[] strings = tokens.get(i);
             if (strings[0].startsWith("stride") && strings.length > 1)
                 stride = Integer.parseInt(strings[1]);
-            else if (strings[0].startsWith("separator") && strings.length > 1)
-                separator = strings[1];
             else if (strings[0].startsWith("tile"))
                 try {
                     tile = new int[regularField.getDims().length][3];
@@ -342,10 +339,10 @@ public class RegularFieldHeaderParser extends HeaderParser
             stride = cOffset;
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null,
+            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, null,
                             (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
         else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens,
+            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, vlens,
                             (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
         if (tile != null)
             secSchema.setTile(tile);
