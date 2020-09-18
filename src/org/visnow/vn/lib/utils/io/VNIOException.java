@@ -42,6 +42,10 @@
 package org.visnow.vn.lib.utils.io;
 
 /**
+ * This exception contains all data necessary to locate an error in vnf data. It is intended to be thrown
+ * all the way up to the calling module level and then handled by displaying FileErrorFrame
+ * and silent finalizing the module execution with null outputs. Since the FileErrorFrame allows
+ * to edit offending files the user can fix them and reread the .vnf file.
  *
  * @author know
  */
@@ -53,13 +57,26 @@ public class VNIOException extends Exception
     public String vnfName = "";
     public int vnfLineNumber = -1;
 
+/**
+ * The constructor to be used if the error has been detected when parsing .vnf or when reading a binary file
+ * @param text        error description
+ * @param fname       name of the offending file (.vnf)
+ * @param lineNumber  location of the error (-1 when error has been detected in a binary file)
+ */
     public VNIOException(String text, String fname, int lineNumber)
     {
         this.text = text;
         this.fname = fname;
         this.lineNumber = lineNumber;
     }
-
+/**
+ * The constructor to be used if the error has been detected when reading a text file
+ * @param text             error description
+ * @param fname            name of the offending file
+ * @param lineNumber       location of the error
+ * @param vnfName          name of the .vnf file
+ * @param vnfLineNumber    line containing the offending file section description
+ */
     public VNIOException(String text, String fname, int lineNumber, String vnfName, int vnfLineNumber)
     {
         this.text = text;

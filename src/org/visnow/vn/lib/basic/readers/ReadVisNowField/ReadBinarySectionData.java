@@ -80,6 +80,7 @@ public class ReadBinarySectionData
         DoubleLargeArray[] dblArrs =        model.dblArrs;
         ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
         FileSectionSchema schema = model.sectionSchema;
+        long length = 0;
         try {
             if (schema.getComponents().isEmpty())
                 return 0;
@@ -90,7 +91,6 @@ public class ReadBinarySectionData
                         long bufferlen = (int)Math.min(boolArrs[0].length(), 1 << 27);
                         byte[] buffer = new byte[(int)bufferlen];
                         int iters = boolArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)boolArrs[0].length() / (double)bufferlen);
-                        long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
                                 length = boolArrs[0].length() - i*bufferlen;
                             inStream.readFully(buffer, 0, (int)length);
@@ -106,7 +106,6 @@ public class ReadBinarySectionData
                         long bufferlen = (int)Math.min(byteArrs[0].length(), 1 << 27);
                         byte[] buffer = new byte[(int)bufferlen];
                         int iters = byteArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)byteArrs[0].length() / (double)bufferlen);
-                        long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
                                 length = byteArrs[0].length() - i*bufferlen;
                             inStream.readFully(buffer, 0, (int)length);
@@ -119,7 +118,6 @@ public class ReadBinarySectionData
                         long bufferlen = (int)Math.min(shortArrs[0].length(), 1 << 27);
                         short[] buffer = new short[(int)bufferlen];
                         int iters = shortArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)shortArrs[0].length() / (double)bufferlen);
-                        long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
                                 length = shortArrs[0].length() - i*bufferlen;
                             inStream.readFully(buffer, 0, (int)length);
@@ -132,7 +130,6 @@ public class ReadBinarySectionData
                         long bufferlen = (int)Math.min(intArrs[0].length(), 1 << 27);
                         int[] buffer = new int[(int)bufferlen];
                         int iters = intArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)intArrs[0].length() / (double)bufferlen);
-                        long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
                             if(i == iters - 1)
                                 length = intArrs[0].length() - i*bufferlen;
@@ -146,7 +143,6 @@ public class ReadBinarySectionData
                         long bufferlen = (int)Math.min(floatArrs[0].length(), 1 << 27);
                         float[] buffer = new float[(int)bufferlen];
                         int iters = floatArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)floatArrs[0].length() / (double)bufferlen);
-                        long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
                             if(i == iters - 1)
                                 length = floatArrs[0].length() - i*bufferlen;
@@ -160,7 +156,6 @@ public class ReadBinarySectionData
                         long bufferlen = (int)Math.min(dblArrs[0].length(), 1 << 27);
                         double[] buffer = new double[(int)bufferlen];
                         int iters = dblArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)dblArrs[0].length() / (double)bufferlen);
-                        long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
                             if(i == iters - 1)
                                 length = dblArrs[0].length() - i*bufferlen;
@@ -174,7 +169,6 @@ public class ReadBinarySectionData
                         long bufferlen = (int)Math.min(cplxArrs[0].length(), 1 << 27);
                         float[] buffer = new float[(int)bufferlen];
                         int iters = cplxArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)cplxArrs[0].length() / (double)bufferlen);
-                        long length = bufferlen;
                         for (int i = 0; i < iters; i++) {
                             if(i == iters - 1)
                                 length = cplxArrs[0].length() - i*bufferlen;

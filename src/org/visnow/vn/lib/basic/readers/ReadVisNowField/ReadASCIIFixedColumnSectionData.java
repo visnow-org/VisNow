@@ -83,12 +83,11 @@ public class ReadASCIIFixedColumnSectionData
         DoubleLargeArray[] dblArrs = model.dblArrs;
         FileSectionSchema schema = model.sectionSchema;
         try {
-            String line = "";
             if (schema.getComponents().isEmpty()) {
                 return 0;
             }
             for (int k = 0; k < nNodes; k++) {
-                line = FileIOUtils.nextLine(reader, false, false);
+                String line = FileIOUtils.nextLine(reader, false, false);
                 if (line == null) {
                     return 1;
                 }
