@@ -150,7 +150,6 @@ public class FileErrorFrame extends javax.swing.JFrame
     private FileErrorFrame(String text, String fname, int lineNumber, Exception e)
     {
         initComponents();
-        editPane.setLineWrap(false);
         errorLabel.setText(lineNumber < 0 ? text : text + " in " + fname + ", line " + lineNumber);
         this.fname = fname;
         this.lineNumber = lineNumber;
@@ -160,11 +159,9 @@ public class FileErrorFrame extends javax.swing.JFrame
             exceptionTextArea.setText(sw.toString());
         }
         if (lineNumber >= 0)
-            editFile(fname, lineNumber, editPane);
+            badFilePanel.setDataFromFile(fname, lineNumber);
         setVisible(true);
-        if (lineNumber >= 0)
-           centerLineInScrollPane(editPane);
-        badFilePane.setVisible(lineNumber >= 0);
+        badFilePanel.setVisible(lineNumber >= 0);
         exceptionPane.setVisible(e != null);
     }
 
@@ -178,8 +175,6 @@ public class FileErrorFrame extends javax.swing.JFrame
         this.vnfName = e.vnfName;
         this.vnfLineNumber = e.vnfLineNumber;
         initComponents();
-        editPane.setLineWrap(false);
-        editPane1.setLineWrap(false);
         errorLabel.setText(e.lineNumber < 0    ? e.text :
                            e.vnfLineNumber < 0 ? e.text + " in " + fname + ", line " + lineNumber :
                                                  e.text + " in " + fname + ", line " + lineNumber + " from " + vnfName + ", line " + vnfLineNumber );
@@ -189,16 +184,12 @@ public class FileErrorFrame extends javax.swing.JFrame
             exceptionTextArea.setText(sw.toString());
         }
         if (lineNumber >= 0)
-            editFile(e.fname, lineNumber, editPane);
+            badFilePanel.setDataFromFile(fname, lineNumber);
         if (vnfLineNumber >= 0)
-            editFile(e.vnfName, vnfLineNumber, editPane1);
+            vnfFilePanel.setDataFromFile(vnfName, vnfLineNumber);
         setVisible(true);
-        if (lineNumber >= 0)
-            centerLineInScrollPane(editPane);
-        if (vnfLineNumber >= 0)
-            centerLineInScrollPane(editPane1);
-        badFilePane.setVisible(lineNumber >= 0);
-        vnfFilePane.setVisible(vnfLineNumber >= 0);
+        badFilePanel.setVisible(lineNumber >= 0);
+        vnfFilePanel.setVisible(vnfLineNumber >= 0);
     }
 
     /**
@@ -210,34 +201,17 @@ public class FileErrorFrame extends javax.swing.JFrame
     private void initComponents()
     {
 
-        jScrollPane3 = new javax.swing.JScrollPane();
-        fileLinesList = new javax.swing.JList();
         errorLabel = new javax.swing.JLabel();
         jTabbedPane1 = new javax.swing.JTabbedPane();
-        badFilePane = new javax.swing.JScrollPane();
-        editPane = new javax.swing.JTextArea();
-        vnfFilePane = new javax.swing.JScrollPane();
-        editPane1 = new javax.swing.JTextArea();
+        badFilePanel = new org.visnow.vn.gui.widgets.EditorPanel();
+        vnfFilePanel = new org.visnow.vn.gui.widgets.EditorPanel();
         exceptionPane = new javax.swing.JScrollPane();
         exceptionTextArea = new javax.swing.JTextArea();
         jPanel1 = new javax.swing.JPanel();
         editButton = new javax.swing.JButton();
         okButton = new javax.swing.JButton();
 
-        fileLinesList.setBackground(new java.awt.Color(231, 228, 228));
-        fileLinesList.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        fileLinesList.setFont(new java.awt.Font("DialogInput", 0, 12)); // NOI18N
-        fileLinesList.setModel(new javax.swing.AbstractListModel()
-        {
-            String[] strings = { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" };
-            public int getSize() { return strings.length; }
-            public Object getElementAt(int i) { return strings[i]; }
-        });
-        fileLinesList.setFixedCellHeight(15);
-        jScrollPane3.setViewportView(fileLinesList);
-
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(805, 469));
         setSize(new java.awt.Dimension(805, 469));
 
         errorLabel.setFont(new java.awt.Font("Dialog", 1, 16)); // NOI18N
@@ -248,25 +222,8 @@ public class FileErrorFrame extends javax.swing.JFrame
         errorLabel.setPreferredSize(new java.awt.Dimension(30, 30));
         getContentPane().add(errorLabel, java.awt.BorderLayout.NORTH);
 
-        editPane.setColumns(100);
-        editPane.setFont(new java.awt.Font("DialogInput", 0, 14)); // NOI18N
-        editPane.setRows(20);
-        editPane.setCaretColor(new java.awt.Color(153, 0, 51));
-        editPane.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        badFilePane.setViewportView(editPane);
-
-        jTabbedPane1.addTab("offending file", badFilePane);
-
-        vnfFilePane.setOpaque(false);
-
-        editPane1.setColumns(100);
-        editPane1.setFont(new java.awt.Font("DialogInput", 0, 14)); // NOI18N
-        editPane1.setRows(20);
-        editPane1.setCaretColor(new java.awt.Color(153, 0, 51));
-        editPane1.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        vnfFilePane.setViewportView(editPane1);
-
-        jTabbedPane1.addTab(".vnf file", vnfFilePane);
+        jTabbedPane1.addTab("offending file", badFilePanel);
+        jTabbedPane1.addTab("vnfFile", vnfFilePanel);
 
         exceptionTextArea.setColumns(20);
         exceptionTextArea.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
@@ -326,77 +283,23 @@ public class FileErrorFrame extends javax.swing.JFrame
         return new int[] {startSelection, endSelection};
     }
 
-    /*
-	 *  Attempt to center the line containing the caret at the center of the
-	 *  scroll pane.
-	 *
-	 *  @param component the text component in the sroll pane
-     */
-    public static void centerLineInScrollPane(JTextComponent component)
-    {
-        Container container = SwingUtilities.getAncestorOfClass(JViewport.class, component);
-
-        if (container == null)
-            return;
-
-        try {
-            Rectangle r = component.modelToView(component.getCaretPosition());
-            JViewport viewport = (JViewport) container;
-            int extentHeight = viewport.getExtentSize().height;
-            int viewHeight = viewport.getViewSize().height;
-
-            int y = Math.max(0, r.y - ((extentHeight - r.height) / 2));
-            y = Math.min(y, viewHeight - extentHeight);
-
-            viewport.setViewPosition(new Point(0, y));
-        } catch (BadLocationException ble) {
-        }
-    }
-
-    private void editFile(String fname, int lineNumber, JTextArea editPane)
-    {
-        if (fname != null) {
-            try {
-                File inFile = new File(fname);
-                FileReader in = new FileReader(inFile);
-                char[] buffer = new char[(int)inFile.length()];
-                int n = in.read(buffer);
-                in.close();
-                int[] sel = computeCaretPosition(fname, lineNumber);
-                String txt = new String(buffer, 0, n);
-                editPane.setText(txt);
-                editPane.requestFocus();
-		editPane.setHighlighter(new MyHighlighter());
-		// The next line is important to avoid selection highlighting from interfering with custom paint
-		editPane.setSelectionColor(new Color(1.0f, 1.0f, 1.0f, 0.0f));
-		try
-		{
-                    editPane.getHighlighter().addHighlight(sel[0], sel[1], this.redPainter);
-		} catch (BadLocationException ble)
-		{
-                    System.err.println("Ignored in this example");
-		}
-                editPane.setCaretPosition(sel[0]);
-            } catch (Exception e) {
-            }
-        }
-    }
-
     private void editButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_editButtonActionPerformed
     {//GEN-HEADEREND:event_editButtonActionPerformed
         try
         {
-            PrintWriter w = new PrintWriter(fname);
-            w.print(editPane.getText());
-            w.close();
-            if (vnfName != null) {
-                w = new PrintWriter(vnfName);
-                w.print(editPane1.getText());
+            if (fname != null && !fname.isEmpty()) {
+                PrintWriter w = new PrintWriter(fname);
+                w.print(badFilePanel.getText());
+                w.close();
+            }
+            if (vnfName != null && !vnfName.isEmpty()) {
+                PrintWriter w = new PrintWriter(vnfName);
+                w.print(vnfFilePanel.getText());
                 w.close();
             }
         } catch (FileNotFoundException ex)
         {
-            java.util.logging.Logger.getLogger(FileErrorFrame.class.getName()).log(Level.SEVERE, vnfName + "not found", ex);
+            java.util.logging.Logger.getLogger(FileErrorFrame.class.getName()).log(Level.SEVERE, fname + " or " + vnfName + "not found", ex);
         }
         this.setVisible(false);
     }//GEN-LAST:event_editButtonActionPerformed
@@ -413,18 +316,14 @@ public class FileErrorFrame extends javax.swing.JFrame
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JScrollPane badFilePane;
+    private org.visnow.vn.gui.widgets.EditorPanel badFilePanel;
     private javax.swing.JButton editButton;
-    private javax.swing.JTextArea editPane;
-    private javax.swing.JTextArea editPane1;
     private javax.swing.JLabel errorLabel;
     private javax.swing.JScrollPane exceptionPane;
     private javax.swing.JTextArea exceptionTextArea;
-    private javax.swing.JList fileLinesList;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JButton okButton;
-    private javax.swing.JScrollPane vnfFilePane;
+    private org.visnow.vn.gui.widgets.EditorPanel vnfFilePanel;
     // End of variables declaration//GEN-END:variables
 }

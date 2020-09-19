@@ -138,6 +138,8 @@ class SectionModel
         nItems = 0;
         nData = -1;
         cindex = new int[sectionSchema.getNComponents()];
+        if (sectionSchema.getNComponents() > 5)
+            System.out.println("" + sectionSchema.getNComponents());
         for (int sectionSchemaCompIndex = 0; sectionSchemaCompIndex < sectionSchema.getNComponents(); sectionSchemaCompIndex++) {
             long k = sectionSchema.getComponent(sectionSchemaCompIndex).getnData();
             if (nData == -1)
@@ -308,25 +310,30 @@ class SectionModel
             if (sectionSchema.isSingleComponent())
                 nCoords = 1;
             for (int l = 0; l < nCoords; l++) {
-                schemas[modelComponentIndex + l] = schemas[modelComponentIndex];
-                comps[modelComponentIndex + l] = cmp;
-                types[modelComponentIndex + l] = deSchema.getType();
-                vlens[modelComponentIndex + l] = nCoords;
-                boolArrs[modelComponentIndex + l] =  boolArrs[modelComponentIndex];
-                byteArrs[modelComponentIndex + l] =  byteArrs[modelComponentIndex];
-                shortArrs[modelComponentIndex + l] = shortArrs[modelComponentIndex];
-                intArrs[modelComponentIndex + l] =   intArrs[modelComponentIndex];
-                floatArrs[modelComponentIndex + l] = floatArrs[modelComponentIndex];
-                dblArrs[modelComponentIndex + l] =   dblArrs[modelComponentIndex];
-                cplxArrs[modelComponentIndex + l] =  cplxArrs[modelComponentIndex];
-                strArrs[modelComponentIndex + l] =   strArrs[modelComponentIndex];
-                offsets[modelComponentIndex + l] =  deSchema.getOffsetFrom() + l;
-                offsets1[modelComponentIndex + l] = deSchema.getOffsetTo();
-                ind[modelComponentIndex + l] = l;
-                if (coord == -1 && !sectionSchema.isSingleComponent())
-                    coords[modelComponentIndex + l] = l;
-                else
-                    coords[modelComponentIndex + l] = coord;
+                try {
+                    schemas[modelComponentIndex + l] = schemas[modelComponentIndex];
+                    comps[modelComponentIndex + l] = cmp;
+                    types[modelComponentIndex + l] = deSchema.getType();
+                    vlens[modelComponentIndex + l] = nCoords;
+                    boolArrs[modelComponentIndex + l] =  boolArrs[modelComponentIndex];
+                    byteArrs[modelComponentIndex + l] =  byteArrs[modelComponentIndex];
+                    shortArrs[modelComponentIndex + l] = shortArrs[modelComponentIndex];
+                    intArrs[modelComponentIndex + l] =   intArrs[modelComponentIndex];
+                    floatArrs[modelComponentIndex + l] = floatArrs[modelComponentIndex];
+                    dblArrs[modelComponentIndex + l] =   dblArrs[modelComponentIndex];
+                    cplxArrs[modelComponentIndex + l] =  cplxArrs[modelComponentIndex];
+                    strArrs[modelComponentIndex + l] =   strArrs[modelComponentIndex];
+                    offsets[modelComponentIndex + l] =  deSchema.getOffsetFrom() + l;
+                    offsets1[modelComponentIndex + l] = deSchema.getOffsetTo();
+                    ind[modelComponentIndex + l] = l;
+                    if (coord == -1 && !sectionSchema.isSingleComponent())
+                        coords[modelComponentIndex + l] = l;
+                    else
+                        coords[modelComponentIndex + l] = coord;
+                } catch (Exception e) {
+                    throw new VNIOException("error in section model creation ",
+                                            sectionSchema.getHeaderFile(), sectionSchema.getHeaderLine());
+                }
             }
             modelComponentIndex += nCoords;
         }
