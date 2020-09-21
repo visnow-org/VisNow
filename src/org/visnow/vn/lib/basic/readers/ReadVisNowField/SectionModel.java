@@ -138,9 +138,9 @@ class SectionModel
         nItems = 0;
         nData = -1;
         cindex = new int[sectionSchema.getNComponents()];
-        if (sectionSchema.getNComponents() > 5)
-            System.out.println("" + sectionSchema.getNComponents());
         for (int sectionSchemaCompIndex = 0; sectionSchemaCompIndex < sectionSchema.getNComponents(); sectionSchemaCompIndex++) {
+            if (sectionSchemaCompIndex == sectionSchema.getNComponents()- 1 && sectionSchema.getNComponents() == 10)
+                System.out.println("" + sectionSchema.getNComponents());
             long k = sectionSchema.getComponent(sectionSchemaCompIndex).getnData();
             if (nData == -1)
                 nData = k;
@@ -172,7 +172,7 @@ class SectionModel
                     nItems += 1;
                 else {
                     if (comp.getComponent() < outField.getNComponents())
-                        nItems += outField.getComponent(comp.getComponent()).getVectorLength();
+                        nItems += comp.getVectorLength();
                     else if (comp.getCmpName().startsWith("coord"))
                         nItems += 3;
                     else
@@ -337,10 +337,5 @@ class SectionModel
             }
             modelComponentIndex += nCoords;
         }
-    }
-
-    SectionModel(FileSectionSchema sectionSchema, Field outField) throws VNIOException
-    {
-        this(sectionSchema, outField, 0);
     }
 }
