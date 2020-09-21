@@ -170,10 +170,10 @@ public class FileErrorFrame extends javax.swing.JFrame
      */
     private FileErrorFrame(VNIOException e)
     {
-        this.fname = e.fname;
-        this.lineNumber = e.lineNumber;
-        this.vnfName = e.vnfName;
-        this.vnfLineNumber = e.vnfLineNumber;
+        fname = e.fname;
+        lineNumber = e.lineNumber - 1;
+        vnfName = e.vnfName;
+        vnfLineNumber = e.vnfLineNumber - 1;
         initComponents();
         errorLabel.setText(e.lineNumber < 0    ? e.text :
                            e.vnfLineNumber < 0 ? e.text + " in " + fname + ", line " + lineNumber :
@@ -266,22 +266,6 @@ public class FileErrorFrame extends javax.swing.JFrame
     private void okButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_okButtonActionPerformed
         setVisible(false);
     }//GEN-LAST:event_okButtonActionPerformed
-
-    private int[] computeCaretPosition(String fname, int lineNumber)
-    {
-        int startSelection = 0, endSelection = 0;
-        try {
-            String line = "";
-            BufferedReader r = new BufferedReader(new FileReader(fname));
-            for (int i = 0; i < lineNumber - 1 && (line = r.readLine()) != null; i++)
-                startSelection += line.length() + 1;
-            if ((line = r.readLine()) != null)
-                endSelection = startSelection + line.length();
-            r.close();
-        } catch (IOException ex) {
-        }
-        return new int[] {startSelection, endSelection};
-    }
 
     private void editButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_editButtonActionPerformed
     {//GEN-HEADEREND:event_editButtonActionPerformed

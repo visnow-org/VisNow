@@ -228,7 +228,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                     return;
                 }
             } catch (VNIOException e) {
-                FileErrorFrame.display(e.text, e.fname, e.lineNumber, e);
+                FileErrorFrame.display(e);
                 outputNullField();
                 return;
             }catch (IOException e) {

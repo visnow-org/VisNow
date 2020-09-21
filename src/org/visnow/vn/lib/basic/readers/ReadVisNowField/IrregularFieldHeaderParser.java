@@ -226,7 +226,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 default:
                     break;
             }
-            if (irregularField.getNNodes() < 1) {
+            if (irregularField == null || irregularField.getNNodes() < 1) {
                 throw new VNIOException("no nodes count specified ", fileName, r.getLineNumber());
             }
             schema = new IrregularFieldIOSchema(irregularField, headerFile, fileName);
