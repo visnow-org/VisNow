@@ -31,11 +31,12 @@ public class EditorPanel extends javax.swing.JPanel
         int rowCount = editPane.getDocument().getDefaultRootElement().getElementCount();
         DefaultListModel model = new DefaultListModel();
         for (int i = 0; i < rowCount; i++)
-            if (i != lineNumber)
-                model.addElement(String.format("%6d  ", i));
-            else
-                model.addElement("<html><font color=#990000>" + String.format("%6d :", i) + "</font color></html>");
+//            if (i != lineNumber)
+                model.addElement(String.format("%6d ", i));
+//            else
+//                model.addElement("<html><body bgcolor=#ff8888>" + i + "    -> </html>");
         linesList.setModel(model);
+        linesList.setSelectedIndex(lineNumber);
         int y = (lineNumber - 6) * linesList.getFixedCellHeight();
         scrollPane.getViewport().setViewPosition(new java.awt.Point(0,Math.max(0, y)));
     }
@@ -97,6 +98,7 @@ public class EditorPanel extends javax.swing.JPanel
             public String getElementAt(int i) { return strings[i]; }
         });
         linesList.setFixedCellHeight(17);
+        linesList.setSelectionBackground(new java.awt.Color(255, 51, 51));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;

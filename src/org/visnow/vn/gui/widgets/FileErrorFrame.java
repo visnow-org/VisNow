@@ -42,23 +42,13 @@
 package org.visnow.vn.gui.widgets;
 
 import java.awt.Color;
-import java.awt.Container;
 import java.awt.Graphics;
 import java.awt.Insets;
-import java.awt.Point;
 import java.awt.Rectangle;
-import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.logging.Level;
-import javax.swing.JTextArea;
-import javax.swing.JViewport;
-import javax.swing.SwingUtilities;
-import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultHighlighter;
 import javax.swing.text.Highlighter;
 import javax.swing.text.JTextComponent;
@@ -297,6 +287,11 @@ public class FileErrorFrame extends javax.swing.JFrame
     public static void display(VNIOException e)
     {
         new FileErrorFrame(e);
+    }
+
+    public static void main(String[] args)
+    {
+        display("xxxx", "/home/know/.tcshrc", 5, null);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
