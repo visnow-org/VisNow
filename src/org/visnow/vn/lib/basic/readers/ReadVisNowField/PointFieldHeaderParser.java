@@ -163,7 +163,7 @@ public class PointFieldHeaderParser extends HeaderParser
                     case EOF:
                         throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break user_extent_loop;
+                        throw new VNIOException("bad keyword in user extents section ", fileName, r.getLineNumber());
                     case BREAK:
                         break user_extent_loop;
                     default:

@@ -533,7 +533,7 @@ abstract public class HeaderParser
                 case EOF:
                     return null;
                 case ERROR:
-                    return null;
+                     throw new VNIOException("bad keyword ", fileName, r.getLineNumber());
                 case BREAK:
                     throw new VNIOException("bad data file entry ", fileName, r.getLineNumber());
                 case UNKNOWN:

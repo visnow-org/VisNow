@@ -174,7 +174,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                     case EOF:
                         throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break extent_loop;
+                        throw new VNIOException("bad keyword in user extents section ", fileName, r.getLineNumber());
                     case BREAK:
                         break extent_loop;
                     default:
@@ -203,7 +203,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                     case EOF:
                         throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break affine_loop;
+                        throw new VNIOException("bad keyword in affine data section ", fileName, r.getLineNumber());
                     case BREAK:
                         break affine_loop;
                     default:
@@ -232,7 +232,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                     case EOF:
                         throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break user_extent_loop;
+                        throw new VNIOException("bad keyword in user extents section ", fileName, r.getLineNumber());
                     case BREAK:
                         break user_extent_loop;
                     default:
