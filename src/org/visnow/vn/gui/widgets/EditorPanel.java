@@ -4,6 +4,9 @@ package org.visnow.vn.gui.widgets;
 import java.io.File;
 import java.io.FileReader;
 import javax.swing.DefaultListModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.text.Element;
 
 /*
  * To change this license header, choose License Headers in Project Properties.
@@ -17,48 +20,38 @@ import javax.swing.DefaultListModel;
  */
 public class EditorPanel extends javax.swing.JPanel
 {
+    private int documentLength = -1;
+    private int lineNumber = -1;
+    class MyDocumentListener implements DocumentListener
+    {
+
+        @Override
+        public void insertUpdate(DocumentEvent e)
+        {
+            updateLineNumbers(e.getOffset(), 1);
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent e)
+        {
+            updateLineNumbers(e.getOffset(), -1);
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent e)
+        {
+            updateLineNumbers(e.getOffset(), 0);
+        }
+    }
+
+
     /**
      * Creates new form EditorPanel
      */
     public EditorPanel()
     {
         initComponents();
-    }
-
-    public void setData(String txt, int lineNumber)
-    {
-        editPane.setText(txt);
-        int rowCount = editPane.getDocument().getDefaultRootElement().getElementCount();
-        DefaultListModel model = new DefaultListModel();
-        for (int i = 0; i < rowCount; i++)
-//            if (i != lineNumber)
-                model.addElement(String.format("%6d ", i));
-//            else
-//                model.addElement("<html><body bgcolor=#ff8888>" + i + "    -> </html>");
-        linesList.setModel(model);
-        linesList.setSelectedIndex(lineNumber);
-        int y = (lineNumber - 6) * linesList.getFixedCellHeight();
-        scrollPane.getViewport().setViewPosition(new java.awt.Point(0,Math.max(0, y)));
-    }
-
-    public void setDataFromFile(String fname, int lineNumber)
-    {
-        if (fname != null) {
-            try {
-                File inFile = new File(fname);
-                FileReader in = new FileReader(inFile);
-                char[] buffer = new char[(int)inFile.length()];
-                int n = in.read(buffer);
-                in.close();
-                setData(new String(buffer, 0, n), lineNumber);
-            } catch (Exception e) {
-            }
-        }
-    }
-
-    public String getText()
-    {
-        return editPane.getText();
+        editPane.getDocument().addDocumentListener(new MyDocumentListener());
     }
 
     /**
@@ -111,6 +104,52 @@ public class EditorPanel extends javax.swing.JPanel
         add(scrollPane, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void updateLineNumbers(int changePosition, int mod)
+    {
+        Element txt = editPane.getDocument().getDefaultRootElement();
+        int len = txt.getElementCount();
+        if (len == documentLength)
+            return;
+        DefaultListModel model = new DefaultListModel();
+        for (int i = 0; i < len; i++)
+            model.addElement(String.format("%6d ", i));
+        linesList.setModel(model);
+        if (lineNumber >= 0) {
+            if (txt.getElementIndex(changePosition) < lineNumber)
+                lineNumber += mod * (len - documentLength);
+            linesList.setSelectedIndex(lineNumber);
+            int y = (lineNumber - 6) * linesList.getFixedCellHeight();
+            scrollPane.getViewport().setViewPosition(new java.awt.Point(0,Math.max(0, y)));
+        }
+        documentLength = len;
+    }
+
+    public void setData(String txt, int lineNumber)
+    {
+        this.lineNumber = lineNumber - 1;
+        editPane.setText(txt);
+        updateLineNumbers(0, 0);
+    }
+
+    public void setDataFromFile(String fname, int lineNumber)
+    {
+        if (fname != null) {
+            try {
+                File inFile = new File(fname);
+                FileReader in = new FileReader(inFile);
+                char[] buffer = new char[(int)inFile.length()];
+                int n = in.read(buffer);
+                in.close();
+                setData(new String(buffer, 0, n), lineNumber);
+            } catch (Exception e) {
+            }
+        }
+    }
+
+    public String getText()
+    {
+        return editPane.getText();
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextPane editPane;

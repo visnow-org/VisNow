@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.ComponentCalculator;
 
 import java.awt.BorderLayout;
@@ -84,7 +84,7 @@ import org.visnow.vn.system.swing.UIStyle;
  *
  * @author Bartosz Borucki (babor@icm.edu.pl), University of Warsaw, ICM
  * modified by:
- * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
+ * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM
  *
  */
 public class GUI extends javax.swing.JPanel
@@ -107,14 +107,14 @@ public class GUI extends javax.swing.JPanel
     private final String[] constantDescriptions;
     private final String[] constantSymbols;
     private String preamble = "";
-    
+
     private FileNameExtensionFilter vncFilter = new FileNameExtensionFilter("Component calculator program files (*.vnc)", "vnc", "VNC");
-    
+
     public enum FoldablePanel
     {
         Variables, Constants, Operators
     }
-      
+
     private String[] aliases;
     /**
      * Creates new form GUI
@@ -168,16 +168,16 @@ public class GUI extends javax.swing.JPanel
         b.setPreferredSize(new java.awt.Dimension(40, 16));
         operatorButtons.add(b);
         operatorsPanel.add(b);
-        
+
         constantDescriptions = new String[PhysicalConstants.values().length + 4];
         constantSymbols = new String[PhysicalConstants.values().length + 4];
         constantDescriptions[0] = "";
         constantDescriptions[1] = "";
-        constantDescriptions[2] = ""; 
+        constantDescriptions[2] = "";
         constantDescriptions[3] = ""; // table header, e, pi, i do not require description
         constantSymbols[0] = "";
         constantSymbols[1] = "PI";
-        constantSymbols[2] = "E"; 
+        constantSymbols[2] = "E";
         constantSymbols[3] = "I"; // table header, e, pi, i do not require description
         DefaultTableModel constantsTableModel = (DefaultTableModel) constantsTable.getModel();
         constantsTableModel.setRowCount(0);
@@ -194,12 +194,12 @@ public class GUI extends javax.swing.JPanel
         constantsTable.getColumnModel().getColumn(1).setPreferredWidth(150);
         constantsTable.getColumnModel().getColumn(2).setPreferredWidth(60);
         constantsTable.getTableHeader().setReorderingAllowed(false);
-        
+
         componentTable.getColumnModel().getColumn(0).setPreferredWidth(180);
         componentTable.getColumnModel().getColumn(1).setPreferredWidth(20);
         componentTable.getColumnModel().getColumn(2).setPreferredWidth(40);
         componentTable.getTableHeader().setReorderingAllowed(false);
-        
+
         DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
         rightRenderer.setHorizontalAlignment(JLabel.RIGHT);
         for (int i = 1; i < 4; i++) {
@@ -237,7 +237,7 @@ public class GUI extends javax.swing.JPanel
                     }
 
                     updateGeneratorInternalArrays(dims, extents);
-                    
+
 //                    StringBuilder preambleBuilder = new StringBuilder();
 //                    preambleBuilder.append("// regular field ");
 //                    for (int i = 0; i < dims.length; i++)
@@ -265,7 +265,7 @@ public class GUI extends javax.swing.JPanel
                 }
             }
         });
-        
+
         constantsTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         pseudoVarsTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         expressionsTA.getDocument().addDocumentListener(new DocumentListener()
@@ -385,14 +385,14 @@ public class GUI extends javax.swing.JPanel
                                                     generatorExtents[1][i]});
         tableActive = true;
     }
-    
+
     private boolean isRowEquivalent(DefaultTableModel componentTableModel, int row, String[] componentNames, int[] componentVecLens)
     {
         if (!componentNames[row].equals(componentTableModel.getValueAt(row, 0)))
             return false;
         return componentVecLens[row] == ((Integer)componentTableModel.getValueAt(row, 1)).intValue();
     }
-    
+
     private boolean checkComponentTableValidity(DefaultTableModel componentTableModel, String[] componentNames, int[] componentVecLens)
     {
         if (componentTableModel.getRowCount() != componentNames.length)
@@ -427,11 +427,11 @@ public class GUI extends javax.swing.JPanel
         if (dim < 1)
             dim = 1;
         DefaultTableModel pseudoVarsTableModel = (DefaultTableModel)pseudoVarsTable.getModel();
-        for (int i = 0; i < ind.length; i++) 
+        for (int i = 0; i < ind.length; i++)
             pseudoVarsTableModel.setValueAt(i >= dim ? "" : ind[i], 0, i + 1);
         pseudoVarsTable.repaint();
     }
-    
+
     public void panelFold(FoldablePanel panel, boolean expanded)
     {
         SectionHeader sectionHeader = null;
@@ -451,7 +451,7 @@ public class GUI extends javax.swing.JPanel
         sectionHeader.setExpanded(expanded);
         panelsUpdateExpandedState();
     }
-    
+
     private void panelsUpdateExpandedState()
     {
         varPanel.setVisible(varHeader.isExpanded() && varHeader.isVisible());
@@ -459,7 +459,7 @@ public class GUI extends javax.swing.JPanel
         operatorsPanel.setVisible(operatorHeader.isExpanded() && operatorHeader.isVisible());
     }
 
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -1066,9 +1066,9 @@ public class GUI extends javax.swing.JPanel
 
     private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
-        
+
         String[] aliases = new String[componentTable.getRowCount()];
-        for (int i = 0; i < aliases.length; i++) 
+        for (int i = 0; i < aliases.length; i++)
             aliases[i] = (String)componentTable.getValueAt(i, 2);
         setErrorText("");
         parameterProxy.set(INPUT_ALIASES, aliases);
@@ -1102,7 +1102,7 @@ public class GUI extends javax.swing.JPanel
     private void componentTableMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_componentTableMouseClicked
     {//GEN-HEADEREND:event_componentTableMouseClicked
         int row = componentTable.rowAtPoint(evt.getPoint());
-        if (componentTable.getModel().getRowCount() < 1 || row < 0 || 
+        if (componentTable.getModel().getRowCount() < 1 || row < 0 ||
                 row > componentTable.getModel().getRowCount())
             return;
         int col = componentTable.columnAtPoint(evt.getPoint());
@@ -1168,7 +1168,7 @@ public class GUI extends javax.swing.JPanel
         add(calculatorPanel, gridBagConstraints);
         revalidate();
     }
-    
+
     private void detachButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_detachButtonActionPerformed
         if (detachButton.isSelected()) {
             remove(calculatorPanel);
@@ -1181,7 +1181,7 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_detachButtonActionPerformed
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
-                                                  
+
         saveFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
 
         if (saveFileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -1197,7 +1197,7 @@ public class GUI extends javax.swing.JPanel
     }//GEN-LAST:event_saveButtonActionPerformed
 
     private void loadButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loadButtonActionPerformed
-                                                 
+
         loadFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
 
         if (loadFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -1226,12 +1226,12 @@ public class GUI extends javax.swing.JPanel
         errorMessage.setVisible(txt != null && !txt.isEmpty());
         revalidate();
     }
-    
+
     public void closeFrame()
     {
         CalculatorFrame.dispose();
     }
-    
+
 //    public void updatePreamble(String preamble)
 //    {
 //        String program = expressionsTA.getText();
@@ -1242,7 +1242,7 @@ public class GUI extends javax.swing.JPanel
 //        }
 //        expressionsTA.setText(preamble + program);
 //    }
-    
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JFrame CalculatorFrame;
     private javax.swing.JPanel calculatorPanel;
@@ -1307,7 +1307,7 @@ public class GUI extends javax.swing.JPanel
                 f.setLocationRelativeTo(null);
                 f.setVisible(true);
                 gui.setErrorText("<html>line 1: some error<p>test error</html>");
-                 
+
             }
         });
     }
