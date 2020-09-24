@@ -129,12 +129,12 @@ public class StartPagePanel extends javax.swing.JPanel
         headerPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 4, 0, new java.awt.Color(76, 77, 248)));
         headerPanel.setLayout(new java.awt.GridBagLayout());
 
-        menuBgPanel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logoVNHorizTrans191x65.png"))); // NOI18N
+        menuBgPanel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_napis_265x64_black.png"))); // NOI18N
         menuBgPanel.setOpaque(false);
         menuBgPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         menuPanel.setOpaque(false);
-        menuPanel.setLayout(new java.awt.FlowLayout(1, 5, 10));
+        menuPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 10));
 
         aboutLabel.setFont(aboutLabel.getFont().deriveFont((float)12));
         aboutLabel.setForeground(javax.swing.UIManager.getDefaults().getColor("Label.disabledForeground"));
@@ -337,9 +337,7 @@ public class StartPagePanel extends javax.swing.JPanel
         footerPanel.add(jLabel2, gridBagConstraints);
 
         icmLabel.setFont(icmLabel.getFont().deriveFont((float)10));
-        icmLabel.setForeground(new java.awt.Color(71, 171, 155));
-        icmLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logoICMBkgWhite66x42.png"))); // NOI18N
-        icmLabel.setText("<html>Interdisciplinary Centre<br/>\nfor Mathematical<br/>\nand Computational<br/>\nModelling<br/></html>");
+        icmLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_org_napis_183x32_black.png"))); // NOI18N
         icmLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         icmLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
         icmLabel.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -347,7 +345,9 @@ public class StartPagePanel extends javax.swing.JPanel
                 icmLabelMouseClicked(evt);
             }
         });
-        footerPanel.add(icmLabel, new java.awt.GridBagConstraints());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        footerPanel.add(icmLabel, gridBagConstraints);
 
         add(footerPanel, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
@@ -373,9 +373,9 @@ public class StartPagePanel extends javax.swing.JPanel
 
     private void icmLabelMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_icmLabelMouseClicked
         try {
-            Desktop.getDesktop().browse(URI.create("http://www.icm.edu.pl"));
+            Desktop.getDesktop().browse(URI.create("https://www.visnow.org"));
         } catch (Exception ex) {
-            VisNow.get().userMessageSend(null, "Can't start browser", "Can't start browser on this platform (JAVA error).<br/>Please browse to http://www.icm.edu.pl", org.visnow.vn.system.utils.usermessage.Level.WARNING);
+            VisNow.get().userMessageSend(null, "Can't start browser", "Can't start browser on this platform (JAVA error).<br/>Please browse to https://www.visnow.org", org.visnow.vn.system.utils.usermessage.Level.WARNING);
             LOGGER.info("Can't start browser", ex);
         }
     }//GEN-LAST:event_icmLabelMouseClicked

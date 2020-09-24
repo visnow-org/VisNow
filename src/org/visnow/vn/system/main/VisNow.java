@@ -686,14 +686,14 @@ public class VisNow {
                 
                 renderSplashFrame(0.1f);
                 loadNativeLibraries();
-                renderSplashFrame(0.2f);
+                renderSplashFrame(0.3f);
                 initJava3D();
-                renderSplashFrame(0.4f);
+                renderSplashFrame(0.5f);
                 initLibraries();
                 initConfig();
-                renderSplashFrame(0.6f);
+                renderSplashFrame(0.7f);
                 initWizard();
-                renderSplashFrame(0.8f);
+                renderSplashFrame(0.9f);
                 initHelp();
                 initLaf();
 
