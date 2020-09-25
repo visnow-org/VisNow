@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,15 +38,19 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field.subset.subvolume;
 
 import java.util.Vector;
 import org.visnow.jlargearrays.ComplexDoubleLargeArray;
 import org.visnow.jlargearrays.ComplexFloatLargeArray;
+import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.jscic.Field;
+import org.visnow.jscic.RegularField;
 import org.visnow.jscic.TimeData;
+import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.system.main.VisNow;
 
@@ -68,7 +72,7 @@ public class LinearInterpolation
         private final int[] vLens;
         private final NewNode[] newNodes;
 
-        public InterpolatePart(int iThread, int nThreads, 
+        public InterpolatePart(int iThread, int nThreads,
                                Vector<TimeData> inVals, Vector<TimeData> outVals, int[] vLens,
                                NewNode[] newNodes)
         {
@@ -149,9 +153,9 @@ public class LinearInterpolation
             }
         }
     }
-    
-    public static Vector<TimeData> interpolateToNewNodesSet(int nNodes, Vector<TimeData>inVals, int[] vLens, 
-                                                            NewNode[] newNodes, 
+
+    public static Vector<TimeData> interpolateToNewNodesSet(int nNodes, Vector<TimeData>inVals, int[] vLens,
+                                                            NewNode[] newNodes,
                                                             boolean singleTimeMoment)
     {
         int nThreads = VisNow.availableProcessors();
@@ -162,13 +166,13 @@ public class LinearInterpolation
             if (singleTimeMoment)
                 outVal.setValue(LargeArrayUtils.create(inVal.getType().toLargeArrayType(), nNodes * vLens[i]), inVal.getCurrentTime());
             else
-                for (int j = 0; j < inVal.getNSteps(); j++) 
+                for (int j = 0; j < inVal.getNSteps(); j++)
                     outVal.setValue(LargeArrayUtils.create(inVal.getType().toLargeArrayType(), nNodes * vLens[i]), inVal.getTime(j));
             outVals.add(outVal);
         }
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++)
-            workThreads[iThread] = new Thread(new InterpolatePart(iThread, nThreads, 
+            workThreads[iThread] = new Thread(new InterpolatePart(iThread, nThreads,
                                              inVals, outVals, vLens, newNodes));
         for (int iThread = 0; iThread < nThreads; iThread++)
             workThreads[iThread].start();
@@ -178,5 +182,84 @@ public class LinearInterpolation
             } catch (InterruptedException e) {
             }
         return outVals;
+    }
+
+    public static void interpolateFieldToNewNodesSet(Field inField, Field outField,
+                                                     NewNode[] newNodes, boolean singleTimeMoment)
+    {
+        if (newNodes.length != outField.getNNodes())
+            return;
+        int nOutNodes = newNodes.length;
+        int nInterpolable = inField.getNComponents();
+        if (inField.hasCoords())
+            nInterpolable += 1;
+        if (inField.hasMask())
+            nInterpolable += 1;
+        Vector<TimeData> interpolableData = new Vector<>();
+        Vector<DataArray> components = new Vector<>();
+        int[] vLens = new int[nInterpolable];
+        int m = 0;
+        for (int i = 0; i < inField.getNComponents(); i++) {
+            DataArray cmp = inField.getComponent(i);
+            interpolableData.add(cmp.getTimeData());
+            components.add(cmp);
+            vLens[m] = cmp.getVectorLength();
+            m += 1;
+        }
+        if (inField.hasCoords()) {
+            interpolableData.add(inField.getCoords());
+            vLens[m] = 3;
+            m += 1;
+        }
+        if (inField.hasMask()) {
+            interpolableData.add(inField.getMask());
+            vLens[m] = 1;
+        }
+        Vector<TimeData> interpolatedData =
+                LinearInterpolation.interpolateToNewNodesSet(nOutNodes,interpolableData, vLens,
+                                                             newNodes, singleTimeMoment);
+
+        for (m = 0; m < inField.getNComponents(); m++) {
+            DataArray cmp = components.get(m);
+            outField.addComponent(
+                    DataArray.create(interpolatedData.get(m), vLens[m],
+                                     cmp.getName(), cmp.getUnit(), cmp.getUserData()).
+                                           preferredRanges(cmp.getPreferredMinValue(),
+                                                           cmp.getPreferredMaxValue(),
+                                                           cmp.getPreferredPhysMinValue(),
+                                                           cmp.getPreferredPhysMaxValue()));
+        }
+        if (inField.hasCoords())
+            outField.setCoords(interpolatedData.get(m));
+        else {
+            float[][] affine = ((RegularField)inField).getAffine();
+            int[] inDims = ((RegularField)inField).getDims();
+            float[] crds = new float[3];
+            FloatLargeArray outCoords = new FloatLargeArray(3 * nOutNodes);
+            for (int i = 0; i < nOutNodes; i++) {
+                NewNode p = newNodes[i];
+                int[] i0 = new int[inDims.length];
+                int[] i1 = new int[inDims.length];
+                long p0 = p.p0;
+                long p1 = p.p1;
+                float t = p.ratio;
+                for (int j = 0; j < inDims.length; j++) {
+                    i0[j] = (int)(p0 % inDims[j]);
+                    p0 /= inDims[j];
+                    i1[j] = (int)(p1 % inDims[j]);
+                    p1 /= inDims[j];
+                }
+                for (int j = 0; j < 3; j++) {
+                    crds[j] = affine[3][j];
+                    for (int k = 0; k < inDims.length; k++) {
+                        crds[j] += ((1 - t) * i0[k] + t * i1[k]) * affine[k][j];
+                    }
+                }
+                LargeArrayUtils.arraycopy(crds, 0, outCoords, 3 * (long)i, 3);
+            }
+            outField.setCoords(outCoords, 0);
+        }
+        if (inField.hasMask())
+            outField.setMask(interpolatedData.get(m));
     }
 }

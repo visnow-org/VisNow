@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.SegmentedSurfaces;
 
 /*
@@ -51,9 +51,7 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
-import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
-import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.lib.utils.isosurface.IsosurfaceEngineParams;
 import org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface;
 
@@ -63,8 +61,6 @@ import org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface;
  */
 public class SurfacesCompute
 {
-
-    private static final int CHUNK_SIZE = 1000;
     private RegularField inField = null;
     private Params params = null;
     private int nSets = 0;
@@ -74,13 +70,13 @@ public class SurfacesCompute
     private int[] nTriangles = null;
     private int[][] triangles = null;
     private int nThreads = 1;
-    
+
     class SliceRemap implements org.visnow.vn.lib.utils.isosurface.SliceRemap
     {
         @Override
-        public void remap(float[] slice, float val) 
+        public void remap(float[] slice, float val)
         {
-            for (int i = 0; i < slice.length; i++) 
+            for (int i = 0; i < slice.length; i++)
                 slice[i] = slice[i] == val ? 1 : -1;
         }
     }
@@ -118,7 +114,7 @@ public class SurfacesCompute
         for (Thread workThread : workThreads)
             try {
                 workThread.join();
-            }catch (Exception e) {
+            }catch (InterruptedException e) {
             }
         params.setDimensionsChanged(false);
     }
@@ -153,18 +149,18 @@ public class SurfacesCompute
             this.iThread = iThread;
         }
 
+        @Override
         public void run()
         {
             int start = 1;
-            int nRuns = (nSets + nThreads - start - 1) / nThreads;
             for (int nSet = iThread + start; nSet < nSets; nSet += nThreads) {
                 RegularFieldIsosurface isosurfaceEngine = new RegularFieldIsosurface(inField);
                 isosurfaceEngine.setSliceRemap(new SliceRemap());
-                IsosurfaceEngineParams engineParams = 
-                        new IsosurfaceEngineParams(0, params.getDownsize(), 
-                                                   params.getLow(), params.getUp(), 
+                IsosurfaceEngineParams engineParams =
+                        new IsosurfaceEngineParams(0, params.getDownsize(),
+                                                   params.getLow(), params.getUp(),
                                                    params.getSmoothSteps(), params.isSmoothing(),
-                                                   false, false, 0);
+                                                   false, false, false, 0);
                 IrregularField outFld = isosurfaceEngine.makeIsosurface(engineParams, nSet);
                 nNodes[nSet] = (int)outFld.getNNodes();
                 nTriangles[nSet] = outFld.getCellSet(0).getCellArray(CellType.TRIANGLE).getNCells();

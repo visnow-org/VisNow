@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Isosurface;
 
 import javax.swing.JPanel;
@@ -165,6 +165,7 @@ public class IsosurfaceGUI extends JPanel
         selectedComponentCB = new org.visnow.vn.gui.widgets.WidePopupComboBox();
         timeSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         thresholdEditor = new org.visnow.vn.lib.gui.FloatArrayEditor();
+        generateLineGridBox = new javax.swing.JCheckBox();
         separateSetsBox = new javax.swing.JCheckBox();
         uncertaintyBox = new javax.swing.JCheckBox();
         autoSmoothPanel = new javax.swing.JPanel();
@@ -178,7 +179,6 @@ public class IsosurfaceGUI extends JPanel
 
         preprocessingRegularPanel.setLayout(new java.awt.GridBagLayout());
 
-        preprocessingSectionHeader.setExpanded(false);
         preprocessingSectionHeader.setShowCheckBox(false);
         preprocessingSectionHeader.setText("Preprocessing");
         preprocessingSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
@@ -306,6 +306,20 @@ public class IsosurfaceGUI extends JPanel
         gridBagConstraints.weightx = 1.0;
         thresholdPanel.add(thresholdEditor, gridBagConstraints);
 
+        generateLineGridBox.setText("generate line grid");
+        generateLineGridBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                generateLineGridBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        thresholdPanel.add(generateLineGridBox, gridBagConstraints);
+
         separateSetsBox.setText("Isosurfaces as separate sets");
         separateSetsBox.addActionListener(new java.awt.event.ActionListener()
         {
@@ -316,6 +330,7 @@ public class IsosurfaceGUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         thresholdPanel.add(separateSetsBox, gridBagConstraints);
@@ -330,6 +345,7 @@ public class IsosurfaceGUI extends JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         thresholdPanel.add(uncertaintyBox, gridBagConstraints);
@@ -371,6 +387,7 @@ public class IsosurfaceGUI extends JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         thresholdPanel.add(autoSmoothPanel, gridBagConstraints);
@@ -470,12 +487,18 @@ public class IsosurfaceGUI extends JPanel
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
+    private void generateLineGridBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_generateLineGridBoxActionPerformed
+    {//GEN-HEADEREND:event_generateLineGridBoxActionPerformed
+         parameterProxy.set(GENERATE_LINE_GRID, generateLineGridBox.isSelected());
+    }//GEN-LAST:event_generateLineGridBoxActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JPanel autoSmoothPanel;
     public javax.swing.JPanel cropPresentationPanel;
     public org.visnow.vn.lib.gui.cropUI.CropUI cropUI;
     public org.visnow.vn.lib.gui.DownsizeUI downsizeUI;
     public javax.swing.Box.Filler filler;
+    public javax.swing.JCheckBox generateLineGridBox;
     public javax.swing.JPanel preprocessingPanel;
     public javax.swing.JPanel preprocessingRegularPanel;
     public org.visnow.vn.gui.widgets.SectionHeader preprocessingSectionHeader;
@@ -491,5 +514,5 @@ public class IsosurfaceGUI extends JPanel
     public org.visnow.vn.gui.widgets.ExtendedSlider timeSlider;
     public javax.swing.JCheckBox uncertaintyBox;
     // End of variables declaration//GEN-END:variables
-    
+
 }

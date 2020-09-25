@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Isosurface;
 
 import org.visnow.vn.lib.utils.isosurface.IrregularFieldIsosurface;
@@ -57,7 +57,6 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.parameters.RenderingParams;
@@ -81,11 +80,11 @@ import org.visnow.vn.lib.utils.field.SmoothTriangulation;
  */
 public class Isosurface extends OutFieldVisualizationModule
 {
-    
+
     class SliceRemap implements org.visnow.vn.lib.utils.isosurface.SliceRemap
     {
         @Override
-        public void remap(float[] slice, float val) 
+        public void remap(float[] slice, float val)
         {
             for (int i = 0; i < slice.length; i++) {
                 slice[i] -= val;
@@ -93,9 +92,9 @@ public class Isosurface extends OutFieldVisualizationModule
                     slice[i] += .001f;
             }
         }
-        
+
     }
-    
+
     private static final Logger LOGGER = Logger.getLogger(Isosurface.class);
     /**
      *
@@ -121,42 +120,25 @@ public class Isosurface extends OutFieldVisualizationModule
      */
     public Isosurface()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
-                    runQueue++;
-                    startAction();
-                } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
-                    startAction();
-
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                runQueue++;
+                startAction();
+            } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
         });
 
         renderingParams.setDisplayMode(RenderingParams.SURFACE);
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new IsosurfaceGUI();
-                computeUI.setParameterProxy(parameters);
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new IsosurfaceGUI();
+            computeUI.setParameterProxy(parameters);
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
         outObj.setName("isosurface");
-        smoother.addFloatValueModificationListener(
-                new FloatValueModificationListener()
-                {
-                    @Override
-                    public void floatValueChanged(FloatValueModificationEvent e)
-                    {
-                        setProgress(e.getVal() / 10 + .9f);
-                    }
-                });
+        smoother.addFloatValueModificationListener((FloatValueModificationEvent e) -> {
+            setProgress(e.getVal() / 10 + .9f);
+        });
     }
 
     @Override
@@ -181,7 +163,7 @@ public class Isosurface extends OutFieldVisualizationModule
 
     /**
      * Updates module state.
-     * 
+     *
      * @param parameterProxy ParameterProxy object
      * @param updateRenderingParams true if rendering parameters should be updated
      */
@@ -203,7 +185,7 @@ public class Isosurface extends OutFieldVisualizationModule
         IsosurfaceEngineParams engineParams
                 = new IsosurfaceEngineParams(p.get(SELECTED_COMPONENT), p.get(DownsizeUIShared.DOWNSIZE),
                                              p.get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
-                                             p.get(UNCERTAINTY_COMPONENT_PRESENT), p.get(CELLSET_SEPARATION), p.get(TIME_FRAME));
+                                             p.get(UNCERTAINTY_COMPONENT_PRESENT), p.get(CELLSET_SEPARATION), p.get(GENERATE_LINE_GRID), p.get(TIME_FRAME));
 
         stateStatus = 0;
         for (int i = 0; i < thresholds.length; i++, stateStatus++) {
@@ -234,7 +216,7 @@ public class Isosurface extends OutFieldVisualizationModule
             outIrregularField.setName(inField.getName());
             prepareOutputGeometry();
             irregularFieldGeometry.getColormapLegend(0).
-                                   setThrTable(parameters.get(THRESHOLDS), 
+                                   setThrTable(parameters.get(THRESHOLDS),
                                                inField.getComponent(parameters.get(SELECTED_COMPONENT)).getName());
             if (updateRenderingParams) {
                 renderingParams.setDisplayMode(RenderingParams.SURFACE);
@@ -260,7 +242,7 @@ public class Isosurface extends OutFieldVisualizationModule
         parameters.set(META_TIME_RANGES, componentView.timeRanges);
 
         //validate/smart selected component
-        //(find component with the same name) assuming there are no two compoenents with the same name        
+        //(find component with the same name) assuming there are no two compoenents with the same name
         int newComponentIndex = Arrays.asList(componentView.componentNames).indexOf(previousComponentName);
         boolean newComponent = newComponentIndex == -1;
         newComponentIndex = Math.max(0, newComponentIndex);
@@ -327,23 +309,23 @@ public class Isosurface extends OutFieldVisualizationModule
                     inField instanceof IrregularField && newInField instanceof RegularField ||
                     inField instanceof RegularField && newInField instanceof IrregularField);
             boolean isNewIrregularField = !isFromVNA() &&
-                    inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;  
+                    inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;
             boolean isDifferentRegularDims = !isFromVNA() &&
                     inField != null && inField instanceof RegularField && newInField instanceof RegularField &&
                     !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
             inField = newInField;
 
-            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b", 
+            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b",
                                        isNewField, isNonCompatibleField, isNewIrregularField, isDifferentRegularDims));
-            
-            //2. validate params             
+
+            //2. validate params
             Parameters p;
             synchronized (parameters) {
                 validateParamsAndSetSmart(isNonCompatibleField || isNewIrregularField, isDifferentRegularDims);
                 //2b. clone param (local read-only copy)
                 p = parameters.getReadOnlyClone();
             }
-            //3. update gui 
+            //3. update gui
             //TODO: switch to ParameterProxy
             notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
 

@@ -62,6 +62,7 @@ public class IsosurfaceShared
     //integer >= 0
     static final ParameterName<Integer> SMOOTHING_STEP_COUNT = new ParameterName("Number of steps for mesh smoothing");
     static final ParameterName<Boolean> UNCERTAINTY_COMPONENT_PRESENT = new ParameterName("Uncertainty component generation");
+    static final ParameterName<Boolean> GENERATE_LINE_GRID = new ParameterName("Generating line grid for regular field isosurface");
     static final ParameterName<Boolean> CELLSET_SEPARATION = new ParameterName("Isosurfaces as separate cell sets");
     //float within [META_TIME_RANGES[s0][0] .. META_TIME_RANGES[s0][1]], s0 = SELECTED_COMPONENT
     static final ParameterName<Float> TIME_FRAME = new ParameterName("Selected time frame");
@@ -88,6 +89,7 @@ public class IsosurfaceShared
                 add(new Parameter<>(THRESHOLDS, new float[]{127}));
                 add(new Parameter<>(SMOOTHING_STEP_COUNT, 0));
                 add(new Parameter<>(UNCERTAINTY_COMPONENT_PRESENT, false));
+                add(new Parameter<>(GENERATE_LINE_GRID, false));
                 add(new Parameter<>(CELLSET_SEPARATION, false));
                 add(new Parameter<>(TIME_FRAME, 0f));
                 add(new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY));
