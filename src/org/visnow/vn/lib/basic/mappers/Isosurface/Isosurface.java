@@ -182,16 +182,16 @@ public class Isosurface extends OutFieldVisualizationModule
         int[] up = p.get(CropUIShared.HIGH);
         for (int j = 0; j < up.length; j++) up[j]++;
 
-        IsosurfaceEngineParams engineParams
-                = new IsosurfaceEngineParams(p.get(SELECTED_COMPONENT), p.get(DownsizeUIShared.DOWNSIZE),
-                                             p.get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
-                                             p.get(UNCERTAINTY_COMPONENT_PRESENT), p.get(CELLSET_SEPARATION), p.get(GENERATE_LINE_GRID), p.get(TIME_FRAME));
+        IsosurfaceEngineParams engineParams = new IsosurfaceEngineParams
+               (p.get(SELECTED_COMPONENT), p.get(DownsizeUIShared.DOWNSIZE),
+                p.get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT),
+                p.get(SMOOTHING_STEP_COUNT) > 0, p.get(UNCERTAINTY_COMPONENT_PRESENT),
+                p.get(CELLSET_SEPARATION), p.get(GENERATE_LINE_GRID), p.get(TIME_FRAME));
 
         stateStatus = 0;
         for (int i = 0; i < thresholds.length; i++, stateStatus++) {
-
-            IrregularField currentField
-                    = isosurfaceEngine.makeIsosurface(engineParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
+            IrregularField currentField = isosurfaceEngine.makeIsosurface
+               (engineParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
             if (currentField != null)
                 tmpField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));
         }
@@ -238,8 +238,8 @@ public class Isosurface extends OutFieldVisualizationModule
 
         DataContainer.ComponentSimpleView componentView = inField.getComponentSimpleView(false, false);
         parameters.set(META_COMPONENT_NAMES, componentView.componentNames);
-        parameters.set(META_MINMAX_RANGES, componentView.preferredPhysMinMaxRanges);
-        parameters.set(META_TIME_RANGES, componentView.timeRanges);
+        parameters.set(META_MINMAX_RANGES,   componentView.preferredPhysMinMaxRanges);
+        parameters.set(META_TIME_RANGES,     componentView.timeRanges);
 
         //validate/smart selected component
         //(find component with the same name) assuming there are no two compoenents with the same name
@@ -307,17 +307,18 @@ public class Isosurface extends OutFieldVisualizationModule
             boolean isNonCompatibleField = !isFromVNA() &&
                     (inField == null ||
                     inField instanceof IrregularField && newInField instanceof RegularField ||
-                    inField instanceof RegularField && newInField instanceof IrregularField);
+                    inField instanceof RegularField   && newInField instanceof IrregularField);
             boolean isNewIrregularField = !isFromVNA() &&
                     inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;
-            boolean isDifferentRegularDims = !isFromVNA() &&
-                    inField != null && inField instanceof RegularField && newInField instanceof RegularField &&
-                    !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
+            boolean isDifferentRegularDims = !isFromVNA() && inField != null &&
+                    inField instanceof RegularField && newInField instanceof RegularField &&
+                    !Arrays.equals(((RegularField) inField).getDims(), ((RegularField) newInField).getDims());
             inField = newInField;
 
-            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b",
-                                       isNewField, isNonCompatibleField, isNewIrregularField, isDifferentRegularDims));
-
+            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, " +
+                                             "isNewIrregularField: %b, isDifferentRegularDims: %b",
+                                              isNewField,     isNonCompatibleField,
+                                              isNewIrregularField,     isDifferentRegularDims));
             //2. validate params
             Parameters p;
             synchronized (parameters) {
