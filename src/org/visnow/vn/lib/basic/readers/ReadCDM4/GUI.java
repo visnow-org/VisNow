@@ -377,7 +377,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         genericTab.add(firstDimensionIsTimeCB, gridBagConstraints);
 
-        lastDimensionIsVectorCB.setText("List dimension is vector");
+        lastDimensionIsVectorCB.setText("Last dimension is vector");
         lastDimensionIsVectorCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
