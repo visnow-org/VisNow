@@ -99,8 +99,7 @@ public class GUI extends javax.swing.JPanel
         setPreferredSize(new java.awt.Dimension(200, 200));
         setLayout(new java.awt.GridBagLayout());
 
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/writers/FieldWriter/Bundle"); // NOI18N
-        selectButton.setText(bundle.getString("GUI.selectButton.text")); // NOI18N
+        selectButton.setText("select file");
         selectButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -115,7 +114,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 2, 2, 2);
         add(selectButton, gridBagConstraints);
 
-        tfFileName.setText(bundle.getString("GUI.tfFileName.text")); // NOI18N
         tfFileName.setMinimumSize(new java.awt.Dimension(4, 22));
         tfFileName.setPreferredSize(new java.awt.Dimension(78, 22));
         tfFileName.addActionListener(new java.awt.event.ActionListener()
@@ -132,7 +130,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 2, 2, 2);
         add(tfFileName, gridBagConstraints);
 
-        writeButton.setText(bundle.getString("GUI.writeButton.text")); // NOI18N
+        writeButton.setText("write file");
         writeButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -147,8 +145,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 2, 2, 2);
         add(writeButton, gridBagConstraints);
 
-        java.util.ResourceBundle bundle1 = java.util.ResourceBundle.getBundle("pl/edu/icm/visnow/lib/basic/writers/HDF5Writer/Bundle"); // NOI18N
-        appendCB.setText(bundle1.getString("GUI.appendCB.text")); // NOI18N
+        appendCB.setText("Append to existing file"); // NOI18N
         appendCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
