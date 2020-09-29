@@ -194,6 +194,15 @@ public class VNReader
                     default:
                         break;
                 }
+                if(node.type == VNReaderNodeType.module || 
+                        node.type == VNReaderNodeType.link || 
+                        node.type == VNReaderNodeType.params) {
+                    try {
+                        Thread.sleep(500);
+                    } catch (Exception e) {
+                        LOGGER.debug("interrupted sllep in VNA read");
+                    }
+                }
             }
         }
 
