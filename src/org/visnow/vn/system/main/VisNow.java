@@ -684,20 +684,36 @@ public class VisNow {
                 jarPath = findJarPath();
                 operatingFolder = findOperatingFolder();
                 
-                renderSplashFrame(0.1f);
+//                renderSplashFrame(0.1f);
+//                loadNativeLibraries();
+//                renderSplashFrame(0.3f);
+//                initJava3D();
+//                renderSplashFrame(0.5f);
+//                initLibraries();
+//                initConfig();
+//                renderSplashFrame(0.7f);
+//                initWizard();
+//                renderSplashFrame(0.9f);
+//                initHelp();
+//                initLaf();
+//
+//                renderSplashFrame(1.0f);
+
+                renderSplashFrame(0.1f, "Loading native libraries...");
                 loadNativeLibraries();
-                renderSplashFrame(0.3f);
+                renderSplashFrame(0.3f, "Initializing Java3D...");
                 initJava3D();
-                renderSplashFrame(0.5f);
+                renderSplashFrame(0.5f, "Initializing config...");
                 initLibraries();
                 initConfig();
-                renderSplashFrame(0.7f);
+                renderSplashFrame(0.7f, "Initializing module wizard...");
                 initWizard();
-                renderSplashFrame(0.9f);
+                renderSplashFrame(0.9f, "Initializing help...");
                 initHelp();
                 initLaf();
 
-                renderSplashFrame(1.0f);
+                renderSplashFrame(1.0f, "Creating main window...");
+
                 mainFrame = new MainWindow();
                 LOGGER.debug(getDeviceResolution());
                 mainFrame.setBounds(getPreferredMainWindowBounds(getDeviceResolution()));
@@ -960,7 +976,7 @@ public class VisNow {
                 }
                 Locale.setDefault(VisNow.LOCALE);
 
-                renderSplashFrame(0.0f);
+                renderSplashFrame(0.0f, "");
                 //TODO: test it see #initConfigDir
                 //                initConfigDir();
                 initLogging();
@@ -1274,13 +1290,15 @@ public class VisNow {
     //<editor-fold defaultstate="collapsed" desc=" **SPLASH** ">
     static final int SPLASH_PROGRESS_BAR_X_POSITION = 212;
     static final int SPLASH_PROGRESS_BAR_Y_POSITION = 158;
-    static final int SPLASH_PROGRESS_BAR_HEIGHT = 10;
+    static final int SPLASH_PROGRESS_BAR_HEIGHT = 20;
     static final int SPLASH_PROGRESS_BAR_WIDTH = 576;
+    static final int SPLASH_TEXT_X_POSITION = 240;
+    static final int SPLASH_TEXT_Y_POSITION = 158;
     static final int SPLASH_VERSION_TEXT_X_POSITION = 106;
     static final int SPLASH_VERSION_TEXT_Y_POSITION = 158;
     static final Font SPLASH_FONT = new Font("Dialog", Font.PLAIN, 12);
 
-    private static void renderSplashFrame(float progress) {
+    private static void renderSplashFrame(float progress, String text) {
         if (splash == null) {
             return;
         }
@@ -1294,7 +1312,21 @@ public class VisNow {
             if (!splash.isVisible()) {
                 return;
             }
-            Font font = g.getFont();
+            Font font = g.getFont();  
+            
+            g.setFont(SPLASH_FONT);
+            Rectangle bounds = splash.getBounds();
+            FontMetrics fm = g.getFontMetrics(SPLASH_FONT);
+            java.awt.geom.Rectangle2D rect = fm.getStringBounds(text, g);
+            rect = fm.getStringBounds(text, g);
+            int textHeight = (int) Math.ceil(rect.getHeight());
+            int textWidth = (int) Math.ceil(rect.getWidth());
+            g.setComposite(AlphaComposite.Clear);
+            g.fillRect(SPLASH_TEXT_X_POSITION-5,
+                       SPLASH_TEXT_Y_POSITION-5,
+                       textWidth+10,
+                       textHeight+10);
+            g.setPaintMode();
              
              //draw progress bar
             int progressBarWidth = SPLASH_PROGRESS_BAR_WIDTH;
@@ -1305,14 +1337,18 @@ public class VisNow {
                     SPLASH_PROGRESS_BAR_Y_POSITION, 
                     progressBarWidth,
                     SPLASH_PROGRESS_BAR_HEIGHT);
- 
+            
             //draw load text
+            g.setColor(Color.BLACK);
+            g.drawString(text, 
+                    SPLASH_TEXT_X_POSITION, 
+                    SPLASH_TEXT_Y_POSITION+textHeight);           
+ 
+            //draw version text
             String v = "";
             if(getVersionNumber() != null)
                 v = "v"+getVersionNumber();
-            g.setFont(SPLASH_FONT);
-            FontMetrics fm = g.getFontMetrics(g.getFont());
-            java.awt.geom.Rectangle2D rect = fm.getStringBounds(v, g);
+            rect = fm.getStringBounds(v, g);
             int vHeight = (int) Math.ceil(rect.getHeight());
             int vWidth = (int) Math.ceil(rect.getWidth());
             g.setColor(Color.BLACK);
