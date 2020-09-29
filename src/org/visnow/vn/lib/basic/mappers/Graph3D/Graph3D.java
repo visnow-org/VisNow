@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Graph3D;
 
 import java.util.Arrays;
@@ -153,7 +153,7 @@ public class Graph3D extends OutFieldVisualizationModule
         if (mapComponent < 0 || mapComponent >= inField.getNComponents()) {
             return;
         }
-        
+
         DataArray mappedComponent = inField.getComponent(mapComponent);
         if (mappedComponent.getVectorLength() != 1) {
             return;
@@ -207,7 +207,7 @@ public class Graph3D extends OutFieldVisualizationModule
 //             LogicLargeArray mask;
 //             if (inField.hasMask())
 //                 mask = inField.getCurrentMask().clone();
-//             else 
+//             else
 //                 mask = new LogicLargeArray(inField.getNNodes(), (byte)1);
 //             if (mappedComponent.processDataOutsideRange() == DataOutsideRange.MASK_OUT) {
 //                 double dMin = mappedComponent.getPreferredMinValue();
@@ -265,15 +265,15 @@ public class Graph3D extends OutFieldVisualizationModule
             String[] inCoordNames = inField.getAxesNames();
             String[] outCoordNames = new String[3];
 
-            outCoordNames[0] = (inCoordNames == null || inCoordNames.length < 1 || inCoordNames[0] == null ||
-                inCoordNames[0].startsWith("__coord"))
-                ? "y" : inCoordNames[0];
-            outCoordNames[1] = (inCoordNames == null || inCoordNames.length < 2 || inCoordNames[1] == null ||
-                inCoordNames[1].startsWith("__coord"))
-                ? "y" : inCoordNames[1];
-            outCoordNames[2] = (inCoordNames == null || inCoordNames.length < 3 || inCoordNames[2] == null ||
-                inCoordNames[2].startsWith("__coord"))
-                ? "z" : inCoordNames[2];
+            outCoordNames[0] = (inCoordNames == null || inCoordNames.length < 1 ||
+                                inCoordNames[0] == null || inCoordNames[0].startsWith("__coord")) ?
+                                "x" : inCoordNames[0];
+            outCoordNames[1] = (inCoordNames == null || inCoordNames.length < 2 ||
+                                inCoordNames[1] == null || inCoordNames[1].startsWith("__coord")) ?
+                                "y" : inCoordNames[1];
+            outCoordNames[2] = (inCoordNames == null || inCoordNames.length < 3 ||
+                                inCoordNames[2] == null || inCoordNames[2].startsWith("__coord")) ?
+                                "z" : inCoordNames[2];
             outCoordNames[axis3] = inField.getComponent(mapComponent).getName();
 
             String u = inField.getComponent(mapComponent).getUnit();

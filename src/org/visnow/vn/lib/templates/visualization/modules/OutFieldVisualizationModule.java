@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.templates.visualization.modules;
 
 import org.apache.log4j.Logger;
@@ -91,42 +91,26 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
      */
     public OutFieldVisualizationModule()
     {
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new FieldVisualizationGUI();
-                ui.getPresentationGUI().setPresentationParams(presentationParams);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new FieldVisualizationGUI();
+            ui.getPresentationGUI().setPresentationParams(presentationParams);
         });
         presentationParams.getDataMappingParams().getColorMap0().getComponentRange().setPrefereNull(false);
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                setPanel(ui);
-            }
-        });
+        SwingInstancer.swingRunAndWait(() -> { setPanel(ui); });
         irregularFieldGeometry = new IrregularFieldGeometry(presentationParams);
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
 
-        projectionListener = new ProjectionListener()
-        {
-            @Override
-            public void projectionChanged(ProjectionEvent e)
-            {
-                locToWin = e.getLocalToWindow();
-                if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
-                    ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
-            }
+        projectionListener = (ProjectionEvent e) -> {
+            locToWin = e.getLocalToWindow();
+            if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
+                ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
         };
     }
 
     protected synchronized void show()
     {
+        long t = System.currentTimeMillis();
         if (fieldGeometry == null)
             return;
         outObj.clearGeometries2D();
@@ -143,6 +127,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 outObj.addGeometry2D(csGeometry.getColormapLegend());
 
         outObj.setExtents(outField.getPreferredExtents());
+        System.out.println("show " + ((System.currentTimeMillis() - t)));
+        t = System.currentTimeMillis();
     }
 
     protected synchronized void prepareOutputGeometry()
@@ -151,16 +137,12 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.clearGeometries2D();
         if (outField == null)
         {
-            SwingInstancer.swingRunLater(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    ui.hidePresentation();
-                }
+            SwingInstancer.swingRunLater(() -> {
+                ui.hidePresentation();
             });
             return;
         }
+
         presentationParams.setActive(false);
         presentationParams.setInField(outField);
         String presentationParamString = "";
@@ -177,7 +159,9 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             for (CellSet cs : outIrregularField.getCellSets())
                 cs.generateDisplayData(outIrregularField.getCurrentCoords());
             irregularFieldGeometry.setIgnoreUpdate(true);
+        long t = System.currentTimeMillis();
             irregularFieldGeometry.setData(outIrregularField, presentationParamString);
+        System.out.println("setData             " + ((System.currentTimeMillis() - t)));
             irregularFieldGeometry.setIgnoreUpdate(false);
             fieldGeometry = irregularFieldGeometry;
         }
@@ -225,6 +209,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             ui.getPresentationGUI().getRenderingGUI().setPointFieldRenderingParams(presentationParams.getPointFieldParams());
             pointFieldGeometry.setIgnoreUpdate(false);
         }
+
 
         ui.getPresentationGUI().getDataMappingGUI().setTransparencyControlsVisible(!(outField instanceof PointField));
 

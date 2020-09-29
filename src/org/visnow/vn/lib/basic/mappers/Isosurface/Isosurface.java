@@ -195,6 +195,7 @@ public class Isosurface extends OutFieldVisualizationModule
             if (currentField != null)
                 tmpField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));
         }
+
         if (tmpField == null) {
             outField = null;
             outIrregularField = null;
