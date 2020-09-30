@@ -52,7 +52,6 @@ import org.visnow.jscic.cells.CellType;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.main.ModuleSaturation;
 import org.visnow.vn.geometries.events.ProjectionEvent;
-import org.visnow.vn.geometries.events.ProjectionListener;
 import org.visnow.vn.geometries.objects.*;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.PresentationParams;
@@ -110,7 +109,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 
     protected synchronized void show()
     {
-        long t = System.currentTimeMillis();
         if (fieldGeometry == null)
             return;
         outObj.clearGeometries2D();
@@ -127,8 +125,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 outObj.addGeometry2D(csGeometry.getColormapLegend());
 
         outObj.setExtents(outField.getPreferredExtents());
-        System.out.println("show " + ((System.currentTimeMillis() - t)));
-        t = System.currentTimeMillis();
     }
 
     protected synchronized void prepareOutputGeometry()
@@ -159,9 +155,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             for (CellSet cs : outIrregularField.getCellSets())
                 cs.generateDisplayData(outIrregularField.getCurrentCoords());
             irregularFieldGeometry.setIgnoreUpdate(true);
-        long t = System.currentTimeMillis();
             irregularFieldGeometry.setData(outIrregularField, presentationParamString);
-        System.out.println("setData             " + ((System.currentTimeMillis() - t)));
             irregularFieldGeometry.setIgnoreUpdate(false);
             fieldGeometry = irregularFieldGeometry;
         }
