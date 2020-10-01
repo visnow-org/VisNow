@@ -128,7 +128,11 @@ public class EditorPanel extends javax.swing.JPanel
     {
         this.lineNumber = lineNumber - 1;
         editPane.setText(txt);
-        updateLineNumbers(0, 0);
+        linesList.setSelectedIndex(lineNumber);
+        if (lineNumber >= 0) {
+            int y = (lineNumber - 6) * linesList.getFixedCellHeight();
+            scrollPane.getViewport().setViewPosition(new java.awt.Point(0,Math.max(0, y)));
+        }
     }
 
     public void setDataFromFile(String fname, int lineNumber)

@@ -427,18 +427,18 @@ abstract public class HeaderParser
                         case EOF:
                             break timestep_loop;
                         case ERROR:
-                            throw new VNIOException("bad component name", fileName, r.getLineNumber());
+                            throw new VNIOException("bad component name or keyword", fileName, r.getLineNumber());
                         case BREAK:
                             if (res.get(0)[0].startsWith("end"))
                                 line = nextLine();
                             break timestep_loop;
-                        default:
-                            break;
+                        case UNKNOWN:
+                            throw new VNIOException("bad component name or keyword", fileName, r.getLineNumber());
                     }
                 }
         }
         if (errorFlag)
-            return null;
+            throw new VNIOException("bad time step entry ", fileName, r.getLineNumber());
         return timestep;
     }
 
@@ -458,7 +458,7 @@ abstract public class HeaderParser
             else
                 cOffset = parseComponentSchema(field, strings, fileType, compSchemas, cOffset);
             if (cOffset == -1)
-                return null;
+                throw new VNIOException("bad file section entry ", fileName, r.getLineNumber());
         }
         if (stride == -1)
             stride = cOffset;
@@ -563,6 +563,8 @@ abstract public class HeaderParser
                         throw new VNIOException("bad file section entry ", fileName, r.getLineNumber());
                     case BREAK:
                         return fileSchema;
+                    case UNKNOWN:
+                        throw new VNIOException("bad data file entry ", fileName, r.getLineNumber());
                     default:
                         break fileSectionLoop;
                 }
@@ -681,7 +683,7 @@ abstract public class HeaderParser
     public static void main(String[] args)
     {
         try {
-            Parser  headerParser = new Parser("/home/know/sample_data/VisNowFields/flow.vnf", false, null);
+            Parser  headerParser = new Parser("/tmp/tmask.vnf", false, null);
             FieldIOSchema schema = headerParser.parseFieldHeader();
             for (String string : schema.getDescription()) {
                 System.out.println(string);
