@@ -63,6 +63,7 @@ import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
  *
@@ -135,7 +136,10 @@ public class VolumeSegmentationUI extends JPanel
             public void stateChanged(ChangeEvent e) {
                 if (parentModule != null)
                 {
-                    parentModule.setRange(range.getLow(), range.getUp());
+                    SwingInstancer.swingRunLater(() -> {
+                        parentModule.setRange(range.getLow(), range.getUp());
+                    });
+
                 }
             }
         });

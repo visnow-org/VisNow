@@ -45,6 +45,7 @@ import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.vn.gui.widgets.RunButton;
+import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
  *
@@ -170,7 +171,9 @@ public class GUI extends JPanel
         {
             @Override
             public void stateChanged(ChangeEvent evt) {
-                runButton1.setPendingIfNoAuto();
+                SwingInstancer.swingRunLater(() -> {
+                    runButton1.setPendingIfNoAuto();
+                });
             }
         });
     }
