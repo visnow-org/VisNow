@@ -350,13 +350,8 @@ public class MainMenu
                 final Application application = VNReader.readApplication(file);
                 if (application != null) {
                     VisNow.get().getMainConfig().setLastApplicationsPath(file.getAbsolutePath());
-                    java.awt.EventQueue.invokeLater(new Runnable()
-                    {
-                        @Override
-                        public void run()
-                        {
-                            window.getApplicationsPanel().addApplication(application);
-                        }
+                    SwingInstancer.swingRunLater(() -> {
+                        window.getApplicationsPanel().addApplication(application);
                     });
                 } else {
                     JOptionPane.showMessageDialog(window, "ERROR: cannot load VNA application\n" + file.getAbsolutePath(), "Error", JOptionPane.ERROR_MESSAGE);

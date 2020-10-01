@@ -42,6 +42,7 @@
 package org.visnow.vn.lib.utils;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.logging.Level;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
 
@@ -102,7 +103,7 @@ public class SwingInstancer
             SwingUtilities.invokeLater(r);
         }
 
-    }    
+    }   
     
     private SwingInstancer()
     {

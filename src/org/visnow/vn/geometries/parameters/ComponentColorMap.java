@@ -58,13 +58,13 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListe
 import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import org.visnow.vn.lib.utils.Range;
 import org.visnow.vn.lib.utils.StringUtils;
+import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
 public class ComponentColorMap implements ColorMap
-
 {
     public static final int CONTINUOUS = 8;
 
@@ -125,6 +125,12 @@ public class ComponentColorMap implements ColorMap
 
     public ComponentColorMap()
     {
+        //TBD
+        //This is a good example of our problem with inter-thread listeners
+        //stateChanged can be called by another thread (non-Swing) which is an error and can cause thread locks
+        //e.g. it is called by classes inheriting from ComponentFeature in fireStateChanged() method,
+        //A general question is how to make thread-aware listeners?
+
         componentRange.addChangeListener(new ChangeListener(){
             @Override
             public void stateChanged(ChangeEvent e)
@@ -132,7 +138,9 @@ public class ComponentColorMap implements ColorMap
                 ComponentSubrange componentRange = (ComponentSubrange)e.getSource();
                 if (ui != null)
                 {
-                    ui.setComponentRange(componentRange);
+                     SwingInstancer.swingRunLater(() -> {
+                         ui.setComponentRange(componentRange);
+                     });
                 }
                 updateColorTables();
                 fireStateChanged(componentRange.isAdjusting() ? 
@@ -215,7 +223,9 @@ public class ComponentColorMap implements ColorMap
             argbByteColorTable[4 * i] = (byte) (0xff & (argbColorTable[i] >> 24));
         }
         if (ui != null)
-            ui.updateMapImage();
+            SwingInstancer.swingRunLater(() -> {
+                ui.updateMapImage();
+        });
         fireStateChanged(Active.ONETIME, RenderEvent.COLORS);
     }
     
