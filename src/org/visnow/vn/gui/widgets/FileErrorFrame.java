@@ -42,16 +42,12 @@
 package org.visnow.vn.gui.widgets;
 
 import java.awt.Color;
-import java.awt.Graphics;
-import java.awt.Insets;
-import java.awt.Rectangle;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.logging.Level;
 import javax.swing.text.DefaultHighlighter;
 import javax.swing.text.Highlighter;
-import javax.swing.text.JTextComponent;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
@@ -83,6 +79,8 @@ public class FileErrorFrame extends javax.swing.JFrame
             e.printStackTrace(new PrintWriter(sw));
             exceptionTextArea.setText(sw.toString());
         }
+        else
+            tabbedPane.remove(exceptionPane);
         if (lineNumber >= 0)
             badFilePanel.setDataFromFile(fname, lineNumber);
         setVisible(true);
@@ -108,10 +106,14 @@ public class FileErrorFrame extends javax.swing.JFrame
             e.printStackTrace(new PrintWriter(sw));
             exceptionTextArea.setText(sw.toString());
         }
+        else
+            tabbedPane.remove(exceptionPane);
         if (lineNumber >= 0)
             badFilePanel.setDataFromFile(fname, lineNumber);
         if (vnfLineNumber >= 0)
             vnfFilePanel.setDataFromFile(vnfName, vnfLineNumber);
+        else
+            tabbedPane.remove(vnfFilePanel);
         setVisible(true);
         badFilePanel.setVisible(lineNumber >= 0);
         vnfFilePanel.setVisible(vnfLineNumber >= 0);
@@ -127,7 +129,7 @@ public class FileErrorFrame extends javax.swing.JFrame
     {
 
         errorLabel = new javax.swing.JLabel();
-        jTabbedPane1 = new javax.swing.JTabbedPane();
+        tabbedPane = new javax.swing.JTabbedPane();
         badFilePanel = new org.visnow.vn.gui.widgets.EditorPanel();
         vnfFilePanel = new org.visnow.vn.gui.widgets.EditorPanel();
         exceptionPane = new javax.swing.JScrollPane();
@@ -147,18 +149,18 @@ public class FileErrorFrame extends javax.swing.JFrame
         errorLabel.setPreferredSize(new java.awt.Dimension(30, 30));
         getContentPane().add(errorLabel, java.awt.BorderLayout.NORTH);
 
-        jTabbedPane1.addTab("offending file", badFilePanel);
-        jTabbedPane1.addTab("vnfFile", vnfFilePanel);
+        tabbedPane.addTab("offending file", badFilePanel);
+        tabbedPane.addTab("vnfFile", vnfFilePanel);
 
         exceptionTextArea.setColumns(20);
         exceptionTextArea.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
         exceptionTextArea.setRows(5);
         exceptionPane.setViewportView(exceptionTextArea);
 
-        jTabbedPane1.addTab("exception", exceptionPane);
+        tabbedPane.addTab("exception", exceptionPane);
 
-        getContentPane().add(jTabbedPane1, java.awt.BorderLayout.CENTER);
-        jTabbedPane1.getAccessibleContext().setAccessibleName("file context");
+        getContentPane().add(tabbedPane, java.awt.BorderLayout.CENTER);
+        tabbedPane.getAccessibleContext().setAccessibleName("file context");
 
         jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
@@ -236,8 +238,8 @@ public class FileErrorFrame extends javax.swing.JFrame
     private javax.swing.JScrollPane exceptionPane;
     private javax.swing.JTextArea exceptionTextArea;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JButton okButton;
+    private javax.swing.JTabbedPane tabbedPane;
     private org.visnow.vn.gui.widgets.EditorPanel vnfFilePanel;
     // End of variables declaration//GEN-END:variables
 }
