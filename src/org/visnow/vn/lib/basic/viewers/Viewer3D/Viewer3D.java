@@ -79,23 +79,18 @@ public class Viewer3D extends ModuleCore
      */
     public Viewer3D()
     {
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new GUI();
-                ui.setViewerModule(Viewer3D.this);
-                window = new Display3DFrame();
-                window.setTitle("Viewer3D");
-                displayPanel = window.getDisplayPanel();
-                controlsPanel = new Display3DControlsPanel(displayPanel);
-                ui.setControlsPanel(controlsPanel);
-                displayPanel.setControlsFrame(null);
-                displayPanel.setControlsPanel(controlsPanel);
-                window.setVisible(true);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new GUI();
+            ui.setViewerModule(Viewer3D.this);
+            window = new Display3DFrame();
+            window.setTitle("Viewer3D");
+            displayPanel = window.getDisplayPanel();
+            controlsPanel = new Display3DControlsPanel(displayPanel);
+            ui.setControlsPanel(controlsPanel);
+            displayPanel.setControlsFrame(null);
+            displayPanel.setControlsPanel(controlsPanel);
+            window.setVisible(true);
+            setPanel(ui);
         });
     }
 
