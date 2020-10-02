@@ -71,6 +71,7 @@ import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.lib.basic.readers.ReadCDM4.ReadHDF5Core;
 import static ch.systemsx.cisd.hdf5.MatrixUtils.dims;
+import javax.swing.JOptionPane;
 
 /**
  * Static methods for writing HDF5 files.
@@ -95,6 +96,7 @@ public class HDF5WriterCore
     public static boolean writeField(RegularField field, String path, boolean append)
     {
         File file = new File(path);
+        String fieldName = field.getName();
         ArrayList<DataArray> components = field.getComponents();
         long[] dims = ReadHDF5Core.vectorReverse(field.getLDims(), false);
 
@@ -105,55 +107,60 @@ public class HDF5WriterCore
             }
             conf.fileFormat(IHDF5WriterConfigurator.FileFormatVersionBounds.V1_8_LATEST);
             try (IHDF5Writer writer = conf.writer()) {
-                writer.object().createGroup("visnow/" + field.getName() + "/vnfield_geometry");
+                if (append && writer.object().isGroup("visnow/" + fieldName)) {
+                    while (writer.object().isGroup("visnow/" + fieldName)) {
+                        fieldName = (String) JOptionPane.showInputDialog(null, "Field " + fieldName + " already exists. Enter new name.", "Field exists", JOptionPane.INFORMATION_MESSAGE, null, null, fieldName);
+                    }
+                }
+                writer.object().createGroup("visnow/" + fieldName + "/vnfield_geometry");
                 for (DataArray component : components) {
                     if (component.getType() != DataArrayType.FIELD_DATA_OBJECT && component.getType() != DataArrayType.FIELD_DATA_UNKNOWN) {
-                        if (!writeDataArray(writer, field.getName(), component, dims)) {
+                        if (!writeDataArray(writer, fieldName, component, dims)) {
                             writer.close();
                             return false;
                         }
                     }
                 }
-                writer.int64().setArrayAttr("visnow/" + field.getName(), "dimensions", dims);
+                writer.int64().setArrayAttr("visnow/" + fieldName, "dimensions", dims);
 
                 if (!field.isTimeUnitless()) {
-                    writer.string().setAttr("visnow/" + field.getName(), "time_unit", field.getTimeUnit());
+                    writer.string().setAttr("visnow/" + fieldName, "time_unit", field.getTimeUnit());
                 }
 
                 if (field.getCoordsUnits() != null && !Arrays.deepEquals(field.getCoordsUnits(), new String[]{"1", "1", "1"})) {
-                    writer.string().setArrayAttr("visnow/" + field.getName() + "/vnfield_geometry", "coords_units", field.getCoordsUnits());
+                    writer.string().setArrayAttr("visnow/" + fieldName + "/vnfield_geometry", "coords_units", field.getCoordsUnits());
                 }
 
                 if (field.hasCoords()) {
-                    if (!writeCoords(writer, field.getName(), field.getCoords(), dims)) {
+                    if (!writeCoords(writer, fieldName, field.getCoords(), dims)) {
                         writer.close();
                         return false;
                     }
                 } else {
-                    if (!writeFloatMatrix(writer, "visnow/" + field.getName() + "/vnfield_geometry/affine", field.getAffine())) {
+                    if (!writeFloatMatrix(writer, "visnow/" + fieldName + "/vnfield_geometry/affine", field.getAffine())) {
                         writer.close();
                         return false;
                     }
                 }
-                if (!writeFloatMatrix(writer, "visnow/" + field.getName() + "/vnfield_geometry/extents", field.getExtents())) {
+                if (!writeFloatMatrix(writer, "visnow/" + fieldName + "/vnfield_geometry/extents", field.getExtents())) {
                     writer.close();
                     return false;
                 }
                 if (!Arrays.deepEquals(field.getExtents(), field.getPreferredExtents())) {
-                    if (!writeFloatMatrix(writer, "visnow/" + field.getName() + "/vnfield_geometry/preferred_extents", field.getPreferredExtents())) {
+                    if (!writeFloatMatrix(writer, "visnow/" + fieldName + "/vnfield_geometry/preferred_extents", field.getPreferredExtents())) {
                         writer.close();
                         return false;
                     }
                 }
                 if (!Arrays.deepEquals(field.getPreferredExtents(), field.getPreferredPhysicalExtents())) {
-                    if (!writeFloatMatrix(writer, "visnow/" + field.getName() + "/vnfield_geometry/preferred_physical_extents", field.getPreferredPhysicalExtents())) {
+                    if (!writeFloatMatrix(writer, "visnow/" + fieldName + "/vnfield_geometry/preferred_physical_extents", field.getPreferredPhysicalExtents())) {
                         writer.close();
                         return false;
                     }
                 }
 
                 if (field.hasMask()) {
-                    if (!writeMask(writer, field.getName(), field.getMask(), dims)) {
+                    if (!writeMask(writer, fieldName, field.getMask(), dims)) {
                         writer.close();
                         return false;
                     }
