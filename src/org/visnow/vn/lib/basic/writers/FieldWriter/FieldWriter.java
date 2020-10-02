@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,17 +38,15 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.writers.FieldWriter;
 
 import java.nio.file.FileSystemException;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.InputEgg;
-import org.visnow.vn.engine.core.LinkFace;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriterShared.*;
 import org.visnow.vn.lib.types.VNField;
@@ -69,27 +67,20 @@ public class FieldWriter extends ModuleCore
     public static OutputEgg[] outputEggs = null;
     private GUI ui = null;
     protected Field inField;
+    protected boolean do_write = false;
 
     public FieldWriter()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
+        parameters.addParameterChangelistener((String name) -> {
+            if (name.equals("Do write")) {
+                do_write = true;
                 startAction();
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-
-            @Override
-            public void run()
-            {
-                ui = new GUI();
-                setPanel(ui);
-                ui.setParameters(parameters);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new GUI();
+            setPanel(ui);
+            ui.setParameters(parameters);
         });
 
     }
@@ -98,6 +89,7 @@ public class FieldWriter extends ModuleCore
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
+            new Parameter<>(DO_WRITE, false),
             new Parameter<>(FILENAME, ""),
             new Parameter<>(FIELDFORMAT, FieldWriterFileFormat.SERIALIZED)
         };
@@ -120,9 +112,8 @@ public class FieldWriter extends ModuleCore
             Parameters p = parameters.getReadOnlyClone();
 
             notifyGUIs(p, isFromVNA() || isDifferentField, true);
-
             String outFileName = p.get(FILENAME);
-            if (outFileName != null && !outFileName.isEmpty()) {
+            if (do_write && outFileName != null && !outFileName.isEmpty()) {
 
                 FieldWriterFileFormat format = p.get(FIELDFORMAT);
                 if (VisNowFieldWriter.canWriteToOutputFile(outFileName, format)) {
@@ -135,15 +126,9 @@ public class FieldWriter extends ModuleCore
                 } else {
                     VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
                 }
+                do_write = false;
             }
         }
-    }
-
-    @Override
-    public void onInputAttach(LinkFace link
-    )
-    {
-        onActive();
     }
 
 }
