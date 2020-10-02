@@ -118,7 +118,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                             regularField.setCurrentMask(mask);
                         }
                         if (strings[0].startsWith("coord"))
-                            regularField.setCurrentCoords(new FloatLargeArray(new float[3 * (int) regularField.getNNodes()]));
+                            regularField.setCurrentCoords(new FloatLargeArray(3 * regularField.getNNodes()));
                         if (strings[0].startsWith("user:")) {
                             String[] userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++)

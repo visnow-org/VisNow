@@ -257,8 +257,11 @@ class SectionModel
                                 boolArrs[modelComponentIndex] = new LogicLargeArray(nData);
                             else if (cmp < container.getNComponents())
                                 boolArrs[modelComponentIndex] = (((LogicDataArray) container.getComponent(cmp)).produceData(time));
-                            else if (cmp == container.getNComponents() + 1 && container instanceof Field && ((Field)container).hasMask())
+                            else if (cmp == container.getNComponents() + 1 && container == outField) {
+                                if (!outField.hasMask())
+                                    outField.setCurrentMask(new LogicLargeArray(outField.getNNodes()));
                                 boolArrs[modelComponentIndex] = ((Field)container).getMask(time);
+                            }
                             break;
                         case FIELD_DATA_BYTE:
                             if (coord != -1)
@@ -283,8 +286,11 @@ class SectionModel
                                 floatArrs[modelComponentIndex] = new FloatLargeArray(nData);
                             else if (cmp < container.getNComponents())
                                 floatArrs[modelComponentIndex] = (((FloatDataArray) container.getComponent(cmp)).produceData(time));
-                            else if (cmp == outField.getNComponents())
+                            else if (cmp == outField.getNComponents() && container == outField) {
+                                if (!outField.hasCoords())
+                                    outField.setCurrentCoords(new FloatLargeArray(3 * outField.getNNodes()));
                                 floatArrs[modelComponentIndex] = outField.produceCoords(time);
+                            }
                             break;
                         case FIELD_DATA_DOUBLE:
                             if (coord != -1)
