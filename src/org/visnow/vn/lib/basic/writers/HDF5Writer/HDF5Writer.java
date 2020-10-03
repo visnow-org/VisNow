@@ -69,11 +69,15 @@ public class HDF5Writer extends ModuleCore
     public static OutputEgg[] outputEggs = null;
     private GUI ui = null;
     protected Field inField;
+    private boolean write = false; 
 
     public HDF5Writer()
     {
         parameters.addParameterChangelistener((String name) -> {
-            startAction();
+             if (name.equals("Write")) {
+                write = true;
+                startAction();
+            }
         });
         SwingInstancer.swingRunAndWait(() -> {
             ui = new GUI();
@@ -88,7 +92,8 @@ public class HDF5Writer extends ModuleCore
     {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
-            new Parameter<>(APPEND, false)
+            new Parameter<>(APPEND, false),
+            new Parameter<>(WRITE, false)            
         };
     }
 
@@ -126,7 +131,7 @@ public class HDF5Writer extends ModuleCore
             notifyGUIs(p, isFromVNA() || isDifferentField, true);
 
             String outFileName = p.get(FILENAME);
-            if (outFileName != null && !outFileName.isEmpty()) {
+            if (write && outFileName != null && !outFileName.isEmpty()) {
                 if (canWriteToOutputFile(outFileName, p.get(APPEND))) {
                     if (HDF5WriterCore.writeField((RegularField) inField, p.get(FILENAME), p.get(APPEND)) == true) {
                         VisNow.get().userMessageSend(new UserMessage("VisNow", "", "HDF5 file written", "", Level.INFO));
@@ -134,15 +139,8 @@ public class HDF5Writer extends ModuleCore
                         VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing HDF5 file", "", Level.ERROR));
                     }
                 }
+                write = false;
             }
         }
     }
-
-    @Override
-    public void onInputAttach(LinkFace link
-    )
-    {
-        onActive();
-    }
-
 }

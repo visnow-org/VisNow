@@ -176,7 +176,10 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_writeButtonActionPerformed
         String path = parameters.get(FILENAME);
         if (path != null) {
+            parameters.setParameterActive(false);
             parameters.set(FILENAME, tfFileName.getText(), APPEND, appendCB.isSelected());
+            parameters.setParameterActive(true);
+            parameters.set(WRITE, !parameters.get(WRITE));
         }
     }//GEN-LAST:event_writeButtonActionPerformed
 

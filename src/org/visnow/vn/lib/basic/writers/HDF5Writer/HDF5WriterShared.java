@@ -50,4 +50,6 @@ public class HDF5WriterShared
 
     public static final ParameterName<String> FILENAME = new ParameterName("File name");
     public static final ParameterName<Boolean> APPEND = new ParameterName("Append to existing file");
+    public static final ParameterName<Boolean> WRITE = new ParameterName("Write");
+
 }
