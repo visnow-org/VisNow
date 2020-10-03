@@ -47,8 +47,11 @@ package org.visnow.vn.lib.utils.io;
  * and silent finalizing the module execution with null outputs. Since the FileErrorFrame allows
  * to edit offending files the user can fix them and reread the .vnf file.
  *
- * @author know
+ * @author Krzysztof S. Nowinski (know@icm.edu.pl)
+ * Warsaw University, Interdisciplinary Centre
+ * for Mathematical and Computational Modelling
  */
+
 public class VNIOException extends Exception
 {
     public final String text;

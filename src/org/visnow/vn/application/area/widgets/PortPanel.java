@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,35 +38,25 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.application.area.widgets;
 
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.io.File;
-import java.nio.file.FileSystemException;
-import javax.swing.JFileChooser;
 import javax.swing.JMenu;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu.Separator;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import org.visnow.vn.engine.core.Input;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.element.ElementSaturationListener;
 import org.visnow.vn.engine.main.InputSaturation;
 import org.visnow.vn.engine.main.OutputSaturation;
 import org.visnow.vn.engine.main.Port;
-import org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriter;
-import org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.utils.io.VisNowFieldWriter;
 import org.visnow.vn.system.framework.MainWindow;
-import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.VNSwingUtils;
-import org.visnow.vn.system.swing.filechooser.VNFileChooser;
-import org.visnow.vn.system.utils.usermessage.Level;
-import org.visnow.vn.system.utils.usermessage.UserMessage;
 import org.visnow.vn.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
@@ -296,46 +286,8 @@ public class PortPanel extends javax.swing.JComponent
     private void menuSaveField(boolean asSerialized, boolean asAscii)
     {
         Object obj = ((Output) getPort()).getValue();
-        if (!(obj instanceof VNField)) {
-            return;
-        }
-
-        if (asAscii && ((VNField) obj).getField().getNNodes() > 10000)
-            asAscii = (JOptionPane.showConfirmDialog(null,
-                    "Writing large field in ASCII form is not particularly efficient. Force ASCII format?",
-                    "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION);
-
-        JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(FieldWriter.class)));
-        FileNameExtensionFilter fieldFilter;
-        if (asSerialized) {
-            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "vns", "VNS");
-        } else {
-            fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
-        }
-        fileChooser.setFileFilter(fieldFilter);
-
-        int returnVal = fileChooser.showSaveDialog(null);
-        if (returnVal == JFileChooser.APPROVE_OPTION) {
-            String path;
-            if (asSerialized) {
-                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vns", "VNS"));
-            } else {
-                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
-            }
-            VisNow.get().getMainConfig().setLastDataPath(path.substring(0, path.lastIndexOf(File.separator)), FieldWriter.class);
-            FieldWriterFileFormat format = asSerialized ? FieldWriterFileFormat.SERIALIZED : (asAscii ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY);
-            if (VisNowFieldWriter.canWriteToOutputFile(path, format)) {
-                try {
-                    VisNowFieldWriter.writeField(((VNField) obj).getField(), path, format, true);
-                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
-                } catch (FileSystemException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
-                }
-            } else {
-                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
-            }
-        }
+        if ((obj instanceof VNField))
+           VisNowFieldWriter.writeInvokedFromPortOrConnection(((VNField) obj).getField(), asAscii, asSerialized);
     }
 
     //</editor-fold>

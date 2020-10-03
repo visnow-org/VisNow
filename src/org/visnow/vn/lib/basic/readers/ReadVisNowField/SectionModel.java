@@ -63,6 +63,8 @@ import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.StringLargeArray;
 import org.visnow.jlargearrays.ComplexFloatLargeArray;
+import org.visnow.jlargearrays.LongLargeArray;
+import org.visnow.jscic.dataarrays.LongDataArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
@@ -125,6 +127,7 @@ class SectionModel
     UnsignedByteLargeArray[] byteArrs;
     ShortLargeArray[]        shortArrs;
     IntLargeArray[]          intArrs;
+    LongLargeArray[]         longArrs;
     FloatLargeArray[]        floatArrs;
     DoubleLargeArray[]       dblArrs;
     StringLargeArray[]       strArrs;
@@ -198,6 +201,7 @@ class SectionModel
         byteArrs =  new UnsignedByteLargeArray[nItems];
         shortArrs = new ShortLargeArray[nItems];
         intArrs =   new IntLargeArray[nItems];
+        longArrs =  new LongLargeArray[nItems];
         floatArrs = new FloatLargeArray[nItems];
         dblArrs =   new DoubleLargeArray[nItems];
         strArrs =   new StringLargeArray[nItems];
@@ -236,6 +240,9 @@ class SectionModel
                         case FIELD_DATA_INT:
                             intArrs[modelComponentIndex] = new IntLargeArray(tileSize * nCoords);
                             break;
+                        case FIELD_DATA_LONG:
+                            longArrs[modelComponentIndex] = new LongLargeArray(tileSize * nCoords);
+                            break;
                         case FIELD_DATA_FLOAT:
                             floatArrs[modelComponentIndex] = new FloatLargeArray(tileSize * nCoords);
                             break;
@@ -248,6 +255,9 @@ class SectionModel
                         case FIELD_DATA_STRING:
                             strArrs[modelComponentIndex] = new StringLargeArray(tileSize * nCoords);
                             break;
+                        default:
+                            throw new VNIOException("unknown error in the .vnf file",
+                                                    sectionSchema.getHeaderFile(), sectionSchema.getHeaderLine());
                     }
                 } else {
                     DataContainer container = compIOSchema.getDataset();
@@ -281,6 +291,12 @@ class SectionModel
                             else if (cmp < container.getNComponents())
                                 intArrs[modelComponentIndex] = (((IntDataArray) container.getComponent(cmp)).produceData(time));
                             break;
+                        case FIELD_DATA_LONG:
+                            if (coord != -1)
+                                longArrs[modelComponentIndex] = new LongLargeArray(nData);
+                            else if (cmp < container.getNComponents())
+                                longArrs[modelComponentIndex] = (((LongDataArray) container.getComponent(cmp)).produceData(time));
+                            break;
                         case FIELD_DATA_FLOAT:
                             if (coord != -1)
                                 floatArrs[modelComponentIndex] = new FloatLargeArray(nData);
@@ -310,6 +326,9 @@ class SectionModel
                             else if (cmp < outField.getNComponents())
                                 strArrs[modelComponentIndex] = ((StringDataArray) container.getComponent(cmp)).produceData(time);
                             break;
+                        default:
+                            throw new VNIOException("unknown error in the .vnf file",
+                                                    sectionSchema.getHeaderFile(), sectionSchema.getHeaderLine());
                     }
                 }
             }
@@ -325,6 +344,7 @@ class SectionModel
                     byteArrs[modelComponentIndex + l] =  byteArrs[modelComponentIndex];
                     shortArrs[modelComponentIndex + l] = shortArrs[modelComponentIndex];
                     intArrs[modelComponentIndex + l] =   intArrs[modelComponentIndex];
+                    longArrs[modelComponentIndex + l] =  longArrs[modelComponentIndex];
                     floatArrs[modelComponentIndex + l] = floatArrs[modelComponentIndex];
                     dblArrs[modelComponentIndex + l] =   dblArrs[modelComponentIndex];
                     cplxArrs[modelComponentIndex + l] =  cplxArrs[modelComponentIndex];

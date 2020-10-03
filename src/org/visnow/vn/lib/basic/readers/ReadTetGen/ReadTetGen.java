@@ -41,7 +41,6 @@
 
 package org.visnow.vn.lib.basic.readers.ReadTetGen;
 
-import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.LineNumberReader;
@@ -218,7 +217,7 @@ public class ReadTetGen extends OutFieldVisualizationModule
                 outIrregularField.addCellSet(cs);
                 r.close();
             } catch (Exception e) {
-                FileErrorFrame.display("bad input line", fName, r.getLineNumber(), e);
+                FileErrorFrame.display("invalid input line", fName, r.getLineNumber(), e);
                 System.out.println(fName + ":" + r.getLineNumber());
                 System.out.println(line);
                 return;

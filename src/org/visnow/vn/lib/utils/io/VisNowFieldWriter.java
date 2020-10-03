@@ -45,10 +45,16 @@ package org.visnow.vn.lib.utils.io;
 import java.io.File;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
+import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import org.apache.commons.io.FilenameUtils;
 import org.visnow.jscic.Field;
 import org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.filechooser.VNFileChooser;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw,
@@ -56,6 +62,9 @@ import org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
  */
 public class VisNowFieldWriter
 {
+
+    public static final int ASCII_SIZE_LIMIT = 10000;
+
     public static String createUnitString(Field field)
     {
         String[] coordNames = {"x ", "y ", "z "};
@@ -161,5 +170,46 @@ public class VisNowFieldWriter
             result = result && (ans instanceof Integer && (Integer) ans == JOptionPane.YES_OPTION);
         }
         return result;
+    }
+
+    public static void writeInvokedFromPortOrConnection(Field field, boolean asAscii, boolean asSerialized)
+    {
+        if (asAscii && field.getNNodes() > ASCII_SIZE_LIMIT)
+            asAscii = (JOptionPane.showConfirmDialog(null,
+                    "Writing large field in ASCII form is not particularly efficient. Force ASCII format?",
+                    "choose one", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION);
+
+
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriter.class)));
+        FileNameExtensionFilter fieldFilter;
+        if (asSerialized) {
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "vns", "VNS");
+        } else {
+            fieldFilter = new FileNameExtensionFilter("VisNow Field files (VNF)", "vnf", "VNF");
+        }
+        fileChooser.setFileFilter(fieldFilter);
+
+        int returnVal = fileChooser.showSaveDialog(null);
+        if (returnVal == JFileChooser.APPROVE_OPTION) {
+            String path;
+            if (asSerialized) {
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vns", "VNS"));
+            } else {
+                path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), new FileNameExtensionFilter("", "vnf", "VNF"));
+            }
+            VisNow.get().getMainConfig().setLastDataPath(path.substring(0, path.lastIndexOf(File.separator)), org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriter.class);
+            FieldWriterFileFormat format = asSerialized ? FieldWriterFileFormat.SERIALIZED : (asAscii ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY);
+            if (VisNowFieldWriter.canWriteToOutputFile(path, format)) {
+                try {
+                    VisNowFieldWriter.writeField(field, path, format, true);
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
+                } catch (FileSystemException ex) {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                }
+            } else {
+                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+            }
+        }
     }
 }

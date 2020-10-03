@@ -51,9 +51,11 @@ import javax.swing.text.Highlighter;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
+ * A frame displaying some file parsing error
+ * It allows to display the exception caused by the error, the offending file
+ * and optionally the metafile with edit capability
  *
- * @author Krzysztof S. Nowinski, University of Warsaw
-        if (), ICM
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class FileErrorFrame extends javax.swing.JFrame
 {
@@ -215,12 +217,22 @@ public class FileErrorFrame extends javax.swing.JFrame
         this.setVisible(false);
     }//GEN-LAST:event_editButtonActionPerformed
 
-
+/**
+ * Creates and displays the frame with the given error message, offending file and exception
+ * @param text error message text
+ * @param fname offending file path
+ * @param lineNumber number of offending line
+ * @param e exception (may be null)
+ */
     public static void display(String text, String fname, int lineNumber, Exception e)
     {
         new FileErrorFrame(text, fname, lineNumber, e);
     }
 
+    /**
+     * Creates and displays the frame describing a VNF parsing exception
+     * @param e a VNF parsing exception thrown from the VisNow field reader
+     */
     public static void display(VNIOException e)
     {
         new FileErrorFrame(e);

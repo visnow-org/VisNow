@@ -1,3 +1,47 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved.
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+//</editor-fold>
+
+
 package org.visnow.vn.gui.widgets;
 
 
@@ -8,14 +52,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.Element;
 
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
 /**
- *
+ * An extension to a standard JTextPane with line numbers and highlighting of a program selected line
  * @author know
  */
 public class EditorPanel extends javax.swing.JPanel
@@ -24,7 +62,6 @@ public class EditorPanel extends javax.swing.JPanel
     private int lineNumber = -1;
     class MyDocumentListener implements DocumentListener
     {
-
         @Override
         public void insertUpdate(DocumentEvent e)
         {
@@ -124,6 +161,11 @@ public class EditorPanel extends javax.swing.JPanel
         documentLength = len;
     }
 
+/**
+ * Fills the text pane with the multiline text, highlights selected line number
+ * @param txt text to be displayed/edited
+ * @param lineNumber highlighted line number
+ */
     public void setData(String txt, int lineNumber)
     {
         this.lineNumber = lineNumber - 1;
@@ -135,6 +177,11 @@ public class EditorPanel extends javax.swing.JPanel
         }
     }
 
+/**
+ * Fills the text pane with the content of a text file, highlights selected line number
+ * @param fname path to a text file to be edited
+ * @param lineNumber  highlighted line number
+ */
     public void setDataFromFile(String fname, int lineNumber)
     {
         if (fname != null) {
@@ -150,6 +197,10 @@ public class EditorPanel extends javax.swing.JPanel
         }
     }
 
+/**
+ * getter to the text pane content
+ * @return current text pane content (with edits)
+ */
     public String getText()
     {
         return editPane.getText();
