@@ -44,6 +44,7 @@ package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.io.IOException;
 import java.io.LineNumberReader;
+import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jscic.utils.FloatingPointUtils;
 import org.visnow.jlargearrays.LogicLargeArray;
@@ -51,7 +52,9 @@ import org.visnow.jlargearrays.UnsignedByteLargeArray;
 import org.visnow.jlargearrays.DoubleLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
+import org.visnow.jlargearrays.StringLargeArray;
 import static org.visnow.jscic.dataarrays.DataArrayType.FIELD_DATA_DOUBLE;
 import static org.visnow.jscic.dataarrays.DataArrayType.FIELD_DATA_FLOAT;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
@@ -77,10 +80,13 @@ public class ReadASCIIFixedColumnSectionData
         long[] ind = model.ind;
         LogicLargeArray[] boolArrs = model.boolArrs;
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
-        ShortLargeArray[] shortArrs = model.shortArrs;
-        IntLargeArray[] intArrs = model.intArrs;
-        FloatLargeArray[] floatArrs = model.floatArrs;
-        DoubleLargeArray[] dblArrs = model.dblArrs;
+        ShortLargeArray[] shortArrs =       model.shortArrs;
+        IntLargeArray[] intArrs =           model.intArrs;
+        LongLargeArray[] longArrs =         model.longArrs;
+        FloatLargeArray[] floatArrs =       model.floatArrs;
+        DoubleLargeArray[] dblArrs =        model.dblArrs;
+        ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
+        StringLargeArray[] strArrs =        model.strArrs;
         FileSectionSchema schema = model.sectionSchema;
         try {
             if (schema.getComponents().isEmpty()) {
@@ -113,6 +119,10 @@ public class ReadASCIIFixedColumnSectionData
                             intArrs[l].setInt(ind[l], Integer.parseInt(item));
                             ind[l] += vlens[l];
                             break;
+                        case FIELD_DATA_LONG:
+                            longArrs[l].setLong(ind[l], Long.parseLong(item));
+                            ind[l] += vlens[l];
+                            break;
                         case FIELD_DATA_FLOAT:
                             tmp = item;
                             if (decimalSep != null) {
@@ -128,6 +138,22 @@ public class ReadASCIIFixedColumnSectionData
                             }
                             dblArrs[l].setDouble(ind[l], Double.parseDouble(tmp));
                             ind[l] += vlens[l];
+                            break;
+                        case FIELD_DATA_COMPLEX:
+                            tmp = item;
+                            if (decimalSep != null) {
+                                tmp = tmp.replaceAll(decimalSep, ".");
+                            }
+                            String item1 = line.substring(offsets[l], offsets1[l]).trim();
+                            String tmp1 = item1;
+                            if (decimalSep != null) {
+                                tmp1 = tmp1.replaceAll(decimalSep, ".");
+                            }
+                            cplxArrs[l].setComplexFloat(ind[l], new float[] {Float.parseFloat(tmp), Float.parseFloat(tmp1)});
+                            l += 1;
+                            break;
+                        case FIELD_DATA_STRING:
+                            strArrs[l].set(ind[l], item.replaceAll("_;_", "\n"));
                             break;
                     }
                 }

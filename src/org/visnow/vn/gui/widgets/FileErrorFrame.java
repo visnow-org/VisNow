@@ -85,9 +85,9 @@ public class FileErrorFrame extends javax.swing.JFrame
             tabbedPane.remove(exceptionPane);
         if (lineNumber >= 0)
             badFilePanel.setDataFromFile(fname, lineNumber);
+        else
+            tabbedPane.remove(badFilePanel);
         setVisible(true);
-        badFilePanel.setVisible(lineNumber >= 0);
-        exceptionPane.setVisible(e != null);
     }
 
     /**
@@ -112,13 +112,13 @@ public class FileErrorFrame extends javax.swing.JFrame
             tabbedPane.remove(exceptionPane);
         if (lineNumber >= 0)
             badFilePanel.setDataFromFile(fname, lineNumber);
+        else
+            tabbedPane.remove(badFilePanel);
         if (vnfLineNumber >= 0)
             vnfFilePanel.setDataFromFile(vnfName, vnfLineNumber);
         else
             tabbedPane.remove(vnfFilePanel);
         setVisible(true);
-        badFilePanel.setVisible(lineNumber >= 0);
-        vnfFilePanel.setVisible(vnfLineNumber >= 0);
     }
 
     /**
