@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.testdata.TestField;
 
 import org.visnow.vn.engine.core.ParameterName;
@@ -52,7 +52,7 @@ public class TestFieldShared
 {
     public enum GeometryType {TRIVIAL_GEOM, UNIFORM_RECT_GEOM, RECTANGULAR_GEOM, AFFINE_GEOM, CURVILINEAR_GEOM, RADIAL_GEOM, SPHERICAL_GEOM};
     public enum StructureType {REGULAR, IRREGULAR, TRIANGULATED};
-    
+
     //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     //
     //Specification:
@@ -60,7 +60,7 @@ public class TestFieldShared
     public static final ParameterName<Integer> NUMBER_OF_DIMENSIONS = new ParameterName("Number of dimensions");
     //integer >= 2
     public static final ParameterName<Integer> DIMENSION_LENGTH = new ParameterName("Length of single dimension");
-    //not null list of unique integers within range 0 .. <number_of_components>-1 
+    //not null list of unique integers within range 0 .. <number_of_components>-1
     //where <number_of_components> equals FIELD_NAMES_3D.length, FIELD_NAMES_2D.length or FIELD_NAMES_1D.length depends on NUMBER_OF_DIMENSIONS
     public static final ParameterName<int[]> SELECTED_COMPONENTS = new ParameterName("Selected components");
     //type of geometry generated (valid if dim num > 1
@@ -70,7 +70,7 @@ public class TestFieldShared
     //type of geometry generated (valid if dim num > 1
     public static final ParameterName<StructureType> STRUCT_TYPE = new ParameterName("structure type");
 
-    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)    
+    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)
     public static final ParameterName<Long> META_RANDOM_SEED = new ParameterName("META Random seed");
 
     //outfield component names 3D
@@ -90,13 +90,14 @@ public class TestFieldShared
     public final static String BYTE_GAUSSIANS = "Byte gaussians";
     public final static String SHORT_GAUSSIANS = "Short gaussians";
     public final static String INT_GAUSSIANS = "Int gaussians";
+    public final static String LONG_GAUSSIANS = "Long gaussians";
     public final static String COMPLEX_GAUSSIANS = "Complex gaussians";
     public final static String STRING_GAUSSIANS = "String gaussians";
     public final static String LOGIC_GAUSSIANS = "Logic gaussians";
-    
+
     //outfield component names 1D
     final static String VECTOR_TRIG = "Vector trig";
-    
+
     //geometry types
     public final static String TRIVIAL = "Trivial";
     public final static String UNIFORM_RECT = "uniform rectangular";
@@ -105,11 +106,11 @@ public class TestFieldShared
     public final static String CURVILINEAR = "curvilinear";
     public final static String RADIAL = "radial";
     public final static String SPHERICAL = "spherical";
-    
+
     public final static String REGULAR = "regular";
     public final static String IRREGULAR = "irregular (box)";
     public final static String TRIANGULATED = "triangulated";
-    
+
     public final static String COORDS = "generate coordinates";
     public final static String TYPE = "output field type";
 
@@ -132,6 +133,7 @@ public class TestFieldShared
         BYTE_GAUSSIANS,
         SHORT_GAUSSIANS,
         INT_GAUSSIANS,
+        LONG_GAUSSIANS,
         COMPLEX_GAUSSIANS,
         STRING_GAUSSIANS,
         LOGIC_GAUSSIANS,

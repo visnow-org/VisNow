@@ -174,7 +174,11 @@ public class WriteContainer
                     long length = da.getNElements() * da.getVectorLength();
                     switch (da.getType()) {
                         case FIELD_DATA_OBJECT:
+                            LOGGER.warn("Object data type not supported, skipping ");
+                            break;
                         case FIELD_DATA_UNKNOWN:
+                            LOGGER.warn("Unknown data type, skipping ");
+                            break;
                         case FIELD_DATA_STRING:
                             break;
                         case FIELD_DATA_COMPLEX:
@@ -300,6 +304,10 @@ public class WriteContainer
                             for (int i = 0; i < vl; i++)
                                 contentWriter.printf(Locale.US, "%6d  ", dataArrs.get(l).getInt(k * vl + i));
                             break;
+                        case FIELD_DATA_LONG:
+                            for (int i = 0; i < vl; i++)
+                                contentWriter.printf(Locale.US, "%6d  ", dataArrs.get(l).getLong(k * vl + i));
+                            break;
                         case FIELD_DATA_FLOAT:
                             for (int i = 0; i < vl; i++)
                                 contentWriter.printf(Locale.US, "%9.4f  ", dataArrs.get(l).getFloat(k * vl + i));
@@ -397,6 +405,10 @@ public class WriteContainer
                             case FIELD_DATA_INT:
                                 for (int i = 0; i < vl; i++)
                                     contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getInt(k * vl + i));
+                                break;
+                            case FIELD_DATA_LONG:
+                                for (int i = 0; i < vl; i++)
+                                    contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getLong(k * vl + i));
                                 break;
                             case FIELD_DATA_FLOAT:
                                 for (int i = 0; i < vl; i++)

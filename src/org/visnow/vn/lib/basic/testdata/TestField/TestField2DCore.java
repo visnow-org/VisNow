@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,13 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.testdata.TestField;
 
 import java.util.ArrayList;
 import java.util.List;
 import static org.apache.commons.math3.util.FastMath.PI;
-import static org.apache.commons.math3.util.FastMath.sqrt;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.UnsignedByteLargeArray;
@@ -52,6 +51,7 @@ import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.StringLargeArray;
 import org.visnow.jscic.TimeData;
@@ -67,13 +67,14 @@ public class TestField2DCore
 {
     private final ProgressAgent progressAgent;
 
-    private FloatLargeArray dataGaussians, dataGaussiansSwirls, 
+    private FloatLargeArray dataGaussians, dataGaussiansSwirls,
                             dataGaussiansGradient;
     private FloatLargeArray[] scalarTimeData = new FloatLargeArray[50];
     private FloatLargeArray[] vectorDataTime = new FloatLargeArray[121];
     private UnsignedByteLargeArray dataByteGaussians;
     private ShortLargeArray dataShortGaussians;
     private IntLargeArray dataIntGaussians;
+    private LongLargeArray dataLongGaussians;
     private ComplexFloatLargeArray dataComplexGaussians;
     private FloatLargeArray fImData, fReData;
     private StringLargeArray dataStringGaussians;
@@ -85,6 +86,7 @@ public class TestField2DCore
     private boolean byteGaussiansQ;
     private boolean shortGaussiansQ;
     private boolean intGaussiansQ;
+    private boolean longGaussiansQ;
     private boolean complexGaussiansQ;
     private boolean stringGaussiansQ;
     private boolean logicGaussiansQ;
@@ -150,10 +152,13 @@ public class TestField2DCore
                     }
                     //datax.setFloat(l, 5 * (float) (sin(5 * u) + cos(5 * v) + 2));
                     if (shortGaussiansQ) {
-                        dataShortGaussians.setShort(l, (short) s);
+                        dataShortGaussians.setShort(l, (short) (10 * s));
                     }
                     if (intGaussiansQ) {
-                        dataIntGaussians.setInt(l, (int) s);
+                        dataIntGaussians.setInt(l, (int) (100 * s));
+                    }
+                    if (longGaussiansQ) {
+                        dataLongGaussians.setLong(l, (int) (1000 * s));
                     }
                     if (complexGaussiansQ) {
                         fReData.setFloat(l, (float) s);
@@ -212,6 +217,9 @@ public class TestField2DCore
                 case INT_GAUSSIANS:
                     intGaussiansQ = true;
                     break;
+                case LONG_GAUSSIANS:
+                    longGaussiansQ = true;
+                    break;
                 case COMPLEX_GAUSSIANS:
                     complexGaussiansQ = true;
                     break;
@@ -241,6 +249,7 @@ public class TestField2DCore
         }
         if (shortGaussiansQ) dataShortGaussians = new ShortLargeArray(n, false);
         if (intGaussiansQ) dataIntGaussians = new IntLargeArray(n, false);
+        if (longGaussiansQ) dataLongGaussians = new LongLargeArray(n, false);
         if (complexGaussiansQ) {
             dataComplexGaussians = new ComplexFloatLargeArray(n);
             fReData = dataComplexGaussians.getRealArray();
@@ -248,11 +257,11 @@ public class TestField2DCore
         }
         if (stringGaussiansQ) dataStringGaussians = new StringLargeArray(n, DataArray.MAX_STRING_LENGTH, false);
         if (logicGaussiansQ) dataLogicGaussians = new LogicLargeArray(n);
-        if (timeFieldQ) 
+        if (timeFieldQ)
             for (int i = 0; i < scalarTimeData.length; i++)
                 scalarTimeData[i] = new FloatLargeArray(n, false);
         if (vectorTimeFieldQ)
-            for (int i = 0; i < vectorDataTime.length; i++) 
+            for (int i = 0; i < vectorDataTime.length; i++)
                 vectorDataTime[i] = new FloatLargeArray(2 * n, false);
 
         // 20/150
@@ -290,10 +299,11 @@ public class TestField2DCore
         }
         if (shortGaussiansQ) dataArrays.add(DataArray.create(dataShortGaussians, 1, SHORT_GAUSSIANS));
         if (intGaussiansQ) dataArrays.add(DataArray.create(dataIntGaussians, 1, INT_GAUSSIANS));
+        if (longGaussiansQ) dataArrays.add(DataArray.create(dataLongGaussians, 1, LONG_GAUSSIANS));
         if (complexGaussiansQ) dataArrays.add(DataArray.create(dataComplexGaussians, 1, COMPLEX_GAUSSIANS));
         if (stringGaussiansQ) dataArrays.add(DataArray.create(dataStringGaussians, 1, STRING_GAUSSIANS));
         if (logicGaussiansQ) {
-            DataArray lda = DataArray.create(dataLogicGaussians, 1, LOGIC_GAUSSIANS); 
+            DataArray lda = DataArray.create(dataLogicGaussians, 1, LOGIC_GAUSSIANS);
             lda.setPreferredRanges(0, 1, 0, 1);
             dataArrays.add(lda);
         }
@@ -330,10 +340,10 @@ public class TestField2DCore
             TimeData vf = new TimeData(timeSeries, dataSeries, 0);
             dataArrays.add(DataArray.create(vf, 2, "nonstationary_vector_field"));
         }
-        
+
         return dataArrays;
     }
-    
+
     public static FloatLargeArray createRadialCoords(int resolution, int[] dims)
     {
         FloatLargeArray crds = new FloatLargeArray((long)3 * dims[0] * dims[1]);
@@ -350,7 +360,7 @@ public class TestField2DCore
         }
         return crds;
     }
-    
+
     public static FloatLargeArray createSphericalCoords(int resolution, int[] dims)
     {
         FloatLargeArray crds = new FloatLargeArray((long)3 * dims[0] * dims[1]);

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.utils.io;
 
@@ -46,7 +46,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
-import java.util.logging.Level;
 import org.apache.log4j.Logger;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.CellArray;
@@ -242,9 +241,10 @@ public class IrregularFieldWriter extends FieldWriter
         }
         catch (Exception e) {
             status = false;
+            LOGGER.error("Could not write field ", e);
         }
         if (!status)
-            java.util.logging.Logger.getLogger(IrregularFieldWriter.class.getName()).log(Level.SEVERE, null, "could not write field");
+            LOGGER.error("Could not write field ", null);
         return status;
     }
 }

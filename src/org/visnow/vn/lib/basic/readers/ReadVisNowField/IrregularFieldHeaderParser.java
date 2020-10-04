@@ -57,7 +57,6 @@ import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.DataContainer;
-import static org.visnow.vn.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
@@ -356,7 +355,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             compSchemas.add(cmpSchema);
             int offUnit = 1;
             if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
-                offUnit = typeLengths[types[cmp].getValue()];
+                offUnit = types[cmp].getSize();
             if (crd == -1)
                 return cOffset + offUnit * vlens[cmp];
             else
@@ -398,7 +397,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                         compSchemas.add(cmpSchema);
                         int offUnit = 1;
                         if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
-                            offUnit = typeLengths[da.getType().getValue()];
+                            offUnit = da.getType().getSize();
                         if (crd == -1)
                             return cOffset + offUnit * da.getVectorLength();
                         else

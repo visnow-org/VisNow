@@ -59,6 +59,7 @@ import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.StringLargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
@@ -193,6 +194,11 @@ public class FileSectionReader
                                          ar.produceData(time), model.intArrs[iComp],
                                          ar.getVectorLength(), coord);
                             break;
+                        case FIELD_DATA_LONG:
+                            TileUtils.putTile(tileBds, regularField.getDims(),
+                                         ar.produceData(time), model.longArrs[iComp],
+                                         ar.getVectorLength(), coord);
+                            break;
                         case FIELD_DATA_FLOAT:
                             TileUtils.putTile(tileBds, regularField.getDims(),
                                          ar.produceData(time), model.floatArrs[iComp],
@@ -284,6 +290,17 @@ public class FileSectionReader
                                     else
                                         for (long i = 0, j = coord; i < nData; i++, j += vlen)
                                             iTarget.setInt(j, iSource.getInt(i));
+                                }
+                                break;
+                            case FIELD_DATA_LONG:
+                                LongLargeArray lTarget = ((LongLargeArray) ar.produceData(time));
+                                LongLargeArray lSource = model.longArrs[iComp];
+                                if (lSource != lTarget) {
+                                    if (lTarget.length() == lSource.length())
+                                        LargeArrayUtils.arraycopy(lSource, 0, lTarget, 0, lSource.length());
+                                    else
+                                        for (long i = 0, j = coord; i < nData; i++, j += vlen)
+                                            lTarget.setLong(j, lSource.getLong(i));
                                 }
                                 break;
                             case FIELD_DATA_FLOAT:

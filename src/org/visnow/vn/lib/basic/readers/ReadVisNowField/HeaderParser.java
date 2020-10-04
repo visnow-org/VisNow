@@ -54,7 +54,6 @@ import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import org.visnow.jscic.dataarrays.DataArrayType;
-import static org.visnow.vn.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
@@ -70,6 +69,7 @@ abstract public class HeaderParser
             FIELD_DATA_BYTE,
             FIELD_DATA_SHORT,
             FIELD_DATA_INT,
+            FIELD_DATA_LONG,
             FIELD_DATA_FLOAT,
             FIELD_DATA_DOUBLE,
             FIELD_DATA_COMPLEX,
@@ -666,7 +666,7 @@ abstract public class HeaderParser
         compSchemas.add(cmpSchema);
         int offUnit = 1;
         if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
-            offUnit = typeLengths[types[cmp].getValue()];
+            offUnit = types[cmp].getSize();
         if (crd == -1)
             return cOffset + offUnit * vlens[cmp];
         else

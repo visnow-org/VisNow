@@ -89,10 +89,6 @@ class SectionModel
 {
     private static final Logger LOGGER = Logger.getLogger(SectionModel.class);
 
-    public static int[] typeLengths = new int[]{
-        1, 1, 2, 4, 4, 8, 8, 1
-    };
-
     Field outField;
     FileSectionSchema sectionSchema;
     float time = 0;

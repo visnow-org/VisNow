@@ -52,6 +52,7 @@ import org.visnow.jlargearrays.UnsignedByteLargeArray;
 import org.visnow.jlargearrays.DoubleLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.StringLargeArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
@@ -79,6 +80,7 @@ public class ReadASCIIColumnSectionData
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
         ShortLargeArray[] shortArrs =       model.shortArrs;
         IntLargeArray[] intArrs =           model.intArrs;
+        LongLargeArray[] longArrs =         model.longArrs;
         FloatLargeArray[] floatArrs =       model.floatArrs;
         DoubleLargeArray[] dblArrs =        model.dblArrs;
         ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
@@ -122,6 +124,9 @@ public class ReadASCIIColumnSectionData
                         case FIELD_DATA_INT:
                             intArrs[l].setInt(ind[l], Integer.parseInt(items[ll]));
                             break;
+                        case FIELD_DATA_LONG:
+                            longArrs[l].setLong(ind[l], Long.parseLong(items[ll]));
+                            break;
                         case FIELD_DATA_FLOAT:
                             floatArrs[l].setFloat(ind[l], Float.parseFloat(items[ll]));
                             break;
@@ -134,6 +139,8 @@ public class ReadASCIIColumnSectionData
                         case FIELD_DATA_STRING:
                             strArrs[l].set(ind[l], items[ll].replaceAll("_;_", "\n"));
                             break;
+                        case FIELD_DATA_OBJECT:
+                        default:
                     }
                     ind[l] += vlens[l];
 

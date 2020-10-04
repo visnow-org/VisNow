@@ -53,7 +53,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
-import static org.visnow.vn.lib.basic.readers.ReadVisNowField.SectionModel.typeLengths;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
@@ -76,6 +76,7 @@ public class ReadBinarySectionData
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
         ShortLargeArray[] shortArrs =       model.shortArrs;
         IntLargeArray[] intArrs =           model.intArrs;
+        LongLargeArray[] longArrs =         model.longArrs;
         FloatLargeArray[] floatArrs =       model.floatArrs;
         DoubleLargeArray[] dblArrs =        model.dblArrs;
         ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
@@ -138,6 +139,19 @@ public class ReadBinarySectionData
                         }
                     }
                     break;
+                    case FIELD_DATA_LONG:
+                    {
+                        long bufferlen = (int)Math.min(longArrs[0].length(), 1 << 27);
+                        long[] buffer = new long[(int)bufferlen];
+                        int iters = longArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)longArrs[0].length() / (double)bufferlen);
+                        for (int i = 0; i < iters; i++) {
+                            if(i == iters - 1)
+                                length = longArrs[0].length() - i * bufferlen;
+                            inStream.readFully(buffer, 0, (int)length);
+                            LargeArrayUtils.arraycopy(buffer, 0, longArrs[0], i*bufferlen, length);
+                        }
+                    }
+                    break;
                     case FIELD_DATA_FLOAT:
                     {
                         long bufferlen = (int)Math.min(floatArrs[0].length(), 1 << 27);
@@ -183,6 +197,7 @@ public class ReadBinarySectionData
                         }
                     }
                     break;
+                    default:
                 }
                 return 0;
             } else
@@ -190,7 +205,7 @@ public class ReadBinarySectionData
                     int cPos = 0;
                     for (int l = 0; l < nComps; l++) {
                         int ll = offsets[l] - cPos;
-                        cPos = offsets[l] + typeLengths[types[l].getValue()];
+                        cPos = offsets[l] + types[l].getSize();
                         inStream.skipBytes(ll);
                         switch (types[l]) {
                             case FIELD_DATA_LOGIC:
@@ -209,6 +224,10 @@ public class ReadBinarySectionData
                                 intArrs[l].setInt(ind[l], inStream.readInt());
                                 ind[l] += vlens[l];
                                 break;
+                            case FIELD_DATA_LONG:
+                                longArrs[l].setLong(ind[l], inStream.readLong());
+                                ind[l] += vlens[l];
+                                break;
                             case FIELD_DATA_FLOAT:
                                 floatArrs[l].setFloat(ind[l], inStream.readFloat());
                                 ind[l] += vlens[l];
@@ -223,7 +242,7 @@ public class ReadBinarySectionData
                         }
                     }
                 }
-        } catch (IOException e) {
+        } catch (Exception e) {
             throw new VNIOException("error in data file ", filePath, -1, schema.getHeaderFile(), schema.getHeaderLine());
         }
         return 0;

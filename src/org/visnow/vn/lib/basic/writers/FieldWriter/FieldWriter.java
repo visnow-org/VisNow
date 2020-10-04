@@ -108,11 +108,11 @@ public class FieldWriter extends ModuleCore
             Field newField = ((VNField) getInputFirstValue("inField")).getField();
             boolean isDifferentField = !isFromVNA() && (inField == null || inField.getTimestamp() != newField.getTimestamp());
             inField = newField;
-
             Parameters p = parameters.getReadOnlyClone();
-
             notifyGUIs(p, isFromVNA() || isDifferentField, true);
             String outFileName = p.get(FILENAME);
+            if (isDifferentField)
+                VisNow.get().userMessageSend(new UserMessage("", "", "", "", Level.INFO));
             if (do_write && outFileName != null && !outFileName.isEmpty()) {
 
                 FieldWriterFileFormat format = p.get(FIELDFORMAT);

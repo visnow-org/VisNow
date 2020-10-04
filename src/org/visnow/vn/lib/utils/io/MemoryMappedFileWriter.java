@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.utils.io;
 
@@ -53,6 +53,7 @@ import org.visnow.jlargearrays.DoubleLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 
 /**
@@ -99,6 +100,9 @@ public class MemoryMappedFileWriter
                 break;
             case INT:
                 writeIntLargeArray((IntLargeArray) f, off, len);
+                break;
+            case LONG:
+                writeLongLargeArray((LongLargeArray) f, off, len);
                 break;
             case FLOAT:
                 writeFloatLargeArray((FloatLargeArray) f, off, len);
@@ -220,6 +224,36 @@ public class MemoryMappedFileWriter
                 buffer.order(byteOrder);
                 for (long j = i * buffsize; j < sizeof * len; j += sizeof) {
                     buffer.putInt(f.getInt(idx++));
+                }
+                buffer = null;
+            }
+        }
+        writerOffset += len * sizeof;
+    }
+
+    public void writeLongLargeArray(LongLargeArray f, long off, long len) throws IOException
+    {
+        if (off < 0 || len < 0 || off + len > f.length() || off + len < 0) {
+            throw new IndexOutOfBoundsException("off < 0 || len < 0 || off + len > f.length()!");
+        }
+        int sizeof = 8;
+        int nbuffers = (int) (len / CHUNKSIZE) + 1;
+        long buffsize = len < CHUNKSIZE ? len * sizeof : CHUNKSIZE * sizeof;
+        long idx = off;
+        for (int i = 0; i < nbuffers; i++) {
+            if (i < nbuffers - 1) {
+                MappedByteBuffer buffer = raf.getChannel().map(FileChannel.MapMode.READ_WRITE, writerOffset + i * buffsize, buffsize);
+                buffer.order(byteOrder);
+                long end = (long) (i + 1) * buffsize;
+                for (long j = i * buffsize; j < end; j += sizeof) {
+                    buffer.putLong(f.getLong(idx++));
+                }
+                buffer = null;
+            } else {
+                MappedByteBuffer buffer = raf.getChannel().map(FileChannel.MapMode.READ_WRITE, writerOffset + i * buffsize, sizeof * len - i * buffsize);
+                buffer.order(byteOrder);
+                for (long j = i * buffsize; j < sizeof * len; j += sizeof) {
+                    buffer.putLong(f.getLong(idx++));
                 }
                 buffer = null;
             }

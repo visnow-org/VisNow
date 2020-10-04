@@ -52,10 +52,6 @@ import org.visnow.jscic.dataarrays.DataArray;
 public class FileSectionSchema extends FilePartSchema
 {
 
-    static int[] bytes = new int[]{
-        0, 1, 2, 4, 4, 8, 8
-    };
-
     protected String headerFile= "";
     protected int headerLine = 0;
     protected int stride;
@@ -80,7 +76,7 @@ public class FileSectionSchema extends FilePartSchema
                 ComponentIOSchema cSchema = (ComponentIOSchema) components.get(0);
                 if (cSchema.getComponent() >= cSchema.getDataset().getNComponents()) {
                     if (binary)
-                        simpleComponent = stride == vlens[cSchema.getComponent()] * bytes[cSchema.getType().getValue()];
+                        simpleComponent = stride == vlens[cSchema.getComponent()] * cSchema.getType().getSize();
                     else
                         simpleComponent = stride == vlens[cSchema.getComponent()];
                     if (simpleComponent) {
@@ -91,7 +87,7 @@ public class FileSectionSchema extends FilePartSchema
                     DataArray da = cSchema.getDataset().getComponent(cSchema.getComponent());
                     if (binary)
                         simpleComponent =
-                                stride == da.getVectorLength() * bytes[da.getType().getValue()];
+                                stride == da.getVectorLength() * da.getType().getSize();
                     else
                         simpleComponent = stride == da.getVectorLength();
                     if (simpleComponent) {
