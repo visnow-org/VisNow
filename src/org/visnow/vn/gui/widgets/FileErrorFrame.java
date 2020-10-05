@@ -103,13 +103,9 @@ public class FileErrorFrame extends javax.swing.JFrame
         errorLabel.setText(e.lineNumber < 0    ? e.text :
                            e.vnfLineNumber < 0 ? e.text + " in " + fname + ", line " + lineNumber :
                                                  e.text + " in " + fname + ", line " + lineNumber + " from " + vnfName + ", line " + vnfLineNumber );
-        if (e != null) {
-            StringWriter sw = new StringWriter();
-            e.printStackTrace(new PrintWriter(sw));
-            exceptionTextArea.setText(sw.toString());
-        }
-        else
-            tabbedPane.remove(exceptionPane);
+        StringWriter sw = new StringWriter();
+        e.printStackTrace(new PrintWriter(sw));
+        exceptionTextArea.setText(sw.toString());
         if (lineNumber >= 0)
             badFilePanel.setDataFromFile(fname, lineNumber);
         else

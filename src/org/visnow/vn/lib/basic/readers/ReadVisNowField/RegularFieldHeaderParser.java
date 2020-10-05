@@ -326,11 +326,9 @@ public class RegularFieldHeaderParser extends HeaderParser
                                 tile[j][2] = Integer.parseInt(tileSpecs[2]);
                         }
                 } catch (NumberFormatException e) {
-                    LOGGER.info("warning: bad tile boundary in line: ");
-                    return null;
+                    throw new VNIOException("number format error in tile definition ", fileName, r.getLineNumber());
                 } catch (ArrayIndexOutOfBoundsException e) {
-                    LOGGER.info("warning: bad tile boundaries in line: ");
-                    return null;
+                    throw new VNIOException("invalid tile boundaries ", fileName, r.getLineNumber());
                 }
             else
                 cOffset = parseComponentSchema(regularField, strings, fileType, compSchemas, cOffset);
