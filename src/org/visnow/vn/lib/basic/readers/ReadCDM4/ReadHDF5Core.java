@@ -56,7 +56,7 @@ import ch.systemsx.cisd.hdf5.UnsignedIntUtils;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import javafx.util.Pair;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.log4j.Logger;
 import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
@@ -252,7 +252,7 @@ public class ReadHDF5Core
             return null;
         }
         try (IHDF5Reader reader = HDF5Factory.openForReading(filename)) {
-            Pair<Boolean, Integer> pair;
+            ImmutablePair<Boolean, Integer> pair;
             long[] hdf5Dims;
             long[] dims;
             long[] fieldDims;
@@ -548,7 +548,7 @@ public class ReadHDF5Core
      *
      * @return pair [firstDimensionIsTime, veclen]
      */
-    private static Pair<Boolean, Integer> extractTimeAndVeclen(long[] hdf5Dims, long[] fieldDims)
+    private static ImmutablePair<Boolean, Integer> extractTimeAndVeclen(long[] hdf5Dims, long[] fieldDims)
     {
         boolean firstDimensionIsTime = false;
         int veclen = 1;
@@ -563,7 +563,7 @@ public class ReadHDF5Core
                 veclen = (int) lastDim;
             }
         }
-        return new Pair<>(firstDimensionIsTime, veclen);
+        return new ImmutablePair<>(firstDimensionIsTime, veclen);
     }
 
     /**

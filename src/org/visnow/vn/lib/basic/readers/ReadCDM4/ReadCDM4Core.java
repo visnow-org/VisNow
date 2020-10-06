@@ -41,7 +41,7 @@ package org.visnow.vn.lib.basic.readers.ReadCDM4;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import javafx.util.Pair;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.log4j.Logger;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayStatistics;
@@ -354,7 +354,7 @@ public class ReadCDM4Core
      *
      * @return pair [fieldDims, veclen]
      */
-    private static Pair<long[], Integer> extractDimsAndVeclen(List<Dimension> cdm4Dims, boolean firstDimensionIsTime, boolean lastDimensionIsVector)
+    private static ImmutablePair<long[], Integer> extractDimsAndVeclen(List<Dimension> cdm4Dims, boolean firstDimensionIsTime, boolean lastDimensionIsVector)
     {
         int veclen = 1;
         List<Long> dims_list = new ArrayList<>();
@@ -386,7 +386,7 @@ public class ReadCDM4Core
             dims[0] = dims[len - 1];
             dims[len - 1] = tmp;
         }
-        return new Pair<>(dims, veclen);
+        return new ImmutablePair<>(dims, veclen);
     }
 
     /**
@@ -569,7 +569,7 @@ public class ReadCDM4Core
             return null;
         }
         try (NetcdfFile dataFile = NetcdfFiles.open(filename)) {
-            Pair<long[], Integer> pair;
+            ImmutablePair<long[], Integer> pair;
             long[] dims = null;
             int veclen = 1;
             RegularField field = null;
