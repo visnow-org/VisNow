@@ -81,11 +81,15 @@ public class RegularFieldHeaderParser extends HeaderParser
         ParseResult result;
         RegularFieldIOSchema schema;
         String name = "";
+        int[] dims = null;
         float[][] affine = new float[][]{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
         float[][] extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
         String[] axesNames = new String[]{"x", "y", "z"};
         String[] affineEntries = new String[]{"v0", "v1", "v2", "orig"};
         String[] affineExtentEntries = new String[]{"r0", "r1", "r2", "orig"};
+        String[] userData = null;
+        boolean hasCoords = false, hasMask = false;
+        int nDims = -1;
         try {
             line = nextLine();
             result = processLine(line, new String[]{"dim", "field", "name"},
@@ -100,27 +104,21 @@ public class RegularFieldHeaderParser extends HeaderParser
                             if (strings.length < 2) {
                                 throw new VNIOException("no dimensions specified after \"dim\"", fileName, r.getLineNumber());
                             }
-                            int nDims = strings.length - 1;
-                            int[] dims = new int[nDims];
+                            nDims = strings.length - 1;
+                            dims = new int[nDims];
                             for (int j = 0; j < nDims; j++)
                                 try {
                                     dims[j] = Integer.parseInt(strings[j + 1]);
                                 } catch (NumberFormatException e) {
                                     throw new VNIOException(strings[j + 1] + " is not integer ", fileName, r.getLineNumber());
                                 }
-                            regularField = new RegularField(dims);
-                            if (name.isEmpty())
-                                name = "Field name";
-                            regularField.setName(name);
                         }
-                        if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
-                            LogicLargeArray mask = new LogicLargeArray(regularField.getNNodes(), true);
-                            regularField.setCurrentMask(mask);
-                        }
+                        if (strings[0].startsWith("valid") || strings[0].startsWith("mask"))
+                            hasMask = true;
                         if (strings[0].startsWith("coord"))
-                            regularField.setCurrentCoords(new FloatLargeArray(3 * regularField.getNNodes()));
+                            hasCoords = true;
                         if (strings[0].startsWith("user:")) {
-                            String[] userData = strings[0].substring(5).split(";");
+                            userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++)
                                 if (userData[j].startsWith("__"))
                                     try {
@@ -128,7 +126,6 @@ public class RegularFieldHeaderParser extends HeaderParser
                                         userData[j] = stringsInLine[k];
                                     } catch (NumberFormatException e) {
                                     }
-                            regularField.setUserData(userData);
                         }
                     }
                     break;
@@ -141,7 +138,18 @@ public class RegularFieldHeaderParser extends HeaderParser
                 default:
                     break;
             }
-            if (regularField == null)
+            if (nDims > 0) {
+                regularField = new RegularField(dims);
+                if (name.isEmpty())
+                    name = "Field name";
+                regularField.setName(name);
+                if (hasCoords)
+                    regularField.setCurrentCoords(new FloatLargeArray(3 * regularField.getNNodes()));
+                if (hasMask)
+                    regularField.setCurrentMask(new LogicLargeArray(regularField.getNNodes(), true));
+                regularField.setUserData(userData);
+            }
+            else
                 throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
@@ -284,6 +292,8 @@ public class RegularFieldHeaderParser extends HeaderParser
                 vlens[i] = tVlens.get(i);
 
             DataFileSchema dataFileSchema;
+            schema.generateDataInputStatus();
+            parsedSchema = schema;
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)
                 schema.addFileSchema(dataFileSchema);

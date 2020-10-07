@@ -73,7 +73,15 @@ public class FileErrorFrame extends javax.swing.JFrame
     private FileErrorFrame(String text, String fname, int lineNumber, Exception e)
     {
         initComponents();
-        errorLabel.setText(lineNumber < 0 ? text : text + " in " + fname + ", line " + lineNumber);
+        int lastIndex = 0, count = 2;
+        while (lastIndex != -1) {
+            lastIndex = text.indexOf("<p>",lastIndex);
+            if( lastIndex != -1)
+                count++;
+            lastIndex += 3;
+        }
+        errorLabel.setSize(500, count * (errorLabel.getFont().getSize() + 2));
+        errorLabel.setText(lineNumber < 0 ? "<html>" + text + "</html>": "<html>" + text + "<p>in " + fname + ", line " + lineNumber + "</html>");
         this.fname = fname;
         this.lineNumber = lineNumber;
         if (e != null) {
@@ -142,9 +150,9 @@ public class FileErrorFrame extends javax.swing.JFrame
         errorLabel.setFont(new java.awt.Font("Dialog", 1, 16)); // NOI18N
         errorLabel.setForeground(new java.awt.Color(153, 0, 51));
         errorLabel.setText("error");
-        errorLabel.setMaximumSize(new java.awt.Dimension(30, 30));
-        errorLabel.setMinimumSize(new java.awt.Dimension(30, 30));
-        errorLabel.setPreferredSize(new java.awt.Dimension(30, 30));
+        errorLabel.setMaximumSize(new java.awt.Dimension(500, 200));
+        errorLabel.setMinimumSize(new java.awt.Dimension(500, 20));
+        errorLabel.setPreferredSize(new java.awt.Dimension(500, 100));
         getContentPane().add(errorLabel, java.awt.BorderLayout.NORTH);
 
         tabbedPane.addTab("offending file", badFilePanel);

@@ -82,6 +82,9 @@ public class PointFieldHeaderParser extends HeaderParser
         PointFieldIOSchema schema;
         Vector<String[]> res = new Vector<>();
         String name = "";
+        long nnodes = 0;
+        String[] userData = null;
+        boolean hasMask = false;
         try {
             line = nextLine();
             ParseResult result = processLine(line, new String[]{"field", "name"},
@@ -92,23 +95,19 @@ public class PointFieldHeaderParser extends HeaderParser
                         String[] strings = res.get(i);
                         if ((strings[0].startsWith("name") || strings[0].startsWith("field")) && strings.length > 1)
                             name = strings[1];
-                        else if (strings[0].startsWith("nnodes")) {
+                        else if (strings[0].startsWith("nnodes") || strings[0].startsWith("nodes") || strings[0].startsWith("el")) {
                             if (strings.length < 2) {
-                                throw new VNIOException("no nodes count specified after \"nnodes\"", fileName, r.getLineNumber());
+                                throw new VNIOException("no nodes count specified", fileName, r.getLineNumber());
                             }
-                            long nnodes = 0;
                             try {
                                 nnodes = Long.parseLong(strings[1]);
                             } catch (NumberFormatException e) {
-                                throw new VNIOException(strings[1] + " is not integer ", fileName, r.getLineNumber());
+                                throw new VNIOException("node count " + strings[1] + " is not integer ", fileName, r.getLineNumber());
                             }
-                            pointField = new PointField(nnodes);
-                            pointField.setName(name);
-                        } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
-                            LogicLargeArray mask = new LogicLargeArray(pointField.getNNodes(), true);
-                            pointField.setCurrentMask(mask);
-                        } else  if (strings[0].startsWith("user:")) {
-                            String[] userData = strings[0].substring(5).split(";");
+                        } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask"))
+                            hasMask = true;
+                        else  if (strings[0].startsWith("user:")) {
+                            userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++) {
                                 if (userData[j].startsWith("__"))
                                     try {
@@ -116,9 +115,7 @@ public class PointFieldHeaderParser extends HeaderParser
                                         userData[j] = stringsInLine[k];
                                     } catch (NumberFormatException e) {
                                     }
-
                             }
-                            pointField.setUserData(userData);
                         }
                     }
                     break;
@@ -131,8 +128,14 @@ public class PointFieldHeaderParser extends HeaderParser
                 default:
                     break;
             }
-            if (pointField.getNNodes() < 1)
+
+            if (nnodes < 1)
                 throw new VNIOException("no nodes count specified ", fileName, r.getLineNumber());
+            pointField = new PointField(nnodes);
+            pointField.setName(name);
+            if (hasMask)
+                pointField.setCurrentMask(new LogicLargeArray(pointField.getNNodes(), true));
+            pointField.setUserData(userData);
             schema = new PointFieldIOSchema(pointField, headerFile, fileName);
             line = nextLine();
             if (processLine(line, new String[]{"time"}, new String[]{"c"}, res) == ParseResult.ACCEPTED) {
@@ -210,6 +213,8 @@ public class PointFieldHeaderParser extends HeaderParser
             for (int i = 0; i < vlens.length; i++)
                 vlens[i] = tVlens.get(i);
             DataFileSchema dataFileSchema;
+            schema.generateDataInputStatus();
+            parsedSchema = schema;
 
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)

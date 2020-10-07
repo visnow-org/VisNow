@@ -218,6 +218,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             try {
                 headerParser = new Parser(fileName, false, null);
                 schema = headerParser.parseFieldHeader();
+                schema.checkMissingData();
                 if (schema == null) {
                     outputNullField();
                     return;

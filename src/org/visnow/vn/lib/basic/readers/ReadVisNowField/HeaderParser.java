@@ -87,6 +87,7 @@ abstract public class HeaderParser
     protected boolean parsingTimestep = false;
     protected boolean errorFlag = false;
     private boolean rangesSet = false;
+    protected FieldIOSchema parsedSchema;
 
     public HeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
@@ -646,6 +647,7 @@ abstract public class HeaderParser
         }
         if (cmp == -1)
             throw new VNIOException("invalid component name", fileName, r.getLineNumber());
+
         int[] offsets = {-1, -1};
         cOffset = parseOffset(strings, fileType, cOffset, offsets);
         ComponentIOSchema cmpSchema;
@@ -654,14 +656,17 @@ abstract public class HeaderParser
             cmpSchema = new ComponentIOSchema(field, cmp, crd, da.getType(),
                     da.getVectorLength(), (int) field.getNElements(), offsets[0], offsets[1]);
             cmpSchema.setCmpName(da.getName());
+            parsedSchema.dataElementFound(da.getName());
         } else if (cmp == field.getNComponents()) {
             cmpSchema = new ComponentIOSchema(field, cmp, crd, DataArrayType.FIELD_DATA_FLOAT,
                     3, (int) field.getNElements(), offsets[0], offsets[1]);
+            parsedSchema.dataElementFound("coords");
             cmpSchema.setCmpName(names[cmp]);
         } else {
             cmpSchema = new ComponentIOSchema(field, cmp, crd, DataArrayType.FIELD_DATA_LOGIC,
                     1, (int) field.getNElements(), offsets[0], offsets[1]);
             cmpSchema.setCmpName(names[cmp + 1]);
+            parsedSchema.dataElementFound("mask");
         }
         compSchemas.add(cmpSchema);
         int offUnit = 1;
