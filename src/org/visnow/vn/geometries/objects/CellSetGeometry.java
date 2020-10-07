@@ -202,10 +202,7 @@ public class CellSetGeometry extends OpenBranchGroup
                 updateGeometry();
                 return;
             }
-            if (extent == RenderEvent.COLORS ||
-                    extent == RenderEvent.TRANSPARENCY ||
-                    extent == RenderEvent.TEXTURE ||
-                    extent == RenderEvent.DATA_MAP) {
+            if ((extent & RenderEvent.DATA_MAP) != 0) {
                 validateColorMode();
                 if (resetGeometry[currentColorMode][cMode])
                     updateGeometry();
@@ -585,9 +582,9 @@ public class CellSetGeometry extends OpenBranchGroup
         boolean useCoordsIndicesOnly = true;
 
         if (renderingParams.getDisplayMode() != RenderingParams.BACKGROUND &&
-                dataMappingParams.getColorMode() != DataMappingParams.UNCOLORED &&
-                dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED &&
-                dataMappingParams.isCellDataMapped()) {
+            dataMappingParams.getColorMode() != DataMappingParams.UNCOLORED &&
+            dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED &&
+            dataMappingParams.isCellDataMapped()) {
             colorIndices = cellColorIndices;
             useCoordsIndicesOnly = false;
         } else
@@ -928,8 +925,8 @@ public class CellSetGeometry extends OpenBranchGroup
     {
         boolean detach = this.postdetach();
         if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
+            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
             updateColors();
         else if (dataMappingParams.getColorMode() == DataMappingParams.UVTEXTURED)
             updateTexture();
@@ -953,19 +950,31 @@ public class CellSetGeometry extends OpenBranchGroup
                 break;
             case DataMappingParams.RGB:
                 if (dataContainer.getComponent(dataMappingParams.getRedParams().getDataComponentName()) != null ||
-                        dataContainer.getComponent(dataMappingParams.getGreenParams().getDataComponentName()) != null ||
-                        dataContainer.getComponent(dataMappingParams.getBlueParams().getDataComponentName()) != null)
+                    dataContainer.getComponent(dataMappingParams.getGreenParams().getDataComponentName()) != null ||
+                    dataContainer.getComponent(dataMappingParams.getBlueParams().getDataComponentName()) != null)
                     return;
                 break;
             case DataMappingParams.UVTEXTURED:
                 if ((componentSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema()) ||
-                        pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())) &&
-                        (componentSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema()) ||
-                        pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())))
+                     pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())) &&
+                    (componentSchemas.contains(dataMappingParams.getVParams().getDataComponentSchema()) ||
+                     pseudoCmpSchemas.contains(dataMappingParams.getVParams().getDataComponentSchema())))
                     return;
                 break;
         }
         colorMode = DataMappingParams.UNCOLORED;
+    }
+
+    private void removeGeometries()
+    {
+        if (surfaceShape.numGeometries() > 0)
+            surfaceShape.removeAllGeometries();
+        if (lineShape.numGeometries() > 0)
+            lineShape.removeAllGeometries();
+        if (pointShape.numGeometries() > 0)
+            pointShape.removeAllGeometries();
+        if (frameShape.numGeometries() > 0)
+            frameShape.removeAllGeometries();
     }
 
     public void updateGeometry()
@@ -973,8 +982,8 @@ public class CellSetGeometry extends OpenBranchGroup
         if (cellSet == null || params == null || ignoreUpdate)
             return;
         if (renderingParams.getShadingMode() == RenderingParams.BACKGROUND &&
-                (mode & (RenderingParams.EDGES | RenderingParams.SEGMENT_CELLS |
-                RenderingParams.NODES | RenderingParams.POINT_CELLS)) == 0) {
+            (mode & (RenderingParams.EDGES | RenderingParams.SEGMENT_CELLS |
+                     RenderingParams.NODES | RenderingParams.POINT_CELLS)) == 0) {
             if (cellSet.getCellArray(CellType.SEGMENT) != null)
                 mode |= RenderingParams.SEGMENT_CELLS;
             else
@@ -1004,13 +1013,6 @@ public class CellSetGeometry extends OpenBranchGroup
             quadCellArray = cellSet.getBoundaryCellArray(CellType.QUAD);
         }
 
-//        if (segCellArray == null && triangleCellArray == null && quadCellArray == null && pointCellArray == null) {
-//            System.out.println("[CellSetGeometry.updateGeometry()]: boundary cell arrays are empty, " +
-//                    "nothing to visualize (tip: try calling generateExternFaces() on your cell set)");
-//            if (detach)
-//                this.postattach();
-//            return;
-//        }
         outObj2DStruct.removeAllChildren();
         outObj2DStruct.setName("irregular geometry");
 
@@ -1018,14 +1020,7 @@ public class CellSetGeometry extends OpenBranchGroup
         if (nIndices + nEdgeIndices + nPointIndices == 0) {
             if (detach)
                 this.postattach();
-            if (surfaceShape.numGeometries() > 0)
-                surfaceShape.removeAllGeometries();
-            if (lineShape.numGeometries() > 0)
-                lineShape.removeAllGeometries();
-            if (pointShape.numGeometries() > 0)
-                pointShape.removeAllGeometries();
-            if (frameShape.numGeometries() > 0)
-                frameShape.removeAllGeometries();
+            removeGeometries();
             return;
         }
 
@@ -1050,14 +1045,7 @@ public class CellSetGeometry extends OpenBranchGroup
         if (structureChanged ||
                 dataMappingParams.getModeChanged() > 0 ||
                 dataMappingParams.getColorModeChanged() > 1) {
-            if (surfaceShape.numGeometries() > 0)
-                surfaceShape.removeAllGeometries();
-            if (lineShape.numGeometries() > 0)
-                lineShape.removeAllGeometries();
-            if (pointShape.numGeometries() > 0)
-                pointShape.removeAllGeometries();
-            if (frameShape.numGeometries() > 0)
-                frameShape.removeAllGeometries();
+            removeGeometries();
             if (material == null) {
                 material = new OpenMaterial();
             }
@@ -1197,60 +1185,33 @@ public class CellSetGeometry extends OpenBranchGroup
         return colormapLegend;
     }
 
+    private void updateExtents(int[] nodes)
+    {
+        for (int i = 0; i < nodes.length; i++) {
+            int j = 3 * nodes[i];
+            for (int k = 0; k < 3; k++) {
+                if (coords[j + k] > extents[1][k])
+                    extents[1][k] = coords[j + k];
+                if (coords[j + k] < extents[0][k])
+                    extents[0][k] = coords[j + k];
+            }
+        }
+    }
+
     public void updateExtents()
     {
         for (int i = 0; i < 3; i++) {
             extents[0][i] = Float.MAX_VALUE;
             extents[1][i] = -Float.MAX_VALUE;
         }
-        if (triangleCellArray != null) {
-            int[] nodes = triangleCellArray.getNodes();
-            for (int i = 0; i < nodes.length; i++) {
-                int j = 3 * nodes[i];
-                for (int k = 0; k < 3; k++) {
-                    if (coords[j + k] > extents[1][k])
-                        extents[1][k] = coords[j + k];
-                    if (coords[j + k] < extents[0][k])
-                        extents[0][k] = coords[j + k];
-                }
-            }
-        }
-        if (quadCellArray != null) {
-            int[] nodes = quadCellArray.getNodes();
-            for (int i = 0; i < nodes.length; i++) {
-                int j = 3 * nodes[i];
-                for (int k = 0; k < 3; k++) {
-                    if (coords[j + k] > extents[1][k])
-                        extents[1][k] = coords[j + k];
-                    if (coords[j + k] < extents[0][k])
-                        extents[0][k] = coords[j + k];
-                }
-            }
-        }
-        if (segCellArray != null) {
-            int[] nodes = segCellArray.getNodes();
-            for (int i = 0; i < nodes.length; i++) {
-                int j = 3 * nodes[i];
-                for (int k = 0; k < 3; k++) {
-                    if (coords[j + k] > extents[1][k])
-                        extents[1][k] = coords[j + k];
-                    if (coords[j + k] < extents[0][k])
-                        extents[0][k] = coords[j + k];
-                }
-            }
-        }
-        if (pointCellArray != null) {
-            int[] nodes = pointCellArray.getNodes();
-            for (int i = 0; i < nodes.length; i++) {
-                int j = 3 * nodes[i];
-                for (int k = 0; k < 3; k++) {
-                    if (coords[j + k] > extents[1][k])
-                        extents[1][k] = coords[j + k];
-                    if (coords[j + k] < extents[0][k])
-                        extents[0][k] = coords[j + k];
-                }
-            }
-        }
+        if (triangleCellArray != null)
+            updateExtents(triangleCellArray.getNodes());
+        if (quadCellArray != null)
+            updateExtents(quadCellArray.getNodes());
+        if (segCellArray != null)
+            updateExtents(segCellArray.getNodes());
+        if (pointCellArray != null)
+            updateExtents(pointCellArray.getNodes());
     }
 
     public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
