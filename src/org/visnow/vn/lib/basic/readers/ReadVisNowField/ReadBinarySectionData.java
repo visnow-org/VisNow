@@ -81,122 +81,112 @@ public class ReadBinarySectionData
         DoubleLargeArray[] dblArrs =        model.dblArrs;
         ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
         FileSectionSchema schema = model.sectionSchema;
-        long length = 0;
         try {
             if (schema.getComponents().isEmpty())
                 return 0;
             if (schema.getNComponents() == 1) {
                 switch (types[0]) {
-                    case FIELD_DATA_LOGIC:
-                    {
-                        long bufferlen = (int)Math.min(boolArrs[0].length(), 1 << 27);
-                        byte[] buffer = new byte[(int)bufferlen];
-                        int iters = boolArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)boolArrs[0].length() / (double)bufferlen);
+                    case FIELD_DATA_LOGIC: {
+                        long dataLen = boolArrs[0].length();
+                        int bufferlen = (int) Math.min(dataLen, 1 << 27);
+                        byte[] buffer = new byte[bufferlen];
+                        int iters = dataLen <= bufferlen ? 1 : (int) Math.ceil((double) dataLen / (double) bufferlen);
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = boolArrs[0].length() - i*bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
                             int k = 0;
-                            for (long j = i*bufferlen; j < i*bufferlen + length; j++) {
+                            for (long j = i * bufferlen; j < i * bufferlen + length; j++) {
                                 boolArrs[0].setByte(j, buffer[k++]);
                             }
                         }
                     }
                     break;
-                    case FIELD_DATA_BYTE:
-                    {
-                        long bufferlen = (int)Math.min(byteArrs[0].length(), 1 << 27);
-                        byte[] buffer = new byte[(int)bufferlen];
-                        int iters = byteArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)byteArrs[0].length() / (double)bufferlen);
+                    case FIELD_DATA_BYTE: {
+                        long dataLen = byteArrs[0].length();
+                        int bufferlen = (int) Math.min(dataLen, 1 << 27);
+                        byte[] buffer = new byte[bufferlen];
+                        int iters = dataLen <= bufferlen ? 1 : (int) Math.ceil((double) dataLen / (double) bufferlen);
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = byteArrs[0].length() - i*bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
-                            LargeArrayUtils.arraycopy(buffer, 0, byteArrs[0], i*bufferlen, length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, byteArrs[0], i * bufferlen, length);
                         }
                     }
                     break;
-                    case FIELD_DATA_SHORT:
-                    {
-                        long bufferlen = (int)Math.min(shortArrs[0].length(), 1 << 27);
-                        short[] buffer = new short[(int)bufferlen];
-                        int iters = shortArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)shortArrs[0].length() / (double)bufferlen);
+                    case FIELD_DATA_SHORT: {
+                        long dataLen = shortArrs[0].length();
+                        int bufferlen = (int) Math.min(dataLen, 1 << 27);
+                        short[] buffer = new short[bufferlen];
+                        int iters = dataLen <= bufferlen ? 1 : (int) Math.ceil((double) shortArrs[0].length() / (double) bufferlen);
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = shortArrs[0].length() - i*bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
-                            LargeArrayUtils.arraycopy(buffer, 0, shortArrs[0], i*bufferlen, length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, shortArrs[0], i * bufferlen, length);
                         }
                     }
                     break;
-                    case FIELD_DATA_INT:
-                    {
-                        long bufferlen = (int)Math.min(intArrs[0].length(), 1 << 27);
-                        int[] buffer = new int[(int)bufferlen];
-                        int iters = intArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)intArrs[0].length() / (double)bufferlen);
+                    case FIELD_DATA_INT: {
+                        long dataLen = intArrs[0].length();
+                        int bufferlen = (int) Math.min(dataLen, 1 << 27);
+                        int[] buffer = new int[bufferlen];
+                        int iters = dataLen <= bufferlen ? 1 : (int) Math.ceil((double) dataLen / (double) bufferlen);
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = intArrs[0].length() - i*bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
-                            LargeArrayUtils.arraycopy(buffer, 0, intArrs[0], i*bufferlen, length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, intArrs[0], i * bufferlen, length);
                         }
                     }
                     break;
-                    case FIELD_DATA_LONG:
-                    {
-                        long bufferlen = (int)Math.min(longArrs[0].length(), 1 << 27);
-                        long[] buffer = new long[(int)bufferlen];
-                        int iters = longArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)longArrs[0].length() / (double)bufferlen);
+                    case FIELD_DATA_LONG: {
+                        long dataLen = longArrs[0].length();
+                        int bufferlen = (int) Math.min(dataLen, 1 << 27);
+                        long[] buffer = new long[bufferlen];
+                        int iters = dataLen <= bufferlen ? 1 : (int) Math.ceil((double) dataLen / (double) bufferlen);
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = longArrs[0].length() - i * bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
-                            LargeArrayUtils.arraycopy(buffer, 0, longArrs[0], i*bufferlen, length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, longArrs[0], i * bufferlen, length);
                         }
                     }
                     break;
-                    case FIELD_DATA_FLOAT:
-                    {
-                        long bufferlen = (int)Math.min(floatArrs[0].length(), 1 << 27);
-                        float[] buffer = new float[(int)bufferlen];
-                        int iters = floatArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)floatArrs[0].length() / (double)bufferlen);
+                    case FIELD_DATA_FLOAT: {
+                        long dataLen = floatArrs[0].length();
+                        int bufferlen = (int) Math.min(dataLen, 1 << 27);
+                        float[] buffer = new float[bufferlen];
+                        int iters = dataLen <= bufferlen ? 1 : (int) Math.ceil((double) dataLen / (double) bufferlen);
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = floatArrs[0].length() - i*bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
-                            LargeArrayUtils.arraycopy(buffer, 0, floatArrs[0], i*bufferlen, length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, floatArrs[0], i * bufferlen, length);
                         }
                     }
                     break;
-                    case FIELD_DATA_DOUBLE:
-                    {
-                        long bufferlen = (int)Math.min(dblArrs[0].length(), 1 << 27);
-                        double[] buffer = new double[(int)bufferlen];
-                        int iters = dblArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)dblArrs[0].length() / (double)bufferlen);
+                    case FIELD_DATA_DOUBLE: {
+                        long dataLen = dblArrs[0].length();
+                        int bufferlen = (int) Math.min(dataLen, 1 << 27);
+                        double[] buffer = new double[bufferlen];
+                        int iters = dataLen <= bufferlen ? 1 : (int) Math.ceil((double) dataLen / (double) bufferlen);
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = dblArrs[0].length() - i*bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
-                            LargeArrayUtils.arraycopy(buffer, 0, dblArrs[0], i*bufferlen, length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, dblArrs[0], i * bufferlen, length);
                         }
                     }
                     break;
-                    case FIELD_DATA_COMPLEX:
-                    {
-                        long bufferlen = (int)Math.min(cplxArrs[0].length(), 1 << 27);
-                        float[] buffer = new float[(int)bufferlen];
-                        int iters = cplxArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)cplxArrs[0].length() / (double)bufferlen);
+                    case FIELD_DATA_COMPLEX: {
+                        long dataLen = cplxArrs[0].length();
+                        int bufferlen = (int) Math.min(dataLen, 1 << 27);
+                        float[] buffer = new float[bufferlen];
+                        int iters = dataLen <= bufferlen ? 1 : (int) Math.ceil((double) dataLen / (double) bufferlen);
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = cplxArrs[0].length() - i*bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
-                            LargeArrayUtils.arraycopy(buffer, 0, cplxArrs[0].getRealArray(), i*bufferlen, length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, cplxArrs[0].getRealArray(), i * bufferlen, length);
                         }
                         for (int i = 0; i < iters; i++) {
-                            if(i == iters - 1)
-                                length = cplxArrs[0].length() - i*bufferlen;
-                            inStream.readFully(buffer, 0, (int)length);
-                            LargeArrayUtils.arraycopy(buffer, 0, cplxArrs[0].getImaginaryArray(), i*bufferlen, length);
+                            int length = i < iters - 1 ? bufferlen : (int) (dataLen - i * bufferlen);
+                            inStream.readFully(buffer, 0, length);
+                            LargeArrayUtils.arraycopy(buffer, 0, cplxArrs[0].getImaginaryArray(), i * bufferlen, length);
                         }
                     }
                     break;
