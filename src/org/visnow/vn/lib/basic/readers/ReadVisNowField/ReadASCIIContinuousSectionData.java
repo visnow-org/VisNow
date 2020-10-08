@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,19 +38,25 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.util.Locale;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
+import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.UnsignedByteLargeArray;
 import org.visnow.jlargearrays.DoubleLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
+import org.visnow.jlargearrays.StringLargeArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -60,6 +66,7 @@ public class ReadASCIIContinuousSectionData
 {
 
     public static int readSectionData(SectionModel model, Scanner scanner, String filePath, String decimalSep, String entrySep)
+            throws VNIOException
     {
         int nComps = model.nItems;
         int nNodes = (int)model.nData;
@@ -67,12 +74,15 @@ public class ReadASCIIContinuousSectionData
         DataArrayType[] types = model.types;
         int[] vlens = model.vlens;
         long[] ind = model.ind;
-        LogicLargeArray[] boolArrs = model.boolArrs;
+        LogicLargeArray[] boolArrs =        model.boolArrs;
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
-        ShortLargeArray[] shortArrs = model.shortArrs;
-        IntLargeArray[] intArrs = model.intArrs;
-        FloatLargeArray[] floatArrs = model.floatArrs;
-        DoubleLargeArray[] dblArrs = model.dblArrs;
+        ShortLargeArray[] shortArrs =       model.shortArrs;
+        IntLargeArray[] intArrs =           model.intArrs;
+        LongLargeArray[] longArrs =         model.longArrs;
+        FloatLargeArray[] floatArrs =       model.floatArrs;
+        DoubleLargeArray[] dblArrs =        model.dblArrs;
+        ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
+        StringLargeArray[] strArrs =        model.strArrs;
         FileSectionSchema schema = model.sectionSchema;
         if (",".equals(decimalSep)) {
             scanner.useLocale(Locale.FRENCH);
@@ -113,6 +123,10 @@ public class ReadASCIIContinuousSectionData
                             intArrs[l].setInt(ind[l], scanner.nextInt());
                             ind[l] += vlens[l];
                             break;
+                        case FIELD_DATA_LONG:
+                            longArrs[l].setLong(ind[l], scanner.nextLong());
+                            ind[l] += vlens[l];
+                            break;
                         case FIELD_DATA_FLOAT:
                             floatArrs[l].setFloat(ind[l], scanner.nextFloat());
                             ind[l] += vlens[l];
@@ -121,21 +135,22 @@ public class ReadASCIIContinuousSectionData
                             dblArrs[l].setDouble(ind[l], scanner.nextDouble());
                             ind[l] += vlens[l];
                             break;
+                        case FIELD_DATA_COMPLEX:
+                            cplxArrs[l].setComplexFloat(ind[l], new float[] {scanner.nextFloat(), scanner.nextFloat()});
+                            break;
+                        case FIELD_DATA_STRING:
+                            strArrs[l].set(ind[l], scanner.next().replaceAll("_;_", "\n"));
+                            break;
                     }
                 }
             }
             return 0;
-        } catch (Exception e) {
-            outputError("error in data file " + filePath, filePath, 0, null);
-            e.printStackTrace();
-            return 2;
         }
-
-    }
-
-    static void outputError(String text, String fname, int lineNumber, Exception e)
-    {
-        System.err.println("ERROR: " + text + "; in function " + fname + " line " + lineNumber);
-        //e.printStackTrace();
+        catch (NoSuchElementException e) {
+            throw new VNIOException("premature end of file ", filePath, 0, model.sectionSchema.getHeaderFile(), model.sectionSchema.getHeaderLine());
+        }
+        catch (Exception e) {
+            throw new VNIOException("error in data file ", filePath, 0, model.sectionSchema.getHeaderFile(), model.sectionSchema.getHeaderLine());
+        }
     }
 }

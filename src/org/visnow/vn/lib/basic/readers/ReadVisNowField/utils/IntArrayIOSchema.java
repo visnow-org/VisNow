@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 import org.visnow.jscic.CellSet;
@@ -56,10 +57,8 @@ public class IntArrayIOSchema extends DataElementIOSchema
 
     public IntArrayIOSchema(CellSet dataset, IntLargeArray intArray, int veclen, int nData, int coord, int offsetFrom, int offsetTo)
     {
-//    public DataElementIOSchema(DataContainer dataset, int coord, DataArrayType type, int veclen, long nData, int offsetFrom, int offsetTo)
         super(dataset, coord, DataArrayType.FIELD_DATA_INT, veclen, nData, offsetFrom, offsetTo);
         this.intArray = intArray;
-        type = DataArrayType.FIELD_DATA_INT;
     }
 
     public IntLargeArray getIntArray()
@@ -73,7 +72,7 @@ public class IntArrayIOSchema extends DataElementIOSchema
         StringBuilder s = new StringBuilder("[");
         if (coord != -1)
             s.append("." + coord + " ");
-        s.append(" " + typeNames[type.getValue()]);
+        s.append(" int");
         s.append(" off " + offsetFrom);
         if (offsetTo != -1)
             s.append("-" + offsetTo);

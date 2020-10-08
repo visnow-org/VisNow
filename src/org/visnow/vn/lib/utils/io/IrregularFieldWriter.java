@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,21 +38,14 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.utils.io;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStreamReader;
+import java.io.IOException;
 import java.io.PrintWriter;
-import java.io.RandomAccessFile;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
-import java.util.Locale;
-import java.util.logging.Level;
 import org.apache.log4j.Logger;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.CellArray;
@@ -70,27 +63,25 @@ public class IrregularFieldWriter extends FieldWriter
 {
 
     private final IrregularField irregularField;
+
     private static final Logger LOGGER = Logger.getLogger(IrregularFieldWriter.class);
-    private int iCol = 0;
-    private final boolean asciiFormat;
+
 
     /**
      * Creates a new instance of IrregularFieldWriter.
      *
-     * @param irregularField field
-     * @param headerFile     header file
-     * @param dataFile       data file
-     * @param asciiFormat    if true, then an ASCII file format is used
-     * @param overwrite      if true, then existing header and data files will be overwritten
+     * @param irregularField  the field to be written
+     * @param path       a string indicating the directory and the base file name for the .vnf file
+     * @param binary     true if writing binary data files and ascii string components file, false if all data will be written to an ASCII file
+     * @param overwrite  if true, then existing header and data files will be overwritten
      *
      * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
      * @throws FileSystemException        if cannot write to output files.
      */
-    public IrregularFieldWriter(IrregularField irregularField, File headerFile, File dataFile, boolean asciiFormat, boolean overwrite) throws FileSystemException
+    public IrregularFieldWriter(IrregularField irregularField, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
     {
-        super(irregularField, headerFile, dataFile, overwrite);
+        super(irregularField, path, binary, overwrite);
         this.irregularField = irregularField;
-        this.asciiFormat = asciiFormat;
     }
 
     private String clean(String s)
@@ -100,7 +91,7 @@ public class IrregularFieldWriter extends FieldWriter
                  replaceAll(":", "");
     }
 
-    private void writeCellSetBinary(CellSet cellSet, PrintWriter headerWriter, MemoryMappedFileWriter largeContentOutput) throws Exception
+    private boolean writeCellSetBinary(CellSet cellSet, PrintWriter headerWriter, MemoryMappedFileWriter largeContentOutput) throws Exception
     {
         String setName = clean(cellSet.getName());
         CellType[] cellTypes = Cell.getProperCellTypes();
@@ -123,10 +114,12 @@ public class IrregularFieldWriter extends FieldWriter
             }
         }
         if (cellSet.getNComponents() > 0)
-            WriteContainer.writeBinary(cellSet, setName, headerWriter, largeContentOutput);
+            return WriteContainer.writeBinary(cellSet, setName, headerWriter, largeContentOutput);
+        else
+            return true;
     }
 
-    private void writeCellSetASCII(CellSet cellSet, PrintWriter headerWriter, PrintWriter contentWriter) throws Exception
+    private boolean writeCellSetASCII(CellSet cellSet, PrintWriter headerWriter, PrintWriter contentWriter, int nDigits) throws Exception
     {
         String setName = clean(cellSet.getName());
         headerWriter.println("skip 1");
@@ -141,7 +134,7 @@ public class IrregularFieldWriter extends FieldWriter
                 int[] nodes = ca.getNodes();
                 int nn = cellType.getNVertices();
                 headerWriter.print(setName + ":" + cellType.getPluralName() + ":nodes, ");
-                contentWriter.printf("%" + (11 * nn) + "s  ", "nodes     ");
+                contentWriter.printf("%" + ((nDigits + 1) * nn) + "s  ", "nodes     ");
                 if (cellArray.getDataIndices() != null) {
                     headerWriter.print(setName + ":" + cellType.getPluralName() + ":indices, ");
                     contentWriter.print("   indices");
@@ -154,31 +147,26 @@ public class IrregularFieldWriter extends FieldWriter
                 headerWriter.println();
                 for (int i = 0; i < ca.getNCells(); i++) {
                     for (int j = 0; j < nn; j++)
-                        contentWriter.printf("%10d ", nodes[nn * i + j]);
+                        contentWriter.printf("%" + nDigits + "d ", nodes[nn * i + j]);
                     if (cellArray.getDataIndices() != null)
-                        contentWriter.printf("%10d ", cellArray.getDataIndices()[i]);
+                        contentWriter.printf("%" + nDigits + "d ", cellArray.getDataIndices()[i]);
                     if (cellArray.getOrientations() != null)
-                        contentWriter.print(cellArray.getOrientations()[i] == 1 ? "         1" : "         0");
+                        contentWriter.print(cellArray.getOrientations()[i] == 1 ? "  1" : "  0");
                     contentWriter.println();
                 }
             }
         if (cellSet.getNComponents() > 0)
-            WriteContainer.writeASCII(cellSet, setName, headerWriter, contentWriter);
+           return  WriteContainer.writeASCII(cellSet, setName, headerWriter, contentWriter);
+        else
+            return true;
     }
 
     @Override
     public boolean writeField()
     {
-        if (irregularField == null)
-            return false;
-        boolean ascii = irregularField.getNNodes() < 500 || asciiFormat;
-        PrintWriter contentWriter = null;
-        PrintWriter fileDescriptionWriter = null;
-        MemoryMappedFileWriter largeContentOutput = null;
-        ByteArrayOutputStream fileDescriptionBuffer = new  ByteArrayOutputStream();
+
+        boolean status = true;
         try {
-            headerWriter = new PrintWriter(new FileOutputStream(headerFile));
-            fileDescriptionWriter = new PrintWriter(fileDescriptionBuffer);
             headerWriter.println("#VisNow irregular field");
             if (irregularField.getName() != null)
                 headerWriter.print("field \"" + irregularField.getName() + "\"");
@@ -198,33 +186,8 @@ public class IrregularFieldWriter extends FieldWriter
             String unitString = VisNowFieldWriter.createUnitString(irregularField);
             if (unitString != null)
                 headerWriter.println(unitString);
-            float[][] userExtents = irregularField.getPreferredPhysicalExtents();
-            headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e%n", userExtents[0][0], userExtents[1][0]);
-            headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e%n", userExtents[0][1], userExtents[1][1]);
-            headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e%n", userExtents[0][2], userExtents[1][2]);
+            writeExtents();
             WriteContainer.writeHeader(inField, headerWriter);
-            if (ascii) {
-                fileDescriptionWriter.println("file \"" + dataFile.getName() + "\" ascii col");
-                contentWriter = new PrintWriter(new FileOutputStream(dataFile));
-                if (!WriteContainer.writeASCII(inField, "", fileDescriptionWriter, contentWriter)) {
-                    if (headerWriter != null)
-                        headerWriter.close();
-                    fileDescriptionWriter.close();
-                    contentWriter.close();
-                    return false;
-                }
-            } else {
-                fileDescriptionWriter.println("file \"" + dataFile.getName() + "\" binary");
-                largeContentOutput = new MemoryMappedFileWriter(new RandomAccessFile(dataFile, "rw"));
-                if (!WriteContainer.writeBinary(inField, "", fileDescriptionWriter, largeContentOutput)) {
-                    if (headerWriter != null)
-                        headerWriter.close();
-                    fileDescriptionWriter.close();
-                    largeContentOutput.close();
-                    return false;
-                }
-            }
-
             for (CellSet cellSet : irregularField.getCellSets()) {
                 int nData = 0;
                 if (cellSet.getNComponents() > 0)
@@ -236,7 +199,7 @@ public class IrregularFieldWriter extends FieldWriter
                     headerWriter.println();
                 String filler = "             ";
                 CellType[] cellTypes = Cell.getProperCellTypes();
-                for (CellType cellType : cellTypes) {
+                for (CellType cellType : cellTypes)
                     if (cellSet.getCellArray(cellType) != null) {
                         CellArray cellArray = cellSet.getCellArray(cellType);
                         if (cellArray.getNCells() > 1)
@@ -248,35 +211,40 @@ public class IrregularFieldWriter extends FieldWriter
                                                 filler.substring(0, 12 - cellType.getName().length()),
                                                 cellArray.getNCells());
                     }
-                }
-                if (nData != 0)
+                if (cellSet.getNComponents() > 0)
                     WriteContainer.writeHeader(cellSet, headerWriter);
-                    if (ascii)
-                        writeCellSetASCII(cellSet, fileDescriptionWriter, contentWriter);
-                    else
-                        writeCellSetBinary(cellSet, fileDescriptionWriter, largeContentOutput);
             }
-            fileDescriptionWriter.close();
-            ByteArrayInputStream is = new ByteArrayInputStream(fileDescriptionBuffer.toByteArray());
-            BufferedReader fileDescriptionReader = new BufferedReader(new InputStreamReader(is));
-            String line;
-            while ((line = fileDescriptionReader.readLine()) != null)
-                headerWriter.println(line);
-            fileDescriptionReader.close();
-            headerWriter.close();
-            if (contentWriter != null)
-                contentWriter.close();
-            if (largeContentOutput != null)
-                largeContentOutput.close();
-            return true;
-        }   catch (Exception ex) {
-            headerWriter.close();
-            if (fileDescriptionWriter != null)
-                fileDescriptionWriter.close();
-            if (contentWriter != null)
-                contentWriter.close();
-            java.util.logging.Logger.getLogger(IrregularFieldWriter.class.getName()).log(Level.SEVERE, null, ex);
-            return false;
+            if (binary) {
+                printDataFileHeader();
+                status = status && WriteContainer.writeBinary(inField, "", headerWriter, largeContentOutput);
+            } else {
+                printAsciiFileHeader();
+                if (!WriteContainer.writeASCII(inField, "", headerWriter, contentWriter))
+                    status = false;
+            }
+            int nDigits = (int)(Math.log10(irregularField.getNNodes())) + 1;
+            for (CellSet cellSet : irregularField.getCellSets()) {
+                if (binary)
+                    status = status && writeCellSetBinary(cellSet, headerWriter, largeContentOutput);
+                else
+                    status = status && writeCellSetASCII(cellSet, headerWriter, contentWriter, nDigits);
+            }
+            if (binary && strings) {
+                printAsciiFileHeader();
+                status = status && WriteContainer.writeStrings(irregularField, "", headerWriter, contentWriter);
+                for (CellSet cellSet : irregularField.getCellSets()) {
+                    String setName = clean(cellSet.getName());
+                    if (cellSet.getNComponents() > 0)
+                        status = status && WriteContainer.writeStrings(cellSet, setName, headerWriter, contentWriter);
+                }
+            }
         }
+        catch (Exception e) {
+            status = false;
+            LOGGER.error("Could not write field ", e);
+        }
+        if (!status)
+            LOGGER.error("Could not write field ", null);
+        return status;
     }
 }

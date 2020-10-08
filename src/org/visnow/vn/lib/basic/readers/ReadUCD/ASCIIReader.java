@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers.ReadUCD;
 
 import java.io.File;
@@ -80,13 +80,13 @@ public class ASCIIReader extends Reader
 
     }
 
-    public IrregularField readTimeUCD(String filename, FileErrorFrame errorFrame)
+    public IrregularField readTimeUCD(String filename)
     {
         return null;
     }
 
     @Override
-    public IrregularField readUCD(Parameters params, FileErrorFrame errorFrame)
+    public IrregularField readUCD(Parameters params)
     {
         String filename = params.get(FILENAME);
         String line = null;
@@ -158,7 +158,7 @@ public class ASCIIReader extends Reader
                     }
                 }
                 if (n == -1) {
-                    errorFrame.setErrorData("Error parsing UCD file: unknown type code of cell " + tokens[2],
+                    FileErrorFrame.display("Error parsing UCD file: unknown type code of cell " + tokens[2],
                                             filename, currentLine, new Exception());
                     return null;
                 }
@@ -350,32 +350,13 @@ public class ASCIIReader extends Reader
                     indices[i] = i;
                 cellSet.addComponent(DataArray.create(indices, 1, "indices"));
             }
-
-            //         if (params.addOrientations())
-            //         {
-            //            int[] ors = new int[ncells];
-            //            for (int i = 0, k = 0; i < Cell.getNProperCellTypes(); i++)
-            //            {
-            //               CellArray ca = cellSet.getCellArray(CellType.getType(i));
-            //               if (ca != null)
-            //                  for (int j = 0; j < ca.getNCells(); j++)
-            //                  {
-            //                     int or = ca.getCell(i).geomOrientation(coords);
-            //                     if (orientations[i][j])
-            //                        ors[k] = or;
-            //                     else
-            //                        ors[k] = -or;
-            //                  }
-            //            }
-            //            cellSet.addData(DataArray.create(ors, 1, "orientations"));
-            //         }
             outField.addCellSet(cellSet);
             cellSet.generateDisplayData(coords);
             outField.setName(fn);
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing UCD file ", filename, currentLine, e);
+            FileErrorFrame.display("Error parsing UCD file ", filename, currentLine, e);
             e.printStackTrace();
             return null;
         }

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 import org.visnow.jscic.CellSet;
@@ -75,7 +76,7 @@ public class ComponentIOSchema extends DataElementIOSchema
             s.append(cmpName);
         if (coord != -1)
             s.append(".").append(coord).append(" ");
-        s.append(" ").append(typeNames[type.getValue()]);
+        s.append(" ").append(type.toString());
         s.append(" off ").append(offsetFrom);
         if (offsetTo != -1)
             s.append("-" + offsetTo);

@@ -39,7 +39,8 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
+
+package org.visnow.vn.lib.utils.io;
 
 import org.apache.log4j.Logger;
 import org.visnow.vn.gui.widgets.FileErrorFrame;
@@ -53,19 +54,17 @@ import org.visnow.vn.system.utils.usermessage.Level;
 public class ErrorMessage
 {
     private static final Logger LOGGER = Logger.getLogger(ErrorMessage.class);
-    
+
     private ErrorMessage()
     {
     }
 
-    public static void outputError(FileErrorFrame errorFrame, String text, String fname, int lineNumber, Exception e)
+    public static void outputError(String text, String fname, int lineNumber, Exception e)
     {
-        if (errorFrame != null)
-            errorFrame.setErrorData(text, fname, lineNumber, e);
-        else {
-            String message = "ERROR: " + text + "\nin function " + fname + "\nline " + lineNumber + "\nSee log for details\n";
-            VisNow.get().userMessageSend(null, "Error", message, Level.ERROR);
-            LOGGER.warn(message, e);
-        }
+        FileErrorFrame.display(text, fname, lineNumber, e);
+        String message = "ERROR: " + text + "\nin file " + fname + "\nline " + lineNumber + "\nSee log for details\n";
+        VisNow.get().userMessageSend(null, "Error",
+                 message, Level.ERROR);
+        LOGGER.warn(message, e);
     }
 }

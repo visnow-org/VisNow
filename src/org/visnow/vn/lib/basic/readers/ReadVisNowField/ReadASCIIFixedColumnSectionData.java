@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +38,13 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import java.io.IOException;
 import java.io.LineNumberReader;
+import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jscic.utils.FloatingPointUtils;
 import org.visnow.jlargearrays.LogicLargeArray;
@@ -50,9 +52,14 @@ import org.visnow.jlargearrays.UnsignedByteLargeArray;
 import org.visnow.jlargearrays.DoubleLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
+import org.visnow.jlargearrays.StringLargeArray;
+import static org.visnow.jscic.dataarrays.DataArrayType.FIELD_DATA_DOUBLE;
+import static org.visnow.jscic.dataarrays.DataArrayType.FIELD_DATA_FLOAT;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.utils.io.FileIOUtils;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -62,6 +69,7 @@ public class ReadASCIIFixedColumnSectionData
 {
 
     public static int readSectionData(SectionModel model, LineNumberReader reader, String filePath, String decimalSep)
+            throws VNIOException
     {
         int nComps = model.nItems;
         int nNodes = (int)model.nData;
@@ -72,18 +80,20 @@ public class ReadASCIIFixedColumnSectionData
         long[] ind = model.ind;
         LogicLargeArray[] boolArrs = model.boolArrs;
         UnsignedByteLargeArray[] byteArrs = model.byteArrs;
-        ShortLargeArray[] shortArrs = model.shortArrs;
-        IntLargeArray[] intArrs = model.intArrs;
-        FloatLargeArray[] floatArrs = model.floatArrs;
-        DoubleLargeArray[] dblArrs = model.dblArrs;
+        ShortLargeArray[] shortArrs =       model.shortArrs;
+        IntLargeArray[] intArrs =           model.intArrs;
+        LongLargeArray[] longArrs =         model.longArrs;
+        FloatLargeArray[] floatArrs =       model.floatArrs;
+        DoubleLargeArray[] dblArrs =        model.dblArrs;
+        ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
+        StringLargeArray[] strArrs =        model.strArrs;
         FileSectionSchema schema = model.sectionSchema;
         try {
-            String line = "";
             if (schema.getComponents().isEmpty()) {
                 return 0;
             }
             for (int k = 0; k < nNodes; k++) {
-                line = FileIOUtils.nextLine(reader, false, false);
+                String line = FileIOUtils.nextLine(reader, false, false);
                 if (line == null) {
                     return 1;
                 }
@@ -109,6 +119,10 @@ public class ReadASCIIFixedColumnSectionData
                             intArrs[l].setInt(ind[l], Integer.parseInt(item));
                             ind[l] += vlens[l];
                             break;
+                        case FIELD_DATA_LONG:
+                            longArrs[l].setLong(ind[l], Long.parseLong(item));
+                            ind[l] += vlens[l];
+                            break;
                         case FIELD_DATA_FLOAT:
                             tmp = item;
                             if (decimalSep != null) {
@@ -125,40 +139,38 @@ public class ReadASCIIFixedColumnSectionData
                             dblArrs[l].setDouble(ind[l], Double.parseDouble(tmp));
                             ind[l] += vlens[l];
                             break;
+                        case FIELD_DATA_COMPLEX:
+                            tmp = item;
+                            if (decimalSep != null) {
+                                tmp = tmp.replaceAll(decimalSep, ".");
+                            }
+                            String item1 = line.substring(offsets[l], offsets1[l]).trim();
+                            String tmp1 = item1;
+                            if (decimalSep != null) {
+                                tmp1 = tmp1.replaceAll(decimalSep, ".");
+                            }
+                            cplxArrs[l].setComplexFloat(ind[l], new float[] {Float.parseFloat(tmp), Float.parseFloat(tmp1)});
+                            l += 1;
+                            break;
+                        case FIELD_DATA_STRING:
+                            strArrs[l].set(ind[l], item.replaceAll("_;_", "\n"));
+                            break;
                     }
                 }
             }
-            for (int l = 0; l < nComps; l++) {
-                switch (types[l]) {
-                    case FIELD_DATA_FLOAT:
-                        if (!FloatingPointUtils.processNaNs(floatArrs[l], FloatingPointUtils.defaultNanAction, FloatingPointUtils.defaultInfinityAction)) {
-                            throw new IOException("dataset contains NaN, Float.POSITIVE_INFINITY or Float.NEGATIVE_INFINITY elements");
-                        }
-                        break;
-                    case FIELD_DATA_DOUBLE:
-                        if (!FloatingPointUtils.processNaNs(dblArrs[l], FloatingPointUtils.defaultNanAction, FloatingPointUtils.defaultInfinityAction)) {
-                            throw new IOException("dataset contains NaN, Double.POSITIVE_INFINITY or Double.NEGATIVE_INFINITY elements");
-                        }
-                        break;
-                }
-            }
+            for (int l = 0; l < nComps; l++)
+                if ((types[l] == FIELD_DATA_FLOAT || types[l] == FIELD_DATA_DOUBLE) &&
+                    !FloatingPointUtils.processNaNs(floatArrs[l], FloatingPointUtils.defaultNanAction, FloatingPointUtils.defaultInfinityAction))
+                    throw new VNIOException("dataset contains NaN, Float.POSITIVE_INFINITY or Float.NEGATIVE_INFINITY elements",
+                    filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
             return 0;
         } catch (ArrayIndexOutOfBoundsException e) {
-            outputError("error in data file: line too short " + filePath, filePath, reader.getLineNumber(), null);
-            return 2;
+            throw new VNIOException("error in data file: line too short ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         } catch (NumberFormatException e) {
-            outputError("error in data file: bad number format " + filePath, filePath, reader.getLineNumber(), null);
-            return 2;
+            throw new VNIOException("error in data file: bad number format ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         } catch (IOException e) {
-            outputError("error in data file " + filePath, filePath, reader.getLineNumber(), null);
-            return 2;
+            throw new VNIOException("error in data file ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
         }
 
-    }
-
-    static void outputError(String text, String fname, int lineNumber, Exception e)
-    {
-        System.err.println("ERROR: " + text + "; in function " + fname + " line " + lineNumber);
-        //e.printStackTrace();   
     }
 }

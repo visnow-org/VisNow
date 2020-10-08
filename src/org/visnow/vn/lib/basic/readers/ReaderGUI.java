@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers;
 
 import java.io.File;
@@ -76,7 +76,6 @@ public class ReaderGUI extends javax.swing.JPanel
     public ReaderGUI(String title, String dataFileDesc, String ext0, String ext1, Class moduleClass)
     {
         initComponents();
-        moduleLabel.setText(title);
         dataFilter = new FileNameExtensionFilter(dataFileDesc, ext0, ext1);
         dataFileChooser.setFileFilter(dataFilter);
         this.moduleClass = moduleClass;
@@ -96,14 +95,11 @@ public class ReaderGUI extends javax.swing.JPanel
 
         selectButton = new javax.swing.JButton();
         fileNameField = new javax.swing.JTextField();
-        moduleLabel = new javax.swing.JLabel();
         rereadButton = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         displayBox = new javax.swing.JCheckBox();
-        jTabbedPane1 = new javax.swing.JTabbedPane();
         jScrollPane1 = new javax.swing.JScrollPane();
         fieldDescription = new javax.swing.JLabel();
-        presentationGUI = new org.visnow.vn.geometries.gui.PresentationGUI();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(""));
         setMinimumSize(new java.awt.Dimension(180, 500));
@@ -139,13 +135,6 @@ public class ReaderGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(1, 0, 1, 0);
         add(fileNameField, gridBagConstraints);
 
-        moduleLabel.setText("module");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        add(moduleLabel, gridBagConstraints);
-
         rereadButton.setText("reread");
         rereadButton.setEnabled(false);
         rereadButton.setMaximumSize(new java.awt.Dimension(90, 20));
@@ -172,7 +161,7 @@ public class ReaderGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.weighty = 0.1;
         add(jPanel1, gridBagConstraints);
 
         displayBox.setText("display");
@@ -189,18 +178,12 @@ public class ReaderGUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         add(displayBox, gridBagConstraints);
 
-        jTabbedPane1.setMinimumSize(new java.awt.Dimension(175, 420));
-        jTabbedPane1.setPreferredSize(new java.awt.Dimension(200, 500));
-
         fieldDescription.setText("null");
         fieldDescription.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        fieldDescription.setMaximumSize(new java.awt.Dimension(700, 250));
-        fieldDescription.setMinimumSize(new java.awt.Dimension(400, 170));
-        fieldDescription.setPreferredSize(new java.awt.Dimension(500, 200));
+        fieldDescription.setMaximumSize(new java.awt.Dimension(700, 700));
+        fieldDescription.setMinimumSize(new java.awt.Dimension(400, 400));
+        fieldDescription.setPreferredSize(new java.awt.Dimension(500, 600));
         jScrollPane1.setViewportView(fieldDescription);
-
-        jTabbedPane1.addTab("description", jScrollPane1);
-        jTabbedPane1.addTab("presentation", presentationGUI);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -208,7 +191,8 @@ public class ReaderGUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        add(jTabbedPane1, gridBagConstraints);
+        gridBagConstraints.weighty = 1.0;
+        add(jScrollPane1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void selectButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_selectButtonActionPerformed
@@ -294,9 +278,6 @@ public class ReaderGUI extends javax.swing.JPanel
     private javax.swing.JTextField fileNameField;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JLabel moduleLabel;
-    private org.visnow.vn.geometries.gui.PresentationGUI presentationGUI;
     private javax.swing.JButton rereadButton;
     private javax.swing.JButton selectButton;
     // End of variables declaration//GEN-END:variables
@@ -313,14 +294,8 @@ public class ReaderGUI extends javax.swing.JPanel
         return lastPath;
     }
 
-    public void setInData(Field field, PresentationParams fieldDisplayParams)
+    public void setInData(Field field)
     {
-        presentationGUI.setPresentationParams(fieldDisplayParams);
+        fieldDescription.setText(field.toMultilineString());
     }
-
-    public PresentationGUI getFieldPresentationGUI()
-    {
-        return presentationGUI;
-    }
-
 }

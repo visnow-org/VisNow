@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import org.apache.log4j.Logger;
@@ -54,11 +55,11 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.utils.MatrixMath;
+import org.visnow.vn.lib.utils.io.VNIOException;
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -66,24 +67,29 @@ import org.visnow.jscic.utils.MatrixMath;
 public class RegularFieldHeaderParser extends HeaderParser
 {
     private static final Logger LOGGER = Logger.getLogger(RegularFieldHeaderParser.class);
-    
+
     private RegularField regularField;
     private boolean extentsRead = false, affineRead = false, userExtentsRead = false;
-    public RegularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName, FileErrorFrame errorFrame)
+    public RegularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
-        super(r, headerFile, fileName, errorFrame);
+        super(r, headerFile, fileName);
     }
     public RegularFieldIOSchema parseHeader()
+            throws VNIOException
     {
         Vector<String[]> res = new Vector<String[]>();
         ParseResult result;
         RegularFieldIOSchema schema;
         String name = "";
+        int[] dims = null;
         float[][] affine = new float[][]{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
         float[][] extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
         String[] axesNames = new String[]{"x", "y", "z"};
         String[] affineEntries = new String[]{"v0", "v1", "v2", "orig"};
         String[] affineExtentEntries = new String[]{"r0", "r1", "r2", "orig"};
+        String[] userData = null;
+        boolean hasCoords = false, hasMask = false;
+        int nDims = -1;
         try {
             line = nextLine();
             result = processLine(line, new String[]{"dim", "field", "name"},
@@ -96,31 +102,23 @@ public class RegularFieldHeaderParser extends HeaderParser
                             name = strings[1];
                         if (strings[0].startsWith("dim")) {
                             if (strings.length < 2) {
-                                outputError("no dimensions specified after \"dim\"", fileName, r.getLineNumber(), null);
-                                return null;
+                                throw new VNIOException("no dimensions specified after \"dim\"", fileName, r.getLineNumber());
                             }
-                            int nDims = strings.length - 1;
-                            int[] dims = new int[nDims];
+                            nDims = strings.length - 1;
+                            dims = new int[nDims];
                             for (int j = 0; j < nDims; j++)
                                 try {
                                     dims[j] = Integer.parseInt(strings[j + 1]);
                                 } catch (NumberFormatException e) {
-                                    outputError(strings[j + 1] + " is not integer ", fileName, r.getLineNumber(), null);
-                                    return null;
+                                    throw new VNIOException(strings[j + 1] + " is not integer ", fileName, r.getLineNumber());
                                 }
-                            regularField = new RegularField(dims);
-                            if (name.isEmpty())
-                                name = "Field name";
-                            regularField.setName(name);
                         }
-                        if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
-                            LogicLargeArray mask = new LogicLargeArray(regularField.getNNodes(), true);
-                            regularField.setCurrentMask(mask);
-                        }
+                        if (strings[0].startsWith("valid") || strings[0].startsWith("mask"))
+                            hasMask = true;
                         if (strings[0].startsWith("coord"))
-                            regularField.setCurrentCoords(new FloatLargeArray(new float[3 * (int) regularField.getNNodes()]));
+                            hasCoords = true;
                         if (strings[0].startsWith("user:")) {
-                            String[] userData = strings[0].substring(5).split(";");
+                            userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++)
                                 if (userData[j].startsWith("__"))
                                     try {
@@ -128,26 +126,31 @@ public class RegularFieldHeaderParser extends HeaderParser
                                         userData[j] = stringsInLine[k];
                                     } catch (NumberFormatException e) {
                                     }
-                            regularField.setUserData(userData);
                         }
                     }
                     break;
                 case EOF:
-                    outputError("no field description line ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("no field description line ", fileName, r.getLineNumber());
                 case ERROR:
-                    outputError("bad field file ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("bad field file ", fileName, r.getLineNumber());
                 case BREAK:
-                    outputError("no field description line ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
                 default:
                     break;
             }
-            if (regularField == null) {
-                outputError("no dimension specification in the description line ", fileName, r.getLineNumber(), null);
-                return null;
+            if (nDims > 0) {
+                regularField = new RegularField(dims);
+                if (name.isEmpty())
+                    name = "Field name";
+                regularField.setName(name);
+                if (hasCoords)
+                    regularField.setCurrentCoords(new FloatLargeArray(3 * regularField.getNNodes()));
+                if (hasMask)
+                    regularField.setCurrentMask(new LogicLargeArray(regularField.getNNodes(), true));
+                regularField.setUserData(userData);
             }
+            else
+                throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
             if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
@@ -173,14 +176,13 @@ public class RegularFieldHeaderParser extends HeaderParser
                                 }
                             extentsRead = true;
                         } catch (NumberFormatException e) {
-                            outputError("invalid extents line ", fileName, r.getLineNumber(), null);
+                            throw new VNIOException("invalid extents line ", fileName, r.getLineNumber());
                         }
                         break;
                     case EOF:
-                        outputError("no data section ", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break extent_loop;
+                        throw new VNIOException("bad keyword in user extents section ", fileName, r.getLineNumber());
                     case BREAK:
                         break extent_loop;
                     default:
@@ -203,14 +205,13 @@ public class RegularFieldHeaderParser extends HeaderParser
                                         affine[i][j - 1] = Float.parseFloat(res.get(0)[j]) / (regularField.getDims()[i] - 1);
                             affineRead = true;
                         } catch (NumberFormatException e) {
-                            outputError("invalid affine table entry line", fileName, r.getLineNumber(), null);
+                            throw new VNIOException("invalid affine table entry line", fileName, r.getLineNumber());
                         }
                         break;
                     case EOF:
-                        outputError("no data section ", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break affine_loop;
+                        throw new VNIOException("bad keyword in affine data section ", fileName, r.getLineNumber());
                     case BREAK:
                         break affine_loop;
                     default:
@@ -233,14 +234,13 @@ public class RegularFieldHeaderParser extends HeaderParser
                                     break;
                                 }
                         } catch (NumberFormatException e) {
-                            outputError("invalid extents line ", fileName, r.getLineNumber(), null);
+                            throw new VNIOException("invalid extents line ", fileName, r.getLineNumber());
                         }
                         break;
                     case EOF:
-                        outputError("no data section ", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break user_extent_loop;
+                        throw new VNIOException("bad keyword in user extents section ", fileName, r.getLineNumber());
                     case BREAK:
                         break user_extent_loop;
                     default:
@@ -260,14 +260,10 @@ public class RegularFieldHeaderParser extends HeaderParser
             DataArray currentComponent;
             component_loop:
             while ((currentComponent = parseComponentEntry(line, regularField.getNNodes(),
-                    fileName, errorFrame, r.getLineNumber())) != null) {
+                    fileName, r.getLineNumber())) != null) {
                 for (String tName : tNames)
-                    if (currentComponent.getName().equalsIgnoreCase(tName)) {
-                        outputError("duplicate component name " + currentComponent.getName()
-                                + ", only first one is valid", fileName, r.getLineNumber(), null);
-                        line = nextLine();
-                        continue component_loop;
-                    }
+                    if (currentComponent.getName().equalsIgnoreCase(tName))
+                        throw new VNIOException("duplicate component name " + currentComponent.getName(), fileName, r.getLineNumber());
                 tNames.add(currentComponent.getName());
                 tTypes.add(currentComponent.getType());
                 tVlens.add(currentComponent.getVectorLength());
@@ -296,23 +292,24 @@ public class RegularFieldHeaderParser extends HeaderParser
                 vlens[i] = tVlens.get(i);
 
             DataFileSchema dataFileSchema;
+            schema.generateDataInputStatus();
+            parsedSchema = schema;
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)
                 schema.addFileSchema(dataFileSchema);
             r.close();
         } catch (IOException e) {
-            outputError("bad header file ", fileName, r.getLineNumber(), null);
-            return null;
+            throw new VNIOException("bad header file ", fileName, r.getLineNumber());
         }
         return schema;
     }
-    
+
     @Override
     protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
+            throws VNIOException
     {
         int stride = -1;
         int[][] tile = null;
-        String separator = "";
         int cOffset = 0;
         Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
 
@@ -320,10 +317,8 @@ public class RegularFieldHeaderParser extends HeaderParser
             String[] strings = tokens.get(i);
             if (strings[0].startsWith("stride") && strings.length > 1)
                 stride = Integer.parseInt(strings[1]);
-            else if (strings[0].startsWith("separator") && strings.length > 1)
-                separator = strings[1];
             else if (strings[0].startsWith("tile"))
-                try {                    
+                try {
                     tile = new int[regularField.getDims().length][3];
                     for (int[] tile1 : tile)
                         tile1[2] = 1;
@@ -341,11 +336,9 @@ public class RegularFieldHeaderParser extends HeaderParser
                                 tile[j][2] = Integer.parseInt(tileSpecs[2]);
                         }
                 } catch (NumberFormatException e) {
-                    LOGGER.info("warning: bad tile boundary in line: ");
-                    return null;
+                    throw new VNIOException("number format error in tile definition ", fileName, r.getLineNumber());
                 } catch (ArrayIndexOutOfBoundsException e) {
-                    LOGGER.info("warning: bad tile boundaries in line: ");
-                    return null;
+                    throw new VNIOException("invalid tile boundaries ", fileName, r.getLineNumber());
                 }
             else
                 cOffset = parseComponentSchema(regularField, strings, fileType, compSchemas, cOffset);
@@ -354,10 +347,10 @@ public class RegularFieldHeaderParser extends HeaderParser
             stride = cOffset;
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, 
+            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, null,
                             (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
         else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, 
+            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, vlens,
                             (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
         if (tile != null)
             secSchema.setTile(tile);

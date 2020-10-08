@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 import org.visnow.jscic.DataContainer;
@@ -53,15 +54,13 @@ public abstract class DataElementIOSchema
     public static final int COORDS = -1;
     public static final int MASK = -2;
     public static final int GLOBAL = -1;
-    protected static final String[] typeNames = {"boolean", "byte", "short", "int", "float", "double", "complex", "string"};
-    protected DataContainer dataset = null;
-    protected int coord = -1;
-    protected DataArrayType type = DataArrayType.FIELD_DATA_FLOAT;
-    protected int offsetFrom = 0;
-    protected int offsetTo = -1;
-    protected long nData = 0;
-    protected int current = 0;
-    protected int veclen = 1;
+    protected final DataContainer dataset;
+    protected final int coord;
+    protected final DataArrayType type;
+    protected final int offsetFrom;
+    protected final int offsetTo;
+    protected final long nData;
+    protected final int veclen;
 
     public DataElementIOSchema(DataContainer dataset, int coord, DataArrayType type, int veclen, long nData, int offsetFrom, int offsetTo)
     {
@@ -87,15 +86,6 @@ public abstract class DataElementIOSchema
         return offsetTo;
     }
 
-    /**
-     * Set the value of offsetTo
-     *
-     * @param offsetTo new value of offsetTo
-     */
-    public void setOffsetTo(int offsetTo)
-    {
-        this.offsetTo = offsetTo;
-    }
 
     /**
      * Get the value of type
@@ -105,16 +95,6 @@ public abstract class DataElementIOSchema
     public DataArrayType getType()
     {
         return type;
-    }
-
-    /**
-     * Set the value of type
-     *
-     * @param type new value of type
-     */
-    public void setType(DataArrayType type)
-    {
-        this.type = type;
     }
 
     /**
@@ -128,16 +108,6 @@ public abstract class DataElementIOSchema
     }
 
     /**
-     * Set the value of offsetFrom
-     *
-     * @param offsetFrom new value of offsetFrom
-     */
-    public void setOffsetFrom(int offsetFrom)
-    {
-        this.offsetFrom = offsetFrom;
-    }
-
-    /**
      * Get the value of coord
      *
      * @return the value of coord
@@ -148,16 +118,6 @@ public abstract class DataElementIOSchema
     }
 
     /**
-     * Set the value of coord
-     *
-     * @param coord new value of coord
-     */
-    public void setCoord(int coord)
-    {
-        this.coord = coord;
-    }
-
-    /**
      * Get the value of dataset
      *
      * @return the value of dataset
@@ -165,26 +125,6 @@ public abstract class DataElementIOSchema
     public DataContainer getDataset()
     {
         return dataset;
-    }
-
-    /**
-     * Set the value of dataset
-     *
-     * @param dataset new value of dataset
-     */
-    public void setDataset(DataContainer dataset)
-    {
-        this.dataset = dataset;
-    }
-
-    public int getCurrent()
-    {
-        return current;
-    }
-
-    public void setCurrent(int current)
-    {
-        this.current = current;
     }
 
     public int getVectorLength()

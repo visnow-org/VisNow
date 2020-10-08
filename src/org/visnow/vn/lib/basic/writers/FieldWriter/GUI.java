@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.writers.FieldWriter;
 
 import java.io.File;
@@ -223,8 +223,12 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_writeButtonActionPerformed
         String path = parameters.get(FILENAME);
         if (path != null) {
-            parameters.set(FIELDFORMAT, serializedButton.isSelected() ? FieldWriterFileFormat.SERIALIZED : (asciiButton.isSelected() ? FieldWriterFileFormat.VNF_ASCII : FieldWriterFileFormat.VNF_BINARY));
-
+            parameters.set(FIELDFORMAT, serializedButton.isSelected() ?
+                                        FieldWriterFileFormat.SERIALIZED :
+                                        (asciiButton.isSelected() ?
+                                                FieldWriterFileFormat.VNF_ASCII :
+                                                FieldWriterFileFormat.VNF_BINARY));
+            parameters.set(DO_WRITE, !parameters.get(DO_WRITE));
         }
     }//GEN-LAST:event_writeButtonActionPerformed
 
