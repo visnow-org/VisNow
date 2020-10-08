@@ -93,6 +93,7 @@ public class ReadBinarySectionData
                         byte[] buffer = new byte[(int)bufferlen];
                         int iters = boolArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)boolArrs[0].length() / (double)bufferlen);
                         for (int i = 0; i < iters; i++) {
+                            if(i == iters - 1)
                                 length = boolArrs[0].length() - i*bufferlen;
                             inStream.readFully(buffer, 0, (int)length);
                             int k = 0;
@@ -108,6 +109,7 @@ public class ReadBinarySectionData
                         byte[] buffer = new byte[(int)bufferlen];
                         int iters = byteArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)byteArrs[0].length() / (double)bufferlen);
                         for (int i = 0; i < iters; i++) {
+                            if(i == iters - 1)
                                 length = byteArrs[0].length() - i*bufferlen;
                             inStream.readFully(buffer, 0, (int)length);
                             LargeArrayUtils.arraycopy(buffer, 0, byteArrs[0], i*bufferlen, length);
@@ -120,6 +122,7 @@ public class ReadBinarySectionData
                         short[] buffer = new short[(int)bufferlen];
                         int iters = shortArrs[0].length() <= bufferlen ? 1 : (int)Math.ceil((double)shortArrs[0].length() / (double)bufferlen);
                         for (int i = 0; i < iters; i++) {
+                            if(i == iters - 1)
                                 length = shortArrs[0].length() - i*bufferlen;
                             inStream.readFully(buffer, 0, (int)length);
                             LargeArrayUtils.arraycopy(buffer, 0, shortArrs[0], i*bufferlen, length);
@@ -201,7 +204,7 @@ public class ReadBinarySectionData
                 }
                 return 0;
             } else
-                for (int k = 0; k < nNodes; k++) {
+                for (long k = 0; k < nNodes; k++) {
                     int cPos = 0;
                     for (int l = 0; l < nComps; l++) {
                         int ll = offsets[l] - cPos;
