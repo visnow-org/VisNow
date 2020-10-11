@@ -51,7 +51,6 @@ import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.CellArray;
 import org.jogamp.java3d.*;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.jscic.cells.Cell;
 import org.visnow.jscic.dataarrays.DataArray;
@@ -182,7 +181,7 @@ public class CellSetGeometry extends OpenBranchGroup
     protected Color3f bgrColor = new Color3f(0, 0, 0);
     protected int[] timeRange = null;
     protected float currentT = 0;
-    private static final org.apache.log4j.Logger log = org.apache.log4j.Logger.getLogger(CellSetGeometry.class);
+    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(CellSetGeometry.class);
     protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
     protected LocalToWindow localToWindow = null;
 
@@ -398,7 +397,7 @@ public class CellSetGeometry extends OpenBranchGroup
                     }
                     k += 3;
                 } catch (Exception e) {
-                    log.error("" + k + "<" + coordIndices.length + "  " + (3 * i) + "<" + nodes.length);
+                    LOGGER.error("" + k + "<" + coordIndices.length + "  " + (3 * i) + "<" + nodes.length);
                 }
             }
         }
@@ -1169,13 +1168,8 @@ public class CellSetGeometry extends OpenBranchGroup
         lineAppearance.setUserData(this);
         dataMappingParams.addRenderEventListener(renderEventListener);
         renderingParams.addRenderEventListener(renderEventListener);
-        transformParams.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent evt)
-            {
-                transformGroup.setTransform(new Transform3D(transformParams.getTransform()));
-            }
+        transformParams.addChangeListener((ChangeEvent evt) -> {
+            transformGroup.setTransform(new Transform3D(transformParams.getTransform()));
         });
         transformGroup.setTransform(new Transform3D(transformParams.getTransform()));
     }
