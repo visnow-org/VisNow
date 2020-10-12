@@ -8,7 +8,7 @@
     <wrapLicenseFileText>0</wrapLicenseFileText>
     <leftImage>icons/leftSideImage.png</leftImage>
     <logoImage>icons/vn.png</logoImage>
-    <splashImage>src/splash/splash10.png</splashImage>
+    <splashImage>src/splash/splash10_bg.png</splashImage>
     <wmImage>icons/vn.png</wmImage>
     <componentList>
         <component>
@@ -84,8 +84,8 @@
                 </readFile>
                 <globalVariables names="${ts}"/>
                 <setInstallerVariable name="timestamp" value="${ts}"/>
-                <setInstallerVariable name="jrepath" value="/opt/installbuilder-18.12.0/jars"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-->
-                <setInstallerVariable name="jreversion" value="jre1.8.0_191"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java--> 
+                <setInstallerVariable name="jrepath" value="/Users/babor/Work/Java/InstallBuilder/jres"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-->
+                <setInstallerVariable name="jreversion" value="jre1.8.0_252"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java--> 
 
             </actionList>
         </actionGroup>
