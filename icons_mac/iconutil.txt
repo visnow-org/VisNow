@@ -16,3 +16,6 @@ icon_512x512@2x.png	1024x1024	144
 
 Command:
 >> iconutil -c icns vn.iconset
+
+Generates vn.icns -> move it o ../icons folder
+
