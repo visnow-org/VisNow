@@ -1,14 +1,14 @@
 <project>
     <shortName>VisNow</shortName>
     <fullName>VisNow</fullName>
-    <version>1.3.1</version>
+    <version>1.4.0</version>
     <installerFilename>${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
     <readmeFile>dist/README.TXT</readmeFile>
     <licenseFile>dist/LICENSE</licenseFile>
     <wrapLicenseFileText>0</wrapLicenseFileText>
     <leftImage>icons/leftSideImage.png</leftImage>
     <logoImage>icons/vn.png</logoImage>
-    <splashImage>src/splash/splash07.png</splashImage>
+    <splashImage>src/splash/splash10.png</splashImage>
     <wmImage>icons/vn.png</wmImage>
     <componentList>
         <component>
@@ -104,7 +104,7 @@
     <outputDirectory>installers</outputDirectory>
     <requestedExecutionLevel>asInvoker</requestedExecutionLevel>
     <saveRelativePaths>1</saveRelativePaths>
-    <vendor>ICM-UW</vendor>
+    <vendor>visnow.org</vendor>
     <windowsExecutableIcon>icons/vn.ico</windowsExecutableIcon>
     <windowsUninstallerExecutableIcon>icons/vn.ico</windowsUninstallerExecutableIcon>
     <postBuildActionList>
