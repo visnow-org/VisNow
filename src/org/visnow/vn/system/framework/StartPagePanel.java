@@ -129,7 +129,7 @@ public class StartPagePanel extends javax.swing.JPanel
         headerPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 4, 0, new java.awt.Color(76, 77, 248)));
         headerPanel.setLayout(new java.awt.GridBagLayout());
 
-        menuBgPanel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_napis_265x64_black.png"))); // NOI18N
+        menuBgPanel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_horizontal_265x64_white_outlined.png"))); // NOI18N
         menuBgPanel.setOpaque(false);
         menuBgPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -337,7 +337,7 @@ public class StartPagePanel extends javax.swing.JPanel
         footerPanel.add(jLabel2, gridBagConstraints);
 
         icmLabel.setFont(icmLabel.getFont().deriveFont((float)10));
-        icmLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_org_napis_183x32_black.png"))); // NOI18N
+        icmLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_org_horizontal_183x32_black.png"))); // NOI18N
         icmLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         icmLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
         icmLabel.addMouseListener(new java.awt.event.MouseAdapter() {

@@ -385,12 +385,6 @@ public class VisNow {
 
     private void initLaf() {
         try {
-
-//            javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
-//            javax.swing.UIManager.setLookAndFeel("com.sun.java.swing.plaf.motif.MotifLookAndFeel");
-//            javax.swing.UIManager.setLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel");
-//            javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.synth.SynthLookAndFeel");
-//            javax.swing.UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             if (getOsType() == OsType.OS_MAC) {
                 javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
             }
@@ -684,21 +678,6 @@ public class VisNow {
                 jarPath = findJarPath();
                 operatingFolder = findOperatingFolder();
                 
-//                renderSplashFrame(0.1f);
-//                loadNativeLibraries();
-//                renderSplashFrame(0.3f);
-//                initJava3D();
-//                renderSplashFrame(0.5f);
-//                initLibraries();
-//                initConfig();
-//                renderSplashFrame(0.7f);
-//                initWizard();
-//                renderSplashFrame(0.9f);
-//                initHelp();
-//                initLaf();
-//
-//                renderSplashFrame(1.0f);
-
                 renderSplashFrame(0.1f, "Loading native libraries...");
                 loadNativeLibraries();
                 renderSplashFrame(0.3f, "Initializing Java3D...");
