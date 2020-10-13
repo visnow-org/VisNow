@@ -149,11 +149,11 @@ public class ReadASCIIColumnSectionData
             return 0;
 
         } catch (ArrayIndexOutOfBoundsException e) {
-            throw new VNIOException("error in data file: line too short ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
+            throw new VNIOException("error in data file: line too short ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine(), e);
         } catch (NumberFormatException e) {
-            throw new VNIOException("error in data file: bad number format ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
+            throw new VNIOException("error in data file: bad number format ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine(), e);
         } catch (IOException e) {
-            throw new VNIOException("error in data file ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
+            throw new VNIOException("error in data file ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine(), e);
         }
     }
 }

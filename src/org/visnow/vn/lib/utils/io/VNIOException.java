@@ -73,6 +73,17 @@ public class VNIOException extends Exception
     }
 
 /**
+ * The constructor to be used if the error has been detected when parsing .vnf or when reading a binary file
+ * @param text        error description
+ * @param fname       name of the offending file (.vnf)
+ * @param lineNumber  location of the error (-1 when error has been detected in a binary file)
+ */
+    public VNIOException(String text, String fname, int lineNumber, Exception ex)
+    {
+        this(text, fname, lineNumber, "", -1, ex);
+    }
+
+/**
  * The constructor to be used if the error has been detected when reading a text file
  * @param text             error description
  * @param fname            name of the offending file
@@ -84,6 +95,7 @@ public class VNIOException extends Exception
     {
         this(text, fname, lineNumber, vnfName, vnfLineNumber, null);
     }
+
 
 /**
  * The constructor to be used if the error has been detected when reading a text file
