@@ -54,6 +54,7 @@ import javax.swing.JLabel;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 import org.apache.log4j.Logger;
+import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.UIManagerKey;
 import org.visnow.vn.system.utils.usermessage.Level;
@@ -384,7 +385,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
     private void waitCursor()
     {
-        final long cursorTimeoutMs = 7_000;
+        final long cursorTimeoutMs = 15_000;
         setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
         boolean isWaitCursor = System.currentTimeMillis() - waitCursorStartTime < cursorTimeoutMs;
@@ -397,12 +398,17 @@ public class StartPagePanel extends javax.swing.JPanel
                 public void run()
                 {
                     try {
-                        while (System.currentTimeMillis() - waitCursorStartTime < cursorTimeoutMs)
+                        while (System.currentTimeMillis() - waitCursorStartTime < cursorTimeoutMs) {
+                            setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
                             Thread.sleep(107);
+                        }
                     } catch (InterruptedException ex) {
                         LOGGER.error("Interrupted", ex);
                     }
-                    setCursor(Cursor.getDefaultCursor());
+                    SwingInstancer.swingRunLater(() -> {
+                        setCursor(Cursor.getDefaultCursor());
+                    });    
+
                 }
             }).start();
     }

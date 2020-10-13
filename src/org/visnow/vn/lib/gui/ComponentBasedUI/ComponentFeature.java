@@ -49,6 +49,7 @@ import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
+import org.visnow.vn.lib.utils.SwingInstancer;
 
 public class ComponentFeature implements Cloneable
 {
@@ -196,8 +197,10 @@ public class ComponentFeature implements Cloneable
         containerSchema = src.containerSchema;
         acceptableComponentNames = src.acceptableComponentNames;
         if (ui != null) {
-            ui.setComponentNames(acceptableComponentNames);
-            ui.setSelectedName(src.getComponentName());
+            SwingInstancer.swingRunLater(() -> {
+                ui.setComponentNames(acceptableComponentNames);
+                ui.setSelectedName(src.getComponentName());
+            });
         }
         setComponentSchema(src.componentSchema);
         restoreActive();
@@ -417,7 +420,9 @@ public class ComponentFeature implements Cloneable
             System.arraycopy(newAcceptableComponentNames, 0,
                              acceptableComponentNames, 0, nNewAcceptableComponents);
             if (ui != null)
-                ui.setComponentNames(acceptableComponentNames);
+                SwingInstancer.swingRunLater(() -> {
+                    ui.setComponentNames(acceptableComponentNames);
+            });
         }
         oldComponentNameInvalid = true;
         if (componentSchema != null)
@@ -448,10 +453,12 @@ public class ComponentFeature implements Cloneable
 
         localUpdateComponent();
         if (ui != null) {
-            if (componentSchema != null)
-                ui.componentSelector.setSelectedItem(componentSchema.getName());
-            else
-                ui.componentSelector.setSelectedItem("null");
+            SwingInstancer.swingRunLater(() -> {
+                if (componentSchema != null)
+                    ui.componentSelector.setSelectedItem(componentSchema.getName());
+                else
+                    ui.componentSelector.setSelectedItem("null");
+            });
         }
     }
 
@@ -468,13 +475,17 @@ public class ComponentFeature implements Cloneable
             pseudoComponentsAllowed &&
             containerSchema.getPseudoComponentSchemas().contains(daSchema))) {
             if (ui != null)
-                ui.setSelectedName("null");
+                SwingInstancer.swingRunLater(() -> {
+                    ui.setSelectedName("null");
+            });
             componentSchema = null;
             componentMin = componentPhysMin = 0;
             componentMax = componentPhysMax = 1;
         } else {
             if (ui != null) {
-                ui.setSelectedName(daSchema.getName());
+                SwingInstancer.swingRunLater(() -> {
+                    ui.setSelectedName(daSchema.getName());
+                });
             }
             componentSchema = daSchema;
             componentMin = (float) daSchema.getPreferredMinValue();
