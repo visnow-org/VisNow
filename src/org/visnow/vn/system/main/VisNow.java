@@ -1271,6 +1271,7 @@ public class VisNow {
     static final int SPLASH_PROGRESS_BAR_Y_POSITION = 158;
     static final int SPLASH_PROGRESS_BAR_HEIGHT = 20;
     static final int SPLASH_PROGRESS_BAR_WIDTH = 576;
+    static final Color SPLASH_PROGRESS_BAR_COLOR = Color.decode("#CCCCCC");
     static final int SPLASH_TEXT_X_POSITION = 240;
     static final int SPLASH_TEXT_Y_POSITION = 158;
     static final int SPLASH_VERSION_TEXT_X_POSITION = 106;
@@ -1311,7 +1312,7 @@ public class VisNow {
             int progressBarWidth = SPLASH_PROGRESS_BAR_WIDTH;
             if(progress < 1.0f)
                 progressBarWidth = (int) (SPLASH_PROGRESS_BAR_WIDTH * progress);
-            g.setColor(Color.WHITE);
+            g.setColor(SPLASH_PROGRESS_BAR_COLOR);
             g.fillRect(SPLASH_PROGRESS_BAR_X_POSITION,
                     SPLASH_PROGRESS_BAR_Y_POSITION, 
                     progressBarWidth,
