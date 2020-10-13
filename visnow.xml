@@ -204,7 +204,7 @@
                     <text>[Desktop Entry]
 Version=1.0
 Encoding=UTF-8
-GenericName=${product_shortname}
+GenericName=
 Name=${product_shortname}-${product_version}
 Comment=This starts ${product_shortname}-${product_version}
 Path=${installdir}
