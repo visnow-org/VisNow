@@ -46,14 +46,63 @@
                             <origin>dist/doc</origin>
                         </distributionDirectory>
                         <distributionDirectory>
-                            <origin>dist/lib</origin>
-                        </distributionDirectory>
-                        <distributionDirectory>
                             <origin>sample_data</origin>
                         </distributionDirectory>
                         <distributionDirectory>
                             <origin>icons</origin>
                         </distributionDirectory>
+                    </distributionFileList>
+                </folder>
+                <folder>
+                    <description>Libraries</description>
+                    <destination>${installdir}/lib</destination>
+                    <name>libraries</name>
+                    <platforms>all</platforms>
+                    <distributionFileList>
+                        <distributionDirectory>
+                            <origin>dist/lib/*</origin>
+                            <allowWildcards>1</allowWildcards>
+                            <excludeFiles>*/native</excludeFiles>
+                        </distributionDirectory>
+                    </distributionFileList>
+                </folder>
+                <folder>
+                    <description>Native Libraries</description>
+                    <destination>${installdir}/lib/native</destination>
+                    <name>native_libraries_linux</name>
+                    <platforms>linux-x64</platforms>
+                    <distributionFileList>
+                        <distributionDirectory>
+                            <origin>dist/lib/native/cuda</origin>
+                        </distributionDirectory>
+                        <distributionDirectory>
+                            <origin>dist/lib/native/linux</origin>
+                        </distributionDirectory>                    
+                    </distributionFileList>
+                </folder>
+                <folder>
+                    <description>Native Libraries</description>
+                    <destination>${installdir}/lib/native</destination>
+                    <name>native_libraries_windows</name>
+                    <platforms>windows-x64</platforms>
+                    <distributionFileList>
+                        <distributionDirectory>
+                            <origin>dist/lib/native/cuda</origin>
+                        </distributionDirectory>
+                        <distributionDirectory>
+                            <origin>dist/lib/native/windows</origin>
+                        </distributionDirectory>                    
+                    </distributionFileList>
+                </folder>
+                <folder>
+                    <description>Native Libraries</description>
+                    <destination>${installdir}/lib/native</destination>
+                    <name>native_libraries_osx</name>
+                    <platforms>osx</platforms>
+                    <distributionFileList>
+                        <distributionDirectory>
+                            <origin>dist/lib/native/macOS</origin>
+                        </distributionDirectory>                    
                     </distributionFileList>
                 </folder>
             </folderList>
