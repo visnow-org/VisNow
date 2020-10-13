@@ -8,14 +8,14 @@
     <!-- folders storing JRE -->
     <folderList>
         <folder>
-            <description>Java binaries - Microsoft Windows</description>
+            <description>Java binaries - Microsoft Windows 64-bit</description>
             <destination>${installdir}/java</destination>
-            <name>java_windows</name>
-            <platforms>windows</platforms>
+            <name>java_windows_x64</name>
+            <platforms>windows-x64</platforms>
             <distributionFileList>
                 <distributionFile>
                     <allowWildcards>1</allowWildcards>
-                    <origin>${jrepath}/${jreversion}-windows-x64/java-windows/*</origin>
+                    <origin>${jrepath}/${jreversion}-windows-x64/java-windows-x64/*</origin>
                 </distributionFile>
             </distributionFileList>
             <ruleList>
@@ -135,7 +135,7 @@
 	    <actionList>
 		<setInstallerVariable name="java_version_major" value="1.8" />
 		<setInstallerVariable name="java_version" value="1.8.0" />
-		<setInstallerVariable name="java_version_full" value="1.8.0_171" />
+		<setInstallerVariable name="java_version_full" value="1.8.0_252" />
 		<setInstallerVariable name="java_version_vendor" value="Sun" />
 		<setInstallerVariable name="java_bitness" value="64" />
 		<!-- determine Java binary name - javaw.exe on Windows, java otherwise -->
@@ -147,7 +147,7 @@
 		    <name>java_executable</name>
 		    <value>${installdir}/java/bin/javaw.exe</value>
 		    <ruleList>
-			<platformTest type="windows" />
+			<platformTest type="windows-x64" />
 		    </ruleList>
 		</setInstallerVariable>
 	    </actionList>

@@ -199,18 +199,20 @@
                     <path>~/.local/share/applications</path>
                 </createDirectory>
                 <writeFile>
-                    <path>~/.local/share/applications/VisNow.desktop</path>
+                    <path>~/.local/share/applications/${product_shortname}-${product_version}.desktop</path>
                     <encoding>utf-8</encoding>
                     <text>[Desktop Entry]
 Version=1.0
 Encoding=UTF-8
-Name=VisNow
-GenericName=VisNow
-Comment=VisNow
+GenericName=${product_shortname}
+Name=${product_shortname}-${product_version}
+Comment=This starts ${product_shortname}-${product_version}
+Path=${installdir}
 Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
+Icon=${installdir}/icons/vn.png
 Terminal=false
 Type=Application
-Categories=Application;Utility;TextEditor;
+Categories=Application;Utility;
 MimeType=application/visnow
                     </text>
                 </writeFile>
