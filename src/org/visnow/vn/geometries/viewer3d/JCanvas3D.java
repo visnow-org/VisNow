@@ -59,6 +59,7 @@ import javax.swing.JPanel;
 import javax.swing.event.AncestorListener;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.visnow.vn.system.main.VisNow;
 
 
 
@@ -239,7 +240,10 @@ public class JCanvas3D extends JPanel implements AncestorListener {
         addAncestorListener(this);
         setDoubleBuffered(false);
         setResizeMode(RESIZE_IMMEDIATELY);
-        setResizeValidationDelay(100);
+        if(VisNow.getOsType() == VisNow.OsType.OS_MAC) {
+            setResizeMode(RESIZE_DELAYED);
+            setResizeValidationDelay(300);
+        }
 
         // so that key events and such can be received.
         setFocusable(true);
