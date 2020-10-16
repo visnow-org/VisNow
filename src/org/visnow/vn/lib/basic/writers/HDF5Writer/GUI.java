@@ -145,7 +145,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(2, 2, 2, 2);
         add(writeButton, gridBagConstraints);
 
-        appendCB.setText("Append to existing file"); // NOI18N
+        appendCB.setText("Append to existing file");
         appendCB.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
