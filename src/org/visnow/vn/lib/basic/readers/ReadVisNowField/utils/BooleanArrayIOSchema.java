@@ -57,7 +57,7 @@ public class BooleanArrayIOSchema extends DataElementIOSchema
 
     public BooleanArrayIOSchema(CellSet dataset, LogicLargeArray boolArray, int veclen, long nData, int coord, int offsetFrom, int offsetTo)
     {
-        super(dataset, coord, DataArrayType.FIELD_DATA_LOGIC, veclen, nData, offsetFrom, offsetTo);
+        super(dataset.getName(), dataset, coord, DataArrayType.FIELD_DATA_LOGIC, veclen, nData, offsetFrom, offsetTo);
         this.boolArray = boolArray;
     }
 

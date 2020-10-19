@@ -61,9 +61,11 @@ public abstract class DataElementIOSchema
     protected final int offsetTo;
     protected final long nData;
     protected final int veclen;
+    protected final String name;
 
-    public DataElementIOSchema(DataContainer dataset, int coord, DataArrayType type, int veclen, long nData, int offsetFrom, int offsetTo)
+    public DataElementIOSchema(String name, DataContainer dataset, int coord, DataArrayType type, int veclen, long nData, int offsetFrom, int offsetTo)
     {
+        this.name = name;
         this.dataset = dataset;
         this.coord = coord;
         this.type = type;
@@ -73,8 +75,28 @@ public abstract class DataElementIOSchema
         this.offsetTo = offsetTo;
     }
 
+    public DataElementIOSchema(DataContainer dataset, int cmp, int coord, DataArrayType type, int veclen, long nData, int offsetFrom, int offsetTo)
+    {
+        this.name = cmp <  dataset.getNComponents() ? dataset.getComponent(cmp).getName() :
+                    cmp == dataset.getNComponents() ? "coords" : "mask";
+        this.dataset = dataset;
+        this.coord = coord;
+        this.type = type;
+        this.veclen = veclen;
+        this.nData = nData;
+        this.offsetFrom = offsetFrom;
+        this.offsetTo = offsetTo;
+    }
+
+
+
     @Override
     public abstract String toString();
+
+    public String getName()
+    {
+        return name;
+    }
 
     /**
      * Get the value of offsetTo
