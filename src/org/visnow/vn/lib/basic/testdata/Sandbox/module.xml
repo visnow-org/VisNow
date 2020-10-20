@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="sandbox module" class="SandboxModule">
+    <inputs>
+        <input name="inRegularField1" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="AFFINE" value="true"/>
+            </acceptor>
+        </input>
+        <input name="inRegularField2" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+             <acceptor>
+                <param name="COORDS" value="true"/>
+            </acceptor>
+        </input>
+        <input name="inRegularField3" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+             <acceptor>
+                <param name="AFFINE" value="false"/>
+            </acceptor>
+        </input>
+        <input name="inField1" type="org.visnow.vn.lib.types.VNField" modifiers="TRIGGERING">
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="IRREGULAR" value="true"/>
+            </acceptor>
+        </input>
+        <input name="inField2" type="org.visnow.vn.lib.types.VNField" modifiers="TRIGGERING">
+            <acceptor>
+                <param name="POINT" value="false"/>
+            </acceptor>
+        </input>
+    </inputs>
+    
+    <outputs>
+        <output name="outRegularField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="3"/>
+                <param name="AFFINE" value="false"/>
+            </schema>
+        </output>
+    </outputs>
+</module>
