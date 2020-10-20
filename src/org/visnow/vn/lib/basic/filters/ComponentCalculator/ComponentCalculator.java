@@ -692,6 +692,13 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         } //end regular field
 
         if (field instanceof IrregularField) {
+            if (isVariableInUse("index", variablesInUse) && !vars.containsKey("index")) {
+                if (vars.containsKey("_i"))
+                    vars.put("index", vars.get("_i"));
+                else
+                    vars.put("index", DataArray.create(field.getIndices(0), 1, "index"));
+            }
+             
             if (isVariableInUse("_i", variablesInUse) && !vars.containsKey("_i")) {
                 if (vars.containsKey("index"))
                     vars.put("_i", vars.get("index"));
@@ -702,6 +709,13 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         } //end irregular field
 
         if (field instanceof PointField) {
+            if (isVariableInUse("index", variablesInUse) && !vars.containsKey("index")) {
+                if (vars.containsKey("_i"))
+                    vars.put("index", vars.get("_i"));
+                else
+                    vars.put("index", DataArray.create(field.getIndices(0), 1, "index"));
+            }
+            
             if (isVariableInUse("_i", variablesInUse) && !vars.containsKey("_i")) {
                 if (vars.containsKey("index"))
                     vars.put("_i", vars.get("index"));
@@ -730,10 +744,8 @@ public class ComponentCalculator extends OutFieldVisualizationModule
                     list.add("index." + i);
                 }
         } else if (field instanceof IrregularField) {
-            list.add("index");
             list.add(INDEX_SYMBOLS[0]);
         } else if (field instanceof PointField) {
-            list.add("index");
             list.add(INDEX_SYMBOLS[0]);
         }
   
