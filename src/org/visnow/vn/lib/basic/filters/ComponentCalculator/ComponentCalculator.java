@@ -623,7 +623,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
         if (field.hasCoords()) {
             if (isVariableInUse("coords", variablesInUse) && !vars.containsKey("coords"))
-                vars.put("coords", DataArray.create(field.getCoords(), 3, "coords"));
+                vars.put("coords", DataArray.create(field.getCoords(), 3, "coords", field.getCoordsUnit(0), null));
             for (int i = 0; i < 3; i++) {
                 if (isVariableInUse("coords." + i, variablesInUse) && !vars.containsKey("coords." + i)) {
                     if (vars.containsKey(COORD_SYMBOLS[i]))
@@ -692,12 +692,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
         } //end regular field
 
         if (field instanceof IrregularField) {
-            if (isVariableInUse("index", variablesInUse) && !vars.containsKey("index")) {
-                if (vars.containsKey("i"))
-                    vars.put("index", vars.get("i"));
-                else
-                    vars.put("index", DataArray.create(field.getIndices(0), 1, "index"));
-            }
             if (isVariableInUse("_i", variablesInUse) && !vars.containsKey("_i")) {
                 if (vars.containsKey("index"))
                     vars.put("_i", vars.get("index"));
@@ -706,6 +700,16 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             }
 
         } //end irregular field
+
+        if (field instanceof PointField) {
+            if (isVariableInUse("_i", variablesInUse) && !vars.containsKey("_i")) {
+                if (vars.containsKey("index"))
+                    vars.put("_i", vars.get("index"));
+                else
+                    vars.put("_i", DataArray.create(field.getIndices(0), 1, "_i"));
+            }
+
+        } //end point field
 
         return vars;
     }
@@ -716,21 +720,30 @@ public class ComponentCalculator extends OutFieldVisualizationModule
             return null;
 
         ArrayList<String> list = new ArrayList<>();
+        list.add("index");
         if (field instanceof RegularField) {
             for (int i = 0; i < ((RegularField) field).getDims().length; i++) {
                 list.add(INDEX_SYMBOLS[i]);
-                list.add("index." + i);
             }
+            if(((RegularField) field).getDims().length > 1)
+                for (int i = 0; i < ((RegularField) field).getDims().length; i++) {
+                    list.add("index." + i);
+                }
         } else if (field instanceof IrregularField) {
             list.add("index");
-            list.add("_i");
+            list.add(INDEX_SYMBOLS[0]);
+        } else if (field instanceof PointField) {
+            list.add("index");
+            list.add(INDEX_SYMBOLS[0]);
         }
-
+  
+        if (ignoreUnits || field.hasCoordsUnitsEqual())
+            list.add("coords");
         for (int i = 0; i < 3;  i++) {
-                list.add(COORD_SYMBOLS[i]);
-                if (ignoreUnits || field.hasCoordsUnitsEqual())
-                    list.add("coords." + i);
-            }
+            list.add(COORD_SYMBOLS[i]);
+            list.add("coords." + i);
+        }            
+
         if (field.hasMask()) {
             list.add("mask");
         }
