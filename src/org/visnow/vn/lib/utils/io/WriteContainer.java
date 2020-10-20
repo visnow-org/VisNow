@@ -121,7 +121,15 @@ public class WriteContainer
                     else
                         headerWriter.printf("%" + (maxUnitLen + 7) + "s ", " ");
                 }
-                headerWriter.printf("min %10.5f, max %10.5f, phys_min %10.5f, phys_max %10.5f",
+                double v = Math.abs(da.getPreferredMinValue());
+                String fMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
+                v = Math.abs(da.getPreferredMaxValue());
+                String fMax = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
+                v = Math.abs(da.getPreferredPhysMinValue());
+                String fpMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
+                v = Math.abs(da.getPreferredPhysMaxValue());
+                String fpMax = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
+                headerWriter.printf("min " + fMin + ", max " + fMax + ", phys_min " + fpMin + ", phys_max " + fpMax + ",",
                                      da.getPreferredMinValue(),     da.getPreferredMaxValue(),
                                      da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
                 if (da.getUserData() != null) {
