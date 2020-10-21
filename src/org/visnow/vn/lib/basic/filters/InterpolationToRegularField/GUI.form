@@ -149,6 +149,7 @@
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
                 <TitledBorder title="i dimension">
+                  <Connection PropertyName="font" code="(java.awt.Font)UIManager.get(UIManagerKey.TitledBorder_font.getKey())" type="code"/>
                   <Color PropertyName="color" blue="99" green="0" red="99" type="rgb"/>
                 </TitledBorder>
               </Border>
@@ -167,6 +168,7 @@
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
                 <TitledBorder title="j dimension">
+                  <Connection PropertyName="font" code="(java.awt.Font)UIManager.get(UIManagerKey.TitledBorder_font.getKey())" type="code"/>
                   <Color PropertyName="color" blue="0" green="99" red="99" type="rgb"/>
                 </TitledBorder>
               </Border>
@@ -185,6 +187,7 @@
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
                 <TitledBorder title="k dimension">
+                  <Connection PropertyName="font" code="(java.awt.Font)UIManager.get(UIManagerKey.TitledBorder_font.getKey())" type="code"/>
                   <Color PropertyName="color" blue="99" green="99" red="0" type="rgb"/>
                 </TitledBorder>
               </Border>
