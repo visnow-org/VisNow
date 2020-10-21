@@ -245,14 +245,14 @@ abstract public class HeaderParser
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, int lineNumber)
             throws VNIOException
     {
-        if (nNodes < 0)
-            throw new VNIOException("cannot create component with empty data; <p>it seems that the cell set ndata description is missing", fileName, r.getLineNumber());
         Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
         if (result == ParseResult.ERROR)
             throw new VNIOException("invalid keyword", fileName, r.getLineNumber());
         if (result != ParseResult.ACCEPTED)
             return null;
+        if (nNodes < 0)
+            throw new VNIOException("cannot create component with empty data; <p>it seems that the cell set ndata description is missing", fileName, r.getLineNumber());
         String name = res.get(0)[1];
         DataArrayType type = DataArrayType.FIELD_DATA_UNKNOWN;
         if (res.get(0).length > 2) {
