@@ -133,8 +133,8 @@
                 </readFile>
                 <globalVariables names="${ts}"/>
                 <setInstallerVariable name="timestamp" value="${ts}"/>
-                <setInstallerVariable name="jrepath" value="/Users/babor/Work/Java/InstallBuilder/jres"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-->
-                <setInstallerVariable name="jreversion" value="jre1.8.0_252"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java--> 
+                <setInstallerVariable name="jrepath" value="/opt/installbuilder-18.12.0/jars"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-- keep value /opt/installbuilder-18.12.0/jars for Jenkins >
+                <setInstallerVariable name="jreversion" value="jre1.8.0_191"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-- keep value jre1.8.0_191 for Jenkins> 
 
             </actionList>
         </actionGroup>
