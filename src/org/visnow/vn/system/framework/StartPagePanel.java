@@ -122,7 +122,7 @@ public class StartPagePanel extends javax.swing.JPanel
         jLabel1 = new javax.swing.JLabel();
         footerPanel = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        icmLabel = new javax.swing.JLabel();
+        vendorLabel = new javax.swing.JLabel();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -337,18 +337,18 @@ public class StartPagePanel extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(10, 7, 1, 10);
         footerPanel.add(jLabel2, gridBagConstraints);
 
-        icmLabel.setFont(icmLabel.getFont().deriveFont((float)10));
-        icmLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_org_horizontal_183x32_black.png"))); // NOI18N
-        icmLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        icmLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        icmLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+        vendorLabel.setFont(vendorLabel.getFont().deriveFont((float)10));
+        vendorLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_org_horizontal_183x32_black.png"))); // NOI18N
+        vendorLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        vendorLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
+        vendorLabel.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                icmLabelMouseClicked(evt);
+                vendorLabelMouseClicked(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
-        footerPanel.add(icmLabel, gridBagConstraints);
+        footerPanel.add(vendorLabel, gridBagConstraints);
 
         add(footerPanel, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
@@ -372,14 +372,14 @@ public class StartPagePanel extends javax.swing.JPanel
         ((CardLayout) contentCardPanel.getLayout()).show(contentCardPanel, cardsMap.get(menuItem));
     }//GEN-LAST:event_menuClicked
 
-    private void icmLabelMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_icmLabelMouseClicked
+    private void vendorLabelMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_vendorLabelMouseClicked
         try {
             Desktop.getDesktop().browse(URI.create("https://www.visnow.org"));
         } catch (Exception ex) {
             VisNow.get().userMessageSend(null, "Can't start browser", "Can't start browser on this platform (JAVA error).<br/>Please browse to https://www.visnow.org", org.visnow.vn.system.utils.usermessage.Level.WARNING);
             LOGGER.info("Can't start browser", ex);
         }
-    }//GEN-LAST:event_icmLabelMouseClicked
+    }//GEN-LAST:event_vendorLabelMouseClicked
 
     private long waitCursorStartTime;
 
@@ -456,7 +456,6 @@ public class StartPagePanel extends javax.swing.JPanel
     private javax.swing.Box.Filler filler1;
     private javax.swing.JPanel footerPanel;
     private javax.swing.JPanel headerPanel;
-    private javax.swing.JLabel icmLabel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -469,6 +468,7 @@ public class StartPagePanel extends javax.swing.JPanel
     private org.visnow.vn.gui.widgets.ImageBackgroundPanel menuBgPanel;
     private javax.swing.JPanel menuPanel;
     private javax.swing.JCheckBox showOnStartupCheckBox;
+    private javax.swing.JLabel vendorLabel;
     private javax.swing.JLabel whatsNewLabel;
     private javax.swing.JPanel whatsNewPanel;
     private javax.swing.JScrollPane whatsNewScrollPane;
