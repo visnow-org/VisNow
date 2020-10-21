@@ -68,6 +68,7 @@ public class CoordsFromDataCore
     private FloatLargeArray inCoords = null;
     private String[] axesNames = null;
     private String[] coordsUnits = null;
+    private double[][] coordsPhysMappingCoeffs = null;
 
     public CoordsFromDataCore()
     {
@@ -118,6 +119,7 @@ public class CoordsFromDataCore
 
         axesNames = new String[]{"", "", ""};
         coordsUnits = new String[]{"1","1","1"};
+        coordsPhysMappingCoeffs = new double[][]{{1,0},{1,0},{1,0}};
         for (int iCoord = 0; iCoord < 3; iCoord++) {
             int comp = coordsComp[iCoord];
             float scale = coordScale[iCoord];
@@ -128,21 +130,33 @@ public class CoordsFromDataCore
                 c = inField.getComponent(comp).getRawFloatArray();
                 axesNames[iCoord] = inField.getComponent(comp).getName();
                 coordsUnits[iCoord] = inField.getComponent(comp).getUnit();
+                coordsPhysMappingCoeffs[iCoord] = inField.getComponent(comp).getPhysicalMappingCoefficients(); //original phys mapping
+                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale); //compensation for variable scaling and shifting
+                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                 for (long i = 0; i < nData; i++)
                     coords.set(3 * i + iCoord, scale * (c.get(i) - varShift) + shift);
             } else if (comp == -10) {
                 axesNames[iCoord] = "x";
                 coordsUnits[iCoord] = inField.getCoordsUnit(0);
+                coordsPhysMappingCoeffs[iCoord] = inField.getPhysicalExtentsMappingCoefficients()[0];
+                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                 for (long i = 0; i < nData; i++)
                     coords.set(3 * i + iCoord, scale * (inCoords.get(3 * i) - varShift) + shift);
             } else if (comp == -11) {
                 axesNames[iCoord] = "y";
                 coordsUnits[iCoord] = inField.getCoordsUnit(1);
+                coordsPhysMappingCoeffs[iCoord] = inField.getPhysicalExtentsMappingCoefficients()[1];
+                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                 for (long i = 0; i < nData; i++)
                     coords.set(3 * i + iCoord, scale * (inCoords.get(3 * i + 1) - varShift) + shift);
             } else if (comp == -12) {
                 axesNames[iCoord] = "z";
                 coordsUnits[iCoord] = inField.getCoordsUnit(2);
+                coordsPhysMappingCoeffs[iCoord] = inField.getPhysicalExtentsMappingCoefficients()[2];
+                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                 for (long i = 0; i < nData; i++)
                     coords.set(3 * i + iCoord, scale * (inCoords.get(3 * i + 2) - varShift) + shift);
             } else if (comp == -100) {
@@ -163,6 +177,8 @@ public class CoordsFromDataCore
                     case 1:
                         if (comp == -1) {
                             axesNames[iCoord] = "i";
+                            coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                            coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                             for (long i = 0; i < nData; i++)
                                 coords.set(3 * i + iCoord, scale * (i - varShift) + shift);
                         }
@@ -171,6 +187,8 @@ public class CoordsFromDataCore
                         switch (comp) {
                             case -1:
                                 axesNames[iCoord] = "i";
+                                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                                 n = 0;
                                 for (int j = 0; j < dims[1]; j++)
                                     for (int i = 0; i < dims[0]; i++, n++)
@@ -178,6 +196,8 @@ public class CoordsFromDataCore
                                 break;
                             case -2:
                                 axesNames[iCoord] = "j";
+                                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                                 n = 0;
                                 for (int j = 0; j < dims[1]; j++)
                                     for (int i = 0; i < dims[0]; i++, n++)
@@ -189,6 +209,8 @@ public class CoordsFromDataCore
                         switch (comp) {
                             case -1:
                                 axesNames[iCoord] = "i";
+                                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                                 n = 0;
                                 for (int k = 0; k < dims[2]; k++)
                                     for (int j = 0; j < dims[1]; j++)
@@ -197,6 +219,8 @@ public class CoordsFromDataCore
                                 break;
                             case -2:
                                 axesNames[iCoord] = "j";
+                                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                                 n = 0; 
                                 for (int k = 0; k < dims[2]; k++)
                                     for (int j = 0; j < dims[1]; j++)
@@ -205,6 +229,8 @@ public class CoordsFromDataCore
                                 break;
                             case -3:
                                 axesNames[iCoord] = "k";
+                                coordsPhysMappingCoeffs[iCoord][1] = coordsPhysMappingCoeffs[iCoord][1]+coordsPhysMappingCoeffs[iCoord][0]*(varShift-shift/scale);
+                                coordsPhysMappingCoeffs[iCoord][0] = coordsPhysMappingCoeffs[iCoord][0]/scale;
                                 n = 0;
                                 for (int k = 0; k < dims[2]; k++)
                                     for (int j = 0; j < dims[1]; j++)
@@ -213,14 +239,21 @@ public class CoordsFromDataCore
                                 break;
                         }
                         break;
-                }
+                }                
             }      
         }
             
         outField.setCurrentCoords(coords);
+        //TODO time - what if setting coords from time dependent component, what if setting from several components with different timesteps, what if setting from x,y,z that also can be time-dependent in inField
         
-        outField.setPreferredExtents(outField.getExtents());
-        //todo physical mapping
+        float[][] extents = outField.getExtents();
+        float[][] physicalExtents = new float[2][3];
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < 3; j++) {
+                physicalExtents[i][j] = (float) (coordsPhysMappingCoeffs[j][0] * (extents[i][j]) + coordsPhysMappingCoeffs[j][1]);  
+            } 
+        } 
+        outField.setPreferredExtents(extents, physicalExtents);   
         
         outField.setAxesNames(axesNames);
         outField.setCoordsUnits(coordsUnits);
