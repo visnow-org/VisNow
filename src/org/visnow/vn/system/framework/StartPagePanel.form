@@ -40,7 +40,7 @@
         <Container class="org.visnow.vn.gui.widgets.ImageBackgroundPanel" name="menuBgPanel">
           <Properties>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/org/visnow/vn/gui/gfx/logoVNHorizTrans191x65.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/gfx/logo_horizontal_265x64_white_outlined.png"/>
             </Property>
             <Property name="opaque" type="boolean" value="false"/>
           </Properties>
@@ -394,7 +394,7 @@
                       </FontInfo>
                     </Property>
                     <Property name="horizontalAlignment" type="int" value="0"/>
-                    <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;What&apos;s new in VisNow v1.3.1&lt;/b&gt;&#xa;&lt;br&gt;&lt;br&gt;&#xa;&lt;p&gt;Major changes:&lt;br/&gt;&#xa;&lt;ul&gt;&#xa;&lt;li&gt;Improved large data support&lt;/li&gt;  &#xa;&lt;li&gt;New interface in component calculator module&lt;/li&gt; &#xa;&lt;li&gt;Added support of coordinate units&lt;/li&gt;&#xa;&lt;li&gt;Added support of large 3D fields in image reader&lt;/li&gt;&#xa;&lt;li&gt;Lots of bugfixes&lt;/li&gt;&#xa;&lt;/ul&gt;&#xa;&lt;/p&gt;&#xa;&lt;p&gt;Major bugfixes:&lt;br/&gt;&#xa;&lt;ul&gt;&#xa;&lt;li&gt;Solved thread deadlock on newer Linux systems&lt;/li&gt; &#xa;&lt;li&gt;Solved number of issues on newer MacOS systems&lt;/li&gt;&#xa;&lt;li&gt;Fixed some bugs in stationary flow visualization module&lt;/li&gt;&#xa;&lt;li&gt;Fixed interpretation of 16-bit DICOMs&lt;/li&gt;&#xa;&lt;/ul&gt;&#xa;&lt;/p&gt;&#xa;&lt;/html&gt;&#x9;"/>
+                    <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;b&gt;What&apos;s new in VisNow v1.4.0&lt;/b&gt; &lt;br&gt;&lt;br&gt; &lt;p&gt;Major changes:&lt;br/&gt; &lt;ul&gt; &lt;li&gt;TBD&lt;/li&gt;  &lt;/ul&gt; &lt;/p&gt; &lt;p&gt;Major bugfixes:&lt;br/&gt; &lt;ul&gt; &lt;li&gt;TBD&lt;/li&gt;  &lt;/ul&gt; &lt;/p&gt; &lt;/html&gt;&#x9;"/>
                   </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
@@ -448,31 +448,27 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="javax.swing.JLabel" name="icmLabel">
+        <Component class="javax.swing.JLabel" name="vendorLabel">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.editors2.FontEditor">
               <FontInfo relative="true">
-                <Font component="icmLabel" property="font" relativeSize="false" size="10"/>
+                <Font component="vendorLabel" property="font" relativeSize="false" size="10"/>
               </FontInfo>
             </Property>
-            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-              <Color blue="9b" green="ab" red="47" type="rgb"/>
-            </Property>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="3" name="/org/visnow/vn/gui/gfx/logoICMBkgWhite66x42.png"/>
+              <Image iconType="3" name="/org/visnow/vn/gui/gfx/logo_org_horizontal_183x32_black.png"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="&lt;html&gt;Interdisciplinary Centre&lt;br/&gt;&#xa;for Mathematical&lt;br/&gt;&#xa;and Computational&lt;br/&gt;&#xa;Modelling&lt;br/&gt;&lt;/html&gt;"/>
             <Property name="cursor" type="java.awt.Cursor" editor="org.netbeans.modules.form.editors2.CursorEditor">
               <Color id="Hand Cursor"/>
             </Property>
             <Property name="horizontalTextPosition" type="int" value="10"/>
           </Properties>
           <Events>
-            <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="icmLabelMouseClicked"/>
+            <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="vendorLabelMouseClicked"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">
-              <GridBagConstraints gridX="-1" gridY="-1" gridWidth="1" gridHeight="1" fill="0" ipadX="0" ipadY="0" insetsTop="0" insetsLeft="0" insetsBottom="0" insetsRight="0" anchor="10" weightX="0.0" weightY="0.0"/>
+              <GridBagConstraints gridX="-1" gridY="-1" gridWidth="1" gridHeight="1" fill="0" ipadX="0" ipadY="0" insetsTop="5" insetsLeft="5" insetsBottom="5" insetsRight="5" anchor="10" weightX="0.0" weightY="0.0"/>
             </Constraint>
           </Constraints>
         </Component>
