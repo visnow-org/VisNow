@@ -845,7 +845,7 @@ public class ReadHDF5Core
      */
     private static boolean fillDoubleLargeArray(HDF5DataTypeInformation typeInfo, Iterator<MDAbstractArray<Double>.ArrayEntry> iter, LargeArray array)
     {
-        if (array == null || array.getType() != LargeArrayType.FLOAT ||
+        if (array == null || array.getType() != LargeArrayType.DOUBLE ||
             typeInfo == null || typeInfo.getDataClass() != HDF5DataClass.FLOAT || typeInfo.getElementSize() != 8) {
             return false;
         }
