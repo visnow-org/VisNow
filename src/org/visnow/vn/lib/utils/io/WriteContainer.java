@@ -129,7 +129,7 @@ public class WriteContainer
                 String fpMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
                 v = Math.abs(da.getPreferredPhysMaxValue());
                 String fpMax = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
-                headerWriter.printf("min " + fMin + ", max " + fMax + ", phys_min " + fpMin + ", phys_max " + fpMax + ",",
+                headerWriter.printf("min " + fMin + ", max " + fMax + ", phys_min " + fpMin + ", phys_max " + fpMax,
                                      da.getPreferredMinValue(),     da.getPreferredMaxValue(),
                                      da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
                 if (da.getUserData() != null) {

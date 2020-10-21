@@ -108,9 +108,10 @@ public class FileErrorFrame extends javax.swing.JFrame
         vnfName = e.vnfName;
         vnfLineNumber = e.vnfLineNumber - 1;
         initComponents();
-        errorLabel.setText(e.lineNumber < 0    ? e.text :
-                           e.vnfLineNumber < 0 ? e.text + " in " + fname + ", line " + lineNumber :
-                                                 e.text + " in " + fname + ", line " + lineNumber + " from " + vnfName + ", line " + vnfLineNumber );
+        String txt = e.lineNumber < 0    ? e.text :
+                     e.vnfLineNumber < 0 ? e.text + " in " + fname + ", line " + lineNumber :
+                                           e.text + " in " + fname + ", line " + lineNumber + " from " + vnfName + ", line " + vnfLineNumber;
+        errorLabel.setText("<html>" + txt + "</html>");
         if (e.ex != null) {
             StringWriter sw = new StringWriter();
             e.ex.printStackTrace(new PrintWriter(sw));
@@ -153,7 +154,8 @@ public class FileErrorFrame extends javax.swing.JFrame
 
         errorLabel.setFont(new java.awt.Font("Dialog", 1, 16)); // NOI18N
         errorLabel.setForeground(new java.awt.Color(153, 0, 51));
-        errorLabel.setText("error");
+        errorLabel.setText("<html>error <p> in file</html>");
+        errorLabel.setToolTipText("");
         errorLabel.setMaximumSize(new java.awt.Dimension(500, 200));
         errorLabel.setMinimumSize(new java.awt.Dimension(500, 20));
         errorLabel.setPreferredSize(new java.awt.Dimension(500, 100));
@@ -248,7 +250,7 @@ public class FileErrorFrame extends javax.swing.JFrame
 
     public static void main(String[] args)
     {
-        display("xxxx", "/home/know/.tcshrc", 5, null);
+        display("xxxx<p>yyyyyyy", "/home/know/.tcshrc", 5, null);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
