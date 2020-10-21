@@ -552,6 +552,7 @@
                             </Property>
                             <Property name="text" type="java.lang.String" value="add index component"/>
                             <Property name="toolTipText" type="java.lang.String" value="adds integer component (node index)"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="indexComponentCBActionPerformed"/>
@@ -583,6 +584,7 @@
                             <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="xComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
+                                <Property name="enabled" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
                                 <Property name="title" type="java.lang.String" value=""/>
                               </Properties>
@@ -618,6 +620,7 @@
                             <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="yComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
+                                <Property name="enabled" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
                                 <Property name="title" type="java.lang.String" value=""/>
                               </Properties>
@@ -653,6 +656,7 @@
                             <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="zComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
+                                <Property name="enabled" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
                                 <Property name="title" type="java.lang.String" value=""/>
                               </Properties>
@@ -707,6 +711,9 @@
                           </Constraints>
                         </Component>
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xScaleField">
+                          <Properties>
+                            <Property name="enabled" type="boolean" value="false"/>
+                          </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="xScaleFieldActionPerformed"/>
                           </Events>
@@ -719,6 +726,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="xShiftFieldActionPerformed"/>
@@ -730,6 +738,9 @@
                           </Constraints>
                         </Component>
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yScaleField">
+                          <Properties>
+                            <Property name="enabled" type="boolean" value="false"/>
+                          </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="yScaleFieldActionPerformed"/>
                           </Events>
@@ -781,6 +792,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="yShiftFieldActionPerformed"/>
@@ -792,6 +804,9 @@
                           </Constraints>
                         </Component>
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zScaleField">
+                          <Properties>
+                            <Property name="enabled" type="boolean" value="false"/>
+                          </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="zScaleFieldActionPerformed"/>
                           </Events>
@@ -804,6 +819,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="zShiftFieldActionPerformed"/>
@@ -830,6 +846,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="xVarShiftFieldActionPerformed"/>
@@ -856,6 +873,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="yVarShiftFieldActionPerformed"/>
@@ -882,6 +900,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="zVarShiftFieldActionPerformed"/>
