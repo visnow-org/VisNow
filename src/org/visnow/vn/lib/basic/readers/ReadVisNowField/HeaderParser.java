@@ -411,7 +411,7 @@ abstract public class HeaderParser
                 timestep_loop:
                 while (true) {
                     line = nextLine();
-                    Vector<String[]> tres = new Vector<String[]>();
+                    Vector<String[]> tres = new Vector<>();
                     result = processLine(line, names, new String[]{"file", "end"}, tres);
                     switch (result) {
                         case ACCEPTED:

@@ -253,28 +253,32 @@ public class WriteContainer
             ArrayList<DataArrayType> dataTypes = new ArrayList<>();
             ArrayList<Integer> dataVlens = new ArrayList<>();
             ArrayList<Integer> strlens = new ArrayList<>();
+            boolean firstItem = true;
             if (timeSteps.length == 1) {
                 headerWriter.println("skip 1");
                 if (container instanceof Field) {
                     Field fld = (Field)container;
                     if (fld.getCurrentMask() != null) {
-                        headerWriter.println("mask");
+                        headerWriter.print("mask");
                         contentWriter.printf(Locale.US, "mask");
                         dataArrs.add(fld.getCurrentMask());
                         dataTypes.add(FIELD_DATA_LOGIC);
                         dataVlens.add(1);
                         strlens.add(0);
+                        firstItem = false;
                     }
                     if (fld.getCurrentCoords() != null) {
-                        headerWriter.print("coords, ");
+                        if (!firstItem)
+                            headerWriter.print(", ");
+                        headerWriter.print("coords");
                         contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
                         dataArrs.add(fld.getCurrentCoords());
                         dataTypes.add(FIELD_DATA_FLOAT);
                         dataVlens.add(3);
                         strlens.add(0);
+                        firstItem = false;
                     }
                 }
-                int iOut = 0;
                 for (int i = 0; i < container.getNComponents(); i++) {
                     DataArray da = container.getComponent(i);
                     if (da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getType() == DataArrayType.FIELD_DATA_UNKNOWN)
@@ -283,11 +287,11 @@ public class WriteContainer
                     dataArrs.add(da.getRawArray());
                     dataTypes.add(da.getType());
                     dataVlens.add(da.getVectorLength());
-                    if (iOut > 0)
+                    if (!firstItem)
                         headerWriter.print(", ");
                     headerWriter.print(prefix + da.getName().replace(' ', '_').replace('.', '_'));
                     contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
-                    iOut += 1;
+                    firstItem = false;
                 }
                 contentWriter.println();
                 headerWriter.println();
@@ -353,28 +357,34 @@ public class WriteContainer
                     dataArrs.clear();
                     dataVlens.clear();
                     dataTypes.clear();
+                    strlens.clear();
                     float t = timeSteps[step];
                     headerWriter.println("timestep " + t);
                     headerWriter.println("skip 1");
+                    firstItem = true;
                     if (container instanceof Field) {
                         Field fld = (Field)container;
                         if (fld.getMask() != null && fld.getMask().isTimestep(t)) {
-                            headerWriter.println("mask");
+                            headerWriter.print("mask");
                             contentWriter.printf(Locale.US, "mask");
                             dataArrs.add(fld.getMask(t));
                             dataTypes.add(FIELD_DATA_LOGIC);
                             dataVlens.add(1);
+                            strlens.add(0);
+                            firstItem = false;
                         }
                         if (fld.getCoords() != null && fld.getCoords().isTimestep(t)) {
-                            headerWriter.print("coords, ");
+                            if (!firstItem)
+                                headerWriter.print(", ");
+                            headerWriter.print("coords");
                             contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
                             dataArrs.add(fld.getCoords(t));
                             dataTypes.add(FIELD_DATA_FLOAT);
                             dataVlens.add(3);
+                            strlens.add(0);
+                            firstItem = false;
                         }
                     }
-
-                    int iOut = 0;
                     for (int i = 0; i < container.getNComponents(); i++) {
                         DataArray da = container.getComponent(i);
                         if (da.getType() == DataArrayType.FIELD_DATA_OBJECT ||
@@ -385,11 +395,10 @@ public class WriteContainer
                         dataArrs.add(da.getRawArray(t));
                         dataTypes.add(da.getType());
                         dataVlens.add(da.getVectorLength());
-                        if (iOut > 0)
+                        if (!firstItem)
                             headerWriter.print(", ");
                         headerWriter.print(da.getName().replace(' ', '_').replace('.', '_'));
                         contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
-                        iOut += 1;
                     }
                     contentWriter.println();
                     headerWriter.println();

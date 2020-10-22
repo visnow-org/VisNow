@@ -97,8 +97,9 @@ public class ReadASCIIColumnSectionData
                 return 0;
             for (int k = 0; k < nNodes; k++) {
                 line = FileIOUtils.nextLine(reader, false, false);
-                if (line == null)
-                    return 1;
+                if (line == null)throw new VNIOException("error in data file: too few lines: " + k + "<" + nNodes,
+                                                 filePath, reader.getLineNumber(),
+                                                 schema.getHeaderFile(), schema.getHeaderLine(), null);
                 line = line.trim();
                 Vector<String> substrings = new Vector<>();
                 String[] items = StringUtils.findSubstrings(line, substrings).split(sep);
@@ -144,6 +145,11 @@ public class ReadASCIIColumnSectionData
                         }
                     } catch (NumberFormatException e) {
                          throw new VNIOException("error in data file: bad number format at item " + l + " " + model.schemas[l].getName() + " : " + items[ll] + "  ",
+                                                 filePath, reader.getLineNumber(),
+                                                 schema.getHeaderFile(), schema.getHeaderLine(), e);
+                    }
+                    catch (Exception e) {
+                         throw new VNIOException("error in data file at item " + l + " " + model.schemas[l].getName() + " : " + items[ll] + "  ",
                                                  filePath, reader.getLineNumber(),
                                                  schema.getHeaderFile(), schema.getHeaderLine(), e);
                     }

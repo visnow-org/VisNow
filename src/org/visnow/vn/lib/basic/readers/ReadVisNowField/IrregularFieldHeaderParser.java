@@ -384,7 +384,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 return cOffset + offUnit;
         }
         if (irregularField.hasMask() && elementName.startsWith("mask")) {
-            cmp = irregularField.getNComponents();
+            cmp = irregularField.getNComponents() + 1;
             ComponentIOSchema cmpSchema = new ComponentIOSchema(irregularField, cmp, crd, DataArrayType.FIELD_DATA_LOGIC,
                                                                 1, (int) irregularField.getNNodes(), offsets[0], offsets[1]);
             cmpSchema.setCmpName("mask");
