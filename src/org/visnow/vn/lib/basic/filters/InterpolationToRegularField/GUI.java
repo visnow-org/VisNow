@@ -44,10 +44,12 @@ package org.visnow.vn.lib.basic.filters.InterpolationToRegularField;
 import java.awt.BorderLayout;
 import java.util.Hashtable;
 import javax.swing.JLabel;
+import javax.swing.UIManager;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.gui.widgets.RunButton;
 import static org.visnow.vn.lib.basic.filters.InterpolationToRegularField.InterpolationToRegularFieldShared.*;
+import org.visnow.vn.system.swing.UIManagerKey;
 
 public class GUI extends javax.swing.JPanel
 {
@@ -98,8 +100,7 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -127,14 +128,11 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(jPanel4, gridBagConstraints);
 
-        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -166,10 +164,8 @@ public class GUI extends javax.swing.JPanel
         buttonGroup2.add(autoButton);
         autoButton.setSelected(true);
         autoButton.setText("auto");
-        autoButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        autoButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 autoButtonActionPerformed(evt);
             }
         });
@@ -177,10 +173,8 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup2.add(manualButton);
         manualButton.setText("manual");
-        manualButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        manualButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 manualButtonActionPerformed(evt);
             }
         });
@@ -200,43 +194,37 @@ public class GUI extends javax.swing.JPanel
         resPanel.setPreferredSize(new java.awt.Dimension(210, 220));
         resPanel.setLayout(new java.awt.GridLayout(3, 0));
 
-        resSlider0.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "i dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 12), new java.awt.Color(153, 0, 153))); // NOI18N
+        resSlider0.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "i dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, (java.awt.Font)UIManager.get(UIManagerKey.TitledBorder_font.getKey()), new java.awt.Color(153, 0, 153)));
         resSlider0.setMax(500);
         resSlider0.setMin(50);
         resSlider0.setName(""); // NOI18N
         resSlider0.setVal(100);
-        resSlider0.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        resSlider0.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 resSlider0StateChanged(evt);
             }
         });
         resPanel.add(resSlider0);
 
-        resSlider1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "j dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 12), new java.awt.Color(153, 153, 0))); // NOI18N
+        resSlider1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "j dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, (java.awt.Font)UIManager.get(UIManagerKey.TitledBorder_font.getKey()), new java.awt.Color(153, 153, 0)));
         resSlider1.setMax(500);
         resSlider1.setMin(50);
         resSlider1.setName(""); // NOI18N
         resSlider1.setVal(100);
-        resSlider1.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        resSlider1.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 resSlider1StateChanged(evt);
             }
         });
         resPanel.add(resSlider1);
 
-        resSlider2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "k dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 12), new java.awt.Color(0, 153, 153))); // NOI18N
+        resSlider2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "k dimension", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, (java.awt.Font)UIManager.get(UIManagerKey.TitledBorder_font.getKey()), new java.awt.Color(0, 153, 153)));
         resSlider2.setMax(500);
         resSlider2.setMin(50);
         resSlider2.setName(""); // NOI18N
         resSlider2.setVal(100);
-        resSlider2.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        resSlider2.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 resSlider2StateChanged(evt);
             }
         });
@@ -254,10 +242,8 @@ public class GUI extends javax.swing.JPanel
         dimsButton.setMaximumSize(new java.awt.Dimension(140, 30));
         dimsButton.setMinimumSize(new java.awt.Dimension(140, 2));
         dimsButton.setPreferredSize(new java.awt.Dimension(140, 25));
-        dimsButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        dimsButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 dimsButtonActionPerformed(evt);
             }
         });
@@ -270,10 +256,8 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1.add(densityButton);
         densityButton.setSelected(true);
         densityButton.setText("set global resolution"); // NOI18N
-        densityButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        densityButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 densityButtonActionPerformed(evt);
             }
         });
@@ -289,10 +273,8 @@ public class GUI extends javax.swing.JPanel
         globalResSlider.setPaintLabels(true);
         globalResSlider.setPaintTicks(true);
         globalResSlider.setValue(20);
-        globalResSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        globalResSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 globalResSliderStateChanged(evt);
             }
         });

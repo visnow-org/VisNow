@@ -547,9 +547,6 @@
                       <SubComponents>
                         <Component class="javax.swing.JCheckBox" name="indexComponentCB">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="add index component"/>
                             <Property name="toolTipText" type="java.lang.String" value="adds integer component (node index)"/>
                             <Property name="enabled" type="boolean" value="false"/>
@@ -567,9 +564,7 @@
                           <Properties>
                             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                                <TitledBorder title="x coordinate component">
-                                  <Font PropertyName="font" name="Dialog" size="10" style="0"/>
-                                </TitledBorder>
+                                <TitledBorder title="x coordinate component"/>
                               </Border>
                             </Property>
                           </Properties>
@@ -603,9 +598,7 @@
                           <Properties>
                             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                                <TitledBorder title="y coordinate component">
-                                  <Font PropertyName="font" name="Dialog" size="10" style="0"/>
-                                </TitledBorder>
+                                <TitledBorder title="y coordinate component"/>
                               </Border>
                             </Property>
                           </Properties>
@@ -639,9 +632,7 @@
                           <Properties>
                             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                                <TitledBorder title="z coordinate component">
-                                  <Font PropertyName="font" name="Dialog" size="10" style="0"/>
-                                </TitledBorder>
+                                <TitledBorder title="z coordinate component"/>
                               </Border>
                             </Property>
                           </Properties>
@@ -673,9 +664,6 @@
                         </Container>
                         <Component class="javax.swing.JLabel" name="jLabel3">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="y variable shift"/>
                           </Properties>
                           <Constraints>
@@ -686,9 +674,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel4">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="x scale"/>
                           </Properties>
                           <Constraints>
@@ -699,9 +684,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel5">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="x coord shift"/>
                           </Properties>
                           <Constraints>
@@ -752,9 +734,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel6">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="y coord shift"/>
                           </Properties>
                           <Constraints>
@@ -765,9 +744,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel7">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="z variable shift"/>
                           </Properties>
                           <Constraints>
@@ -778,9 +754,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel8">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="z coord shift"/>
                           </Properties>
                           <Constraints>
@@ -832,9 +805,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel9">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="x variable shift"/>
                           </Properties>
                           <Constraints>
@@ -859,9 +829,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel10">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="y scale"/>
                           </Properties>
                           <Constraints>
@@ -886,9 +853,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel11">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="z scale"/>
                           </Properties>
                           <Constraints>

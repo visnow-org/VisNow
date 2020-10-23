@@ -28,9 +28,7 @@
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-            <TitledBorder title="weight">
-              <Font PropertyName="font" name="Tahoma" size="10" style="0"/>
-            </TitledBorder>
+            <TitledBorder title="weight"/>
           </Border>
         </Property>
         <Property name="max" type="float" value="2.0"/>

@@ -333,7 +333,6 @@ public class GUI extends javax.swing.JPanel
         for (int i = 1; i < 5; i++)
             actionTable.getColumnModel().getColumn(i).setWidth(actionColumnWidth[i]);
         SteppedComboBox comboBox = new SteppedComboBox(ComponentOperationsShared.actionNames);
-        comboBox.setFont(new java.awt.Font("Dialog", 0, 12));
         setUpComponentColumn(comboBox, actionTable.getColumnModel().getColumn(1));
 
         if (p.get(ADD_TO_MASK) == true) {
@@ -994,7 +993,6 @@ public class GUI extends javax.swing.JPanel
 
         jPanel3.setLayout(new java.awt.GridBagLayout());
 
-        indexComponentCB.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         indexComponentCB.setText("add index component");
         indexComponentCB.setToolTipText("adds integer component (node index)");
         indexComponentCB.setEnabled(false);
@@ -1013,7 +1011,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         jPanel3.add(indexComponentCB, gridBagConstraints);
 
-        xPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "x coordinate component", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        xPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("x coordinate component"));
         xPanel.setLayout(new java.awt.GridBagLayout());
 
         xComponentSelector.setAddNullComponent(false);
@@ -1042,7 +1040,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel3.add(xPanel, gridBagConstraints);
 
-        yPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "y coordinate component", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        yPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("y coordinate component"));
         yPanel.setLayout(new java.awt.GridBagLayout());
 
         yComponentSelector.setAddNullComponent(false);
@@ -1071,7 +1069,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel3.add(yPanel, gridBagConstraints);
 
-        zPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "z coordinate component", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        zPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("z coordinate component"));
         zPanel.setLayout(new java.awt.GridBagLayout());
 
         zComponentSelector.setAddNullComponent(false);
@@ -1100,7 +1098,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel3.add(zPanel, gridBagConstraints);
 
-        jLabel3.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel3.setText("y variable shift");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1109,7 +1106,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
         jPanel3.add(jLabel3, gridBagConstraints);
 
-        jLabel4.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel4.setText("x scale");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1119,7 +1115,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
         jPanel3.add(jLabel4, gridBagConstraints);
 
-        jLabel5.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel5.setText("x coord shift");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1166,7 +1161,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel3.add(yScaleField, gridBagConstraints);
 
-        jLabel6.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel6.setText("y coord shift");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1175,7 +1169,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
         jPanel3.add(jLabel6, gridBagConstraints);
 
-        jLabel7.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel7.setText("z variable shift");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1184,7 +1177,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
         jPanel3.add(jLabel7, gridBagConstraints);
 
-        jLabel8.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel8.setText("z coord shift");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1231,7 +1223,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel3.add(zShiftField, gridBagConstraints);
 
-        jLabel9.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel9.setText("x variable shift");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1255,7 +1246,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel3.add(xVarShiftField, gridBagConstraints);
 
-        jLabel10.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel10.setText("y scale");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1277,7 +1267,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel3.add(yVarShiftField, gridBagConstraints);
 
-        jLabel11.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jLabel11.setText("z scale");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;

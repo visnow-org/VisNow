@@ -124,5 +124,6 @@ public interface VNDataSchemaInterface
     public boolean hasCells2D();
 
     public boolean hasCells3D();
-
+    
+    public abstract boolean isPoint();
 }

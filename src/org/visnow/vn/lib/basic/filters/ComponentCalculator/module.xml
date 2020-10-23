@@ -22,6 +22,9 @@
             </schema>
         </output>
         <output name="outPointField" type="org.visnow.vn.lib.types.VNPointField">
+            <schema>
+                <param name="POINT" value="true"/>
+            </schema>
         </output>
         <geometryOutput/>    
     </outputs>
