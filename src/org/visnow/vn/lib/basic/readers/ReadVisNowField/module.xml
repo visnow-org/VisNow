@@ -16,7 +16,7 @@
         </output>
         <output name="pointOutField" type="org.visnow.vn.lib.types.VNPointField">
             <schema>
-                <param name="LARGE" value="true"/>
+                <param name="POINT" value="true"/>
             </schema>
         </output>
         <geometryOutput/>

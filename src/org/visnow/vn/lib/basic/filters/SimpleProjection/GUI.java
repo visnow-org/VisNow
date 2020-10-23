@@ -123,7 +123,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 0, 5);
         jPanel3.add(jLabel1, gridBagConstraints);
 
-        jLabel3.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel3.setText("projection method:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -160,7 +159,6 @@ public class GUI extends javax.swing.JPanel
 
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
-        jLabel4.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel4.setText("first projection axis:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -172,7 +170,6 @@ public class GUI extends javax.swing.JPanel
         jPanel1.add(jLabel4, gridBagConstraints);
 
         buttonGroup1.add(iRB_L0);
-        iRB_L0.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         iRB_L0.setText("i");
         iRB_L0.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -187,7 +184,6 @@ public class GUI extends javax.swing.JPanel
         jPanel1.add(iRB_L0, gridBagConstraints);
 
         buttonGroup1.add(jRB_L0);
-        jRB_L0.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jRB_L0.setText("j");
         jRB_L0.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -202,7 +198,6 @@ public class GUI extends javax.swing.JPanel
         jPanel1.add(jRB_L0, gridBagConstraints);
 
         buttonGroup1.add(kRB_L0);
-        kRB_L0.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         kRB_L0.setText("k");
         kRB_L0.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -229,7 +224,6 @@ public class GUI extends javax.swing.JPanel
 
         jPanel2.setLayout(new java.awt.GridBagLayout());
 
-        secondLevelCB.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         secondLevelCB.setText(" second projection axis");
         secondLevelCB.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -243,7 +237,6 @@ public class GUI extends javax.swing.JPanel
         jPanel2.add(secondLevelCB, gridBagConstraints);
 
         buttonGroup2.add(iRB_L1);
-        iRB_L1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         iRB_L1.setText("i");
         iRB_L1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -259,7 +252,6 @@ public class GUI extends javax.swing.JPanel
         jPanel2.add(iRB_L1, gridBagConstraints);
 
         buttonGroup2.add(jRB_L1);
-        jRB_L1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jRB_L1.setText("j");
         jRB_L1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -274,7 +266,6 @@ public class GUI extends javax.swing.JPanel
         jPanel2.add(jRB_L1, gridBagConstraints);
 
         buttonGroup2.add(kRB_L1);
-        kRB_L1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         kRB_L1.setText("k");
         kRB_L1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

@@ -71,8 +71,7 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         sigmaSlider = new org.visnow.vn.gui.widgets.FloatSlider();
@@ -80,7 +79,7 @@ public class GUI extends javax.swing.JPanel
 
         setLayout(new java.awt.GridBagLayout());
 
-        sigmaSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "threshold", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        sigmaSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("threshold"));
         sigmaSlider.setMax(30.0F);
         sigmaSlider.setMinimumSize(new java.awt.Dimension(90, 68));
         sigmaSlider.setName("sliderSigma"); // NOI18N
@@ -97,10 +96,8 @@ public class GUI extends javax.swing.JPanel
 
         runButton.setText("run");
         runButton.setName("runButton"); // NOI18N
-        runButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        runButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 runButtonActionPerformed(evt);
             }
         });

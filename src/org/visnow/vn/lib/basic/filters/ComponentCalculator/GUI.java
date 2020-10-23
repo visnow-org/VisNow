@@ -553,10 +553,10 @@ public class GUI extends javax.swing.JPanel
         generatorRBG.add(dim1RB);
         dim1RB.setText("1D");
         dim1RB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         dimPanel.add(dim1RB);
@@ -564,10 +564,10 @@ public class GUI extends javax.swing.JPanel
         generatorRBG.add(dim2RB);
         dim2RB.setText("2D");
         dim2RB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         dimPanel.add(dim2RB);
@@ -575,10 +575,10 @@ public class GUI extends javax.swing.JPanel
         generatorRBG.add(dim3RB);
         dim3RB.setText("3D");
         dim3RB.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 generatorDimRBUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         dimPanel.add(dim3RB);
@@ -593,7 +593,6 @@ public class GUI extends javax.swing.JPanel
         generatorTablePanel.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 1, 0, 0, javax.swing.UIManager.getDefaults().getColor("ScrollBar.darkShadow")));
         generatorTablePanel.setLayout(new java.awt.BorderLayout());
 
-        generatorTable.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         generatorTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null,  new Integer(50),  new Float(-0.5),  new Float(0.5)}
@@ -641,11 +640,11 @@ public class GUI extends javax.swing.JPanel
         varHeader.setShowCheckBox(false);
         varHeader.setText("Variables and coordinates");
         varHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-                varHeaderUserAction(evt);
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 varHeaderUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                varHeaderUserAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -708,7 +707,6 @@ public class GUI extends javax.swing.JPanel
         varPanel.add(variablesPane, gridBagConstraints);
 
         pseudoVarsTable.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        pseudoVarsTable.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
         pseudoVarsTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {"index", "_i", "_j", "_k"},
@@ -761,11 +759,11 @@ public class GUI extends javax.swing.JPanel
         constHeader.setShowCheckBox(false);
         constHeader.setText("Mathematical and physical constants");
         constHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-                constHeaderUserAction(evt);
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 constHeaderUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                constHeaderUserAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -846,11 +844,11 @@ public class GUI extends javax.swing.JPanel
         operatorHeader.setShowCheckBox(false);
         operatorHeader.setText("Operators and functions");
         operatorHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-                operatorHeaderUserAction(evt);
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 operatorHeaderUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                operatorHeaderUserAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -889,7 +887,6 @@ public class GUI extends javax.swing.JPanel
         jScrollPane3.setMinimumSize(new java.awt.Dimension(150, 50));
         jScrollPane3.setPreferredSize(new java.awt.Dimension(203, 203));
 
-        expressionsTA.setFont(new java.awt.Font("DialogInput", 0, 14)); // NOI18N
         expressionsTA.setText("result = expr");
         expressionsTA.setMaximumSize(new java.awt.Dimension(1000, 460));
         expressionsTA.setMinimumSize(new java.awt.Dimension(300, 300));
@@ -973,7 +970,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(8, 0, 0, 0);
         calculatorPanel.add(exprPanel, gridBagConstraints);
 
-        errorMessage.setFont(new java.awt.Font("Dialog", 1, 13)); // NOI18N
         errorMessage.setForeground(new java.awt.Color(204, 0, 51));
         errorMessage.setInheritsPopupMenu(false);
         errorMessage.setMaximumSize(new java.awt.Dimension(300, 70));
@@ -1006,10 +1002,10 @@ public class GUI extends javax.swing.JPanel
         jPanel2.add(loadButton, gridBagConstraints);
 
         runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

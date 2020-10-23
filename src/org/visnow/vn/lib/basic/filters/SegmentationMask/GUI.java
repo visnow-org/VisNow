@@ -130,7 +130,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 0, 5);
         add(fieldComponentSelector, gridBagConstraints);
 
-        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Segmentation", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 8))); // NOI18N
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Segmentation"));
         jPanel1.setLayout(new java.awt.BorderLayout());
 
         segmentationSelector.addActionListener(new java.awt.event.ActionListener() {
@@ -165,7 +165,6 @@ public class GUI extends javax.swing.JPanel
     private org.visnow.vn.lib.gui.DataComponentSelector fieldComponentSelector;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JComboBox segmentationSelector;
-
     // End of variables declaration//GEN-END:variables
     /**
      * @param params the params to set

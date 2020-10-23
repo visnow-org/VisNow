@@ -46,6 +46,7 @@ import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import java.util.ArrayList;
+import org.visnow.jscic.PointField;
 import org.visnow.jscic.cells.CellType;
 
 /**
@@ -507,6 +508,11 @@ public class VNField implements VNDataSchemaInterface
             return false;
 
         return ((IrregularField) field).hasCells3D();
+    }
+
+    @Override
+    public boolean isPoint() {
+        return field != null && field instanceof PointField;
     }
 
 }
