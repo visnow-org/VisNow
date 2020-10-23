@@ -5,7 +5,7 @@
         <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="IRREGULAR" value="true"/>
-                <param name="COORD" value="true"/>
+                <param name="COORDS" value="true"/>
             </acceptor>
         </input>
     </inputs>
