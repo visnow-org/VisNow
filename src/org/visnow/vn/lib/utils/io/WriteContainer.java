@@ -46,6 +46,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.Vector;
 import org.apache.commons.lang3.StringUtils;
 import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
@@ -67,6 +68,76 @@ import org.apache.log4j.Logger;
 
 public class WriteContainer
 {
+    private static class TimeStepSeries
+    {
+        Vector<String> content = new Vector<>();
+        final float start;
+        int nSteps = 1;
+        float last;
+
+        public TimeStepSeries(float t)
+        {
+            last = start = t;
+        }
+
+        public void addItem(String s)
+        {
+            content.add(s);
+        }
+
+        public boolean tryAdd(TimeStepSeries newStep)
+        {
+            if (content.size() != newStep.content.size())
+                return false;
+            for (int i = 0; i < content.size(); i++)
+                if (!content.get(i).equals(newStep.content.get(i)))
+                        return false;
+            if (nSteps > 1) {
+                float dt = (last - start) / (nSteps - 1);
+                if (Math.abs(newStep.start - last -dt) > .0001 * dt)
+                    return false;
+            }
+            last = newStep.start;
+            nSteps += 1;
+            return true;
+        }
+
+        public void print(PrintWriter headerWriter, boolean ascii)
+        {
+            headerWriter.print("timestep " + start);
+            if (nSteps == 1)
+                headerWriter.println();
+            else
+                headerWriter.println(" " + ((last - start) / (nSteps - 1)));
+            if (ascii) {
+                headerWriter.println("skip 1");
+                for (int i = 0; i < content.size(); i++)
+                    headerWriter.print((i == 0 ? "" : ", ") + content.get(i));
+                headerWriter.println();
+            }
+            else
+                for (int i = 0; i < content.size(); i++)
+                    headerWriter.println(content.get(i));
+            if (nSteps == 1)
+                headerWriter.println("end");
+            else
+                headerWriter.println("repeat " + nSteps);
+        }
+
+        public void printSingle(PrintWriter headerWriter, boolean ascii)
+        {
+            if (ascii) {
+                headerWriter.println("skip 1");
+                for (int i = 0; i < content.size(); i++)
+                    headerWriter.print((i == 0 ? "" : ", ") + content.get(i));
+                headerWriter.println();
+            }
+            else
+                for (int i = 0; i < content.size(); i++)
+                    headerWriter.println(content.get(i));
+        }
+    }
+
     protected static final Logger LOGGER = Logger.getLogger(WriteContainer.class);
 
     public static final void writeHeader(DataContainer container, PrintWriter headerWriter)
@@ -157,19 +228,19 @@ public class WriteContainer
             else
                 prefix = "";
             float[] timeSteps = container.getTimesteps();
+            TimeStepSeries currentSeries = null, newSeries;
             for (int step = 0; step < timeSteps.length; step++) {
                 float t = timeSteps[step];
-                if (timeSteps.length > 1)
-                    headerWriter.println("timestep " + t);
+                newSeries = new TimeStepSeries(t);
                 if (container instanceof Field) {
                     Field fld = (Field) container;
                     if (fld.isMaskTimestep(t)) {
-                        headerWriter.println("mask");
+                        newSeries.addItem("mask");
                         LogicLargeArray mask = fld.getMask(t);
                         largeContentOutput.writeLogicLargeArray(mask, 0, mask.length());
                     }
                     if (fld.isCoordTimestep(t)) {
-                        headerWriter.println("coords");
+                        newSeries.addItem("coords");
                         FloatLargeArray coords = fld.getCoords(t);
                         largeContentOutput.writeFloatLargeArray(coords, 0, coords.length());
                     }
@@ -178,7 +249,7 @@ public class WriteContainer
                     DataArray da = container.getComponent(i);
                     if (!da.isNumeric() || !da.isTimestep(t))
                         continue;
-                    headerWriter.println(prefix + da.getName().replace(' ', '_').replace('.', '_'));
+                    newSeries.addItem(prefix + da.getName().replace(' ', '_').replace('.', '_'));
                     long length = da.getNElements() * da.getVectorLength();
                     switch (da.getType()) {
                         case FIELD_DATA_OBJECT:
@@ -197,9 +268,17 @@ public class WriteContainer
                             largeContentOutput.writeLargeArray(da.getRawArray(t), 0, length);
                     }
                 }
-                if (timeSteps.length > 1)
-                    headerWriter.println("end");
+                if (currentSeries == null)
+                    currentSeries = newSeries;
+                else if (!currentSeries.tryAdd(newSeries)) {
+                        currentSeries.print(headerWriter, false);
+                        currentSeries = newSeries;
+                }
             }
+            if (timeSteps.length > 1)
+                currentSeries.print(headerWriter, false);
+            else
+                currentSeries.printSingle(headerWriter, false);
         } catch (IOException e) {
             if (largeContentOutput != null)
                 try {
@@ -211,31 +290,38 @@ public class WriteContainer
         }
         return true;
     }
+
     public static final boolean writeStrings(DataContainer container, String prefix,
                                              PrintWriter headerWriter,
                                              PrintWriter stringOutput)
     {
+        TimeStepSeries currentSeries = null, newSeries;
         if (prefix != null && !prefix.isEmpty())
             prefix = prefix + ":";
         float[] timeSteps = container.getTimesteps();
         for (int step = 0; step < timeSteps.length; step++) {
             float t = timeSteps[step];
-            boolean timestepWritten = false;
+            newSeries = new TimeStepSeries(t);
             for (int i = 0; i < container.getNComponents(); i++) {
                 DataArray da = container.getComponent(i);
                 if (da.getType() == FIELD_DATA_STRING && da.isTimestep(t)) {
-                    if (timeSteps.length > 1 && !timestepWritten)
-                        headerWriter.println("timestep " + t);
-                    timestepWritten = true;
-                    headerWriter.println(da.getName().replace(' ', '_').replace('.', '_'));
+                    newSeries.addItem(prefix + da.getName().replace(' ', '_').replace('.', '_'));
                     long length = da.getNElements() * da.getVectorLength();
                     for (long j = 0; j < length; j++)
                         stringOutput.println(((StringLargeArray) da.getRawArray()).get(j));
                 }
             }
-            if (timestepWritten)
-                headerWriter.println("end");
+            if (currentSeries == null)
+                currentSeries = newSeries;
+            else if (!currentSeries.tryAdd(newSeries)) {
+                    currentSeries.print(headerWriter, false);
+                    currentSeries = newSeries;
+            }
         }
+        if (timeSteps.length > 1)
+            currentSeries.print(headerWriter, false);
+        else
+            currentSeries.printSingle(headerWriter, false);
         return true;
     }
 
@@ -253,48 +339,53 @@ public class WriteContainer
             ArrayList<DataArrayType> dataTypes = new ArrayList<>();
             ArrayList<Integer> dataVlens = new ArrayList<>();
             ArrayList<Integer> strlens = new ArrayList<>();
-            boolean firstItem = true;
-            if (timeSteps.length == 1) {
-                headerWriter.println("skip 1");
+            TimeStepSeries currentSeries = null, newSeries;
+            for (int step = 0; step < timeSteps.length; step++) {
+                dataArrs.clear();
+                dataVlens.clear();
+                dataTypes.clear();
+                strlens.clear();
+                float t = timeSteps[step];
+                newSeries = new TimeStepSeries(t);
                 if (container instanceof Field) {
                     Field fld = (Field)container;
-                    if (fld.getCurrentMask() != null) {
-                        headerWriter.print("mask");
+                    if (fld.getMask() != null && fld.getMask().isTimestep(t)) {
+                        newSeries.addItem("mask");
                         contentWriter.printf(Locale.US, "mask");
-                        dataArrs.add(fld.getCurrentMask());
+                        dataArrs.add(fld.getMask(t));
                         dataTypes.add(FIELD_DATA_LOGIC);
                         dataVlens.add(1);
                         strlens.add(0);
-                        firstItem = false;
                     }
-                    if (fld.getCurrentCoords() != null) {
-                        if (!firstItem)
-                            headerWriter.print(", ");
-                        headerWriter.print("coords");
+                    if (fld.getCoords() != null && fld.getCoords().isTimestep(t)) {
+                        newSeries.addItem("coords");
                         contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
-                        dataArrs.add(fld.getCurrentCoords());
+                        dataArrs.add(fld.getCoords(t));
                         dataTypes.add(FIELD_DATA_FLOAT);
                         dataVlens.add(3);
                         strlens.add(0);
-                        firstItem = false;
                     }
                 }
                 for (int i = 0; i < container.getNComponents(); i++) {
                     DataArray da = container.getComponent(i);
-                    if (da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getType() == DataArrayType.FIELD_DATA_UNKNOWN)
+                    if (da.getType() == DataArrayType.FIELD_DATA_OBJECT ||
+                        da.getType() == DataArrayType.FIELD_DATA_UNKNOWN ||
+                        !da.isTimestep(t))
                         continue;
+                    newSeries.addItem(da.getName().replace(' ', '_').replace('.', '_'));
                     strlens.add((int)da.getMaxValue() + 2);
-                    dataArrs.add(da.getRawArray());
+                    dataArrs.add(da.getRawArray(t));
                     dataTypes.add(da.getType());
                     dataVlens.add(da.getVectorLength());
-                    if (!firstItem)
-                        headerWriter.print(", ");
-                    headerWriter.print(prefix + da.getName().replace(' ', '_').replace('.', '_'));
                     contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
-                    firstItem = false;
                 }
+                if (currentSeries == null)
+                    currentSeries = newSeries;
+                else if (!currentSeries.tryAdd(newSeries)) {
+                        currentSeries.print(headerWriter, true);
+                        currentSeries = newSeries;
+                    }
                 contentWriter.println();
-                headerWriter.println();
                 int nData = dataArrs.size();
                 for (int k = 0; k < container.getNElements(); k++) {
                     for (int l = 0; l < nData; l++) {
@@ -302,31 +393,38 @@ public class WriteContainer
                         switch (dataTypes.get(l)) {
                         case FIELD_DATA_LOGIC:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.print(dataArrs.get(l).getBoolean(k * vl + i) ? "1  " : "0  ");
+                                contentWriter.print(dataArrs.get(l).getBoolean(k * vl + i) ? "1\t" : "0\t");
                             break;
                         case FIELD_DATA_BYTE:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%3d  ", dataArrs.get(l).getUnsignedByte(k * vl + i) & 0xff);
+                                contentWriter.printf(Locale.US, "%3d\t", dataArrs.get(l).getUnsignedByte(k * vl + i) & 0xff);
                             break;
                         case FIELD_DATA_SHORT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%4d  ", dataArrs.get(l).getShort(k * vl + i));
+                                contentWriter.printf(Locale.US, "%4d\t", dataArrs.get(l).getShort(k * vl + i));
                             break;
                         case FIELD_DATA_INT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%6d  ", dataArrs.get(l).getInt(k * vl + i));
+                                contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getInt(k * vl + i));
                             break;
                         case FIELD_DATA_LONG:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%6d  ", dataArrs.get(l).getLong(k * vl + i));
+                                contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getLong(k * vl + i));
                             break;
                         case FIELD_DATA_FLOAT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%9.4f  ", dataArrs.get(l).getFloat(k * vl + i));
+                                contentWriter.printf(Locale.US, "%9.4f\t", dataArrs.get(l).getFloat(k * vl + i));
                             break;
                         case FIELD_DATA_DOUBLE:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%13.6f  ", dataArrs.get(l).getDouble(k * vl + i));
+                                contentWriter.printf(Locale.US, "%13.6f\t", dataArrs.get(l).getDouble(k * vl + i));
+                            break;
+                        case FIELD_DATA_COMPLEX:
+                            float[] v = ((ComplexFloatLargeArray)dataArrs.get(l)).getComplexData(null, k * vl, (k + 1) * vl, 1);
+                            for (int i = 0; i < vl; i++) {
+                                contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i]);
+                                contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i + 1]);
+                            }
                             break;
                         case FIELD_DATA_STRING:
                             for (int i = 0; i < vl; i++) {
@@ -337,13 +435,6 @@ public class WriteContainer
                                     contentWriter.printf("%-" + strlens.get(l) + "s  " ,  str);
                             }
                             break;
-                        case FIELD_DATA_COMPLEX:
-                            float[] v = ((ComplexFloatLargeArray)dataArrs.get(l)).getComplexData(null, k * vl, (k + 1) * vl, 1);
-                            for (int i = 0; i < vl; i++) {
-                                contentWriter.printf(Locale.US, "%9.4f  ", v[2 * i]);
-                                contentWriter.printf(Locale.US, "%9.4f  ", v[2 * i + 1]);
-                            }
-                            break;
                         default:
                             contentWriter.close();
                             LOGGER.error("Error writing field: invalid field type");
@@ -352,116 +443,11 @@ public class WriteContainer
                     }
                     contentWriter.println();
                 }
-            } else {
-                for (int step = 0; step < timeSteps.length; step++) {
-                    dataArrs.clear();
-                    dataVlens.clear();
-                    dataTypes.clear();
-                    strlens.clear();
-                    float t = timeSteps[step];
-                    headerWriter.println("timestep " + t);
-                    headerWriter.println("skip 1");
-                    firstItem = true;
-                    if (container instanceof Field) {
-                        Field fld = (Field)container;
-                        if (fld.getMask() != null && fld.getMask().isTimestep(t)) {
-                            headerWriter.print("mask");
-                            contentWriter.printf(Locale.US, "mask");
-                            dataArrs.add(fld.getMask(t));
-                            dataTypes.add(FIELD_DATA_LOGIC);
-                            dataVlens.add(1);
-                            strlens.add(0);
-                            firstItem = false;
-                        }
-                        if (fld.getCoords() != null && fld.getCoords().isTimestep(t)) {
-                            if (!firstItem)
-                                headerWriter.print(", ");
-                            headerWriter.print("coords");
-                            contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
-                            dataArrs.add(fld.getCoords(t));
-                            dataTypes.add(FIELD_DATA_FLOAT);
-                            dataVlens.add(3);
-                            strlens.add(0);
-                            firstItem = false;
-                        }
-                    }
-                    for (int i = 0; i < container.getNComponents(); i++) {
-                        DataArray da = container.getComponent(i);
-                        if (da.getType() == DataArrayType.FIELD_DATA_OBJECT ||
-                            da.getType() == DataArrayType.FIELD_DATA_UNKNOWN ||
-                            !da.isTimestep(t))
-                            continue;
-                        strlens.add((int)da.getMaxValue() + 2);
-                        dataArrs.add(da.getRawArray(t));
-                        dataTypes.add(da.getType());
-                        dataVlens.add(da.getVectorLength());
-                        if (!firstItem)
-                            headerWriter.print(", ");
-                        headerWriter.print(da.getName().replace(' ', '_').replace('.', '_'));
-                        contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
-                    }
-                    contentWriter.println();
-                    headerWriter.println();
-                    int nData = dataArrs.size();
-                    for (int k = 0; k < container.getNElements(); k++) {
-                        for (int l = 0; l < nData; l++) {
-                            int vl = dataVlens.get(l);
-                            switch (dataTypes.get(l)) {
-                            case FIELD_DATA_LOGIC:
-                                for (int i = 0; i < vl; i++)
-                                    contentWriter.print(dataArrs.get(l).getBoolean(k * vl + i) ? "1\t" : "0\t");
-                                break;
-                            case FIELD_DATA_BYTE:
-                                for (int i = 0; i < vl; i++)
-                                    contentWriter.printf(Locale.US, "%3d\t", dataArrs.get(l).getUnsignedByte(k * vl + i) & 0xff);
-                                break;
-                            case FIELD_DATA_SHORT:
-                                for (int i = 0; i < vl; i++)
-                                    contentWriter.printf(Locale.US, "%4d\t", dataArrs.get(l).getShort(k * vl + i));
-                                break;
-                            case FIELD_DATA_INT:
-                                for (int i = 0; i < vl; i++)
-                                    contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getInt(k * vl + i));
-                                break;
-                            case FIELD_DATA_LONG:
-                                for (int i = 0; i < vl; i++)
-                                    contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getLong(k * vl + i));
-                                break;
-                            case FIELD_DATA_FLOAT:
-                                for (int i = 0; i < vl; i++)
-                                    contentWriter.printf(Locale.US, "%9.4f\t", dataArrs.get(l).getFloat(k * vl + i));
-                                break;
-                            case FIELD_DATA_DOUBLE:
-                                for (int i = 0; i < vl; i++)
-                                    contentWriter.printf(Locale.US, "%13.6f\t", dataArrs.get(l).getDouble(k * vl + i));
-                                break;
-                            case FIELD_DATA_COMPLEX:
-                                float[] v = ((ComplexFloatLargeArray)dataArrs.get(l)).getComplexData(null, k * vl, (k + 1) * vl, 1);
-                                for (int i = 0; i < vl; i++) {
-                                    contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i]);
-                                    contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i + 1]);
-                                }
-                                break;
-                            case FIELD_DATA_STRING:
-                                for (int i = 0; i < vl; i++) {
-                                    String str = ((StringLargeArray)dataArrs.get(l)).get(k * vl + i);
-                                    if (StringUtils.containsWhitespace(str))
-                                        contentWriter.printf("%-" + strlens.get(l) + "s  " ,  "\"" + str + "\"");
-                                    else
-                                        contentWriter.printf("%-" + strlens.get(l) + "s  " ,  str);
-                                }
-                                break;
-                            default:
-                                contentWriter.close();
-                                LOGGER.error("Error writing field: invalid field type");
-                                return false;
-                            }
-                        }
-                        contentWriter.println();
-                    }
-                    headerWriter.println("end");
-                }
             }
+            if (timeSteps.length > 1)
+                currentSeries.print(headerWriter, true);
+            else
+                currentSeries.printSingle(headerWriter, true);
         } catch (Exception e) {
             if (contentWriter != null) {
                 contentWriter.close();
@@ -469,7 +455,6 @@ public class WriteContainer
             LOGGER.error("Error writing field", e);
             return false;
         }
-//        contentWriter.close();
         return true;
     }
 }
