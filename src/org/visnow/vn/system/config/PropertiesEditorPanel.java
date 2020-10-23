@@ -155,8 +155,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -217,10 +216,11 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         setLayout(new java.awt.GridBagLayout());
 
         hardwarePerformancePanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Hardware performance"));
+        hardwarePerformancePanel.setMinimumSize(new java.awt.Dimension(282, 120));
         hardwarePerformancePanel.setName("hardwarePerformancePanel"); // NOI18N
+        hardwarePerformancePanel.setPreferredSize(new java.awt.Dimension(282, 120));
         hardwarePerformancePanel.setLayout(new java.awt.GridBagLayout());
 
-        performanceSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         performanceSlider.setMajorTickSpacing(2);
         performanceSlider.setMaximum(4);
         performanceSlider.setMinorTickSpacing(1);
@@ -233,7 +233,6 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         hardwarePerformancePanel.add(performanceSlider, gridBagConstraints);
 
-        jLabel6.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         jLabel6.setText("<html>This slider controls continuous update <p>of data mapping (colors, transparency etc.)</html>");
         jLabel6.setName("jLabel6"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -241,6 +240,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(5, 0, 0, 0);
         hardwarePerformancePanel.add(jLabel6, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -327,10 +327,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupViewer2DCB.setText("Viewer 2D");
         startupViewer2DCB.setToolTipText("Initialize Viewer 2D module at VisNow startup");
         startupViewer2DCB.setName("startupViewer2DCB"); // NOI18N
-        startupViewer2DCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        startupViewer2DCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 startupViewer2DCBActionPerformed(evt);
             }
         });
@@ -339,10 +337,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupViewer3DCB.setText("Viewer 3D");
         startupViewer3DCB.setToolTipText("Initialize Viewer 3D module at VisNow startup");
         startupViewer3DCB.setName("startupViewer3DCB"); // NOI18N
-        startupViewer3DCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        startupViewer3DCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 startupViewer3DCBActionPerformed(evt);
             }
         });
@@ -351,10 +347,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupFieldViewer3DCB.setText("Field Viewer 3D");
         startupFieldViewer3DCB.setToolTipText("Initialize Field Viewer 3D module at VisNow startup");
         startupFieldViewer3DCB.setName("startupFieldViewer3DCB"); // NOI18N
-        startupFieldViewer3DCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        startupFieldViewer3DCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 startupFieldViewer3DCBActionPerformed(evt);
             }
         });
@@ -362,10 +356,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
 
         startupOrthoViewer3DCB.setText("Orthoviewer 3D");
         startupOrthoViewer3DCB.setName("startupOrthoViewer3DCB"); // NOI18N
-        startupOrthoViewer3DCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        startupOrthoViewer3DCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 startupOrthoViewer3DCBActionPerformed(evt);
             }
         });
@@ -428,10 +420,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
 
         defAppDirBB.setText("Browse...");
         defAppDirBB.setName("defAppDirBB"); // NOI18N
-        defAppDirBB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        defAppDirBB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 defAppDirBBActionPerformed(evt);
             }
         });
@@ -486,10 +476,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
 
         defDatDirBB.setText("Browse...");
         defDatDirBB.setName("defDatDirBB"); // NOI18N
-        defDatDirBB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        defDatDirBB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 defDatDirBBActionPerformed(evt);
             }
         });
@@ -567,10 +555,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         colorMapCombo.setMinimumSize(new java.awt.Dimension(75, 35));
         colorMapCombo.setName("colorMapCombo"); // NOI18N
         colorMapCombo.setPreferredSize(new java.awt.Dimension(75, 35));
-        colorMapCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
+        colorMapCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 colorMapComboItemStateChanged(evt);
             }
         });
@@ -606,17 +592,13 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         surfaceOffsetTF.setMinimumSize(new java.awt.Dimension(80, 19));
         surfaceOffsetTF.setName("surfaceOffsetTF"); // NOI18N
         surfaceOffsetTF.setPreferredSize(new java.awt.Dimension(80, 19));
-        surfaceOffsetTF.addFocusListener(new java.awt.event.FocusAdapter()
-        {
-            public void focusLost(java.awt.event.FocusEvent evt)
-            {
+        surfaceOffsetTF.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
                 surfaceOffsetTFFocusLost(evt);
             }
         });
-        surfaceOffsetTF.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        surfaceOffsetTF.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 surfaceOffsetTFActionPerformed(evt);
             }
         });
@@ -646,10 +628,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         allThreadsRB.setSelected(true);
         allThreadsRB.setText("Use all available CPU cores");
         allThreadsRB.setName("allThreadsRB"); // NOI18N
-        allThreadsRB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        allThreadsRB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 allThreadsRBActionPerformed(evt);
             }
         });
@@ -662,10 +642,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         buttonGroup1.add(limitedThreadsRB);
         limitedThreadsRB.setText("Limit number of CPU cores to:");
         limitedThreadsRB.setName("limitedThreadsRB"); // NOI18N
-        limitedThreadsRB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        limitedThreadsRB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 limitedThreadsRBActionPerformed(evt);
             }
         });
@@ -681,10 +659,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         threadsSP.setName("threadsSP"); // NOI18N
         threadsSP.setPreferredSize(new java.awt.Dimension(48, 20));
         threadsSP.setValue(Runtime.getRuntime().availableProcessors());
-        threadsSP.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        threadsSP.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 threadsSPStateChanged(evt);
             }
         });
@@ -726,10 +702,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         nanCombo.setMinimumSize(new java.awt.Dimension(100, 34));
         nanCombo.setName("nanCombo"); // NOI18N
         nanCombo.setPreferredSize(new java.awt.Dimension(100, 34));
-        nanCombo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        nanCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 nanComboActionPerformed(evt);
             }
         });
@@ -742,10 +716,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         infCombo.setMinimumSize(new java.awt.Dimension(100, 34));
         infCombo.setName("infCombo"); // NOI18N
         infCombo.setPreferredSize(new java.awt.Dimension(100, 34));
-        infCombo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        infCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 infComboActionPerformed(evt);
             }
         });
