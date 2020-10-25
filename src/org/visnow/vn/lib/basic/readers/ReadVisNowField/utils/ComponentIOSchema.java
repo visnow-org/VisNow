@@ -58,7 +58,7 @@ public class ComponentIOSchema extends DataElementIOSchema
 
     public ComponentIOSchema(DataContainer dataset, int component, int coord, DataArrayType type, int veclen, int nData, int offsetFrom, int offsetTo)
     {
-        super(dataset, coord, type, veclen, nData, offsetFrom, offsetTo);
+        super(dataset, component, coord, type, veclen, nData, offsetFrom, offsetTo);
         this.component = component;
     }
 

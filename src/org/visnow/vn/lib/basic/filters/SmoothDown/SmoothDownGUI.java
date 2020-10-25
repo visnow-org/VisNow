@@ -67,8 +67,7 @@ public class SmoothDownGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         downsizeUI = new org.visnow.vn.lib.gui.DownsizeUI();
@@ -81,10 +80,8 @@ public class SmoothDownGUI extends javax.swing.JPanel
 
         downsizeUI.setMinimumSize(new java.awt.Dimension(113, 70));
         downsizeUI.setPreferredSize(new java.awt.Dimension(113, 70));
-        downsizeUI.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        downsizeUI.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 downsizeUIStateChanged(evt);
             }
         });
@@ -95,15 +92,13 @@ public class SmoothDownGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 1, 0, 1);
         add(downsizeUI, gridBagConstraints);
 
-        sigmaSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "smoothing sigma (relative)", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        sigmaSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("smoothing sigma (relative)"));
         sigmaSlider.setMax(10.0F);
         sigmaSlider.setMinimumSize(new java.awt.Dimension(90, 70));
         sigmaSlider.setPreferredSize(new java.awt.Dimension(200, 70));
         sigmaSlider.setVal(1.0F);
-        sigmaSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        sigmaSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 sigmaSliderStateChanged(evt);
             }
         });
@@ -113,14 +108,11 @@ public class SmoothDownGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(sigmaSlider, gridBagConstraints);
 
-        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

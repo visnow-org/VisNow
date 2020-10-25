@@ -71,7 +71,7 @@ public class ReadASCIIColumnSectionData
             throws VNIOException
     {
         int nComps =                        model.nItems;
-        int nNodes =                   (int)model.nData;
+        long nNodes =                       model.nData;
         int[] offsets =                     model.offsets;
         DataArrayType[] types =             model.types;
         int[] vlens =                       model.vlens;
@@ -97,8 +97,9 @@ public class ReadASCIIColumnSectionData
                 return 0;
             for (int k = 0; k < nNodes; k++) {
                 line = FileIOUtils.nextLine(reader, false, false);
-                if (line == null)
-                    return 1;
+                if (line == null)throw new VNIOException("error in data file: too few lines: " + k + "<" + nNodes,
+                                                 filePath, reader.getLineNumber(),
+                                                 schema.getHeaderFile(), schema.getHeaderLine(), null);
                 line = line.trim();
                 Vector<String> substrings = new Vector<>();
                 String[] items = StringUtils.findSubstrings(line, substrings).split(sep);
@@ -110,50 +111,56 @@ public class ReadASCIIColumnSectionData
 
                     if (decimalSep != null && !decimalSep.isEmpty()) //decimalSep is null by default if not specified
                         items[ll] = items[ll].replaceAll(decimalSep, ".");
-
-                    switch (types[l]) {
-                        case FIELD_DATA_LOGIC:
-                            boolArrs[l].setBoolean(ind[l], items[ll].startsWith("1") || items[ll].startsWith("t"));
-                            break;
-                        case FIELD_DATA_BYTE:
-                            byteArrs[l].setByte(ind[l], (byte) (0xff & Integer.parseInt(items[ll])));
-                            break;
-                        case FIELD_DATA_SHORT:
-                            shortArrs[l].setShort(ind[l], Short.parseShort(items[ll]));
-                            break;
-                        case FIELD_DATA_INT:
-                            intArrs[l].setInt(ind[l], Integer.parseInt(items[ll]));
-                            break;
-                        case FIELD_DATA_LONG:
-                            longArrs[l].setLong(ind[l], Long.parseLong(items[ll]));
-                            break;
-                        case FIELD_DATA_FLOAT:
-                            floatArrs[l].setFloat(ind[l], Float.parseFloat(items[ll]));
-                            break;
-                        case FIELD_DATA_DOUBLE:
-                            dblArrs[l].setDouble(ind[l], Double.parseDouble(items[ll]));
-                            break;
-                        case FIELD_DATA_COMPLEX:
-                            cplxArrs[l].setComplexFloat(ind[l], new float[] {Float.parseFloat(items[ll]), Float.parseFloat(items[ll + 1])});
-                            break;
-                        case FIELD_DATA_STRING:
-                            strArrs[l].set(ind[l], items[ll].replaceAll("_;_", "\n"));
-                            break;
-                        case FIELD_DATA_OBJECT:
-                        default:
+                    try {
+                        switch (types[l]) {
+                            case FIELD_DATA_LOGIC:
+                                boolArrs[l].setBoolean(ind[l], items[ll].startsWith("1") || items[ll].startsWith("t"));
+                                break;
+                            case FIELD_DATA_BYTE:
+                                byteArrs[l].setByte(ind[l], (byte) (0xff & Integer.parseInt(items[ll])));
+                                break;
+                            case FIELD_DATA_SHORT:
+                                shortArrs[l].setShort(ind[l], Short.parseShort(items[ll]));
+                                break;
+                            case FIELD_DATA_INT:
+                                intArrs[l].setInt(ind[l], Integer.parseInt(items[ll]));
+                                break;
+                            case FIELD_DATA_LONG:
+                                longArrs[l].setLong(ind[l], Long.parseLong(items[ll]));
+                                break;
+                            case FIELD_DATA_FLOAT:
+                                floatArrs[l].setFloat(ind[l], Float.parseFloat(items[ll]));
+                                break;
+                            case FIELD_DATA_DOUBLE:
+                                dblArrs[l].setDouble(ind[l], Double.parseDouble(items[ll]));
+                                break;
+                            case FIELD_DATA_COMPLEX:
+                                cplxArrs[l].setComplexFloat(ind[l], new float[] {Float.parseFloat(items[ll]), Float.parseFloat(items[ll + 1])});
+                                break;
+                            case FIELD_DATA_STRING:
+                                strArrs[l].set(ind[l], items[ll].replaceAll("_;_", "\n"));
+                                break;
+                            case FIELD_DATA_OBJECT:
+                            default:
+                        }
+                    } catch (NumberFormatException e) {
+                         throw new VNIOException("error in data file: bad number format at item " + l + " " + model.schemas[l].getName() + " : " + items[ll] + "  ",
+                                                 filePath, reader.getLineNumber(),
+                                                 schema.getHeaderFile(), schema.getHeaderLine(), e);
+                    }
+                    catch (Exception e) {
+                         throw new VNIOException("error in data file at item " + l + " " + model.schemas[l].getName() + " : " + items[ll] + "  ",
+                                                 filePath, reader.getLineNumber(),
+                                                 schema.getHeaderFile(), schema.getHeaderLine(), e);
                     }
                     ind[l] += vlens[l];
-
                 }
             }
             return 0;
-
         } catch (ArrayIndexOutOfBoundsException e) {
-            throw new VNIOException("error in data file: line too short ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
-        } catch (NumberFormatException e) {
-            throw new VNIOException("error in data file: bad number format ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
+            throw new VNIOException("error in data file: line too short ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine(), e);
         } catch (IOException e) {
-            throw new VNIOException("error in data file ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine());
+            throw new VNIOException("error in data file ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine(), e);
         }
     }
 }

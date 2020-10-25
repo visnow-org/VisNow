@@ -232,7 +232,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 FileErrorFrame.display(e);
                 outputNullField();
                 return;
-            }catch (IOException e) {
+            } catch (IOException e) {
                 outputNullField();
                 return;
             }
@@ -345,6 +345,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      * @param url URL to file
      *
      * @return Field stored in a given file
+     * @throws org.visnow.vn.lib.utils.io.VNIOException
      */
     public Field readVnfFromURL(String url)
             throws VNIOException
@@ -382,6 +383,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      * @param filePath path to file
      *
      * @return Field stored in a given file
+     * @throws org.visnow.vn.lib.utils.io.VNIOException
      */
     public Field readVnf(String filePath)
             throws VNIOException
@@ -397,6 +399,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      * @param progressAgent progress agent to monitor read progress
      *
      * @return Field stored in a given file
+     * @throws org.visnow.vn.lib.utils.io.VNIOException
      */
     public static Field readVnf(String filePath, ProgressAgent progressAgent)
             throws VNIOException

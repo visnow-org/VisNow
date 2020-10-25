@@ -55,10 +55,11 @@ package org.visnow.vn.lib.utils.io;
 public class VNIOException extends Exception
 {
     public final String text;
-    public final  String fname;
-    public final  int lineNumber;
-    public String vnfName = "";
-    public int vnfLineNumber = -1;
+    public final String fname;
+    public final int lineNumber;
+    public final String vnfName;
+    public final int vnfLineNumber;
+    public final Exception ex;
 
 /**
  * The constructor to be used if the error has been detected when parsing .vnf or when reading a binary file
@@ -68,10 +69,20 @@ public class VNIOException extends Exception
  */
     public VNIOException(String text, String fname, int lineNumber)
     {
-        this.text = text;
-        this.fname = fname;
-        this.lineNumber = lineNumber;
+        this(text, fname, lineNumber, "", -1);
     }
+
+/**
+ * The constructor to be used if the error has been detected when parsing .vnf or when reading a binary file
+ * @param text        error description
+ * @param fname       name of the offending file (.vnf)
+ * @param lineNumber  location of the error (-1 when error has been detected in a binary file)
+ */
+    public VNIOException(String text, String fname, int lineNumber, Exception ex)
+    {
+        this(text, fname, lineNumber, "", -1, ex);
+    }
+
 /**
  * The constructor to be used if the error has been detected when reading a text file
  * @param text             error description
@@ -82,11 +93,27 @@ public class VNIOException extends Exception
  */
     public VNIOException(String text, String fname, int lineNumber, String vnfName, int vnfLineNumber)
     {
+        this(text, fname, lineNumber, vnfName, vnfLineNumber, null);
+    }
+
+
+/**
+ * The constructor to be used if the error has been detected when reading a text file
+ * @param text             error description
+ * @param fname            name of the offending file
+ * @param lineNumber       location of the error
+ * @param vnfName          name of the .vnf file
+ * @param vnfLineNumber    line containing the offending file section description
+ * @param ex               if the VNIOException is raised because of some exception ex, ex is passed
+ */
+    public VNIOException(String text, String fname, int lineNumber, String vnfName, int vnfLineNumber, Exception ex)
+    {
         this.text = text;
         this.fname = fname;
         this.lineNumber = lineNumber;
         this.vnfName = vnfName;
         this.vnfLineNumber = vnfLineNumber;
+        this.ex = ex;
     }
 
 }

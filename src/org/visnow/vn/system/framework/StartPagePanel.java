@@ -122,7 +122,7 @@ public class StartPagePanel extends javax.swing.JPanel
         jLabel1 = new javax.swing.JLabel();
         footerPanel = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        icmLabel = new javax.swing.JLabel();
+        vendorLabel = new javax.swing.JLabel();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -130,12 +130,12 @@ public class StartPagePanel extends javax.swing.JPanel
         headerPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 4, 0, new java.awt.Color(76, 77, 248)));
         headerPanel.setLayout(new java.awt.GridBagLayout());
 
-        menuBgPanel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logoVNHorizTrans191x65.png"))); // NOI18N
+        menuBgPanel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_horizontal_265x64_white_outlined.png"))); // NOI18N
         menuBgPanel.setOpaque(false);
         menuBgPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         menuPanel.setOpaque(false);
-        menuPanel.setLayout(new java.awt.FlowLayout(1, 5, 10));
+        menuPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 10));
 
         aboutLabel.setFont(aboutLabel.getFont().deriveFont((float)12));
         aboutLabel.setForeground(javax.swing.UIManager.getDefaults().getColor("Label.disabledForeground"));
@@ -314,7 +314,7 @@ public class StartPagePanel extends javax.swing.JPanel
 
         jLabel1.setFont(jLabel1.getFont().deriveFont((float)15));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("<html><b>What's new in VisNow v1.3.1</b>\n<br><br>\n<p>Major changes:<br/>\n<ul>\n<li>Improved large data support</li>  \n<li>New interface in component calculator module</li> \n<li>Added support of coordinate units</li>\n<li>Added support of large 3D fields in image reader</li>\n<li>Lots of bugfixes</li>\n</ul>\n</p>\n<p>Major bugfixes:<br/>\n<ul>\n<li>Solved thread deadlock on newer Linux systems</li> \n<li>Solved number of issues on newer MacOS systems</li>\n<li>Fixed some bugs in stationary flow visualization module</li>\n<li>Fixed interpretation of 16-bit DICOMs</li>\n</ul>\n</p>\n</html>\t");
+        jLabel1.setText("<html><b>What's new in VisNow v1.4.0</b> <br><br> <p>Major changes:<br/> <ul> <li>TBD</li>  </ul> </p> <p>Major bugfixes:<br/> <ul> <li>TBD</li>  </ul> </p> </html>\t");
         whatsNewPanel.add(jLabel1, java.awt.BorderLayout.CENTER);
 
         whatsNewScrollPane.setViewportView(whatsNewPanel);
@@ -337,18 +337,18 @@ public class StartPagePanel extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(10, 7, 1, 10);
         footerPanel.add(jLabel2, gridBagConstraints);
 
-        icmLabel.setFont(icmLabel.getFont().deriveFont((float)10));
-        icmLabel.setForeground(new java.awt.Color(71, 171, 155));
-        icmLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logoICMBkgWhite66x42.png"))); // NOI18N
-        icmLabel.setText("<html>Interdisciplinary Centre<br/>\nfor Mathematical<br/>\nand Computational<br/>\nModelling<br/></html>");
-        icmLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        icmLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
-        icmLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+        vendorLabel.setFont(vendorLabel.getFont().deriveFont((float)10));
+        vendorLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/gfx/logo_org_horizontal_183x32_black.png"))); // NOI18N
+        vendorLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        vendorLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEADING);
+        vendorLabel.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                icmLabelMouseClicked(evt);
+                vendorLabelMouseClicked(evt);
             }
         });
-        footerPanel.add(icmLabel, new java.awt.GridBagConstraints());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        footerPanel.add(vendorLabel, gridBagConstraints);
 
         add(footerPanel, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
@@ -372,14 +372,14 @@ public class StartPagePanel extends javax.swing.JPanel
         ((CardLayout) contentCardPanel.getLayout()).show(contentCardPanel, cardsMap.get(menuItem));
     }//GEN-LAST:event_menuClicked
 
-    private void icmLabelMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_icmLabelMouseClicked
+    private void vendorLabelMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_vendorLabelMouseClicked
         try {
-            Desktop.getDesktop().browse(URI.create("http://www.icm.edu.pl"));
+            Desktop.getDesktop().browse(URI.create("https://www.visnow.org"));
         } catch (Exception ex) {
-            VisNow.get().userMessageSend(null, "Can't start browser", "Can't start browser on this platform (JAVA error).<br/>Please browse to http://www.icm.edu.pl", org.visnow.vn.system.utils.usermessage.Level.WARNING);
+            VisNow.get().userMessageSend(null, "Can't start browser", "Can't start browser on this platform (JAVA error).<br/>Please browse to https://www.visnow.org", org.visnow.vn.system.utils.usermessage.Level.WARNING);
             LOGGER.info("Can't start browser", ex);
         }
-    }//GEN-LAST:event_icmLabelMouseClicked
+    }//GEN-LAST:event_vendorLabelMouseClicked
 
     private long waitCursorStartTime;
 
@@ -456,7 +456,6 @@ public class StartPagePanel extends javax.swing.JPanel
     private javax.swing.Box.Filler filler1;
     private javax.swing.JPanel footerPanel;
     private javax.swing.JPanel headerPanel;
-    private javax.swing.JLabel icmLabel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -469,6 +468,7 @@ public class StartPagePanel extends javax.swing.JPanel
     private org.visnow.vn.gui.widgets.ImageBackgroundPanel menuBgPanel;
     private javax.swing.JPanel menuPanel;
     private javax.swing.JCheckBox showOnStartupCheckBox;
+    private javax.swing.JLabel vendorLabel;
     private javax.swing.JLabel whatsNewLabel;
     private javax.swing.JPanel whatsNewPanel;
     private javax.swing.JScrollPane whatsNewScrollPane;

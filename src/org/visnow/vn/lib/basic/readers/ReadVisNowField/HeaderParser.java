@@ -251,6 +251,8 @@ abstract public class HeaderParser
             throw new VNIOException("invalid keyword", fileName, r.getLineNumber());
         if (result != ParseResult.ACCEPTED)
             return null;
+        if (nNodes < 0)
+            throw new VNIOException("cannot create component with empty data; <p>it seems that the cell set ndata description is missing", fileName, r.getLineNumber());
         String name = res.get(0)[1];
         DataArrayType type = DataArrayType.FIELD_DATA_UNKNOWN;
         if (res.get(0).length > 2) {
@@ -359,6 +361,10 @@ abstract public class HeaderParser
         DataArraySchema schema = new DataArraySchema(name, unit, userData, type, nNodes, veclen, false);
         rangesSet = false;
         if (isPreferredMin && isPreferredMax && isPreferredPhysMin && isPreferredPhysMax) {
+            if (preferredMin >= preferredMax)
+                throw new VNIOException("preferredMin > preferredMax", fileName, lineNumber);
+            if (preferredPhysMin >= preferredPhysMax)
+                throw new VNIOException("preferredPhysMin > preferredPhysMax", fileName, lineNumber);
             schema.setPreferredRanges(preferredMin, preferredMax, preferredPhysMin, preferredPhysMax);
             rangesSet = true;
         } else if (isPreferredMin && isPreferredMax) {
@@ -405,7 +411,7 @@ abstract public class HeaderParser
                 timestep_loop:
                 while (true) {
                     line = nextLine();
-                    Vector<String[]> tres = new Vector<String[]>();
+                    Vector<String[]> tres = new Vector<>();
                     result = processLine(line, names, new String[]{"file", "end"}, tres);
                     switch (result) {
                         case ACCEPTED:
@@ -574,7 +580,7 @@ abstract public class HeaderParser
         } catch (Exception e) {
             if (e instanceof VNIOException)
                 throw e;
-            throw new VNIOException("error parsing file entry ", fileName, r.getLineNumber());
+            throw new VNIOException("error parsing file entry ", fileName, r.getLineNumber(), e);
         }
 
     }
@@ -619,7 +625,7 @@ abstract public class HeaderParser
     protected int parseComponentSchema(DataContainer field, String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
             throws VNIOException
     {
-        int crd = 0, cmp = -1;
+        int crd = 0, cmp = -1, offUnitMult = 1;
         String[] keyData = strings[0].split("\\.");
         int nData = field.getNComponents();
         if (keyData.length == 1) {
@@ -627,6 +633,8 @@ abstract public class HeaderParser
                 if (DataArraySchema.correctDataArrayName(keyData[0]).equalsIgnoreCase(names[j]) ||
                                                          j >= nData && keyData[0].startsWith(names[j])) {
                     cmp = j;
+                    if (cmp < field.getNComponents() && field.getComponent(cmp).getType() == FIELD_DATA_COMPLEX)
+                        offUnitMult = 2;
                     crd = -1;
                     break;
                 }
@@ -673,9 +681,9 @@ abstract public class HeaderParser
         if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
             offUnit = types[cmp].getSize();
         if (crd == -1)
-            return cOffset + offUnit * vlens[cmp];
+            return cOffset + offUnitMult * offUnit * vlens[cmp];
         else
-            return cOffset + offUnit;
+            return cOffset + offUnitMult * offUnit;
     }
 
     /**

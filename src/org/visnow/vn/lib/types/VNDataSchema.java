@@ -126,6 +126,8 @@ public class VNDataSchema implements VNDataSchemaInterface
     private boolean isTimeSet = false;
     private boolean isLarge = false;
     private boolean isLargeSet = true; //always force large checking
+    private boolean isPoint = false;
+    private boolean isPointSet = false;
     public String[] keys = new String[]{
         "VNDataType",
         "FIELD",
@@ -165,7 +167,8 @@ public class VNDataSchema implements VNDataSchemaInterface
         "CELLS_2D",
         "CELLS_3D",
         "TIME",
-        "LARGE"
+        "LARGE",
+        "POINT"
     };
     private String[] dataTypesString = new String[11];
 
@@ -466,7 +469,13 @@ public class VNDataSchema implements VNDataSchemaInterface
                 "CELLS_HEXAHEDRON", isCellsHexa ? "true" : "false"
             });
         }
-
+        
+        if (isPointSet) {
+            out.add(new String[]{
+                "POINT", isPoint ? "true" : "false"
+            });
+        }
+        
         return out;
     }
 
@@ -504,6 +513,8 @@ public class VNDataSchema implements VNDataSchemaInterface
                     setVnDataType(VNRegularField.class);
                 } else if (value.equals("VNIrregularField")) {
                     setVnDataType(VNIrregularField.class);
+                } else if (value.equals("VNPointField")) {
+                    setVnDataType(VNPointField.class);
                 }
             }
             return;
@@ -522,10 +533,10 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("TRUENSPACE")) {
             if (value != null) {
+                setIsField(true);
                 try {
                     int n = Integer.parseInt(value);
                     setTrueNSpace(n);
-                    setIsField(true);
                 } catch (NumberFormatException ex) {
                     setTrueNSpace(-1);
                 }
@@ -535,8 +546,8 @@ public class VNDataSchema implements VNDataSchemaInterface
         
         if (key.equals("REGULAR")) {
             if (value != null) {
+                setIsField(true);
                 if (value.equals("true")) {
-                    setIsField(true);
                     setIsRegular(true);
                 } else {
                     setIsRegular(false);
@@ -547,12 +558,11 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("NDIMS")) {
             if (value != null) {
+                setIsField(true);
+                setIsRegular(true);
                 try {
                     int n = Integer.parseInt(value);
                     setNDims(n);
-                    setIsField(true);
-                    setIsRegular(true);
-                    setIsAffine(true);
                 } catch (NumberFormatException ex) {
                     setNDims(-1);
                 }
@@ -561,7 +571,10 @@ public class VNDataSchema implements VNDataSchemaInterface
         }
 
         if (key.equals("DIMS")) {
-            if (value != null) {
+            if (value != null) {           
+                setIsField(true);
+                setIsRegular(true);
+                setIsAffine(true);
                 try {
                     String[] tmp = value.split(",");
                     int[] tmpi = new int[tmp.length];
@@ -569,11 +582,8 @@ public class VNDataSchema implements VNDataSchemaInterface
                         for (int i = 0; i < tmp.length; i++) {
                             tmpi[i] = Integer.parseInt(tmp[i]);
                         }
-                        setDims(tmpi);
                         setNDims(tmpi.length);
-                        setIsField(true);
-                        setIsRegular(true);
-                        setIsAffine(true);
+                        setDims(tmpi);
                     } catch (NumberFormatException ex) {
                         setDims(null);
                     }
@@ -586,10 +596,10 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("AFFINE")) {
             if (value != null) {
+                setIsField(true);
+                setIsRegular(true);
                 if (value.equals("true")) {
                     setIsAffine(true);
-                    setIsField(true);
-                    setIsRegular(true);
                 } else {
                     setIsAffine(false);
                 }
@@ -599,10 +609,10 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("COORDS")) {
             if (value != null) {
+                setIsField(true);
+                setIsRegular(true);
                 if (value.equals("true")) {
                     setIsCoords(true);
-                    setIsField(true);
-                    setIsRegular(true);
                 } else {
                     setIsCoords(false);
                 }
@@ -612,10 +622,10 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("NDATA")) {
             if (value != null) {
+                setIsField(true);
                 try {
                     int n = Integer.parseInt(value);
                     setNData(n);
-                    setIsField(true);
                 } catch (NumberFormatException ex) {
                     setNData(-1);
                 }
@@ -625,6 +635,7 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("DATA_VECLENS") || key.equals("DATA_VECLEN")) {
             if (value != null) {
+                setIsField(true);
                 String[] tmp = value.split(",");
                 int[] tmpi = new int[tmp.length];
                 try {
@@ -639,7 +650,6 @@ public class VNDataSchema implements VNDataSchemaInterface
                         this.dataVeclens = tmpi;
                         this.dataVeclenSet = true;
                     }
-                    setIsField(true);
                 } catch (NumberFormatException ex) {
                     setDataVeclens(null);
                 }
@@ -724,9 +734,9 @@ public class VNDataSchema implements VNDataSchemaInterface
         //------------------------------------------------------
         if (key.equals("IRREGULAR")) {
             if (value != null) {
+                setIsField(true);
                 if (value.equals("true")) {
                     setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setIsIrregular(false);
                 }
@@ -736,10 +746,10 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("CELLSETS")) {
             if (value != null) {
+                setIsIrregular(true);
+                setIsField(true);
                 if (value.equals("true")) {
                     setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setIsCellSets(false);
                 }
@@ -749,11 +759,11 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("NCELLSETS")) {
             if (value != null) {
+                setIsField(true);
+                setIsIrregular(true);
                 try {
                     int n = Integer.parseInt(value);
                     setNCellSets(n);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } catch (NumberFormatException ex) {
                     setNCellSets(-1);
                 }
@@ -763,12 +773,12 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("NCELLDATA")) {
             if (value != null) {
+                setIsField(true);
+                setIsIrregular(true);
+                setIsCellSets(true);
                 try {
                     int n = Integer.parseInt(value);
                     setNCellData(n);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } catch (NumberFormatException ex) {
                     setNCellData(-1);
                 }
@@ -778,6 +788,9 @@ public class VNDataSchema implements VNDataSchemaInterface
 
         if (key.equals("CELLDATA_VECLENS") || key.equals("CELLDATA_VECLEN")) {
             if (value != null) {
+                setIsField(true);
+                setIsIrregular(true);
+                setIsCellSets(true);  
                 String[] tmp = value.split(",");
                 int[] tmpi = new int[tmp.length];
                 try {
@@ -792,9 +805,6 @@ public class VNDataSchema implements VNDataSchemaInterface
                         this.cellDataVeclens = tmpi;
                         this.cellDataVeclenSet = true;
                     }
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } catch (NumberFormatException ex) {
                     setCellDataVeclens(null);
                 }
@@ -899,12 +909,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setCellsPoint(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setCellsPoint(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -913,12 +923,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setCellsSegment(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setCellsSegment(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -927,12 +937,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setIsCells2D(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setIsCells2D(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -941,13 +951,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setCellsTriangle(true);
-                    setIsCells2D(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setCellsTriangle(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -956,13 +965,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setCellsQuad(true);
-                    setIsCells2D(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setCellsQuad(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -971,12 +979,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setIsCells3D(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setIsCells3D(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -985,13 +993,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setCellsTetra(true);
-                    setIsCells3D(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setCellsTetra(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -1000,13 +1007,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setCellsPyramid(true);
-                    setIsCells3D(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setCellsPyramid(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -1015,13 +1021,12 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setCellsPrism(true);
-                    setIsCells3D(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setCellsPrism(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
@@ -1030,17 +1035,17 @@ public class VNDataSchema implements VNDataSchemaInterface
             if (value != null) {
                 if (value.equals("true")) {
                     setCellsHexa(true);
-                    setIsCells3D(true);
-                    setIsCellSets(true);
-                    setIsIrregular(true);
-                    setIsField(true);
                 } else {
                     setCellsHexa(false);
                 }
+                setIsCellSets(true);
+                setIsIrregular(true);
+                setIsField(true);
             }
             return;
         }
 
+        //------------------------------------------------------
         if (key.equals("TIME")) {
             if (value != null) {
                 if (value.equals("true")) {
@@ -1059,6 +1064,19 @@ public class VNDataSchema implements VNDataSchemaInterface
                     setLarge(true);
                 } else {
                     setLarge(false);
+                }
+                setIsField(true);
+            }
+            return;
+        }
+        
+        //------------------------------------------------------
+        if (key.equals("POINT")) {
+            if (value != null) {
+                if (value.equals("true")) {
+                    setIsPoint(true);
+                } else {
+                    setIsPoint(false);
                 }
                 setIsField(true);
             }
@@ -1204,6 +1222,7 @@ public class VNDataSchema implements VNDataSchemaInterface
         this.isRegular = isRegular;
         if (isRegular == true) {
             this.isIrregular = false;
+            this.isPoint = false;
         }
         this.isRegularSet = true;
     }
@@ -1295,6 +1314,7 @@ public class VNDataSchema implements VNDataSchemaInterface
         this.isIrregular = isIrregular;
         if (isIrregular) {
             this.isRegular = false;
+            this.isPoint = false;
         }
         this.isIrregularSet = true;
     }
@@ -1304,6 +1324,19 @@ public class VNDataSchema implements VNDataSchemaInterface
         this.isCellSets = is;
         this.isCellSetsSet = true;
     }
+    
+    /**
+     * @param isPoint the isPoint to set
+     */
+    private void setIsPoint(boolean isPoint)
+    {
+        this.isPoint = isPoint;
+        if (isPoint == true) {
+            this.isRegular = false;
+            this.isIrregular = false;
+        }
+        this.isPointSet = true;
+    }    
 
     @Override
     public boolean isCellSets()
@@ -1326,7 +1359,7 @@ public class VNDataSchema implements VNDataSchemaInterface
     {
         String str = "";
 
-        if (isFieldSet && !isRegularSet && !isIrregularSet) {
+        if (isFieldSet && !isRegularSet && !isIrregularSet && !isPointSet) {
             if (isLargeSet && isLarge) {
                 str += "Large Field ";
             } else {
@@ -1344,7 +1377,9 @@ public class VNDataSchema implements VNDataSchemaInterface
             return str;
         }
 
-        if (isRegularSet && isRegular) {
+        if (isRegularSet) {
+            if(!isRegular)
+                str += "Not ";
             if (isLargeSet && isLarge) {
                 str += "Large Regular Field ";
             } else {
@@ -1366,42 +1401,53 @@ public class VNDataSchema implements VNDataSchemaInterface
                 str += "} ";
             }
 
-            if (isAffineSet && isAffine) {
-                str += "with affine geometry ";
+            if (isAffineSet) {
+                str += "" + (isAffine? "with" : "without") + " affine geometry ";
             }
 
-            if (isCoordsSet && isCoords) {
-                str += "with explicit coordinates ";
+            if (isCoordsSet) {
+                str += "" + (isCoords? "with" : "without") + " explicit coordinates ";
             }
 
-            if (isTimeSet && isTime) {
-                str += "with time frames ";
-            }
-
-            if (isTimeSet && !isTime) {
-                str += "without time frames ";
+            if (isTimeSet) {
+                str += "" + (isTime? "with" : "without") + " time frames ";
             }
 
             str += newline;
 
         }
 
-        if (isIrregularSet && isIrregular) {
+        if (isIrregularSet) {
+            if(!isIrregular)
+                str += "Not ";
             if (isLargeSet && isLarge) {
                 str += "Large Irregular Field ";
             } else {
                 str += "Irregular Field ";
             }
 
-            if (isTimeSet && isTime) {
-                str += "with time frames ";
+            if (isTimeSet) {
+                str += "" + (isTime? "with" : "without") + " time frames ";
+            }
+             
+            str += newline;
+        }
+        
+        if (isPointSet) {
+            if(!isPoint)
+                str += "Not ";
+            if (isLargeSet && isLarge) {
+                str += "Large Point Field ";
+            } else {
+                str += "Point Field ";
             }
 
-            if (isTimeSet && !isTime) {
-                str += "without time frames ";
+            if (isTimeSet) {
+                str += "" + (isTime? "with" : "without") + " time frames ";
             }
 
             str += newline;
+
         }
 
         if (isFieldSet && isField) {
@@ -1539,54 +1585,44 @@ public class VNDataSchema implements VNDataSchemaInterface
             }
 
             //str += newline;
-            if (isCellsPointSet && isCellsPoint) {
-                //str += "at least one with POINT cells" + newline;
-                str += tab + "with POINT cells" + newline;
+            if (isCellsPointSet) {
+                str += "" + (isCellsPoint? "with" : "without") + " POINT cells" + newline;
             }
 
-            if (isCellsSegmentSet && isCellsSegment) {
-                //str += "at least one with SEGMENT cells" + newline;
-                str += tab + "with SEGMENT cells" + newline;
+            if (isCellsSegmentSet) {
+                str += "" + (isCellsSegment? "with" : "without") + " SEGMENT cells" + newline;
             }
 
-            if (isCells2DSet && isCells2D) {
-                //str += "at least one with 2D cells" + newline;
-                str += tab + "with 2D cells" + newline;
+            if (isCells2DSet) {
+                str += "" + (isCells2D? "with" : "without") + " 2D cells" + newline;
             }
 
-            if (isCells3DSet && isCells3D) {
-                //str += "at least one with 3D cells" + newline;
-                str += tab + "with 3D cells" + newline;
+            if (isCells3DSet) {
+                str += "" + (isCells3D? "with" : "without") + " 3D cells" + newline;
             }
 
-            if (isCellsTriangleSet && isCellsTriangle) {
-                //str += "at least one with TRIANGLE cells" + newline;
-                str += tab + "with TRIANGLE cells" + newline;
+            if (isCellsTriangleSet) {
+                str += "" + (isCellsTriangle? "with" : "without") + " TRIANGLE cells" + newline;
             }
 
-            if (isCellsQuadSet && isCellsQuad) {
-                //str += "at least one with QUAD cells" + newline;
-                str += tab + "with QUAD cells" + newline;
+            if (isCellsQuadSet) {
+                str += "" + (isCellsQuad? "with" : "without") + " QUAD cells" + newline;
             }
 
-            if (isCellsTetraSet && isCellsTetra) {
-                //str += "at least one with TETRA cells" + newline;
-                str += tab + "with TETRA cells" + newline;
+            if (isCellsTetraSet) {
+                str += "" + (isCellsTetra? "with" : "without") + " TETRA cells" + newline;
             }
 
-            if (isCellsPyramidSet && isCellsPyramid) {
-                //str += "at least one with PYRAMID cells" + newline;
-                str += tab + "with PYRAMID cells" + newline;
+            if (isCellsPyramidSet) {
+                str += "" + (isCellsPyramid? "with" : "without") + " PYRAMID cells" + newline;
             }
 
-            if (isCellsPrismSet && isCellsPrism) {
-                //str += "at least one with PRISM cells" + newline;
-                str += tab + "with PRISM cells" + newline;
+            if (isCellsPrismSet) {
+                str += "" + (isCellsPrism? "with" : "without") + " PRISM cells" + newline;
             }
 
-            if (isCellsHexaSet && isCellsHexa) {
-                //str += "at least one with HEXAHEDRON cells" + newline;
-                str += tab + "with HEXAHEDRON cells" + newline;
+            if (isCellsHexaSet) {
+                str += "" + (isCellsHexa? "with" : "without") + " HEXAHEDRON cells" + newline;
             }
         }
 
@@ -1912,5 +1948,10 @@ public class VNDataSchema implements VNDataSchemaInterface
     public void setIsCells3D(boolean isCells3D)
     {
         this.isCells3D = isCells3D;
+    }
+
+    @Override
+    public boolean isPoint() {
+        return isPoint;
     }
 }

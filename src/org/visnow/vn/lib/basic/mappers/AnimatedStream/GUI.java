@@ -77,8 +77,7 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -96,7 +95,6 @@ public class GUI extends javax.swing.JPanel
 
         setLayout(new java.awt.GridBagLayout());
 
-        segmentLengthSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         segmentLengthSlider.setMajorTickSpacing(5);
         segmentLengthSlider.setMaximum(50);
         segmentLengthSlider.setMinorTickSpacing(1);
@@ -104,11 +102,9 @@ public class GUI extends javax.swing.JPanel
         segmentLengthSlider.setPaintTicks(true);
         segmentLengthSlider.setValue(5);
         java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("org/visnow/vn/lib/basic/mappers/AnimatedStream/Bundle"); // NOI18N
-        segmentLengthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, bundle.getString("GUI.segmentLengthSlider.border.title"), javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        segmentLengthSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        segmentLengthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("GUI.segmentLengthSlider.border.title"))); // NOI18N
+        segmentLengthSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 segmentLengthSliderStateChanged(evt);
             }
         });
@@ -119,17 +115,14 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(segmentLengthSlider, gridBagConstraints);
 
-        gapSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         gapSlider.setMajorTickSpacing(50);
         gapSlider.setMinorTickSpacing(5);
         gapSlider.setPaintLabels(true);
         gapSlider.setPaintTicks(true);
         gapSlider.setValue(1);
-        gapSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, bundle.getString("GUI.gapSlider.border.title"), javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        gapSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        gapSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("GUI.gapSlider.border.title"))); // NOI18N
+        gapSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 gapSliderStateChanged(evt);
             }
         });
@@ -141,17 +134,14 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(3, 0, 3, 0);
         add(gapSlider, gridBagConstraints);
 
-        delaySlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         delaySlider.setMajorTickSpacing(10);
         delaySlider.setMaximum(50);
         delaySlider.setMinorTickSpacing(1);
         delaySlider.setPaintLabels(true);
         delaySlider.setPaintTicks(true);
-        delaySlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, bundle.getString("GUI.delaySlider.border.title"), javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        delaySlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        delaySlider.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("GUI.delaySlider.border.title"))); // NOI18N
+        delaySlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 delaySliderStateChanged(evt);
             }
         });
@@ -163,10 +153,8 @@ public class GUI extends javax.swing.JPanel
         add(delaySlider, gridBagConstraints);
 
         backButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/bck.png"))); // NOI18N
-        backButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        backButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 backButtonActionPerformed(evt);
             }
         });
@@ -180,10 +168,8 @@ public class GUI extends javax.swing.JPanel
         stopButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/pauseButtonEnabled.png"))); // NOI18N
         stopButton.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/pauseButtonDisabled.png"))); // NOI18N
         stopButton.setEnabled(false);
-        stopButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        stopButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 stopButtonActionPerformed(evt);
             }
         });
@@ -195,10 +181,8 @@ public class GUI extends javax.swing.JPanel
         add(stopButton, gridBagConstraints);
 
         forwardButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/fwd.png"))); // NOI18N
-        forwardButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        forwardButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 forwardButtonActionPerformed(evt);
             }
         });
@@ -209,7 +193,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 0.4;
         add(forwardButton, gridBagConstraints);
 
-        badInLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         badInLabel.setForeground(new java.awt.Color(153, 0, 51));
         badInLabel.setText(bundle.getString("GUI.badInLabel.text")); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -233,10 +216,8 @@ public class GUI extends javax.swing.JPanel
 
         cometBox.setSelected(true);
         cometBox.setText(bundle.getString("GUI.cometBox.text")); // NOI18N
-        cometBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        cometBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cometBoxActionPerformed(evt);
             }
         });
@@ -253,14 +234,11 @@ public class GUI extends javax.swing.JPanel
         lineWidthSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         lineWidthSlider.setValue(0.5);
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("GUI.lineWidthSlider.border.title"))); // NOI18N
-        lineWidthSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+        lineWidthSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 lineWidthSliderUserChangeAction(evt);
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

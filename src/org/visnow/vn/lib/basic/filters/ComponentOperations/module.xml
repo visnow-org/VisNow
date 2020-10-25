@@ -8,10 +8,19 @@
     </inputs>
     <outputs>
         <output name="regularOutField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="REGULAR" value="true"/>
+            </schema>
         </output>
         <output name="irregularOutField" type="org.visnow.vn.lib.types.VNIrregularField">
+            <schema>
+                <param name="IRREGULAR" value="true"/>
+            </schema>
         </output>
         <output name="pointOutField" type="org.visnow.vn.lib.types.VNPointField">
+            <schema>
+                <param name="POINT" value="true"/>
+            </schema>
         </output>
         <geometryOutput/>
     </outputs>

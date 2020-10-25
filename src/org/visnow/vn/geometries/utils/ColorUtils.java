@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,4 +39,27 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+//</editor-fold>
+package org.visnow.vn.geometries.utils;
+
+import java.awt.Color;
+import org.jogamp.vecmath.Color3f;
+
+/**
+ *
+ * @author know
+ */
+public class ColorUtils
+{
+    /**
+     * Converts awt Color to Java3d Color3f
+     * @param c an awt.Color to be converted
+     * @return  a Color3f corresponding to c
+     */
+    public static Color3f color3f(Color c)
+    {
+        float[] fc = new float[3];
+        c.getComponents(fc);
+        return new Color3f(fc);
+    }
+}

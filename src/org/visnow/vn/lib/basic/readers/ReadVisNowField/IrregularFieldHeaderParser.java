@@ -101,8 +101,11 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 String[] item = res.get(1);
                 if (item[0].startsWith("n"))
                     cellSet.setNDataValues(Integer.parseInt(item[1]));
-            } catch (NumberFormatException e) {
+            } catch (Exception e) {
+                throw new VNIOException("cell set ndata field has invalid or missing value ", fileName, r.getLineNumber());
             }
+        else
+            cellSet.setNDataValues(-1);
         cell_array_loop:
         while (true) {
             line = nextLine();
@@ -145,7 +148,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 case EOF:
                     return cellSet;
                 case ERROR:
-                    throw new VNIOException("bad cell array entry ", fileName, r.getLineNumber());
+                    throw new VNIOException("invalid cell array entry ", fileName, r.getLineNumber());
                 case BREAK:
                     break cell_array_loop;
                 default:
@@ -160,7 +163,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             for (int i = 0; i < tNames.size(); i++)
                 if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
                     throw new VNIOException("duplicate component name " + currentComponent.getName() +
-                        ", only first one is valid", fileName, r.getLineNumber());
+                        ",<p>only first one is valid", fileName, r.getLineNumber());
                 }
             tNames.add(currentComponent.getName());
             cellSet.addComponent(currentComponent);
@@ -283,7 +286,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 for (int i = 0; i < tNames.size(); i++)
                     if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
                         throw new VNIOException("duplicate component name " + currentComponent.getName() +
-                            ", only first one is valid", fileName, r.getLineNumber());
+                            ",<p>only first one is valid", fileName, r.getLineNumber());
                     }
                 tNames.add(currentComponent.getName());
                 tTypes.add(currentComponent.getType());
@@ -381,7 +384,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 return cOffset + offUnit;
         }
         if (irregularField.hasMask() && elementName.startsWith("mask")) {
-            cmp = irregularField.getNComponents();
+            cmp = irregularField.getNComponents() + 1;
             ComponentIOSchema cmpSchema = new ComponentIOSchema(irregularField, cmp, crd, DataArrayType.FIELD_DATA_LOGIC,
                                                                 1, (int) irregularField.getNNodes(), offsets[0], offsets[1]);
             cmpSchema.setCmpName("mask");
@@ -444,7 +447,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 }
             }
         }
-        throw new VNIOException("can not find data item (component, cell array data etc: " + elementName, fileName, r.getLineNumber());
+        throw new VNIOException("can not find data item (component, cell array data etc): <p>" + elementName, fileName, r.getLineNumber());
     }
 
     public static void main(String[] args)

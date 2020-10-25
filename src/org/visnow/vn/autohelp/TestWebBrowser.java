@@ -56,7 +56,7 @@ public class TestWebBrowser
     {
 
         // get the first URL
-        String initialPage = "http://www.icm.edu.pl/";
+        String initialPage = "https://www.visnow.org/";
         if (args.length > 0) {
             initialPage = args[0];
         }

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field;
 
 import java.util.Arrays;
@@ -76,12 +76,12 @@ public class MergeIrregularField
                 for (int j = 0; j < nodes1.length; j++)
                     nodes[j] += nodeOffset;
                 if (ca1.getDataIndices() == null)
-                    return new CellArray(ca1.getType(), nodes, 
-                               Arrays.copyOf(ca1.getOrientations(), ca1.getNCells()), 
+                    return new CellArray(ca1.getType(), nodes,
+                               Arrays.copyOf(ca1.getOrientations(), ca1.getNCells()),
                                null);
                 else
-                    return new CellArray(ca1.getType(), nodes, 
-                               Arrays.copyOf(ca1.getOrientations(), ca1.getNCells()), 
+                    return new CellArray(ca1.getType(), nodes,
+                               Arrays.copyOf(ca1.getOrientations(), ca1.getNCells()),
                                Arrays.copyOf(ca1.getDataIndices(), ca1.getNCells()));
             }
         }
@@ -122,28 +122,28 @@ public class MergeIrregularField
             Arrays.fill(dataIndices, 0);
             int min = Integer.MAX_VALUE;
             int max = -Integer.MAX_VALUE;
-            
+
             if (ind0 != null) {
                 for (int i = 0; i < ind0.length; i++) {
                     if (ind0[i] < min) min = ind0[i];
                     if (ind0[i] > max) max = ind0[i];
                 }
                 max -= min;
-                for (int i = 0; i < ind0.length; i++) 
+                for (int i = 0; i < ind0.length; i++)
                     dataIndices[i] = ind0[i] - min;
             }
             if (ind1 != null) {
                 min = Integer.MAX_VALUE;
-                for (int i = 0; i < ind1.length; i++) 
+                for (int i = 0; i < ind1.length; i++)
                     if (ind1[i] < min) min = ind1[i];
                 max -= min;
-                for (int i = 0, l = ca0.getNCells(); i < ind1.length; i++, l++) 
+                for (int i = 0, l = ca0.getNCells(); i < ind1.length; i++, l++)
                     dataIndices[l] = ind1[i] + max;
             }
             return new CellArray(ca0.getType(), nodes, or, dataIndices);
         }
     }
-    
+
     private static TimeData merge(TimeData timeData0, TimeData timeData1)
     {
         if (timeData0 == null && timeData1 == null)
@@ -152,7 +152,7 @@ public class MergeIrregularField
             return timeData0.cloneShallow();
         else if (timeData0 == null && timeData1 != null)
             return timeData1.cloneShallow();
-        
+
         DataArrayType dType = timeData0.getType();
         if (dType != timeData1.getType())
             return null;
@@ -185,7 +185,7 @@ public class MergeIrregularField
         }
         return result;
     }
-    
+
     private static DataArray merge(DataArray inDA0, DataArray inDA1)
     {
         int vlen = inDA0.getVectorLength();
@@ -195,11 +195,11 @@ public class MergeIrregularField
         double pmin = Math.min(inDA0.getPreferredPhysMinValue(), inDA1.getPreferredPhysMinValue());
         double max  = Math.max(inDA0.getPreferredMaxValue(), inDA1.getPreferredMaxValue());
         double pmax = Math.max(inDA0.getPreferredPhysMaxValue(), inDA1.getPreferredPhysMaxValue());
-        return DataArray.create(merge(inDA0.getTimeData(), inDA1.getTimeData()), 
+        return DataArray.create(merge(inDA0.getTimeData(), inDA1.getTimeData()),
                                 vlen, inDA0.getName(), inDA0.getUnit(), inDA0.getUserData()).
-                                preferredRanges(min, max, pmin, pmax); 
+                                preferredRanges(min, max, pmin, pmax);
     }
-    
+
     private static DataArray merge(DataArray inDA, long n1)
     {
         int vlen = inDA.getVectorLength();
@@ -214,9 +214,9 @@ public class MergeIrregularField
         }
         return DataArray.create(outTD, vlen, inDA.getName(), inDA.getUnit(), inDA.getUserData()).
                                 preferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(),
-                                                inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()); 
+                                                inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue());
     }
-    
+
     private static DataArray merge(long n0, DataArray inDA)
     {
         int vlen = inDA.getVectorLength();
@@ -231,15 +231,15 @@ public class MergeIrregularField
         }
         return DataArray.create(outTD, vlen, inDA.getName(), inDA.getUnit(), inDA.getUserData()).
                                 preferredRanges(inDA.getPreferredMinValue(), inDA.getPreferredMaxValue(),
-                                                inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue()); 
+                                                inDA.getPreferredPhysMinValue(), inDA.getPreferredPhysMaxValue());
     }
-    
-    
+
+
     /**
      * Creates a cell set merged from cell sets given as arguments merging their respective cell arrays
      * @param cellSet0: first merged cell set
      * @param cellSet1: second merged cell set
-     * @param nodeOffset: 0 if cs1 and cs2 share the same set of nodes (merging two cell sets from the same field) 
+     * @param nodeOffset: 0 if cs1 and cs2 share the same set of nodes (merging two cell sets from the same field)
      * <p>
      * if cellSet0 and cellSet1 come from different fields, nNodes must be set to the number of nodes of the field containing cs1;
      * Warning! there is no control on the nNodes parameter; There is no check for duplicate cells in the case of merging cell sets within a field.
@@ -253,15 +253,16 @@ public class MergeIrregularField
             out.setCellArray(merge(cellSet0.getCellArrays()[i],
                                    cellSet1.getCellArray(CellType.getType(i)),
                                    nodeOffset));
-        for (int i = 0; i < cellSet0.getBoundaryCellArrays().length; i++) 
-            out.setBoundaryCellArray(merge(cellSet0.getBoundaryCellArrays()[i],
-                                           cellSet1.getBoundaryCellArray(CellType.getType(i)),
-                                           nodeOffset));
+//        for (int i = 0; i < cellSet0.getBoundaryCellArrays().length; i++) {
+//            out.setBoundaryCellArray(merge(cellSet0.getBoundaryCellArrays()[i],
+//                                           cellSet1.getBoundaryCellArray(CellType.getType(i)),
+//                                           nodeOffset));
+//        }
         long component0Length = cellSet0.getNComponents() == 0 ? 0 :
                                 cellSet0.getComponent(0).getNElements();
         long component1Length = cellSet1.getNComponents() == 0 ? 0 :
                                 cellSet1.getComponent(0).getNElements();
-                                
+
         String[] cellSet1ComponentNames = new String[cellSet1.getNComponents()];
         boolean[] mergedcellSet1Components = new boolean[cellSet1.getNComponents()];
         for (int i = 0; i < cellSet1.getNComponents(); i++) {
@@ -288,15 +289,14 @@ public class MergeIrregularField
             }
             out.addComponent(merge(component0, vLen * component1Length));
         }
-        for (int j = 0; j < cellSet1.getNComponents(); j++) 
+        for (int j = 0; j < cellSet1.getNComponents(); j++)
             if (!mergedcellSet1Components[j]) {
                 DataArray component1 = cellSet1.getComponent(j);
                 out.addComponent(merge(component1.getVectorLength() * component0Length, component1));
             }
-//        }
         return out;
     }
-    
+
     /**
      * Creates a cell set merged from cell sets given as arguments merging their respective cell arrays
      * @param cellSet0: first merged cell set
@@ -307,15 +307,15 @@ public class MergeIrregularField
     {
         return add(cellSet0, cellSet1, 0);
     }
-    
+
     private static CellSet merge(Collection<CellSet> cellSets)
     {
         CellSet out = new CellSet("merged");
-        for (CellSet cellSet : cellSets) 
+        for (CellSet cellSet : cellSets)
             out = add(out, cellSet);
         return out;
     }
-    
+
     public static IrregularField mergeCellSet(IrregularField inField)
     {
         IrregularField outField = inField.cloneShallow();
@@ -323,15 +323,15 @@ public class MergeIrregularField
         outField.addCellSet(merge(inField.getCellSets()));
         return outField;
     }
-    
+
     /**
      * Merges two irregular fields
      * @param inField0: first merged field
      * @param inField1: second merged field
      * @param separate: if false, cell sets from inField0 and inField1 with equal names will be merged,
      * otherwise, they will form separate cell sets in the resulting field
-     * @param mergeCounter: used as suffix to new cell set names (only if separate is true or merged fields have different cell set names); 
-     * if merge is used to accumulate a series of fields, 
+     * @param mergeCounter: used as suffix to new cell set names (only if separate is true or merged fields have different cell set names);
+     * if merge is used to accumulate a series of fields,
      * increase mergeCounter at each operation to ensure that different cell sets will have different names
      * @return merged field (nNodes is the sum of inField0.nNodes and inField1.nNodes, compatible components are merged,
      * non-compatible components are discarded
@@ -342,15 +342,15 @@ public class MergeIrregularField
     {
         return merge(inField0, inField1, mergeCounter, separate, true);
     }
-    
+
     /**
      * Merges two irregular fields
      * @param inField0: first merged field
      * @param inField1: second merged field
      * @param separate: if false, cell sets from inField0 and inField1 with equal names will be merged,
      * otherwise, they will form separate cell sets in the resulting field
-     * @param mergeCounter: used as suffix to new cell set names (only if separate is true or merged fields have different cell set names); 
-     * if merge is used to accumulate a series of fields, 
+     * @param mergeCounter: used as suffix to new cell set names (only if separate is true or merged fields have different cell set names);
+     * if merge is used to accumulate a series of fields,
      * increase mergeCounter at each operation to ensure that different cell sets will have different names
      * @param mergeTimeData if true, timelines of node components in both merged fields are merged
      * @return merged field (nNodes is the sum of inField0.nNodes and inField1.nNodes, compatible components are merged,
@@ -398,9 +398,9 @@ public class MergeIrregularField
         }
         if (outField.getNComponents() == 0) {
             int[] dummy = new int[nNodes];
-            for (int i = 0; i < nNodes0; i++) 
+            for (int i = 0; i < nNodes0; i++)
                 dummy[i] = 0;
-            for (int i = nNodes0; i < nNodes1; i++) 
+            for (int i = nNodes0; i < nNodes1; i++)
                 dummy[i] = 1;
             outField.addComponent(DataArray.create(dummy, 1, "dummy"));
         }
@@ -460,7 +460,7 @@ public class MergeIrregularField
         }
         return outField;
     }
-    
+
     public static IrregularField merge(Collection<IrregularField> inFields, boolean separate, boolean mergeTimeData)
     {
         IrregularField out = null;

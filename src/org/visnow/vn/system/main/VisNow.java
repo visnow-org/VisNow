@@ -385,12 +385,6 @@ public class VisNow {
 
     private void initLaf() {
         try {
-
-//            javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
-//            javax.swing.UIManager.setLookAndFeel("com.sun.java.swing.plaf.motif.MotifLookAndFeel");
-//            javax.swing.UIManager.setLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel");
-//            javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.synth.SynthLookAndFeel");
-//            javax.swing.UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             if (getOsType() == OsType.OS_MAC) {
                 javax.swing.UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
             }
@@ -678,26 +672,27 @@ public class VisNow {
         this.frameVisible = frameVisible;
         SwingInstancer.swingRunAndWait(new Runnable() {
             @Override
-            public void run() {      
+            public void run() {   
                 UIStyle.initStyle();
                 initMemory();
                 jarPath = findJarPath();
                 operatingFolder = findOperatingFolder();
-
-                renderSplashFrame(0.2f, "Loading native libraries...");
+                
+                renderSplashFrame(0.1f, "Loading native libraries...");
                 loadNativeLibraries();
                 renderSplashFrame(0.3f, "Initializing Java3D...");
                 initJava3D();
-                renderSplashFrame(0.4f, "Initializing config...");
+                renderSplashFrame(0.5f, "Initializing config...");
                 initLibraries();
                 initConfig();
-                renderSplashFrame(0.5f, "Initializing module wizard...");
+                renderSplashFrame(0.7f, "Initializing module wizard...");
                 initWizard();
-                renderSplashFrame(0.6f, "Initializing help...");
+                renderSplashFrame(0.9f, "Initializing help...");
                 initHelp();
                 initLaf();
 
-                renderSplashFrame(0.7f, "Creating main window...");
+                renderSplashFrame(1.0f, "Creating main window...");
+
                 mainFrame = new MainWindow();
                 LOGGER.debug(getDeviceResolution());
                 mainFrame.setBounds(getPreferredMainWindowBounds(getDeviceResolution()));
@@ -960,7 +955,7 @@ public class VisNow {
                 }
                 Locale.setDefault(VisNow.LOCALE);
 
-                renderSplashFrame(0.1f, "Initializing logging...");
+                renderSplashFrame(0.0f, "");
                 //TODO: test it see #initConfigDir
                 //                initConfigDir();
                 initLogging();
@@ -1272,20 +1267,18 @@ public class VisNow {
     }
     
     //<editor-fold defaultstate="collapsed" desc=" **SPLASH** ">
-    static final int PROGRESS_BAR_X_MARGIN = 2;
-    static final int PROGRESS_BAR_Y_MARGIN = 60;
-    static final int PROGRESS_BAR_HEIGHT = 10;
-    static final int PROGRESS_TEXT_X_POSITION = 10;
-    static final int PROGRESS_TEXT_Y_MARGIN = PROGRESS_BAR_Y_MARGIN + 5;
-    static final int BOTTOM_TEXT_X_MARGIN = 10;
-    static final int BOTTOM_TEXT_Y_MARGIN = 10;
-    static final Font lowerLineFont = new Font("Dialog", Font.PLAIN, 10);
+    static final int SPLASH_PROGRESS_BAR_X_POSITION = 212;
+    static final int SPLASH_PROGRESS_BAR_Y_POSITION = 158;
+    static final int SPLASH_PROGRESS_BAR_HEIGHT = 20;
+    static final int SPLASH_PROGRESS_BAR_WIDTH = 576;
+    static final Color SPLASH_PROGRESS_BAR_COLOR = Color.decode("#CCCCCC");
+    static final int SPLASH_TEXT_X_POSITION = 240;
+    static final int SPLASH_TEXT_Y_POSITION = 158;
+    static final int SPLASH_VERSION_TEXT_X_POSITION = 106;
+    static final int SPLASH_VERSION_TEXT_Y_POSITION = 158;
+    static final Font SPLASH_FONT = new Font("Dialog", Font.PLAIN, 12);
 
-    private static void renderSplashFrame(float progress, String loadText) {
-        renderSplashFrame(progress, loadText, TITLE + " v" + VisNow.getVersionNumber(), "Interdisciplinary Centre for Mathematical and Computational Modelling, University of Warsaw");
-    }
-
-    private static void renderSplashFrame(float progress, String loadText, String bottomTextUpperLine, String bottomTextLowerLine) {
+    private static void renderSplashFrame(float progress, String text) {
         if (splash == null) {
             return;
         }
@@ -1299,66 +1292,53 @@ public class VisNow {
             if (!splash.isVisible()) {
                 return;
             }
-
+            Font font = g.getFont();  
+            
+            g.setFont(SPLASH_FONT);
             Rectangle bounds = splash.getBounds();
-            Font f = g.getFont();
-            FontMetrics fm = g.getFontMetrics(f);
-            java.awt.geom.Rectangle2D rect = fm.getStringBounds(loadText, g);
-            int texth = (int) Math.ceil(rect.getHeight());
+            FontMetrics fm = g.getFontMetrics(SPLASH_FONT);
+            java.awt.geom.Rectangle2D rect = fm.getStringBounds(text, g);
+            rect = fm.getStringBounds(text, g);
+            int textHeight = (int) Math.ceil(rect.getHeight());
+            int textWidth = (int) Math.ceil(rect.getWidth());
             g.setComposite(AlphaComposite.Clear);
-            //g.setColor(Color.RED);
-            g.fillRect(PROGRESS_TEXT_X_POSITION,
-                    bounds.height - PROGRESS_TEXT_Y_MARGIN - texth - 5,
-                    bounds.width - PROGRESS_TEXT_X_POSITION,
-                    texth + 10);
-
-            g.setFont(lowerLineFont);
-            fm = g.getFontMetrics(g.getFont());
-            rect = fm.getStringBounds(bottomTextLowerLine, g);
-            int lowerLineTextHeight = (int) Math.ceil(rect.getHeight());
-            g.fillRect(BOTTOM_TEXT_X_MARGIN,
-                    bounds.height - BOTTOM_TEXT_Y_MARGIN - lowerLineTextHeight - 5,
-                    bounds.width - BOTTOM_TEXT_X_MARGIN,
-                    lowerLineTextHeight + 10);
-
-            g.setFont(f);
-            fm = g.getFontMetrics(g.getFont());
-            rect = fm.getStringBounds(bottomTextUpperLine, g);
-            texth = (int) Math.ceil(rect.getHeight());
-            g.fillRect(BOTTOM_TEXT_X_MARGIN,
-                    bounds.height - lowerLineTextHeight - BOTTOM_TEXT_Y_MARGIN - texth - 5,
-                    bounds.width - BOTTOM_TEXT_X_MARGIN,
-                    lowerLineTextHeight + 10);
-
+            g.fillRect(SPLASH_TEXT_X_POSITION-5,
+                       SPLASH_TEXT_Y_POSITION-5,
+                       textWidth+10,
+                       textHeight+10);
             g.setPaintMode();
-            //        g.setColor(Color.BLACK);
-            g.setColor(new Color(0, 75, 50));
-            g.drawString(loadText, PROGRESS_TEXT_X_POSITION, bounds.height - PROGRESS_TEXT_Y_MARGIN);
-            g.drawString(bottomTextUpperLine, BOTTOM_TEXT_X_MARGIN, bounds.height - lowerLineTextHeight - BOTTOM_TEXT_Y_MARGIN);
-            g.setFont(lowerLineFont);
-            g.drawString(bottomTextLowerLine, BOTTOM_TEXT_X_MARGIN, bounds.height - BOTTOM_TEXT_Y_MARGIN);
-            g.setFont(f);
-
-            //        g.setColor(Color.BLACK);
-            g.setColor(new Color(0, 150, 100));
-            g.drawRect(PROGRESS_BAR_X_MARGIN,
-                    bounds.height - PROGRESS_BAR_Y_MARGIN,
-                    bounds.width - PROGRESS_BAR_X_MARGIN,
-                    PROGRESS_BAR_HEIGHT);
-            int progressWidth = bounds.width - 2 * PROGRESS_BAR_X_MARGIN;
-            int done = (int) (progressWidth * progress);
-            g.fillRect(PROGRESS_BAR_X_MARGIN,
-                    bounds.height - PROGRESS_BAR_Y_MARGIN,
-                    PROGRESS_BAR_X_MARGIN + done,
-                    PROGRESS_BAR_HEIGHT);
-            if (progress >= 1.0f) {
-                g.fillRect(PROGRESS_BAR_X_MARGIN,
-                        bounds.height - PROGRESS_BAR_Y_MARGIN,
-                        bounds.width - PROGRESS_BAR_X_MARGIN,
-                        PROGRESS_BAR_HEIGHT);
-            }
-
+             
+             //draw progress bar
+            int progressBarWidth = SPLASH_PROGRESS_BAR_WIDTH;
+            if(progress < 1.0f)
+                progressBarWidth = (int) (SPLASH_PROGRESS_BAR_WIDTH * progress);
+            g.setColor(SPLASH_PROGRESS_BAR_COLOR);
+            g.fillRect(SPLASH_PROGRESS_BAR_X_POSITION,
+                    SPLASH_PROGRESS_BAR_Y_POSITION, 
+                    progressBarWidth,
+                    SPLASH_PROGRESS_BAR_HEIGHT);
+            
+            //draw load text
+            g.setColor(Color.BLACK);
+            g.drawString(text, 
+                    SPLASH_TEXT_X_POSITION, 
+                    SPLASH_TEXT_Y_POSITION+textHeight);           
+ 
+            //draw version text
+            String v = "";
+            if(getVersionNumber() != null)
+                v = "v"+getVersionNumber();
+            rect = fm.getStringBounds(v, g);
+            int vHeight = (int) Math.ceil(rect.getHeight());
+            int vWidth = (int) Math.ceil(rect.getWidth());
+            g.setColor(Color.BLACK);
+            g.drawString(v, 
+                    SPLASH_VERSION_TEXT_X_POSITION-vWidth/2, 
+                    SPLASH_VERSION_TEXT_Y_POSITION+vHeight);
+   
             splash.update();
+            
+            g.setFont(font);
         } catch (IllegalStateException ex) {
         }
     }

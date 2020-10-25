@@ -91,6 +91,7 @@ public class VNDataSchemaComparator
     public static final long CELLS_3D = ((long) 1) << 35;
     public static final long LARGE = ((long) 1) << 36;
     public static final long TRUENSPACE = ((long) 1) << 37;
+    public static final long POINT = ((long) 1) << 38;
     public static final long IRREGULAR_FIELD = IRREGULAR | FIELD;
     public static final long MASK_NULL = 0;
     public static final long MASK_ALL_REGULAR = FIELD | REGULAR | NDIMS | DIMS | AFFINE | COORDS;
@@ -98,6 +99,7 @@ public class VNDataSchemaComparator
         CELLDATA_VECLEN | CELLDATA_VECLENS | CELLDATA_TYPE | CELLDATA_TYPES | CELLDATA_NAME | CELLDATA_NAMES |
         CELLS_POINT | CELLS_PRISM | CELLS_HEXAHEDRON | CELLS_PYRAMID | CELLS_QUAD | CELLS_SEGMENT | CELLS_TETRA | CELLS_TRIANGLE |
         CELLS_2D | CELLS_3D;
+    public static final long MASK_ALL_POINT = FIELD | POINT;
 
     public static long correctMask(long inMask)
     {
@@ -249,6 +251,10 @@ public class VNDataSchemaComparator
         //force always checking of LARGE acceptor
         if ((outMask & LARGE) != LARGE) {
             outMask = outMask | LARGE;
+        }
+        
+        if ((outMask & POINT) == POINT) {
+            outMask = outMask | FIELD;
         }
         
         return outMask;
@@ -832,6 +838,13 @@ public class VNDataSchemaComparator
                 }
             }
             
+            if ((ccm & POINT) == POINT) {
+                if (data1.isPoint() != data2.isPoint()) {
+                    return false;
+                }
+            }
+
+            
             if ((ccm & LARGE) == LARGE) {
 //                if (data1.isLarge()!= data2.isLarge()) {
 //                    return false;
@@ -841,7 +854,7 @@ public class VNDataSchemaComparator
                     return data2.isLarge();
                 return true;                                
             }
-            
+                        
         } catch (Exception ex) {
             return false;
         }
@@ -898,9 +911,13 @@ public class VNDataSchemaComparator
                 }
             }
 
-            if ((ccm2 & REGULAR) == REGULAR || (ccm2 & IRREGULAR) == IRREGULAR) {
-                if ((data1.isRegular() && data2.isIrregular()) ||
-                    (data2.isRegular() && data1.isIrregular())) {
+            if ((ccm2 & REGULAR) == REGULAR || (ccm2 & IRREGULAR) == IRREGULAR || (ccm2 & POINT) == POINT) {
+                if((data1.isRegular() && data2.isIrregular()) ||
+                   (data1.isRegular()&& data2.isPoint()) ||     
+                   (data1.isIrregular()&& data2.isRegular()) ||
+                   (data1.isIrregular()&& data2.isPoint()) ||
+                   (data1.isPoint()&& data2.isRegular()) ||
+                   (data1.isPoint()&& data2.isIrregular())) {
                     return false;
                 }
             }
@@ -1089,6 +1106,10 @@ public class VNDataSchemaComparator
             return LARGE;
         }
         
+        if (str.equals("POINT")) {
+            return POINT;
+        }
+        
         return -1;
     }
 
@@ -1101,7 +1122,7 @@ public class VNDataSchemaComparator
 
         long ccm = correctMask(vndsc); //enforcing hierarhy of params
 
-        if (((ccm & FIELD) == FIELD) && ((ccm & REGULAR) != REGULAR) && ((ccm & IRREGULAR) != IRREGULAR)) {
+        if (((ccm & FIELD) == FIELD) && ((ccm & REGULAR) != REGULAR) && ((ccm & IRREGULAR) != IRREGULAR) && ((ccm & POINT) != POINT)) {
             if ((ccm & LARGE) == LARGE && vndsi.isLarge()) {            
                 str += "[Large] Field ";
             } else {
@@ -1110,6 +1131,8 @@ public class VNDataSchemaComparator
         }
 
         if ((ccm & REGULAR) == REGULAR) {
+            if(!vndsi.isRegular())
+                str+= "Not ";
             if ((ccm & LARGE) == LARGE && vndsi.isLarge()) {
                 str += "[Large] Regular Field ";
             } else {
@@ -1137,16 +1160,18 @@ public class VNDataSchemaComparator
             }
 
             if ((ccm & AFFINE) == AFFINE) {
-                str += "with affine geometry ";
+                str += "" + (vndsi.isAffine()? "with" : "without") + " affine geometry ";
             }
 
             if ((ccm & COORDS) == COORDS) {
-                str += "with explicit coordinates ";
+                str += "" + (vndsi.isCoords()? "with" : "without") + " explicit coordinates ";
             }
 
         }
 
         if ((ccm & IRREGULAR) == IRREGULAR) {
+            if(!vndsi.isIrregular())
+                str+= "Not ";
             if ((ccm & LARGE) == LARGE && vndsi.isLarge()) {
                 str += "[Large] Irregular Field ";
             } else {
@@ -1156,6 +1181,16 @@ public class VNDataSchemaComparator
                 str += "true " + vndsi.getTrueNSpace() + "-space ";
             }
             
+        }
+        
+        if ((ccm & POINT) == POINT) {
+            if(!vndsi.isPoint())
+                str+= "Not ";
+            if ((ccm & LARGE) == LARGE && vndsi.isLarge()) {
+                str += "[Large] Point Field ";
+            } else {
+                str += "Point Field ";
+            }
         }
 
         if ((ccm & TIME) == TIME) {
@@ -1355,75 +1390,39 @@ public class VNDataSchemaComparator
             }
 
             if ((ccm & CELLS_2D) == CELLS_2D) {
-                boolean v = vndsi.hasCells2D();
-                if (v) {
-                    //str += "at least one with 2D cells" + newline;
-                    str += tab + "with 2D cells" + newline;
-                }
+                str += "" + (vndsi.hasCells2D()? "with" : "without") + " 2D cells" + newline;
             }
 
             if ((ccm & CELLS_3D) == CELLS_3D) {
-                boolean v = vndsi.hasCells3D();
-                if (v) {
-                    //str += "at least one with 3D cells" + newline;
-                    str += tab + "with 3D cells" + newline;
-                }
+                str += "" + (vndsi.hasCells3D()? "with" : "without") + " 3D cells" + newline;
             }
 
             if ((ccm & CELLS_SEGMENT) == CELLS_SEGMENT) {
-                boolean v = vndsi.hasCellsSegment();
-                if (v) {
-                    //str += "at least one with SEGMENT cells" + newline;
-                    str += tab + "with SEGMENT cells" + newline;
-                }
+                str += "" + (vndsi.hasCellsSegment()? "with" : "without") + " SEGMENT cells" + newline;
             }
 
             if ((ccm & CELLS_TRIANGLE) == CELLS_TRIANGLE) {
-                boolean v = vndsi.hasCellsTriangle();
-                if (v) {
-                    //str += "at least one with TRIANGLE cells" + newline;
-                    str += tab + "with TRIANGLE cells" + newline;
-                }
+                str += "" + (vndsi.hasCellsTriangle()? "with" : "without") + " TRIANGLE cells" + newline;
             }
 
             if ((ccm & CELLS_QUAD) == CELLS_QUAD) {
-                boolean v = vndsi.hasCellsQuad();
-                if (v) {
-                    //str += "at least one with QUAD cells" + newline;
-                    str += tab + "with QUAD cells" + newline;
-                }
+                str += "" + (vndsi.hasCellsQuad()? "with" : "without") + " QUAD cells" + newline;
             }
 
             if ((ccm & CELLS_TETRA) == CELLS_TETRA) {
-                boolean v = vndsi.hasCellsTetra();
-                if (v) {
-                    //str += "at least one with TETRA cells" + newline;
-                    str += tab + "with TETRA cells" + newline;
-                }
+                str += "" + (vndsi.hasCellsTetra()? "with" : "without") + " TETRA cells" + newline;
             }
 
             if ((ccm & CELLS_PYRAMID) == CELLS_PYRAMID) {
-                boolean v = vndsi.hasCellsPyramid();
-                if (v) {
-                    //str += "at least one with PYRAMID cells" + newline;
-                    str += tab + "with PYRAMID cells" + newline;
-                }
+                str += "" + (vndsi.hasCellsPyramid()? "with" : "without") + " PYRAMID cells" + newline;
             }
 
             if ((ccm & CELLS_PRISM) == CELLS_PRISM) {
-                boolean v = vndsi.hasCellsPrism();
-                if (v) {
-                    //str += "at least one with PRISM cells" + newline;
-                    str += tab + "with PRISM cells" + newline;
-                }
+                str += "" + (vndsi.hasCellsPrism()? "with" : "without") + " PRISM cells" + newline;
             }
 
             if ((ccm & CELLS_HEXAHEDRON) == CELLS_HEXAHEDRON) {
-                boolean v = vndsi.hasCellsHexahedron();
-                if (v) {
-                    //str += "at least one with HEXAHEDRON cells" + newline;
-                    str += tab + "with HEXAHEDRON cells" + newline;
-                }
+                str += "" + (vndsi.hasCellsHexahedron()? "with" : "without") + " HEXAHEDRON cells" + newline;
             }
 
         }
@@ -1439,194 +1438,4 @@ public class VNDataSchemaComparator
     {
     }
 
-    //    public static String getFullDescription(VNDataSchemaInterface vndsi, String newline, String tab) {
-    //        String str = "";
-    //
-    //        if (vndsi.isRegular()) {
-    //            str += "Regular Field ";
-    //            str += "" + vndsi.getNDims() + "D ";
-    //            str += "" + vndsi.getNSpace() + "-space ";
-    //            str += "dimensions = {";
-    //            for (int i = 0; i < vndsi.getMatrixDims().length; i++) {
-    //                str += "" + vndsi.getMatrixDims()[i];
-    //                if (i < vndsi.getMatrixDims().length - 1) {
-    //                    str += ",";
-    //                }
-    //            }
-    //            str += "} ";
-    //
-    //            if (vndsi.isAffine()) {
-    //                str += "with affine geometry ";
-    //            } else {
-    //                str += "with explicit coordinates ";
-    //            }
-    //
-    //            if (vndsi.isTime()) {
-    //                str += "with time frames ";
-    //            } else {
-    //                str += "without time frames ";
-    //            }
-    //
-    //            str += newline;
-    //
-    //        }
-    //
-    //        if (vndsi.isIrregular()) {
-    //            str += "Irregular Field ";
-    //            str += "" + vndsi.getNSpace() + "-space";
-    //            if (vndsi.isTime()) {
-    //                str += "with time frames ";
-    //            } else {
-    //                str += "without time frames ";
-    //            }
-    //
-    //            str += newline;
-    //        }
-    //
-    //
-    //        if (vndsi.isField()) {
-    //            str += tab + vndsi.getNData() + " components" + newline;
-    //
-    //            str += tab + "with ";
-    //            if (vndsi.getDataVeclens() != null) {
-    //                for (int i = 0; i < vndsi.getDataVeclens().length; i++) {
-    //                    if (vndsi.getDataVeclens()[i] == 0) {
-    //                        str += "scalar";
-    //                        if (vndsi.getDataVeclens().length > 1) {
-    //                            str += ", ";
-    //                        }
-    //                        break;
-    //                    }
-    //                }
-    //                str += "veclen=";
-    //                for (int i = 0; i < vndsi.getDataVeclens().length; i++) {
-    //                    if (vndsi.getDataVeclens()[i] == 0) {
-    //                        continue;
-    //                    }
-    //                    str += "" + vndsi.getDataVeclens()[i];
-    //                    if (i < vndsi.getDataVeclens().length - 1) {
-    //                        str += ",";
-    //                    }
-    //                }
-    //                str += newline;
-    //            }
-    //
-    //            if (vndsi.getDataTypes() != null) {
-    //                str += tab + "with types=";
-    //                for (int i = 0; i < vndsi.getDataTypes().length; i++) {
-    //                    str += "" + DataArray.getTypeName(vndsi.getDataTypes()[i]);
-    //                    if (i < vndsi.getDataTypes().length - 1) {
-    //                        str += ",";
-    //                    }
-    //                }
-    //                str += newline;
-    //            }
-    //
-    //            if (vndsi.getDataNames() != null) {
-    //                str += tab + "with names=";
-    //                for (int i = 0; i < vndsi.getDataNames().length; i++) {
-    //                    str += "" + vndsi.getDataNames()[i];
-    //                    if (i < vndsi.getDataNames().length - 1) {
-    //                        str += ",";
-    //                    }
-    //                }
-    //                str += newline;
-    //            }
-    //        }
-    //
-    //        if (vndsi.isIrregular() && vndsi.isCellSets()) {
-    //            str += tab + vndsi.getNCellSets() + " cell sets:" + newline;
-    //
-    //            for (int cs = 0; cs < vndsi.getNCellSets(); cs++) {
-    //                str += tab;
-    //                if (vndsi.getCellSetNames() != null) {
-    //                    str += "name=" + vndsi.getCellSetNames()[cs]+", ";
-    //                }
-    //
-    //                if (vndsi.getNCellData() != null) {
-    //                    str += vndsi.getNCellData()[cs] + " cell components, ";
-    //                }
-    //
-    //                if (vndsi.getCellDataVeclens() != null) {
-    //                    str += tab + "with cellset veclen=";
-    //                    for (int j = 0; j < vndsi.getCellDataVeclens().length; j++) {
-    //                        str += "" + vndsi.getCellDataVeclens()[j];
-    //                        if (j < vndsi.getCellDataVeclens().length - 1) {
-    //                            str += ",";
-    //                        }
-    //                    }
-    //                    str += newline;
-    //
-    //                }
-    //
-    //                if (vndsi.getCellDataTypes() != null) {
-    //                    str += tab + "with types=";
-    //                    for (int j = 0; j < vndsi.getCellDataTypes().length; j++) {
-    //                        str += "" + DataArray.getTypeName(vndsi.getCellDataTypes()[j]);
-    //                        if (j < vndsi.getCellDataTypes().length - 1) {
-    //                            str += ",";
-    //                        }
-    //                    }
-    //                    str += newline;
-    //                }
-    //
-    //                if (vndsi.getCellDataNames() != null) {
-    //                    str += tab + "with names=";
-    //                    for (int j = 0; j < vndsi.getCellDataNames().length; j++) {
-    //                        str += "" + vndsi.getCellDataNames()[j];
-    //                        if (j < vndsi.getCellDataNames().length - 1) {
-    //                            str += ",";
-    //                        }
-    //                    }
-    //                    str += newline;
-    //                }
-    //
-    //                if (vndsi.hasCellsPoint()) {
-    //                    str += tab + "with POINT cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCellsSegment()) {
-    //                    str += tab + "with SEGMENT cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCells2D()) {
-    //                    str += tab + "with 2D cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCells3D()) {
-    //                    str += tab + "with 3D cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCellsTriangle()) {
-    //                    str += tab + "with TRIANGLE cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCellsQuad()) {
-    //                    str += tab + "with QUAD cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCellsTetra()) {
-    //                    str += tab + "with TETRA cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCellsPyramid()) {
-    //                    str += tab + "with PYRAMID cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCellsPrism()) {
-    //                    str += tab + "with PRISM cells" + newline;
-    //                }
-    //
-    //                if (vndsi.hasCellsHexahedron()) {
-    //                    str += tab + "with HEXAHEDRON cells" + newline;
-    //                }
-    //            }
-    //        }
-    //
-    //        if (str.endsWith(newline)) {
-    //            str = str.substring(0, str.lastIndexOf(newline));
-    //        }
-    //
-    //        return str;
-    //    }
 }
