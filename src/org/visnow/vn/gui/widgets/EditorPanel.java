@@ -92,12 +92,7 @@ public class EditorPanel extends javax.swing.JPanel
     {
         initComponents();
         editPane.getDocument().addDocumentListener(new MyDocumentListener());
-        
-       
-
-        int h = editPane.getFontMetrics(editPane.getFont()).getHeight();
-        System.out.println("h="+h);
-        linesList.setFixedCellHeight(h);
+        linesList.setFixedCellHeight(editPane.getFontMetrics(editPane.getFont()).getHeight());
     }
 
     /**
