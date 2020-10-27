@@ -41,6 +41,7 @@
  
 package org.visnow.vn.system.framework;
 
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Insets;
 import java.io.File;
@@ -184,10 +185,15 @@ public class MainWindow extends javax.swing.JFrame
                 int size = statusPanelLabel.getHeight() - insets.top - insets.bottom - 2; // height - border - margin (2px)
 
                 UIManagerKey iconKey = UIManagerKey.OptionPane_informationIcon;
-                if (message.getLevel() == Level.ERROR)
+                Color bgColor = null;
+                if (message.getLevel() == Level.ERROR) {
                     iconKey = UIManagerKey.OptionPane_errorIcon;
-                if (message.getLevel() == Level.WARNING)
+                    bgColor = UserMessagePanel.MESSAGE_PANEL_COLOR_ERROR;
+                }
+                if (message.getLevel() == Level.WARNING) {
                     iconKey = UIManagerKey.OptionPane_warningIcon;
+                    bgColor = UserMessagePanel.MESSAGE_PANEL_COLOR_WARNING;
+                }
                 if (message.getLevel() == Level.HELP){
                     if(!message.toString().equals(": ")){
                         iconKey = UIManagerKey.OptionPane_questionIcon;
@@ -196,7 +202,7 @@ public class MainWindow extends javax.swing.JFrame
                         statusPanelLabelSet("", null);
                     }
                 }else{
-                    statusPanelLabelSet(message.toString() +" ("+message.getTimestamp().toString().split("\\.")[0].split("\\s")[1]+")", UIIconLoader.getIcon(iconKey, size, size));
+                    statusPanelLabelSet(message.toString() +" ("+message.getTimestamp().toString().split("\\.")[0].split("\\s")[1]+")", UIIconLoader.getIcon(iconKey, size, size), bgColor);
                 }
             }
         };
@@ -206,8 +212,7 @@ public class MainWindow extends javax.swing.JFrame
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         bigSplitPane = new javax.swing.JSplitPane();
@@ -268,10 +273,8 @@ public class MainWindow extends javax.swing.JFrame
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setTitle("VisNow");
         setBounds(new java.awt.Rectangle(600, 20, 850, 600));
-        addWindowListener(new java.awt.event.WindowAdapter()
-        {
-            public void windowClosing(java.awt.event.WindowEvent evt)
-            {
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
                 formWindowClosing(evt);
             }
         });
@@ -282,10 +285,8 @@ public class MainWindow extends javax.swing.JFrame
         statusPanel.setLayout(new java.awt.GridBagLayout());
 
         userMessagePanel.setPreferredSize(new java.awt.Dimension(300, 300));
-        userMessagePanel.addCloseListener(new org.visnow.vn.system.framework.UserMessagePanel.CloseListener()
-        {
-            public void closeButtonAction(java.util.EventObject evt)
-            {
+        userMessagePanel.addCloseListener(new org.visnow.vn.system.framework.UserMessagePanel.CloseListener() {
+            public void closeButtonAction(java.util.EventObject evt) {
                 userMessagePanelCloseButtonAction(evt);
             }
         });
@@ -300,14 +301,12 @@ public class MainWindow extends javax.swing.JFrame
         statusLabelPanel.setLayout(new java.awt.BorderLayout());
 
         statusPanelLabel.setBackground(new java.awt.Color(221, 221, 221));
-        statusPanelLabel.setForeground(new java.awt.Color(85, 85, 85));
+        statusPanelLabel.setForeground(new java.awt.Color(51, 51, 51));
         statusPanelLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 3, 1, 10));
         statusPanelLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         statusPanelLabel.setOpaque(true);
-        statusPanelLabel.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        statusPanelLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 statusPanelLabelMouseClicked(evt);
             }
         });
@@ -341,10 +340,8 @@ public class MainWindow extends javax.swing.JFrame
         newFileItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_N, java.awt.event.InputEvent.CTRL_MASK));
         newFileItem.setMnemonic('n');
         newFileItem.setText("New"); // NOI18N
-        newFileItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        newFileItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 newFileItemActionPerformed(evt);
             }
         });
@@ -363,10 +360,8 @@ public class MainWindow extends javax.swing.JFrame
         openFileItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_O, java.awt.event.InputEvent.CTRL_MASK));
         openFileItem.setMnemonic('o');
         openFileItem.setText("Open..."); // NOI18N
-        openFileItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        openFileItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 openFileItemActionPerformed(evt);
             }
         });
@@ -375,10 +370,8 @@ public class MainWindow extends javax.swing.JFrame
         saveFileItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_MASK));
         saveFileItem.setMnemonic('s');
         saveFileItem.setText("Save"); // NOI18N
-        saveFileItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        saveFileItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 saveFileItemActionPerformed(evt);
             }
         });
@@ -387,10 +380,8 @@ public class MainWindow extends javax.swing.JFrame
         saveAsFileItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.SHIFT_MASK | java.awt.event.InputEvent.CTRL_MASK));
         saveAsFileItem.setMnemonic('a');
         saveAsFileItem.setText("Save as..."); // NOI18N
-        saveAsFileItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        saveAsFileItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 saveAsFileItemActionPerformed(evt);
             }
         });
@@ -401,10 +392,8 @@ public class MainWindow extends javax.swing.JFrame
         jMenuItem3.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_O, java.awt.event.InputEvent.CTRL_MASK));
         jMenuItem3.setMnemonic('l');
         jMenuItem3.setText("Load network");
-        jMenuItem3.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem3ActionPerformed(evt);
             }
         });
@@ -413,10 +402,8 @@ public class MainWindow extends javax.swing.JFrame
         jMenuItem2.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_MASK));
         jMenuItem2.setMnemonic('s');
         jMenuItem2.setText("Save network");
-        jMenuItem2.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem2ActionPerformed(evt);
             }
         });
@@ -425,10 +412,8 @@ public class MainWindow extends javax.swing.JFrame
         closeFileItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Q, java.awt.event.InputEvent.CTRL_MASK));
         closeFileItem.setMnemonic('c');
         closeFileItem.setText("Close");
-        closeFileItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        closeFileItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 closeFileItemActionPerformed(evt);
             }
         });
@@ -442,10 +427,8 @@ public class MainWindow extends javax.swing.JFrame
 
         exitFileItem.setMnemonic('x');
         exitFileItem.setText("Exit"); // NOI18N
-        exitFileItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        exitFileItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 exitFileItemActionPerformed(evt);
             }
         });
@@ -455,27 +438,21 @@ public class MainWindow extends javax.swing.JFrame
 
         editMenu.setMnemonic('e');
         editMenu.setText("Edit"); // NOI18N
-        editMenu.addMenuListener(new javax.swing.event.MenuListener()
-        {
-            public void menuCanceled(javax.swing.event.MenuEvent evt)
-            {
-            }
-            public void menuDeselected(javax.swing.event.MenuEvent evt)
-            {
-            }
-            public void menuSelected(javax.swing.event.MenuEvent evt)
-            {
+        editMenu.addMenuListener(new javax.swing.event.MenuListener() {
+            public void menuSelected(javax.swing.event.MenuEvent evt) {
                 editMenuMenuSelected(evt);
+            }
+            public void menuDeselected(javax.swing.event.MenuEvent evt) {
+            }
+            public void menuCanceled(javax.swing.event.MenuEvent evt) {
             }
         });
 
         undoItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Z, java.awt.event.InputEvent.CTRL_MASK));
         undoItem.setMnemonic('u');
         undoItem.setText("Undo"); // NOI18N
-        undoItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        undoItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 undoItemActionPerformed(evt);
             }
         });
@@ -484,10 +461,8 @@ public class MainWindow extends javax.swing.JFrame
         redoItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Y, java.awt.event.InputEvent.CTRL_MASK));
         redoItem.setMnemonic('r');
         redoItem.setText("Redo"); // NOI18N
-        redoItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        redoItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 redoItemActionPerformed(evt);
             }
         });
@@ -496,10 +471,8 @@ public class MainWindow extends javax.swing.JFrame
         historyItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Z, java.awt.event.InputEvent.SHIFT_MASK | java.awt.event.InputEvent.CTRL_MASK));
         historyItem.setMnemonic('h');
         historyItem.setText("History...");
-        historyItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        historyItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 historyItemActionPerformed(evt);
             }
         });
@@ -509,10 +482,8 @@ public class MainWindow extends javax.swing.JFrame
         deleteItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_DELETE, 0));
         deleteItem.setMnemonic('D');
         deleteItem.setText("Delete");
-        deleteItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        deleteItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 deleteItemActionPerformed(evt);
             }
         });
@@ -521,10 +492,8 @@ public class MainWindow extends javax.swing.JFrame
 
         colormapItem.setMnemonic('c');
         colormapItem.setText("Colormap Editor");
-        colormapItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        colormapItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 colormapItemActionPerformed(evt);
             }
         });
@@ -532,10 +501,8 @@ public class MainWindow extends javax.swing.JFrame
 
         preferencesEditMenuItem.setMnemonic('p');
         preferencesEditMenuItem.setText("Preferences");
-        preferencesEditMenuItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        preferencesEditMenuItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 preferencesEditMenuItemActionPerformed(evt);
             }
         });
@@ -550,10 +517,8 @@ public class MainWindow extends javax.swing.JFrame
         interruptItem.setMnemonic('i');
         interruptItem.setText("Interrupt"); // NOI18N
         interruptItem.setEnabled(false);
-        interruptItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        interruptItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 interruptItemActionPerformed(evt);
             }
         });
@@ -561,20 +526,16 @@ public class MainWindow extends javax.swing.JFrame
 
         clearStateItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, java.awt.event.InputEvent.SHIFT_MASK));
         clearStateItem.setText("Clear state");
-        clearStateItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        clearStateItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 clearStateItemActionPerformed(evt);
             }
         });
         actionMenu.add(clearStateItem);
 
         oopsItem.setText("Ooops!");
-        oopsItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        oopsItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 oopsItemActionPerformed(evt);
             }
         });
@@ -593,10 +554,8 @@ public class MainWindow extends javax.swing.JFrame
         viewWorkspaceItem.setMnemonic('w');
         viewWorkspaceItem.setSelected(true);
         viewWorkspaceItem.setText("Workspace");
-        viewWorkspaceItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        viewWorkspaceItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 viewWorkspaceItemActionPerformed(evt);
             }
         });
@@ -605,10 +564,8 @@ public class MainWindow extends javax.swing.JFrame
         viewLibrariesItem.setMnemonic('l');
         viewLibrariesItem.setSelected(true);
         viewLibrariesItem.setText("Libraries");
-        viewLibrariesItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        viewLibrariesItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 viewLibrariesItemActionPerformed(evt);
             }
         });
@@ -617,10 +574,8 @@ public class MainWindow extends javax.swing.JFrame
         viewUIItem.setMnemonic('u');
         viewUIItem.setSelected(true);
         viewUIItem.setText("UI");
-        viewUIItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        viewUIItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 viewUIItemActionPerformed(evt);
             }
         });
@@ -644,10 +599,8 @@ public class MainWindow extends javax.swing.JFrame
         helpMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F1, 0));
         helpMenuItem.setMnemonic('h');
         helpMenuItem.setText("Help contents");
-        helpMenuItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        helpMenuItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 helpMenuItemActionPerformed(evt);
             }
         });
@@ -656,20 +609,16 @@ public class MainWindow extends javax.swing.JFrame
 
         aboutItem.setMnemonic('a');
         aboutItem.setText("About"); // NOI18N
-        aboutItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        aboutItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 aboutItemActionPerformed(evt);
             }
         });
         helpMenu.add(aboutItem);
 
         startPageMenuItem.setText("Start Page");
-        startPageMenuItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        startPageMenuItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 startPageMenuItemActionPerformed(evt);
             }
         });
@@ -677,10 +626,8 @@ public class MainWindow extends javax.swing.JFrame
 
         showLogMenuItem.setMnemonic('l');
         showLogMenuItem.setText("Show log");
-        showLogMenuItem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        showLogMenuItem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 showLogMenuItemActionPerformed(evt);
             }
         });
@@ -897,14 +844,32 @@ public class MainWindow extends javax.swing.JFrame
     /**
      * Sets status panel label text and icon.
      *
+     * @param text label text to set or empty string to remove text
      * @param icon icon to set or null to remove icon
      */
     private void statusPanelLabelSet(String text, Icon icon)
     {
-        statusPanelLabel.setText(text);
-        statusPanelLabel.setIcon(icon);
+        statusPanelLabelSet(text, icon, null);
     }
 
+    /**
+     * Sets status panel label text, icon, and color.
+     *
+     * @param text label text to set or empty string to remove text
+     * @param icon icon to set or null to remove icon
+     * @param bgColor background color to set or null to remove color
+     */
+    private void statusPanelLabelSet(String text, Icon icon, Color bgColor)
+    {
+        if(fallbackStatusPanelColor == null)
+            fallbackStatusPanelColor = statusPanelLabel.getBackground();
+        statusPanelLabel.setText(text);
+        statusPanelLabel.setIcon(icon);
+        statusPanelLabel.setBackground(bgColor!=null?bgColor:fallbackStatusPanelColor);
+    }
+    
+    private Color fallbackStatusPanelColor = null;
+    
     public static InfoFrame getInfoFrame()
     {
         return infoFrame;

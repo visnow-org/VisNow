@@ -93,7 +93,13 @@ public class UserMessagePanel extends javax.swing.JPanel implements UserMessageL
     private int lastScrollPosition = 0;
     //widely used user table model
     DefaultTableModel tableModel;
-
+    
+    public static final Color MESSAGE_PANEL_COLOR_ERROR = new Color(200,118,118);
+    public static final Color MESSAGE_PANEL_COLOR_ERROR_DIM = new Color(220,158,158);
+    public static final Color MESSAGE_PANEL_COLOR_WARNING = new Color(200,200,118);
+    public static final Color MESSAGE_PANEL_COLOR_WARNING_DIM = new Color(220,220,158);
+    
+    
     public UserMessagePanel()
     {
         initComponents();
@@ -161,7 +167,7 @@ public class UserMessagePanel extends javax.swing.JPanel implements UserMessageL
             }
         });
 
-        userMessageTable.setForeground(new java.awt.Color(102, 102, 102));
+        userMessageTable.setForeground(new java.awt.Color(51, 51, 51));
         userMessageTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -201,6 +207,7 @@ public class UserMessagePanel extends javax.swing.JPanel implements UserMessageL
 
         customSizePanel1.setLayout(new java.awt.GridBagLayout());
 
+        userInfoMessageLabel.setForeground(new java.awt.Color(51, 51, 51));
         userInfoMessageLabel.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         userInfoMessageLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
         userInfoMessageLabel.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
@@ -392,8 +399,15 @@ public class UserMessagePanel extends javax.swing.JPanel implements UserMessageL
                 super.getTableCellRendererComponent(table, stringValue, isSelected, hasFocus, row, column);
 
                 //TODO: preinit colors + create color for selected
-                if (!isSelected)
-                    setBackground(row % 2 == 0 ? new Color(0xf7f7f7) : new Color(0xeeeeee));
+                if (!isSelected) {
+                    if (rowObject.getLevel() == Level.ERROR)
+                        setBackground(row % 2 == 0 ? MESSAGE_PANEL_COLOR_ERROR_DIM : MESSAGE_PANEL_COLOR_ERROR);
+                    else if (rowObject.getLevel() == Level.WARNING)
+                        setBackground(row % 2 == 0 ? MESSAGE_PANEL_COLOR_WARNING_DIM : MESSAGE_PANEL_COLOR_WARNING);
+                    else
+                        setBackground(row % 2 == 0 ? new Color(0xf7f7f7) : new Color(0xeeeeee));                        
+                }
+                
                 //TODO: common padding
                 //inner padding
                 setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
