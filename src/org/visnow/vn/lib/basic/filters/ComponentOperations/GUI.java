@@ -995,6 +995,7 @@ public class GUI extends javax.swing.JPanel
 
         indexComponentCB.setText("add index component");
         indexComponentCB.setToolTipText("adds integer component (node index)");
+        indexComponentCB.setEnabled(false);
         indexComponentCB.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 indexComponentCBActionPerformed(evt);
@@ -1014,6 +1015,7 @@ public class GUI extends javax.swing.JPanel
         xPanel.setLayout(new java.awt.GridBagLayout());
 
         xComponentSelector.setAddNullComponent(false);
+        xComponentSelector.setEnabled(false);
         xComponentSelector.setScalarComponentsOnly(true);
         xComponentSelector.setTitle("");
         xComponentSelector.addChangeListener(new javax.swing.event.ChangeListener() {
@@ -1042,6 +1044,7 @@ public class GUI extends javax.swing.JPanel
         yPanel.setLayout(new java.awt.GridBagLayout());
 
         yComponentSelector.setAddNullComponent(false);
+        yComponentSelector.setEnabled(false);
         yComponentSelector.setScalarComponentsOnly(true);
         yComponentSelector.setTitle("");
         yComponentSelector.addChangeListener(new javax.swing.event.ChangeListener() {
@@ -1070,6 +1073,7 @@ public class GUI extends javax.swing.JPanel
         zPanel.setLayout(new java.awt.GridBagLayout());
 
         zComponentSelector.setAddNullComponent(false);
+        zComponentSelector.setEnabled(false);
         zComponentSelector.setScalarComponentsOnly(true);
         zComponentSelector.setTitle("");
         zComponentSelector.addChangeListener(new javax.swing.event.ChangeListener() {
@@ -1119,6 +1123,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
         jPanel3.add(jLabel5, gridBagConstraints);
 
+        xScaleField.setEnabled(false);
         xScaleField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 xScaleFieldActionPerformed(evt);
@@ -1132,6 +1137,7 @@ public class GUI extends javax.swing.JPanel
         jPanel3.add(xScaleField, gridBagConstraints);
 
         xShiftField.setText("0");
+        xShiftField.setEnabled(false);
         xShiftField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 xShiftFieldActionPerformed(evt);
@@ -1143,6 +1149,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel3.add(xShiftField, gridBagConstraints);
 
+        yScaleField.setEnabled(false);
         yScaleField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 yScaleFieldActionPerformed(evt);
@@ -1179,6 +1186,7 @@ public class GUI extends javax.swing.JPanel
         jPanel3.add(jLabel8, gridBagConstraints);
 
         yShiftField.setText("0");
+        yShiftField.setEnabled(false);
         yShiftField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 yShiftFieldActionPerformed(evt);
@@ -1190,6 +1198,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel3.add(yShiftField, gridBagConstraints);
 
+        zScaleField.setEnabled(false);
         zScaleField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 zScaleFieldActionPerformed(evt);
@@ -1202,6 +1211,7 @@ public class GUI extends javax.swing.JPanel
         jPanel3.add(zScaleField, gridBagConstraints);
 
         zShiftField.setText("0");
+        zShiftField.setEnabled(false);
         zShiftField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 zShiftFieldActionPerformed(evt);
@@ -1223,6 +1233,7 @@ public class GUI extends javax.swing.JPanel
         jPanel3.add(jLabel9, gridBagConstraints);
 
         xVarShiftField.setText("0");
+        xVarShiftField.setEnabled(false);
         xVarShiftField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 xVarShiftFieldActionPerformed(evt);
@@ -1244,6 +1255,7 @@ public class GUI extends javax.swing.JPanel
         jPanel3.add(jLabel10, gridBagConstraints);
 
         yVarShiftField.setText("0");
+        yVarShiftField.setEnabled(false);
         yVarShiftField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 yVarShiftFieldActionPerformed(evt);
@@ -1264,6 +1276,7 @@ public class GUI extends javax.swing.JPanel
         jPanel3.add(jLabel11, gridBagConstraints);
 
         zVarShiftField.setText("0");
+        zVarShiftField.setEnabled(false);
         zVarShiftField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 zVarShiftFieldActionPerformed(evt);

@@ -139,19 +139,30 @@ public class VectorOperationsCore
                         inField.getComponent(component.getScalarComponentNames()[i]) != null)
                         vlen += 1;
                 TimeData[] inTimeData = new TimeData[vlen];
+                String[] inUnits = new String[vlen];
                 for (int i = 0; i < component.getScalarComponentNames().length; i++) 
                     if (component.getScalarComponentNames()[i] != null && 
-                        inField.getComponent(component.getScalarComponentNames()[i]) != null)
+                        inField.getComponent(component.getScalarComponentNames()[i]) != null) {
                         inTimeData[i] = inField.getComponent(component.getScalarComponentNames()[i]).getTimeData(); 
+                        inUnits[i] = inField.getComponent(component.getScalarComponentNames()[i]).getUnit();
+                    }
                 TimeData data = combineVectorData(inTimeData);
-                outField.addComponent(DataArray.create(data, vlen, component.getName()));
+                String outUnit = "1";
+                boolean inUnitsEqual = true;
+                for (int i = 1; i < inUnits.length; i++) {
+                    if(!inUnits[i].equals(inUnits[0]))
+                        inUnitsEqual = false;
+                }
+                if(inUnitsEqual)
+                    outUnit = inUnits[0];
+                outField.addComponent(DataArray.create(data, vlen, component.getName(), outUnit, null));
                 if (component.isComputeNorm()) {
                     TimeData norms = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
                     if (params.get(FIX3D))
                         vlen = Math.max(vlen, 3);
                     for (int i = 0; i < data.getNSteps(); i++)
                         norms.setValue(LargeArrayMath.vectorNorms(data.getValues().get(i), vlen), data.getTime(i));
-                    outField.addComponent(DataArray.create(norms, 1, component.getName() + "_norm"));
+                    outField.addComponent(DataArray.create(norms, 1, component.getName() + "_norm", inUnitsEqual?outUnit:"1", null));
                 }
             }
         }
@@ -165,7 +176,7 @@ public class VectorOperationsCore
                         TimeData norms = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
                         for (int j = 0; j < data.getNSteps(); j++)
                             norms.setValue(LargeArrayMath.vectorNorms(data.getValues().get(j), vLen), data.getTime(i));
-                        outField.addComponent(DataArray.create(norms, 1, inField.getComponent(i).getName() + "_norm"));
+                        outField.addComponent(DataArray.create(norms, 1, inField.getComponent(i).getName() + "_norm", inField.getComponent(i).getUnit(), null));
                     }
                     l += 1;
                 }
@@ -202,7 +213,7 @@ public class VectorOperationsCore
                             float[] cmp = new float[(int) inField.getNNodes()];
                             for (int k = 0, l = j; k < cmp.length; k++, l += vlen)
                                 cmp[k] = data[l];
-                            outField.addComponent(DataArray.create(cmp, 1, inField.getComponent(i).getName() + "_" + j));
+                            outField.addComponent(DataArray.create(cmp, 1, inField.getComponent(i).getName() + "_" + j, inField.getComponent(i).getUnit(), null));
                         }
                     }
                     iv += 1;
