@@ -45,9 +45,12 @@
 package org.visnow.vn.gui.widgets;
 
 
+import java.awt.Font;
 import java.io.File;
 import java.io.FileReader;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
+import javax.swing.ListCellRenderer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.Element;
@@ -89,6 +92,12 @@ public class EditorPanel extends javax.swing.JPanel
     {
         initComponents();
         editPane.getDocument().addDocumentListener(new MyDocumentListener());
+        
+       
+
+        int h = editPane.getFontMetrics(editPane.getFont()).getHeight();
+        System.out.println("h="+h);
+        linesList.setFixedCellHeight(h);
     }
 
     /**
@@ -98,43 +107,37 @@ public class EditorPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         scrollPane = new javax.swing.JScrollPane();
         jPanel1 = new javax.swing.JPanel();
-        editPane = new javax.swing.JTextPane();
         linesList = new javax.swing.JList<>();
+        editPane = new javax.swing.JTextPane();
 
         setLayout(new java.awt.BorderLayout());
 
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
-        editPane.setFont(new java.awt.Font("DialogInput", 0, 14)); // NOI18N
+        linesList.setBackground(new java.awt.Color(200, 200, 200));
+        linesList.setModel(new javax.swing.AbstractListModel<String>() {
+            String[] strings = { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" };
+            public int getSize() { return strings.length; }
+            public String getElementAt(int i) { return strings[i]; }
+        });
+        linesList.setSelectionBackground(new java.awt.Color(255, 51, 51));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new java.awt.Insets(3, 0, 0, 0);
+        jPanel1.add(linesList, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 0.6;
         jPanel1.add(editPane, gridBagConstraints);
-
-        linesList.setBackground(new java.awt.Color(200, 200, 200));
-        linesList.setFont(new java.awt.Font("DialogInput", 1, 14)); // NOI18N
-        linesList.setModel(new javax.swing.AbstractListModel<String>()
-        {
-            String[] strings = { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" };
-            public int getSize() { return strings.length; }
-            public String getElementAt(int i) { return strings[i]; }
-        });
-        linesList.setFixedCellHeight(17);
-        linesList.setSelectionBackground(new java.awt.Color(255, 51, 51));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.insets = new java.awt.Insets(2, 0, 0, 0);
-        jPanel1.add(linesList, gridBagConstraints);
 
         scrollPane.setViewportView(jPanel1);
 
