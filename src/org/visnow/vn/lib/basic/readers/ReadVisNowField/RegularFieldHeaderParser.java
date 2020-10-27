@@ -59,6 +59,7 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.utils.MatrixMath;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
 import org.visnow.vn.lib.utils.io.VNIOException;
 /**
  *
@@ -305,7 +306,7 @@ public class RegularFieldHeaderParser extends HeaderParser
     }
 
     @Override
-    protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
+    protected FilePartSchema parseFileSectionEntry(FileType fileType, Vector<String[]> tokens)
             throws VNIOException
     {
         int stride = -1;
@@ -348,10 +349,10 @@ public class RegularFieldHeaderParser extends HeaderParser
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
             secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, null,
-                            (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
+                            fileType.isBinary());
         else
             secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, vlens,
-                            (fileType == DataFileSchema.BINARY || fileType == DataFileSchema.BIG_ENDIAN || fileType == DataFileSchema.LITTLE_ENDIAN));
+                            fileType.isBinary());
         if (tile != null)
             secSchema.setTile(tile);
         return secSchema;

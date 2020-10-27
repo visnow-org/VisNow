@@ -66,6 +66,7 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
@@ -79,7 +80,7 @@ public class FileSectionReader
     protected Field outField = null;
     protected RegularField regularField = null;
     protected FileSectionSchema sectionSchema = null;
-    protected int fileType;
+    protected FileType fileType;
     protected float time = 0;
     protected LineNumberReader reader = null;
     protected ImageInputStream inStream = null;
@@ -95,7 +96,7 @@ public class FileSectionReader
     protected String entrySeparator = null;
 
     public FileSectionReader(Field outField, FieldIOSchema schema,
-                             LineNumberReader reader, ImageInputStream inStream, Scanner scanner, int fileType, String filePath)
+                             LineNumberReader reader, ImageInputStream inStream, Scanner scanner, FileType fileType, String filePath)
     {
         this.outField = outField;
         if (outField instanceof RegularField)
@@ -147,20 +148,20 @@ public class FileSectionReader
             throws VNIOException
     {
         switch (fileType) {
-            case DataFileSchema.BIG_ENDIAN:
-            case DataFileSchema.LITTLE_ENDIAN:
+            case BINARY_BIG_ENDIAN:
+            case BINARY_LITTLE_ENDIAN:
                 if (ReadBinarySectionData.readSectionData(model, inStream, filePath) > 0)
                     return 2;
                 break;
-            case DataFileSchema.ASCII:
+            case ASCII_CONTINUOUS:
                 if (ReadASCIIContinuousSectionData.readSectionData(model, scanner, filePath, decimalSeparator, entrySeparator) > 0)
                     return 2;
                 break;
-            case DataFileSchema.COLUMN:
+            case ASCII_COLUMN:
                 if (ReadASCIIColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator, entrySeparator) > 0)
                     return 2;
                 break;
-            case DataFileSchema.FIXED_COLUMN:
+            case ASCII_FIXED_COLUMN:
                 if (ReadASCIIFixedColumnSectionData.readSectionData(model, reader, filePath, decimalSeparator) > 0)
                     return 2;
         }

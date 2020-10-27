@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
@@ -51,28 +51,14 @@ import java.util.Vector;
 public class DataFileSchema
 {
 
-    public static final int BINARY = 3;
-    public static final int BIG_ENDIAN = 1;
-    public static final int LITTLE_ENDIAN = 2;
-    public static final int ASCII = 4;
-    public static final int COLUMN = 5;
-    public static final int FIXED_COLUMN = 6;
-
-    public static final String[] fileTypes = new String[]{"",
-                                                          "binary big endian",
-                                                          "binary little endian",
-                                                          "binary",
-                                                          "ascii",
-                                                          "column ascii",
-                                                          "fixed column ascii"};
     protected String name;
-    protected int type;
-    private String decimalSeparator;
-    private String entrySeparator;
-    protected Vector<FilePartSchema> sections = new Vector<FilePartSchema>();
+    protected FileType type;
+    private final String decimalSeparator;
+    private final String entrySeparator;
+    protected Vector<FilePartSchema> sections = new Vector<>();
     protected int lastRead = -1;
 
-    public DataFileSchema(String name, int type, String decimalSeparator, String entrySeparator)
+    public DataFileSchema(String name, FileType type, String decimalSeparator, String entrySeparator)
     {
         this.name = name;
         this.type = type;
@@ -117,15 +103,10 @@ public class DataFileSchema
     @Override
     public String toString()
     {
-        String typeName = fileTypes[type];
-        if (type == BIG_ENDIAN || type == LITTLE_ENDIAN)
-            return typeName + " file " + name;
-        else {
-            if (decimalSeparator != null)
-                return typeName + " file " + name + " decimal separator = " + decimalSeparator;
-            else
-                return typeName + " file " + name;
-        }
+        String typeName = type.toString();
+        if (type.isAscii() && decimalSeparator != null)
+            return typeName + " file " + name + " decimal separator = " + decimalSeparator;
+        return typeName + " file " + name;
     }
 
     public String[] getDescription()
@@ -135,13 +116,13 @@ public class DataFileSchema
         int k = 1;
         for (int i = 0; i < sections.size(); i++)
             if (sections.get(i) instanceof FileSectionSchema) {
-                desc[k] = sections.get(i).toString(type == BIG_ENDIAN || type == LITTLE_ENDIAN);
+                desc[k] = sections.get(i).toString(type.isBinary());
                 k += 1;
             } else if (sections.get(i) instanceof SkipSchema) {
                 desc[k] = sections.get(i).toString();
                 k += 1;
             } else {
-                String[] tStepDesc = ((TimestepSchema) sections.get(i)).getDescription(type == BIG_ENDIAN || type == LITTLE_ENDIAN);
+                String[] tStepDesc = ((TimestepSchema) sections.get(i)).getDescription(type.isBinary());
                 for (int j = 0; j < tStepDesc.length; j++, k++)
                     desc[k] = tStepDesc[j];
             }
@@ -155,7 +136,7 @@ public class DataFileSchema
      *
      * @return the value of type
      */
-    public int getType()
+    public FileType getType()
     {
         return type;
     }
@@ -165,7 +146,7 @@ public class DataFileSchema
      *
      * @param type new value of type
      */
-    public void setType(int type)
+    public void setType(FileType type)
     {
         this.type = type;
     }

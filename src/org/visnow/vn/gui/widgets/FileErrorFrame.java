@@ -210,12 +210,12 @@ public class FileErrorFrame extends javax.swing.JFrame
     {//GEN-HEADEREND:event_editButtonActionPerformed
         try
         {
-            if (fname != null && !fname.isEmpty()) {
+            if (fname != null && !fname.isEmpty() && lineNumber >= 0) {
                 PrintWriter w = new PrintWriter(fname);
                 w.print(badFilePanel.getText());
                 w.close();
             }
-            if (vnfName != null && !vnfName.isEmpty()) {
+            if (vnfName != null && !vnfName.isEmpty() && vnfLineNumber >= 0) {
                 PrintWriter w = new PrintWriter(vnfName);
                 w.print(vnfFilePanel.getText());
                 w.close();
