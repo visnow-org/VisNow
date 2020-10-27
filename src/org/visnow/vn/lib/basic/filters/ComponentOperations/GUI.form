@@ -547,11 +547,9 @@
                       <SubComponents>
                         <Component class="javax.swing.JCheckBox" name="indexComponentCB">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="add index component"/>
                             <Property name="toolTipText" type="java.lang.String" value="adds integer component (node index)"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="indexComponentCBActionPerformed"/>
@@ -566,9 +564,7 @@
                           <Properties>
                             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                                <TitledBorder title="x coordinate component">
-                                  <Font PropertyName="font" name="Dialog" size="10" style="0"/>
-                                </TitledBorder>
+                                <TitledBorder title="x coordinate component"/>
                               </Border>
                             </Property>
                           </Properties>
@@ -583,6 +579,7 @@
                             <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="xComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
+                                <Property name="enabled" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
                                 <Property name="title" type="java.lang.String" value=""/>
                               </Properties>
@@ -601,9 +598,7 @@
                           <Properties>
                             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                                <TitledBorder title="y coordinate component">
-                                  <Font PropertyName="font" name="Dialog" size="10" style="0"/>
-                                </TitledBorder>
+                                <TitledBorder title="y coordinate component"/>
                               </Border>
                             </Property>
                           </Properties>
@@ -618,6 +613,7 @@
                             <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="yComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
+                                <Property name="enabled" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
                                 <Property name="title" type="java.lang.String" value=""/>
                               </Properties>
@@ -636,9 +632,7 @@
                           <Properties>
                             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                                <TitledBorder title="z coordinate component">
-                                  <Font PropertyName="font" name="Dialog" size="10" style="0"/>
-                                </TitledBorder>
+                                <TitledBorder title="z coordinate component"/>
                               </Border>
                             </Property>
                           </Properties>
@@ -653,6 +647,7 @@
                             <Component class="org.visnow.vn.lib.gui.DataComponentSelector" name="zComponentSelector">
                               <Properties>
                                 <Property name="addNullComponent" type="boolean" value="false"/>
+                                <Property name="enabled" type="boolean" value="false"/>
                                 <Property name="scalarComponentsOnly" type="boolean" value="true"/>
                                 <Property name="title" type="java.lang.String" value=""/>
                               </Properties>
@@ -669,9 +664,6 @@
                         </Container>
                         <Component class="javax.swing.JLabel" name="jLabel3">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="y variable shift"/>
                           </Properties>
                           <Constraints>
@@ -682,9 +674,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel4">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="x scale"/>
                           </Properties>
                           <Constraints>
@@ -695,9 +684,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel5">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="x coord shift"/>
                           </Properties>
                           <Constraints>
@@ -707,6 +693,9 @@
                           </Constraints>
                         </Component>
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xScaleField">
+                          <Properties>
+                            <Property name="enabled" type="boolean" value="false"/>
+                          </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="xScaleFieldActionPerformed"/>
                           </Events>
@@ -719,6 +708,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="xShiftFieldActionPerformed"/>
@@ -730,6 +720,9 @@
                           </Constraints>
                         </Component>
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yScaleField">
+                          <Properties>
+                            <Property name="enabled" type="boolean" value="false"/>
+                          </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="yScaleFieldActionPerformed"/>
                           </Events>
@@ -741,9 +734,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel6">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="y coord shift"/>
                           </Properties>
                           <Constraints>
@@ -754,9 +744,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel7">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="z variable shift"/>
                           </Properties>
                           <Constraints>
@@ -767,9 +754,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel8">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="z coord shift"/>
                           </Properties>
                           <Constraints>
@@ -781,6 +765,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="yShiftFieldActionPerformed"/>
@@ -792,6 +777,9 @@
                           </Constraints>
                         </Component>
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zScaleField">
+                          <Properties>
+                            <Property name="enabled" type="boolean" value="false"/>
+                          </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="zScaleFieldActionPerformed"/>
                           </Events>
@@ -804,6 +792,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="zShiftFieldActionPerformed"/>
@@ -816,9 +805,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel9">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="x variable shift"/>
                           </Properties>
                           <Constraints>
@@ -830,6 +816,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="xVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="xVarShiftFieldActionPerformed"/>
@@ -842,9 +829,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel10">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="y scale"/>
                           </Properties>
                           <Constraints>
@@ -856,6 +840,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="yVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="yVarShiftFieldActionPerformed"/>
@@ -868,9 +853,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel11">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Dialog" size="10" style="0"/>
-                            </Property>
                             <Property name="text" type="java.lang.String" value="z scale"/>
                           </Properties>
                           <Constraints>
@@ -882,6 +864,7 @@
                         <Component class="org.visnow.vn.gui.components.FloatFormattedTextField" name="zVarShiftField">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="0"/>
+                            <Property name="enabled" type="boolean" value="false"/>
                           </Properties>
                           <Events>
                             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="zVarShiftFieldActionPerformed"/>

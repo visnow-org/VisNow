@@ -493,7 +493,6 @@ public class RegularField3DGeometry extends RegularFieldGeometry
             for (int i = 0; i < dims[0]; i++, l += s) 
                 for (int j = 0; j < 3; j++, k++)
                     boxVerts[k] = coords.getFloat(l + j);
-            System.out.println("i1");
             l = 3L * dims[0] * (dims[1] - 1);
             for (int i = 0; i < dims[0]; i++, l += s) 
                 for (int j = 0; j < 3; j++, k++)

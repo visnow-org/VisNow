@@ -72,8 +72,7 @@ public class WeightUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         weightSlider = new org.visnow.vn.gui.widgets.FloatSlider();
@@ -83,16 +82,14 @@ public class WeightUI extends javax.swing.JPanel
         setPreferredSize(new java.awt.Dimension(200, 60));
         setLayout(new java.awt.GridBagLayout());
 
-        weightSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "weight", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 10))); // NOI18N
+        weightSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("weight"));
         weightSlider.setMax(2.0F);
         weightSlider.setMin(-2.0F);
         weightSlider.setName("weightSlider"); // NOI18N
         weightSlider.setShowingFields(false);
         weightSlider.setVal(1.0F);
-        weightSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        weightSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 weightSliderStateChanged(evt);
             }
         });
@@ -111,10 +108,8 @@ public class WeightUI extends javax.swing.JPanel
         resetButton.setMinimumSize(new java.awt.Dimension(18, 18));
         resetButton.setName("resetButton"); // NOI18N
         resetButton.setPreferredSize(new java.awt.Dimension(18, 18));
-        resetButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        resetButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 resetButtonActionPerformed(evt);
             }
         });
@@ -154,7 +149,7 @@ public class WeightUI extends javax.swing.JPanel
     public void setWeightIndex(int n)
     {
         this.weightIndex = n;
-        weightSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Level " + n + " weight", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 10)));
+        weightSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Level " + n + " weight"));
     }
 
     public void updateGUI(ParameterProxy p)
