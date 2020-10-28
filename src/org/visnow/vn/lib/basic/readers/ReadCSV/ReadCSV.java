@@ -141,24 +141,24 @@ public class ReadCSV extends OutFieldVisualizationModule
                         outRegularField = CsvFieldReader.readCsvField1D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(HAS_HEADER_LINE), p.get(ACTIONS_1D), p.get(COLUMN_SELECTION), p.get(TIMEDATA_COLUMN_INDEX));
                     } else {
                         outRegularField = CsvFieldReader.readCsvField2D(p.get(ReadCSVShared.FILENAME), p.get(FIELD_DELIMITER), p.get(ACTIONS_1D).length, p.get(NUMBER_OF_ROWS_TO_SKIP), p.get(NUMBER_OF_COLUMNS_TO_SKIP), p.get(ACTION_2D));
-                        String[] selectedRow = CsvFieldReader.readSelectedRow(p.get(FILENAME), p.get(FIELD_DELIMITER), p.get(ROW_LABELS_INDEX));
+                        String[] selectedRow = CsvFieldReader.readSelectedRow(p.get(FILENAME), p.get(FIELD_DELIMITER), p.get(COLUMN_LABELS_INDEX));
                         if (selectedRow != null) {
                             long[] dims = new long[]{selectedRow.length - p.get(NUMBER_OF_COLUMNS_TO_SKIP)};
-                            rowLabels = new RegularField(dims);
-                            DataArray da = DataArray.create(Arrays.copyOfRange(selectedRow, p.get(NUMBER_OF_COLUMNS_TO_SKIP), selectedRow.length), 1, "rowLabels");
-                            rowLabels.addComponent(da);
+                            columnLabels = new RegularField(dims);
+                            DataArray da = DataArray.create(Arrays.copyOfRange(selectedRow, p.get(NUMBER_OF_COLUMNS_TO_SKIP), selectedRow.length), 1, "columnLabels");
+                            columnLabels.addComponent(da);
                         }
-                        String[] selectedColumn = CsvFieldReader.readSelectedColumn(p.get(FILENAME), p.get(FIELD_DELIMITER), p.get(COLUMN_LABELS_INDEX));
+                        String[] selectedColumn = CsvFieldReader.readSelectedColumn(p.get(FILENAME), p.get(FIELD_DELIMITER), p.get(ROW_LABELS_INDEX));
                         if (selectedColumn != null) {
                             long[] dims = new long[]{selectedColumn.length - p.get(NUMBER_OF_ROWS_TO_SKIP)};
-                            columnLabels = new RegularField(dims);
-                            DataArray da = DataArray.create(Arrays.copyOfRange(selectedColumn, p.get(NUMBER_OF_ROWS_TO_SKIP), selectedColumn.length), 1, "columnLabels");
-                            columnLabels.addComponent(da);
-                            float[][] affine = columnLabels.getAffine();
+                            rowLabels = new RegularField(dims);
+                            DataArray da = DataArray.create(Arrays.copyOfRange(selectedColumn, p.get(NUMBER_OF_ROWS_TO_SKIP), selectedColumn.length), 1, "rowLabels");
+                            rowLabels.addComponent(da);
+                            float[][] affine = rowLabels.getAffine();
                             affine[0][0] = 0;
                             affine[0][1] = 1;
                             affine[0][2] = 0;
-                            columnLabels.setAffine(affine);
+                            rowLabels.setAffine(affine);
                         }
                     }
                 } catch (Exception ex) {
