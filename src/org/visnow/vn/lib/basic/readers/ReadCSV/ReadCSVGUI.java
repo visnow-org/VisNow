@@ -227,15 +227,15 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         parameters.set(FILENAME, filePathTF.getText());
         parameters.set(FIELD_DELIMITER, delimiterTF.getText());
-        parameters.set(NUMBER_OF_ROWS_TO_SKIP, parseNonnegativeInteger(rowsToSkipTF.getText()));
-        parameters.set(NUMBER_OF_COLUMNS_TO_SKIP, parseNonnegativeInteger(columnsToSkipTF.getText()));
+        parameters.set(NUMBER_OF_ROWS_TO_SKIP, parseNonnegativeInteger(rowsToSkipTF));
+        parameters.set(NUMBER_OF_COLUMNS_TO_SKIP, parseNonnegativeInteger(columnsToSkipTF));
          parameters.set(HAS_HEADER_LINE, headerCB.isSelected());
         // HEADER_NAMES and FIRST_ROW are set in readFirstTwoRowsAndUpdateGUI()
         parameters.set(MODE_1D, jTabbedPane1.getSelectedIndex() == 0);
         parameters.set(ACTIONS_1D, actions);
         parameters.set(ACTION_2D, ReadCSVShared.ACTION_CODES[action_2DCB.getSelectedIndex()]);
-        parameters.set(ROW_LABELS_INDEX, parseNonnegativeInteger(rowLabelsIndexTF.getText()));
-        parameters.set(COLUMN_LABELS_INDEX, parseNonnegativeInteger(columnLabelsIndexTF.getText()));
+        parameters.set(ROW_LABELS_INDEX, parseNonnegativeInteger(rowLabelsIndexTF));
+        parameters.set(COLUMN_LABELS_INDEX, parseNonnegativeInteger(columnLabelsIndexTF));
         parameters.set(COLUMN_SELECTION, columnSelection);
         parameters.set(TIMEDATA_COLUMN_INDEX, timedataColumnIndex);
         parameters.setParameterActive(true);
@@ -306,7 +306,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     private void readFirstTwoRowsAndUpdateGUI()
     {
-        List<String[]> firstTwoRows = CsvFieldReader.readFirstTwoRows(filePathTF.getText(), autoCB.isSelected() ? null : delimiterTF.getText(), parseNonnegativeInteger(rowsToSkipTF.getText()), headerCB.isSelected());
+        List<String[]> firstTwoRows = CsvFieldReader.readFirstTwoRows(filePathTF.getText(), autoCB.isSelected() ? null : delimiterTF.getText(), parseNonnegativeInteger(rowsToSkipTF), headerCB.isSelected());
         if (firstTwoRows != null) {
             parameters.setParameterActive(false);
             parameters.set(FILENAME, filePathTF.getText());
@@ -892,15 +892,17 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_autoCBActionPerformed
 
-    private int parseNonnegativeInteger(String text)
+    private int parseNonnegativeInteger(TextField tf)
     {
         int n;
         try {
-            n = Integer.parseInt(text);
+            n = Integer.parseInt(tf.getText());
         } catch (NumberFormatException ex) {
+            tf.setText("0");
             n = 0;
         }
         if (n < 0) {
+            tf.setText("0");
             n = 0;
         }
         return n;
@@ -909,7 +911,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
     private void rowsToSkipTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rowsToSkipTFUserChangeAction
     {//GEN-HEADEREND:event_rowsToSkipTFUserChangeAction
         parameters.setParameterActive(false);
-        parameters.set(NUMBER_OF_ROWS_TO_SKIP, parseNonnegativeInteger(rowsToSkipTF.getText()));
+        parameters.set(NUMBER_OF_ROWS_TO_SKIP, parseNonnegativeInteger(rowsToSkipTF));
         parameters.setParameterActive(true);
         readFirstTwoRowsAndUpdateGUI();
     }//GEN-LAST:event_rowsToSkipTFUserChangeAction
@@ -923,7 +925,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_columnsToSkipTFUserChangeAction
 
         parameters.setParameterActive(false);
-        parameters.set(NUMBER_OF_COLUMNS_TO_SKIP, parseNonnegativeInteger(columnsToSkipTF.getText()));
+        parameters.set(NUMBER_OF_COLUMNS_TO_SKIP, parseNonnegativeInteger(columnsToSkipTF));
         parameters.setParameterActive(true);
     }//GEN-LAST:event_columnsToSkipTFUserChangeAction
 
@@ -936,7 +938,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_rowLabelsIndexTFUserChangeAction
         
         parameters.setParameterActive(false);
-        parameters.set(ROW_LABELS_INDEX, parseNonnegativeInteger(rowLabelsIndexTF.getText()));
+        parameters.set(ROW_LABELS_INDEX, parseNonnegativeInteger(rowLabelsIndexTF));
         parameters.setParameterActive(true);
         runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_rowLabelsIndexTFUserChangeAction
@@ -950,7 +952,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_columnLabelsIndexTFUserChangeAction
 
         parameters.setParameterActive(false);
-        parameters.set(COLUMN_LABELS_INDEX, parseNonnegativeInteger(columnLabelsIndexTF.getText()));
+        parameters.set(COLUMN_LABELS_INDEX, parseNonnegativeInteger(columnLabelsIndexTF));
         parameters.setParameterActive(true);
         runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_columnLabelsIndexTFUserChangeAction
