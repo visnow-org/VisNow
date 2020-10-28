@@ -111,7 +111,7 @@ public class FileSectionReader
     public void setSectionSchema(FileSectionSchema sectionSchema, float time, String decimalSeparator, String entrySeparator) throws VNIOException
     {
         this.sectionSchema = sectionSchema;
-        model = new SectionModel(sectionSchema, outField, time);
+        model = new SectionModel(sectionSchema, outField, time, fileType);
         tileBds = sectionSchema.getTile();
         this.time = time;
         if (decimalSeparator != null) {
