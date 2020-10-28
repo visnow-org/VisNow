@@ -96,7 +96,6 @@ public class ReadCSV extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
-            new Parameter<>(AUTO_FIELD_DELIMITER, true),
             new Parameter<>(FIELD_DELIMITER, ","),
             new Parameter<>(NUMBER_OF_ROWS_TO_SKIP, 0),
             new Parameter<>(NUMBER_OF_COLUMNS_TO_SKIP, 0),
@@ -117,7 +116,7 @@ public class ReadCSV extends OutFieldVisualizationModule
     @Override
     protected void notifySwingGUIs(org.visnow.vn.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
-        computeUI.updateGUI(clonedParameterProxy);
+        computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
     }
 
     @Override

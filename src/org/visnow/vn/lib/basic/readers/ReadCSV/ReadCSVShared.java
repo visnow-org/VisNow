@@ -71,8 +71,6 @@ public class ReadCSVShared
 
     static final ParameterName<String> FILENAME = new ParameterName("File name");
 
-    static final ParameterName<Boolean> AUTO_FIELD_DELIMITER = new ParameterName("Auto field delimiter");
-
     static final ParameterName<String> FIELD_DELIMITER = new ParameterName("Field delimiter");
 
     static final ParameterName<Integer> NUMBER_OF_ROWS_TO_SKIP = new ParameterName("Number of rows to skip");
