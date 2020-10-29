@@ -53,7 +53,6 @@ import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.error.Displayer;
 import org.visnow.vn.engine.exception.VNException;
 import org.visnow.vn.engine.exception.VNSystemException;
-import org.visnow.vn.help.whatnew.WhatNewFrame;
 import org.visnow.vn.system.config.PreferencesWindow;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.UIIconLoader;
@@ -75,7 +74,6 @@ public class MainWindow extends javax.swing.JFrame
     protected ApplicationsPanel applicationsPanel;
     protected MainMenu menu;
     protected PreferencesWindow preferencesWindow;
-    protected WhatNewFrame whatNewFrame;
     protected ColorMapEditorFrame colorMapEditorFrame;
     protected static InfoFrame infoFrame = new InfoFrame();
 
