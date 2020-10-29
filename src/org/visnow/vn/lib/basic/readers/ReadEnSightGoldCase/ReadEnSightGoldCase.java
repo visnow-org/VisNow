@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase;
 
 import java.io.File;
@@ -141,7 +141,6 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
             {
                 computeUI = new GUI("EnSight Gold reader", "EnSight Gold case file",
                                     new String[]{"case", "CASE", "encas", "ENCAS"});
-                errorFrame = new FileErrorFrame();
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
             }
@@ -149,10 +148,10 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
         computeUI.setParameters(parameters);
 
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
-    {       
+    {
         return new Parameter[]{
             new Parameter<>(FILENAME, ""),
             new Parameter<>(MATERIALS_AS_SETS, true),
@@ -268,7 +267,7 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
         if (!"model:".equalsIgnoreCase(items[0]))
             return null;
         Reader reader = binary ? new BinaryReader() : new ASCIIReader();
-        outIrregularField = reader.readEnSightGoldGeometry(p, caseFile.getParent() + File.separator + items[items.length - 1], errorFrame);
+        outIrregularField = reader.readEnSightGoldGeometry(p, caseFile.getParent() + File.separator + items[items.length - 1]);
 
         partCounts = reader.getPartCounts();
         partNames = reader.getPartNames();
@@ -288,14 +287,14 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
             reader.setPartCounts(partCounts);
             reader.setPartNames(partNames);
             DataArray da = reader.readEnSightGoldVariable(p, (int) outIrregularField.getNNodes(), veclen, items[5],
-                                                caseFile.getParent() + File.separator + items[items.length - 1], errorFrame);
+                                                caseFile.getParent() + File.separator + items[items.length - 1]);
             if (da != null)
                 outIrregularField.addComponent(da);
         }
         return outIrregularField;
     }
-    
-    
+
+
     @Override
     protected void notifySwingGUIs(final org.visnow.vn.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
     {
@@ -304,7 +303,7 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
 
     public static OutputEgg[] outputEggs = null;
     IrregularField field;
-    
+
     @Override
     public void onActive() {
         Parameters p = parameters.getReadOnlyClone();

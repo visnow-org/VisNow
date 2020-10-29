@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.utils.io;
 
 import java.io.BufferedOutputStream;
@@ -46,39 +47,39 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
-import java.nio.file.FileSystemException;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.Field;
 
 /**
  * @author Piotr Wendykier ICM, University of Warsaw
  */
-public class SerializedFieldWriter extends FieldWriter
+public class SerializedFieldWriter
 {
+    private static final Logger LOGGER = Logger.getLogger(SerializedFieldWriter.class);
 
-    protected static final Logger LOGGER = Logger.getLogger(SerializedFieldWriter.class);
-
-    /**
-     * Creates a new instance of SerializedFieldWriter.
-     *
-     * @param inField   input field
-     * @param dataFile  data file
-     * @param overwrite if true, then existing data file will be overwritten
-     *
-     * @throws FileAlreadyExistsException if overwrite == false and output file already exists.
-     * @throws FileSystemException        if cannot write to output files.
-     */
-    public SerializedFieldWriter(Field inField, File dataFile, boolean overwrite) throws FileSystemException
+    public static boolean writeField(Field inField, String path, boolean overwrite)
     {
-        super(inField, null, dataFile, overwrite);
-    }
-
-    @Override
-    public boolean writeField()
-    {
-        try (BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(dataFile)); ObjectOutputStream o = new ObjectOutputStream(bout)) {
-            o.writeObject(inField);
-            o.close();
+        String baseName = FilenameUtils.removeExtension(path);
+        try {
+            File dataFile = new File(baseName + "." + "dat");
+            if (dataFile != null) {
+                if (dataFile.isDirectory()) {
+                    LOGGER.error("Expected file instead of directory.");
+                    return false;
+                }
+                if (!dataFile.getParentFile().canWrite()) {
+                    LOGGER.error("cannot write to file " + dataFile.getAbsolutePath());
+                    return false;
+                }
+                if (!overwrite && dataFile.exists()) {
+                    LOGGER.error("cannot overwrite file " + dataFile.getAbsolutePath());
+                }
+            }
+            BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(dataFile));
+            ObjectOutputStream objOut = new ObjectOutputStream(bout);
+            objOut.writeObject(inField);
+            objOut.close();
             return true;
         } catch (IOException ex) {
             return false;

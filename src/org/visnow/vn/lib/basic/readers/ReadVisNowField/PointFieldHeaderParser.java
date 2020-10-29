@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,26 +38,26 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
-import java.io.BufferedReader;
 import org.apache.log4j.Logger;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.LineNumberReader;
 import java.util.Vector;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.PointFieldIOSchema;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -66,22 +66,26 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.PointFieldIOSchema;
 public class PointFieldHeaderParser extends HeaderParser
 {
     private static final Logger LOGGER = Logger.getLogger(PointFieldHeaderParser.class);
-    
+
     String[] axesNames = new String[]{"x", "y", "z"};
 
     //   private String line = "";
     protected PointField pointField;
 
-    public PointFieldHeaderParser(LineNumberReader r, File headerFile, String fileName, FileErrorFrame errorFrame)
+    public PointFieldHeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
-        super(r, headerFile, fileName, errorFrame);
+        super(r, headerFile, fileName);
     }
-    
+
     public PointFieldIOSchema parseHeader()
+            throws VNIOException
     {
         PointFieldIOSchema schema;
         Vector<String[]> res = new Vector<>();
         String name = "";
+        long nnodes = 0;
+        String[] userData = null;
+        boolean hasMask = false;
         try {
             line = nextLine();
             ParseResult result = processLine(line, new String[]{"field", "name"},
@@ -92,25 +96,19 @@ public class PointFieldHeaderParser extends HeaderParser
                         String[] strings = res.get(i);
                         if ((strings[0].startsWith("name") || strings[0].startsWith("field")) && strings.length > 1)
                             name = strings[1];
-                        else if (strings[0].startsWith("nnodes")) {
+                        else if (strings[0].startsWith("nnodes") || strings[0].startsWith("nodes") || strings[0].startsWith("el")) {
                             if (strings.length < 2) {
-                                outputError("no nodes count specified after \"nnodes\"", fileName, r.getLineNumber(), null);
-                                return null;
+                                throw new VNIOException("no nodes count specified", fileName, r.getLineNumber());
                             }
-                            long nnodes = 0;
                             try {
                                 nnodes = Long.parseLong(strings[1]);
                             } catch (NumberFormatException e) {
-                                outputError(strings[1] + " is not integer ", fileName, r.getLineNumber(), null);
-                                return null;
+                                throw new VNIOException("node count " + strings[1] + " is not integer ", fileName, r.getLineNumber());
                             }
-                            pointField = new PointField(nnodes);
-                            pointField.setName(name);
-                        } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask")) {
-                            LogicLargeArray mask = new LogicLargeArray(pointField.getNNodes(), true);
-                            pointField.setCurrentMask(mask);
-                        } else  if (strings[0].startsWith("user:")) {
-                            String[] userData = strings[0].substring(5).split(";");
+                        } else if (strings[0].startsWith("valid") || strings[0].startsWith("mask"))
+                            hasMask = true;
+                        else  if (strings[0].startsWith("user:")) {
+                            userData = strings[0].substring(5).split(";");
                             for (int j = 0; j < userData.length; j++) {
                                 if (userData[j].startsWith("__"))
                                     try {
@@ -118,28 +116,27 @@ public class PointFieldHeaderParser extends HeaderParser
                                         userData[j] = stringsInLine[k];
                                     } catch (NumberFormatException e) {
                                     }
-
                             }
-                            pointField.setUserData(userData);
                         }
                     }
                     break;
                 case EOF:
-                    outputError("no field description line ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("no field description line ", fileName, r.getLineNumber());
                 case ERROR:
-                    outputError("bad field file ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("bad field file ", fileName, r.getLineNumber());
                 case BREAK:
-                    outputError("no field description line ", fileName, r.getLineNumber(), null);
-                    return null;
+                    throw new VNIOException("no field description line ", fileName, r.getLineNumber());
                 default:
                     break;
             }
-            if (pointField.getNNodes() < 1) {
-                outputError("no nodes count specified ", fileName, r.getLineNumber(), null);
-                return null;
-            }
+
+            if (nnodes < 1)
+                throw new VNIOException("no nodes count specified ", fileName, r.getLineNumber());
+            pointField = new PointField(nnodes);
+            pointField.setName(name);
+            if (hasMask)
+                pointField.setCurrentMask(new LogicLargeArray(pointField.getNNodes(), true));
+            pointField.setUserData(userData);
             schema = new PointFieldIOSchema(pointField, headerFile, fileName);
             line = nextLine();
             if (processLine(line, new String[]{"time"}, new String[]{"c"}, res) == ParseResult.ACCEPTED) {
@@ -164,14 +161,13 @@ public class PointFieldHeaderParser extends HeaderParser
                                     break;
                                 }
                         } catch (NumberFormatException e) {
-                            outputError("invalid extents line ", fileName, r.getLineNumber(), null);
+                            throw new VNIOException("invalid extents line ", fileName, r.getLineNumber());
                         }
                         break;
                     case EOF:
-                        outputError("no data section ", fileName, r.getLineNumber(), null);
-                        return null;
+                        throw new VNIOException("no data section ", fileName, r.getLineNumber());
                     case ERROR:
-                        break user_extent_loop;
+                        throw new VNIOException("bad keyword in user extents section ", fileName, r.getLineNumber());
                     case BREAK:
                         break user_extent_loop;
                     default:
@@ -187,14 +183,10 @@ public class PointFieldHeaderParser extends HeaderParser
             DataArray currentComponent = null;
             component_loop:
             while ((currentComponent = parseComponentEntry(line, pointField.getNNodes(),
-                                                           fileName, errorFrame, r.getLineNumber())) != null) {
+                                                           fileName, r.getLineNumber())) != null) {
                 for (int i = 0; i < tNames.size(); i++)
-                    if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
-                        outputError("duplicate component name " + currentComponent.getName() +
-                            ", only first one is valid", fileName, r.getLineNumber(), null);
-                        line = nextLine();
-                        continue component_loop;
-                    }
+                    if (currentComponent.getName().equalsIgnoreCase(tNames.get(i)))
+                        throw new VNIOException("duplicate component name " + currentComponent.getName(), fileName, r.getLineNumber());
                 tNames.add(currentComponent.getName());
                 tTypes.add(currentComponent.getType());
                 tVlens.add(currentComponent.getVectorLength());
@@ -222,21 +214,23 @@ public class PointFieldHeaderParser extends HeaderParser
             for (int i = 0; i < vlens.length; i++)
                 vlens[i] = tVlens.get(i);
             DataFileSchema dataFileSchema;
-            
+            schema.generateDataInputStatus();
+            parsedSchema = schema;
+
             file_loop:
             while ((dataFileSchema = parseFileEntry()) != null)
                 schema.addFileSchema(dataFileSchema);
             r.close();
 
         } catch (IOException e) {
-            outputError("bad header file ", fileName, r.getLineNumber(), null);
-            return null;
+            throw new VNIOException("bad header file ", fileName, r.getLineNumber());
         }
         return schema;
     }
 
     @Override
-    protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
+    protected FilePartSchema parseFileSectionEntry(FileType fileType, Vector<String[]> tokens)
+            throws VNIOException
     {
         int stride = -1;
         int[][] tile = null;
@@ -257,32 +251,10 @@ public class PointFieldHeaderParser extends HeaderParser
             stride = cOffset;
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(stride, compSchemas, null, (fileType == DataFileSchema.BINARY || 
-                                                                          fileType == DataFileSchema.BIG_ENDIAN || 
-                                                                          fileType == DataFileSchema.LITTLE_ENDIAN));
+            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, null, fileType.isBinary());
         else
-            secSchema = new FileSectionSchema(stride, compSchemas, vlens, (fileType == DataFileSchema.BINARY || 
-                                                                           fileType == DataFileSchema.BIG_ENDIAN || 
-                                                                           fileType == DataFileSchema.LITTLE_ENDIAN));
+            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, vlens, fileType.isBinary());
         return secSchema;
     }
 
-
-    public static void main(String[] args)
-    {
-        boolean[] x = new boolean[]{true,false,true,false};
-        LogicLargeArray xx = new LogicLargeArray(x);
-        System.out.println("");
-        FileErrorFrame errorFrame = new FileErrorFrame();
-        try {
-            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-            System.out.println("Enter path ");
-            String fName = br.readLine();
-            Parser parser = new Parser(fName, false, errorFrame);
-            PointFieldIOSchema schema = (PointFieldIOSchema) parser.parseFieldHeader();
-            System.out.println("" + schema);
-        } catch (IOException ex) {
-            ex.printStackTrace();
-        }
-    }
 }

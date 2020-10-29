@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 import org.visnow.jscic.CellSet;
@@ -56,9 +57,8 @@ public class BooleanArrayIOSchema extends DataElementIOSchema
 
     public BooleanArrayIOSchema(CellSet dataset, LogicLargeArray boolArray, int veclen, long nData, int coord, int offsetFrom, int offsetTo)
     {
-        super(dataset, coord, DataArrayType.FIELD_DATA_LOGIC, veclen, nData, offsetFrom, offsetTo);
+        super(dataset.getName(), dataset, coord, DataArrayType.FIELD_DATA_LOGIC, veclen, nData, offsetFrom, offsetTo);
         this.boolArray = boolArray;
-        type = DataArrayType.FIELD_DATA_LOGIC;
     }
 
     public LogicLargeArray getBoolArray()
@@ -72,7 +72,7 @@ public class BooleanArrayIOSchema extends DataElementIOSchema
         StringBuilder s = new StringBuilder("[");
         if (coord != -1)
             s.append("." + coord + " ");
-        s.append(" " + typeNames[type.getValue()]);
+        s.append(" boolean");
         s.append(" off " + offsetFrom);
         if (offsetTo != -1)
             s.append("-" + offsetTo);

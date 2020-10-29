@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,22 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Vector;
 import org.apache.log4j.Logger;
+import org.visnow.jscic.CellArray;
+import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.FieldSchema;
+import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.RegularField;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  *
@@ -54,17 +62,62 @@ import org.visnow.jscic.FieldSchema;
 public class FieldIOSchema
 {
     private static final Logger LOGGER = Logger.getLogger(FieldIOSchema.class);
-    
-    protected String headerURL;
-    protected File headerFile;
-    protected Field field = null;
-    protected Vector<DataFileSchema> fileSchemas = new Vector<DataFileSchema>();
+
+    protected final String headerURL;
+    protected final File headerFile;
+    protected final Field field;
+    protected final Vector<DataFileSchema> fileSchemas = new Vector<DataFileSchema>();
+    protected Map<String, Boolean> dataInputStatus;
 
     public FieldIOSchema(Field field, File headerFile, String headerURL)
     {
         this.field = field;
         this.headerFile = headerFile;
         this.headerURL = headerURL;
+    }
+
+    public void generateDataInputStatus()
+    {
+        dataInputStatus = new HashMap<>();
+        if (!(field instanceof RegularField) || field.hasCoords())
+            dataInputStatus.put("coords", Boolean.FALSE);
+        if (field.hasMask())
+            dataInputStatus.put("mask", Boolean.FALSE);
+        for (String componentName : field.getComponentNames())
+            dataInputStatus.put(componentName, Boolean.FALSE);
+        if (field instanceof IrregularField)
+            for (CellSet cellSet : ((IrregularField) field).getCellSets()) {
+                String cName = cellSet.getName();
+                if (cellSet.getNComponents() > 0)
+                    for (String componentName : cellSet.getComponentNames())
+                        dataInputStatus.put(cName + ":" + componentName, Boolean.FALSE);
+                for (CellArray cellArray : cellSet.getCellArrays())
+                    if (cellArray != null) {
+                        dataInputStatus.put(cName + ":" + cellArray.getType().getPluralName() + ":nodes", Boolean.FALSE);
+                        if (cellSet.getNComponents() > 0)
+                            dataInputStatus.put(cName + ":" + cellArray.getType().getPluralName() + ":indices", Boolean.FALSE);
+                    }
+            }
+    }
+
+    public void dataElementFound(String s)
+    {
+        dataInputStatus.put(s, true);
+    }
+
+    public void checkMissingData() throws VNIOException
+    {
+        String explanation = "<html>data items missing from data files:<p>";
+        StringBuilder missB = new StringBuilder(explanation);
+        boolean somethingMissing = false;
+        for (String s : dataInputStatus.keySet())
+            if (!dataInputStatus.get(s)) {
+                missB.append(s + "<p>");
+                somethingMissing = true;
+            }
+        String out = missB.toString();
+        if (somethingMissing)
+            throw new VNIOException(out + "</html>", headerFile.getPath(), 1);
     }
 
     /**
@@ -75,16 +128,6 @@ public class FieldIOSchema
     public File getHeaderFile()
     {
         return headerFile;
-    }
-
-    /**
-     * Set the value of headerFilePath
-     *
-     * @param headerFile new value of headerFile
-     */
-    public void setHeaderFilePath(File headerFile)
-    {
-        this.headerFile = headerFile;
     }
 
     public String getHeaderURL()

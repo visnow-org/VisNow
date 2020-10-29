@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase;
 
 import java.io.*;
@@ -293,7 +293,7 @@ public class ASCIIReader extends Reader
     }
 
     @Override
-    public DataArray readEnSightGoldVariable(Parameters params, int nData, int veclen, String name, String filename, FileErrorFrame errorFrame)
+    public DataArray readEnSightGoldVariable(Parameters params, int nData, int veclen, String name, String filename)
     {
         float[] data = new float[nData * veclen];
         System.out.println("reading " + name + " from " + filename);
@@ -330,7 +330,7 @@ public class ASCIIReader extends Reader
             System.out.println("could not open file " + filename);
             return null;
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing EnSight geometry file ", filename, currentLine, e);
+            FileErrorFrame.display("Error parsing EnSight geometry file ", filename, currentLine, e);
             e.printStackTrace();
             return null;
         }
@@ -338,7 +338,7 @@ public class ASCIIReader extends Reader
     }
 
     @Override
-    public IrregularField readEnSightGoldGeometry(Parameters params, String filename, FileErrorFrame errorFrame)
+    public IrregularField readEnSightGoldGeometry(Parameters params, String filename)
     {
         IrregularField outField = null;
         try {
@@ -456,7 +456,7 @@ public class ASCIIReader extends Reader
         } catch (FileNotFoundException e) {
             System.out.println("could not open file " + filename);
         } catch (Exception e) {
-            errorFrame.setErrorData("Error parsing EnSight geometry file ", filename, currentLine, e);
+            FileErrorFrame.display("Error parsing EnSight geometry file ", filename, currentLine, e);
             e.printStackTrace();
             return null;
         }

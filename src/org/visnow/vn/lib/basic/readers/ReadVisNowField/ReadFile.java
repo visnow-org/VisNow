@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
+
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.Skip;
@@ -57,21 +58,20 @@ import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.ProgressAgent;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ErrorMessage;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
+import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
  * VisNow field format file parser.
- * 
+ *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class ReadFile implements Runnable
+public class ReadFile
 {
 
     protected Field outField = null;
     protected FieldIOSchema schema = null;
-    protected FileErrorFrame errorFrame = null;
     protected DataFileSchema fileSchema = null;
     protected LineNumberReader reader = null;
     protected ImageInputStream inStream = null;
@@ -81,15 +81,14 @@ public class ReadFile implements Runnable
     protected String filePath = "";
     protected URLConnection urlConnection;
     protected URL url;
-    protected boolean correct = true;
     protected ProgressAgent progressAgent = null;
-    protected int file = 0;
+    protected int file;
     protected int nFiles = 1;
-    
+
    /**
      * Parse VNF file.
      * Creates object that represents a VNF file.
-     * 
+     *
      * @param outField output field
      * @param schema creates schema of the output field
      * @param file iterates through files in a VNF
@@ -98,12 +97,11 @@ public class ReadFile implements Runnable
      * @param errorFrame error handling
      * @param progressAgent progress bar handling agent
      */
-    public ReadFile(Field outField, FieldIOSchema schema, int file, int nFiles, boolean isURL,
-                    FileErrorFrame errorFrame, ProgressAgent progressAgent)
+    public ReadFile(Field outField, FieldIOSchema schema, int file, int nFiles, boolean isURL, ProgressAgent progressAgent)
+            throws VNIOException
     {
         this.outField = outField;
         this.schema = schema;
-        this.errorFrame = errorFrame;
         this.progressAgent = progressAgent;
         this.nFiles = nFiles;
         this.file = file;
@@ -124,8 +122,7 @@ public class ReadFile implements Runnable
                     url = new URL(hUrl.substring(0, k) + "/" + filePath);
                     urlConnection = url.openConnection();
                 } catch (IOException e) {
-                    correct = false;
-                    ErrorMessage.outputError(errorFrame, "could not open URL ", schema.getHeaderURL() + filePath, -1, null);
+                    throw new VNIOException("could not open URL ", schema.getHeaderURL() + filePath, -1);
                 }
         } else if (new File(fileSchema.getName()).isAbsolute())
             filePath = fileSchema.getName();
@@ -133,38 +130,33 @@ public class ReadFile implements Runnable
             filePath = schema.getHeaderFile().getParent() + File.separator + fileSchema.getName();
         try {
             switch (fileSchema.getType()) {
-                case DataFileSchema.BIG_ENDIAN:
-                case DataFileSchema.LITTLE_ENDIAN:
+                case BINARY_BIG_ENDIAN:
+                case BINARY_LITTLE_ENDIAN:
                     if (isURL)
                         inStream = new MemoryCacheImageInputStream(urlConnection.getInputStream());
                     else
                         try {
                             File inFile = new File(filePath);
-                            if (!inFile.isFile() || !inFile.canRead()) {
-                                correct = false;
-                                ErrorMessage.outputError(errorFrame, "cannot open " + filePath, "", -1, null);
-                            }
+                            if (!inFile.isFile() || !inFile.canRead())
+                                throw new VNIOException("cannot open " + filePath, "", -1);
                             inStream = new FileImageInputStream(inFile);
                         } catch (IOException e) {
-                            correct = false;
-                            ErrorMessage.outputError(errorFrame, "cannot open " + filePath, "", -1, null);
+                            throw new VNIOException("cannot open " + filePath, "", -1);
                         }
 
-                    if (fileSchema.getType() == DataFileSchema.BIG_ENDIAN)
-                        inStream.setByteOrder(ByteOrder.BIG_ENDIAN);
-                    else
-                        inStream.setByteOrder(ByteOrder.LITTLE_ENDIAN);
+                    inStream.setByteOrder(fileSchema.getType() == FileType.BINARY_BIG_ENDIAN ?
+                                          ByteOrder.BIG_ENDIAN: ByteOrder.LITTLE_ENDIAN);
                     input = inStream;
                     break;
-                case DataFileSchema.COLUMN:
-                case DataFileSchema.FIXED_COLUMN:
+                case ASCII_COLUMN:
+                case ASCII_FIXED_COLUMN:
                     if (isURL)
                         reader = new LineNumberReader(new InputStreamReader(urlConnection.getInputStream()));
                     else
                         reader = new LineNumberReader(new FileReader(filePath));
                     input = reader;
                     break;
-                case DataFileSchema.ASCII:
+                case ASCII_CONTINUOUS:
                     if (isURL)
                         scanner = new Scanner(new InputStreamReader(urlConnection.getInputStream()));
                     else
@@ -174,18 +166,16 @@ public class ReadFile implements Runnable
             }
             sectionReader = new FileSectionReader(outField, schema, reader, inStream, scanner, fileSchema.getType(), filePath);
         } catch (FileNotFoundException e) {
-            ErrorMessage.outputError(errorFrame, "cannot open " + filePath, "", -1, null);
+            throw new VNIOException("cannot open " + filePath, "", -1);
         } catch (IOException e) {
-            correct = false;
             if (inStream != null)
-                ErrorMessage.outputError(errorFrame, "error in " + filePath, "", 0, e);
+                throw new VNIOException("error in " + filePath, "", 0);
             if (reader != null)
-                ErrorMessage.outputError(errorFrame, "error in data file " + filePath, "", reader.getLineNumber(), e);
+                throw new VNIOException("error in data file " + filePath, "", reader.getLineNumber());
         }
     }
 
-    @Override
-    public void run()
+    public void run() throws VNIOException
     {
         int partCount = 0;
         for (int part = 0; part < fileSchema.getNSections(); part++) {
@@ -245,25 +235,15 @@ public class ReadFile implements Runnable
                 inStream.close();
             if (reader != null)
                 reader.close();
-
+        } catch (VNIOException e) {
+            throw  e;
         } catch (FileNotFoundException e) {
-            ErrorMessage.outputError(errorFrame, "cannot open " + filePath, "", -1, null);
+            throw new VNIOException("cannot open " + filePath, "", -1);
         } catch (IOException e) {
             if (reader != null)
-                ErrorMessage.outputError(errorFrame, "error in " + filePath, "", reader.getLineNumber(), null);
+                throw new VNIOException("error" + filePath, "", reader.getLineNumber());
             if (inStream != null)
-                ErrorMessage.outputError(errorFrame, "error in data file " + filePath, "", -1, null);
+                throw new VNIOException("error" + filePath, "", -1);
         }
     }
-
-    /**
-     * Checks if given VNF is a valid one.
-     * 
-     * @return the result
-     */
-    public boolean isCorrect()
-    {
-        return correct;
-    }
-
 }

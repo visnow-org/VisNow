@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,13 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.readers.ReadUCD;
 
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.cells.Cell;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.vn.engine.core.Parameters;
-import org.visnow.vn.gui.widgets.FileErrorFrame;
 
 /**
  *
@@ -74,5 +73,5 @@ abstract public class Reader
             stdCells[i] = Cell.createCell(CellType.getType(i), 3, new int[CellType.getType(i).getNVertices()], (byte)1);
     }
 
-    abstract public IrregularField readUCD(Parameters params, FileErrorFrame errorFrame);
+    abstract public IrregularField readUCD(Parameters params);
 }
