@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="convolution" class="Convolution">
+
+    <inputs>
+        <input name="inFieldData" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="VECLEN" value="1"/>
+                <param name="LARGE" value="true"/>
+            </acceptor>
+        </input>
+        <input name="inFieldKernel" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="VECLEN" value="1"/>               
+                <param name="LARGE" value="true"/>
+                <param name="NDATA" value="1"/>
+            </acceptor>
+        </input>
+    </inputs>
+
+    <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="VECLEN" value="1"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    
+    <parameters>
+
+    </parameters>
+</module>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="field to point field" class="FieldToPointField">
+
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="POINT" value="false"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNPointField">
+            <schema>
+                <param name="POINT" value="true"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <parameters>
+    </parameters>
+    <description value="converts field to point field removing masked out vertices"/>
+</module>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="viewer 2D" class="Viewer2D">
+    <inputs>
+        <input name="inObject" type="org.visnow.vn.lib.types.VNGeometryObject" modifiers="TRIGGERING" maxConnections="-1">
+            <description value="Input for visualized geometry object"/>
+        </input>
+    </inputs>
+</module>

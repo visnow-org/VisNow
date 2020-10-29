@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="LAS reader" class="ReadLAS">
+    <reader datatype="LAS and LAZ"/>
+    <outputs>
+    <!--
+        <output name="outField" type="org.visnow.vn.lib.types.VNIrregularField">
+            <schema>
+                <param name="IRREGULAR" value="true"/>
+            </schema>
+        </output>
+    -->
+        <output name="outField" type="org.visnow.vn.lib.types.VNPointField">
+            <schema>
+                <param name="POINT" value="true"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <description value="Reads LAS and LAZ files (LiDAR point cloud data)."/>
+</module>

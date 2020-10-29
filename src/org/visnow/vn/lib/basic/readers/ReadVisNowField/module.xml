@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="VisNow field reader" class="ReadVisNowField">
+    <reader datatype="VisNow Field"/>
+    <description value="Reads VisNow Field (VNF) data files."/>
+    <outputs>
+        <output name="regularOutField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="REGULAR" value="true"/>
+            </schema>
+        </output>
+        <output name="irregularOutField" type="org.visnow.vn.lib.types.VNIrregularField">
+            <schema>
+                <param name="IRREGULAR" value="true"/>
+            </schema>
+        </output>
+        <output name="pointOutField" type="org.visnow.vn.lib.types.VNPointField">
+            <schema>
+                <param name="POINT" value="true"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+</module>
+

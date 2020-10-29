@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="field viewer 3D" class="FieldViewer3D">
+    <description value="Viewer for 3D regular fields"/>
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <description value="Input for 3D regular field to view"/>
+            <acceptor>
+                <param name="NDIMS" value="3"/>
+            </acceptor>
+        </input>
+        <input name="inPointsGeometryField" type="org.visnow.vn.lib.types.VNIrregularField" modifiers="TRIGGERING">
+            <description value="Input for points field"/>
+            <acceptor>
+                <param name="CELLS_POINT" value="true"/>
+            </acceptor>
+        </input>
+        <input name="inObject" type="org.visnow.vn.lib.types.VNGeometryObject" modifiers="NORMAL" maxConnections="-1"/>
+    </inputs>
+
+    <outputs>
+        <output name="outPointsGeometryField" type="org.visnow.vn.lib.types.VNIrregularField">
+            <description value="Output for selected points and connections"/>
+            <schema>
+                <param name="CELLS_POINT" value="true"/>
+            </schema>
+        </output>
+    </outputs>
+</module>

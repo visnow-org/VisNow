@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="axes 3D" class="Axes3D">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <!--<acceptor>
+                <param name="REGULAR" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="IRREGULAR" value="true"/>
+            </acceptor>-->
+        </input>
+    </inputs>
+    <outputs>
+        <geometryOutput/>
+    </outputs>    
+    <parameters>
+    </parameters>
+    <description value="creates labelled coordinate axes and box "/>
+</module>

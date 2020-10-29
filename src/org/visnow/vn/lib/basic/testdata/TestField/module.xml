@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="test field" class="TestField">
+    <testdata/>
+    <outputs>
+        <output name="outRegularField" type="org.visnow.vn.lib.types.VNRegularField">
+            <description value="Example regular field with several scalar and vector components"/>
+            <schema>
+                <param name="NDIMS" value="3"/>
+                <param name="AFFINE" value="true"/>
+            </schema>
+            <schema>
+                <param name="NDIMS" value="3"/>
+                <param name="COORDS" value="true"/>
+            </schema>
+            <schema>
+                <param name="NDIMS" value="2"/>
+                <param name="AFFINE" value="true"/>
+            </schema>
+            <schema>
+                <param name="NDIMS" value="2"/>
+                <param name="COORDS" value="true"/>
+            </schema>
+            <schema>
+                <param name="NDIMS" value="1"/>
+                <param name="COORDS" value="true"/>
+            </schema>
+        </output>
+        <output name="outIrregularField" type="org.visnow.vn.lib.types.VNIrregularField">
+            <description value="Example irregular field with several scalar and vector components"/>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <description value="Provides example regular field datasets."/>
+</module>
+

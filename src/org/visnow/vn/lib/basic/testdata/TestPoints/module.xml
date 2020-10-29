@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="test points" class="TestPoints">
+    <testdata/>
+    <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNPointField">
+            <schema>
+                <param name="POINT" value="true"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <description value="Provides example 3D point field datasets."/>
+</module>
+

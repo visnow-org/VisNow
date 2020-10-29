@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="anisotropic denoiser" class="AnisotropicDenoiser">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="NDIMS" value="2"/>
+                <param name="AFFINE" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </acceptor>
+            <acceptor>
+                <param name="NDIMS" value="3"/>
+                <param name="AFFINE" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </acceptor>
+        </input>
+        <input name="anisotropyField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="TRIGGERING">
+            <acceptor>
+                <param name="NDIMS" value="2"/>
+                <param name="AFFINE" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </acceptor>
+            <acceptor>
+                <param name="NDIMS" value="3"/>
+                <param name="AFFINE" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="2"/>
+                <param name="AFFINE" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </schema>
+            <schema>
+                <param name="NDIMS" value="3"/>
+                <param name="AFFINE" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </schema>
+        </output>
+        <output name="weights" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="2"/>
+                <param name="AFFINE" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </schema>
+            <schema>
+                <param name="NDIMS" value="3"/>
+                <param name="AFFINE" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <parameters>
+    </parameters>
+    <description value="a toolkit for anisotropic denoising of 1D/2D/3D fields"/>
+</module>
