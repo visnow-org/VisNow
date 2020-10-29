@@ -34,15 +34,12 @@
         </folder>
     </folder>
     <folder name="test objects" autohelpfile="org.visnow.vn.lib.basic.testdata.help_folder.html" autosort="yes">
-        <core package="org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestField"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestPoints"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestLineMesh"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestCells"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestIrregularFieldFlow"/>
         <core package="org.visnow.vn.lib.basic.testdata.ColorCube"/>
-        <core package="org.visnow.vn.lib.basic.testdata.VNLogo"/>
-        <core package="org.visnow.vn.geometries.interactiveGlyphs.TestInteractiveGlyph"/>
     </folder>
     <folder name="utilities" autohelpfile="org.visnow.vn.lib.basic.utilities.help_folder.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.FieldCombiner"/>

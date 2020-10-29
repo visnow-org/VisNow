@@ -166,7 +166,7 @@ public class MainWindow extends javax.swing.JFrame
             openTestDataMenu.setVisible(false);
 
         VNSwingUtils.setFillerComponent(mainPanel, applicationsPanel);
-        setTitle(VisNow.TITLE + " v" + VisNow.getVersionNumber() + " build "+ VisNow.getBuildNumber());
+        setTitle(VisNow.TITLE + " v" + VisNow.getVersionNumber()); //release change
 
         userMessagePanelToggle(false);
     }

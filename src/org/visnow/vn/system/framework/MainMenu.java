@@ -280,7 +280,7 @@ public class MainMenu
     {
         JOptionPane.showMessageDialog(
                 null,
-                VisNow.TITLE + " v" + VisNow.getVersionNumber()  + "\n\nCopyright 2014-2019 ICM University of Warsaw\nCopyright 2020 onward visnow.org",
+                VisNow.TITLE + " v" + VisNow.getVersionNumber() + " build "+ VisNow.getBuildNumber() + "\n\nCopyright 2014-2019 ICM University of Warsaw\nCopyright 2020 onward visnow.org", //release change
                 VisNow.TITLE + " v" + VisNow.getVersionNumber(),
                 JOptionPane.INFORMATION_MESSAGE,
                 new ImageIcon(getClass()
