@@ -2,7 +2,7 @@
     <shortName>VisNow</shortName>
     <fullName>VisNow</fullName>
     <version>1.4.0</version>
-    <installerFilename>${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
+    <installerFilename>${product_shortname}-${product_version}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
     <readmeFile>dist/README.TXT</readmeFile>
     <licenseFile>dist/LICENSE</licenseFile>
     <wrapLicenseFileText>0</wrapLicenseFileText>
@@ -161,11 +161,11 @@
             <actionList>
                 <runProgram>
                     <program>defaults</program>
-                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier org.visnow.vn</programArguments>
+                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier org.visnow.vn</programArguments>
                 </runProgram>
                 <runProgram>
                     <program>plutil</program>
-                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
+                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
                 </runProgram>
             </actionList>
             <ruleList>
