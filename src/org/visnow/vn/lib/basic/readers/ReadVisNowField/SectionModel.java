@@ -69,6 +69,7 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchem
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
@@ -89,57 +90,56 @@ class SectionModel
 {
     private static final Logger LOGGER = Logger.getLogger(SectionModel.class);
 
-    Field outField;
-    FileSectionSchema sectionSchema;
-    float time = 0;
+    final FileSectionSchema sectionSchema;
+    final Field outField;
+
+    final float time;
     long  nData = 1;
     int   nItems; //number of items to be read for each node
     /**
      *
      */
-    int[] cindex;
-    int[] comps;
-    int[] coords;
-    double[] minVals;
-    double[] maxVals;
+    final int[] cindex;
+    final int[] comps;
+    final int[] coords;
+    final double[] minVals;
+    final double[] maxVals;
     /**
      * offset of the (first) item from the beginning of data series
      * in bytes for binary files
      * in items for ascii continuous or column files
      * in characters for ascii fixed column files (position of the first char to be read)
      */
-    int[] offsets;
+    final int[] offsets;
     /**
      * offset of the last character of the item from the beginning of data series
      * in characters, used only for ascii fixed column files (position of the last char to be read)
      */
-    int[] offsets1;
+    final int[] offsets1;
     /**
      * component type (as in DataArray class - see constant values there)
      */
-    DataArrayType[] types;
-    int[] vlens;
-    LogicLargeArray[]        boolArrs;
-    UnsignedByteLargeArray[] byteArrs;
-    ShortLargeArray[]        shortArrs;
-    IntLargeArray[]          intArrs;
-    LongLargeArray[]         longArrs;
-    FloatLargeArray[]        floatArrs;
-    DoubleLargeArray[]       dblArrs;
-    StringLargeArray[]       strArrs;
-    ComplexFloatLargeArray[] cplxArrs;
-    DataElementIOSchema[]    schemas;
+    final DataArrayType[] types;
+    final int[] vlens;
+    final LogicLargeArray[]        boolArrs;
+    final UnsignedByteLargeArray[] byteArrs;
+    final ShortLargeArray[]        shortArrs;
+    final IntLargeArray[]          intArrs;
+    final LongLargeArray[]         longArrs;
+    final FloatLargeArray[]        floatArrs;
+    final DoubleLargeArray[]       dblArrs;
+    final StringLargeArray[]       strArrs;
+    final ComplexFloatLargeArray[] cplxArrs;
+    final DataElementIOSchema[]    schemas;
     long[] ind;
 
-    SectionModel(FileSectionSchema sectionSchema, Field outField, float time) throws VNIOException
+    SectionModel(FileSectionSchema sectionSchema, Field outField, float time, FileType fileType) throws VNIOException
     {
         this.sectionSchema = sectionSchema;
         nItems = 0;
         nData = -1;
         cindex = new int[sectionSchema.getNComponents()];
         for (int sectionSchemaCompIndex = 0; sectionSchemaCompIndex < sectionSchema.getNComponents(); sectionSchemaCompIndex++) {
-            if (sectionSchemaCompIndex == sectionSchema.getNComponents()- 1 && sectionSchema.getNComponents() == 10)
-                System.out.println("" + sectionSchema.getNComponents());
             long k = sectionSchema.getComponent(sectionSchemaCompIndex).getnData();
             if (nData == -1)
                 nData = k;
@@ -166,8 +166,12 @@ class SectionModel
                 ComponentIOSchema comp = (ComponentIOSchema) sectionSchema.getComponent(sectionSchemaCompIndex);
                 cindex[sectionSchemaCompIndex] = nItems;
                 if (sectionSchema.isSingleComponent()) //everything will be read with a single command
-                    nItems = 1;
-                else if (comp.getCoord() >= 0) // single coordinate
+                    if (fileType.isBinary())
+                        nItems = 1;
+                    else
+                        nItems = comp.getVectorLength();
+                else
+                    if (comp.getCoord() >= 0) // single coordinate
                     nItems += 1;
                 else {
                     if (comp.getComponent() < outField.getNComponents())
@@ -208,11 +212,9 @@ class SectionModel
             int coord = deSchema.getCoord();
             int nCoords = 1;
             int vlen = deSchema.getVectorLength();
-            if (coord == -1)
+            if (coord == -1 || sectionSchema.isSingleComponent() && fileType.isAscii())
                 nCoords = vlen; // all coordinates read in proper order
             schemas[modelComponentIndex] = deSchema;
-            if (sectionSchema.isSingleComponent())
-                nCoords = 1;
             if (deSchema instanceof IntArrayIOSchema)
                 intArrs[modelComponentIndex] = ((IntArrayIOSchema) deSchema).getIntArray();
             else if (deSchema instanceof BooleanArrayIOSchema)
@@ -328,7 +330,7 @@ class SectionModel
                     }
                 }
             }
-            if (sectionSchema.isSingleComponent())
+            if (sectionSchema.isSingleComponent() && fileType.isBinary())
                 nCoords = 1;
             for (int l = 0; l < nCoords; l++) {
                 try {

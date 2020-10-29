@@ -61,6 +61,7 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IrregularFieldIOSchema;
 import org.visnow.vn.lib.utils.io.VNIOException;
@@ -335,7 +336,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
     }
 
     @Override
-    protected int parseComponentSchema(DataContainer field, String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
+    protected int parseComponentSchema(DataContainer field, String[] strings, FileType fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
             throws VNIOException
     {
         int crd = 0, cmp = -1;
@@ -361,7 +362,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             parsedSchema.dataElementFound(da.getName());
             compSchemas.add(cmpSchema);
             int offUnit = 1;
-            if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
+            if (fileType.isBinary())
                 offUnit = types[cmp].getSize();
             if (crd == -1)
                 return cOffset + offUnit * vlens[cmp];
@@ -376,7 +377,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             parsedSchema.dataElementFound("coords");
             compSchemas.add(cmpSchema);
             int offUnit = 1;
-            if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
+            if (fileType.isBinary())
                 offUnit = 4;
             if (crd == -1)
                 return cOffset + 3 * offUnit;
@@ -406,7 +407,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                         parsedSchema.dataElementFound(cs.getName() + ":" + da.getName());
                         compSchemas.add(cmpSchema);
                         int offUnit = 1;
-                        if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
+                        if (fileType.isBinary())
                             offUnit = da.getType().getSize();
                         if (crd == -1)
                             return cOffset + offUnit * da.getVectorLength();
@@ -423,7 +424,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                     parsedSchema.dataElementFound(cs.getName() + ":" + CellType.getType(i).getPluralName() + ":indices");
                                     compSchemas.add(aSch);
 
-                                    if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
+                                    if (fileType.isBinary())
                                         return cOffset + 4;
                                     else
                                         return cOffset + 1;
@@ -438,7 +439,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                                                                  cs.getCellArray(CellType.getType(i)).getNCells(), -1, offsets[0], offsets[1]);
                                     parsedSchema.dataElementFound(cs.getName() + ":" + CellType.getType(i).getPluralName() + ":nodes");
                                     compSchemas.add(aSch);
-                                    if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
+                                    if (fileType.isBinary())
                                         return cOffset + 4 * vlen;
                                     else
                                         return cOffset + vlen;

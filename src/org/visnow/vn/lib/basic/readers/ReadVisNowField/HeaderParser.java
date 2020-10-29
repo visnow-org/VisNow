@@ -387,7 +387,7 @@ abstract public class HeaderParser
         return null;
     }
 
-    protected TimestepSchema parseTimestepEntry(int fileType)
+    protected TimestepSchema parseTimestepEntry(FileType fileType)
             throws VNIOException
     {
         TimestepSchema timestep = null;
@@ -450,7 +450,7 @@ abstract public class HeaderParser
     }
 
     // parseFileSectionEntry valid for Irrregular and PointFieldHeaderParser, overriden (tiles) for Regular
-    protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
+    protected FilePartSchema parseFileSectionEntry(FileType fileType, Vector<String[]> tokens)
             throws VNIOException
     {
         int stride = -1;
@@ -471,9 +471,7 @@ abstract public class HeaderParser
             stride = cOffset;
         FileSectionSchema secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas,
                                                             compSchemas.isEmpty() ? null : vlens,
-                                                            fileType == DataFileSchema.BINARY ||
-                                                            fileType == DataFileSchema.BIG_ENDIAN ||
-                                                            fileType == DataFileSchema.LITTLE_ENDIAN);
+                                                            fileType.isBinary());
         if (tile != null)
             secSchema.setTile(tile);
         return secSchema;
@@ -483,14 +481,9 @@ abstract public class HeaderParser
     protected DataFileSchema parseFileEntry()
             throws VNIOException
     {
-        String[] fileTypeNames = new String[]{"bin", "asc"};
-        int[][] fileTypeInd = new int[][]{{DataFileSchema.BIG_ENDIAN, DataFileSchema.LITTLE_ENDIAN},
-                                          {DataFileSchema.ASCII, DataFileSchema.COLUMN, DataFileSchema.FIXED_COLUMN}};
-        String[][] fileSubTypes = new String[][]{{"b", "l"},
-                                                 {"???", "col", "fix"}};
+        FileType type = FileType.UNKNOWN;
         DataFileSchema fileSchema;
         String name = "";
-        int type = DataFileSchema.COLUMN;
         String decimalSeparator = "";
         String entrySeparator = "";
         try {
@@ -502,22 +495,26 @@ abstract public class HeaderParser
                         throw new VNIOException("invalid data file entry: no file type specified ", fileName, r.getLineNumber());
                     String[] strings = res.get(0);
                     name = strings[1];
-                    int baseType = -1;
-                    for (int j = 0; j < fileTypeNames.length; j++)
-                        if (strings[2].toLowerCase().startsWith(fileTypeNames[j]))
-                            baseType = j;
-                    type = fileTypeInd[baseType][0];
                     if (strings.length > 3)
-                        for (int j = 0; j < fileSubTypes[baseType].length; j++)
-                            if (strings[3].toLowerCase().startsWith(fileSubTypes[baseType][j]))
-                                type = fileTypeInd[baseType][j];
-                    if (baseType == 1) {
-                        for (int i = 1; i < res.size(); i++) {
-                            strings = res.get(i);
-                            if (strings[0].startsWith("dec") && strings.length > 1)
-                                decimalSeparator = strings[1];
-                            if (strings[0].startsWith("sep") && strings.length > 1)
-                                entrySeparator = strings[1];
+                        type = FileType.getType(strings[2], strings[3]);
+                    else
+                        type = FileType.getType(strings[2], null);
+                    if (type == FileType.UNKNOWN)
+                        throw new VNIOException("invalid data file entry: unknown file type specified ", fileName, r.getLineNumber());
+                    if (strings.length > 4) {
+                        int startSeparatorEntry = FileType.isSubprefix(strings[3]) ? 4 : 3;
+                        if (strings.length > startSeparatorEntry + 2) {
+                            if (strings[startSeparatorEntry].toLowerCase().startsWith("sep"))
+                                entrySeparator = strings[startSeparatorEntry + 1];
+                            if (strings[startSeparatorEntry].toLowerCase().startsWith("dec"))
+                                decimalSeparator = strings[startSeparatorEntry + 1];
+                            startSeparatorEntry += 2;
+                            if (strings.length > startSeparatorEntry + 2) {
+                                if (strings[startSeparatorEntry].toLowerCase().startsWith("sep"))
+                                    entrySeparator = strings[startSeparatorEntry + 1];
+                                if (strings[startSeparatorEntry].toLowerCase().startsWith("dec"))
+                                    decimalSeparator = strings[startSeparatorEntry + 1];
+                            }
                         }
                     }
                     try {
@@ -585,10 +582,10 @@ abstract public class HeaderParser
 
     }
 
-    protected int parseOffset(String[] strings, int fileType, int cOffset, int[] offsets)
+    protected int parseOffset(String[] strings, FileType fileType, int cOffset, int[] offsets)
             throws VNIOException
     {
-        if (fileType == DataFileSchema.FIXED_COLUMN) {
+        if (fileType == FileType.ASCII_FIXED_COLUMN) {
             String[] keyData = strings[1].split("-");
             try {
                 if (keyData[0].startsWith("+")) {
@@ -622,7 +619,7 @@ abstract public class HeaderParser
         return cOffset;
     }
 
-    protected int parseComponentSchema(DataContainer field, String[] strings, int fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
+    protected int parseComponentSchema(DataContainer field, String[] strings, FileType fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
             throws VNIOException
     {
         int crd = 0, cmp = -1, offUnitMult = 1;
@@ -678,7 +675,7 @@ abstract public class HeaderParser
         }
         compSchemas.add(cmpSchema);
         int offUnit = 1;
-        if (fileType == DataFileSchema.LITTLE_ENDIAN || fileType == DataFileSchema.BIG_ENDIAN)
+        if (fileType.isBinary())
             offUnit = types[cmp].getSize();
         if (crd == -1)
             return cOffset + offUnitMult * offUnit * vlens[cmp];

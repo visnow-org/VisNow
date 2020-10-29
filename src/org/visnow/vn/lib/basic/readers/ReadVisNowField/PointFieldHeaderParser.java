@@ -55,6 +55,7 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.PointFieldIOSchema;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
@@ -228,7 +229,7 @@ public class PointFieldHeaderParser extends HeaderParser
     }
 
     @Override
-    protected FilePartSchema parseFileSectionEntry(int fileType, Vector<String[]> tokens)
+    protected FilePartSchema parseFileSectionEntry(FileType fileType, Vector<String[]> tokens)
             throws VNIOException
     {
         int stride = -1;
@@ -250,15 +251,9 @@ public class PointFieldHeaderParser extends HeaderParser
             stride = cOffset;
         FileSectionSchema secSchema;
         if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, null,
-                                             (fileType == DataFileSchema.BINARY ||
-                                              fileType == DataFileSchema.BIG_ENDIAN ||
-                                              fileType == DataFileSchema.LITTLE_ENDIAN));
+            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, null, fileType.isBinary());
         else
-            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, vlens,
-                                             (fileType == DataFileSchema.BINARY ||
-                                              fileType == DataFileSchema.BIG_ENDIAN ||
-                                              fileType == DataFileSchema.LITTLE_ENDIAN));
+            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, vlens, fileType.isBinary());
         return secSchema;
     }
 

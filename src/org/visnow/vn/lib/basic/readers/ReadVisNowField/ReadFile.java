@@ -59,6 +59,7 @@ import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.ProgressAgent;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
@@ -81,7 +82,7 @@ public class ReadFile
     protected URLConnection urlConnection;
     protected URL url;
     protected ProgressAgent progressAgent = null;
-    protected int file = 0;
+    protected int file;
     protected int nFiles = 1;
 
    /**
@@ -129,8 +130,8 @@ public class ReadFile
             filePath = schema.getHeaderFile().getParent() + File.separator + fileSchema.getName();
         try {
             switch (fileSchema.getType()) {
-                case DataFileSchema.BIG_ENDIAN:
-                case DataFileSchema.LITTLE_ENDIAN:
+                case BINARY_BIG_ENDIAN:
+                case BINARY_LITTLE_ENDIAN:
                     if (isURL)
                         inStream = new MemoryCacheImageInputStream(urlConnection.getInputStream());
                     else
@@ -143,21 +144,19 @@ public class ReadFile
                             throw new VNIOException("cannot open " + filePath, "", -1);
                         }
 
-                    if (fileSchema.getType() == DataFileSchema.BIG_ENDIAN)
-                        inStream.setByteOrder(ByteOrder.BIG_ENDIAN);
-                    else
-                        inStream.setByteOrder(ByteOrder.LITTLE_ENDIAN);
+                    inStream.setByteOrder(fileSchema.getType() == FileType.BINARY_BIG_ENDIAN ?
+                                          ByteOrder.BIG_ENDIAN: ByteOrder.LITTLE_ENDIAN);
                     input = inStream;
                     break;
-                case DataFileSchema.COLUMN:
-                case DataFileSchema.FIXED_COLUMN:
+                case ASCII_COLUMN:
+                case ASCII_FIXED_COLUMN:
                     if (isURL)
                         reader = new LineNumberReader(new InputStreamReader(urlConnection.getInputStream()));
                     else
                         reader = new LineNumberReader(new FileReader(filePath));
                     input = reader;
                     break;
-                case DataFileSchema.ASCII:
+                case ASCII_CONTINUOUS:
                     if (isURL)
                         scanner = new Scanner(new InputStreamReader(urlConnection.getInputStream()));
                     else
