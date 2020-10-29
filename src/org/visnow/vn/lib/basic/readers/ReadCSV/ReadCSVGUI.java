@@ -38,15 +38,16 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.readers.ReadCSV;
 
+import java.awt.event.ItemEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
 import javax.swing.DefaultCellEditor;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFileChooser;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -139,6 +140,9 @@ public class ReadCSVGUI extends javax.swing.JPanel
                 }
             }
         });
+
+        action_2DCB.setModel(new DefaultComboBoxModel(ReadCSVShared.ACTION_NAMES));
+        action_2DCB.setSelectedIndex(8);
     }
 
     public void setParameters(Parameters parameters)
@@ -146,7 +150,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
         this.parameters = parameters;
     }
 
-    void updateGUI(ParameterProxy p)
+    void updateGUI(final ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
         if (p.get(FIELD_DELIMITER).equals("\t")) {
             delimiterTF.setText("\\t");
@@ -188,20 +192,17 @@ public class ReadCSVGUI extends javax.swing.JPanel
             if (importColumnSelectionInProgress)
                 return;
             timeDataColumnChangeAction();
-            updateParameters();
-            parameters.fireParameterChanged(null);
             runButton1.setPendingIfNoAuto();
         });
         actionTable.setModel(tm);
         for (int i = 1; i < 5; i++)
             actionTable.getColumnModel().getColumn(i).setWidth(ACTION_TABLE_COLUMN_WIDTH[i]);
-        SteppedComboBox comboBox = new SteppedComboBox(ReadCSVShared.ACTION_NAMES);
-        comboBox.setFont(new java.awt.Font("Dialog", 0, 12));
+        SteppedComboBox comboBox = new SteppedComboBox();
+        comboBox.setModel(new DefaultComboBoxModel(ReadCSVShared.ACTION_NAMES));
         setUpActionsColumn(comboBox, actionTable.getColumnModel().getColumn(2));
-        for (String action : ReadCSVShared.ACTION_NAMES) {
-            action_2DCB.addItem(action);
-        }
-        action_2DCB.setSelectedIndex(8);
+
+        runButton1.updateAutoState(p.get(RUNNING_MESSAGE));
+        runButton1.updatePendingState(setRunButtonPending);
     }
 
     private void updateParameters()
@@ -222,11 +223,20 @@ public class ReadCSVGUI extends javax.swing.JPanel
                 timedataColumnIndex = i;
             }
         }
+
+        parameters.set(FILENAME, filePathTF.getText());
+        parameters.set(FIELD_DELIMITER, delimiterTF.getText());
+        parameters.set(NUMBER_OF_ROWS_TO_SKIP, parseNonnegativeInteger(rowsToSkipTF));
+        parameters.set(NUMBER_OF_COLUMNS_TO_SKIP, parseNonnegativeInteger(columnsToSkipTF));
+         parameters.set(HAS_HEADER_LINE, headerCB.isSelected());
+        // HEADER_NAMES and FIRST_ROW are set in readFirstTwoRowsAndUpdateGUI()
+        parameters.set(MODE_1D, jTabbedPane1.getSelectedIndex() == 0);
         parameters.set(ACTIONS_1D, actions);
         parameters.set(ACTION_2D, ReadCSVShared.ACTION_CODES[action_2DCB.getSelectedIndex()]);
+        parameters.set(ROW_LABELS_INDEX, parseNonnegativeInteger(rowLabelsIndexTF));
+        parameters.set(COLUMN_LABELS_INDEX, parseNonnegativeInteger(columnLabelsIndexTF));
         parameters.set(COLUMN_SELECTION, columnSelection);
         parameters.set(TIMEDATA_COLUMN_INDEX, timedataColumnIndex);
-        parameters.set(MODE_1D, jTabbedPane1.getSelectedIndex() == 0);
         parameters.setParameterActive(true);
     }
 
@@ -295,7 +305,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     private void readFirstTwoRowsAndUpdateGUI()
     {
-        List<String[]> firstTwoRows = CsvFieldReader.readFirstTwoRows(filePathTF.getText(), autoCB.isSelected() ? null : parameters.get(FIELD_DELIMITER), parameters.get(NUMBER_OF_ROWS_TO_SKIP), parameters.get(HAS_HEADER_LINE));
+        List<String[]> firstTwoRows = CsvFieldReader.readFirstTwoRows(filePathTF.getText(), autoCB.isSelected() ? null : delimiterTF.getText(), parseNonnegativeInteger(rowsToSkipTF), headerCB.isSelected());
         if (firstTwoRows != null) {
             parameters.setParameterActive(false);
             parameters.set(FILENAME, filePathTF.getText());
@@ -317,7 +327,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
                 parameters.set(FIELD_DELIMITER, firstTwoRows.get(2)[0]);
             }
             parameters.setParameterActive(true);
-            updateGUI(parameters.getReadOnlyClone());
+            updateGUI(parameters.getReadOnlyClone(), true, true);
         } else {
             rowsToSkipTF.setText("0");
         }
@@ -359,7 +369,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
         columnsToSkipTF = new org.visnow.vn.gui.swingwrappers.TextField();
         jPanel6 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        action_2DCB = new javax.swing.JComboBox<>();
+        action_2DCB = new org.visnow.vn.gui.widgets.SteppedComboBox();
         jPanel7 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         customSizePanel4 = new org.visnow.vn.system.swing.CustomSizePanel();
@@ -427,7 +437,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         delimiterTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         delimiterTF.setEnabled(false);
-        delimiterTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
         delimiterTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 delimiterTFUserChangeAction(evt);
@@ -533,12 +542,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
-        jTabbedPane1.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                jTabbedPane1StateChanged(evt);
-            }
-        });
-
         jPanel3.setLayout(new java.awt.GridBagLayout());
 
         headerCB.setText("Has header line");
@@ -614,7 +617,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         columnsToSkipTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         columnsToSkipTF.setText("0");
-        columnsToSkipTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
         columnsToSkipTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 columnsToSkipTFUserChangeAction(evt);
@@ -625,6 +627,11 @@ public class ReadCSVGUI extends javax.swing.JPanel
         columnsToSkipTF.addFocusListener(new java.awt.event.FocusAdapter() {
             public void focusGained(java.awt.event.FocusEvent evt) {
                 columnsToSkipTFselectAllOnFocus(evt);
+            }
+        });
+        columnsToSkipTF.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                columnsToSkipTFActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -652,9 +659,9 @@ public class ReadCSVGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         jPanel6.add(jLabel4, gridBagConstraints);
 
-        action_2DCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                action_2DCBActionPerformed(evt);
+        action_2DCB.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                action_2DCBItemStateChanged(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -685,7 +692,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         rowLabelsIndexTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         rowLabelsIndexTF.setText("0");
-        rowLabelsIndexTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
         rowLabelsIndexTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 rowLabelsIndexTFUserChangeAction(evt);
@@ -728,7 +734,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
         columnLabelsIndexTF.setHorizontalAlignment(javax.swing.JTextField.TRAILING);
         columnLabelsIndexTF.setText("0");
-        columnLabelsIndexTF.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
         columnLabelsIndexTF.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 columnLabelsIndexTFUserChangeAction(evt);
@@ -830,22 +835,26 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_autoCBActionPerformed
 
+    private int parseNonnegativeInteger(TextField tf)
+    {
+        int n;
+        try {
+            n = Integer.parseInt(tf.getText());
+        } catch (NumberFormatException ex) {
+            tf.setText("0");
+            n = 0;
+        }
+        if (n < 0) {
+            tf.setText("0");
+            n = 0;
+        }
+        return n;
+    }
+
     private void rowsToSkipTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rowsToSkipTFUserChangeAction
     {//GEN-HEADEREND:event_rowsToSkipTFUserChangeAction
-
-        int nRowsToSkip = 0;
-        try {
-            nRowsToSkip = Integer.parseInt(rowsToSkipTF.getText());
-        } catch (Exception ex) {
-            rowsToSkipTF.setText("0");
-            return;
-        }
-        if (nRowsToSkip < 0) {
-            rowsToSkipTF.setText("0");
-            return;
-        }
         parameters.setParameterActive(false);
-        parameters.set(NUMBER_OF_ROWS_TO_SKIP, nRowsToSkip);
+        parameters.set(NUMBER_OF_ROWS_TO_SKIP, parseNonnegativeInteger(rowsToSkipTF));
         parameters.setParameterActive(true);
         readFirstTwoRowsAndUpdateGUI();
     }//GEN-LAST:event_rowsToSkipTFUserChangeAction
@@ -857,19 +866,9 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     private void columnsToSkipTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_columnsToSkipTFUserChangeAction
     {//GEN-HEADEREND:event_columnsToSkipTFUserChangeAction
-        int nColumnsToSkip = 0;
-        try {
-            nColumnsToSkip = Integer.parseInt(columnsToSkipTF.getText());
-        } catch (Exception ex) {
-            columnsToSkipTF.setText("0");
-            return;
-        }
-        if (nColumnsToSkip < 0) {
-            columnsToSkipTF.setText("0");
-            return;
-        }
+
         parameters.setParameterActive(false);
-        parameters.set(NUMBER_OF_COLUMNS_TO_SKIP, nColumnsToSkip);
+        parameters.set(NUMBER_OF_COLUMNS_TO_SKIP, parseNonnegativeInteger(columnsToSkipTF));
         parameters.setParameterActive(true);
     }//GEN-LAST:event_columnsToSkipTFUserChangeAction
 
@@ -878,34 +877,13 @@ public class ReadCSVGUI extends javax.swing.JPanel
         ((TextField) evt.getSource()).selectAll();
     }//GEN-LAST:event_columnsToSkipTFselectAllOnFocus
 
-    private void action_2DCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_action_2DCBActionPerformed
-    {//GEN-HEADEREND:event_action_2DCBActionPerformed
-        parameters.setParameterActive(false);
-        parameters.set(ACTION_2D, ReadCSVShared.ACTION_CODES[action_2DCB.getSelectedIndex()]);
-        parameters.setParameterActive(true);
-    }//GEN-LAST:event_action_2DCBActionPerformed
-
-    private void jTabbedPane1StateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jTabbedPane1StateChanged
-    {//GEN-HEADEREND:event_jTabbedPane1StateChanged
-       
-    }//GEN-LAST:event_jTabbedPane1StateChanged
-
     private void rowLabelsIndexTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_rowLabelsIndexTFUserChangeAction
     {//GEN-HEADEREND:event_rowLabelsIndexTFUserChangeAction
-        int rowLabelsIndex = 0;
-        try {
-            rowLabelsIndex = Integer.parseInt(rowLabelsIndexTF.getText());
-        } catch (Exception ex) {
-            rowLabelsIndexTF.setText("0");
-            return;
-        }
-        if (rowLabelsIndex < 0) {
-            rowLabelsIndexTF.setText("0");
-            return;
-        }
+        
         parameters.setParameterActive(false);
-        parameters.set(ROW_LABELS_INDEX, rowLabelsIndex);
+        parameters.set(ROW_LABELS_INDEX, parseNonnegativeInteger(rowLabelsIndexTF));
         parameters.setParameterActive(true);
+        runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_rowLabelsIndexTFUserChangeAction
 
     private void rowLabelsIndexTFselectAllOnFocus(java.awt.event.FocusEvent evt)//GEN-FIRST:event_rowLabelsIndexTFselectAllOnFocus
@@ -915,20 +893,11 @@ public class ReadCSVGUI extends javax.swing.JPanel
 
     private void columnLabelsIndexTFUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_columnLabelsIndexTFUserChangeAction
     {//GEN-HEADEREND:event_columnLabelsIndexTFUserChangeAction
-         int columnLabelsIndex = 0;
-        try {
-            columnLabelsIndex = Integer.parseInt(columnLabelsIndexTF.getText());
-        } catch (Exception ex) {
-            columnLabelsIndexTF.setText("0");
-            return;
-        }
-        if (columnLabelsIndex < 0) {
-            columnLabelsIndexTF.setText("0");
-            return;
-        }
+
         parameters.setParameterActive(false);
-        parameters.set(COLUMN_LABELS_INDEX, columnLabelsIndex);
+        parameters.set(COLUMN_LABELS_INDEX, parseNonnegativeInteger(columnLabelsIndexTF));
         parameters.setParameterActive(true);
+        runButton1.setPendingIfNoAuto();
     }//GEN-LAST:event_columnLabelsIndexTFUserChangeAction
 
     private void columnLabelsIndexTFselectAllOnFocus(java.awt.event.FocusEvent evt)//GEN-FIRST:event_columnLabelsIndexTFselectAllOnFocus
@@ -936,9 +905,27 @@ public class ReadCSVGUI extends javax.swing.JPanel
         ((TextField) evt.getSource()).selectAll();
     }//GEN-LAST:event_columnLabelsIndexTFselectAllOnFocus
 
+    private void action_2DCBItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_action_2DCBItemStateChanged
+    {//GEN-HEADEREND:event_action_2DCBItemStateChanged
+        if (evt.getStateChange() == ItemEvent.SELECTED && parameters != null) {
+            parameters.setParameterActive(false);
+            parameters.set(ACTION_2D, ReadCSVShared.ACTION_CODES[action_2DCB.getSelectedIndex()]);
+            parameters.setParameterActive(true);
+            runButton1.setPendingIfNoAuto();
+        }
+    }//GEN-LAST:event_action_2DCBItemStateChanged
+
+    private void columnsToSkipTFActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_columnsToSkipTFActionPerformed
+    {//GEN-HEADEREND:event_columnsToSkipTFActionPerformed
+        parameters.setParameterActive(false);
+        parameters.set(ACTION_2D, ReadCSVShared.ACTION_CODES[action_2DCB.getSelectedIndex()]);
+        parameters.setParameterActive(true);
+        runButton1.setPendingIfNoAuto();
+    }//GEN-LAST:event_columnsToSkipTFActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable actionTable;
-    private javax.swing.JComboBox<String> action_2DCB;
+    private org.visnow.vn.gui.widgets.SteppedComboBox action_2DCB;
     private javax.swing.JCheckBox autoCB;
     private javax.swing.JButton browseButton;
     private javax.swing.JPanel browsePanel;
