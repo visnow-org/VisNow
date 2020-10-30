@@ -9,7 +9,7 @@ in the file COPYING or can be found at:
 
 If you do not have the source code, it is available at:
 
-    http://visnow.icm.edu.pl/source
+    https://gitlab.com/visnow.org
 
   Linking this library statically or dynamically with other modules is
   making a combined work based on this library.  Thus, the terms and
@@ -37,6 +37,6 @@ The location and the exact terms of this other code is mentioned below.
 
 Java3D/JOGL
 ------------
-Java3D 1.7-pre1 and JOGL are licensed by Jogamp.org community 
+Java3D and JOGL are licensed by Jogamp.org community 
 uder the notices described in LICENSE-Java3D.txt.
 
