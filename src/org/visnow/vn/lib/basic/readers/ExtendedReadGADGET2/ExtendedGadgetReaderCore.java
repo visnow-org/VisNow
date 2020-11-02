@@ -43,7 +43,7 @@ package org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2;
 
 import java.util.HashMap;
 import org.visnow.jscic.Field;
-import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.system.main.VisNow;
@@ -67,10 +67,10 @@ public class ExtendedGadgetReaderCore
     final private Parameters params;
 
     private RegularField outDensityField;
-    private IrregularField outField;
+    private PointField outField;
 
     //FIXME: no field schema testing ... modules may be incorrectly connected now (in Unicore wizard).
-    public final static String OUT_IFIELD_MAIN = "outField";
+    public final static String OUT_PFIELD_MAIN = "outField";
     public final static String OUT_RFIELD_DENSITY = "outDensityField";
 
     public ExtendedGadgetReaderCore(Parameters params)
@@ -131,12 +131,12 @@ public class ExtendedGadgetReaderCore
 
     public static String[] getOutFieldNames()
     {
-        return new String[]{OUT_IFIELD_MAIN, OUT_RFIELD_DENSITY};
+        return new String[]{OUT_PFIELD_MAIN, OUT_RFIELD_DENSITY};
     }
 
     public Field getOutField(String name)
     {
-        if (name.equals(OUT_IFIELD_MAIN))
+        if (name.equals(OUT_PFIELD_MAIN))
             return outField;
         else if (name.equals(OUT_RFIELD_DENSITY))
             return outDensityField;

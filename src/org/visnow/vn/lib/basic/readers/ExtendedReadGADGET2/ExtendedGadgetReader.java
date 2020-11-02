@@ -41,7 +41,7 @@
  
 package org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2;
 
-import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -51,7 +51,7 @@ import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2.ExtendedGadgetReaderShared.*;
-import org.visnow.vn.lib.types.VNIrregularField;
+import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.types.VNRegularField;
 
 /**
@@ -133,15 +133,15 @@ public class ExtendedGadgetReader extends OutFieldVisualizationModule
             core.recalculate();
 
             //FIXME: this should be fixed - now field names may be mistaken (here and in setOutputValue)
-            outIrregularField = (IrregularField) core.getOutField(ExtendedGadgetReaderCore.OUT_IFIELD_MAIN);
+            outPointField = (PointField) core.getOutField(ExtendedGadgetReaderCore.OUT_PFIELD_MAIN);
             outDensityField = (RegularField) core.getOutField(ExtendedGadgetReaderCore.OUT_RFIELD_DENSITY);
 
-            computeUI.setFieldDescription(outIrregularField.description());
-            setOutputValue(ExtendedGadgetReaderCore.OUT_IFIELD_MAIN, new VNIrregularField(outIrregularField));
+            computeUI.setFieldDescription(outPointField.description());
+            setOutputValue(ExtendedGadgetReaderCore.OUT_PFIELD_MAIN, new VNPointField(outPointField));
             setOutputValue(ExtendedGadgetReaderCore.OUT_RFIELD_DENSITY, new VNRegularField(outDensityField));
 
             if (p.get(SHOW)) {
-                outField = outIrregularField;
+                outField = outPointField;
                 prepareOutputGeometry();
                 show();
             } else {

@@ -53,7 +53,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
-import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jlargearrays.FloatLargeArray;
@@ -72,7 +72,7 @@ public class ExtendedReadGadgetData
     private static final float LOG_CONSTANT = 1.0f;
 
     private float progress = 0.0f;
-    private IrregularField field = null;
+    private PointField field = null;
     private RegularField densityField = null;
 
     public ExtendedReadGadgetData()
@@ -126,7 +126,7 @@ public class ExtendedReadGadgetData
     /**
      * @return the field
      */
-    public IrregularField getField()
+    public PointField getField()
     {
         return field;
     }
@@ -138,6 +138,8 @@ public class ExtendedReadGadgetData
     {
         return densityField;
     }
+    
+    public static final String[] PARTICLE_TYPES = new String[]{"0:Gas","1:Halo","2:Disk","3:Bulge","4:Stars","5:Bndry"};
 
     /**
      * Reads Gadget-2 data.
@@ -318,7 +320,7 @@ public class ExtendedReadGadgetData
             core1.readFullSingleFile(filePaths[iPartsMax], readMask, densityFieldDims, logDensityField, (nFrames != 1));
         else
             core1.readFullDownsizedSingleFile(filePaths[iPartsMax], readMask, autoDownsize, densityFieldDims, logDensityField, (nFrames != 1));
-        IrregularField tmpField = core1.getField();
+        PointField tmpField = core1.getField();
         RegularField tmpField2 = core1.getDensityField();
         if (nFrames == 1) {
             field = tmpField;
@@ -443,7 +445,7 @@ public class ExtendedReadGadgetData
 
         //build out field and cellsets
         System.out.print("creating field...");
-        IrregularField outField = new IrregularField(nPartsMax);
+        PointField outField = new PointField(nPartsMax);
 
         outField.setCurrentCoords(new FloatLargeArray(pos));
         outField.setCurrentMask(valid);
@@ -462,6 +464,7 @@ public class ExtendedReadGadgetData
         for (int i = 0; i < header_npart.length; i++) {
             header_npart[i] = header_npart[i] / downsize;
         }
+        //loop over 6 particle types: Gas/Halo/Disk/Bulge/Stars/Bndry
         for (int k = 0; k < 6; k++) {
             if (header_npart[k] == 0) {
                 continue;
