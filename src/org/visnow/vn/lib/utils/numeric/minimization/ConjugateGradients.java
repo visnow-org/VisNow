@@ -346,10 +346,38 @@ public class ConjugateGradients
                               float eps, float eps1, float eps2, double[] h,
                               int[] restartSchedule, int maxLinInterp, GradVal gradVal)
     {
+        return minimum_cg(point, val, eps, eps1, eps2, 5, h, CG_BETA.POLAK_RIBIERE, restartSchedule, maxLinInterp, gradVal);
+    }
+    
+    public static enum CG_BETA {FLETCHER_REEVES, POLAK_RIBIERE, HESTENS_STIEFEL};
+    
+    /**
+     * Minimizes the function passed by the gradVal class using conjugate gradient method with exact linear search
+     * <p>
+     * @param point           starting point for minimization
+     * @param val             on return, min value found
+     * @param eps             success only if gradient <lt>eps in last nLast steps
+     * @param eps1            precision of linear minimization
+     * @param eps2            success only if movement <lt>eps2 in last nLast steps
+     * @param nLast           number of last steps validated across eps and eps2
+     * @param h               h[0] - initial search step in pt space
+     * @param beta_algorithm  direction update algorithm FLETCHER_REEVES, POLAK_RIBIERE, or HESTENS_STIEFEL
+     * @param restartSchedule max number of restarts (direction resets) (not used yet)
+     * @param maxLinInterp    max number of spline interpolations in linear search
+     * @param gradVal         an object implementing GradValDP interface providing values
+     *                        and gradients of minimized function
+     * <p>
+     * @return true if exit criterion fulfilled, false if max iteration count reached or
+     *         serious misbehavior occured
+     */
+    public boolean minimum_cg(float[] point, double[] val,
+                              float eps, float eps1, float eps2, int nLast, double[] h, CG_BETA beta_algorithm, 
+                              int[] restartSchedule, int maxLinInterp, GradVal gradVal)            
+    {
         double[] w0 = new double[1];
-        double[] lastGradNorms = new double[5];
-        double[] lastMaxSteps = new double[5];
-        double n0, lgradlgrad, gradgrad, gradlgrad;
+        double[] lastGradNorms = new double[nLast];
+        double[] lastMaxSteps = new double[nLast];
+        double n0, lgradlgrad, gradgrad, gradlgrad, dirgrad, dirlgrad;
         int i;
         int exceeds = 0;
         double dis, maxDiff;
@@ -420,6 +448,8 @@ public class ConjugateGradients
                 mv(point, ptm);
                 gradgrad = scalarProduct(gradient, gradient);
                 gradlgrad = scalarProduct(gradient, lastgrad);
+                dirgrad = scalarProduct(direction, gradient);
+                dirlgrad = scalarProduct(direction, lastgrad);
                 mv(lastgrad, gradient);
                 double avgStep = Math.sqrt(dis / size);
                 for (int j = 0; j < lastMaxSteps.length - 1; j++) {
@@ -432,10 +462,29 @@ public class ConjugateGradients
                 for (int j = 0; j < lastMaxSteps.length; j++)
                     if (lastGradNorms[j] > eps || lastMaxSteps[j] > eps2)
                         readyToExit = false;
-                double beta = (gradgrad - gradlgrad) / lgradlgrad;
+                double beta;
+                switch(beta_algorithm) {
+                    case FLETCHER_REEVES:
+                        beta = gradgrad / lgradlgrad; //Fletcher-Reeves
+                        break;
+                    case HESTENS_STIEFEL:
+                        beta = (gradgrad - gradlgrad) / (dirgrad - dirlgrad); //Hestenes-Stiefel 
+                        break;
+                    default:
+                    case POLAK_RIBIERE:
+                        beta = (gradgrad - gradlgrad) / lgradlgrad; //Polak-Ribiere
+                        break;
+                }
                 if (beta < 0)
                     beta = 0;
                 inPlaceLinearCombination(beta, direction, -1., gradient);
+                boolean zeroDirection = true;
+                for (int j = 0; j < direction.length; j++) {
+                    if(direction[j] != 0.0)
+                        zeroDirection = false;
+                }
+                if(zeroDirection)
+                    readyToExit = true;  
                 lgradlgrad = gradgrad;
                 fireMinimizationStepChanged(stepNumber, w0[0], getNorm(gradient),
                                             avgStep, maxDiff, nextra, nbackst, ninterp + 1, forceRefresh);
