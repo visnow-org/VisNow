@@ -47,20 +47,10 @@ package org.visnow.vn.lib.utils.numeric.minimization;
  */
 public class ConjugateGradientsParameters
 {
-
-    //   double gradientEpsToExit;
-    //   double maxCoordMoveToExit;
-    //   double linearMinimizationPrecision
-    //   double[] initialStep;
-    //   int[] restartSchedule;
-    //   int maxLinearInterp;
     private float gradientEpsToExit = .001f;
     private float maxCoordMoveToExit = .001f;
     private float linearMinimizationPrecision = .001f;
     private int[] restartSchedule = new int[]{20, 50, 200};
-
-    private GradValDP gradValDP;
-    private GradVal gradVal;
 
     /**
      * Mimimization will finish if for last 5 steps all gradient components are

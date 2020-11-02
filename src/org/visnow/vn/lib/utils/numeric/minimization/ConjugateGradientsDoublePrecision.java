@@ -50,6 +50,10 @@ import org.visnow.vn.lib.utils.events.MinimizationStepListener;
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * 
+ * @author Bartosz Borucki (babor@icm.edu.pl) University of Warsaw, 
+ * Interdisciplinary Centre for Mathematical and Computational Modelling
+ * 
  */
 public class ConjugateGradientsDoublePrecision
 {
