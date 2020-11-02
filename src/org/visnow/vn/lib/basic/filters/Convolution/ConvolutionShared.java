@@ -42,7 +42,7 @@
 package org.visnow.vn.lib.basic.filters.Convolution;
 
 import org.visnow.vn.engine.core.ParameterName;
-import org.visnow.vn.lib.utils.PaddingType;
+import org.visnow.jvia.spatialops.Padding.PaddingType;
 
 /**
  *

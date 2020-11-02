@@ -38,15 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.filters.AddMargins;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.TimeData;
-import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
@@ -56,11 +52,11 @@ import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
 import static org.visnow.vn.lib.basic.filters.AddMargins.AddMarginsShared.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNRegularField;
-import org.visnow.vn.lib.utils.PaddingType;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import static org.visnow.vn.lib.utils.field.ExtendMargins.*;
-import org.visnow.jscic.utils.VectorMath;
-import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jvia.spatialops.Padding;
+import org.visnow.jvia.spatialops.Padding.PaddingType;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.utils.usermessage.Level;
 
 /**
  *
@@ -120,9 +116,9 @@ public class AddMargins extends OutFieldVisualizationModule
     private static long[] computeOutDims(long[] inDims, long[][] margins)
     {
         long[] out
-                = {
-                    1, 1, 1
-                };
+            = {
+                1, 1, 1
+            };
         int space = inDims.length;
         for (int i = 0; i < 3; i++) {
             long[] is = margins[i];
@@ -149,56 +145,10 @@ public class AddMargins extends OutFieldVisualizationModule
 
     protected void extendedField(Parameters p)
     {
-        long[][] margins = p.get(MARGINS);
-        int[] selectedComponents = p.get(SELECTED_COMPONENTS);
-        if (selectedComponents.length == 0) {
-            outRegularField = null;
-            return;
-        }
-        long[] dims = inField.getLDims();
-        long[] outDims = computeOutDims(dims, margins);
-        inField.checkTrueNSpace();
-        if (inField.getCurrentCoords() != null) {
-            return;
-        }
-        outRegularField = new RegularField(outDims);
-
-        float[][] inAffine = inField.getAffine();
-        float[][] outAffine = new float[4][3];
-        for (int i = 0; i < inAffine.length; i++) {
-            System.arraycopy(inAffine[i], 0, outAffine[i], 0, 3);
-        }
-
-        if (dims.length == 1 && outDims.length > 1) {
-            outAffine[1] = VectorMath.vectorPerpendicular(inAffine[0], false);
-            outAffine[1] = VectorMath.vectorMultiplyScalar(VectorMath.vectorNormalize(outAffine[1], false), VectorMath.vectorNorm(outAffine[0]), false);
-        }
-        
-        if (dims.length <= 2 && outDims.length == 3) {
-            outAffine[2] = VectorMath.crossProduct(outAffine[0], outAffine[1]);
-            outAffine[2] = VectorMath.vectorMultiplyScalar(VectorMath.vectorNormalize(outAffine[2], false), VectorMath.vectorNorm(outAffine[0]), false);
-        }
-        
-        for (int vectorIndex = 0; vectorIndex < 3; vectorIndex++)
-            for (int i = 0; i < 3; i++)
-                outAffine[3][i] -= margins[vectorIndex][0] * outAffine[vectorIndex][i];
-
-        outRegularField.setAffine(outAffine);
-
-        for (int n = 0; n < selectedComponents.length; n++) {
-            DataArray da = inField.getComponent(selectedComponents[n]);
-            int frames = da.getNFrames();
-            if (frames == 1) {
-                outRegularField.addComponent(DataArray.create(extendMargins(dims, da.getVectorLength(), outDims, margins, da.getRawArray(), parameters.get(PADDING_TYPE), parameters.get(REFLECT_VECTORS)), da.getVectorLength(), da.getName()));
-            } else {
-                ArrayList<Float> times = da.getTimeSeries();
-                ArrayList<LargeArray> timeValues = new ArrayList<>(frames);
-                for (Float time : times) {
-                    timeValues.add(extendMargins(dims, da.getVectorLength(), outDims, margins, da.getRawArray(time), parameters.get(PADDING_TYPE), parameters.get(REFLECT_VECTORS)));
-                }
-                TimeData timeData = new TimeData(times, timeValues, 0);
-                outRegularField.addComponent(DataArray.create(timeData, da.getVectorLength(), da.getName()));
-            }
+        try {
+            outRegularField = Padding.padField(inField, p.get(SELECTED_COMPONENTS), p.get(MARGINS), parameters.get(PADDING_TYPE), parameters.get(REFLECT_VECTORS));
+        } catch (Exception ex) {
+            VisNow.get().userMessageSend(null, "Cannot create output field", ex.getMessage(), Level.ERROR);
         }
     }
 

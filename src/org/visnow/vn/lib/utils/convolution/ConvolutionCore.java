@@ -47,7 +47,7 @@ import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jscic.dataarrays.FloatDataArray;
 import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.vn.lib.utils.PaddingType;
+import org.visnow.jvia.spatialops.Padding.PaddingType;
 
 /**
  * @author Piotr Wendykier (piotrw@icm.edu.pl)
