@@ -204,8 +204,8 @@ public class VisNowFieldWriter
                 try {
                     VisNowFieldWriter.writeField(field, path, format, true);
                     VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Field successfully written", "", Level.INFO));
-                } catch (FileSystemException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
+                } catch (Exception ex) {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field" + ex.getMessage(), "", Level.ERROR));
                 }
             } else {
                 VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing field", "", Level.ERROR));
