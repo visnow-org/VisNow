@@ -62,7 +62,7 @@ public class SerializedFieldWriter
     {
         String baseName = FilenameUtils.removeExtension(path);
         try {
-            File dataFile = new File(baseName + "." + "dat");
+            File dataFile = new File(baseName + "." + "vns");
             if (dataFile != null) {
                 if (dataFile.isDirectory()) {
                     LOGGER.error("Expected file instead of directory.");
