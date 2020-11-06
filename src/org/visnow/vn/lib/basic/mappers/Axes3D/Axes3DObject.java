@@ -692,7 +692,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                 } catch (IllegalFormatException ex) {
                     VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", 
                                                                  "Specified format is incorrect: " + valueFormat[0] + 
-                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1], 
+                                                                 "<br>" + "Dropped to default one: " + defValueFormats[0], 
                                                                  Level.WARNING));
                     for (i = 1, m = 0; i < nx; i++, m++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[0], rx.getLow() + i * sx), fontParams, red, 1,
@@ -736,7 +736,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                 } catch (IllegalFormatException ex) {
                     VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format", 
                                                                  "Specified format is incorrect: " + valueFormat[2] + 
-                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1], 
+                                                                 "<br>" + "Dropped to default one: " + defValueFormats[2], 
                                                                  Level.WARNING));
                     for (i = 1; i < nz; i++, m++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[2], rz.getLow() + i * sz), fontParams, blue, 1,
@@ -791,7 +791,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                     zValueLabelCoords[3 * i - 2] = t[13];
                     zValueLabelCoords[3 * i - 1] = z0 + i * gz;
                     try {
-                        zValueLabelTexts[i - 1][0] = String.format(valueFormat[1], rz.getLow() + i * sz);
+                        zValueLabelTexts[i - 1][0] = String.format(valueFormat[2], rz.getLow() + i * sz);
                     } catch (IllegalFormatException ex) {
                         zValueLabelTexts[i - 1][0] = String.format(defValueFormats[2], rz.getLow() + i * sz);
                     }
