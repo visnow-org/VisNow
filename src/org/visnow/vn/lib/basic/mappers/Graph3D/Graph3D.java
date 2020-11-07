@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Graph3D;
 
 import java.util.Arrays;
@@ -153,7 +153,7 @@ public class Graph3D extends OutFieldVisualizationModule
         if (mapComponent < 0 || mapComponent >= inField.getNComponents()) {
             return;
         }
-        
+
         DataArray mappedComponent = inField.getComponent(mapComponent);
         if (mappedComponent.getVectorLength() != 1) {
             return;
@@ -181,12 +181,18 @@ public class Graph3D extends OutFieldVisualizationModule
         if (inField.getCurrentCoords() == null) {
             float[] h = new float[3];
             float[][] affine = inField.getAffine();
-            h[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
-            h[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
-            h[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];
-            float r = (float) (sqrt(h[0] * h[0] + h[1] * h[1] + h[2] * h[2]));
-            for (int i = 0; i < h.length; i++)
-                h[i] *= p.get(SCALE)[1] / r;
+            if (inField.getTrueNSpace() == 2) {
+                h[0] = h[1] = 0;
+                h[2] = p.get(SCALE)[1];
+            }
+            else {
+                h[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
+                h[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
+                h[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];
+                float r = (float) (sqrt(h[0] * h[0] + h[1] * h[1] + h[2] * h[2]));
+                for (int i = 0; i < h.length; i++)
+                    h[i] *= p.get(SCALE)[1] / r;
+            }
             for (long i = 0, k = 0; i < dims[1]; i++) {
                 FloatLargeArray d = mappedComponent.getCurrent1DFloatSlice(i * dims[0], dims[0], 1);
                 for (long j = 0; j < dims[0]; j++)
@@ -207,7 +213,7 @@ public class Graph3D extends OutFieldVisualizationModule
 //             LogicLargeArray mask;
 //             if (inField.hasMask())
 //                 mask = inField.getCurrentMask().clone();
-//             else 
+//             else
 //                 mask = new LogicLargeArray(inField.getNNodes(), (byte)1);
 //             if (mappedComponent.processDataOutsideRange() == DataOutsideRange.MASK_OUT) {
 //                 double dMin = mappedComponent.getPreferredMinValue();

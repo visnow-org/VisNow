@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.RibbonPlot;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
@@ -60,7 +59,9 @@ import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationMo
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static java.lang.Math.*;
+import org.jogamp.vecmath.Color3f;
 import org.visnow.jscic.utils.MatrixMath;
+import org.visnow.vn.geometries.events.ColorEvent;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -86,54 +87,49 @@ public class RibbonPlot extends OutFieldVisualizationModule
     protected byte[] edgeOrientations = null;
     protected boolean ribbon = true;
     protected RegularField outBox = new RegularField(new int[]{2, 2, 2});
-    protected org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DObject axesObj = null;
-    protected org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams axesParams
-        = new org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams();
+    protected org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DObject axesObj = new Axes3DObject();
+    protected org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams axesParams =
+          new org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams();
 
     public RibbonPlot()
     {
         parameters = params = new Params();
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                computeUI = new GUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
         });
         computeUI.setParams(params);
         computeUI.getAxesGUI().setParams(axesParams);
         ui.addComputeGUI(computeUI);
         outObj.setName("ribbon plot");
-        axesObj = new Axes3DObject();
         axesObj.setName("axes3D");
         outObj.addChild(axesObj);
         renderingParams.setDisplayMode(RenderingParams.SURFACE | RenderingParams.SEGMENT_CELLS);
+        params.addChangeListener((ChangeEvent evt) -> {
+            fromUI = true;
+            if (ignoreUI)
+                return;
+            if (computeUI.isAdjusting()) {
+                updateCoords();
+                irregularFieldGeometry.updateCoords();
+            } else {
+                axis   = params.getAxis();
+                ribbon = params.isRibbon();
+                startAction();
+            }
+        });
+        axesParams.addChangeListener((ChangeEvent evt) -> {
+            if (params.showAxes())
+                axesObj.update(outBox, axesParams);
+        });
+        backGroundColorListener = (ColorEvent e) -> {
+            renderingParams.setColor(e.getSelectedColor());
+            float[] clr = new float[4];
+            e.getSelectedColor().getComponents(clr);
+            Color3f bgrC = new Color3f(clr);
+            renderingParams.setAmbientColor(bgrC);
+            renderingParams.setDiffuseColor(bgrC);
+        };
 
-        params.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                fromUI = true;
-                if (ignoreUI)
-                    return;
-                if (computeUI.isAdjusting()) {
-                    updateCoords();
-                    irregularFieldGeometry.updateCoords();
-                } else {
-                    axis   = params.getAxis();
-                    ribbon = params.isRibbon();
-                    startAction();
-                }
-            }
-        });
-        axesParams.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (params.showAxes())
-                    axesObj.update(outBox, axesParams);
-            }
-        });
         setPanel(ui);
     }
 
@@ -204,11 +200,18 @@ public class RibbonPlot extends OutFieldVisualizationModule
         float[] dataRow;
         float[] tCoords = new float[3 * inDims[0]];
         float[] baseCoords, uCoords = null;
+        DataArray da = inField.getComponent(params.getComponent());
         float base = 0;
         if (ribbon)
             uCoords = new float[3 * inDims[0]];
-        if (!params.isZeroBased())
-            base = (float) inField.getComponent(params.getComponent()).getPreferredMinValue();
+        if (params.isZeroBased()) {
+            base = (float) (da.getPreferredMinValue() -
+                            da.getPreferredPhysMinValue() *
+                           (da.getPreferredMaxValue()     - da.getPreferredMinValue()) /
+                           (da.getPreferredPhysMaxValue() - da.getPreferredPhysMinValue()));
+        }
+        else
+            base = (float) da.getPreferredMinValue();
         if (inField.getCurrentCoords() == null) {
             baseCoords = new float[3 * (int) inField.getNNodes()];
             float[] normalVector = new float[3];     // a versor orthogonal to the field plane
@@ -333,7 +336,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         coords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();
         FloatLargeArray lCoords = new FloatLargeArray(coords);
-        outIrregularField.setCurrentCoords(lCoords);        
+        outIrregularField.setCurrentCoords(lCoords);
         updateCells();
         CellArray ribbons = new CellArray(CellType.QUAD, cells, orientations, null);
         CellArray ribbonEdges = new CellArray(CellType.SEGMENT, edges, edgeOrientations, null);
@@ -355,7 +358,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
                 outIrregularField.addComponent(outDta);
             }
         }
-        outField = outIrregularField;        
+        outField = outIrregularField;
         outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), outField.getExtents()));
         double[][] physMap = inField.getPhysicalExtentsMappingCoefficients();
         float[][] extents = outField.getExtents();
@@ -366,9 +369,9 @@ public class RibbonPlot extends OutFieldVisualizationModule
             for (int j = 0; j < 2; j++) {
                 physExtents[i][j] = (float) (physMap[j][0] * extents[i][j] + physMap[j][1]);
                 coordsUnits[j] = inField.getCoordsUnit(j);
-            }            
+            }
         }
-        //set physical mapping on dim 2 from data        
+        //set physical mapping on dim 2 from data
         physExtents[0][2] = (float) inField.getComponent(params.getComponent()).getPhysMinValue();
         physExtents[1][2] = (float) inField.getComponent(params.getComponent()).getPhysMaxValue();
         coordsUnits[2] = inField.getComponent(params.getComponent()).getUnit();
@@ -387,7 +390,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
         axesNames[2] = inField.getComponent(params.getComponent()).getName();
         outBox.setAxesNames(axesNames);
-        
+
         setOutputValue("outField", new VNRegularField(outBox));
         axesObj.update(outBox, axesParams);
         computeUI.getAxesGUI().setInfield(outBox);
