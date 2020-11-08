@@ -5,13 +5,18 @@
         <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="2"/>
-                <param name="AFFINE" value="true"/>
+                <param name="TRUENSPACE" value="2"/>
             </acceptor>
         </input>
     </inputs>
     <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="3"/>
+            </schema>
+        </output>
         <geometryOutput/>
-    </outputs>    
+    </outputs>
     <parameters>
     </parameters>
 </module>

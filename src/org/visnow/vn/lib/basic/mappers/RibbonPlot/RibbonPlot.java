@@ -54,7 +54,6 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.vn.geometries.parameters.RenderingParams;
-import org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DObject;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
@@ -62,6 +61,7 @@ import static java.lang.Math.*;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.jscic.utils.MatrixMath;
 import org.visnow.vn.geometries.events.ColorEvent;
+import org.visnow.vn.lib.types.VNGeometryObject;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -87,28 +87,18 @@ public class RibbonPlot extends OutFieldVisualizationModule
     protected byte[] edgeOrientations = null;
     protected boolean ribbon = true;
     protected RegularField outBox = new RegularField(new int[]{2, 2, 2});
-    protected org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DObject axesObj = new Axes3DObject();
-    protected org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams axesParams =
-          new org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams();
 
     public RibbonPlot()
     {
         parameters = params = new Params();
-        SwingInstancer.swingRunAndWait(() -> {
-            computeUI = new GUI();
-        });
-        computeUI.setParams(params);
-        computeUI.getAxesGUI().setParams(axesParams);
-        ui.addComputeGUI(computeUI);
         outObj.setName("ribbon plot");
-        axesObj.setName("axes3D");
-        outObj.addChild(axesObj);
         renderingParams.setDisplayMode(RenderingParams.SURFACE | RenderingParams.SEGMENT_CELLS);
         params.addChangeListener((ChangeEvent evt) -> {
             fromUI = true;
             if (ignoreUI)
                 return;
-            if (computeUI.isAdjusting()) {
+            if (computeUI.isAdjusting() &&
+                irregularFieldGeometry != null) {
                 updateCoords();
                 irregularFieldGeometry.updateCoords();
             } else {
@@ -116,10 +106,6 @@ public class RibbonPlot extends OutFieldVisualizationModule
                 ribbon = params.isRibbon();
                 startAction();
             }
-        });
-        axesParams.addChangeListener((ChangeEvent evt) -> {
-            if (params.showAxes())
-                axesObj.update(outBox, axesParams);
         });
         backGroundColorListener = (ColorEvent e) -> {
             renderingParams.setColor(e.getSelectedColor());
@@ -130,6 +116,11 @@ public class RibbonPlot extends OutFieldVisualizationModule
             renderingParams.setDiffuseColor(bgrC);
         };
 
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+        });
+        computeUI.setParams(params);
+        ui.addComputeGUI(computeUI);
         setPanel(ui);
     }
 
@@ -312,7 +303,6 @@ public class RibbonPlot extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        fromUI = false;
         if (!params.isActive())
             return;
         VNRegularField inFld = (VNRegularField) getInputFirstValue("inField");
@@ -322,6 +312,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         if (in == null || in.getNComponents() < 1 ||
             in.getDims().length != 2 || in.getDims()[0] < 2 || in.getDims()[1] < 2)
             return;
+        fromUI = false;
         if (in != inField || axis != params.getAxis()) {
             if (!in.isDataCompatibleWith(inField)) {
                 ignoreUI = true;
@@ -359,9 +350,9 @@ public class RibbonPlot extends OutFieldVisualizationModule
             }
         }
         outField = outIrregularField;
-        outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), outField.getExtents()));
-        double[][] physMap = inField.getPhysicalExtentsMappingCoefficients();
         float[][] extents = outField.getExtents();
+        outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), extents));
+        double[][] physMap = inField.getPhysicalExtentsMappingCoefficients();
         float[][] physExtents = new float[2][3];
         String[] coordsUnits = new String[3];
         //set physical mapping on dim 0 and 1 from coords physical mapping
@@ -392,8 +383,6 @@ public class RibbonPlot extends OutFieldVisualizationModule
         outBox.setAxesNames(axesNames);
 
         setOutputValue("outField", new VNRegularField(outBox));
-        axesObj.update(outBox, axesParams);
-        computeUI.getAxesGUI().setInfield(outBox);
         prepareOutputGeometry();
         renderingParams.setShadingMode(params.isRibbon() ? RenderingParams.GOURAUD_SHADED : RenderingParams.BACKGROUND);
         show();

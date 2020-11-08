@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +38,13 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.CityPlot;
 
 import org.visnow.jscic.RegularField;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.jscic.RegularFieldSchema;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 
 /**
  *
@@ -51,7 +53,9 @@ import static org.apache.commons.math3.util.FastMath.*;
 public class GUI extends javax.swing.JPanel
 {
 
-    private RegularField inField = null;
+    private RegularFieldSchema inFieldSchema = null;
+    private DataArraySchema plotComponentSchema = null;
+    private float inRadius = 1;
     private Params params = new Params();
     private float smax;
 
@@ -269,7 +273,9 @@ public class GUI extends javax.swing.JPanel
     private void dataComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_dataComponentSelectorStateChanged
     {//GEN-HEADEREND:event_dataComponentSelectorStateChanged
         params.setComponent(dataComponentSelector.getComponent());
-        setScaleMinMax();
+        if (inFieldSchema != null)
+            plotComponentSchema = inFieldSchema.getComponentSchema(dataComponentSelector.getComponent());
+        setScaleMinMax(plotComponentSchema.getPreferredMinValue(), plotComponentSchema.getPreferredMaxValue(), inRadius);
         params.fireStateChanged();
     }//GEN-LAST:event_dataComponentSelectorStateChanged
 
@@ -287,20 +293,20 @@ public class GUI extends javax.swing.JPanel
 
     private void basePanelComponentShown(java.awt.event.ComponentEvent evt)//GEN-FIRST:event_basePanelComponentShown
     {//GEN-HEADEREND:event_basePanelComponentShown
-        
+
     }//GEN-LAST:event_basePanelComponentShown
 
     private void xExtentSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_xExtentSliderStateChanged
     {//GEN-HEADEREND:event_xExtentSliderStateChanged
         if (!xExtentSlider.isAdjusting())
-            params.setXRange(new float[] {xExtentSlider.getBottomValue() / 100f, 
+            params.setXRange(new float[] {xExtentSlider.getBottomValue() / 100f,
                                           xExtentSlider.getTopValue() / 100f});
     }//GEN-LAST:event_xExtentSliderStateChanged
 
     private void yExtentSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_yExtentSliderStateChanged
     {//GEN-HEADEREND:event_yExtentSliderStateChanged
         if (!yExtentSlider.isAdjusting())
-            params.setYRange(new float[] {yExtentSlider.getBottomValue() / 100f, 
+            params.setYRange(new float[] {yExtentSlider.getBottomValue() / 100f,
                                           yExtentSlider.getTopValue() / 100f});
     }//GEN-LAST:event_yExtentSliderStateChanged
 
@@ -309,21 +315,24 @@ public class GUI extends javax.swing.JPanel
         params.setActive(false);
         if (inField.getDims() == null || inField.getDims().length != 2)
             return;
-        this.inField = inField;
-        dataComponentSelector.setDataSchema(inField.getSchema());
+        inFieldSchema = inField.getSchema();
+        inRadius = 0;
+        float[][] xt = inFieldSchema.getExtents();
+        for (int i = 0; i < 3; i++)
+            inRadius += (xt[1][i] - xt[0][i]) * (xt[1][i] - xt[0][i]);
+        inRadius = (float)Math.sqrt(inRadius);
+        dataComponentSelector.setDataSchema(inFieldSchema);
         params.setComponent(0);
-        setScaleMinMax();
+        plotComponentSchema = inFieldSchema.getComponentSchema(0);
+        setScaleMinMax(plotComponentSchema.getPreferredMinValue(), plotComponentSchema.getPreferredMaxValue(), inRadius);
         params.setActive(true);
     }
 
-    private void setScaleMinMax()
+    private void setScaleMinMax(double min, double max, float r)
     {
-        float min = (float)inField.getComponent(params.getComponent()).getPreferredMinValue();
-        float max = (float)inField.getComponent(params.getComponent()).getPreferredMaxValue();
-        int[] dims = inField.getDims();
         if (max <= min)
             max = min + .001f;
-        long k = round(log10(.5 * (dims[0] + dims[1]) / (max - min)));
+        long k = round(log10(.5 * r / (max - min)));
         smax = 10.f;
         if (k > 0)
             for (int i = 0; i < k; i++)

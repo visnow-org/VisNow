@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.RibbonPlot;
 
 import org.visnow.vn.engine.core.ParameterEgg;
@@ -114,17 +114,6 @@ public class Params extends Parameters
     public void setRibbon(boolean ribbon)
     {
         setValue(RIBBON, ribbon);
-        fireStateChanged();
-    }
-
-    public boolean showAxes()
-    {
-        return (Boolean) getValue(AXES);
-    }
-
-    public void setShowAxes(boolean axes)
-    {
-        setValue(AXES, axes);
         fireStateChanged();
     }
 

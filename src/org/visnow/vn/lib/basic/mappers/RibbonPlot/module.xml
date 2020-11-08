@@ -15,7 +15,7 @@
             </schema>
         </output>
         <geometryOutput/>
-    </outputs>    
+    </outputs>
     <parameters>
     </parameters>
     <description value="creates a set of plots of slices of a regular 2D field as either ribbons or area type plots"/>
