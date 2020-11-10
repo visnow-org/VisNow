@@ -60,6 +60,7 @@ import org.visnow.vn.lib.utils.SwingInstancer;
 import static java.lang.Math.*;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.jscic.utils.MatrixMath;
+import org.visnow.jscic.utils.VectorMath;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.lib.types.VNGeometryObject;
 
@@ -81,6 +82,10 @@ public class RibbonPlot extends OutFieldVisualizationModule
     protected int[] inDims = null;
     protected float[] coords = null;
     protected int axis = -1;
+    protected float scaleModifier = 1.0f;
+    protected int iAxis = -1, jAxis = -1, kAxis = -1;
+    protected float[] inNormalVector = new float[3];     // a versor orthogonal to the field plane
+    protected float r = 1.0f;
     protected int[] cells = null;
     protected byte[] orientations = null;
     protected int[] edges = null;
@@ -186,8 +191,10 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
     }
 
-    void updateCoords()
-    {
+    void updateCoords() {
+        if(inField == null)
+            return;
+     
         float[] dataRow;
         float[] tCoords = new float[3 * inDims[0]];
         float[] baseCoords, uCoords = null;
@@ -205,16 +212,10 @@ public class RibbonPlot extends OutFieldVisualizationModule
             base = (float) da.getPreferredMinValue();
         if (inField.getCurrentCoords() == null) {
             baseCoords = new float[3 * (int) inField.getNNodes()];
-            float[] normalVector = new float[3];     // a versor orthogonal to the field plane
             float[][] affine = inField.getAffine();
-            normalVector[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
-            normalVector[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
-            normalVector[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];
-            float r = (float) (sqrt(normalVector[0] * normalVector[0] +
-                                    normalVector[1] * normalVector[1] +
-                                    normalVector[2] * normalVector[2]));
+            float[] normalVector = new float[3];
             for (int i = 0; i < normalVector.length; i++)
-                normalVector[i] *= params.getScale() / r;
+                normalVector[i] = inNormalVector[i] * scaleModifier * params.getScale() / r;
             float[] transverseDir;
             if (axis == 0)
                 transverseDir = affine[1];
@@ -275,7 +276,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
                             scale = 1;
                         }
                     }
-                    float s = params.getScale() * (dataRow[j] - base);
+                    float s = scaleModifier * params.getScale() * (dataRow[j] - base);
                     for (int l = 0; l < 3; l++, k++) {
                         tCoords[3 * j + l] = baseCoords[k] + s * normals[k];
                         if (ribbon)
@@ -299,6 +300,54 @@ public class RibbonPlot extends OutFieldVisualizationModule
                     System.arraycopy(baseCoords, i, coords, 2 * i, 3);
         }
     }
+    
+    private void updateOrientation() {
+        if(inField == null)
+            return;
+        
+        kAxis = inField.getPlaneOrientationAxis();
+        if(kAxis == -1) {
+            iAxis = -1;
+            jAxis = -1;
+            scaleModifier = 1.0f;
+            return;
+        }   
+        switch(kAxis) {
+            case 0:
+                iAxis = 1;
+                jAxis = 2;
+                break;
+            case 1:
+                iAxis = 0;
+                jAxis = 2;
+                break;            
+            case 2:
+                iAxis = 0;
+                jAxis = 1;
+                break;        
+        }          
+        float[][] affine = inField.getAffine();
+        inNormalVector[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
+        inNormalVector[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
+        inNormalVector[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];     
+        r = (float) (sqrt(inNormalVector[0] * inNormalVector[0] +
+                                inNormalVector[1] * inNormalVector[1] +
+                                inNormalVector[2] * inNormalVector[2]));
+        //test for orientation scale modifier
+        float test = 1.0f;
+        switch(kAxis) {
+            case 0:
+                test = VectorMath.dotProduct3(inNormalVector, new float[]{1.0f,0.0f,0.0f});
+                break;
+            case 1:
+                test = VectorMath.dotProduct3(inNormalVector, new float[]{0.0f,1.0f,0.0f});
+                break;            
+            case 2:
+                test = VectorMath.dotProduct3(inNormalVector, new float[]{0.0f,0.0f,1.0f});
+                break;        
+        } 
+        scaleModifier = (test>=0?1.0f:-1.0f);        
+    }    
 
     @Override
     public void onActive()
@@ -324,7 +373,8 @@ public class RibbonPlot extends OutFieldVisualizationModule
         }
         axis = params.getAxis();
         outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
-        coords = new float[3 * (int) outIrregularField.getNNodes()];
+        coords = new float[3 * (int) outIrregularField.getNNodes()];        
+        updateOrientation();
         updateCoords();
         FloatLargeArray lCoords = new FloatLargeArray(coords);
         outIrregularField.setCurrentCoords(lCoords);
@@ -350,39 +400,49 @@ public class RibbonPlot extends OutFieldVisualizationModule
             }
         }
         outField = outIrregularField;
-        float[][] extents = outField.getExtents();
-        outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), extents));
-        double[][] physMap = inField.getPhysicalExtentsMappingCoefficients();
-        float[][] physExtents = new float[2][3];
-        String[] coordsUnits = new String[3];
-        //set physical mapping on dim 0 and 1 from coords physical mapping
-        for (int i = 0; i < 2; i++) {
-            for (int j = 0; j < 2; j++) {
-                physExtents[i][j] = (float) (physMap[j][0] * extents[i][j] + physMap[j][1]);
-                coordsUnits[j] = inField.getCoordsUnit(j);
+        
+        if(kAxis != -1) {   
+            float[][] extents = outField.getExtents();
+            outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), extents));
+            double[][] physMap = inField.getPhysicalExtentsMappingCoefficients();
+            float[][] physExtents = new float[2][3];
+            String[] coordsUnits = new String[3];            
+            //set physical mapping on dim iAxis and jAxis from coords physical mapping
+            for (int i = 0; i < 2; i++) {
+                physExtents[i][iAxis] = (float) (physMap[iAxis][0] * extents[i][iAxis] + physMap[iAxis][1]);
+                coordsUnits[iAxis] = inField.getCoordsUnit(iAxis);
+                physExtents[i][jAxis] = (float) (physMap[jAxis][0] * extents[i][jAxis] + physMap[jAxis][1]);
+                coordsUnits[jAxis] = inField.getCoordsUnit(jAxis);
             }
-        }
-        //set physical mapping on dim 2 from data
-        physExtents[0][2] = (float) inField.getComponent(params.getComponent()).getPhysMinValue();
-        physExtents[1][2] = (float) inField.getComponent(params.getComponent()).getPhysMaxValue();
-        coordsUnits[2] = inField.getComponent(params.getComponent()).getUnit();
-        outBox.setCoordsUnits(coordsUnits);
-        outBox.setPreferredExtents(extents, physExtents);
-        if (outBox.getNComponents() == 0) {
-            outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
-        }
-        //set axes names
-        String[] axesNames = new String[]{"x","y","z"};
-        String[] inAxesNames = inField.getAxesNames();
-        if(inAxesNames != null) {
-            for (int i = 0; i < inAxesNames.length; i++) {
-                axesNames[i] = inAxesNames[i];
+            //set physical mapping on dim kAxis from data
+            if(params.getScale() >= 0) {
+                physExtents[0][kAxis] = (float) inField.getComponent(params.getComponent()).getPhysMinValue();
+                physExtents[1][kAxis] = (float) inField.getComponent(params.getComponent()).getPhysMaxValue();
+            } else {
+                physExtents[0][kAxis] = -(float) inField.getComponent(params.getComponent()).getPhysMaxValue();
+                physExtents[1][kAxis] = -(float) inField.getComponent(params.getComponent()).getPhysMinValue();
             }
-        }
-        axesNames[2] = inField.getComponent(params.getComponent()).getName();
-        outBox.setAxesNames(axesNames);
+            coordsUnits[kAxis] = inField.getComponent(params.getComponent()).getUnit();
+            outBox.setCoordsUnits(coordsUnits);
+            outBox.setPreferredExtents(extents, physExtents);
+            if (outBox.getNComponents() == 0) {
+                outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
+            }
+            //set axes names
+            String[] axesNames = new String[]{"x","y","z"};
+            String[] inAxesNames = inField.getAxesNames();
+            if(inAxesNames != null && inAxesNames.length > iAxis && inAxesNames.length > jAxis) {
+                axesNames[iAxis] = inAxesNames[iAxis];
+                axesNames[jAxis] = inAxesNames[jAxis];
+            }
+            axesNames[kAxis] = inField.getComponent(params.getComponent()).getName();
+            outBox.setAxesNames(axesNames);
 
-        setOutputValue("outField", new VNRegularField(outBox));
+            setOutputValue("outField", new VNRegularField(outBox));
+        } else {
+            setOutputValue("outField", null);
+        }
+        
         prepareOutputGeometry();
         renderingParams.setShadingMode(params.isRibbon() ? RenderingParams.GOURAUD_SHADED : RenderingParams.BACKGROUND);
         show();
