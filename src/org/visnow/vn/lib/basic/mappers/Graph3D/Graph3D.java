@@ -273,7 +273,7 @@ public class Graph3D extends OutFieldVisualizationModule
 
             outCoordNames[0] = (inCoordNames == null || inCoordNames.length < 1 || inCoordNames[0] == null ||
                 inCoordNames[0].startsWith("__coord"))
-                ? "y" : inCoordNames[0];
+                ? "x" : inCoordNames[0];
             outCoordNames[1] = (inCoordNames == null || inCoordNames.length < 2 || inCoordNames[1] == null ||
                 inCoordNames[1].startsWith("__coord"))
                 ? "y" : inCoordNames[1];
