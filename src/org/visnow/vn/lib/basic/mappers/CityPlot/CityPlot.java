@@ -72,8 +72,9 @@ public class CityPlot extends OutFieldVisualizationModule
     protected boolean fromUI = false;
     protected Params params = null;
     protected int[] inDims = null;
-    protected float[] xtCoords = null;
     protected float[] coords = null;
+    protected float[] xtCoords = null;
+    protected float[] normals = null;
     protected int axis = 0, lastAxis = 0;
     protected int[] cells = null;
     protected byte[] orientations = null;
@@ -180,38 +181,77 @@ public class CityPlot extends OutFieldVisualizationModule
             for (int j = 0; j < inDims[0]; j++, k += 24) {
                 int dp = inDims[0] + 1;
                 int p = i * dp + j;
+                float v = scale * (vals[inDims[0] * i + j] - base);
                 float dx0 = xVals == null ? xUp - xLow : dx * (xVals[inDims[0] * i + j] - xValMin);
                 float dy0 = yVals == null ? yUp - yLow : dy * (yVals[inDims[0] * i + j] - yValMin);
-                for (int l = 0; l < 2; l++) {
+                for (int l = 0; l < 3; l++) {
                     float x = xLow, y = yLow;
-                    coords[k + l] = coords[k + 12 + l] =
+                    coords[k + l] =
                             y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
                        (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
+                    coords[k + 12 + l] = coords[k + l] +
+                            v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                            (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
                     x = xLow + dx0;
                     y = yLow;
-                    coords[k + 3 + l] = coords[k + 15 + l] =
+                    coords[k + 3 + l] =
                             y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
                        (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p +       l]);
+                    coords[k + 15 + l] = coords[k + 3 + l] +
+                            v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                            (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p +       l]));
                     x = xLow + dx0;
                     y = yLow + dy0;
-                    coords[k + 6 + l] = coords[k + 18 + l] =
+                    coords[k + 6 + l] =
                             y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
                        (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
+                    coords[k + 18 + l] = coords[k + 6 + l] +
+                            v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                            (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
                     x = xLow;
                     y = yLow+ dy0;
-                    coords[k + 9 + l] = coords[k + 21 + l] =
+                    coords[k + 9 + l] =
                             y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
                        (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
+                    coords[k + 21 + l] = coords[k + 9 + l] +
+                            v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                            (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
 
                 }
-                coords[k + 2]  = coords[k + 5]  = coords[k + 8]  = coords[k + 11] = 0;
-                coords[k + 14] = coords[k + 17] = coords[k + 20] = coords[k + 23] = scale * (vals[inDims[0] * i + j] - base);
             }
         outIrregularField.setCoords(new FloatLargeArray(coords), 0);
         outIrregularField.updatePreferredExtents();
         outIrregularField.setPreferredExtents(extents, physExtents);
     }
 
+    private static float[] createNormals(int[] d, float[] crd)
+    {
+        float[] norm = new float[crd.length];
+        float[] p0 = new float[3], u =  new float[3], v =  new float[3], w  = new float[3];
+        for (int i = 0, l = 0; i < d[1]; i++)
+            for (int j = 0; j < d[0]; j++, l += 3) {
+                System.arraycopy(crd, l, p0, 0, 3);
+                if (j < d[0] - 1)
+                    for (int k = 0; k < 3; k++)
+                        u[k] = crd[l + 3 + k] - p0[k];
+                else
+                    for (int k = 0; k < 3; k++)
+                        u[k] = p0[k] - crd[l - 3 + k];
+                if (i < d[1] - 1)
+                    for (int k = 0; k < 3; k++)
+                        v[k] = crd[l + 3 * d[0] + k] - p0[k];
+                else
+                    for (int k = 0; k < 3; k++)
+                        v[k] = p0[k] - crd[l - 3 * d[0] + k];
+                w[0] = u[1] * v[2] - u[2] * v[1];
+                w[1] = u[2] * v[0] - u[0] * v[2];
+                w[2] = u[0] * v[1] - u[1] * v[0];
+                float r = (float)Math.sqrt(w[0] * w[0] + w[1] * w[1] + w[2] * w[2]);
+                for (int k = 0; k < 3; k++)
+                    norm[l + k] = w[k] / r;
+            }
+        return norm;
+    }
 
     private static float[] createDualMesh(int[] d, float[][] af)
     {
@@ -298,6 +338,7 @@ public class CityPlot extends OutFieldVisualizationModule
                     newField = true;
                 inField = in;
                 inDims = inField.getDims();
+
                 if (newField) {
                     params.getxComponent().setContainer(inField);
                     params.getyComponent().setContainer(inField);
@@ -305,6 +346,15 @@ public class CityPlot extends OutFieldVisualizationModule
                         xtCoords = createDualMesh(inDims, inField.getCurrentCoords().getData());
                     else
                         xtCoords = createDualMesh(inDims, inField.getAffine());
+                    if (inField.getTrueNSpace() == 2) {
+                        normals = new float[xtCoords.length];
+                        for (int i = 0; i < normals.length; i += 3) {
+                            normals[i] = normals[i + 1] = 0;
+                            normals[i + 2] = 1;
+                        }
+                    }
+                    else
+                        normals = createNormals(new int[] {inDims[0] + 1, inDims[1] + 1}, xtCoords);
                     outIrregularField = new IrregularField(8 * (int) inField.getNNodes());
                     coords = new float[3 * (int) outIrregularField.getNNodes()];
                     updateCoords();

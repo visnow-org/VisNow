@@ -5,7 +5,6 @@
         <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="2"/>
-                <param name="TRUENSPACE" value="2"/>
             </acceptor>
         </input>
     </inputs>
