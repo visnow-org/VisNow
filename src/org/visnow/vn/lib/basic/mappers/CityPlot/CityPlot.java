@@ -41,7 +41,6 @@
 
 package org.visnow.vn.lib.basic.mappers.CityPlot;
 
-import javax.swing.event.ChangeEvent;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.dataarrays.DataArray;
@@ -54,10 +53,14 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.utils.MatrixMath;
+import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import static org.visnow.vn.lib.basic.mappers.CityPlot.CityPlotShared.*;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -70,7 +73,6 @@ public class CityPlot extends OutFieldVisualizationModule
     protected GUI computeUI = null;
     protected boolean ignoreUI = false;
     protected boolean fromUI = false;
-    protected Params params = null;
     protected int[] inDims = null;
     protected float[] coords = null;
     protected float[] xtCoords = null;
@@ -84,28 +86,34 @@ public class CityPlot extends OutFieldVisualizationModule
     protected float[][] extents = new float[2][3];
     protected float[][] physExtents = new float[2][3];
     protected RegularField outBox = new RegularField(new int[]{2, 2, 2});
+    protected DataArray boxHeightDataArray;
 
     public CityPlot()
     {
-        parameters = params = new Params();
         outObj.setName("city plot");
-        params.addChangeListener((ChangeEvent evt) -> {
-            fromUI = true;
-            if (ignoreUI)
-                return;
-            if (params.isAdjusting() &&
-                irregularFieldGeometry != null) {
+        parameters.addParameterChangelistener((String name) -> {
+            if (parameters.get(ADJUSTING) &&
+                    irregularFieldGeometry != null) {
                 updateCoords();
                 irregularFieldGeometry.updateCoords();
             } else
                 startAction();
         });
+        parameters.get(COMPONENT).addChangeListener((e) -> {
+            startAction();
+        });
+        parameters.get(X_COMPONENT).addChangeListener((e) -> {
+            startAction();
+        });
+        parameters.get(Y_COMPONENT).addChangeListener((e) -> {
+            startAction();
+        });
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();
+            computeUI.setParameters(parameters);
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
-        computeUI.setParams(params);
-        ui.addComputeGUI(computeUI);
-        setPanel(ui);
     }
 
     public static InputEgg[] inputEggs = null;
@@ -123,54 +131,56 @@ public class CityPlot extends OutFieldVisualizationModule
 
     void updateCoords()
     {
-        float scale = params.getScale();
-        DataArray zDA = inField.getComponent(params.getComponent());
-        float[] vals = zDA.getVectorLength() == 1 ? zDA.getRawFloatArray().getData() : zDA.getVectorNorms().getData();
+        boxHeightDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
+        float scale = (float)(parameters.get(SCALE) * inField.getDiameter() /
+                             (boxHeightDataArray.getPreferredMaxValue()     - boxHeightDataArray.getPreferredMinValue()));
+        float[] vals = boxHeightDataArray.getVectorLength() == 1 ?
+                       boxHeightDataArray.getRawFloatArray().getData() :
+                       boxHeightDataArray.getVectorNorms().getData();
         float base = 0;
-        DataArray da = inField.getComponent(params.getComponent());
-        if (params.isZeroBased()) {
-            base = (float) (da.getPreferredMinValue() -
-                            da.getPreferredPhysMinValue() *
-                           (da.getPreferredMaxValue()     - da.getPreferredMinValue()) /
-                           (da.getPreferredPhysMaxValue() - da.getPreferredPhysMinValue()));
+        if (parameters.get(ZERO_BASED)) {
+            base = (float) (boxHeightDataArray.getPreferredMinValue() -
+                            boxHeightDataArray.getPreferredPhysMinValue() *
+                           (boxHeightDataArray.getPreferredMaxValue()     - boxHeightDataArray.getPreferredMinValue()) /
+                           (boxHeightDataArray.getPreferredPhysMaxValue() - boxHeightDataArray.getPreferredPhysMinValue()));
         }
         else
-            base = (float) da.getPreferredMinValue();
+            base = (float) boxHeightDataArray.getPreferredMinValue();
         float[][] xt = inField.getExtents();
         for (int i = 0; i < xt.length; i++)
             System.arraycopy(xt[i], 0, extents[i], 0, 2);
         if (scale > 0) {
-            extents[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredMinValue() * scale;
-            extents[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredMaxValue() * scale;
+            extents[0][2] = (float) boxHeightDataArray.getPreferredMinValue() * scale;
+            extents[1][2] = (float) boxHeightDataArray.getPreferredMaxValue() * scale;
         }
         else {
-            extents[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredMaxValue() * scale;
-            extents[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredMinValue() * scale;
+            extents[0][2] = (float) boxHeightDataArray.getPreferredMaxValue() * scale;
+            extents[1][2] = (float) boxHeightDataArray.getPreferredMinValue() * scale;
         }
         physExtents[0][0] = 0;
         physExtents[0][1] = 0;
-        if (params.isZeroBased() && inField.getComponent(params.getComponent()).getPreferredMinValue() > 0)
+        if (parameters.get(ZERO_BASED) && boxHeightDataArray.getPreferredMinValue() > 0)
             physExtents[0][2] = 0;
         else
-            physExtents[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredMinValue();
+            physExtents[0][2] = (float)boxHeightDataArray.getPreferredMinValue();
         physExtents[1][0] = inDims[0];
         physExtents[1][1] = inDims[1];
-        physExtents[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredMaxValue();
-        float xLow = params.getXRange()[0];
-        float xUp =  params.getXRange()[1];
-        float yLow = params.getYRange()[0];
-        float yUp =  params.getYRange()[1];
+        physExtents[1][2] = (float)boxHeightDataArray.getPreferredMaxValue();
+        float xLow = parameters.get(X_RANGE)[0];
+        float xUp =  parameters.get(X_RANGE)[1];
+        float yLow = parameters.get(Y_RANGE)[0];
+        float yUp =  parameters.get(Y_RANGE)[1];
         float[] xVals = null;
         float xValMin = 0, dx = 0;
         float[] yVals = null;
         float yValMin = 0, dy = 0;
-        DataArray xDA = inField.getComponent(params.getxComponent().getComponentName());
+        DataArray xDA = inField.getComponent(parameters.get(X_COMPONENT).getComponentName());
         if (xDA != null) {
             xVals = xDA.getVectorLength() == 1 ? xDA.getRawFloatArray().getData() : xDA.getVectorNorms().getData();
             xValMin = (float)xDA.getPreferredMinValue();
             dx = (xUp - xLow) / (float)(xDA.getPreferredMaxValue() - xValMin);
         }
-        DataArray yDA = inField.getComponent(params.getyComponent().getComponentName());
+        DataArray yDA = inField.getComponent(parameters.get(X_COMPONENT).getComponentName());
         if (yDA != null) {
             yVals = yDA.getVectorLength() == 1 ? yDA.getRawFloatArray().getData() : yDA.getVectorNorms().getData();
             yValMin = (float)yDA.getPreferredMinValue();;
@@ -315,10 +325,34 @@ public class CityPlot extends OutFieldVisualizationModule
     }
 
     @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(COMPONENT,   new ComponentFeature(true, false, false, false, false, true)),
+            new Parameter<>(SCALE,       .2f),
+            new Parameter<>(X_COMPONENT, new ComponentFeature(true, false, false, true, true, true)),
+            new Parameter<>(X_RANGE,     new float[]{0, 1}),
+            new Parameter<>(Y_COMPONENT, new ComponentFeature(true, false, false, true, true, true)),
+            new Parameter<>(Y_RANGE,     new float[]{0, 1}),
+            new Parameter<>(ZERO_BASED,  false),
+            new Parameter<>(ADJUSTING,   false),
+            new Parameter<>(UPDATING,    false),
+
+            new Parameter<>(META_FIELD_SCHEMA, null)
+        };
+    }
+
+    @Override
+    protected void notifySwingGUIs(org.visnow.vn.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    {
+        computeUI.updateGUI(clonedParameterProxy, resetFully);
+    }
+
+    @Override
     public void onActive()
     {
         boolean newField = false;
-        if (!params.isActive())
+        if (!parameters.isActive())
             return;
         VNRegularField inFld = (VNRegularField) getInputFirstValue("inField");
         if (inFld != null) {
@@ -328,20 +362,17 @@ public class CityPlot extends OutFieldVisualizationModule
                 return;
             fromUI = false;
             if (in != inField) {
-                if (!in.isDataCompatibleWith(inField)) {
-                    ignoreUI = true;
-                    computeUI.setInField(in);
-                    ignoreUI = false;
+                if (!in.isDataCompatibleWith(inField))
                     newField = true;
-                }
                 if (!in.isStructureCompatibleWith(inField))
                     newField = true;
                 inField = in;
                 inDims = inField.getDims();
 
                 if (newField) {
-                    params.getxComponent().setContainer(inField);
-                    params.getyComponent().setContainer(inField);
+                    parameters.get(COMPONENT).setContainerSchema(inField.getSchema());
+                    parameters.get(X_COMPONENT).setContainerSchema(inField.getSchema());
+                    parameters.get(Y_COMPONENT).setContainerSchema(inField.getSchema());
                     if (inField.hasCoords())
                         xtCoords = createDualMesh(inDims, inField.getCurrentCoords().getData());
                     else
@@ -400,9 +431,9 @@ public class CityPlot extends OutFieldVisualizationModule
             }
         }
         //set physical mapping on dim 2 from data
-        physExtents[0][2] = (float) inField.getComponent(params.getComponent()).getPhysMinValue();
-        physExtents[1][2] = (float) inField.getComponent(params.getComponent()).getPhysMaxValue();
-        coordsUnits[2] = inField.getComponent(params.getComponent()).getUnit();
+        physExtents[0][2] = (float)boxHeightDataArray.getPhysMinValue();
+        physExtents[1][2] = (float)boxHeightDataArray.getPhysMaxValue();
+        coordsUnits[2] = boxHeightDataArray.getUnit();
         outBox.setCoordsUnits(coordsUnits);
         outBox.setPreferredExtents(extents, physExtents);
         if (outBox.getNComponents() == 0) {
@@ -416,7 +447,7 @@ public class CityPlot extends OutFieldVisualizationModule
                 axesNames[i] = inAxesNames[i];
             }
         }
-        axesNames[2] = inField.getComponent(params.getComponent()).getName();
+        axesNames[2] = parameters.get(COMPONENT).getComponentName();
         outBox.setAxesNames(axesNames);
 
         setOutputValue("outField", new VNRegularField(outBox));

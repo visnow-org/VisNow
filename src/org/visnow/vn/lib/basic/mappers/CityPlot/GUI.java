@@ -41,10 +41,10 @@
 
 package org.visnow.vn.lib.basic.mappers.CityPlot;
 
-import org.visnow.jscic.RegularField;
-import static org.apache.commons.math3.util.FastMath.*;
-import org.visnow.jscic.RegularFieldSchema;
-import org.visnow.jscic.dataarrays.DataArraySchema;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import static org.visnow.vn.lib.basic.mappers.CityPlot.CityPlotShared.*;
+
 
 /**
  *
@@ -53,11 +53,7 @@ import org.visnow.jscic.dataarrays.DataArraySchema;
 public class GUI extends javax.swing.JPanel
 {
 
-    private RegularFieldSchema inFieldSchema = null;
-    private DataArraySchema plotComponentSchema = null;
-    private float inRadius = 1;
-    private Params params = new Params();
-    private float smax;
+    protected Parameters parameters = null;
 
     /**
      * Creates new form GUI
@@ -65,7 +61,6 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        dataComponentSelector.setTitle("graph component");
     }
 
     /**
@@ -80,10 +75,11 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1 = new javax.swing.ButtonGroup();
         buttonGroup2 = new javax.swing.ButtonGroup();
         jPanel3 = new javax.swing.JPanel();
+        dataComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
         zeroBaseButton = new javax.swing.JRadioButton();
         minBaseButton = new javax.swing.JRadioButton();
-        dataComponentSelector = new org.visnow.vn.lib.gui.DataComponentSelector();
-        scaleSlider = new org.visnow.vn.gui.widgets.FloatSlider();
+        invertToggle = new javax.swing.JToggleButton();
+        scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jLabel1 = new javax.swing.JLabel();
         basePanel = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
@@ -100,6 +96,13 @@ public class GUI extends javax.swing.JPanel
 
         jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("graph type"));
         jPanel3.setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel3.add(dataComponentUI, gridBagConstraints);
 
         buttonGroup1.add(zeroBaseButton);
         zeroBaseButton.setSelected(true);
@@ -130,35 +133,35 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         jPanel3.add(minBaseButton, gridBagConstraints);
 
-        dataComponentSelector.setPreferredSize(new java.awt.Dimension(200, 50));
-        dataComponentSelector.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                dataComponentSelectorStateChanged(evt);
-            }
-        });
+        invertToggle.setText("invert");
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel3.add(dataComponentSelector, gridBagConstraints);
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 1;
+        jPanel3.add(invertToggle, gridBagConstraints);
 
-        scaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("graph scale"));
-        scaleSlider.setMinimumSize(new java.awt.Dimension(180, 65));
-        scaleSlider.setPreferredSize(new java.awt.Dimension(200, 65));
-        scaleSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        scaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        scaleSlider.setGlobalMax(10);
+        scaleSlider.setGlobalMin(.001);
+        scaleSlider.setMax(10);
+        scaleSlider.setMin(.001);
+        scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        scaleSlider.setShowFieldsButtonVisible(false);
+        scaleSlider.setValue(.2);
+        scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
-                scaleSliderStateChanged(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+                scaleSliderUserAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel3.add(scaleSlider, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -256,6 +259,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(basePanel, gridBagConstraints);
+
+        jPanel2.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
@@ -264,31 +269,14 @@ public class GUI extends javax.swing.JPanel
         add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void scaleSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_scaleSliderStateChanged
-        params.setAdjusting(scaleSlider.isAdjusting());
-        params.setScale(scaleSlider.getVal());
-        params.fireStateChanged();
-    }//GEN-LAST:event_scaleSliderStateChanged
-
-    private void dataComponentSelectorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_dataComponentSelectorStateChanged
-    {//GEN-HEADEREND:event_dataComponentSelectorStateChanged
-        params.setComponent(dataComponentSelector.getComponent());
-        if (inFieldSchema != null)
-            plotComponentSchema = inFieldSchema.getComponentSchema(dataComponentSelector.getComponent());
-        setScaleMinMax(plotComponentSchema.getPreferredMinValue(), plotComponentSchema.getPreferredMaxValue(), inRadius);
-        params.fireStateChanged();
-    }//GEN-LAST:event_dataComponentSelectorStateChanged
-
     private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
     {//GEN-HEADEREND:event_zeroBaseButtonActionPerformed
-        params.setZeroBased(zeroBaseButton.isSelected());
-        params.fireStateChanged();
+        parameters.set(ZERO_BASED, zeroBaseButton.isSelected());
     }//GEN-LAST:event_zeroBaseButtonActionPerformed
 
     private void minBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_minBaseButtonActionPerformed
     {//GEN-HEADEREND:event_minBaseButtonActionPerformed
-        params.setZeroBased(zeroBaseButton.isSelected());
-        params.fireStateChanged();
+        parameters.set(ZERO_BASED, zeroBaseButton.isSelected());
     }//GEN-LAST:event_minBaseButtonActionPerformed
 
     private void basePanelComponentShown(java.awt.event.ComponentEvent evt)//GEN-FIRST:event_basePanelComponentShown
@@ -298,73 +286,50 @@ public class GUI extends javax.swing.JPanel
 
     private void xExtentSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_xExtentSliderStateChanged
     {//GEN-HEADEREND:event_xExtentSliderStateChanged
-        if (!xExtentSlider.isAdjusting())
-            params.setXRange(new float[] {xExtentSlider.getBottomValue() / 100f,
-                                          xExtentSlider.getTopValue() / 100f});
+        parameters.set(X_RANGE, new float[] {xExtentSlider.getBottomValue() / 100f,
+                                             xExtentSlider.getTopValue() / 100f});
+        parameters.set(ADJUSTING, xExtentSlider.isAdjusting());
     }//GEN-LAST:event_xExtentSliderStateChanged
 
     private void yExtentSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_yExtentSliderStateChanged
     {//GEN-HEADEREND:event_yExtentSliderStateChanged
-        if (!yExtentSlider.isAdjusting())
-            params.setYRange(new float[] {yExtentSlider.getBottomValue() / 100f,
-                                          yExtentSlider.getTopValue() / 100f});
+        parameters.set(Y_RANGE, new float[] {yExtentSlider.getBottomValue() / 100f,
+                                             yExtentSlider.getTopValue() / 100f});
+        parameters.set(ADJUSTING, yExtentSlider.isAdjusting());
     }//GEN-LAST:event_yExtentSliderStateChanged
 
-    public void setInField(RegularField inField)
+    private void scaleSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_scaleSliderUserAction
+    {//GEN-HEADEREND:event_scaleSliderUserAction
+        parameters.set(SCALE, scaleSlider.getValue().floatValue());
+        parameters.set(ADJUSTING, scaleSlider.isAdjusting());
+    }//GEN-LAST:event_scaleSliderUserAction
+
+    public void setParameters(Parameters params)
     {
-        params.setActive(false);
-        if (inField.getDims() == null || inField.getDims().length != 2)
-            return;
-        inFieldSchema = inField.getSchema();
-        inRadius = 0;
-        float[][] xt = inFieldSchema.getExtents();
-        for (int i = 0; i < 3; i++)
-            inRadius += (xt[1][i] - xt[0][i]) * (xt[1][i] - xt[0][i]);
-        inRadius = (float)Math.sqrt(inRadius);
-        dataComponentSelector.setDataSchema(inFieldSchema);
-        params.setComponent(0);
-        plotComponentSchema = inFieldSchema.getComponentSchema(0);
-        setScaleMinMax(plotComponentSchema.getPreferredMinValue(), plotComponentSchema.getPreferredMaxValue(), inRadius);
-        params.setActive(true);
+        parameters = params;
+        dataComponentUI.setComponentFeature(parameters.get(COMPONENT));
+        xComponentUI.setComponentFeature(parameters.get(X_COMPONENT));
+        yComponentUI.setComponentFeature(parameters.get(Y_COMPONENT));
     }
 
-    private void setScaleMinMax(double min, double max, float r)
+    public void updateGUI(ParameterProxy p, boolean resetGUIControls)
     {
-        if (max <= min)
-            max = min + .001f;
-        long k = round(log10(.5 * r / (max - min)));
-        smax = 10.f;
-        if (k > 0)
-            for (int i = 0; i < k; i++)
-                smax *= 10;
-        else
-            for (int i = 0; i < -k; i++)
-                smax /= 10;
-        scaleSlider.setMin(-smax);
-        scaleSlider.setMax(smax);
-        scaleSlider.setVal(0.1f * smax);
-        params.setScale(scaleSlider.getVal());
-    }
 
-    public void setParams(Params params)
-    {
-        this.params = params;
-        xComponentUI.setComponentFeature(params.getxComponent());
-        yComponentUI.setComponentFeature(params.getyComponent());
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel basePanel;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.ButtonGroup buttonGroup2;
-    private org.visnow.vn.lib.gui.DataComponentSelector dataComponentSelector;
+    private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
+    private javax.swing.JToggleButton invertToggle;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JRadioButton minBaseButton;
-    private org.visnow.vn.gui.widgets.FloatSlider scaleSlider;
+    private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI xComponentUI;
     private org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider xExtentSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI yComponentUI;
