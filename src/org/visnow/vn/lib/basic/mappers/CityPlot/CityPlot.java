@@ -146,26 +146,6 @@ public class CityPlot extends OutFieldVisualizationModule
         }
         else
             base = (float) boxHeightDataArray.getPreferredMinValue();
-        float[][] xt = inField.getExtents();
-        for (int i = 0; i < xt.length; i++)
-            System.arraycopy(xt[i], 0, extents[i], 0, 2);
-        if (scale > 0) {
-            extents[0][2] = (float) boxHeightDataArray.getPreferredMinValue() * scale;
-            extents[1][2] = (float) boxHeightDataArray.getPreferredMaxValue() * scale;
-        }
-        else {
-            extents[0][2] = (float) boxHeightDataArray.getPreferredMaxValue() * scale;
-            extents[1][2] = (float) boxHeightDataArray.getPreferredMinValue() * scale;
-        }
-        physExtents[0][0] = 0;
-        physExtents[0][1] = 0;
-        if (parameters.get(ZERO_BASED) && boxHeightDataArray.getPreferredMinValue() > 0)
-            physExtents[0][2] = 0;
-        else
-            physExtents[0][2] = (float)boxHeightDataArray.getPreferredMinValue();
-        physExtents[1][0] = inDims[0];
-        physExtents[1][1] = inDims[1];
-        physExtents[1][2] = (float)boxHeightDataArray.getPreferredMaxValue();
         float xLow = parameters.get(X_RANGE)[0];
         float xUp =  parameters.get(X_RANGE)[1];
         float yLow = parameters.get(Y_RANGE)[0];
@@ -230,8 +210,6 @@ public class CityPlot extends OutFieldVisualizationModule
                 }
             }
         outIrregularField.setCoords(new FloatLargeArray(coords), 0);
-        outIrregularField.updatePreferredExtents();
-        outIrregularField.setPreferredExtents(extents, physExtents);
     }
 
     private static float[] createNormals(int[] d, float[] crd)
@@ -397,16 +375,30 @@ public class CityPlot extends OutFieldVisualizationModule
                     cs.generateExternFaces();
                     outIrregularField.addCellSet(cs);
                     outIrregularField.updatePreferredExtents();
-                    for (DataArray dta : inField.getComponents()) {
-                        if (dta.isNumeric() && dta.getVectorLength() == 1) {
-                            LargeArray inDB = dta.getRawArray();
-                            LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
-                            for (long i = 0; i < outDB.length(); i++)
-                                outDB.set(i, inDB.get(i / 8));
-                            outIrregularField.addComponent(DataArray.create(outDB, 1, dta.getName()).
-                                                           preferredRanges(dta.getPreferredMinValue(),   dta.getPreferredMaxValue(),
-                                                                           dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
+                    if (inField.getTrueNSpace() == 2) {
+                        float rMax = -Float.MAX_VALUE, rMin = Float.MAX_VALUE;
+                        float[] vals = boxHeightDataArray.getVectorLength() == 1 ?
+                                       boxHeightDataArray.getRawFloatArray().getData() :
+                                       boxHeightDataArray.getVectorNorms().getData();
+                        for (int i = 0; i < vals.length; i++) {
+                            if (vals[i] < rMin) rMin = vals[i];
+                            if (vals[i] > rMin) rMax = vals[i];
                         }
+                        float[][] ext =   outIrregularField.getExtents();
+                        float[][] phExt = outIrregularField.getPhysicalExtents();
+                        phExt[0][2] = (float)boxHeightDataArray.getSchema().dataRawToPhys(rMin);
+                        phExt[1][2] = (float)boxHeightDataArray.getSchema().dataRawToPhys(rMax);
+                        outIrregularField.setPreferredExtents(ext, phExt);
+                    }
+
+                    for (DataArray dta : inField.getComponents()) {
+                        LargeArray inDB = dta.getRawArray();
+                        LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
+                        for (long i = 0; i < outDB.length(); i++)
+                            outDB.set(i, inDB.get(i / 8));
+                        outIrregularField.addComponent(DataArray.create(outDB, 1, dta.getName()).
+                                                       preferredRanges(dta.getPreferredMinValue(),   dta.getPreferredMaxValue(),
+                                                                       dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
                     }
                 }
             }
