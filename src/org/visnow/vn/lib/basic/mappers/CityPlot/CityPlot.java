@@ -54,7 +54,6 @@ import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.utils.MatrixMath;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNRegularField;
@@ -74,6 +73,7 @@ public class CityPlot extends OutFieldVisualizationModule
     protected boolean ignoreUI = false;
     protected boolean fromUI = false;
     protected int[] inDims = null;
+    protected int fieldPlane = -1;
     protected float[] coords = null;
     protected float[] xtCoords = null;
     protected float[] normals = null;
@@ -87,6 +87,8 @@ public class CityPlot extends OutFieldVisualizationModule
     protected float[][] physExtents = new float[2][3];
     protected RegularField outBox = new RegularField(new int[]{2, 2, 2});
     protected DataArray boxHeightDataArray;
+    protected float[] vals;
+    protected float rMin, rMax;
 
     public CityPlot()
     {
@@ -114,6 +116,7 @@ public class CityPlot extends OutFieldVisualizationModule
             ui.addComputeGUI(computeUI);
             setPanel(ui);
         });
+        outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
     }
 
     public static InputEgg[] inputEggs = null;
@@ -131,12 +134,8 @@ public class CityPlot extends OutFieldVisualizationModule
 
     void updateCoords()
     {
-        boxHeightDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
         float scale = (float)(parameters.get(SCALE) * inField.getDiameter() /
                              (boxHeightDataArray.getPreferredMaxValue()     - boxHeightDataArray.getPreferredMinValue()));
-        float[] vals = boxHeightDataArray.getVectorLength() == 1 ?
-                       boxHeightDataArray.getRawFloatArray().getData() :
-                       boxHeightDataArray.getVectorNorms().getData();
         float base = 0;
         if (parameters.get(ZERO_BASED)) {
             base = (float) (boxHeightDataArray.getPreferredMinValue() -
@@ -312,7 +311,7 @@ public class CityPlot extends OutFieldVisualizationModule
             new Parameter<>(X_RANGE,     new float[]{0, 1}),
             new Parameter<>(Y_COMPONENT, new ComponentFeature(true, false, false, true, true, true)),
             new Parameter<>(Y_RANGE,     new float[]{0, 1}),
-            new Parameter<>(ZERO_BASED,  false),
+            new Parameter<>(ZERO_BASED,  true),
             new Parameter<>(ADJUSTING,   false),
             new Parameter<>(UPDATING,    false),
 
@@ -329,109 +328,79 @@ public class CityPlot extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        boolean newField = false;
-        if (!parameters.isActive())
-            return;
         VNRegularField inFld = (VNRegularField) getInputFirstValue("inField");
-        if (inFld != null) {
-            RegularField in = inFld.getField();
-            if (in == null || in.getNComponents() < 1 ||
-                in.getDims().length != 2 || in.getDims()[0] < 2 || in.getDims()[1] < 2)
-                return;
-            fromUI = false;
-            if (in != inField) {
-                if (!in.isDataCompatibleWith(inField))
-                    newField = true;
-                if (!in.isStructureCompatibleWith(inField))
-                    newField = true;
-                inField = in;
-                inDims = inField.getDims();
-
-                if (newField) {
-                    parameters.get(COMPONENT).setContainerSchema(inField.getSchema());
-                    parameters.get(X_COMPONENT).setContainerSchema(inField.getSchema());
-                    parameters.get(Y_COMPONENT).setContainerSchema(inField.getSchema());
-                    if (inField.hasCoords())
-                        xtCoords = createDualMesh(inDims, inField.getCurrentCoords().getData());
-                    else
-                        xtCoords = createDualMesh(inDims, inField.getAffine());
-                    if (inField.getTrueNSpace() == 2) {
-                        normals = new float[xtCoords.length];
-                        for (int i = 0; i < normals.length; i += 3) {
-                            normals[i] = normals[i + 1] = 0;
-                            normals[i + 2] = 1;
-                        }
-                    }
-                    else
-                        normals = createNormals(new int[] {inDims[0] + 1, inDims[1] + 1}, xtCoords);
-                    outIrregularField = new IrregularField(8 * (int) inField.getNNodes());
-                    coords = new float[3 * (int) outIrregularField.getNNodes()];
-                    updateCoords();
-                    outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
-                    updateCells();
-                    CellArray boxes = new CellArray(CellType.HEXAHEDRON, cells, orientations, null);
-                    CellSet cs = new CellSet();
-                    cs.setCellArray(boxes);
-                    cs.generateExternFaces();
-                    outIrregularField.addCellSet(cs);
-                    outIrregularField.updatePreferredExtents();
-                    if (inField.getTrueNSpace() == 2) {
-                        float rMax = -Float.MAX_VALUE, rMin = Float.MAX_VALUE;
-                        float[] vals = boxHeightDataArray.getVectorLength() == 1 ?
-                                       boxHeightDataArray.getRawFloatArray().getData() :
-                                       boxHeightDataArray.getVectorNorms().getData();
-                        for (int i = 0; i < vals.length; i++) {
-                            if (vals[i] < rMin) rMin = vals[i];
-                            if (vals[i] > rMin) rMax = vals[i];
-                        }
-                        float[][] ext =   outIrregularField.getExtents();
-                        float[][] phExt = outIrregularField.getPhysicalExtents();
-                        phExt[0][2] = (float)boxHeightDataArray.getSchema().dataRawToPhys(rMin);
-                        phExt[1][2] = (float)boxHeightDataArray.getSchema().dataRawToPhys(rMax);
-                        outIrregularField.setPreferredExtents(ext, phExt);
-                    }
-
-                    for (DataArray dta : inField.getComponents()) {
-                        LargeArray inDB = dta.getRawArray();
-                        LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
-                        for (long i = 0; i < outDB.length(); i++)
-                            outDB.set(i, inDB.get(i / 8));
-                        outIrregularField.addComponent(DataArray.create(outDB, 1, dta.getName()).
-                                                       preferredRanges(dta.getPreferredMinValue(),   dta.getPreferredMaxValue(),
-                                                                       dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
-                    }
-                }
-            }
-            outField = outIrregularField;
-            ignoreUI = false;
-        }
-
-        if (outField == null)
+        if (inFld == null || !parameters.isActive())
             return;
-        updateCoords();
-        outField.setCurrentCoords(new FloatLargeArray(coords));
-        float[][] extents = outField.getExtents();
-        outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), extents));
-        double[][] physMap = inField.getPhysicalExtentsMappingCoefficients();
-        float[][] physExtents = new float[2][3];
-        String[] coordsUnits = new String[3];
-        //set physical mapping on dim 0 and 1 from coords physical mapping
-        for (int i = 0; i < 2; i++) {
-            for (int j = 0; j < 2; j++) {
-                physExtents[i][j] = (float) (physMap[j][0] * extents[i][j] + physMap[j][1]);
-                coordsUnits[j] = inField.getCoordsUnit(j);
+        RegularField in = inFld.getField();
+        if (in == null || in.getNComponents() < 1 ||
+            in.getDims().length != 2 || in.getDims()[0] < 2 || in.getDims()[1] < 2)
+            return;
+        fromUI = false;
+        if (in != inField) {
+            if (!in.isDataCompatibleWith(inField)) {
+                inField = in;
+                parameters.get(COMPONENT).setContainerSchema(inField.getSchema());
+                parameters.get(X_COMPONENT).setContainerSchema(inField.getSchema());
+                parameters.get(Y_COMPONENT).setContainerSchema(inField.getSchema());
+            }
+            inField = in;
+        }
+        boxHeightDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
+        inDims = inField.getDims();
+        fieldPlane = inField.getPlaneOrientationAxis();
+        if (inField.hasCoords())
+            xtCoords = createDualMesh(inDims, inField.getCurrentCoords().getData());
+        else
+            xtCoords = createDualMesh(inDims, inField.getAffine());
+        rMax = -Float.MAX_VALUE;
+        rMin = Float.MAX_VALUE;
+        vals = boxHeightDataArray.getVectorLength() == 1 ?
+                       boxHeightDataArray.getRawFloatArray().getData() :
+                       boxHeightDataArray.getVectorNorms().getData();
+        for (int i = 0; i < vals.length; i++) {
+            if (vals[i] < rMin) rMin = vals[i];
+            if (vals[i] > rMax) rMax = vals[i];
+        }
+        if (parameters.get(ZERO_BASED)) {
+            double dataZero = boxHeightDataArray.getSchema().dataPhysToRaw(0);
+            if (rMin > dataZero)
+                rMin = (float)dataZero;
+            if (rMax < dataZero)
+                rMax = (float)dataZero;
+        }
+        float phMin = (float)boxHeightDataArray.getSchema().dataRawToPhys(rMin);
+        float phMax = (float)boxHeightDataArray.getSchema().dataRawToPhys(rMax);
+        if (fieldPlane >= 0) {
+            normals = new float[xtCoords.length];
+            for (int i = 0; i < normals.length; i += 3) {
+                normals[i] = normals[i + 1] = normals[i + 2] = 0;
+                normals[i + fieldPlane] = 1;
             }
         }
-        //set physical mapping on dim 2 from data
-        physExtents[0][2] = (float)boxHeightDataArray.getPhysMinValue();
-        physExtents[1][2] = (float)boxHeightDataArray.getPhysMaxValue();
-        coordsUnits[2] = boxHeightDataArray.getUnit();
-        outBox.setCoordsUnits(coordsUnits);
-        outBox.setPreferredExtents(extents, physExtents);
-        if (outBox.getNComponents() == 0) {
-            outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
+        else
+            normals = createNormals(new int[] {inDims[0] + 1, inDims[1] + 1}, xtCoords);
+        outIrregularField = new IrregularField(8 * (int) inField.getNNodes());
+        coords = new float[3 * (int) outIrregularField.getNNodes()];
+        updateCoords();
+        outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
+        updateCells();
+        CellArray boxes = new CellArray(CellType.HEXAHEDRON, cells, orientations, null);
+        CellSet cs = new CellSet();
+        cs.setCellArray(boxes);
+        cs.generateExternFaces();
+        outIrregularField.addCellSet(cs);
+
+        for (DataArray dta : inField.getComponents()) {
+            LargeArray inDB = dta.getRawArray();
+            LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
+            for (long i = 0; i < outDB.length(); i++)
+                outDB.set(i, inDB.get(i / 8));
+            outIrregularField.addComponent(DataArray.create(outDB, 1, dta.getName()).
+                                           preferredRanges(dta.getPreferredMinValue(),   dta.getPreferredMaxValue(),
+                                                           dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
         }
-        //set axes names
+        outField = outIrregularField;
+        ignoreUI = false;
         String[] axesNames = new String[]{"x","y","z"};
         String[] inAxesNames = inField.getAxesNames();
         if(inAxesNames != null) {
@@ -439,8 +408,31 @@ public class CityPlot extends OutFieldVisualizationModule
                 axesNames[i] = inAxesNames[i];
             }
         }
-        axesNames[2] = parameters.get(COMPONENT).getComponentName();
+        String[] inCoordsUnits = inField.getCoordsUnits();
+        String[] coordsUnits   = new String[3];
+        System.arraycopy(inCoordsUnits, 0, coordsUnits, 0, 3);
+        if (outField == null)
+            return;
+        updateCoords();
+        outField.setCurrentCoords(new FloatLargeArray(coords));
+        outField.updatePreferredExtents();
+        outField.setCoordsUnits(coordsUnits);
+        float[][] ext =   outField.getExtents();
+        float[][] phExt = outField.getPhysicalExtents();
+        if (fieldPlane >= 0) {
+            phExt[0][fieldPlane] = phMin;
+            phExt[1][fieldPlane] = phMax;
+            outField.setPreferredExtents(ext, phExt);
+            axesNames[fieldPlane] = boxHeightDataArray.getName();
+            coordsUnits[fieldPlane] = boxHeightDataArray.getUnit();
+        }
+        outField.setAxesNames(axesNames);
+        outField.setCoordsUnits(coordsUnits);
+        outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), ext));
+        outBox.setPreferredExtents(outField.getExtents(), outField.getPhysicalExtents());
+        //set axes names
         outBox.setAxesNames(axesNames);
+        outBox.setCoordsUnits(coordsUnits);
 
         setOutputValue("outField", new VNRegularField(outBox));
         prepareOutputGeometry();
