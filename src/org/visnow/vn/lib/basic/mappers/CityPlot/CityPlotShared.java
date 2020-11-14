@@ -52,15 +52,16 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 public class CityPlotShared
 {
 
-    private static final String COMPONENT_STRING =   "component";
-    private static final String SCALE_STRING =       "scale";
-    private static final String X_COMPONENT_STRING = "x box component";
-    private static final String Y_COMPONENT_STRING = "y box component";
-    private static final String X_RANGE_STRING =     "x box range";
-    private static final String Y_RANGE_STRING =     "y box range";
-    private static final String ZERO_BASED_STRING =  "zeroBased";
-    private static final String UPDATING_STRING =    "updating";
-    private static final String ADJUSTING_STRING =   "adjusting";
+    private static final String COMPONENT_STRING =     "component";
+    private static final String SCALE_STRING =         "scale";
+    private static final String X_COMPONENT_STRING =   "x box component";
+    private static final String Y_COMPONENT_STRING =   "y box component";
+    private static final String X_RANGE_STRING =       "x box range";
+    private static final String Y_RANGE_STRING =       "y box range";
+    private static final String ZERO_BASED_STRING =    "zeroBased";
+    private static final String GLOBAL_RANGE_STRING =  "global";
+    private static final String UPDATING_STRING =      "updating";
+    private static final String ADJUSTING_STRING =     "adjusting";
 
     public static final ParameterName<ComponentFeature> COMPONENT =   new ParameterName<>(COMPONENT_STRING);
     public static final ParameterName<Float> SCALE =                  new ParameterName<>(SCALE_STRING);
@@ -68,6 +69,7 @@ public class CityPlotShared
     public static final ParameterName<float[]> X_RANGE =              new ParameterName<>(X_RANGE_STRING);
     public static final ParameterName<ComponentFeature> Y_COMPONENT = new ParameterName<>(Y_COMPONENT_STRING);
     public static final ParameterName<float[]> Y_RANGE =              new ParameterName<>(Y_RANGE_STRING);
+    public static final ParameterName<Boolean> GLOBAL_RANGE =         new ParameterName<>(GLOBAL_RANGE_STRING);
     public static final ParameterName<Boolean> ZERO_BASED =           new ParameterName<>(ZERO_BASED_STRING);
     public static final ParameterName<Boolean> ADJUSTING =            new ParameterName<>(ADJUSTING_STRING);
     public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);

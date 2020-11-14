@@ -159,7 +159,7 @@ public class CityPlot extends OutFieldVisualizationModule
             xValMin = (float)xDA.getPreferredMinValue();
             dx = (xUp - xLow) / (float)(xDA.getPreferredMaxValue() - xValMin);
         }
-        DataArray yDA = inField.getComponent(parameters.get(X_COMPONENT).getComponentName());
+        DataArray yDA = inField.getComponent(parameters.get(Y_COMPONENT).getComponentName());
         if (yDA != null) {
             yVals = yDA.getVectorLength() == 1 ? yDA.getRawFloatArray().getData() : yDA.getVectorNorms().getData();
             yValMin = (float)yDA.getPreferredMinValue();;
@@ -305,15 +305,16 @@ public class CityPlot extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(COMPONENT,   new ComponentFeature(true, false, false, false, false, true)),
-            new Parameter<>(SCALE,       .2f),
-            new Parameter<>(X_COMPONENT, new ComponentFeature(true, false, false, true, true, true)),
-            new Parameter<>(X_RANGE,     new float[]{0, 1}),
-            new Parameter<>(Y_COMPONENT, new ComponentFeature(true, false, false, true, true, true)),
-            new Parameter<>(Y_RANGE,     new float[]{0, 1}),
-            new Parameter<>(ZERO_BASED,  true),
-            new Parameter<>(ADJUSTING,   false),
-            new Parameter<>(UPDATING,    false),
+            new Parameter<>(COMPONENT,    new ComponentFeature(true, false, false, false, false, true)),
+            new Parameter<>(SCALE,        .2f),
+            new Parameter<>(X_COMPONENT,  new ComponentFeature(true, false, false, true, true, true)),
+            new Parameter<>(X_RANGE,      new float[]{0, 1}),
+            new Parameter<>(Y_COMPONENT,  new ComponentFeature(true, false, false, true, true, true)),
+            new Parameter<>(Y_RANGE,      new float[]{0, 1}),
+            new Parameter<>(GLOBAL_RANGE, true),
+            new Parameter<>(ZERO_BASED,   true),
+            new Parameter<>(ADJUSTING,    false),
+            new Parameter<>(UPDATING,     false),
 
             new Parameter<>(META_FIELD_SCHEMA, null)
         };
@@ -352,14 +353,20 @@ public class CityPlot extends OutFieldVisualizationModule
             xtCoords = createDualMesh(inDims, inField.getCurrentCoords().getData());
         else
             xtCoords = createDualMesh(inDims, inField.getAffine());
-        rMax = -Float.MAX_VALUE;
-        rMin = Float.MAX_VALUE;
         vals = boxHeightDataArray.getVectorLength() == 1 ?
                        boxHeightDataArray.getRawFloatArray().getData() :
                        boxHeightDataArray.getVectorNorms().getData();
-        for (int i = 0; i < vals.length; i++) {
-            if (vals[i] < rMin) rMin = vals[i];
-            if (vals[i] > rMax) rMax = vals[i];
+        if (parameters.get(GLOBAL_RANGE)) {
+            rMax = (float)boxHeightDataArray.getPreferredMaxValue();
+            rMin = (float)boxHeightDataArray.getPreferredMinValue();
+        }
+        else {
+            rMax = -Float.MAX_VALUE;
+            rMin = Float.MAX_VALUE;
+            for (int i = 0; i < vals.length; i++) {
+                if (vals[i] < rMin) rMin = vals[i];
+                if (vals[i] > rMax) rMax = vals[i];
+            }
         }
         if (parameters.get(ZERO_BASED)) {
             double dataZero = boxHeightDataArray.getSchema().dataPhysToRaw(0);
@@ -391,7 +398,7 @@ public class CityPlot extends OutFieldVisualizationModule
         outIrregularField.addCellSet(cs);
 
         for (DataArray dta : inField.getComponents()) {
-            LargeArray inDB = dta.getRawArray();
+            LargeArray inDB = dta.getVectorLength() == 1 ? dta.getRawArray(): dta.getVectorNorms();
             LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
             for (long i = 0; i < outDB.length(); i++)
                 outDB.set(i, inDB.get(i / 8));
