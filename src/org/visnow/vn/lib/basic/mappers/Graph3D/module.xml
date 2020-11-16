@@ -2,21 +2,15 @@
 
 <module name="graph 3D" class="Graph3D">
     <inputs>
-        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
-            <acceptor>
-                <param name="NDIMS" value="2"/>
-            </acceptor>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
         </input>
     </inputs>
     <outputs>
         <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
-            <schema>
-                <param name="NDIMS" value="2"/>
-            </schema>
         </output>
         <geometryOutput/>
-    </outputs>    
+    </outputs>
     <parameters>
     </parameters>
-    <description value="creates a graph of a scalar component of a 2D regular field"/>
+    <description value="creates a graph of a scalar component of a 2D field"/>
 </module>

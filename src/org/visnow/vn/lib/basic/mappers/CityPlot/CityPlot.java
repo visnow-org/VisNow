@@ -86,7 +86,7 @@ public class CityPlot extends OutFieldVisualizationModule
     protected float[][] extents = new float[2][3];
     protected float[][] physExtents = new float[2][3];
     protected RegularField outBox = new RegularField(new int[]{2, 2, 2});
-    protected DataArray boxHeightDataArray;
+    protected DataArray plotDataArray;
     protected float[] vals;
     protected float rMin, rMax;
 
@@ -134,17 +134,18 @@ public class CityPlot extends OutFieldVisualizationModule
 
     void updateCoords()
     {
-        float scale = (float)(parameters.get(SCALE) * inField.getDiameter() /
-                             (boxHeightDataArray.getPreferredMaxValue()     - boxHeightDataArray.getPreferredMinValue()));
-        float base = 0;
-        if (parameters.get(ZERO_BASED)) {
-            base = (float) (boxHeightDataArray.getPreferredMinValue() -
-                            boxHeightDataArray.getPreferredPhysMinValue() *
-                           (boxHeightDataArray.getPreferredMaxValue()     - boxHeightDataArray.getPreferredMinValue()) /
-                           (boxHeightDataArray.getPreferredPhysMaxValue() - boxHeightDataArray.getPreferredPhysMinValue()));
-        }
+
+        float scale = (float)(parameters.get(SCALE) * inField.getDiameter());
+        if (parameters.get(GLOBAL_RANGE))
+            scale  /= (float)(plotDataArray.getPreferredMaxValue()     - plotDataArray.getPreferredMinValue());
         else
-            base = (float) boxHeightDataArray.getPreferredMinValue();
+            scale  /= (float)(plotDataArray.getMaxValue()     - plotDataArray.getMinValue());
+        float base = parameters.get(ZERO_BASED)?
+                     (float)(plotDataArray.getPreferredMinValue() -
+                             plotDataArray.getPreferredPhysMinValue() *
+                            (plotDataArray.getPreferredMaxValue()     - plotDataArray.getPreferredMinValue()) /
+                            (plotDataArray.getPreferredPhysMaxValue() - plotDataArray.getPreferredPhysMinValue())):
+                     (float) plotDataArray.getPreferredMinValue();
         float xLow = parameters.get(X_RANGE)[0];
         float xUp =  parameters.get(X_RANGE)[1];
         float yLow = parameters.get(Y_RANGE)[0];
@@ -162,7 +163,7 @@ public class CityPlot extends OutFieldVisualizationModule
         DataArray yDA = inField.getComponent(parameters.get(Y_COMPONENT).getComponentName());
         if (yDA != null) {
             yVals = yDA.getVectorLength() == 1 ? yDA.getRawFloatArray().getData() : yDA.getVectorNorms().getData();
-            yValMin = (float)yDA.getPreferredMinValue();;
+            yValMin = (float)yDA.getPreferredMinValue();
             dy = (yUp - yLow) / (float)(yDA.getPreferredMaxValue() - yValMin);
         }
 
@@ -311,12 +312,11 @@ public class CityPlot extends OutFieldVisualizationModule
             new Parameter<>(X_RANGE,      new float[]{0, 1}),
             new Parameter<>(Y_COMPONENT,  new ComponentFeature(true, false, false, true, true, true)),
             new Parameter<>(Y_RANGE,      new float[]{0, 1}),
-            new Parameter<>(GLOBAL_RANGE, true),
+            new Parameter<>(GLOBAL_RANGE, false),
             new Parameter<>(ZERO_BASED,   true),
             new Parameter<>(ADJUSTING,    false),
             new Parameter<>(UPDATING,     false),
 
-            new Parameter<>(META_FIELD_SCHEMA, null)
         };
     }
 
@@ -346,37 +346,33 @@ public class CityPlot extends OutFieldVisualizationModule
             }
             inField = in;
         }
-        boxHeightDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
         inDims = inField.getDims();
         fieldPlane = inField.getPlaneOrientationAxis();
         if (inField.hasCoords())
             xtCoords = createDualMesh(inDims, inField.getCurrentCoords().getData());
         else
             xtCoords = createDualMesh(inDims, inField.getAffine());
-        vals = boxHeightDataArray.getVectorLength() == 1 ?
-                       boxHeightDataArray.getRawFloatArray().getData() :
-                       boxHeightDataArray.getVectorNorms().getData();
+        plotDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
+        vals = plotDataArray.getVectorLength() == 1 ?
+                       plotDataArray.getRawFloatArray().getData() :
+                       plotDataArray.getVectorNorms().getData();
         if (parameters.get(GLOBAL_RANGE)) {
-            rMax = (float)boxHeightDataArray.getPreferredMaxValue();
-            rMin = (float)boxHeightDataArray.getPreferredMinValue();
+            rMax = (float)plotDataArray.getPreferredMaxValue();
+            rMin = (float)plotDataArray.getPreferredMinValue();
         }
         else {
-            rMax = -Float.MAX_VALUE;
-            rMin = Float.MAX_VALUE;
-            for (int i = 0; i < vals.length; i++) {
-                if (vals[i] < rMin) rMin = vals[i];
-                if (vals[i] > rMax) rMax = vals[i];
-            }
+            rMax = (float)plotDataArray.getMaxValue();
+            rMin = (float)plotDataArray.getMinValue();
         }
         if (parameters.get(ZERO_BASED)) {
-            double dataZero = boxHeightDataArray.getSchema().dataPhysToRaw(0);
+            double dataZero = plotDataArray.getSchema().dataPhysToRaw(0);
             if (rMin > dataZero)
                 rMin = (float)dataZero;
             if (rMax < dataZero)
                 rMax = (float)dataZero;
         }
-        float phMin = (float)boxHeightDataArray.getSchema().dataRawToPhys(rMin);
-        float phMax = (float)boxHeightDataArray.getSchema().dataRawToPhys(rMax);
+        float phMin = (float)plotDataArray.getSchema().dataRawToPhys(rMin);
+        float phMax = (float)plotDataArray.getSchema().dataRawToPhys(rMax);
         if (fieldPlane >= 0) {
             normals = new float[xtCoords.length];
             for (int i = 0; i < normals.length; i += 3) {
@@ -410,18 +406,15 @@ public class CityPlot extends OutFieldVisualizationModule
         ignoreUI = false;
         String[] axesNames = new String[]{"x","y","z"};
         String[] inAxesNames = inField.getAxesNames();
-        if(inAxesNames != null) {
-            for (int i = 0; i < inAxesNames.length; i++) {
-                axesNames[i] = inAxesNames[i];
-            }
-        }
-        String[] inCoordsUnits = inField.getCoordsUnits();
-        String[] coordsUnits   = new String[3];
-        System.arraycopy(inCoordsUnits, 0, coordsUnits, 0, 3);
+        if(inAxesNames != null)
+            System.arraycopy(inAxesNames, 0, axesNames, 0, inAxesNames.length);
         if (outField == null)
             return;
         updateCoords();
         outField.setCurrentCoords(new FloatLargeArray(coords));
+        String[] inCoordsUnits = inField.getCoordsUnits();
+        String[] coordsUnits   = new String[3];
+        System.arraycopy(inCoordsUnits, 0, coordsUnits, 0, 3);
         outField.updatePreferredExtents();
         outField.setCoordsUnits(coordsUnits);
         float[][] ext =   outField.getExtents();
@@ -430,8 +423,8 @@ public class CityPlot extends OutFieldVisualizationModule
             phExt[0][fieldPlane] = phMin;
             phExt[1][fieldPlane] = phMax;
             outField.setPreferredExtents(ext, phExt);
-            axesNames[fieldPlane] = boxHeightDataArray.getName();
-            coordsUnits[fieldPlane] = boxHeightDataArray.getUnit();
+            axesNames[fieldPlane] = plotDataArray.getName();
+            coordsUnits[fieldPlane] = plotDataArray.getUnit();
         }
         outField.setAxesNames(axesNames);
         outField.setCoordsUnits(coordsUnits);
