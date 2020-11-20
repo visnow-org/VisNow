@@ -53,7 +53,6 @@ import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -85,9 +84,12 @@ public class Graph3D extends OutFieldVisualizationModule
     public Graph3D()
     {
         parameters.addParameterChangelistener((String name) -> {
-            if (parameters.get(ADJUSTING) && irregularFieldGeometry != null) {
+            if (parameters.get(ADJUSTING)) {
                 updateCoords();
-                irregularFieldGeometry.updateCoords();
+                if (inField instanceof IrregularField)
+                    irregularFieldGeometry.updateCoords();
+                if (inField instanceof RegularField)
+                    regularFieldGeometry.updateCoords();
             } else
                 startAction();
         });
@@ -115,14 +117,6 @@ public class Graph3D extends OutFieldVisualizationModule
             new Parameter<>(ADJUSTING,    false),
             new Parameter<>(UPDATING,     false),
         };
-    }
-
-
-    @Override
-    protected void notifySwingGUIs(ParameterProxy clonedParameterProxy,
-                                   boolean resetFully, boolean setRunButtonPending)
-    {
-        computeUI.updateGUI(clonedParameterProxy, resetFully);
     }
 
 

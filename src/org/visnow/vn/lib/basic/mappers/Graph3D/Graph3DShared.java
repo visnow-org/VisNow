@@ -50,12 +50,12 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
  */
 public class Graph3DShared
 {
-    private static final String COMPONENT_STRING =     "component";
-    private static final String SCALE_STRING =         "scale";
-    private static final String ZERO_BASED_STRING =    "zeroBased";
-    private static final String GLOBAL_RANGE_STRING =  "global";
-    private static final String UPDATING_STRING =      "updating";
-    private static final String ADJUSTING_STRING =     "adjusting";
+    public static final String COMPONENT_STRING =     "component";
+    public static final String SCALE_STRING =         "scale";
+    public static final String ZERO_BASED_STRING =    "zeroBased";
+    public static final String GLOBAL_RANGE_STRING =  "global";
+    public static final String UPDATING_STRING =      "updating";
+    public static final String ADJUSTING_STRING =     "adjusting";
 
     public static final ParameterName<ComponentFeature> COMPONENT =   new ParameterName<>(COMPONENT_STRING);
     public static final ParameterName<Float> SCALE =                  new ParameterName<>(SCALE_STRING);

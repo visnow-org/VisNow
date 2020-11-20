@@ -41,7 +41,6 @@
 
 package org.visnow.vn.lib.basic.mappers.Graph3D;
 
-import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
 
@@ -54,20 +53,12 @@ public class GUI extends javax.swing.JPanel
 
     protected Parameters parameters = null;
 
-    private boolean dataComponentSelectorActive = true;
-
     /**
      * Creates new form GUI
      */
     public GUI()
     {
         initComponents();
-    }
-
-    public void updateGUI(ParameterProxy p, boolean resetGUIControls)
-    {
-        dataComponentSelectorActive = false;
-        dataComponentSelectorActive = true;
     }
 
     /**
@@ -81,6 +72,7 @@ public class GUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        buttonGroup1 = new javax.swing.ButtonGroup();
         dataComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
         zeroBaseButton = new javax.swing.JRadioButton();
         minBaseButton = new javax.swing.JRadioButton();
@@ -100,6 +92,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(dataComponentUI, gridBagConstraints);
 
+        buttonGroup1.add(zeroBaseButton);
         zeroBaseButton.setSelected(true);
         zeroBaseButton.setText("zero based");
         zeroBaseButton.addActionListener(new java.awt.event.ActionListener()
@@ -114,6 +107,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         add(zeroBaseButton, gridBagConstraints);
 
+        buttonGroup1.add(minBaseButton);
         minBaseButton.setText("min based");
         minBaseButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -205,13 +199,8 @@ public class GUI extends javax.swing.JPanel
         dataComponentUI.setComponentFeature(parameters.get(COMPONENT));
     }
 
-    public void updateGUI()
-    {
-        dataComponentSelectorActive = false;
-        dataComponentSelectorActive = true;
-    }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.ButtonGroup buttonGroup1;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JCheckBox globalBox;

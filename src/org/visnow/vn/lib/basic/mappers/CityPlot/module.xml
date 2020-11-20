@@ -2,10 +2,7 @@
 
 <module name="city plot" class="CityPlot">
     <inputs>
-        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
-            <acceptor>
-                <param name="NDIMS" value="2"/>
-            </acceptor>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
         </input>
     </inputs>
     <outputs>

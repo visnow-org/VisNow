@@ -61,8 +61,10 @@ import static java.lang.Math.*;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.jscic.utils.MatrixMath;
 import org.visnow.jscic.utils.VectorMath;
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.events.ColorEvent;
-import org.visnow.vn.lib.types.VNGeometryObject;
+import static org.visnow.vn.lib.basic.mappers.RibbonPlot.RibbonPlotShared.*;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -95,7 +97,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
 
     public RibbonPlot()
     {
-        parameters = params = new Params();
+        params = new Params();
         outObj.setName("ribbon plot");
         renderingParams.setDisplayMode(RenderingParams.SURFACE | RenderingParams.SEGMENT_CELLS);
         params.addChangeListener((ChangeEvent evt) -> {
@@ -194,7 +196,6 @@ public class RibbonPlot extends OutFieldVisualizationModule
     void updateCoords() {
         if(inField == null)
             return;
-     
         float[] dataRow;
         float[] tCoords = new float[3 * inDims[0]];
         float[] baseCoords, uCoords = null;
@@ -300,18 +301,18 @@ public class RibbonPlot extends OutFieldVisualizationModule
                     System.arraycopy(baseCoords, i, coords, 2 * i, 3);
         }
     }
-    
+
     private void updateOrientation() {
         if(inField == null)
             return;
-        
+
         kAxis = inField.getPlaneOrientationAxis();
         if(kAxis == -1) {
             iAxis = -1;
             jAxis = -1;
             scaleModifier = 1.0f;
             return;
-        }   
+        }
         switch(kAxis) {
             case 0:
                 iAxis = 1;
@@ -320,16 +321,16 @@ public class RibbonPlot extends OutFieldVisualizationModule
             case 1:
                 iAxis = 0;
                 jAxis = 2;
-                break;            
+                break;
             case 2:
                 iAxis = 0;
                 jAxis = 1;
-                break;        
-        }          
+                break;
+        }
         float[][] affine = inField.getAffine();
         inNormalVector[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
         inNormalVector[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
-        inNormalVector[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];     
+        inNormalVector[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];
         r = (float) (sqrt(inNormalVector[0] * inNormalVector[0] +
                                 inNormalVector[1] * inNormalVector[1] +
                                 inNormalVector[2] * inNormalVector[2]));
@@ -341,13 +342,28 @@ public class RibbonPlot extends OutFieldVisualizationModule
                 break;
             case 1:
                 test = VectorMath.dotProduct3(inNormalVector, new float[]{0.0f,1.0f,0.0f});
-                break;            
+                break;
             case 2:
                 test = VectorMath.dotProduct3(inNormalVector, new float[]{0.0f,0.0f,1.0f});
-                break;        
-        } 
-        scaleModifier = (test>=0?1.0f:-1.0f);        
-    }    
+                break;
+        }
+        scaleModifier = (test>=0?1.0f:-1.0f);
+    }
+
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(COMPONENT,    new ComponentFeature(true, false, false, false, false, true)),
+            new Parameter<>(SCALE,        .2f),
+            new Parameter<>(DIRECTION,    0),
+            new Parameter<>(RIBBON,       true),
+            new Parameter<>(GLOBAL_RANGE, false),
+            new Parameter<>(ZERO_BASED,   true),
+            new Parameter<>(ADJUSTING,    false),
+            new Parameter<>(UPDATING,     false),
+        };
+    }
 
     @Override
     public void onActive()
@@ -364,6 +380,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         fromUI = false;
         if (in != inField || axis != params.getAxis()) {
             if (!in.isDataCompatibleWith(inField)) {
+                parameters.get(COMPONENT).setContainerSchema(in.getSchema());
                 ignoreUI = true;
                 computeUI.setInField(in);
                 ignoreUI = false;
@@ -371,9 +388,10 @@ public class RibbonPlot extends OutFieldVisualizationModule
             inField = in;
             inDims = inField.getDims();
         }
+        axis = parameters.get(DIRECTION);
         axis = params.getAxis();
         outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
-        coords = new float[3 * (int) outIrregularField.getNNodes()];        
+        coords = new float[3 * (int) outIrregularField.getNNodes()];
         updateOrientation();
         updateCoords();
         FloatLargeArray lCoords = new FloatLargeArray(coords);
@@ -400,13 +418,13 @@ public class RibbonPlot extends OutFieldVisualizationModule
             }
         }
         outField = outIrregularField;
-        
-        if(kAxis != -1) {   
+
+        if(kAxis != -1) {
             float[][] extents = outField.getExtents();
             outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), extents));
             double[][] physMap = inField.getPhysicalExtentsMappingCoefficients();
             float[][] physExtents = new float[2][3];
-            String[] coordsUnits = new String[3];            
+            String[] coordsUnits = new String[3];
             //set physical mapping on dim iAxis and jAxis from coords physical mapping
             for (int i = 0; i < 2; i++) {
                 physExtents[i][iAxis] = (float) (physMap[iAxis][0] * extents[i][iAxis] + physMap[iAxis][1]);
@@ -442,7 +460,7 @@ public class RibbonPlot extends OutFieldVisualizationModule
         } else {
             setOutputValue("outField", null);
         }
-        
+
         prepareOutputGeometry();
         renderingParams.setShadingMode(params.isRibbon() ? RenderingParams.GOURAUD_SHADED : RenderingParams.BACKGROUND);
         show();
