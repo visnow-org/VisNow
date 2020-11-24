@@ -91,7 +91,8 @@ public abstract class FieldWriter
      * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
      * @throws FileSystemException        if cannot write to output files.
      */
-    public FieldWriter(Field inField, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
+    public FieldWriter(Field inField, String path, boolean binary, boolean overwrite)
+            throws IOException, IllegalArgumentException
     {
         this.path    = path;
         this.inField = inField;
@@ -202,7 +203,6 @@ public abstract class FieldWriter
                      field instanceof IrregularField ?
                      new IrregularFieldWriter((IrregularField)field, path, binary, overwrite) :
                      new PointFieldWriter((PointField)field, path, binary, overwrite);
-
             success =  writer.writeField();
         } catch (Exception e) {
         }

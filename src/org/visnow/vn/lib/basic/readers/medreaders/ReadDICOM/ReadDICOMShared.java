@@ -106,7 +106,7 @@ public class ReadDICOMShared
             new Parameter<>(INTERPOLATE_DATA, false),
             new Parameter<>(INTERPOLATE_DATA_VOXEL_SIZE_FROM, VOXELSIZE_FROM_PIXELSIZE),
             new Parameter<>(INTERPOLATE_DATA_VOXEL_SIZE_MANUAL_VALUE, 1.0f),
-            new Parameter<>(LENGTH_UNIT, "meter".equalsIgnoreCase(VisNow.get().getMainConfig().getDefaultLengthUnit()) ? UNIT_M : "centimeter".equalsIgnoreCase(VisNow.get().getMainConfig().getDefaultLengthUnit()) ? UNIT_CM : UNIT_MM),
+            new Parameter<>(LENGTH_UNIT, VisNow.get()!=null ? ("meter".equalsIgnoreCase(VisNow.get().getMainConfig().getDefaultLengthUnit()) ? UNIT_M : "centimeter".equalsIgnoreCase(VisNow.get().getMainConfig().getDefaultLengthUnit()) ? UNIT_CM : UNIT_MM) : UNIT_MM),
             new Parameter<>(POSITION, POSITION_ORIGINAL),
             new Parameter<>(FRAMES_AS_TIME, false),
             new Parameter<>(FRAMES_RANGE, null),
