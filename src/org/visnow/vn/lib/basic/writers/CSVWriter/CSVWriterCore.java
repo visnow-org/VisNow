@@ -191,45 +191,30 @@ public class CSVWriterCore
                 }
             }
 
-            if (rowLabelsStr != null) {
-                if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-                    for (int i = 0; i < rows; i++) {
+            if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
+                for (int i = 0; i < rows; i++) {
+                    if (rowLabelsStr != null) {
                         writer.addValue(rowLabelsStr[i]);
-                        for (int j = 0; j < columns; j++) {
-                            float[] elem = (float[]) data.get(i * columns + j);
-                            writer.addValue("(" + Float.toString(elem[0]) + ", " + Float.toString(elem[0]) + ")");
-                        }
-                        writer.writeValuesToRow();
                     }
-                } else {
-                    for (int i = 0; i < rows; i++) {
-                        writer.addValue(rowLabelsStr[i]);
-                        for (int j = 0; j < columns; j++) {
-                            Object elem = data.get(i * columns + j);
-                            writer.addValue(elem);
-                        }
-                        writer.writeValuesToRow();
+                    for (int j = 0; j < columns; j++) {
+                        float[] elem = (float[]) data.get(i * columns + j);
+                        writer.addValue(complexToString(elem));
                     }
+                    writer.writeValuesToRow();
                 }
             } else {
-                if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-                    for (int i = 0; i < rows; i++) {
-                        for (int j = 0; j < columns; j++) {
-                            float[] elem = (float[]) data.get(i * columns + j);
-                            writer.addValue("(" + Float.toString(elem[0]) + ", " + Float.toString(elem[0]) + ")");
-                        }
-                        writer.writeValuesToRow();
+                for (int i = 0; i < rows; i++) {
+                    if (rowLabelsStr != null) {
+                        writer.addValue(rowLabelsStr[i]);
                     }
-                } else {
-                    for (int i = 0; i < rows; i++) {
-                        for (int j = 0; j < columns; j++) {
-                            Object elem = data.get(i * columns + j);
-                            writer.addValue(elem);
-                        }
-                        writer.writeValuesToRow();
+                    for (int j = 0; j < columns; j++) {
+                        Object elem = data.get(i * columns + j);
+                        writer.addValue(elem);
                     }
+                    writer.writeValuesToRow();
                 }
             }
+
             writer.close();
             return true;
         } catch (Exception ex) {
@@ -239,6 +224,7 @@ public class CSVWriterCore
             return false;
         }
     }
+    
 
     /**
      * Writes DataArray to a TSV file.
@@ -291,43 +277,27 @@ public class CSVWriterCore
                 }
             }
 
-            if (rowLabelsStr != null) {
-                if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-                    for (int i = 0; i < rows; i++) {
+            if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
+                for (int i = 0; i < rows; i++) {
+                    if (rowLabelsStr != null) {
                         writer.addValue(rowLabelsStr[i]);
-                        for (int j = 0; j < columns; j++) {
-                            float[] elem = (float[]) data.get(i * columns + j);
-                            writer.addValue("(" + Float.toString(elem[0]) + ", " + Float.toString(elem[0]) + ")");
-                        }
-                        writer.writeValuesToRow();
                     }
-                } else {
-                    for (int i = 0; i < rows; i++) {
-                        writer.addValue(rowLabelsStr[i]);
-                        for (int j = 0; j < columns; j++) {
-                            Object elem = data.get(i * columns + j);
-                            writer.addValue(elem);
-                        }
-                        writer.writeValuesToRow();
+                    for (int j = 0; j < columns; j++) {
+                        float[] elem = (float[]) data.get(i * columns + j);
+                        writer.addValue(complexToString(elem));
                     }
+                    writer.writeValuesToRow();
                 }
             } else {
-                if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-                    for (int i = 0; i < rows; i++) {
-                        for (int j = 0; j < columns; j++) {
-                            float[] elem = (float[]) data.get(i * columns + j);
-                            writer.addValue("(" + Float.toString(elem[0]) + ", " + Float.toString(elem[0]) + ")");
-                        }
-                        writer.writeValuesToRow();
+                for (int i = 0; i < rows; i++) {
+                    if (rowLabelsStr != null) {
+                        writer.addValue(rowLabelsStr[i]);
                     }
-                } else {
-                    for (int i = 0; i < rows; i++) {
-                        for (int j = 0; j < columns; j++) {
-                            Object elem = data.get(i * columns + j);
-                            writer.addValue(elem);
-                        }
-                        writer.writeValuesToRow();
+                    for (int j = 0; j < columns; j++) {
+                        Object elem = data.get(i * columns + j);
+                        writer.addValue(elem);
                     }
+                    writer.writeValuesToRow();
                 }
             }
             writer.close();
@@ -338,5 +308,15 @@ public class CSVWriterCore
             }
             return false;
         }
+    }
+    
+    private static String complexToString(float[] c) {
+        StringBuilder sb = new StringBuilder(Float.toString(c[0]));
+        if(c[1] >= 0) {
+            sb.append("+");
+        }
+        sb.append(Float.toString(c[1]));
+        sb.append("I");
+        return sb.toString();
     }
 }
