@@ -113,36 +113,6 @@ public class AddMargins extends OutFieldVisualizationModule
         };
     }
 
-    private static long[] computeOutDims(long[] inDims, long[][] margins)
-    {
-        long[] out
-            = {
-                1, 1, 1
-            };
-        int space = inDims.length;
-        for (int i = 0; i < 3; i++) {
-            long[] is = margins[i];
-            if (is[0] > 0 || is[1] > 0) {
-                if (i < inDims.length) {
-                    out[i] = inDims[i] + is[0] + is[1];
-                } else {
-                    out[i] = is[0] + is[1] + 1;
-                }
-            } else if (i < inDims.length) {
-                out[i] = inDims[i];
-            }
-        }
-        for (int i = 2; i >= 0; i--) {
-            if (out[i] > 1) {
-                space = i + 1;
-                break;
-            }
-        }
-        long[] outDims = new long[space];
-        System.arraycopy(out, 0, outDims, 0, space);
-        return outDims;
-    }
-
     protected void extendedField(Parameters p)
     {
         try {
