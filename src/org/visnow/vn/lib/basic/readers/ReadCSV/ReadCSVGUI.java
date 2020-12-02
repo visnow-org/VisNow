@@ -142,7 +142,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
         });
 
         action_2DCB.setModel(new DefaultComboBoxModel(ReadCSVShared.ACTION_NAMES));
-        action_2DCB.setSelectedIndex(8);
+        action_2DCB.setSelectedItem("to float with nan");
     }
 
     public void setParameters(Parameters parameters)
@@ -199,6 +199,7 @@ public class ReadCSVGUI extends javax.swing.JPanel
             actionTable.getColumnModel().getColumn(i).setWidth(ACTION_TABLE_COLUMN_WIDTH[i]);
         SteppedComboBox comboBox = new SteppedComboBox();
         comboBox.setModel(new DefaultComboBoxModel(ReadCSVShared.ACTION_NAMES));
+        comboBox.setSelectedItem("to float with nan");
         setUpActionsColumn(comboBox, actionTable.getColumnModel().getColumn(2));
 
         runButton1.updateAutoState(p.get(RUNNING_MESSAGE));

@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.readers.ReadCSV;
 
 import com.univocity.parsers.common.processor.ObjectColumnProcessor;
@@ -47,6 +46,7 @@ import com.univocity.parsers.conversions.DoubleConversion;
 import com.univocity.parsers.conversions.FloatConversion;
 import com.univocity.parsers.conversions.IntegerConversion;
 import com.univocity.parsers.conversions.LongConversion;
+import com.univocity.parsers.conversions.ObjectConversion;
 import com.univocity.parsers.conversions.RegexConversion;
 import com.univocity.parsers.conversions.ShortConversion;
 import com.univocity.parsers.conversions.ToStringConversion;
@@ -62,6 +62,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.math3.complex.Complex;
+import org.apache.commons.math3.complex.ComplexFormat;
+import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jlargearrays.DoubleLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
@@ -184,7 +187,7 @@ public class CsvFieldReader
             //Try reading as TSV first
             result = readTsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
             // Try reading as CSV
-            if (result == null || result.get(0).length <= 1) {
+            if (result == null || result.get(0).length < 1) {
                 result = readCsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
             }
         }
@@ -484,6 +487,8 @@ public class CsvFieldReader
                     columnProcessor.convertIndexes(new FloatConversion(0f, "0.0")).set(i);
                 } else if (actions[i] == ReadCSVShared.DOUBLE) {
                     columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
+                } else if (actions[i] == ReadCSVShared.COMPLEX) {
+                    columnProcessor.convertIndexes(new ComplexConversion(Complex.ZERO, Complex.ZERO.toString())).set(i);
                 } else if (actions[i] == ReadCSVShared.FLOAT_WITH_NAN) {
                     if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
                         columnProcessor.convertIndexes(new FloatConversion(0f, "0.0")).set(i);
@@ -495,6 +500,12 @@ public class CsvFieldReader
                         columnProcessor.convertIndexes(new DoubleConversion(0.0, "0.0")).set(i);
                     } else {
                         columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Double.toString(Double.NaN)), new DoubleConversion(0.0, "0.0")).set(i);
+                    }
+                } else if (actions[i] == ReadCSVShared.COMPLEX_WITH_NAN) {
+                    if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                        columnProcessor.convertIndexes(new ComplexConversion(Complex.ZERO, Complex.ZERO.toString())).set(i);
+                    } else {
+                        columnProcessor.convertIndexes(new RegexConversion(noDigitsRegex, Complex.NaN.toString()), new ComplexConversion(Complex.ZERO, Complex.ZERO.toString())).set(i);
                     }
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actions[i]);
@@ -560,6 +571,11 @@ public class CsvFieldReader
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0])), 1, headerList.get(i)));
                 } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
                     field.addComponent(DataArray.create(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0])), 1, headerList.get(i)));
+                } else if (actionsList.get(i) == ReadCSVShared.COMPLEX || actionsList.get(i) == ReadCSVShared.COMPLEX_WITH_NAN) {
+                    List<Complex> list = columnProcessor.getColumn(i, Complex.class);
+                    ComplexFloatLargeArray la = new ComplexFloatLargeArray(list.size(), false);
+                    complexListToLargeArray(list, la, 0);
+                    field.addComponent(DataArray.create(la, 1, headerList.get(i)));
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
                 }
@@ -585,6 +601,11 @@ public class CsvFieldReader
                     columns.add(new FloatLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Float.class).toArray(new Float[0]))));
                 } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
                     columns.add(new DoubleLargeArray(ArrayUtils.toPrimitive(columnProcessor.getColumn(i, Double.class).toArray(new Double[0]))));
+                } else if (actionsList.get(i) == ReadCSVShared.COMPLEX || actionsList.get(i) == ReadCSVShared.COMPLEX_WITH_NAN) {
+                    List<Complex> list = columnProcessor.getColumn(i, Complex.class);
+                    ComplexFloatLargeArray la = new ComplexFloatLargeArray(list.size(), false);
+                    complexListToLargeArray(list, la, 0);
+                    columns.add(la);
                 } else {
                     throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
                 }
@@ -662,6 +683,9 @@ public class CsvFieldReader
                         la = new FloatLargeArray(ArrayUtils.toPrimitive((Float[]) (next[i].toArray(new Float[0]))));
                     } else if (actionsList.get(i) == ReadCSVShared.DOUBLE || actionsList.get(i) == ReadCSVShared.DOUBLE_WITH_NAN) {
                         la = new DoubleLargeArray(ArrayUtils.toPrimitive((Double[]) (next[i].toArray(new Double[0]))));
+                    } else if (actionsList.get(i) == ReadCSVShared.COMPLEX || actionsList.get(i) == ReadCSVShared.COMPLEX_WITH_NAN) {
+                        la = new ComplexFloatLargeArray(next[i].size(), false);
+                        complexListToLargeArray(next[i], (ComplexFloatLargeArray) la, 0);
                     } else {
                         throw new IllegalArgumentException("Invalid action " + actionsList.get(i));
                     }
@@ -729,6 +753,8 @@ public class CsvFieldReader
             columnProcessor.convertAll(new FloatConversion(0f, "0.0"));
         } else if (action == ReadCSVShared.DOUBLE) {
             columnProcessor.convertAll(new DoubleConversion(0.0, "0.0"));
+        } else if (action == ReadCSVShared.COMPLEX) {
+            columnProcessor.convertAll(new ComplexConversion(Complex.ZERO, Complex.ZERO.toString()));
         } else if (action == ReadCSVShared.FLOAT_WITH_NAN) {
             if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
                 columnProcessor.convertAll(new FloatConversion(0f, "0.0"));
@@ -740,6 +766,12 @@ public class CsvFieldReader
                 columnProcessor.convertAll(new DoubleConversion(0.0, "0.0"));
             } else {
                 columnProcessor.convertAll(new RegexConversion(noDigitsRegex, Double.toString(Double.NaN)), new DoubleConversion(0.0, "0.0"));
+            }
+        } else if (action == ReadCSVShared.COMPLEX_WITH_NAN) {
+            if (FloatingPointUtils.defaultNanAction == NaNAction.EXCEPTION_AT_NAN) {
+                columnProcessor.convertAll(new ComplexConversion(Complex.ZERO, Complex.ZERO.toString()));
+            } else {
+                columnProcessor.convertAll(new RegexConversion(noDigitsRegex, Complex.NaN.toString()), new ComplexConversion(Complex.ZERO, Complex.ZERO.toString()));
             }
         } else {
             throw new IllegalArgumentException("Invalid action " + action);
@@ -835,11 +867,67 @@ public class CsvFieldReader
                     la.setDouble(j * dims[0] + i, column[j]);
                 }
             }
+        } else if (action == ReadCSVShared.COMPLEX || action == ReadCSVShared.COMPLEX_WITH_NAN) {
+            la = new ComplexFloatLargeArray(dims[0] * dims[1], false);
+            for (int i = 0; i < nColumns; i++) {
+                List<Complex> column = columnProcessor.getColumn(i, Complex.class);
+                complexListToLargeArray(column, (ComplexFloatLargeArray) la, i * column.size());
+            }
         } else {
             throw new IllegalArgumentException("Invalid action " + action);
         }
         field.addComponent(DataArray.create(la, 1, "data"));
         return field;
+    }
+
+    private static class ComplexConversion extends ObjectConversion<Complex>
+    {
+
+        private static final ComplexFormat format_i = new ComplexFormat("i");
+        private static final ComplexFormat format_I = new ComplexFormat("I");
+         private static final ComplexFormat format_j = new ComplexFormat("j");
+        private static final ComplexFormat format_J = new ComplexFormat("J");
+
+        public ComplexConversion()
+        {
+            super();
+        }
+
+        public ComplexConversion(Complex valueIfStringIsNull, String valueIfObjectIsNull)
+        {
+            super(valueIfStringIsNull, valueIfObjectIsNull);
+        }
+
+        @Override
+        protected Complex fromString(String input)
+        {
+            Complex res = format_i.parse(input);
+            if (res == null) {
+                res = format_I.parse(input);
+                if (res == null) {
+                    res = format_j.parse(input);
+                    if (res == null) {
+                        res = format_J.parse(input);
+                    }
+                }
+            }
+            return res;
+        }
+    }
+
+    private static void complexListToLargeArray(List<Complex> list, ComplexFloatLargeArray la, long offset)
+    {
+        int size = list.size();
+        float[] elem = new float[2];
+        for (int i = 0; i < size; i++) {
+            Complex c = list.get(i);
+            if(c == null) {
+                throw new IllegalArgumentException("List element cannot be null");
+            }
+            elem[0] = (float) c.getReal();
+            elem[1] = (float) c.getImaginary();
+            la.setComplexFloat(offset + i, elem);
+        }
     }
 
     private CsvFieldReader()
