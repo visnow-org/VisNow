@@ -86,8 +86,8 @@ public class ConvolutionJavaCore extends ConvolutionCore
         kernelMargins[0][0] = (long) floor((dimsPaddedData[0] - dimsKernel) / 2.0);
         kernelMargins[0][1] = dimsPaddedData[0] - dimsKernel - kernelMargins[0][0];
 
-        paddedData = (FloatLargeArray)Padding.padLargeArray(data, new long[]{dimsData}, 1, dataMargins, dimsPaddedData, padding, false);
-        paddedKernel = (FloatLargeArray)Padding.padLargeArray(kernel, new long[]{dimsKernel}, 1, kernelMargins, dimsPaddedData, PaddingType.ZERO, false);
+        paddedData = (FloatLargeArray)Padding.padLargeArray(data, new long[]{dimsData}, 1, dataMargins, padding, false);
+        paddedKernel = (FloatLargeArray)Padding.padLargeArray(kernel, new long[]{dimsKernel}, 1, kernelMargins, PaddingType.ZERO, false);
 
         long length = dimsPaddedData[0];
         FloatLargeArray fftData = new FloatLargeArray(2 * length, false);
@@ -143,8 +143,8 @@ public class ConvolutionJavaCore extends ConvolutionCore
             kernelMargins[i][1] = dimsPaddedData[i] - dimsKernel[i] - kernelMargins[i][0];
         }
 
-        paddedData = (FloatLargeArray)Padding.padLargeArray(data, dimsData, 1, dataMargins, dimsPaddedData, padding, false);
-        paddedKernel = (FloatLargeArray)Padding.padLargeArray(kernel, dimsKernel, 1, kernelMargins, dimsPaddedData, PaddingType.ZERO, false);
+        paddedData = (FloatLargeArray)Padding.padLargeArray(data, dimsData, 1, dataMargins, padding, false);
+        paddedKernel = (FloatLargeArray)Padding.padLargeArray(kernel, dimsKernel, 1, kernelMargins, PaddingType.ZERO, false);
 
         rowsPaddedData = dimsPaddedData[1];
         colsPaddedData = dimsPaddedData[0];
@@ -207,8 +207,8 @@ public class ConvolutionJavaCore extends ConvolutionCore
             kernelMargins[i][1] = dimsPaddedData[i] - dimsKernel[i] - kernelMargins[i][0];
         }
 
-        paddedData = (FloatLargeArray)Padding.padLargeArray(data, dimsData, 1, dataMargins, dimsPaddedData, padding, false);
-        paddedKernel = (FloatLargeArray)Padding.padLargeArray(kernel, dimsKernel, 1, kernelMargins, dimsPaddedData, PaddingType.ZERO, false);
+        paddedData = (FloatLargeArray)Padding.padLargeArray(data, dimsData, 1, dataMargins, padding, false);
+        paddedKernel = (FloatLargeArray)Padding.padLargeArray(kernel, dimsKernel, 1, kernelMargins, PaddingType.ZERO, false);
 
         slicesPaddedData = dimsPaddedData[2];
         rowsPaddedData = dimsPaddedData[1];
