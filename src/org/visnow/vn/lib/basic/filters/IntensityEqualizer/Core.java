@@ -47,6 +47,7 @@ import org.visnow.vn.engine.core.ProgressAgent;
 import org.visnow.jscic.utils.ScalarMath;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.vn.lib.utils.field.subset.FieldSample;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl)
@@ -66,9 +67,12 @@ public class Core
     private float[][] levels = null;
     private float mean = 0;
     private int[] outDims = null;
+    private int[] cropIndicesLow = null;
+    private int[] cropIndicesUp = null;
+    
 
     private GaussianPyramid gp = new GaussianPyramid();
-    private ProgressAgent progressAgent;
+    private ProgressAgent progressAgent = null;
 
     public Core()
     {
@@ -91,7 +95,7 @@ public class Core
         return outField;
     }
 
-    void updatePyramid(float[] weights)
+    public void updatePyramid(float[] weights)
     {
         if (inField == null) {
             outField = null;
@@ -104,7 +108,7 @@ public class Core
         }
 
         progress = 0.0f;
-        progressAgent.setProgress(progress);
+        if(progressAgent != null) progressAgent.setProgress(progress);
 //        fireStatusChanged(progress);
 
         int N = weights.length;//params.getNLevels();
@@ -127,7 +131,7 @@ public class Core
         DataStruct G1 = gp.reduce(G0.getData(), G0.getDims());
 
         progress = 1.0f / (float) N;
-        progressAgent.setProgress(progress);
+        if(progressAgent != null) progressAgent.setProgress(progress);
 
         for (int i = 0; i < N - 1; i++) {
             DataStruct tmpG = substract(G, gp.expand(G1.getData(), G1.getDims()));
@@ -143,7 +147,7 @@ public class Core
             G1 = gp.reduce(G1.getData(), G1.getDims());
             tmpG = null;
             progress = (float) (i + 1) / (float) N;
-            progressAgent.setProgress(progress);
+            if(progressAgent != null) progressAgent.setProgress(progress);
         }
 
         DataStruct tmpG = substractMean(G);
@@ -153,10 +157,10 @@ public class Core
         }
         levels[N - 1] = tmpG.getData();
         progress = 1.0f;
-        progressAgent.setProgress(progress);
+        if(progressAgent != null) progressAgent.setProgress(progress);
     }
 
-    void updateOutput(float[] weights, float gain)
+    public void updateOutput(float[] weights, float gain, boolean crop, boolean keepLevels)
     {
         if (inField == null || levels == null) {
             outField = null;
@@ -182,11 +186,11 @@ public class Core
                 out[i] += gain * weights[j] * levels[j][i];
             }
             progress = 0.5f * (float) (j + 1) / (float) (weights.length);
-            progressAgent.setProgress(progress);
+            if(progressAgent != null) progressAgent.setProgress(progress);
         }
 
         progress = 0.5f;
-        progressAgent.setProgress(progress);
+        if(progressAgent != null) progressAgent.setProgress(progress);
 
         outField = new RegularField(outDims);
         outField.setAffine(inField.getAffine());
@@ -208,7 +212,7 @@ public class Core
 
                     if (i % 1000 == 0) {
                         progress = 0.5f + 0.5f * (float) (i + 1) / (float) (N);
-                        progressAgent.setProgress(progress);
+                        if(progressAgent != null) progressAgent.setProgress(progress);
                     }
                 }
                 outField.addComponent(DataArray.create(outB, 1, inField.getComponent(comp).getName() + "_eq"));
@@ -225,7 +229,7 @@ public class Core
 
                     if (i % 1000 == 0) {
                         progress = 0.5f + 0.5f * (float) (i + 1) / (float) (N);
-                        progressAgent.setProgress(progress);
+                        if(progressAgent != null) progressAgent.setProgress(progress);
                     }
                 }
                 outField.addComponent(DataArray.create(outS, 1, inField.getComponent(comp).getName() + "_eq"));
@@ -242,7 +246,7 @@ public class Core
 
                     if (i % 1000 == 0) {
                         progress = 0.5f + 0.5f * (float) (i + 1) / (float) (N);
-                        progressAgent.setProgress(progress);
+                        if(progressAgent != null) progressAgent.setProgress(progress);
                     }
                 }
                 outField.addComponent(DataArray.create(outI, 1, inField.getComponent(comp).getName() + "_eq"));
@@ -259,19 +263,26 @@ public class Core
 
                     if (i % 1000 == 0) {
                         progress = 0.5f + 0.5f * (float) (i + 1) / (float) (N);
-                        progressAgent.setProgress(progress);
+                        if(progressAgent != null) progressAgent.setProgress(progress);
                     }
                 }
                 outField.addComponent(DataArray.create(outF, 1, inField.getComponent(comp).getName() + "_eq"));
                 break;
         }
 
-        for (int i = 0; i < weights.length; i++) {
-            outField.addComponent(DataArray.create(levels[i], 1, "level" + i));
+        if(keepLevels) {
+            for (int i = 0; i < weights.length; i++) {
+                outField.addComponent(DataArray.create(levels[i], 1, "level" + i));
+            }
         }
         //outField.addData(DataArray.create(out, 1, inField.getData(comp).getName()));
+        
+        if(crop) {
+            outField = FieldSample.regularSample(outField, new int[]{1,1,1}, cropIndicesLow, cropIndicesUp, true);            
+        }
+        
         progress = 1.0f;
-        progressAgent.setProgress(progress);
+        if(progressAgent != null) progressAgent.setProgress(progress);
     }
 
     private DataStruct substract(DataStruct G, DataStruct G1)
@@ -388,6 +399,8 @@ public class Core
         int[] inDims = inField.getDims();
         int[] outDimsL = new int[inDims.length];
         int[] offsets = {0, 0, 0};
+        cropIndicesLow = new int[] {0,0,0};
+        cropIndicesUp = new int[] {0,0,0};
         int N = 1;
 
         int max = 0;
@@ -405,6 +418,8 @@ public class Core
 
         for (int i = 0; i < outDimsL.length; i++) {
             offsets[i] = (outDimsL[i] - inDims[i]) / 2;
+            cropIndicesLow[i] = offsets[i];
+            cropIndicesUp[i] = offsets[i]+inDims[i];
             log.debug("old dims[" + i + "]=" + inDims[i]);
             log.debug("new dims[" + i + "]=" + outDimsL[i]);
             log.debug("offsets[" + i + "]=" + offsets[i]);

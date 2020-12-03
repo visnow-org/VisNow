@@ -176,11 +176,10 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
                 ProgressAgent progressAgent = getProgressAgent(totalSteps);
                 runQueue = Math.max(runQueue - 1, 0);
                 core.setInField(inField, p.get(FULL_PADDING), progressAgent);
-                core.getPreprocessedInField();
                 core.updatePyramid(p.get(WEIGHTS));
             }
 
-            core.updateOutput(p.get(WEIGHTS), p.get(GAIN));
+            core.updateOutput(p.get(WEIGHTS), p.get(GAIN), true, true);
             outRegularField = core.getOutField();
             setOutputValue("outField", new VNRegularField(outRegularField));
             outField = outRegularField;
