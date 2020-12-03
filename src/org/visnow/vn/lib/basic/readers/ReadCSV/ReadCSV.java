@@ -38,11 +38,9 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.readers.ReadCSV;
 
 import java.util.Arrays;
-import java.util.List;
 import javax.swing.SwingUtilities;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
@@ -103,8 +101,8 @@ public class ReadCSV extends OutFieldVisualizationModule
             new Parameter<>(HEADER_NAMES, new String[]{}),
             new Parameter<>(FIRST_ROW, new String[]{}),
             new Parameter<>(MODE_1D, true),
-            new Parameter<>(ACTIONS_1D, new int[]{0}),
-            new Parameter<>(ACTION_2D, -1),
+            new Parameter<>(ACTIONS_1D, new int[]{DEFAULT_ACTION_INDEX}),
+            new Parameter<>(ACTION_2D, DEFAULT_ACTION_INDEX),
             new Parameter<>(ROW_LABELS_INDEX, -1),
             new Parameter<>(COLUMN_LABELS_INDEX, -1),
             new Parameter<>(COLUMN_SELECTION, new boolean[0]),
@@ -135,6 +133,8 @@ public class ReadCSV extends OutFieldVisualizationModule
             runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
             if (p.get(FILENAME).isEmpty()) {
                 outRegularField = null;
+                rowLabels = null;
+                columnLabels = null;
             } else {
                 try {
                     if (p.get(MODE_1D)) {
@@ -162,6 +162,9 @@ public class ReadCSV extends OutFieldVisualizationModule
                         }
                     }
                 } catch (Exception ex) {
+                    outRegularField = null;
+                    rowLabels = null;
+                    columnLabels = null;
                     VisNow.get().userMessageSend(null, "Cannot create output field", ex.getMessage(), Level.ERROR);
                 }
             }

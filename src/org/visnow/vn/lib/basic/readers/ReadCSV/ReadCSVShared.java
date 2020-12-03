@@ -71,6 +71,8 @@ public class ReadCSVShared
 
     public static final String[] ACTION_NAMES = new String[]{"to string", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double", "to complex", "to float with nan", "to double with nan", "to complex with nan"};
 
+    public static final int DEFAULT_ACTION_INDEX = 9; // "to float with nan"
+
     static final ParameterName<String> FILENAME = new ParameterName("File name");
 
     static final ParameterName<String> FIELD_DELIMITER = new ParameterName("Field delimiter");

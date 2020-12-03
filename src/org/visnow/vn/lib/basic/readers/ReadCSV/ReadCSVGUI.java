@@ -140,9 +140,8 @@ public class ReadCSVGUI extends javax.swing.JPanel
                 }
             }
         });
-
         action_2DCB.setModel(new DefaultComboBoxModel(ReadCSVShared.ACTION_NAMES));
-        action_2DCB.setSelectedItem("to float with nan");
+        action_2DCB.setSelectedIndex(DEFAULT_ACTION_INDEX);
     }
 
     public void setParameters(Parameters parameters)
@@ -198,8 +197,8 @@ public class ReadCSVGUI extends javax.swing.JPanel
         for (int i = 1; i < 5; i++)
             actionTable.getColumnModel().getColumn(i).setWidth(ACTION_TABLE_COLUMN_WIDTH[i]);
         SteppedComboBox comboBox = new SteppedComboBox();
-        comboBox.setModel(new DefaultComboBoxModel(ReadCSVShared.ACTION_NAMES));
-        comboBox.setSelectedItem("to float with nan");
+        DefaultComboBoxModel model = new DefaultComboBoxModel(ReadCSVShared.ACTION_NAMES);
+        comboBox.setModel(model);
         setUpActionsColumn(comboBox, actionTable.getColumnModel().getColumn(2));
 
         runButton1.updateAutoState(p.get(RUNNING_MESSAGE));
@@ -313,11 +312,15 @@ public class ReadCSVGUI extends javax.swing.JPanel
             parameters.set(HEADER_NAMES, firstTwoRows.get(0));
             parameters.set(FIRST_ROW, firstTwoRows.get(1));
             int length = firstTwoRows.get(0).length;
+            int[] actions = null;
             if (parameters.get(ACTIONS_1D).length != length) {
-                int[] actions = new int[length];
-                Arrays.fill(actions, ReadCSVShared.FLOAT_WITH_NAN);
-                parameters.set(ACTIONS_1D, actions);
+                actions = new int[length];
             }
+            else {
+                actions = parameters.get(ACTIONS_1D);
+            }
+            Arrays.fill(actions, ReadCSVShared.FLOAT_WITH_NAN);
+            parameters.set(ACTIONS_1D, actions);
             if (parameters.get(COLUMN_SELECTION).length != length) {
                 boolean[] columnSelection = new boolean[length];
                 Arrays.fill(columnSelection, true);
