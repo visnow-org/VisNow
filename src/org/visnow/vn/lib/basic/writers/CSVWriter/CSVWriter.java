@@ -153,9 +153,9 @@ public class CSVWriter extends ModuleCore
             if (write && outFileName != null && !outFileName.isEmpty()) {
                 if (canWriteToOutputFile(outFileName)) {
                     if (CSVWriterCore.writeField(inField, columnLabels, rowLabels, p.get(SELECTED_COMPONENT_INDEX), p.get(FILENAME), p.get(FIELD_DELIMITER))) {
-                        VisNow.get().userMessageSend(new UserMessage("VisNow", "", "CSV file written", "", Level.INFO));
+                        VisNow.get().userMessageSend(new UserMessage("VisNow", "", "CSV file written.", "", Level.INFO));
                     } else {
-                        VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing CSV file", "", Level.ERROR));
+                        VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing CSV file.", "Only 1D and 2D regular fields with scalar components are supported.", Level.ERROR));
                     }
                 }
                 write = false;

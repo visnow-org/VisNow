@@ -45,7 +45,10 @@ import com.univocity.parsers.csv.CsvWriter;
 import com.univocity.parsers.csv.CsvWriterSettings;
 import com.univocity.parsers.tsv.TsvWriter;
 import com.univocity.parsers.tsv.TsvWriterSettings;
+import java.util.ArrayList;
+import java.util.List;
 import org.visnow.jscic.RegularField;
+import org.visnow.jscic.TimeData;
 import org.visnow.jscic.dataarrays.DataArrayType;
 
 /**
@@ -55,9 +58,6 @@ import org.visnow.jscic.dataarrays.DataArrayType;
  */
 public class CSVWriterCore
 {
-
-    private static final String NULL_STRING_VALUE = "_NULL_";
-    private static final String EMPTY_STRING_VALUE = "_EMPTY_";
 
     private static CsvWriterSettings generateCsvSettings(String fieldDelimiter, String nullValue, String emptyValue)
     {
@@ -129,7 +129,7 @@ public class CSVWriterCore
      */
     public static boolean writeDataArray(DataArray da, long[] fieldDims, DataArray columnLabels, DataArray rowLabels, String path, String fieldDelimiter)
     {
-        if (da == null || da.getType() == DataArrayType.FIELD_DATA_OBJECT || fieldDims == null || fieldDims.length < 1 || fieldDims.length > 2 || path == null || path.isEmpty()) {
+        if (da == null || da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getVectorLength() > 1 || fieldDims == null || fieldDims.length < 1 || fieldDims.length > 2 || path == null || path.isEmpty()) {
             return false;
         }
         if (fieldDelimiter != null && fieldDelimiter.equals("\\t")) {
@@ -156,7 +156,7 @@ public class CSVWriterCore
      */
     public static boolean writeCsvDataArray(DataArray da, long[] fieldDims, DataArray columnLabels, DataArray rowLabels, String path, String fieldDelimiter)
     {
-        if (da == null || da.getType() == DataArrayType.FIELD_DATA_OBJECT || fieldDims == null || fieldDims.length < 1 || fieldDims.length > 2 || path == null || path.isEmpty()) {
+        if (da == null || da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getVectorLength() > 1 || fieldDims == null || fieldDims.length < 1 || fieldDims.length > 2 || path == null || path.isEmpty()) {
             return false;
         }
         CsvWriter writer = null;
@@ -166,6 +166,9 @@ public class CSVWriterCore
             String[] columnLabelsStr = null;
             String[] rowLabelsStr = null;
             int rows, columns;
+            TimeData timeData = da.getTimeData();
+            ArrayList<Float> timeSeries = timeData.getTimesAsList();
+            int timeColumn = timeSeries.size() > 1 ? 1 : 0;
             if (fieldDims.length == 2) {
                 columns = (int) fieldDims[0];
                 rows = (int) fieldDims[1];
@@ -173,12 +176,15 @@ public class CSVWriterCore
                 columns = 1;
                 rows = (int) fieldDims[0];
             }
-            LargeArray data = da.getRawArray();
+
             if (columnLabels != null && columnLabels.getVectorLength() == 1 && columnLabels.getNElements() == columns) {
-                columnLabelsStr = new String[columns];
+                columnLabelsStr = new String[columns + timeColumn];
                 LargeArray la = columnLabels.getRawArray();
                 for (int j = 0; j < columns; j++) {
                     columnLabelsStr[j] = la.get(j).toString();
+                }
+                if (timeColumn == 1) {
+                    columnLabelsStr[columns] = "Time";
                 }
                 writer.writeHeaders(columnLabelsStr);
             }
@@ -191,30 +197,38 @@ public class CSVWriterCore
                 }
             }
 
-            if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-                for (int i = 0; i < rows; i++) {
-                    if (rowLabelsStr != null) {
-                        writer.addValue(rowLabelsStr[i]);
+            for (Float time : timeSeries) {
+                LargeArray data = timeData.getValue(time);
+                if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
+                    for (int i = 0; i < rows; i++) {
+                        if (rowLabelsStr != null) {
+                            writer.addValue(rowLabelsStr[i]);
+                        }
+                        for (int j = 0; j < columns; j++) {
+                            float[] elem = (float[]) data.get(i * columns + j);
+                            writer.addValue(complexToString(elem));
+                        }
+                        if (timeColumn == 1) {
+                            writer.addValue(time);
+                        }
+                        writer.writeValuesToRow();
                     }
-                    for (int j = 0; j < columns; j++) {
-                        float[] elem = (float[]) data.get(i * columns + j);
-                        writer.addValue(complexToString(elem));
+                } else {
+                    for (int i = 0; i < rows; i++) {
+                        if (rowLabelsStr != null) {
+                            writer.addValue(rowLabelsStr[i]);
+                        }
+                        for (int j = 0; j < columns; j++) {
+                            Object elem = data.get(i * columns + j);
+                            writer.addValue(elem);
+                        }
+                        if (timeColumn == 1) {
+                            writer.addValue(time);
+                        }
+                        writer.writeValuesToRow();
                     }
-                    writer.writeValuesToRow();
-                }
-            } else {
-                for (int i = 0; i < rows; i++) {
-                    if (rowLabelsStr != null) {
-                        writer.addValue(rowLabelsStr[i]);
-                    }
-                    for (int j = 0; j < columns; j++) {
-                        Object elem = data.get(i * columns + j);
-                        writer.addValue(elem);
-                    }
-                    writer.writeValuesToRow();
                 }
             }
-
             writer.close();
             return true;
         } catch (Exception ex) {
@@ -224,7 +238,6 @@ public class CSVWriterCore
             return false;
         }
     }
-    
 
     /**
      * Writes DataArray to a TSV file.
@@ -242,7 +255,7 @@ public class CSVWriterCore
      */
     public static boolean writeTsvDataArray(DataArray da, long[] fieldDims, DataArray columnLabels, DataArray rowLabels, String path)
     {
-        if (da == null || da.getType() == DataArrayType.FIELD_DATA_OBJECT || fieldDims == null || fieldDims.length < 1 || fieldDims.length > 2 || path == null || path.isEmpty()) {
+        if (da == null || da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getVectorLength() > 1 || fieldDims == null || fieldDims.length < 1 || fieldDims.length > 2 || path == null || path.isEmpty()) {
             return false;
         }
         TsvWriter writer = null;
@@ -252,6 +265,9 @@ public class CSVWriterCore
             String[] columnLabelsStr = null;
             String[] rowLabelsStr = null;
             int rows, columns;
+            TimeData timeData = da.getTimeData();
+            ArrayList<Float> timeSeries = timeData.getTimesAsList();
+            int timeColumn = timeSeries.size() > 1 ? 1 : 0;
             if (fieldDims.length == 2) {
                 columns = (int) fieldDims[0];
                 rows = (int) fieldDims[1];
@@ -259,12 +275,15 @@ public class CSVWriterCore
                 columns = 1;
                 rows = (int) fieldDims[0];
             }
-            LargeArray data = da.getRawArray();
+
             if (columnLabels != null && columnLabels.getVectorLength() == 1 && columnLabels.getNElements() == columns) {
-                columnLabelsStr = new String[columns];
+                columnLabelsStr = new String[columns + timeColumn];
                 LargeArray la = columnLabels.getRawArray();
                 for (int j = 0; j < columns; j++) {
                     columnLabelsStr[j] = la.get(j).toString();
+                }
+                if (timeColumn == 1) {
+                    columnLabelsStr[columns] = "Time";
                 }
                 writer.writeHeaders(columnLabelsStr);
             }
@@ -277,27 +296,36 @@ public class CSVWriterCore
                 }
             }
 
-            if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-                for (int i = 0; i < rows; i++) {
-                    if (rowLabelsStr != null) {
-                        writer.addValue(rowLabelsStr[i]);
+            for (Float time : timeSeries) {
+                LargeArray data = timeData.getValue(time);
+                if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
+                    for (int i = 0; i < rows; i++) {
+                        if (rowLabelsStr != null) {
+                            writer.addValue(rowLabelsStr[i]);
+                        }
+                        for (int j = 0; j < columns; j++) {
+                            float[] elem = (float[]) data.get(i * columns + j);
+                            writer.addValue(complexToString(elem));
+                        }
+                        if (timeColumn == 1) {
+                            writer.addValue(time);
+                        }
+                        writer.writeValuesToRow();
                     }
-                    for (int j = 0; j < columns; j++) {
-                        float[] elem = (float[]) data.get(i * columns + j);
-                        writer.addValue(complexToString(elem));
+                } else {
+                    for (int i = 0; i < rows; i++) {
+                        if (rowLabelsStr != null) {
+                            writer.addValue(rowLabelsStr[i]);
+                        }
+                        for (int j = 0; j < columns; j++) {
+                            Object elem = data.get(i * columns + j);
+                            writer.addValue(elem);
+                        }
+                        if (timeColumn == 1) {
+                            writer.addValue(time);
+                        }
+                        writer.writeValuesToRow();
                     }
-                    writer.writeValuesToRow();
-                }
-            } else {
-                for (int i = 0; i < rows; i++) {
-                    if (rowLabelsStr != null) {
-                        writer.addValue(rowLabelsStr[i]);
-                    }
-                    for (int j = 0; j < columns; j++) {
-                        Object elem = data.get(i * columns + j);
-                        writer.addValue(elem);
-                    }
-                    writer.writeValuesToRow();
                 }
             }
             writer.close();
@@ -309,10 +337,11 @@ public class CSVWriterCore
             return false;
         }
     }
-    
-    private static String complexToString(float[] c) {
+
+    private static String complexToString(float[] c)
+    {
         StringBuilder sb = new StringBuilder(Float.toString(c[0]));
-        if(c[1] >= 0) {
+        if (c[1] >= 0) {
             sb.append("+");
         }
         sb.append(Float.toString(c[1]));
