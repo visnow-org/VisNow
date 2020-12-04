@@ -98,8 +98,9 @@ public class CsvFieldReader
     {
         CsvParserSettings parserSettings = new CsvParserSettings();
         parserSettings.setLineSeparatorDetectionEnabled(true);
+        parserSettings.setQuoteDetectionEnabled(true);
         if (fieldDelimiter == null || fieldDelimiter.isEmpty()) {
-            parserSettings.setDelimiterDetectionEnabled(true);
+            parserSettings.setDelimiterDetectionEnabled(true, new char[] {',', ';'});
         } else {
             parserSettings.getFormat().setDelimiter(fieldDelimiter);
         }
@@ -187,7 +188,7 @@ public class CsvFieldReader
             //Try reading as TSV first
             result = readTsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
             // Try reading as CSV
-            if (result == null || result.get(0).length < 1) {
+            if (result == null || result.get(0).length <= 1) {
                 result = readCsvFirstTwoRows(filepath, fieldDelimiter, numberOfRowsToSkip, headersLine);
             }
         }

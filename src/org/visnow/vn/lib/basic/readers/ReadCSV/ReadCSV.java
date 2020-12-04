@@ -165,7 +165,7 @@ public class ReadCSV extends OutFieldVisualizationModule
                     outRegularField = null;
                     rowLabels = null;
                     columnLabels = null;
-                    VisNow.get().userMessageSend(null, "Cannot create output field", ex.getMessage(), Level.ERROR);
+                    VisNow.get().userMessageSend(null, "Cannot create output field.", ex.getMessage(), Level.ERROR);
                 }
             }
             outField = outRegularField;

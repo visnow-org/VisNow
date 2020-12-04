@@ -326,7 +326,6 @@ public class ReadCSVGUI extends javax.swing.JPanel
                 Arrays.fill(columnSelection, true);
                 parameters.set(COLUMN_SELECTION, columnSelection);
             }
-            parameters.set(TIMEDATA_COLUMN_INDEX, -1);
             if (firstTwoRows.size() == 3) {
                 parameters.set(FIELD_DELIMITER, firstTwoRows.get(2)[0]);
             }
