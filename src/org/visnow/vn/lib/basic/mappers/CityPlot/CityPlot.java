@@ -41,54 +41,43 @@
 
 package org.visnow.vn.lib.basic.mappers.CityPlot;
 
+import java.util.Arrays;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.IrregularField;
-import org.visnow.vn.engine.core.InputEgg;
-import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
-import org.visnow.jscic.utils.MatrixMath;
+import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.parameters.RenderingParams;
-import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static org.visnow.vn.lib.basic.mappers.CityPlot.CityPlotShared.*;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.utils.graph3d.AbstractGraph3D;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class CityPlot extends OutFieldVisualizationModule
+public class CityPlot extends AbstractGraph3D
 {
-    protected RegularField inField;
-    protected GUI computeUI = null;
+    protected GUI computeUI;
     protected boolean ignoreUI = false;
     protected boolean fromUI = false;
+
+    protected RegularField regularInField;
     protected int[] inDims = null;
-    protected int fieldPlane = -1;
-    protected float[] coords = null;
     protected float[] xtCoords = null;
     protected float[] normals = null;
     protected int axis = 0, lastAxis = 0;
     protected int[] cells = null;
     protected byte[] orientations = null;
-    protected int[] edges = null;
-    protected boolean[] edgeOrientations = null;
-    protected boolean ribbon = true;
-    protected float[][] extents = new float[2][3];
     protected float[][] physExtents = new float[2][3];
-    protected RegularField outBox = new RegularField(new int[]{2, 2, 2});
-    protected DataArray plotDataArray;
-    protected float[] vals;
-    protected float rMin, rMax;
 
     public CityPlot()
     {
@@ -119,33 +108,20 @@ public class CityPlot extends OutFieldVisualizationModule
         outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
     }
 
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
-
     void updateCells()
     {
-        cells = new int[8 * inDims[1] * inDims[0]];
+        int nCells = (int)inField.getNNodes();
+        cells = new int[8 * nCells];
         for (int i = 0; i < cells.length; i++)
             cells[i] = i;
-        orientations = new byte[inDims[1] * inDims[0]];
-        for (int i = 0; i < orientations.length; i++)
-            orientations[i] = 1;
+        orientations = new byte[nCells];
+        Arrays.fill(orientations, (byte)1);
     }
 
-    void updateCoords()
+    @Override
+    protected void updateCoords()
     {
-
-        float scale = (float)(parameters.get(SCALE) * inField.getDiameter());
-        if (parameters.get(GLOBAL_RANGE))
-            scale  /= (float)(plotDataArray.getPreferredMaxValue()     - plotDataArray.getPreferredMinValue());
-        else
-            scale  /= (float)(plotDataArray.getMaxValue()     - plotDataArray.getMinValue());
-        float base = parameters.get(ZERO_BASED)?
-                     (float)(plotDataArray.getPreferredMinValue() -
-                             plotDataArray.getPreferredPhysMinValue() *
-                            (plotDataArray.getPreferredMaxValue()     - plotDataArray.getPreferredMinValue()) /
-                            (plotDataArray.getPreferredPhysMaxValue() - plotDataArray.getPreferredPhysMinValue())):
-                     (float) plotDataArray.getPreferredMinValue();
+        updateScale();
         float xLow = parameters.get(X_RANGE)[0];
         float xUp =  parameters.get(X_RANGE)[1];
         float yLow = parameters.get(Y_RANGE)[0];
@@ -154,13 +130,13 @@ public class CityPlot extends OutFieldVisualizationModule
         float xValMin = 0, dx = 0;
         float[] yVals = null;
         float yValMin = 0, dy = 0;
-        DataArray xDA = inField.getComponent(parameters.get(X_COMPONENT).getComponentName());
+        DataArray xDA = regularInField.getComponent(parameters.get(X_COMPONENT).getComponentName());
         if (xDA != null) {
             xVals = xDA.getVectorLength() == 1 ? xDA.getRawFloatArray().getData() : xDA.getVectorNorms().getData();
             xValMin = (float)xDA.getPreferredMinValue();
             dx = (xUp - xLow) / (float)(xDA.getPreferredMaxValue() - xValMin);
         }
-        DataArray yDA = inField.getComponent(parameters.get(Y_COMPONENT).getComponentName());
+        DataArray yDA = regularInField.getComponent(parameters.get(Y_COMPONENT).getComponentName());
         if (yDA != null) {
             yVals = yDA.getVectorLength() == 1 ? yDA.getRawFloatArray().getData() : yDA.getVectorNorms().getData();
             yValMin = (float)yDA.getPreferredMinValue();
@@ -176,40 +152,40 @@ public class CityPlot extends OutFieldVisualizationModule
                 float dy0 = yVals == null ? yUp - yLow : dy * (yVals[inDims[0] * i + j] - yValMin);
                 for (int l = 0; l < 3; l++) {
                     float x = xLow, y = yLow;
-                    coords[k + l] =
+                    outCoords[k + l] =
                             y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
                        (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
-                    coords[k + 12 + l] = coords[k + l] +
+                    outCoords[k + 12 + l] = outCoords[k + l] +
                             v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
                             (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
                     x = xLow + dx0;
                     y = yLow;
-                    coords[k + 3 + l] =
+                    outCoords[k + 3 + l] =
                             y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
                        (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p +       l]);
-                    coords[k + 15 + l] = coords[k + 3 + l] +
+                    outCoords[k + 15 + l] = outCoords[k + 3 + l] +
                             v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
                             (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p +       l]));
                     x = xLow + dx0;
                     y = yLow + dy0;
-                    coords[k + 6 + l] =
+                    outCoords[k + 6 + l] =
                             y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
                        (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
-                    coords[k + 18 + l] = coords[k + 6 + l] +
+                    outCoords[k + 18 + l] = outCoords[k + 6 + l] +
                             v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
                             (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
                     x = xLow;
                     y = yLow+ dy0;
-                    coords[k + 9 + l] =
+                    outCoords[k + 9 + l] =
                             y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
                        (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
-                    coords[k + 21 + l] = coords[k + 9 + l] +
+                    outCoords[k + 21 + l] = outCoords[k + 9 + l] +
                             v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
                             (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
 
                 }
             }
-        outIrregularField.setCoords(new FloatLargeArray(coords), 0);
+        outIrregularField.setCoords(new FloatLargeArray(outCoords), 0);
     }
 
     private static float[] createNormals(int[] d, float[] crd)
@@ -305,19 +281,17 @@ public class CityPlot extends OutFieldVisualizationModule
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        return new Parameter[]{
-            new Parameter<>(COMPONENT,    new ComponentFeature(true, false, false, false, false, true)),
-            new Parameter<>(SCALE,        .2f),
+        Parameter[] generalParams = super.createDefaultParameters();
+        Parameter[] currentParams = new Parameter[]{
             new Parameter<>(X_COMPONENT,  new ComponentFeature(true, false, false, true, true, true)),
             new Parameter<>(X_RANGE,      new float[]{0, 1}),
             new Parameter<>(Y_COMPONENT,  new ComponentFeature(true, false, false, true, true, true)),
-            new Parameter<>(Y_RANGE,      new float[]{0, 1}),
-            new Parameter<>(GLOBAL_RANGE, false),
-            new Parameter<>(ZERO_BASED,   true),
-            new Parameter<>(ADJUSTING,    false),
-            new Parameter<>(UPDATING,     false),
-
+            new Parameter<>(Y_RANGE,      new float[]{0, 1})
         };
+        Parameter[] params = new Parameter[generalParams.length + currentParams.length];
+        System.arraycopy(generalParams, 0, params, 0, generalParams.length);
+        System.arraycopy(currentParams, 0, params, generalParams.length, currentParams.length);
+        return params;
     }
 
     @Override
@@ -327,52 +301,29 @@ public class CityPlot extends OutFieldVisualizationModule
     }
 
     @Override
-    public void onActive()
+    protected void updateRenderingParams()
     {
-        VNRegularField inFld = (VNRegularField) getInputFirstValue("inField");
-        if (inFld == null || !parameters.isActive())
-            return;
-        RegularField in = inFld.getField();
-        if (in == null || in.getNComponents() < 1 ||
-            in.getDims().length != 2 || in.getDims()[0] < 2 || in.getDims()[1] < 2)
-            return;
-        fromUI = false;
-        if (in != inField) {
-            if (!in.isDataCompatibleWith(inField)) {
-                inField = in;
-                parameters.get(COMPONENT).setContainerSchema(inField.getSchema());
-                parameters.get(X_COMPONENT).setContainerSchema(inField.getSchema());
-                parameters.get(Y_COMPONENT).setContainerSchema(inField.getSchema());
-            }
-            inField = in;
+        renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
+    }
+
+    @Override
+    protected void additionalParamsSetting(Field in)
+    {
+        if (!in.isDataCompatibleWith(inField)) {
+            parameters.get(X_COMPONENT).setContainerSchema(in.getSchema());
+            parameters.get(Y_COMPONENT).setContainerSchema(in.getSchema());
         }
-        inDims = inField.getDims();
-        fieldPlane = inField.getPlaneOrientationAxis();
-        if (inField.hasCoords())
-            xtCoords = createDualMesh(inDims, inField.getCurrentCoords().getData());
+    }
+
+    @Override
+    public void createOutField()
+    {
+        regularInField = (RegularField)inField;
+        inDims = regularInField.getDims();
+        if (regularInField.hasCoords())
+            xtCoords = createDualMesh(inDims, regularInField.getCurrentCoords().getData());
         else
-            xtCoords = createDualMesh(inDims, inField.getAffine());
-        plotDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
-        vals = plotDataArray.getVectorLength() == 1 ?
-                       plotDataArray.getRawFloatArray().getData() :
-                       plotDataArray.getVectorNorms().getData();
-        if (parameters.get(GLOBAL_RANGE)) {
-            rMax = (float)plotDataArray.getPreferredMaxValue();
-            rMin = (float)plotDataArray.getPreferredMinValue();
-        }
-        else {
-            rMax = (float)plotDataArray.getMaxValue();
-            rMin = (float)plotDataArray.getMinValue();
-        }
-        if (parameters.get(ZERO_BASED)) {
-            double dataZero = plotDataArray.getSchema().dataPhysToRaw(0);
-            if (rMin > dataZero)
-                rMin = (float)dataZero;
-            if (rMax < dataZero)
-                rMax = (float)dataZero;
-        }
-        float phMin = (float)plotDataArray.getSchema().dataRawToPhys(rMin);
-        float phMax = (float)plotDataArray.getSchema().dataRawToPhys(rMax);
+            xtCoords = createDualMesh(inDims, regularInField.getAffine());
         if (fieldPlane >= 0) {
             normals = new float[xtCoords.length];
             for (int i = 0; i < normals.length; i += 3) {
@@ -382,10 +333,10 @@ public class CityPlot extends OutFieldVisualizationModule
         }
         else
             normals = createNormals(new int[] {inDims[0] + 1, inDims[1] + 1}, xtCoords);
-        outIrregularField = new IrregularField(8 * (int) inField.getNNodes());
-        coords = new float[3 * (int) outIrregularField.getNNodes()];
+        outIrregularField = new IrregularField(8 * (int) regularInField.getNNodes());
+        outCoords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();
-        outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
+        outIrregularField.setCurrentCoords(new FloatLargeArray(outCoords));
         updateCells();
         CellArray boxes = new CellArray(CellType.HEXAHEDRON, cells, orientations, null);
         CellSet cs = new CellSet();
@@ -393,7 +344,7 @@ public class CityPlot extends OutFieldVisualizationModule
         cs.generateExternFaces();
         outIrregularField.addCellSet(cs);
 
-        for (DataArray dta : inField.getComponents()) {
+        for (DataArray dta : regularInField.getComponents()) {
             LargeArray inDB = dta.getVectorLength() == 1 ? dta.getRawArray(): dta.getVectorNorms();
             LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
             for (long i = 0; i < outDB.length(); i++)
@@ -403,42 +354,6 @@ public class CityPlot extends OutFieldVisualizationModule
                                                            dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
         }
         outField = outIrregularField;
-        ignoreUI = false;
-        String[] axesNames = new String[]{"x","y","z"};
-        String[] inAxesNames = inField.getAxesNames();
-        if(inAxesNames != null)
-            System.arraycopy(inAxesNames, 0, axesNames, 0, inAxesNames.length);
-        if (outField == null)
-            return;
-        updateCoords();
-        outField.setCurrentCoords(new FloatLargeArray(coords));
-        String[] inCoordsUnits = inField.getCoordsUnits();
-        String[] coordsUnits   = new String[3];
-        System.arraycopy(inCoordsUnits, 0, coordsUnits, 0, 3);
-        outField.updatePreferredExtents();
-        outField.setCoordsUnits(coordsUnits);
-        float[][] ext =   outField.getExtents();
-        float[][] phExt = outField.getPhysicalExtents();
-        if (fieldPlane >= 0) {
-            phExt[0][fieldPlane] = phMin;
-            phExt[1][fieldPlane] = phMax;
-            outField.setPreferredExtents(ext, phExt);
-            axesNames[fieldPlane] = plotDataArray.getName();
-            coordsUnits[fieldPlane] = plotDataArray.getUnit();
-        }
-        outField.setAxesNames(axesNames);
-        outField.setCoordsUnits(coordsUnits);
-        outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), ext));
-        outBox.setPreferredExtents(outField.getExtents(), outField.getPhysicalExtents());
-        //set axes names
-        outBox.setAxesNames(axesNames);
-        outBox.setCoordsUnits(coordsUnits);
-
-        setOutputValue("outField", new VNRegularField(outBox));
-        prepareOutputGeometry();
-        outObj.setExtents(extents);
-        renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
-        show();
     }
 
 }

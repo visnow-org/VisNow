@@ -72,14 +72,6 @@ public class GUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        buttonGroup1 = new javax.swing.ButtonGroup();
-        buttonGroup2 = new javax.swing.ButtonGroup();
-        jPanel3 = new javax.swing.JPanel();
-        dataComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
-        zeroBaseButton = new javax.swing.JRadioButton();
-        minBaseButton = new javax.swing.JRadioButton();
-        scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
-        globalBox = new javax.swing.JCheckBox();
         jLabel1 = new javax.swing.JLabel();
         basePanel = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
@@ -89,99 +81,11 @@ public class GUI extends javax.swing.JPanel
         yComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI();
         yExtentSlider = new org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider();
         jPanel2 = new javax.swing.JPanel();
+        genericGraph3DGUI = new org.visnow.vn.lib.utils.graph3d.GenericGraph3DGUI();
 
         setMinimumSize(new java.awt.Dimension(150, 580));
         setPreferredSize(new java.awt.Dimension(200, 600));
         setLayout(new java.awt.GridBagLayout());
-
-        jPanel3.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        jPanel3.setLayout(new java.awt.GridBagLayout());
-
-        dataComponentUI.setBorder(javax.swing.BorderFactory.createTitledBorder("graph component"));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel3.add(dataComponentUI, gridBagConstraints);
-
-        buttonGroup1.add(zeroBaseButton);
-        zeroBaseButton.setSelected(true);
-        zeroBaseButton.setText("zero based");
-        zeroBaseButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                zeroBaseButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        jPanel3.add(zeroBaseButton, gridBagConstraints);
-
-        buttonGroup1.add(minBaseButton);
-        minBaseButton.setText("min based");
-        minBaseButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                minBaseButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        jPanel3.add(minBaseButton, gridBagConstraints);
-
-        scaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
-        scaleSlider.setGlobalMax(10);
-        scaleSlider.setGlobalMin(.001);
-        scaleSlider.setMax(10);
-        scaleSlider.setMin(.001);
-        scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        scaleSlider.setShowFieldsButtonVisible(false);
-        scaleSlider.setValue(.2);
-        scaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("scale"));
-        scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                scaleSliderUserAction(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel3.add(scaleSlider, gridBagConstraints);
-
-        globalBox.setText("use global (preferred) min/max");
-        globalBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                globalBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel3.add(globalBox, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(jPanel3, gridBagConstraints);
 
         jLabel1.setText("block relative dimension and position");
         jLabel1.setMaximumSize(new java.awt.Dimension(215, 25));
@@ -279,17 +183,11 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.3;
         add(jPanel2, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(genericGraph3DGUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
-
-    private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
-    {//GEN-HEADEREND:event_zeroBaseButtonActionPerformed
-        parameters.set(ZERO_BASED, zeroBaseButton.isSelected());
-    }//GEN-LAST:event_zeroBaseButtonActionPerformed
-
-    private void minBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_minBaseButtonActionPerformed
-    {//GEN-HEADEREND:event_minBaseButtonActionPerformed
-        parameters.set(ZERO_BASED, zeroBaseButton.isSelected());
-    }//GEN-LAST:event_minBaseButtonActionPerformed
 
     private void basePanelComponentShown(java.awt.event.ComponentEvent evt)//GEN-FIRST:event_basePanelComponentShown
     {//GEN-HEADEREND:event_basePanelComponentShown
@@ -310,21 +208,10 @@ public class GUI extends javax.swing.JPanel
         parameters.set(ADJUSTING, yExtentSlider.isAdjusting());
     }//GEN-LAST:event_yExtentSliderStateChanged
 
-    private void scaleSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_scaleSliderUserAction
-    {//GEN-HEADEREND:event_scaleSliderUserAction
-        parameters.set(SCALE, scaleSlider.getValue().floatValue());
-        parameters.set(ADJUSTING, scaleSlider.isAdjusting());
-    }//GEN-LAST:event_scaleSliderUserAction
-
-    private void globalBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_globalBoxActionPerformed
-    {//GEN-HEADEREND:event_globalBoxActionPerformed
-        parameters.set(GLOBAL_RANGE, globalBox.isSelected());
-    }//GEN-LAST:event_globalBoxActionPerformed
-
     public void setParameters(Parameters params)
     {
         parameters = params;
-        dataComponentUI.setComponentFeature(parameters.get(COMPONENT));
+        genericGraph3DGUI.setParameters(parameters);
         xComponentUI.setComponentFeature(parameters.get(X_COMPONENT));
         yComponentUI.setComponentFeature(parameters.get(Y_COMPONENT));
     }
@@ -336,21 +223,14 @@ public class GUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel basePanel;
-    private javax.swing.ButtonGroup buttonGroup1;
-    private javax.swing.ButtonGroup buttonGroup2;
-    private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
-    private javax.swing.JCheckBox globalBox;
+    private org.visnow.vn.lib.utils.graph3d.GenericGraph3DGUI genericGraph3DGUI;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
-    private javax.swing.JRadioButton minBaseButton;
-    private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI xComponentUI;
     private org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider xExtentSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI yComponentUI;
     private org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider yExtentSlider;
-    private javax.swing.JRadioButton zeroBaseButton;
     // End of variables declaration//GEN-END:variables
 }

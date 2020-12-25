@@ -41,20 +41,16 @@
 
 package org.visnow.vn.lib.utils.graph3d;
 
-import org.visnow.vn.lib.basic.mappers.Graph3D.*;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import org.visnow.vn.lib.types.VNRegularField;
-import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.utils.MatrixMath;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.types.VNField;
 import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
@@ -69,16 +65,16 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
 {
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    protected GenericGUI computeUI = null;
+    protected GenericGraph3DGUI computeUI = null;
     protected Field inField;
     protected DataArray plotDataArray;
 
-    protected float base;
+    protected float scale, base;
     protected float phMin, phMax;
 
     protected int fieldPlane = -1;
-    protected float[] baseCoords;
-    protected float[] coords;
+    protected float[] inCoords;
+    protected float[] outCoords;
     protected float[] normals = null;
     protected float[] vals;
     protected float rMin, rMax;
@@ -90,7 +86,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         parameters.addParameterChangelistener((String name) -> {
             if (parameters.get(ADJUSTING)) {
                 updateCoords();
-                if (inField instanceof RegularField)
+                if (outField instanceof RegularField)
                    regularFieldGeometry.updateCoords();
                 else
                    irregularFieldGeometry.updateCoords();
@@ -101,23 +97,45 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         parameters.get(COMPONENT).addChangeListener((e) -> {
             startAction();
         });
-        SwingInstancer.swingRunAndWait(() -> {
-            computeUI = new GenericGUI();
-            computeUI.setParameters(parameters);
-            outObj.setName("graph3D");
-            ui.addComputeGUI(computeUI);
-            setPanel(ui);
-        });
         outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
+    }
+
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(COMPONENT,    new ComponentFeature(true, false, false, false, false, true)),
+            new Parameter<>(SCALE,        .2f),
+            new Parameter<>(GLOBAL_RANGE, false),
+            new Parameter<>(ZERO_BASED,   true),
+            new Parameter<>(ADJUSTING,    false),
+            new Parameter<>(UPDATING,     false),
+        };
+    }
+
+    protected void updateScale()
+    {
+        scale = (float)(parameters.get(SCALE) * inField.getDiameter());
+        if (parameters.get(GLOBAL_RANGE))
+            scale  /= (float)(plotDataArray.getPreferredMaxValue()     - plotDataArray.getPreferredMinValue());
+        else
+            scale  /= (float)(plotDataArray.getMaxValue()     - plotDataArray.getMinValue());
+        if (Float.isInfinite(scale) || Float.isNaN(scale))
+            scale = 1;
+        base = parameters.get(ZERO_BASED)?
+                     (float)(plotDataArray.getPreferredMinValue() -
+                             plotDataArray.getPreferredPhysMinValue() *
+                            (plotDataArray.getPreferredMaxValue()     - plotDataArray.getPreferredMinValue()) /
+                            (plotDataArray.getPreferredPhysMaxValue() - plotDataArray.getPreferredPhysMinValue())):
+                     (float) plotDataArray.getPreferredMinValue();
     }
 
     protected void createGraph3DData()
     {
-
         if (inField.hasCoords())
-            baseCoords = inField.getCurrentCoords().getData();
+            inCoords = inField.getCurrentCoords().getData();
         else
-            baseCoords = ((RegularField)inField).getCoordsFromAffine().getData();
+            inCoords = ((RegularField)inField).getCoordsFromAffine().getData();
         plotDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
 
         vals = plotDataArray.getVectorLength() == 1 ?
@@ -190,42 +208,20 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         outBox.setCoordsUnits(coordsUnits);
     }
 
-    abstract void createOutFieldStructure();
+    abstract public void createOutField();
 
-    @Override
-    protected Parameter[] createDefaultParameters()
-    {
-        return new Parameter[]{
-            new Parameter<>(COMPONENT,    new ComponentFeature(true, false, false, false, false, true)),
-            new Parameter<>(SCALE,        .2f),
-            new Parameter<>(GLOBAL_RANGE, false),
-            new Parameter<>(ZERO_BASED,   true),
-            new Parameter<>(ADJUSTING,    false),
-            new Parameter<>(UPDATING,     false),
-        };
-    }
+    abstract protected void updateCoords();
 
-    void updateCoords()
+    abstract protected void updateRenderingParams();
+
+    protected void additionalParamsSetting(Field in)
     {
-        float scale = (float)(parameters.get(SCALE) * inField.getDiameter());
-        if (parameters.get(GLOBAL_RANGE))
-            scale  /= (float)(plotDataArray.getPreferredMaxValue() - plotDataArray.getPreferredMinValue());
-        else
-            scale  /= (float)(plotDataArray.getMaxValue() - plotDataArray.getMinValue());
-        if (Float.isInfinite(scale) || Float.isNaN(scale))
-            scale = 1;
-        for (int i = 0, l = 0; i < inField.getNNodes(); i++) {
-            float v = scale * (vals[i] - base);
-            for (int j = 0; j < 3; j++, l++)
-                coords[l] = baseCoords[l] + v * normals[l];
-        }
-        outField.setCoords(new FloatLargeArray(coords), 0);
+
     }
 
     @Override
     public void onActive()
     {
-
         if (getInputFirstValue("inField") == null)
             return;
         Field in = ((VNField) getInputFirstValue("inField")).getField();
@@ -234,18 +230,21 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             outField = null;
             return;
         }
+        boolean newFieldStructure = (inField == null || !in.isStructureCompatibleWith(inField));
         if (!in.isDataCompatibleWith(inField))
             parameters.get(COMPONENT).setContainerSchema(in.getSchema());
+        additionalParamsSetting(in);
         inField = in;
         createGraph3DData();
-        createOutFieldStructure();
-        updateCoords();
-        outField.setCurrentCoords(new FloatLargeArray(coords));
+        if (newFieldStructure)
+            createOutField();
+        outField.setCurrentCoords(new FloatLargeArray(outCoords));
         updateOutBox();
-        setOutputValue("outField", new VNRegularField(outBox));
-        prepareOutputGeometry();
+        setOutputValue("outField", new VNField(outField));
+        if (newFieldStructure)
+            prepareOutputGeometry();
         outObj.setExtents(extents);
-        renderingParams.setShadingMode(RenderingParams.GOURAUD_SHADED);
+        updateRenderingParams();
         show();
     }
 }

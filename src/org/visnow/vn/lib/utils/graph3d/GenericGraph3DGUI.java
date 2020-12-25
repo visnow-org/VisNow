@@ -48,7 +48,7 @@ import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class GenericGUI extends javax.swing.JPanel
+public class GenericGraph3DGUI extends javax.swing.JPanel
 {
 
     protected Parameters parameters = null;
@@ -56,7 +56,7 @@ public class GenericGUI extends javax.swing.JPanel
     /**
      * Creates new form GUI
      */
-    public GenericGUI()
+    public GenericGraph3DGUI()
     {
         initComponents();
     }
