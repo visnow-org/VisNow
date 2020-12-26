@@ -46,7 +46,8 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.jscic.IrregularField;
 import org.visnow.vn.geometries.parameters.RenderingParams;
-import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
+import org.visnow.vn.lib.types.VNIrregularField;
+import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.graph3d.AbstractGraph3D;
 import org.visnow.vn.lib.utils.graph3d.GenericGraph3DGUI;
 
@@ -102,6 +103,25 @@ public class Graph3D extends AbstractGraph3D
     protected void updateRenderingParams()
     {
         renderingParams.setShadingMode(RenderingParams.GOURAUD_SHADED);
+    }
+
+    @Override
+    public void onActive()
+    {
+        super.onActive();
+        if (outField == null) {
+            setOutputValue("irregularGraphField", null);
+            setOutputValue("regularGraphField", null);
+            return;
+        }
+        if (inField instanceof RegularField) {
+            setOutputValue("regularGraphField", new VNRegularField((RegularField)outField));
+            setOutputValue("irregularGraphField", null);
+        }
+        else {
+            setOutputValue("irregularGraphField", new VNIrregularField((IrregularField)outField));
+            setOutputValue("regularGraphField", null);
+        }
     }
 
 }

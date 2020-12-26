@@ -8,6 +8,10 @@
     <outputs>
         <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
         </output>
+        <output name="regularGraphField" type="org.visnow.vn.lib.types.VNRegularField">
+        </output>
+        <output name="irregularGraphField" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
         <geometryOutput/>
     </outputs>
     <parameters>
