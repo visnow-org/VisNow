@@ -58,7 +58,7 @@ import org.visnow.vn.lib.utils.graph3d.GenericGraph3DGUI;
  */
 public class Graph3D extends AbstractGraph3D
 {
-
+    GenericGraph3DGUI computeUI;
     public Graph3D()
     {
         super();

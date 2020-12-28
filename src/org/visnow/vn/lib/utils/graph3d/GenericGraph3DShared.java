@@ -41,7 +41,6 @@
 
 package org.visnow.vn.lib.utils.graph3d;
 
-import org.visnow.vn.lib.basic.mappers.Graph3D.*;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 

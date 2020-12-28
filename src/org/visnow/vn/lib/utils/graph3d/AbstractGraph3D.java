@@ -66,7 +66,6 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
 {
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    protected GenericGraph3DGUI computeUI = null;
     protected Field inField;
     protected DataArray plotDataArray;
 
@@ -106,7 +105,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     {
         return new Parameter[]{
             new Parameter<>(COMPONENT,    new ComponentFeature(true, false, false, false, false, true)),
-            new Parameter<>(SCALE,        .2f),
+            new Parameter<>(SCALE,        .3f),
             new Parameter<>(GLOBAL_RANGE, false),
             new Parameter<>(ZERO_BASED,   true),
             new Parameter<>(ADJUSTING,    false),
@@ -181,7 +180,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
                      (float) plotDataArray.getPreferredMinValue();
     }
 
-    private void updateOutBox()
+    protected void updateOutBox()
     {
         String[] inCoordsUnits = inField.getCoordsUnits();
         String[] coordsUnits   = new String[3];
@@ -232,13 +231,16 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             return;
         }
         boolean newFieldStructure = (inField == null || !in.isStructureCompatibleWith(inField));
-        if (!in.isDataCompatibleWith(inField))
+        if (inField == null || !in.isDataCompatibleWith(inField)) {
             parameters.get(COMPONENT).setContainerSchema(in.getSchema());
-        additionalParamsSetting(in);
+            additionalParamsSetting(in);
+        }
         inField = in;
         createGraph3DData();
         if (newFieldStructure)
             createOutField();
+        else
+            updateCoords();
         outField.setCurrentCoords(new FloatLargeArray(outCoords));
         updateOutBox();
         setOutputValue("outField", new VNRegularField(outBox));
