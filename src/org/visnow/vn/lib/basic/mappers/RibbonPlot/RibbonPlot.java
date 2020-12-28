@@ -200,15 +200,6 @@ public class RibbonPlot extends AbstractGraph3D
         if (inField.getCurrentCoords() == null) {
             baseCoords = new float[3 * (int) inField.getNNodes()];
             float[][] affine = regularInField.getAffine();
-            float[] normalVector = new float[3];
-            normalVector[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
-            normalVector[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
-            normalVector[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];
-            float r = (float)Math.sqrt(normalVector[0] * normalVector[0] +
-                                       normalVector[1] * normalVector[1] +
-                                       normalVector[2] * normalVector[2]);
-            for (int i = 0; i < normalVector.length; i++)
-                normalVector[i] *= scale / r;
             float[] transverseDir = (axis == 0) ? affine[1] : affine[0];
             for (int i = 0, m = 0; i < inDims[1]; i++) {
                 dataRow = plotDataArray.getVectorLength() == 1 ?
@@ -217,7 +208,7 @@ public class RibbonPlot extends AbstractGraph3D
                 for (int j = 0, k = 0; j < inDims[0]; j++)
                     for (int l = 0; l < 3; l++, k++) {
                         baseCoords[k] = affine[3][l] + i * affine[1][l] + j * affine[0][l];
-                        tCoords[k] = baseCoords[k] + normalVector[l] * (dataRow[j] - base);
+                        tCoords[k] = baseCoords[k] + scale * normals[k] * (dataRow[j] - base);
                     }
                 if (ribbon)
                     for (int j = 0, k = 0; j < inDims[0]; j++, m += 6)
@@ -320,6 +311,7 @@ public class RibbonPlot extends AbstractGraph3D
         inDims = regularInField.getDims();
         axis = parameters.get(DIRECTION);
         ribbon = parameters.get(RIBBON);
+        createGraph3DData();
         outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
         updateCoords();
         updateCells();
