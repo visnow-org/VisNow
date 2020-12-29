@@ -86,7 +86,7 @@ public class RibbonPlot extends AbstractGraph3D
                 axis   = parameters.get(DIRECTION);
                 ribbon = parameters.get(RIBBON);
                 if (irregularFieldGeometry != null) {
-                    if (name.equals(SCALE_STRING)) {
+                    if (name.equals(SCALE_STRING) && parameters.get(ADJUSTING)) {
                         updateCoords();
                         irregularFieldGeometry.updateCoords();
                     } else {
@@ -190,95 +190,64 @@ public class RibbonPlot extends AbstractGraph3D
     protected void updateCoords() {
         if(inField == null)
             return;
-        float[] dataRow;
-        float[] tCoords = new float[3 * inDims[0]];
-        float[] baseCoords, uCoords = null;
-        outCoords = new float[3 * (int) outIrregularField.getNNodes()];
+        float[] tCoords = new float[inCoords.length];
         updateScale();
-        if (ribbon)
-            uCoords = new float[3 * inDims[0]];
-        if (inField.getCurrentCoords() == null) {
-            baseCoords = new float[3 * (int) inField.getNNodes()];
-            float[][] affine = regularInField.getAffine();
-            float[] transverseDir = (axis == 0) ? affine[1] : affine[0];
-            for (int i = 0, m = 0; i < inDims[1]; i++) {
-                dataRow = plotDataArray.getVectorLength() == 1 ?
-                          plotDataArray.getCurrent1DFloatSlice(i * inDims[0], inDims[0], 1).getData() :
-                          plotDataArray.getCurrent1DNormSlice(i * inDims[0], inDims[0], 1).getData();
-                for (int j = 0, k = 0; j < inDims[0]; j++)
-                    for (int l = 0; l < 3; l++, k++) {
-                        baseCoords[k] = affine[3][l] + i * affine[1][l] + j * affine[0][l];
-                        tCoords[k] = baseCoords[k] + scale * normals[k] * (dataRow[j] - base);
-                    }
-                if (ribbon)
-                    for (int j = 0, k = 0; j < inDims[0]; j++, m += 6)
-                        for (int l = 0; l < 3; l++, k++) {
-                            outCoords[m +     l] = tCoords[k] - .5f * transverseDir[l];
-                            outCoords[m + 3 + l] = tCoords[k] + .5f * transverseDir[l];
-                    }
-                else
-                    for (int j = 0, l = 0; j < inDims[0]; j++, m += 6, l += 3) {
-                        System.arraycopy(baseCoords, l, outCoords, m,     3);
-                        System.arraycopy(tCoords,    l, outCoords, m + 3, 3);
-                    }
+        for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, l++)
+            for (int j = 0; j < 3; j++, k++)
+                tCoords[k] = inCoords[k] + scale * normals[k] * (vals[l] - base);
+        if (!ribbon)
+            for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, k += 3, l += 6) {
+                System.arraycopy(inCoords, k, outCoords, l,     3);
+                System.arraycopy(tCoords,  k, outCoords, l + 3, 3);
             }
-        } else {
-            baseCoords = inField.getCurrentCoords().getData();
-            int plusOff = 0, minusOff = 0;
-            for (int i = 0, k = 0, m = 0; i < inDims[1]; i++) {
-                if (axis == 0) {
-                    plusOff  =  3 * inDims[0];
-                    minusOff = -3 * inDims[0];
-                    scale = .5f;
-                    if (i == 0) {
-                        minusOff = 0;
-                        scale = 1;
-                    }
-                    if (i == inDims[1] - 1) {
-                        plusOff = 0;
-                        scale = 1;
-                    }
+        else if (inField.getCurrentCoords() == null) {
+                float[] transverseDir = (axis == 0) ? ((RegularField)inField).getAffine()[1] :
+                                                      ((RegularField)inField).getAffine()[0];
+                for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, l += 6)
+                    for (int j = 0; j < 3; j++, k++) {
+                        outCoords[l +     j] = tCoords[k] - .5f * transverseDir[j];
+                        outCoords[l + 3 + j] = tCoords[k] + .5f * transverseDir[j];
                 }
-                dataRow = plotDataArray.getVectorLength() == 1 ?
-                          plotDataArray.getCurrent1DFloatSlice(i * inDims[0], inDims[0], 1).getData() :
-                          plotDataArray.getCurrent1DNormSlice(i * inDims[0], inDims[0], 1).getData();
-                for (int j = 0; j < inDims[0]; j++) {
-                    if (axis == 1) {
-                        plusOff = 3;
-                        minusOff = -3;
-                        scale = .5f;
-                        if (j == 0) {
-                            minusOff = 0;
-                            scale = 1;
+            }
+            else {
+                int plusOff = 0, minusOff = 0;
+                float t = 0;
+                for (int i = 0, l = 0, m = 0; i < inDims[1]; i++)
+                    for (int j = 0; j < inDims[0]; j++, m += 6)  {
+                        if (axis == 0) {
+                            plusOff  =  3 * inDims[0];
+                            minusOff = -3 * inDims[0];
+                            t = .5f;
+                            if (i == 0) {
+                                minusOff = 0;
+                                t = 1;
+                            }
+                            if (i == inDims[1] - 1) {
+                                plusOff = 0;
+                                t = 1;
+                            }
                         }
-                        if (j == inDims[0] - 1) {
-                            plusOff = 0;
-                            scale = 1;
-                        }
-                    }
-                    float s = scale * (dataRow[j] - base);
-                    for (int l = 0; l < 3; l++, k++) {
-                        tCoords[3 * j + l] = baseCoords[k] + s * normals[k];
-                        if (ribbon)
-                            uCoords[3 * j + l] = scale * (baseCoords[k + plusOff] - baseCoords[k + minusOff] +
-                                                     s *    (normals[k + plusOff] -    normals[k + minusOff]));
-                    }
-                }
-                if (ribbon) {
-                    for (int j = 0; j < 3 * inDims[0]; m += 6)
-                        for (int l = 0; l < 3; l++, j++) {
-                            outCoords[m +     l] = tCoords[j] - .5f * uCoords[j];
-                            outCoords[m + 3 + l] = tCoords[j] + .5f * uCoords[j];
-                        }
-                } else
-                    for (int j = 0, l = 0; j < inDims[0]; j++,  m += 6, l += 3)
-                        System.arraycopy(tCoords, l, outCoords, m + 3, 3);
+                        else {
+                            plusOff  =  3;
+                            minusOff = -3;
+                            t = .5f;
+                            if (j == 0) {
+                                minusOff = 0;
+                                t = 1;
+                            }
+                            if (j == inDims[0] - 1) {
+                                plusOff = 0;
+                                t = 1;
+                            }
 
+                        }
+                        for (int k = 0; k < 3; k++, l++) {
+                            float u = .5f * t * (inCoords[l + plusOff] - inCoords[l + minusOff]);
+                            outCoords[m +     k] = tCoords[l] - u;
+                            outCoords[m + 3 + k] = tCoords[l] + u;
+                        }
+                    }
             }
-            if (!ribbon)
-                for (int i = 0; i < baseCoords.length; i += 3)
-                    System.arraycopy(baseCoords, i, outCoords, 2 * i, 3);
-        }
         outIrregularField.setCurrentCoords(new FloatLargeArray(outCoords));
     }
 
@@ -313,6 +282,7 @@ public class RibbonPlot extends AbstractGraph3D
         ribbon = parameters.get(RIBBON);
         createGraph3DData();
         outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
+        outCoords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();
         updateCells();
         for (DataArray dta : inField.getComponents()) {
