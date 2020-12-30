@@ -316,6 +316,21 @@ public class CityPlot extends AbstractGraph3D
     }
 
     @Override
+    protected void updateOutputData()
+    {
+
+        for (DataArray dta : regularInField.getComponents()) {
+            LargeArray inDB = dta.getVectorLength() == 1 ? dta.getRawArray(): dta.getVectorNorms();
+            LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
+            for (long i = 0; i < outDB.length(); i++)
+                outDB.set(i, inDB.get(i / 8));
+            outIrregularField.addComponent(DataArray.create(outDB, 1, dta.getName()).
+                                           preferredRanges(dta.getPreferredMinValue(),   dta.getPreferredMaxValue(),
+                                                           dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
+        }
+    }
+
+    @Override
     public void createOutField()
     {
         regularInField = (RegularField)inField;
@@ -343,16 +358,6 @@ public class CityPlot extends AbstractGraph3D
         cs.setCellArray(boxes);
         cs.generateExternFaces();
         outIrregularField.addCellSet(cs);
-
-        for (DataArray dta : regularInField.getComponents()) {
-            LargeArray inDB = dta.getVectorLength() == 1 ? dta.getRawArray(): dta.getVectorNorms();
-            LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
-            for (long i = 0; i < outDB.length(); i++)
-                outDB.set(i, inDB.get(i / 8));
-            outIrregularField.addComponent(DataArray.create(outDB, 1, dta.getName()).
-                                           preferredRanges(dta.getPreferredMinValue(),   dta.getPreferredMaxValue(),
-                                                           dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
-        }
         outField = outIrregularField;
     }
 

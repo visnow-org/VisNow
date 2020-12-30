@@ -45,6 +45,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNRegularField;
@@ -83,6 +84,13 @@ public class Graph3D extends AbstractGraph3D
         outField.setCoords(new FloatLargeArray(outCoords), 0);
     }
 
+    @Override
+    protected void updateOutputData()
+    {
+        outField.getComponents().clear();
+        for (DataArray dta : inField.getComponents())
+            outField.addComponent(dta.cloneShallow());
+    }
 
     @Override
     public void createOutField()

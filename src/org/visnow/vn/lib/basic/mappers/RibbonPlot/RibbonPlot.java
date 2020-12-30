@@ -266,6 +266,24 @@ public class RibbonPlot extends AbstractGraph3D
     }
 
     @Override
+    protected void updateOutputData()
+    {
+        for (DataArray dta : inField.getComponents()) {
+            if (dta.isNumeric() && dta.getVectorLength() == 1) {
+                LargeArray inDD = dta.getRawArray();
+                LargeArray outDD = LargeArrayUtils.create(inDD.getType(), 2 * dta.getNElements(), false);
+                for (long i = 0, j = 0; i < inDD.length(); i++, j += 2) {
+                    outDD.set(j, inDD.get(i));
+                    outDD.set(j + 1, inDD.get(i));
+                }
+                DataArray outDta = DataArray.create(outDD, 1, dta.getName(), dta.getUnit(), dta.getUserData());
+                outDta.setPreferredRanges(dta.getPreferredMinValue(), dta.getPreferredMaxValue(), dta.getPreferredPhysMinValue(), dta.getPreferredPhysMaxValue());
+                outIrregularField.addComponent(outDta);
+            }
+        }
+    }
+
+    @Override
     protected void updateRenderingParams()
     {
         renderingParams.setShadingMode(parameters.get(RIBBON) ?
@@ -285,19 +303,6 @@ public class RibbonPlot extends AbstractGraph3D
         outCoords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();
         updateCells();
-        for (DataArray dta : inField.getComponents()) {
-            if (dta.isNumeric() && dta.getVectorLength() == 1) {
-                LargeArray inDD = dta.getRawArray();
-                LargeArray outDD = LargeArrayUtils.create(inDD.getType(), 2 * dta.getNElements(), false);
-                for (long i = 0, j = 0; i < inDD.length(); i++, j += 2) {
-                    outDD.set(j, inDD.get(i));
-                    outDD.set(j + 1, inDD.get(i));
-                }
-                DataArray outDta = DataArray.create(outDD, 1, dta.getName(), dta.getUnit(), dta.getUserData());
-                outDta.setPreferredRanges(dta.getPreferredMinValue(), dta.getPreferredMaxValue(), dta.getPreferredPhysMinValue(), dta.getPreferredPhysMaxValue());
-                outIrregularField.addComponent(outDta);
-            }
-        }
         outField = outIrregularField;
     }
 }

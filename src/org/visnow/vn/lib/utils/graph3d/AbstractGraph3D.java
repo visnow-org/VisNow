@@ -212,11 +212,12 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
 
     abstract protected void updateCoords();
 
+    abstract protected void updateOutputData();
+
     abstract protected void updateRenderingParams();
 
     protected void additionalParamsSetting(Field in)
     {
-
     }
 
     @Override
@@ -241,6 +242,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             createOutField();
         else
             updateCoords();
+        updateOutputData();
         outField.setCurrentCoords(new FloatLargeArray(outCoords));
         updateOutBox();
         setOutputValue("outField", new VNRegularField(outBox));
