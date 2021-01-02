@@ -318,14 +318,16 @@ public class CityPlot extends AbstractGraph3D
     @Override
     protected void updateOutputData()
     {
-
+        outIrregularField.getComponents().clear();
         for (DataArray dta : regularInField.getComponents()) {
-            LargeArray inDB = dta.getVectorLength() == 1 ? dta.getRawArray(): dta.getVectorNorms();
-            LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * dta.getNElements());
-            for (long i = 0; i < outDB.length(); i++)
-                outDB.set(i, inDB.get(i / 8));
-            outIrregularField.addComponent(DataArray.create(outDB, 1, dta.getName()).
-                                           preferredRanges(dta.getPreferredMinValue(),   dta.getPreferredMaxValue(),
+            int vl = dta.getVectorLength();
+            LargeArray inDB = dta.getRawArray();
+            LargeArray outDB = LargeArrayUtils.create(inDB.getType(), 8 * inDB.length());
+            for (long i = 0; i < inField.getNNodes(); i++)
+                for (int j = 0; j < 8; j++)
+                    LargeArrayUtils.arraycopy(inDB, i * vl, outDB, (8 * i + j) * vl, vl);
+            outIrregularField.addComponent(DataArray.create(outDB, vl, dta.getName()).
+                                           preferredRanges(dta.getPreferredMinValue(),    dta.getPreferredMaxValue(),
                                                            dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
         }
     }

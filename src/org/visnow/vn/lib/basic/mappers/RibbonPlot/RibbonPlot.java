@@ -268,18 +268,18 @@ public class RibbonPlot extends AbstractGraph3D
     @Override
     protected void updateOutputData()
     {
+        outIrregularField.getComponents().clear();
         for (DataArray dta : inField.getComponents()) {
-            if (dta.isNumeric() && dta.getVectorLength() == 1) {
-                LargeArray inDD = dta.getRawArray();
-                LargeArray outDD = LargeArrayUtils.create(inDD.getType(), 2 * dta.getNElements(), false);
-                for (long i = 0, j = 0; i < inDD.length(); i++, j += 2) {
-                    outDD.set(j, inDD.get(i));
-                    outDD.set(j + 1, inDD.get(i));
-                }
-                DataArray outDta = DataArray.create(outDD, 1, dta.getName(), dta.getUnit(), dta.getUserData());
-                outDta.setPreferredRanges(dta.getPreferredMinValue(), dta.getPreferredMaxValue(), dta.getPreferredPhysMinValue(), dta.getPreferredPhysMaxValue());
-                outIrregularField.addComponent(outDta);
+            int vl = dta.getVectorLength();
+            LargeArray inDD = dta.getRawArray();
+            LargeArray outDD = LargeArrayUtils.create(inDD.getType(), 2 * inDD.length(), false);
+            for (long i = 0, j = 0; i < inField.getNNodes(); i++, j += 2) {
+                LargeArrayUtils.arraycopy(inDD, i * vl, outDD, j * vl, vl);
+                LargeArrayUtils.arraycopy(inDD, i * vl, outDD, (j + 1) * vl, vl);
             }
+            outIrregularField.addComponent(DataArray.create(outDD, vl, dta.getName()).
+                                                     preferredRanges(dta.getPreferredMinValue(),    dta.getPreferredMaxValue(),
+                                                                     dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
         }
     }
 

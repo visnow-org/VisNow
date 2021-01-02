@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,13 +38,15 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.ComponentBasedUI.value;
 
 import org.visnow.jscic.DataContainer;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
+import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.KEEP_IF_INSIDE;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
@@ -57,7 +59,7 @@ public class ComponentValue extends ComponentFeature
     protected float value = 0;
     protected float physicalValue = 0;
     protected ComponentValueUI valUI = null;
-    protected FloatValueModificationListener uiValueChangedListener = 
+    protected FloatValueModificationListener uiValueChangedListener =
            new FloatValueModificationListener()
            {
               @Override
@@ -66,8 +68,8 @@ public class ComponentValue extends ComponentFeature
                  if (componentSchema == null || e.isAdjusting() && !continuousUpdate)
                     return;
                  physicalValue = e.getVal();
-                 value = (float)(componentSchema.getPreferredMinValue() + 
-                         (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) * 
+                 value = (float)(componentSchema.getPreferredMinValue() +
+                         (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
                          (physicalValue - componentSchema.getPreferredPhysMinValue()) /
                          (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
                  fireStateChanged();
@@ -79,6 +81,48 @@ public class ComponentValue extends ComponentFeature
        super();
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
+    public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(pseudoComponentsAllowed, preferedItemNames,
+              numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull,
+              continuousUpdate, preferredExtentChangeBehavior);
+    }
+
+    public ComponentValue(boolean pseudoComponentsAllowed,
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
+             addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+    }
+
+    public ComponentValue(boolean pseudoComponentsAllowed,
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
+             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+    }
+
+    public ComponentValue(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(false, numericsOnly, scalarsOnly, vectorsOnly,
+             addNull, prefereNull, continuousUpdate);
+    }
+
+    public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
+             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+    }
+
 
     public void setValue(float value)
     {
@@ -139,9 +183,9 @@ public class ComponentValue extends ComponentFeature
         switch (preferredExtentChangeBehavior)
         {
         case ALWAYS_RESET:
-            physicalValue = (float)(componentSchema.getPreferredPhysMaxValue() + componentSchema.getPreferredPhysMinValue()) / 2; 
+            physicalValue = (float)(componentSchema.getPreferredPhysMaxValue() + componentSchema.getPreferredPhysMinValue()) / 2;
             break;
-        case KEEP_IF_INSIDE: 
+        case KEEP_IF_INSIDE:
             if (physicalValue < componentSchema.getPreferredPhysMinValue() ||
                 physicalValue > componentSchema.getPreferredPhysMaxValue())
                 physicalValue = (float)(componentSchema.getPreferredPhysMaxValue() + componentSchema.getPreferredPhysMinValue()) / 2;
@@ -164,13 +208,13 @@ public class ComponentValue extends ComponentFeature
             updateComponentValue();
         }
     }
-    
+
     @Override
     public void setContainer(DataContainer container)
     {
         setContainerSchema(container.getSchema());
     }
-    
+
     @Override
     protected void localUpdateUI()
     {
@@ -220,7 +264,7 @@ public class ComponentValue extends ComponentFeature
                 String.format(": %7.3f", value) +
                "[/componentValue]";
     }
-    
+
     @Override
     public void updateFromString(String s)
     {
