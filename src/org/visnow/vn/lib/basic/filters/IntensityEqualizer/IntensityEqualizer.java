@@ -158,7 +158,7 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
             RegularField newField = ((VNRegularField) getInputFirstValue("inField")).getField();
             boolean isDifferentDims = !isFromVNA() && (inField == null || inField.getDimNum() != newField.getDimNum() || !Arrays.equals(inField.getDims(), newField.getDims()));
 
-            boolean isNewField = !isFromVNA() && newField != inField;
+            boolean isChangedField = !isFromVNA() && (inField == null || newField.getTimestamp() != inField.getTimestamp());
 
             inField = newField;
 
@@ -169,23 +169,26 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
                 p = parameters.getReadOnlyClone();
             }
 
-            notifyGUIs(p, isFromVNA() || isDifferentDims, isFromVNA() || isNewField);
+            notifyGUIs(p, isFromVNA() || isDifferentDims, isFromVNA() || isChangedField);
 
             if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
-                int totalSteps = (int) inField.getNNodes();
-                ProgressAgent progressAgent = getProgressAgent(totalSteps);
                 runQueue = Math.max(runQueue - 1, 0);
-                core.setInField(inField, p.get(FULL_PADDING), progressAgent);
-                core.updatePyramid(p.get(WEIGHTS));
+                
+                if(isFromVNA() || isDifferentDims) {
+                    int totalSteps = (int) inField.getNNodes();
+                    ProgressAgent progressAgent = getProgressAgent(totalSteps);
+                    core.setInField(inField, p.get(FULL_PADDING), progressAgent);
+                    core.updatePyramid(p.get(WEIGHTS));
+                }
+                
+                core.updateOutput(p.get(WEIGHTS), p.get(GAIN), true, true);
+                outRegularField = core.getOutField();
+                setOutputValue("outField", new VNRegularField(outRegularField));
+                outField = outRegularField;
+                prepareOutputGeometry();
+                show();
+               
             }
-
-            core.updateOutput(p.get(WEIGHTS), p.get(GAIN), true, true);
-            outRegularField = core.getOutField();
-            setOutputValue("outField", new VNRegularField(outRegularField));
-            outField = outRegularField;
-            prepareOutputGeometry();
-            show();
-
         }
     }
 }
