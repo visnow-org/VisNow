@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,19 +38,19 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.LineNumberReader;
-import java.io.PrintWriter;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.BorderFactory;
@@ -359,15 +359,23 @@ public class TestFrame extends javax.swing.JFrame
 
     private void saveButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_saveButtonActionPerformed
     {//GEN-HEADEREND:event_saveButtonActionPerformed
-        System.out.println(cv.toString());
-        System.out.println(cr.toString());
+//        System.out.println(cv.toString());
+//        System.out.println(cr.toString());
+//        try {
+//            PrintWriter saveWriter = new PrintWriter(new File("/tmp/cmp.save"));
+//            saveWriter.println(cv.toString());
+//            saveWriter.println(cr.toString());
+//            saveWriter.println(ca.toString());
+//            saveWriter.close();
+//        } catch (FileNotFoundException ex) {
+//            Logger.getLogger(TestFrame.class.getName()).log(Level.SEVERE, null, ex);
+//        }
+            ObjectMapper objectMapper = new ObjectMapper();
         try {
-            PrintWriter saveWriter = new PrintWriter(new File("/tmp/cmp.save"));
-            saveWriter.println(cv.toString());
-            saveWriter.println(cr.toString());
-            saveWriter.println(ca.toString());
-            saveWriter.close();
-        } catch (FileNotFoundException ex) {
+            System.out.println(objectMapper.writeValueAsString(cv));
+            System.out.println(objectMapper.writeValueAsString(cr));
+            System.out.println(objectMapper.writeValueAsString(ca));
+        } catch (JsonProcessingException ex) {
             Logger.getLogger(TestFrame.class.getName()).log(Level.SEVERE, null, ex);
         }
     }//GEN-LAST:event_saveButtonActionPerformed
@@ -376,7 +384,7 @@ public class TestFrame extends javax.swing.JFrame
     {//GEN-HEADEREND:event_loadButtonActionPerformed
         try {
             LineNumberReader reader = new LineNumberReader(new FileReader(new File("/tmp/cmp.save")));
-            
+
             String line;
             do {
                 line = reader.readLine();
@@ -497,7 +505,7 @@ public class TestFrame extends javax.swing.JFrame
             vData[3 * i + 1] = -coords[3 * i] + (float) random() / 5 - .1f;
             vData[3 * i + 2] = -coords[3 * i + 2] + (float) random() / 5 - .1f;
         }
-        
+
         outField2.setCurrentCoords(new FloatLargeArray(coords));
         outField2.addComponent(DataArray.create(data, 1, "punkty"));
         outField2.addComponent(DataArray.create(texts, 1, "teksty"));

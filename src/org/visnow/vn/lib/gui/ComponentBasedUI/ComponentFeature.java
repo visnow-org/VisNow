@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -63,61 +64,81 @@ public class ComponentFeature implements Cloneable
         ALWAYS_KEEP
     }
 
+    protected String componentName = "";
+    @JsonIgnore
     protected DataContainerSchema containerSchema = null;
+    @JsonIgnore
     protected DataArraySchema componentSchema = null;
+    @JsonIgnore
     protected ComponentFeatureUI ui = null;
+    @JsonIgnore
     protected String[] acceptableComponentNames = {""};
+    @JsonIgnore
     protected float componentMin, componentMax;
+    @JsonIgnore
     protected float componentPhysMin, componentPhysMax;
+    @JsonIgnore
     protected boolean active = true;
+    @JsonIgnore
     protected boolean lastActive = true;
 
     /**
      * indicates how the values are set when component preferredMinValue/preferredMaxValue change
      */
+    @JsonIgnore
     protected PreferredExtentChangeBehavior preferredExtentChangeBehavior = ALWAYS_RESET;
     /**
      * indicates if field pseudo-components (coordinates, indices etc.) are allowed
      */
+    @JsonIgnore
     protected boolean pseudoComponentsAllowed = false;
     /**
      * indicates if only simple numeric components are allowed
      */
+    @JsonIgnore
     protected boolean numericsOnly = false;
     /**
      * indicates if only scalar components are allowed
      */
+    @JsonIgnore
     protected boolean scalarsOnly = false;
     /**
      * indicates if only vector (non-scalar) components are allowed
      */
+    @JsonIgnore
     protected boolean vectorsOnly = false;
     /**
      * indicates if null component choice is added
      */
+    @JsonIgnore
     protected boolean addNull = false;
     /**
      * when new container is set, this array is matched against component names and first matching index is set
      */
+    @JsonIgnore
     protected String[] preferedItemNames = {};
     /**
      * indicates if null component is preferred when new container is set (valid only if addNull is true)
      */
+    @JsonIgnore
     protected boolean prefereNull = false;
     /**
      * indicates if state change action is fired when an atomic update is
      * performed
      */
+    @JsonIgnore
     protected boolean fireOnUpdate = true;
     /**
      * indicates if state change action is fired when a slider type widget is
      * moving
      */
+    @JsonIgnore
     protected boolean continuousUpdate = false;
     /**
      * indicates if component name has been changed when new container has been
      * set
      */
+    @JsonIgnore
     protected boolean oldComponentNameInvalid = true;
 
     public ComponentFeature()
@@ -366,8 +387,8 @@ public class ComponentFeature implements Cloneable
     {
         return da != null &&
             (!numericsOnly || da.isNumeric()) &&
-            (!scalarsOnly || da.getVectorLength() == 1) &&
-            (!vectorsOnly || da.getVectorLength() != 1);
+            (!scalarsOnly  || da.getVectorLength() == 1) &&
+            (!vectorsOnly  || da.getVectorLength() != 1);
     }
 
     public DataContainerSchema getContainerSchema()
@@ -469,7 +490,6 @@ public class ComponentFeature implements Cloneable
 
     public void setComponentSchema(DataArraySchema daSchema)
     {
-
         if (containerSchema == null || daSchema == null ||
             !(containerSchema.getComponentSchemas().contains(daSchema) ||
             pseudoComponentsAllowed &&
@@ -479,6 +499,7 @@ public class ComponentFeature implements Cloneable
                     ui.setSelectedName("null");
             });
             componentSchema = null;
+            componentName = "";
             componentMin = componentPhysMin = 0;
             componentMax = componentPhysMax = 1;
         } else {
@@ -488,6 +509,7 @@ public class ComponentFeature implements Cloneable
                 });
             }
             componentSchema = daSchema;
+            componentName = componentSchema.getName();
             componentMin = (float) daSchema.getPreferredMinValue();
             componentMax = (float) daSchema.getPreferredMaxValue();
             componentPhysMin = (float) daSchema.getPreferredPhysMinValue();
@@ -500,8 +522,10 @@ public class ComponentFeature implements Cloneable
 
     public void setComponentSchema(int k)
     {
-        if (containerSchema == null || k < 0 || k >= containerSchema.getNComponents())
+        if (containerSchema == null || k < 0 || k >= containerSchema.getNComponents()) {
             componentSchema = null;
+            componentName = "";
+        }
         else {
             DataArraySchema da = containerSchema.getComponentSchema(k);
             if (isSchemaAcceptable(da))
@@ -524,6 +548,7 @@ public class ComponentFeature implements Cloneable
                 setComponentSchema(da);
             }
         }
+        this.componentName = componentName;
         fireOnUpdate = true;
     }
 
@@ -533,6 +558,7 @@ public class ComponentFeature implements Cloneable
         if (containerSchema == null || addNull && componentName.equalsIgnoreCase("null")) {
             oldComponentNameInvalid = componentSchema != null;
             setComponentSchema((DataArraySchema) null);
+            this.componentName = "";
         } else {
             oldComponentNameInvalid = (componentSchema == null || !(componentSchema.getName().equals(componentName)));
             DataArraySchema dataArraySchema = containerSchema.getComponentSchema(componentName);
@@ -550,6 +576,7 @@ public class ComponentFeature implements Cloneable
         return componentSchema;
     }
 
+    @JsonIgnore
     public int getComponentIndex()
     {
         if (componentSchema == null)
@@ -558,7 +585,7 @@ public class ComponentFeature implements Cloneable
             return (containerSchema.getComponentSchemas().indexOf(componentSchema));
     }
 
-    public String[] getComponentNames()
+    public String[] getAcceptableComponentNames()
     {
         return acceptableComponentNames;
     }
@@ -567,7 +594,7 @@ public class ComponentFeature implements Cloneable
     {
         if (componentSchema != null)
             return componentSchema.getName();
-        return null;
+        return "";
     }
 
     public float getComponentMin()
@@ -689,6 +716,7 @@ public class ComponentFeature implements Cloneable
         active = lastActive;
     }
 
+    @JsonIgnore
     public boolean isComponentDefault()
     {
         return componentSchema != null && acceptableComponentNames.length > 0 &&

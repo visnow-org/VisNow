@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,18 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.ComponentBasedUI.array;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
+import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
+import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.KEEP_IF_INSIDE;
 import org.visnow.vn.lib.utils.Range;
 
 /**
@@ -57,12 +61,16 @@ public class ComponentValuesArray extends ComponentFeature
     public static final int KEEP_IF_INSIDE = 1;
     public static final int ALWAYS_KEEP = 2;
 
+    protected String componentName = "";
     protected float[] values = {0};
     protected float[] physicalValues = {0};
+    @JsonIgnore
     protected int preferredCount = 1;
+    @JsonIgnore
     protected ComponentValuesArrayUI valUI = null;
-    
-    protected ChangeListener uiChangeListener = 
+
+    @JsonIgnore
+    protected ChangeListener uiChangeListener =
         new ChangeListener()
         {
             @Override
@@ -81,6 +89,31 @@ public class ComponentValuesArray extends ComponentFeature
             }
         };
 
+
+    public ComponentValuesArray()
+    {
+       super();
+    }
+
+    public ComponentValuesArray(boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(pseudoComponentsAllowed, preferedItemNames,
+              numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull,
+              continuousUpdate, preferredExtentChangeBehavior);
+    }
+
+    public ComponentValuesArray(boolean pseudoComponentsAllowed,
+                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
+             addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+    }
+
     public int getPreferredCount()
     {
         return preferredCount;
@@ -92,7 +125,7 @@ public class ComponentValuesArray extends ComponentFeature
         if (valUI != null)
             valUI.setStartSingle(preferredCount <= 1);
     }
-    
+
     public ComponentValuesArray preferredCount(int preferredCount)
     {
         this.preferredCount = preferredCount;
@@ -100,7 +133,7 @@ public class ComponentValuesArray extends ComponentFeature
             valUI.setStartSingle(preferredCount <= 1);
         return this;
     }
-    
+
     public void setValues(float[] values)
     {
         fireOnUpdate = false;
@@ -165,7 +198,7 @@ public class ComponentValuesArray extends ComponentFeature
         if (componentSchema != null)
             fireStateChanged();
     }
-    
+
     @Override
     public void setContainer(DataContainer container)
     {
@@ -191,17 +224,17 @@ public class ComponentValuesArray extends ComponentFeature
           valUI.setStartSingle(preferredCount <= 1);
        }
     }
-    
+
     @Override
     public void setComponentSchema(String componentName)
     {
         if (fireOnUpdate) {
             super.setComponentSchema(componentName);
-            updateComponentValue();
+            updateComponentValuesArray();
         }
     }
-    
-    public void updateComponentValue()
+
+    public void updateComponentValuesArray()
     {
         if (componentSchema == null)
             return;
@@ -212,7 +245,7 @@ public class ComponentValuesArray extends ComponentFeature
         case ALWAYS_RESET:
             reset();
             break;
-        case KEEP_IF_INSIDE: 
+        case KEEP_IF_INSIDE:
 //            if (physicalValue < componentSchema.getPhysMin() ||
 //                physicalValue > componentSchema.getPhysMax())
 //                physicalValue = (componentSchema.getPhysMax() + componentSchema.getPhysMin()) / 2;
@@ -223,7 +256,7 @@ public class ComponentValuesArray extends ComponentFeature
         fireStateChanged();
     }
 
-    
+
     @Override
     public void reset()
     {
@@ -240,19 +273,19 @@ public class ComponentValuesArray extends ComponentFeature
             }
         }
     }
-    
+
     @Override
     public String toString()
     {
         if (componentSchema == null)
             return "[componentArray][/componentArray]";
         StringBuilder strB = new StringBuilder("[componentArray] "+componentSchema.getName() + ":");
-        for (int i = 0; i < values.length; i++) 
+        for (int i = 0; i < values.length; i++)
             strB.append(String.format(" %7.3f", values[i]));
         return strB.toString() +
                " [/componentArray]";
     }
-    
+
     @Override
     public void updateFromString(String s)
     {
@@ -263,7 +296,7 @@ public class ComponentValuesArray extends ComponentFeature
         String[] c = s.substring("[componentArray]".length(), s.length() - "[/componentArray]".length()).trim().split(" *:* +");
         setComponentSchema(c[0]);
         float[] vals = new float[c.length - 1];
-        for (int i = 0; i < vals.length; i++) 
+        for (int i = 0; i < vals.length; i++)
             vals[i] = Float.parseFloat(c[i + 1]);
         setValues(vals);
     }

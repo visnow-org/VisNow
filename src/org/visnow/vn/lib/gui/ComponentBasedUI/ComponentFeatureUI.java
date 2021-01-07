@@ -155,7 +155,7 @@ public class ComponentFeatureUI extends javax.swing.JPanel
     {
         this.componentFeature = componentFeature;
         componentFeature.setUI(this);
-        setComponentNames(componentFeature.getComponentNames());
+        setComponentNames(componentFeature.getAcceptableComponentNames());
         if (componentFeature.getComponentName() != null)
             componentSelector.setSelectedItem(componentFeature.getComponentName());
         else if (componentFeature.isAddNull())
