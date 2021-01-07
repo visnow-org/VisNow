@@ -81,6 +81,7 @@ public class ComponentValue extends ComponentFeature
        super();
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
+
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate,
