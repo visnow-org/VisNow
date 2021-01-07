@@ -177,18 +177,6 @@ public class CSVWriterCore
                 rows = (int) fieldDims[0];
             }
 
-            if (columnLabels != null && columnLabels.getVectorLength() == 1 && columnLabels.getNElements() == columns) {
-                columnLabelsStr = new String[columns + timeColumn];
-                LargeArray la = columnLabels.getRawArray();
-                for (int j = 0; j < columns; j++) {
-                    columnLabelsStr[j] = la.get(j).toString();
-                }
-                if (timeColumn == 1) {
-                    columnLabelsStr[columns] = "Time";
-                }
-                writer.writeHeaders(columnLabelsStr);
-            }
-
             if (rowLabels != null && rowLabels.getVectorLength() == 1 && rowLabels.getNElements() == rows) {
                 rowLabelsStr = new String[rows];
                 LargeArray la = rowLabels.getRawArray();
@@ -196,7 +184,23 @@ public class CSVWriterCore
                     rowLabelsStr[j] = la.get(j).toString();
                 }
             }
+            int rowLabelsColumn = rowLabelsStr != null ? 1 : 0;
+            if (columnLabels != null && columnLabels.getVectorLength() == 1 && columnLabels.getNElements() == columns) {
+                columnLabelsStr = new String[columns + timeColumn + rowLabelsColumn];
+                LargeArray la = columnLabels.getRawArray();
+                if(rowLabelsColumn == 1) {
+                    columnLabelsStr[0] = "";    
+                }
+                for (int j = rowLabelsColumn; j < rowLabelsColumn + columns; j++) {
+                    columnLabelsStr[j] = la.get(j - rowLabelsColumn).toString();
+                }
+                if (timeColumn == 1) {
+                    columnLabelsStr[rowLabelsColumn + columns] = "Time";
+                }
+                writer.writeHeaders(columnLabelsStr);
+            }
 
+            
             for (Float time : timeSeries) {
                 LargeArray data = timeData.getValue(time);
                 if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
