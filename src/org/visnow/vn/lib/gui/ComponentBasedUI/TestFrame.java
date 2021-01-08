@@ -381,23 +381,28 @@ public class TestFrame extends javax.swing.JFrame
     }//GEN-LAST:event_saveButtonActionPerformed
 
     private void loadButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_loadButtonActionPerformed
-    {//GEN-HEADEREND:event_loadButtonActionPerformed
+    {                     
+            ObjectMapper objectMapper = new ObjectMapper();//GEN-HEADEREND:event_loadButtonActionPerformed
         try {
-            LineNumberReader reader = new LineNumberReader(new FileReader(new File("/tmp/cmp.save")));
-
-            String line;
-            do {
-                line = reader.readLine();
-                if (line == null || line.isEmpty())
-                    break;
-                if (line.startsWith("[componentValue]"))
-                    cv.updateFromString(line);
-                if (line.startsWith("[componentSubrange]"))
-                    cr.updateFromString(line);
-                if (line.startsWith("[componentArray]"))
-                    ca.updateFromString(line);
-            } while (true);
-            reader.close();
+//            LineNumberReader reader = new LineNumberReader(new FileReader(new File("/tmp/cmp.save")));
+//
+//            String line;
+//            do {
+//                line = reader.readLine();
+//                if (line == null || line.isEmpty())
+//                    break;
+//                if (line.startsWith("[componentValue]"))
+//                    cv.updateFromString(line);
+//                if (line.startsWith("[componentSubrange]"))
+//                    cr.updateFromString(line);
+//                if (line.startsWith("[componentArray]"))
+//                    ca.updateFromString(line);
+//            } while (true);
+//            reader.close();
+            objectMapper.readerForUpdating(cv).readValue("{\"value\":49.4,\"physicalValue\":49.4}");
+            cv.updateUIs();
+            objectMapper.readerForUpdating(ca).readValue("{\"values\":[10.0,50.0,100.0],\"physicalValues\":[10.0,50.0,100.0]}");
+            ca.updateUIs();
         } catch (Exception ex) {
             Logger.getLogger(TestFrame.class.getName()).log(Level.SEVERE, null, ex);
         }

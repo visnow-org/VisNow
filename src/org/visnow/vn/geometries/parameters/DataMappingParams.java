@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.parameters;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import static com.pixelmed.dicom.DicomDirectoryRecordType.image;
 import org.jogamp.java3d.utils.image.TextureLoader;
 import java.awt.image.BufferedImage;
@@ -295,7 +296,7 @@ public class DataMappingParams
             SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                         cellDataSchema != null && !cellDataSchema.isEmpty());
-            });         
+            });
         return true;
     }
 
@@ -368,7 +369,7 @@ public class DataMappingParams
                 }
             setActive(true);
         }
-        
+
     }
 
     public String[] valuesToStringArray()
@@ -460,7 +461,7 @@ public class DataMappingParams
         }
         if (gui != null)
             SwingInstancer.swingRunLater(() -> {
-                gui.updateDataValuesFromParams(); 
+                gui.updateDataValuesFromParams();
                 active = true;
             });
         fireStateChanged(RenderEvent.GEOMETRY);
@@ -485,7 +486,7 @@ public class DataMappingParams
         transparencyParams.copyValuesFrom(src.transparencyParams);
         colorMapModification = src.colorMapModification;
         colorMode = src.colorMode;
-        if (gui != null) 
+        if (gui != null)
             SwingInstancer.swingRunLater(() -> {
                 gui.updateDataValuesFromParams();
             });
@@ -689,37 +690,42 @@ public class DataMappingParams
     {
         this.texture = texture;
         if (colorMode == UVTEXTURED) {
-            LOGGER.info("renderExtentChanged texture");
             fireStateChanged(RenderEvent.TEXTURE);
         }
     }
 
+    @JsonIgnore
     public int getModeChanged()
     {
         return modeChanged;
     }
 
+    @JsonIgnore
     public void setModeChanged(int modeChanged)
     {
         this.modeChanged = modeChanged;
     }
 
+    @JsonIgnore
     public int getColorModeChanged()
     {
         return colorModeChanged;
     }
 
+    @JsonIgnore
     public void setColorModeChanged(int colorModeChanged)
     {
         this.colorModeChanged = colorModeChanged;
     }
 
 
+    @JsonIgnore
     public void setAdjusting(boolean adjusting)
     {
         this.adjusting = adjusting;
     }
 
+    @JsonIgnore
     public void setParentObjectSize(int parentObjectSize)
     {
         this.parentObjectSize = parentObjectSize;
@@ -731,6 +737,7 @@ public class DataMappingParams
     }
 
 
+    @JsonIgnore
     public void setActive(boolean active)
     {
         lastActive = active;
@@ -740,6 +747,7 @@ public class DataMappingParams
         transparencyParams.setActive(active);
     }
 
+    @JsonIgnore
     public void restoreActive()
     {
         active = lastActive;
@@ -888,6 +896,7 @@ public class DataMappingParams
         this.parentPresentationParams = parentParams;
     }
 
+    @JsonIgnore
     public void setGUI(DataMappingGUI gui)
     {
         this.gui = gui;

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,12 +38,18 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.File;
+import java.nio.file.Paths;
+import javax.swing.JFileChooser;
 import org.visnow.jscic.Field;
+import static org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams.*;
 import org.visnow.vn.lib.utils.Range;
 import org.visnow.vn.lib.utils.StringUtils;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -52,7 +58,6 @@ import org.visnow.vn.lib.utils.StringUtils;
 public class Axes3DGUI extends javax.swing.JPanel
 {
 
-    private Field inField = null;
     private Axes3DParams params = new Axes3DParams();
 
     /**
@@ -75,6 +80,7 @@ public class Axes3DGUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        paramFileChooser = new javax.swing.JFileChooser();
         xPanel = new javax.swing.JPanel();
         xLabelLabel = new javax.swing.JLabel();
         xLabelField = new javax.swing.JTextField();
@@ -120,6 +126,9 @@ public class Axes3DGUI extends javax.swing.JPanel
         showUnitsCB = new javax.swing.JCheckBox();
         fontGUI = new org.visnow.vn.geometries.gui.FontGUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jPanel1 = new javax.swing.JPanel();
+        saveButton = new javax.swing.JButton();
+        loadButton = new javax.swing.JButton();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         setLayout(new java.awt.GridBagLayout());
@@ -552,7 +561,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         zPanel.add(jLabel8, gridBagConstraints);
 
-        zLabelDensitySlider.setMaximum(50);
+        zLabelDensitySlider.setMaximum(40);
         zLabelDensitySlider.setValue(6);
         zLabelDensitySlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -633,17 +642,45 @@ public class Axes3DGUI extends javax.swing.JPanel
         add(jPanel2, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTH;
         gridBagConstraints.weightx = 1.0;
         add(fontGUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        jPanel1.setLayout(new java.awt.GridLayout());
+
+        saveButton.setText("save");
+        saveButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                saveButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(saveButton);
+
+        loadButton.setText("load");
+        loadButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                loadButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(loadButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        add(jPanel1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void xLabelFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_xLabelFieldActionPerformed
@@ -740,6 +777,43 @@ public class Axes3DGUI extends javax.swing.JPanel
        params.setShowUnits(showUnitsCB.isSelected());
     }//GEN-LAST:event_showUnitsCBActionPerformed
 
+    private void saveButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_saveButtonActionPerformed
+    {//GEN-HEADEREND:event_saveButtonActionPerformed
+        paramFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
+
+        if (paramFileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String fileName = paramFileChooser.getSelectedFile().getAbsolutePath();
+            if (!fileName.endsWith(".par") && !fileName.endsWith(".PAR"))
+                fileName = fileName + ".par";
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                objectMapper.writerWithDefaultPrettyPrinter().writeValue(Paths.get(fileName).toFile(), params);
+            }
+            catch(Exception e) {
+            e.printStackTrace();
+            }
+        }
+    }//GEN-LAST:event_saveButtonActionPerformed
+
+    private void loadButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_loadButtonActionPerformed
+    {//GEN-HEADEREND:event_loadButtonActionPerformed
+        paramFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
+
+        if (paramFileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String fileName = paramFileChooser.getSelectedFile().getAbsolutePath();
+            if (!fileName.endsWith(".par") && !fileName.endsWith(".PAR"))
+                fileName = fileName + ".par";
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                objectMapper.readerForUpdating(params).readValue(Paths.get(fileName).toFile());
+            }
+            catch(Exception e) {
+            e.printStackTrace();
+            }
+            updateGUI();
+        }
+    }//GEN-LAST:event_loadButtonActionPerformed
+
     public void setInfield(Field inField)
     {
         params.setActive(false);
@@ -790,6 +864,22 @@ public class Axes3DGUI extends javax.swing.JPanel
         showAxesCB.setSelected(params.isAxes());
         showBoxCB.setSelected(params.isBox());
         showUnitsCB.setSelected(params.isShowUnits());
+        xFormatField.setText(((String[])params.getValue(FORMATS))[0]);
+        yFormatField.setText(((String[])params.getValue(FORMATS))[1]);
+        zFormatField.setText(((String[])params.getValue(FORMATS))[2]);
+        xLabelField.setText(((String[])params.getValue(DESCS))[0]);
+        yLabelField.setText(((String[])params.getValue(DESCS))[1]);
+        zLabelField.setText(((String[])params.getValue(DESCS))[2]);
+        xLabelDensitySlider.setValue((Integer)params.getValue(X_DENSITY));
+        yLabelDensitySlider.setValue((Integer)params.getValue(Y_DENSITY));
+        zLabelDensitySlider.setValue((Integer)params.getValue(Z_DENSITY));
+        xyPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[0][0]);
+        xzPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[0][1]);
+        yxPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[1][0]);
+        yzPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[1][1]);
+        zxPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[2][0]);
+        zyPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[2][1]);
+        fontGUI.setParams(params.getFontParams());
         //TODO update rest of GUI
     }
 
@@ -812,7 +902,11 @@ public class Axes3DGUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JButton loadButton;
+    private javax.swing.JFileChooser paramFileChooser;
+    private javax.swing.JButton saveButton;
     private javax.swing.JCheckBox showAxesCB;
     private javax.swing.JCheckBox showBoxCB;
     private javax.swing.JCheckBox showUnitsCB;

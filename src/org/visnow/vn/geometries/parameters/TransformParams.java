@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.parameters;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -53,30 +54,31 @@ import javax.swing.event.ChangeListener;
 public class TransformParams
 {
 
-    protected double[] transform; 
+    protected double[] transform;
     protected boolean adjusting;
 
-    
+
     public TransformParams() {
         transform = new double[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}; //identity;
         adjusting = false;
     }
-    
+
     public TransformParams(double[] transform) {
         this.transform = transform;
         this.adjusting = false;
     }
-    
+
     public TransformParams(double[] transform, boolean adjusting) {
         this.transform = transform;
         this.adjusting = adjusting;
     }
-    
+
     /**
      * Get the value of adjusting
      *
      * @return the value of adjusting
      */
+    @JsonIgnore
     public boolean isAdjusting()
     {
         return adjusting;
@@ -87,6 +89,7 @@ public class TransformParams
      *
      * @param adjusting new value of adjusting
      */
+    @JsonIgnore
     public void setAdjusting(boolean adjusting)
     {
         this.adjusting = adjusting;
@@ -109,6 +112,7 @@ public class TransformParams
         fireStateChanged();
     }
 
+    @JsonIgnore
     public float[][] getMatrix()
     {
         float[][] trMatrix = new float[4][4];
@@ -126,6 +130,7 @@ public class TransformParams
     /**
      * Utility field holding list of ChangeListeners.
      */
+    @JsonIgnore
     private transient ArrayList<ChangeListener> changeListenerList
         = new ArrayList<ChangeListener>();
 

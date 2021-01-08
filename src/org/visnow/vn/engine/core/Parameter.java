@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.engine.core;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -60,7 +61,9 @@ public class Parameter<E> implements Cloneable
 
     protected String name;
     protected E value;
+    @JsonIgnore
     protected ParameterType type;
+    @JsonIgnore
     private final Class valueClass;
 
     //XXX: apparently not used in VN
@@ -112,11 +115,11 @@ public class Parameter<E> implements Cloneable
         return type;
     }
 
-    public Parameter(String name, E value) 
+    public Parameter(String name, E value)
     {
         this(name, value, ParameterType.independent);
     }
-    
+
     //TODO: this constructor should be removed to avoid setting valueClass to null
     public Parameter(String name, E value, ParameterType type)
     {
@@ -223,7 +226,7 @@ public class Parameter<E> implements Cloneable
                 }
             } else {
 //            if (val.getClass().isPrimitive() || val.getClass().equals(String.class)) return val;
-//            else 
+//            else
                 return val; //cant clone other objects .... :/
 //(T) (((Object)val).clone());
             }

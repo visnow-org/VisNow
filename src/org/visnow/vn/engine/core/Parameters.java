@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.engine.core;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import java.io.IOException;
@@ -79,6 +80,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     private static final Logger LOGGER = Logger.getLogger(Parameters.class);
 
 //    private static final boolean debug = false;// true;
+    @JsonIgnore
     protected HashMap<String, Parameter> parameters;
 
     protected Parameters()
@@ -244,7 +246,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
 
 //        xstream.omitField(ColorComponentParams.class, "map");
         //XXX: trying to save presentation parameters (following hack saves parameters but doesn't restore them)
-//        
+//
 //        xstream.omitField(DataMappingParams.class, "set");
 //        xstream.omitField(DataMappingParams.class, "field");
 ////        xstream.omitField(DataMappingParams.class, "colorMap0Params");
@@ -408,6 +410,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
      * <p>
      * @return
      */
+    @JsonIgnore
     public boolean isActive()
     {
         return active;
@@ -433,6 +436,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     /**
      * A flag indicating if parameter change will be forwarded to listeners.
      */
+    @JsonIgnore
     protected boolean parameterActive = true;
 
     /**
@@ -466,12 +470,12 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
 
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" Parameter change listeners ">
-    
+
     /**
      * Utility field holding list of listeners of particular parameters change events
      */
     private Vector<ParameterChangeListener> listeners = new Vector<ParameterChangeListener>();
-    
+
     /**
      * Registers parameter change listener to receive events.
      * <p/>
@@ -567,6 +571,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
      * <p>
      * @see org.visnow.vn.lib.basic.mappers.FieldSlicePlane.FieldSlicePlane#pick3DListener FieldSlicePlane.pick3DListener - how to use it
      */
+    @JsonIgnore
     public Pick3DListener getPick3DListener()
     {
         return null;
@@ -586,6 +591,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
         return p;
     }
 
+    @JsonIgnore
     synchronized public Parameters getReadOnlyClone()
     {
         return new Parameters()
@@ -608,6 +614,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
      * <p>
      * @return cloned parameters
      */
+    @JsonIgnore
     synchronized public Parameters getPassiveClone()
     {
         List<Parameter> clonedParameters = new ArrayList<>(parameters.size());

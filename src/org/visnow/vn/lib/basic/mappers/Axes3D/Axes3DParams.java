@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonMerge;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.vn.engine.core.ParameterEgg;
@@ -71,26 +73,24 @@ public class Axes3DParams extends Parameters
     protected static final String Y_DENSITY = "yLabelDensity";
     protected static final String Z_DENSITY = "zLabelDensity";
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg(DESCS, ParameterType.independent, null),
+        new ParameterEgg(DESCS, ParameterType.independent, new String[]{"X", "Y", "Z"}),
         new ParameterEgg(SHOW_UNITS, ParameterType.independent, true),
-        new ParameterEgg(FORMATS, ParameterType.independent, null),
-        new ParameterEgg(GRID, ParameterType.independent, null),
-        new ParameterEgg(POSITION, ParameterType.independent, null),
+        new ParameterEgg(FORMATS, ParameterType.independent, new String[]{"%4.1f", "%4.1f", "%4.1f"}),
+        new ParameterEgg(GRID, ParameterType.independent, new boolean[]{true, true, true}),
+        new ParameterEgg(POSITION, ParameterType.independent, new int[][]{{MIN, MIN}, {MIN, MIN}, {MIN, MIN}}),
         new ParameterEgg(BOX, ParameterType.independent, true),
         new ParameterEgg(AXES, ParameterType.independent, true),
         new ParameterEgg(X_DENSITY, ParameterType.independent, 6),
         new ParameterEgg(Y_DENSITY, ParameterType.independent, 6),
         new ParameterEgg(Z_DENSITY, ParameterType.independent, 6)
     };
+
+    @JsonMerge
     protected FontParams fontParams = new FontParams();
 
     public Axes3DParams()
     {
         super(eggs);
-        setValue(DESCS, new String[]{"X", "Y", "Z"});
-        setValue(FORMATS, new String[]{"%4.1f", "%4.1f", "%4.1f"});
-        setValue(GRID, new boolean[]{true, true, true});
-        setValue(POSITION, new int[][]{{MIN, MIN}, {MIN, MIN}, {MIN, MIN}});
         fontParams.addChangeListener(new ChangeListener()
         {
             @Override
@@ -115,45 +115,63 @@ public class Axes3DParams extends Parameters
     {
         return (boolean[]) getValue(GRID);
     }
-    
+
     public boolean isShowUnits()
     {
         return (boolean) getValue(SHOW_UNITS);
     }
 
+    @JsonIgnore
     public void setXLabel(String s)
     {
         ((String[]) getValue(DESCS))[0] = s;
         fireStateChanged();
     }
 
+    @JsonIgnore
     public void setYLabel(String s)
     {
         ((String[]) getValue(DESCS))[1] = s;
         fireStateChanged();
     }
 
+    @JsonIgnore
     public void setZLabel(String s)
     {
         ((String[]) getValue(DESCS))[2] = s;
         fireStateChanged();
     }
 
+    public void setAxDescs(String[] descs)
+    {
+        setValue(DESCS, descs);
+        fireStateChanged();
+    }
+
+    @JsonIgnore
     public void setXFormat(String s)
     {
         ((String[]) getValue(FORMATS))[0] = s;
         fireStateChanged();
     }
 
+    @JsonIgnore
     public void setYFormat(String s)
     {
         ((String[]) getValue(FORMATS))[1] = s;
         fireStateChanged();
     }
 
+    @JsonIgnore
     public void setZFormat(String s)
     {
         ((String[]) getValue(FORMATS))[2] = s;
+        fireStateChanged();
+    }
+
+    public void setAxFormats(String[] format)
+    {
+        setValue(FORMATS, format);
         fireStateChanged();
     }
 
@@ -163,32 +181,51 @@ public class Axes3DParams extends Parameters
         fireStateChanged();
     }
 
+    @JsonIgnore
     public void setYGridLines(boolean show)
     {
         ((boolean[]) getValue(GRID))[1] = show;
         fireStateChanged();
     }
 
+    @JsonIgnore
     public void setZGridLines(boolean show)
     {
         ((boolean[]) getValue(GRID))[2] = show;
         fireStateChanged();
     }
-    
+
+    public void setGridLines(boolean[] show)
+    {
+        setValue(GRID, show);
+        fireStateChanged();
+    }
+
     public void setShowUnits(boolean show)
     {
         setValue(SHOW_UNITS, show);
         fireStateChanged();
     }
-    
+
     public FontParams getFontParams()
     {
         return fontParams;
     }
 
+    public void setFontParams(FontParams fontParams)
+    {
+        this.fontParams = fontParams;
+    }
+
     public int[][] getAxPos()
     {
         return (int[][]) getValue(POSITION);
+    }
+
+    public void setAxPos(int[][] pos)
+    {
+        setValue(POSITION, pos);
+        fireStateChanged();
     }
 
     public boolean isBox()
@@ -223,7 +260,7 @@ public class Axes3DParams extends Parameters
         setValue(X_DENSITY, labelDensity);
         fireStateChanged();
     }
-    
+
     public int getYLabelDensity()
     {
         return (Integer) getValue(Y_DENSITY);

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.parameters;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.awt.Font;
 import java.util.ArrayList;
@@ -60,16 +61,16 @@ import org.visnow.vn.geometries.utils.ColorMapper;
 public class FontParams
 {
 
-    public enum Position 
+    public enum Position
     {
-        RADIAL  ( 0,  0,  0,  0,  0,  0), 
-        N       ( 0,  1,  0, -1,  1, -1), 
-        NE      ( 1,  1,  1, -1,  1, -1), 
-        E       ( 1,  0,  1,  0,  1, -1), 
-        SE      ( 1, -1,  1,  1,  1,  1), 
-        S       ( 0, -1,  0,  1,  1,  1), 
+        RADIAL  ( 0,  0,  0,  0,  0,  0),
+        N       ( 0,  1,  0, -1,  1, -1),
+        NE      ( 1,  1,  1, -1,  1, -1),
+        E       ( 1,  0,  1,  0,  1, -1),
+        SE      ( 1, -1,  1,  1,  1,  1),
+        S       ( 0, -1,  0,  1,  1,  1),
         SW      (-1, -1, -1,  1, -1,  -1),
-        W       (-1,  0, -1,  0, -1,  -1), 
+        W       (-1,  0, -1,  0, -1,  -1),
         NW      (-1,  1, -1, -1, -1,  -1),
         AT_POINT( 0,  0, -1, -1,  0,  0) ;
         private final int xShift;
@@ -114,7 +115,7 @@ public class FontParams
         {
             return yEdgeShift;
         }
-        
+
         public static Position getPosition(float x, float y)
         {
             double phi = Math.atan2(y, x) / Math.PI;
@@ -144,29 +145,33 @@ public class FontParams
         }
     }
     public enum Decoration {FRAME, EDGE, NONE}
-    
+
     private boolean threeDimensional = false;
     private float size = .02f; //size of text glyps relative to the window size (2D) or field diameter (3d)
     private float precision = 3; //precision of font model used for 3d fonts
     private float font3DSize = 1;
-    private String fontName = "sans-serif";
+    private String fontName = "Dialog";
     private int fontSize = 15; //font size in pixels for 2d labels
     private int fontType = Font.PLAIN;
+    @JsonIgnore
     private Color color = Color.WHITE;
+    private float[] col = new float[3];
     private float colorCorrection = 1;
-    
+
     private Position position = RADIAL;
     private Decoration decoration = NONE;
     private float opacity = .5f;
     private float shift = .5f;
+    @JsonIgnore
     private Color bgColor = Color.BLACK;
+    private float[] bgCol = new float[3];
 
-    public FontParams() 
+    public FontParams()
     {
-        
+
     }
-    
-    public FontParams(boolean threeDimensional, float size, float precision, String fontName, int fontType, Color color) 
+
+    public FontParams(boolean threeDimensional, float size, float precision, String fontName, int fontType, Color color)
     {
         this.threeDimensional = threeDimensional;
         this.size = size;
@@ -174,6 +179,7 @@ public class FontParams
         this.fontName = fontName;
         this.fontType = fontType;
         this.color = color;
+        color.getColorComponents(col);
     }
 
     public FontParams clone()
@@ -186,7 +192,7 @@ public class FontParams
         clone.setShift(shift);
         return clone;
     }
-    
+
     public void createFontMetrics(LocalToWindow localToWindow, int w, int h)
     {
         fontSize = max(7, (int) (h * size));
@@ -203,11 +209,13 @@ public class FontParams
      *
      * @return the value of color
      */
+    @JsonIgnore
     public Color getColor()
     {
         return color;
     }
 
+    @JsonIgnore
     public Color3f getColor3f()
     {
         return ColorMapper.convertColorToColor3f(color);
@@ -218,9 +226,11 @@ public class FontParams
      *
      * @param color new value of color
      */
+    @JsonIgnore
     public void setColor(Color color)
     {
         this.color = color;
+        color.getColorComponents(col);
         fireStateChanged();
     }
 
@@ -229,6 +239,7 @@ public class FontParams
      *
      * @return the value of transparent background color
      */
+    @JsonIgnore
     public Color getBgColor()
     {
         return bgColor;
@@ -239,12 +250,37 @@ public class FontParams
      *
      * @param bgColor new value of bgColor
      */
+    @JsonIgnore
     public void setBgColor(Color bgColor)
     {
         this.bgColor = bgColor;
+        bgColor.getColorComponents(bgCol);
         fireStateChanged();
     }
-    
+
+    public float[] getCol()
+    {
+        return col;
+    }
+
+    public void setCol(float[] col)
+    {
+        this.col = col;
+        color = new Color(col[0], col[1], col[2]);
+
+    }
+
+    public float[] getBgCol()
+    {
+        return bgCol;
+    }
+
+    public void setBgCol(float[] bgCol)
+    {
+        this.bgCol = bgCol;
+        bgColor = new Color(bgCol[0], bgCol[1], bgCol[2]);
+    }
+
     /**
      * Set the value of fontType
      *
@@ -261,6 +297,7 @@ public class FontParams
      *
      * @return the value of font2D
      */
+    @JsonIgnore
     public Font getFont2D()
     {
         return new Font(fontName, fontType, fontSize);
@@ -368,6 +405,7 @@ public class FontParams
         fireStateChanged();
     }
 
+    @JsonIgnore
     public void setValues(Font font, boolean threeDimensional, float size, float precision)
     {
         this.threeDimensional = threeDimensional;
@@ -385,8 +423,8 @@ public class FontParams
         this.colorCorrection = colorCorrection;
         fireStateChanged();
     }
-    
- 
+
+
     /**
      * Get the value of position
      *
@@ -407,7 +445,7 @@ public class FontParams
         this.position = position;
         fireStateChanged();
     }
-    
+
     /**
      * Get the value of decoration
      *
@@ -471,8 +509,8 @@ public class FontParams
         fireStateChanged();
     }
 
-   
-    
+
+
      /**
      * A flag indicating if state change will be forwarded to listeners.
      */
