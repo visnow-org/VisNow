@@ -43,6 +43,7 @@ package org.visnow.vn.engine.core;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.ArrayList;
+import static org.visnow.vn.lib.utils.jackson.CollectionToArray.toPrimitiveArray;
 import org.visnow.vn.lib.utils.jackson.Hidable;
 
 /**
@@ -103,59 +104,34 @@ public class Parameter<E> implements Cloneable, Hidable
 
     private Object convertArrayListOfWrappedPrimitives(ArrayList inValue)
     {
-        int n = inValue.size();
+        if (inValue == null || inValue.isEmpty())
+            return null;
         Object c = inValue.get(0);
-        if (c instanceof Byte) {
-            byte[] outValue = new byte[n];
-            for (int i = 0; i < n; i++)
-                outValue[i] = (byte)inValue.get(i);
-            return outValue;
-        }
-        else if (c instanceof Short) {
-            short[] outValue = new short[n];
-            for (int i = 0; i < n; i++)
-                outValue[i] = (short)inValue.get(i);
-            return outValue;
-        }
-        else if (c instanceof Integer) {
-            int[] outValue = new int[n];
-            for (int i = 0; i < n; i++)
-                outValue[i] = (int)inValue.get(i);
-            return outValue;
-        }
-        else if (c instanceof Long) {
-            long[] outValue = new long[n];
-            for (int i = 0; i < n; i++)
-                outValue[i] = (long)inValue.get(i);
-            return outValue;
-        }
-        else if (c instanceof Float) {
-            float[] outValue = new float[n];
-            for (int i = 0; i < n; i++)
-                outValue[i] = (float)inValue.get(i);
-            return outValue;
-        }
-        else if (c instanceof Double) {
-            double[] outValue = new double[n];
-            for (int i = 0; i < n; i++)
-                outValue[i] = (double)inValue.get(i);
-            return outValue;
-        }
-        else if (c instanceof Boolean) {
-            boolean[] outValue = new boolean[n];
-            for (int i = 0; i < n; i++)
-                outValue[i] = (boolean)inValue.get(i);
-            return outValue;
-        }
-        else if (c instanceof Character) {
-            char[] outValue = new char[n];
-            for (int i = 0; i < n; i++)
-                outValue[i] = (char)inValue.get(i);
-            return outValue;
-        }
+        if (c instanceof Byte)
+            return toPrimitiveArray(inValue, byte[].class);
+        else if (c instanceof Short)
+            return toPrimitiveArray(inValue, short[].class);
+        else if (c instanceof Integer)
+            return toPrimitiveArray(inValue, int[].class);
+        else if (c instanceof Long)
+            return toPrimitiveArray(inValue, long[].class);
+        else if (c instanceof Float)
+            return toPrimitiveArray(inValue, float[].class);
+        else if (c instanceof Double)
+            return toPrimitiveArray(inValue, double[].class);
+        else if (c instanceof Boolean)
+            return toPrimitiveArray(inValue, boolean[].class);
+        else if (c instanceof Character)
+            return toPrimitiveArray(inValue, char[].class);
         return null;
     }
-
+/**
+ * A duct tape solution to a jackson problem:
+ * when deserializing some array data to an array hidden as a generic parameter,
+ * jackson tries to set an ArrayList instead to an array. The method tries to convert to the proper (array) type.
+ * @param inValue a raw jackson deserialized data array
+ * @return
+ */
     private boolean tryToConvert(ArrayList inValue)
     {
         if (!value.getClass().isArray() || inValue.isEmpty())
@@ -173,62 +149,61 @@ public class Parameter<E> implements Cloneable, Hidable
             if (value instanceof byte[][]) {
                 byte[][] outVal = new byte[n][];
                 for (int i = 0; i < n; i++)
-                    outVal[i] = (byte[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                    outVal[i] = toPrimitiveArray((ArrayList)(inValue.get(i)), byte[].class);
                 setValue((E)outVal);
                 return true;
             }
             if (value instanceof short[][]) {
                 short[][] outVal = new short[n][];
                 for (int i = 0; i < n; i++)
-                    outVal[i] = (short[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                    outVal[i] = toPrimitiveArray((ArrayList)(inValue.get(i)), short[].class);
                 setValue((E)outVal);
                 return true;
             }
             if (value instanceof int[][]) {
                 int[][] outVal = new int[n][];
                 for (int i = 0; i < n; i++)
-                    outVal[i] = (int[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                    outVal[i] = toPrimitiveArray((ArrayList)(inValue.get(i)), int[].class);
                 setValue((E)outVal);
                 return true;
             }
             if (value instanceof long[][]) {
                 long[][] outVal = new long[n][];
                 for (int i = 0; i < n; i++)
-                    outVal[i] = (long[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                    outVal[i] = toPrimitiveArray((ArrayList)(inValue.get(i)), long[].class);
                 setValue((E)outVal);
                 return true;
             }
             if (value instanceof float[][]) {
                 float[][] outVal = new float[n][];
                 for (int i = 0; i < n; i++)
-                    outVal[i] = (float[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                    outVal[i] = toPrimitiveArray((ArrayList)(inValue.get(i)), float[].class);
                 setValue((E)outVal);
                 return true;
             }
             if (value instanceof double[][]) {
                 double[][] outVal = new double[n][];
                 for (int i = 0; i < n; i++)
-                    outVal[i] = (double[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                    outVal[i] = toPrimitiveArray((ArrayList)(inValue.get(i)), double[].class);
                 setValue((E)outVal);
                 return true;
             }
             if (value instanceof boolean[][]) {
                 boolean[][] outVal = new boolean[n][];
                 for (int i = 0; i < n; i++)
-                    outVal[i] = (boolean[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                    outVal[i] = toPrimitiveArray((ArrayList)(inValue.get(i)), boolean[].class);
                 setValue((E)outVal);
                 return true;
             }
             if (value instanceof char[][]) {
                 char[][] outVal = new char[n][];
                 for (int i = 0; i < n; i++)
-                    outVal[i] = (char[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                    outVal[i] = toPrimitiveArray((ArrayList)(inValue.get(i)), char[].class);;
                 setValue((E)outVal);
                 return true;
             }
             return false;
         }
-
         return false;
     }
 
@@ -236,7 +211,6 @@ public class Parameter<E> implements Cloneable, Hidable
     {
         if (this.value != null && value != null &&
             this.value.getClass().isArray() && value instanceof ArrayList) {
-//            System.out.println("converting ArrayList " + value + " to array " + this.value);
             if (tryToConvert((ArrayList)value)) {
                 modified = true;
                 return;
