@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,14 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 import org.visnow.jscic.Field;
+import org.visnow.jscic.FieldSchema;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.geometries.events.ColorEvent;
@@ -80,28 +80,20 @@ public class Axes3D extends VisualizationModule
         parameters = params;
         params.getFontParams().setPosition(FontParams.Position.N);
         params.getFontParams().setShift(0);
-        params.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (!fromInput && inField != null) {
-                    params.setActiveValue(false);
-                    axes3DObject.update(inField, params);
-                    params.setActiveValue(true);
-                }
+        params.addChangeListener((ChangeEvent evt) -> {
+            if (!fromInput && inField != null) {
+                params.setActiveValue(false);
+                axes3DObject.update(inField, params);
+                params.setActiveValue(true);
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                ui = new Axes3DGUI();
-                ui.setParams(params);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new Axes3DGUI();
+            ui.setParams(params);
+            setPanel(ui);
         });
     }
-    
+
     @Override
     public ColorListener getBackgroundColorListener() {
         return new ColorListener()
@@ -144,7 +136,8 @@ public class Axes3D extends VisualizationModule
             axes3DObject.update(null, params);
             return;
         }
-        ui.setInfield(inField);
+        params.setInfieldSchema((FieldSchema)inField.getSchema());
+        params.makeUnmodified();
         fromInput = false;
         params.setActiveValue(false);
         axes3DObject.update(inField, params);

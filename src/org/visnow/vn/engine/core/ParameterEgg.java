@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.engine.core;
 
 /**
@@ -55,7 +55,6 @@ public class ParameterEgg<E>
     protected E defValue;
     protected ParameterType type;
 
-    private final Class valueClass;
 
     public String getName()
     {
@@ -98,7 +97,6 @@ public class ParameterEgg<E>
         this.type = type;
         this.name = name;
         this.defValue = defaultValue;
-        valueClass = null;
     }
 
     public ParameterEgg(String name, ParameterType type, E defaultValue)
@@ -106,17 +104,6 @@ public class ParameterEgg<E>
         this.type = type;
         this.name = name;
         this.defValue = defaultValue;
-        valueClass = null;
-    }
-
-    public ParameterEgg(Class<E> valueClass, String name, ParameterType type, E defaultValue)
-    {
-        this.type = type;
-        this.name = name;
-        this.defValue = defaultValue;
-        this.valueClass = valueClass;
-        if (valueClass == null)
-            throw new NullPointerException("null valueClass is not allowed here. Use old ParameterEgg(name, type, defaultValue) instead.");
     }
 
     /**
@@ -131,9 +118,6 @@ public class ParameterEgg<E>
 
     public Parameter hatch()
     {
-        if (valueClass != null)
-            return new Parameter<E>(valueClass, this.getName(), defValue, type);
-        else
-            return new Parameter<E>(this.getName(), defValue, type);
+        return new Parameter<E>(this.getName(), defValue, type);
     }
 }

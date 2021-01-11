@@ -42,68 +42,25 @@
 package org.visnow.vn.engine.core;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
-import java.lang.reflect.Type;
+import java.util.ArrayList;
+import org.visnow.vn.lib.utils.jackson.Hidable;
 
 /**
  *
  * @author Hubert Orlik-Grzesik, University of Warsaw, ICM
  */
-public class Parameter<E> implements Cloneable
+public class Parameter<E> implements Cloneable, Hidable
 {
 
-    protected String name;
-    protected E value;
     @JsonIgnore
-    protected ParameterType type;
+    protected String name = "";
+
+    protected E value = null;
+
     @JsonIgnore
-    private final Class valueClass;
-
-    //XXX: apparently not used in VN
-//    private Vector<Widget<E>> widgets;
-    public static class ParameterSerializer implements JsonSerializer<Parameter>
-    {
-
-        @Override
-        public JsonElement serialize(Parameter src, Type typeOfSrc, JsonSerializationContext context)
-        {
-            JsonArray ja = new JsonArray();
-            ja.add(new JsonPrimitive(src.getName()));
-            ja.add(new JsonPrimitive(src.getValueClass().getName()));
-            ja.add(context.serialize(src.getValue()));
-            return ja;
-        }
-    }
-
-    public static class ParameterDeserializer implements JsonDeserializer<Parameter>
-    {
-
-        @Override
-        public Parameter deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException
-        {
-
-            String name = context.deserialize(json.getAsJsonArray().get(0), String.class);
-            Class valueClass;
-            String className = null;
-            try {
-                className = (String) context.deserialize(json.getAsJsonArray().get(1), String.class);
-                valueClass = Class.forName(className);
-            } catch (ClassNotFoundException ex) {
-                throw new RuntimeException("Problem with class casting [" + className + "]", ex);
-            }
-            Object value = context.deserialize(json.getAsJsonArray().get(2), valueClass);
-
-            return new Parameter(valueClass, name, value, ParameterType.independent);
-        }
-
-    }
+    protected ParameterType type = null;
+    @JsonIgnore
+    protected boolean modified = false;
 
     public String getName()
     {
@@ -120,47 +77,23 @@ public class Parameter<E> implements Cloneable
         this(name, value, ParameterType.independent);
     }
 
+    public Parameter()
+    {
+    }
+
     //TODO: this constructor should be removed to avoid setting valueClass to null
     public Parameter(String name, E value, ParameterType type)
     {
         this.name = name;
         this.value = value;
         this.type = type;
-        this.valueClass = null;
-//        this.widgets = new Vector<Widget<E>>();
-    }
-
-    public Parameter(Class<E> valueClass, String name, E value, ParameterType type)
-    {
-        this.name = name;
-        this.value = value;
-        this.type = type;
-        this.valueClass = valueClass;
-        if (valueClass == null)
-            throw new NullPointerException("null valueClass is not allowed here. Use old Parameter(name, value, type) instead.");
-//        this.widgets = new Vector<Widget<E>>();
-    }
-
-    public Parameter(Class<E> valueClass, ParameterName<E> signature, E value)
-    {
-        this.name = signature.getName();
-        this.value = value;
-        //TODO: this should be removed
-        this.type = ParameterType.independent;
-        //XXX: try to find out if this is really necessary
-        this.valueClass = valueClass;
-        if (valueClass == null)
-            throw new NullPointerException("null valueClass is not allowed here. Use old Parameter(name, value, type) instead.");
     }
 
     public Parameter(ParameterName<E> signature, E value)
     {
         this.name = signature.getName();
         this.value = value;
-//        this.valueClass = null;
-        //TODO: this should be removed
         this.type = ParameterType.independent;
-        this.valueClass = null;
     }
 
     public E getValue()
@@ -168,34 +101,86 @@ public class Parameter<E> implements Cloneable
         return value;
     }
 
-    public void setValue(E value)
+    public boolean tryToConvert(ArrayList inValue)
     {
-        this.value = value;
-//
-//        for (Widget<E> widget : widgets) {
-//            widget.lock(true);
-//            widget.setValue(value);
-//            widget.lock(false);
-//        }
+        if (!value.getClass().isArray() || inValue.isEmpty())
+            return false;
+        int n = inValue.size();
+        Class c = value.getClass().getComponentType();
+        if (c == Byte.TYPE) {
+            byte[] outValue = new byte[n];
+            for (int i = 0; i < n; i++)
+                outValue[i] = (byte)inValue.get(i);
+            setValue((E)outValue);
+        }
+        else if (c == Short.TYPE) {
+            short[] outValue = new short[n];
+            for (int i = 0; i < n; i++)
+                outValue[i] = (short)inValue.get(i);
+            setValue((E)outValue);
+            return true;
+        }
+        else if (c == Integer.TYPE) {
+            int[] outValue = new int[n];
+            for (int i = 0; i < n; i++)
+                outValue[i] = (int)inValue.get(i);
+            setValue((E)outValue);
+            return true;
+        }
+        else if (c == Long.TYPE) {
+            long[] outValue = new long[n];
+            for (int i = 0; i < n; i++)
+                outValue[i] = (long)inValue.get(i);
+            setValue((E)outValue);
+            return true;
+        }
+        else if (c == Float.TYPE) {
+            float[] outValue = new float[n];
+            for (int i = 0; i < n; i++)
+                outValue[i] = (float)inValue.get(i);
+            setValue((E)outValue);
+            return true;
+        }
+        else if (c == Double.TYPE) {
+            double[] outValue = new double[n];
+            for (int i = 0; i < n; i++)
+                outValue[i] = (double)inValue.get(i);
+            setValue((E)outValue);
+            return true;
+        }
+        else if (c == Boolean.TYPE) {
+            boolean[] outValue = new boolean[n];
+            for (int i = 0; i < n; i++)
+                outValue[i] = (boolean)inValue.get(i);
+            setValue((E)outValue);
+            return true;
+        }
+        else if (c == Character.TYPE) {
+            char[] outValue = new char[n];
+            for (int i = 0; i < n; i++)
+                outValue[i] = (char)inValue.get(i);
+            setValue((E)outValue);
+            return true;
+        }
+        else if ((inValue.get(0) instanceof String)) {
+            setValue((E)(inValue.toArray(new String[]{})));
+            return true;
+        }
+        return false;
     }
 
-//    private void setValue(E value, Widget w)
-//    {
-//        this.value = value;
-//
-//        for (Widget<E> widget : widgets) {
-//            if (widget.equals(w))
-//                continue;
-//            widget.lock(true);
-//            widget.setValue(value);
-//            widget.lock(false);
-//        }
-//    }
-    public Class getValueClass()
+    public void setValue(E value)
     {
-        if (valueClass == null)
-            throw new NullPointerException("This parameter has null valueClass. Use Parameter(valueClass, name, value, type) to create parameter with non-null valueClass.");
-        return valueClass;
+        if (this.value != null && value != null &&
+            this.value.getClass().isArray() && value instanceof ArrayList) {
+//            System.out.println("converting ArrayList " + value + " to array " + this.value);
+            if (tryToConvert((ArrayList)value)) {
+                modified = true;
+                return;
+            }
+        }
+        this.value = value;
+        modified = true;
     }
 
     /**
@@ -208,7 +193,6 @@ public class Parameter<E> implements Cloneable
             if (val.getClass().isArray()) {
                 Class c = val.getClass().getComponentType();
                 if (c.isPrimitive()) {
-
                     if (c == Byte.TYPE) return (T) ((byte[]) val).clone();
                     if (c == Short.TYPE) return (T) ((short[]) val).clone();
                     if (c == Integer.TYPE) return (T) ((int[]) val).clone();
@@ -225,10 +209,7 @@ public class Parameter<E> implements Cloneable
                     return (T) clonedArray;
                 }
             } else {
-//            if (val.getClass().isPrimitive() || val.getClass().equals(String.class)) return val;
-//            else
-                return val; //cant clone other objects .... :/
-//(T) (((Object)val).clone());
+                return val;
             }
         }
     }
@@ -245,5 +226,21 @@ public class Parameter<E> implements Cloneable
         } catch (CloneNotSupportedException ex) {
             throw new IllegalStateException("Should never occur");
         }
+    }
+
+    @Override
+    public boolean isHidden()
+    {
+        return !modified;
+    }
+
+    public void unmodified()
+    {
+        modified = false;
+    }
+
+    public void modified()
+    {
+        modified = true;
     }
 }

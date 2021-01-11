@@ -41,14 +41,24 @@
 
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.Module.SetupContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationConfig;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Paths;
 import javax.swing.JFileChooser;
 import org.visnow.jscic.Field;
 import static org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams.*;
 import org.visnow.vn.lib.utils.Range;
 import org.visnow.vn.lib.utils.StringUtils;
+import org.visnow.vn.lib.utils.jackson.Hidable;
+import org.visnow.vn.lib.utils.jackson.HidableSerializer;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -720,33 +730,27 @@ public class Axes3DGUI extends javax.swing.JPanel
     }//GEN-LAST:event_zGridBoxActionPerformed
 
     private void xyPosBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_xyPosBoxActionPerformed
-        params.getAxPos()[0][0] = xyPosBox.getSelectedIndex();
-        params.fireStateChanged();
+        params.setAxPos(0, 0, xyPosBox.getSelectedIndex());
     }//GEN-LAST:event_xyPosBoxActionPerformed
 
     private void xzPosBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_xzPosBoxActionPerformed
-        params.getAxPos()[0][1] = xzPosBox.getSelectedIndex();
-        params.fireStateChanged();
+        params.setAxPos(0, 1, xzPosBox.getSelectedIndex());
     }//GEN-LAST:event_xzPosBoxActionPerformed
 
     private void yxPosBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_yxPosBoxActionPerformed
-        params.getAxPos()[1][0] = yxPosBox.getSelectedIndex();
-        params.fireStateChanged();
+        params.setAxPos(1, 0, yxPosBox.getSelectedIndex());
     }//GEN-LAST:event_yxPosBoxActionPerformed
 
     private void yzPosBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_yzPosBoxActionPerformed
-        params.getAxPos()[1][1] = yzPosBox.getSelectedIndex();
-        params.fireStateChanged();
+        params.setAxPos(1, 1, yzPosBox.getSelectedIndex());
     }//GEN-LAST:event_yzPosBoxActionPerformed
 
     private void zxPosBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_zxPosBoxActionPerformed
-        params.getAxPos()[2][0] = zxPosBox.getSelectedIndex();
-        params.fireStateChanged();
+        params.setAxPos(2, 0, zxPosBox.getSelectedIndex());
     }//GEN-LAST:event_zxPosBoxActionPerformed
 
     private void zyPosBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_zyPosBoxActionPerformed
-        params.getAxPos()[2][1] = zyPosBox.getSelectedIndex();
-        params.fireStateChanged();
+        params.setAxPos(2, 1, zyPosBox.getSelectedIndex());
     }//GEN-LAST:event_zyPosBoxActionPerformed
 
     private void showBoxCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_showBoxCBActionPerformed
@@ -786,11 +790,27 @@ public class Axes3DGUI extends javax.swing.JPanel
             if (!fileName.endsWith(".par") && !fileName.endsWith(".PAR"))
                 fileName = fileName + ".par";
             try {
-                ObjectMapper objectMapper = new ObjectMapper();
-                objectMapper.writerWithDefaultPrettyPrinter().writeValue(Paths.get(fileName).toFile(), params);
+                ObjectMapper mapper = new ObjectMapper();
+                mapper.setSerializationInclusion(Include.NON_EMPTY);
+                mapper.registerModule(new SimpleModule() {
+                    @Override
+                    public void setupModule(SetupContext context) {
+                        super.setupModule(context);
+                        context.addBeanSerializerModifier(new BeanSerializerModifier() {
+                            @Override
+                            public JsonSerializer<?> modifySerializer(
+                              SerializationConfig config, BeanDescription desc, JsonSerializer<?> serializer) {
+                                if (Hidable.class.isAssignableFrom(desc.getBeanClass())) {
+                                    return new HidableSerializer((JsonSerializer<Object>) serializer);
+                                }
+                                return serializer;
+                            }
+                        });
+                    }
+                });
+                mapper.writerWithDefaultPrettyPrinter().writeValue(Paths.get(fileName).toFile(), params);
             }
-            catch(Exception e) {
-            e.printStackTrace();
+            catch(IOException e) {
             }
         }
     }//GEN-LAST:event_saveButtonActionPerformed
@@ -798,7 +818,6 @@ public class Axes3DGUI extends javax.swing.JPanel
     private void loadButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_loadButtonActionPerformed
     {//GEN-HEADEREND:event_loadButtonActionPerformed
         paramFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(this.getClass())));
-
         if (paramFileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
             String fileName = paramFileChooser.getSelectedFile().getAbsolutePath();
             if (!fileName.endsWith(".par") && !fileName.endsWith(".PAR"))
@@ -807,8 +826,7 @@ public class Axes3DGUI extends javax.swing.JPanel
                 ObjectMapper objectMapper = new ObjectMapper();
                 objectMapper.readerForUpdating(params).readValue(Paths.get(fileName).toFile());
             }
-            catch(Exception e) {
-            e.printStackTrace();
+            catch(IOException e) {
             }
             updateGUI();
         }
@@ -859,6 +877,63 @@ public class Axes3DGUI extends javax.swing.JPanel
         params.setActive(true);
     }
 
+    public void setXLabel(String label)
+    {
+        this.xLabelField.setText(label);
+    }
+
+    public void setYLabel(String label)
+    {
+        this.yLabelField.setText(label);
+    }
+
+    public void setZLabel(String label)
+    {
+        this.zLabelField.setText(label);
+    }
+
+    private boolean check1D(Field field)
+    {
+        float[][] ext = field.getPreferredExtents();
+        float[][] physExts = ext;
+        if (field.getPreferredPhysicalExtents() != null) {
+            physExts = field.getPreferredPhysicalExtents();
+        }
+        float r = 0;
+        float x0 = ext[0][0];
+        float x1 = ext[1][0];
+        float y0 = ext[0][1];
+        float y1 = ext[1][1];
+        float z0 = ext[0][2];
+        float z1 = ext[1][2];
+        float sx = (physExts[1][0] - physExts[0][0]) / (x1 - x0);
+        float sy = (physExts[1][1] - physExts[0][1]) / (y1 - y0);
+        float sz = (physExts[1][2] - physExts[0][2]) / (z1 - z0);
+        if (r < x1 - x0) {
+            r = x1 - x0;
+        }
+        if (r < y1 - y0) {
+            r = y1 - y0;
+        }
+        if (r < z1 - z0) {
+            r = z1 - z0;
+        }
+        int drawn = 3;
+        boolean drawX = x1 - x0 > .1f * r;
+        boolean drawY = y1 - y0 > .1f * r;
+        boolean drawZ = z1 - z0 > .1f * r;
+        if (!drawX) {
+            drawn -= 1;
+        }
+        if (!drawY) {
+            drawn -= 1;
+        }
+        if (!drawZ) {
+            drawn -= 1;
+        }
+        return (drawn <= 1);
+    }
+
     private void updateGUI()
     {
         showAxesCB.setSelected(params.isAxes());
@@ -873,12 +948,12 @@ public class Axes3DGUI extends javax.swing.JPanel
         xLabelDensitySlider.setValue((Integer)params.getValue(X_DENSITY));
         yLabelDensitySlider.setValue((Integer)params.getValue(Y_DENSITY));
         zLabelDensitySlider.setValue((Integer)params.getValue(Z_DENSITY));
-        xyPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[0][0]);
-        xzPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[0][1]);
-        yxPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[1][0]);
-        yzPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[1][1]);
-        zxPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[2][0]);
-        zyPosBox.setSelectedIndex(((int[][])params.getValue(POSITION))[2][1]);
+        xyPosBox.setSelectedIndex(params.getAxPos()[0][0]);
+        xzPosBox.setSelectedIndex(params.getAxPos()[0][1]);
+        yxPosBox.setSelectedIndex(params.getAxPos()[1][0]);
+        yzPosBox.setSelectedIndex(params.getAxPos()[1][1]);
+        zxPosBox.setSelectedIndex(params.getAxPos()[2][0]);
+        zyPosBox.setSelectedIndex(params.getAxPos()[2][1]);
         fontGUI.setParams(params.getFontParams());
         //TODO update rest of GUI
     }
@@ -941,60 +1016,4 @@ public class Axes3DGUI extends javax.swing.JPanel
     private javax.swing.JComboBox zxPosBox;
     private javax.swing.JComboBox zyPosBox;
     // End of variables declaration//GEN-END:variables
-    public void setXLabel(String label)
-    {
-        this.xLabelField.setText(label);
-    }
-
-    public void setYLabel(String label)
-    {
-        this.yLabelField.setText(label);
-    }
-
-    public void setZLabel(String label)
-    {
-        this.zLabelField.setText(label);
-    }
-
-    private boolean check1D(Field field)
-    {
-        float[][] ext = field.getPreferredExtents();
-        float[][] physExts = ext;
-        if (field.getPreferredPhysicalExtents() != null) {
-            physExts = field.getPreferredPhysicalExtents();
-        }
-        float r = 0;
-        float x0 = ext[0][0];
-        float x1 = ext[1][0];
-        float y0 = ext[0][1];
-        float y1 = ext[1][1];
-        float z0 = ext[0][2];
-        float z1 = ext[1][2];
-        float sx = (physExts[1][0] - physExts[0][0]) / (x1 - x0);
-        float sy = (physExts[1][1] - physExts[0][1]) / (y1 - y0);
-        float sz = (physExts[1][2] - physExts[0][2]) / (z1 - z0);
-        if (r < x1 - x0) {
-            r = x1 - x0;
-        }
-        if (r < y1 - y0) {
-            r = y1 - y0;
-        }
-        if (r < z1 - z0) {
-            r = z1 - z0;
-        }
-        int drawn = 3;
-        boolean drawX = x1 - x0 > .1f * r;
-        boolean drawY = y1 - y0 > .1f * r;
-        boolean drawZ = z1 - z0 > .1f * r;
-        if (!drawX) {
-            drawn -= 1;
-        }
-        if (!drawY) {
-            drawn -= 1;
-        }
-        if (!drawZ) {
-            drawn -= 1;
-        }
-        return (drawn <= 1);
-    }
 }

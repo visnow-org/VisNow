@@ -42,6 +42,7 @@
 package org.visnow.vn.engine.core;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonMerge;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import java.io.IOException;
@@ -80,7 +81,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     private static final Logger LOGGER = Logger.getLogger(Parameters.class);
 
 //    private static final boolean debug = false;// true;
-    @JsonIgnore
+    @JsonMerge
     protected HashMap<String, Parameter> parameters;
 
     protected Parameters()
@@ -244,25 +245,6 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
         xstream.omitField(ComponentColorMap.class, "renderEventListeners");
         xstream.omitField(DefaultColorMap.class, "propertyChangeSupport");
 
-//        xstream.omitField(ColorComponentParams.class, "map");
-        //XXX: trying to save presentation parameters (following hack saves parameters but doesn't restore them)
-//
-//        xstream.omitField(DataMappingParams.class, "set");
-//        xstream.omitField(DataMappingParams.class, "field");
-////        xstream.omitField(DataMappingParams.class, "colorMap0Params");
-////        xstream.omitField(DataMappingParams.class, "colorMap1Params");
-////        xstream.omitField(DataMappingParams.class, "redParams");
-////        xstream.omitField(DataMappingParams.class, "greenParams");
-////        xstream.omitField(DataMappingParams.class, "blueParams");
-////        xstream.omitField(DataMappingParams.class, "satParams");
-////        xstream.omitField(DataMappingParams.class, "valParams");
-////        xstream.omitField(DataMappingParams.class, "uParams");
-////        xstream.omitField(DataMappingParams.class, "vParams");
-//        xstream.omitField(DataMappingParams.class, "transparencyParams");
-////        xstream.omitField(DataMappingParams.class, "textureImage");
-////        xstream.omitField(DataMappingParams.class, "texture");
-////        xstream.omitField(DataMappingParams.class, "colormapLegendParameters");
-////        xstream.omitField(DataMappingParams.class, "colorCompChangeListener");
         for (Parameter parameter : this) {
             ret += "<parameter name=\"" + parameter.getName() + "\">\n";
             ret += encode(xstream.toXML(parameter.getValue()));
@@ -623,4 +605,12 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
 
         return new Parameters(clonedParameters.toArray(new Parameter[clonedParameters.size()]));
     }
+
+    public void makeUnmodified()
+    {
+        for (Parameter par : parameters.values())
+            par.unmodified();
+    }
+
+
 }

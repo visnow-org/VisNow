@@ -51,9 +51,18 @@ import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.lib.utils.jackson.Hidable;
 
-public class ComponentFeature implements Cloneable
+public class ComponentFeature implements Cloneable, Hidable
 {
+
+    @Override
+    public boolean isHidden()
+    {
+        return !modified;
+    }
+
+    protected boolean modified = false;
 
     public enum PreferredRangesChangePolicy
     {
@@ -481,6 +490,7 @@ public class ComponentFeature implements Cloneable
                     ui.componentSelector.setSelectedItem("null");
             });
         }
+        modified = false;
     }
 
     public void setContainer(DataContainer container)
@@ -660,6 +670,8 @@ public class ComponentFeature implements Cloneable
      */
     protected void fireStateChanged()
     {
+        if (active)
+            modified = true;
         if (fireOnUpdate && active) {
             ChangeEvent e = new ChangeEvent(this);
             for (ChangeListener listener : changeListenerList)

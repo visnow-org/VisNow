@@ -41,16 +41,20 @@
 
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.Module.SetupContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationConfig;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.File;
-import java.io.FileReader;
-import java.io.LineNumberReader;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.BorderFactory;
@@ -76,6 +80,8 @@ import javax.swing.JLabel;
 import javax.swing.JTextField;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jscic.RegularField;
+import org.visnow.vn.lib.utils.jackson.Hidable;
+import org.visnow.vn.lib.utils.jackson.HidableSerializer;
 
 /**
  *
@@ -370,11 +376,28 @@ public class TestFrame extends javax.swing.JFrame
 //        } catch (FileNotFoundException ex) {
 //            Logger.getLogger(TestFrame.class.getName()).log(Level.SEVERE, null, ex);
 //        }
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.setSerializationInclusion(Include.NON_EMPTY);
+            mapper.registerModule(new SimpleModule() {
+                @Override
+                public void setupModule(SetupContext context) {
+                    super.setupModule(context);
+                    context.addBeanSerializerModifier(new BeanSerializerModifier() {
+                        @Override
+                        public JsonSerializer<?> modifySerializer(
+                          SerializationConfig config, BeanDescription desc, JsonSerializer<?> serializer) {
+                            if (Hidable.class.isAssignableFrom(desc.getBeanClass())) {
+                                return new HidableSerializer((JsonSerializer<Object>) serializer);
+                            }
+                            return serializer;
+                        }
+                    });
+                }
+            });
         try {
-            System.out.println(objectMapper.writeValueAsString(cv));
-            System.out.println(objectMapper.writeValueAsString(cr));
-            System.out.println(objectMapper.writeValueAsString(ca));
+            System.out.println(mapper.writeValueAsString(cv));
+            System.out.println(mapper.writeValueAsString(cr));
+            System.out.println(mapper.writeValueAsString(ca));
         } catch (JsonProcessingException ex) {
             Logger.getLogger(TestFrame.class.getName()).log(Level.SEVERE, null, ex);
         }
