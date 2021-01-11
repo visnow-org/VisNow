@@ -101,71 +101,134 @@ public class Parameter<E> implements Cloneable, Hidable
         return value;
     }
 
-    public boolean tryToConvert(ArrayList inValue)
+    private Object convertArrayListOfWrappedPrimitives(ArrayList inValue)
     {
-        if (!value.getClass().isArray() || inValue.isEmpty())
-            return false;
         int n = inValue.size();
-        Class c = value.getClass().getComponentType();
-        if (c == Byte.TYPE) {
+        Object c = inValue.get(0);
+        if (c instanceof Byte) {
             byte[] outValue = new byte[n];
             for (int i = 0; i < n; i++)
                 outValue[i] = (byte)inValue.get(i);
-            setValue((E)outValue);
+            return outValue;
         }
-        else if (c == Short.TYPE) {
+        else if (c instanceof Short) {
             short[] outValue = new short[n];
             for (int i = 0; i < n; i++)
                 outValue[i] = (short)inValue.get(i);
-            setValue((E)outValue);
-            return true;
+            return outValue;
         }
-        else if (c == Integer.TYPE) {
+        else if (c instanceof Integer) {
             int[] outValue = new int[n];
             for (int i = 0; i < n; i++)
                 outValue[i] = (int)inValue.get(i);
-            setValue((E)outValue);
-            return true;
+            return outValue;
         }
-        else if (c == Long.TYPE) {
+        else if (c instanceof Long) {
             long[] outValue = new long[n];
             for (int i = 0; i < n; i++)
                 outValue[i] = (long)inValue.get(i);
-            setValue((E)outValue);
-            return true;
+            return outValue;
         }
-        else if (c == Float.TYPE) {
+        else if (c instanceof Float) {
             float[] outValue = new float[n];
             for (int i = 0; i < n; i++)
                 outValue[i] = (float)inValue.get(i);
-            setValue((E)outValue);
-            return true;
+            return outValue;
         }
-        else if (c == Double.TYPE) {
+        else if (c instanceof Double) {
             double[] outValue = new double[n];
             for (int i = 0; i < n; i++)
                 outValue[i] = (double)inValue.get(i);
-            setValue((E)outValue);
-            return true;
+            return outValue;
         }
-        else if (c == Boolean.TYPE) {
+        else if (c instanceof Boolean) {
             boolean[] outValue = new boolean[n];
             for (int i = 0; i < n; i++)
                 outValue[i] = (boolean)inValue.get(i);
-            setValue((E)outValue);
-            return true;
+            return outValue;
         }
-        else if (c == Character.TYPE) {
+        else if (c instanceof Character) {
             char[] outValue = new char[n];
             for (int i = 0; i < n; i++)
                 outValue[i] = (char)inValue.get(i);
-            setValue((E)outValue);
+            return outValue;
+        }
+        return null;
+    }
+
+    private boolean tryToConvert(ArrayList inValue)
+    {
+        if (!value.getClass().isArray() || inValue.isEmpty())
+            return false;
+        if (value.getClass().getComponentType().isPrimitive()) {
+            setValue((E)convertArrayListOfWrappedPrimitives(inValue));
             return true;
         }
         else if ((inValue.get(0) instanceof String)) {
             setValue((E)(inValue.toArray(new String[]{})));
             return true;
         }
+        else if ((inValue.get(0) instanceof ArrayList)) {
+            int n = inValue.size();
+            if (value instanceof byte[][]) {
+                byte[][] outVal = new byte[n][];
+                for (int i = 0; i < n; i++)
+                    outVal[i] = (byte[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                setValue((E)outVal);
+                return true;
+            }
+            if (value instanceof short[][]) {
+                short[][] outVal = new short[n][];
+                for (int i = 0; i < n; i++)
+                    outVal[i] = (short[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                setValue((E)outVal);
+                return true;
+            }
+            if (value instanceof int[][]) {
+                int[][] outVal = new int[n][];
+                for (int i = 0; i < n; i++)
+                    outVal[i] = (int[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                setValue((E)outVal);
+                return true;
+            }
+            if (value instanceof long[][]) {
+                long[][] outVal = new long[n][];
+                for (int i = 0; i < n; i++)
+                    outVal[i] = (long[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                setValue((E)outVal);
+                return true;
+            }
+            if (value instanceof float[][]) {
+                float[][] outVal = new float[n][];
+                for (int i = 0; i < n; i++)
+                    outVal[i] = (float[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                setValue((E)outVal);
+                return true;
+            }
+            if (value instanceof double[][]) {
+                double[][] outVal = new double[n][];
+                for (int i = 0; i < n; i++)
+                    outVal[i] = (double[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                setValue((E)outVal);
+                return true;
+            }
+            if (value instanceof boolean[][]) {
+                boolean[][] outVal = new boolean[n][];
+                for (int i = 0; i < n; i++)
+                    outVal[i] = (boolean[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                setValue((E)outVal);
+                return true;
+            }
+            if (value instanceof char[][]) {
+                char[][] outVal = new char[n][];
+                for (int i = 0; i < n; i++)
+                    outVal[i] = (char[])convertArrayListOfWrappedPrimitives((ArrayList)(inValue.get(i)));
+                setValue((E)outVal);
+                return true;
+            }
+            return false;
+        }
+
         return false;
     }
 

@@ -278,16 +278,6 @@ public class Axes3DParams extends Parameters
     @JsonIgnore
     public int[][] getAxPos()
     {
-        if (getValue(POSITION) instanceof ArrayList) {
-            ArrayList pal = (ArrayList<ArrayList>)getValue(POSITION);
-            int[][] pos = new int[3][2];
-            for (int i = 0; i < pos.length; i++) {
-                ArrayList po = (ArrayList)pal.get(i);
-                for (int j = 0; j < 2; j++)
-                    pos[i][j] = (Integer)po.get(j);
-            }
-            setValue(POSITION, pos);
-        }
         return (int[][])getValue(POSITION);
     }
 
