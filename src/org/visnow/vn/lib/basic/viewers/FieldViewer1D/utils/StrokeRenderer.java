@@ -39,15 +39,57 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
-
-import org.visnow.vn.lib.basic.readers.ReaderParams;
+package org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils;
 
 /**
  *
- * @author norkap
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-public class ChartParams extends ReaderParams
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JTable;
+import javax.swing.border.Border;
+import javax.swing.table.TableCellRenderer;
+import java.awt.Component;
+import java.awt.Stroke;
+import org.jfree.chart.ui.StrokeSample;
+
+public class StrokeRenderer extends JLabel
+    implements TableCellRenderer
 {
 
+    Border unselectedBorder = null;
+    Border selectedBorder = null;
+    boolean isBordered = true;
+
+    public StrokeRenderer(boolean isBordered)
+    {
+        this.isBordered = isBordered;
+        setOpaque(true); //MUST do this for background to show up.
+    }
+
+    @Override
+    public Component getTableCellRendererComponent(
+        JTable table, Object stroke,
+        boolean isSelected, boolean hasFocus,
+        int row, int column)
+    {
+        Stroke newStroke = (Stroke) stroke;
+        if (isBordered) {
+            if (isSelected) {
+                if (selectedBorder == null) {
+                    selectedBorder = BorderFactory.createMatteBorder(2, 5, 2, 5,
+                                                                     table.getSelectionBackground());
+                }
+                setBorder(selectedBorder);
+            } else {
+                if (unselectedBorder == null) {
+                    unselectedBorder = BorderFactory.createMatteBorder(2, 5, 2, 5,
+                                                                       table.getBackground());
+                }
+                setBorder(unselectedBorder);
+            }
+        }
+        return new StrokeSample(newStroke);
+    }
 }
