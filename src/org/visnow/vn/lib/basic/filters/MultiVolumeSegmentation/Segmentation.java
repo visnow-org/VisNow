@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,17 +38,19 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.MultiVolumeSegmentation;
 
 import java.util.Stack;
+import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.cells.Cell;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.ShortLargeArray;
+import org.visnow.jlargearrays.UnsignedByteLargeArray;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 
@@ -66,15 +68,15 @@ public class Segmentation
     protected RegularField inField;
     protected IrregularField inPts;
     protected int[] dims;
-    protected int nData;
+    protected long nData;
     protected int[] offsets;
-    protected byte[] inAreas;
-    protected byte[] areas;
+    protected ByteLargeArray inAreas;
+    protected ByteLargeArray areas;
     protected float thr;
-    protected byte[] data;
-    protected Stack<int[]>[] queue = null;
-    protected Stack<int[]> free = new Stack<int[]>();
-    protected short[] outd = null;
+    protected UnsignedByteLargeArray data;
+    protected Stack<long[]>[] queue = null;
+    protected Stack<long[]> free = new Stack<>();
+    protected ShortLargeArray outd = null;
 
     public Segmentation(Params params, RegularField inField, IrregularField inPts)
     {
@@ -82,10 +84,10 @@ public class Segmentation
         this.inField = inField;
         this.inPts = inPts;
         dims = inField.getDims();
-        nData = (int) inField.getNNodes();
-        inAreas = new byte[nData];
-        areas = new byte[nData];
-        data = new byte[nData];
+        nData = inField.getNNodes();
+        inAreas = new ByteLargeArray(nData);
+        areas = new ByteLargeArray(nData);
+        data = new UnsignedByteLargeArray(nData);
         thr = params.getThreshold();
         float[][] af = inField.getAffine();
         float[][] ia = inField.getInvAffine();
@@ -94,9 +96,9 @@ public class Segmentation
         float dv = 255 / ((float)da.getPreferredMaxValue() - minv);
         switch (da.getType()) {
             case FIELD_DATA_BYTE:
-                data = (byte[])da.getRawArray().getData();
-                for (int i = 0; i < nData; i++)
-                    inAreas[i] = (0xff & data[i]) < thr ? (byte) -128 : (byte) 127;
+                data = da.getRawByteArray();
+                for (long i = 0; i < nData; i++)
+                    inAreas.setByte(i, data.getInt(i) < thr ? (byte)-1 : (byte)127);
                 break;
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
@@ -104,8 +106,8 @@ public class Segmentation
             case FIELD_DATA_DOUBLE:
                 LargeArray dd = da.getRawArray();
                 for (int i = 0; i < nData; i++) {
-                    inAreas[i] = dd.getDouble(i) < thr ? (byte) -128 : (byte) 127;
-                    data[i] = (byte) ((int) (dv * (dd.getDouble(i) - minv)) & 0xff);
+                    inAreas.setByte(i, dd.getDouble(i) < thr ?  (byte)-1 : (byte)127);
+                    data.setByte(i, (byte) ((int) (dv * (dd.getDouble(i) - minv)) & 0xff));
                 }
                 break;
         }
@@ -114,7 +116,7 @@ public class Segmentation
         float[] x = new float[3];
         float[] y = new float[3];
         float[] z = new float[3];
-        int[] ix = new int[3];
+        int[] ix;
         int[] off = inField.getPartNeighbOffsets();
         for (int iset = 0; iset < inPts.getNCellSets(); iset++) {
             CellSet cs = inPts.getCellSet(iset);
@@ -138,12 +140,12 @@ public class Segmentation
                             ix[1] <= 0 || ix[1] >= dims[1] - 1 ||
                             ix[2] <= 0 || ix[2] >= dims[2] - 1)
                             continue;
-                        int m = (dims[1] * ix[2] + ix[1]) * dims[0] + ix[0];
-                        if (inAreas[m] == 127)
-                            inAreas[m] = (byte) (iset + 1);
+                        long m = ((long)dims[1] * ix[2] + ix[1]) * dims[0] + ix[0];
+                        if (inAreas.get(m) == 127)
+                            inAreas.set(m, (byte)(iset + 1));
                         for (int i = 0; i < off.length; i++)
-                            if (inAreas[m + off[i]] == 127)
-                                inAreas[m + off[i]] = (byte) (iset + 1);
+                            if (inAreas.get(m + off[i]) == 127)
+                                inAreas.set(m + off[i], (byte) (iset + 1));
                     }
                 }
         }
@@ -153,72 +155,79 @@ public class Segmentation
     {
         if (inAreas == null)
             return;
-        int i, j, k, l, m;
+        long i, j, k, l, m;
         k = dims[0] * dims[1] * (dims[2] - 1);
         l = dims[0] * dims[1];
         m = dims[0] * dims[1] * dims[2];
-        for (i = 0; i < l; i++)
-            inAreas[i] = inAreas[i + k] = -128;
+        for (i = 0; i < l; i++) {
+            inAreas.setByte(i, (byte)-1);
+            inAreas.setByte(i + k, (byte)-1);
+        }
         k = dims[0] * (dims[1] - 1);
         for (i = 0; i < m; i += l)
-            for (j = 0; j < dims[0]; j++)
-                inAreas[i + j] = inAreas[i + j + k] = -128;
+            for (j = 0; j < dims[0]; j++) {
+                inAreas.setByte(i + j, (byte)-1);
+                inAreas.setByte(i + j + k, (byte)-1);
+            }
         k = dims[0] - 1;
         for (i = 0; i < m; i += l)
-            for (j = 0; j < l; j += dims[0])
-                inAreas[i + j] = inAreas[i + j + k] = -128;
+            for (j = 0; j < l; j += dims[0]) {
+                inAreas.setByte(i + j, (byte)-1);
+                inAreas.setByte(i + j + k, (byte)-1);
+            }
     }
 
     @SuppressWarnings("unchecked")
     public void compute()
     {
         short cd, d;
-        outd = new short[nData];
-        int[] qSegment;
-        int[] qSeg = null;
+        outd = new ShortLargeArray(nData);
+        long[] qSegment;
+        long[] qSeg = null;
         short tollerance = Short.MAX_VALUE;
         int[] off = inField.getPartNeighbOffsets();
         queue = new Stack[tollerance];
         for (int i = 0; i < tollerance; i++)
-            queue[i] = new Stack<int[]>();
-        for (int i = 0; i < nData; i++)
-            outd[i] = tollerance;
-        //set outd to 0 on boundary 
+            queue[i] = new Stack<long[]>();
+        for (long i = 0; i < nData; i++)
+            outd.setShort(i, tollerance);
+        //set outd to 0 on boundary
         extendMargins();
-        qSegment = new int[SEGLEN];
-        //initializing queue to selected points and setting seed values at selected points        
-        for (int k = 0, i = 0; k < inAreas.length; k++) {
-            if (inAreas[k] < 0 || inAreas[k] == 127)
+        qSegment = new long[SEGLEN];
+        //initializing queue to selected points and setting seed values at selected points
+        int iSeg = 0;
+        for (long k = 0; k < inAreas.length(); k++) {
+            if (inAreas.getByte(k) < 0 || inAreas.getByte(k) == 127)
                 continue;
-            outd[k] = 0;
-            if (i % SEGLEN == 0) {
-                qSegment = new int[SEGLEN];
+            outd.setShort(k, (short)0);
+            if (iSeg % SEGLEN == 0) {
+                qSegment = new long[SEGLEN];
                 queue[0].push(qSegment);
                 for (int j = 0; j < SEGLEN; j++)
                     qSegment[j] = -1;
             }
-            qSegment[i % SEGLEN] = k;
-            i += 1;
+            qSegment[iSeg % SEGLEN] = k;
+            iSeg += 1;
         }
         for (int i = 0; i < tollerance; i++) {
             fireStatusChanged(i / (tollerance - 1.f));
             while (!queue[i].empty()) {
                 qSegment = queue[i].pop();
                 for (int k = 0; k < qSegment.length && qSegment[k] != -1; k++) {
-                    int n = qSegment[k];
-                    cd = outd[n];
+                    long n = qSegment[k];
+                    cd = outd.getShort(n);
                     for (int j = 0; j < off.length; j++) {
                         int of = off[j];
-                        if (inAreas[n + of] < 0)
+                        if (inAreas.get(n + of) < 0)
                             continue;
-                        d = outd[n + of];
+                        d = outd.get(n + of);
                         if (d < cd)
                             continue;
-                        int dl = (0xFF & data[n + of]) - (0xFF & data[n]);
+                        int dl = (0xFF & data.get(n + of)) - (0xFF & data.get(n));
                         int l = cd + dl * dl;
                         if (l < d) {
-                            outd[n + of] = (short) l;
-                            inAreas[n + of] = inAreas[n];
+                            outd.set(n + of, (short)l);
+                            inAreas.set(n + of, inAreas.get(n));
                             if (l == i && qSegment[SEGLEN - 1] == -1)
                                 qSeg = qSegment;
                             else {
@@ -227,7 +236,7 @@ public class Segmentation
                                     qSeg = queue[l].peek();
                                 if (queue[l].empty() || qSeg[SEGLEN - 1] != -1) {
                                     if (free.empty())
-                                        qSeg = new int[SEGLEN];
+                                        qSeg = new long[SEGLEN];
                                     else
                                         qSeg = free.pop();
                                     for (int ll = 0; ll < SEGLEN; ll++)
@@ -247,21 +256,21 @@ public class Segmentation
             }
         }
         free.clear();
-        for (int i = 0; i < areas.length; i++)
-            if (inAreas[i] == -128)
-                areas[i] = 0;
-            else if (inAreas[i] == 127)
-                areas[i] = 1;
+        for (long i = 0; i < areas.length(); i++)
+            if (inAreas.get(i) < 0)
+                areas.setByte(i, (byte)0);
+            else if (inAreas.get(i) == 127)
+                areas.setByte(i, (byte)1);
             else
-                areas[i] = (byte) (inAreas[i] + 1);
+                areas.setByte(i,  (byte)(inAreas.get(i) + 1));
     }
 
-    public byte[] getBd()
+    public UnsignedByteLargeArray getBd()
     {
         return data;
     }
 
-    public byte[] getAreas()
+    public ByteLargeArray getAreas()
     {
         return areas;
     }

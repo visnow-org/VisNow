@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.VolumeSegmentation;
 
 import java.util.ArrayList;
@@ -115,7 +115,7 @@ public class VolumeSegmentation extends ModuleCore
     }
 
     public VolumeSegmentation(boolean expert)
-    {        
+    {
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -303,7 +303,7 @@ public class VolumeSegmentation extends ModuleCore
             int radius = 1;
             float slope = 2.0f;
             float slope1 = 4.0f;
-            int[][] components = new int[][]{{0, 0}}; // Default value. 
+            int[][] components = new int[][]{{0, 0}}; // Default value.
 
             RegularField anisotropyField = FieldSmoothDown.smoothDownToFloat(in, 1, (float) radiusPresmooth, VisNow.availableProcessors());
 
@@ -318,7 +318,7 @@ public class VolumeSegmentation extends ModuleCore
             );
 
             inField = averageCompute.compute(in, anisotropyField, currentParams);
-            inField.getComponent(0).setPreferredRanges(in.getComponent(0).getPreferredMinValue(), in.getComponent(0).getPreferredMaxValue(), 
+            inField.getComponent(0).setPreferredRanges(in.getComponent(0).getPreferredMinValue(), in.getComponent(0).getPreferredMaxValue(),
                                                        in.getComponent(0).getPreferredPhysMinValue(), in.getComponent(0).getPreferredPhysMaxValue());
         } else {
             inField = in;
@@ -331,6 +331,8 @@ public class VolumeSegmentation extends ModuleCore
     {
         if (!outputReady) {
             if (getInputFirstValue("inField") == null || ((VNRegularField) getInputFirstValue("inField")).getField() == null) {
+                if (inField == null)
+                    return;
                 dp.setInField(null);
                 dp.setAuxField(null);
                 volRender.setInField(null);
@@ -359,7 +361,7 @@ public class VolumeSegmentation extends ModuleCore
                 short[] visData = new short[outData.length];
                 double minVal = inField.getComponent(0).getMinValue();
                 double d = Short.MAX_VALUE / dataMap.length;
-                double s = (Short.MAX_VALUE / dataMap.length) / 
+                double s = (Short.MAX_VALUE / dataMap.length) /
                         (inField.getComponent(0).getMaxValue() - inField.getComponent(0).getMinValue());
                 for (int i = 0; i < visData.length; i++) {
                     visData[i] = (short) (d * visData[i] * s * (inData[i] - minVal)) ;
@@ -695,7 +697,7 @@ public class VolumeSegmentation extends ModuleCore
         segmentVolume.addChangeListener(segmentVolumeChangeListener);
         segmentVolume.setComponent(component);
         segmentVolume.setRange((int) low, (int) up);
-        
+
         segmentVolume.computeDistance(gparams.getPoints(), allowed);
     }
 
@@ -711,7 +713,7 @@ public class VolumeSegmentation extends ModuleCore
     public void setContourLevel(int contourLevel) {
         this.contourLevel = contourLevel;
     }
-    
+
     public void setMaxSegNumber(int maxSegNumber)
     {
         this.maxSegNumber = maxSegNumber;

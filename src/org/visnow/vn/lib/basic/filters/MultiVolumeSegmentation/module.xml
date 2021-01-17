@@ -15,6 +15,7 @@
     <outputs>
         <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
         </output>
+        <geometryOutput/>
     </outputs>
     <description value="extends cell set in the start points input field to the components selected from the input regular byte field by inteligent flooding algorithm"/>
 </module>

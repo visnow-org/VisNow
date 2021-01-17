@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.numeric;
 
 /**
@@ -356,6 +356,76 @@ public class HeapSort
         assert (varNum < vlen);
         int k, l, m, v, w, ti;
         int t;
+        //buildheap();
+        for (v = n / 2 - 1; v >= 0; v--) //downheap (v);
+        {
+            w = 2 * v + 1;
+            while (w < n) {
+                if (w + 1 < n && a[vlen * (w + 1) + varNum + arrOffset] > a[vlen * w + varNum + arrOffset])
+                    w++;
+                if (a[vlen * v + varNum + arrOffset] >= a[vlen * w + varNum + arrOffset])
+                    break;
+                for (k = 0, l = v * vlen, m = w * vlen; k < vlen; k++, l++, m++) {
+                    t = a[l + arrOffset];
+                    a[l + arrOffset] = a[m + arrOffset];
+                    a[m + arrOffset] = t;
+                }
+                ti = indexes[v + vectorOffset];
+                indexes[v + vectorOffset] = indexes[w + vectorOffset];
+                indexes[w + vectorOffset] = ti;
+                v = w;
+                w = 2 * v + 1;
+            }
+        }
+        while (n > 1) {
+            n--;
+            for (k = 0, l = 0, m = n * vlen; k < vlen; k++, l++, m++) {
+                t = a[l + arrOffset];
+                a[l + arrOffset] = a[m + arrOffset];
+                a[m + arrOffset] = t;
+            }
+            ti = indexes[vectorOffset];
+            indexes[vectorOffset] = indexes[n + vectorOffset];
+            indexes[n + vectorOffset] = ti;
+
+            //downheap (0);
+            v = 0;
+            w = 1;
+            while (w < n) {
+                if (w + 1 < n && a[vlen * (w + 1) + varNum + arrOffset] > a[vlen * w + varNum + arrOffset])
+                    w++;
+                if (a[vlen * v + varNum + arrOffset] >= a[vlen * w + varNum + arrOffset])
+                    break;
+                for (k = 0, l = v * vlen, m = w * vlen; k < vlen; k++, l++, m++) {
+                    t = a[l + arrOffset];
+                    a[l + arrOffset] = a[m + arrOffset];
+                    a[m + arrOffset] = t;
+                }
+                ti = indexes[v + vectorOffset];
+                indexes[v + vectorOffset] = indexes[w + vectorOffset];
+                indexes[w + vectorOffset] = ti;
+                v = w;
+                w = 2 * v + 1;
+            }
+        }
+    }
+
+    /**
+     * Sorting by varNum. Retrieves also index permutation.
+     *
+     * @param n            Number of vectors to sort
+     * @param vlen         Vector length
+     * @param a            Array to sort
+     * @param indexes      Array of indexes [length = a.length/vlen]
+     * @param varNum       Sort by varNum
+     * @param vectorOffset Offset as vector index
+     */
+    public static void heapsortLong(int n, int vlen, long a[], int indexes[], int varNum, int vectorOffset)
+    {
+        int arrOffset = vectorOffset * vlen;
+        assert (varNum < vlen);
+        int k, l, m, v, w, ti;
+        long t;
         //buildheap();
         for (v = n / 2 - 1; v >= 0; v--) //downheap (v);
         {

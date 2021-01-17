@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,18 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.RegionComponents;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jlargearrays.ByteLargeArray;
+import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
+import org.visnow.jlargearrays.ShortLargeArray;
+import org.visnow.jlargearrays.UnsignedByteLargeArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.utils.RegularFieldNeighbors;
@@ -69,43 +73,32 @@ public class RegionComponents extends OutFieldVisualizationModule
     protected RegularField inField = null;
     protected boolean fromGUI = false;
     private static final int CHUNK = 2048;
-    private RegularField outField = null;
     private int[] dims = null;
     private int[] xDims = null;
-    private int xSize = 1;
-    private int[] out = null;   // result array (-1 when out of region, otherwise the component number)
-    private IntLargeArray xOut = null;             // temporary result array with margins of the width 1
+    private long xSize = 1;
     private ByteLargeArray region = null;            // true if inside region (extended with margins of the width 1)
     private int[] neighbors;
-    private int[][] counts = null;
-    private float[][] elongations = null;
-    private int[] outCounts = null;
+    private ArrayList<Long> counts = null;
+    private ArrayList<Float> elongations = null;
+    private long[] outCounts = null;
     private float[] outElongations = null;
 
 
     public RegionComponents()
     {
         parameters = params = new Params();
-        params.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                fromGUI = true;
-                startAction();
-            }
+        params.addChangeListener((ChangeEvent evt) -> {
+            fromGUI = true;
+            startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                computeUI = new GUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
         });
         computeUI.setParams(params);
         ui.addComputeGUI(computeUI);
         setPanel(ui);
     }
-     
+
     public void update()
     {
         if (inField == null || params == null)
@@ -116,23 +109,18 @@ public class RegionComponents extends OutFieldVisualizationModule
                 params.getComponentRange().getComponentName() + " in " +
                 params.getComponentRange().getPhysicalLow()+ ":" +
                 params.getComponentRange().getPhysicalUp());
-        
-        counts = new int[1][CHUNK];
-        elongations = new float[1][CHUNK];
 
-        region = FloodFill.createExtendedRegion(inField.getComponent(params.getComponentRange().getComponentName()), 
-                                                inField.getDims(), 
-                                                params.getComponentRange().getLow(), 
+        counts = new ArrayList<>();
+        elongations = new ArrayList<>();
+
+        region = FloodFill.createExtendedRegion(inField.getComponent(params.getComponentRange().getComponentName()),
+                                                inField.getDims(),
+                                                params.getComponentRange().getLow(),
                                                 params.getComponentRange().getUp());
-        
         if (inField.hasMask())
             FloodFill.maskRegion(inField.getCurrentMask(), dims, region, 1);
 
-//    public static void fill(int fillVal, ByteLargeArray region, long[] start, int startShift, 
-//                            int[] dims, int[] neighbors, LargeArray out, 
-//                            int[][] counts, float[][] elongations)
-//    {
-
+        IntLargeArray xOut = new IntLargeArray(xSize, true);
         int regionCount = 0;
         for (long i = 0; i < xOut.length(); i++)
             xOut.setInt(i, -1);
@@ -168,44 +156,46 @@ public class RegionComponents extends OutFieldVisualizationModule
                 }
             break;
         }
-        
-        out = FloodFill.restoreResultDimensions(xOut, dims, 1).getIntData();
-        
-        float[] el = new float[out.length];
-        float[] elTable = elongations[0];
-        for (int i = 0; i < out.length; i++) 
-            if (out[i] >= 0)
-                el[i] = elTable[out[i]];
 
-        int[] cnts = counts[0];
-        int[] count = new int[regionCount];
+        IntLargeArray out = (IntLargeArray)FloodFill.restoreResultDimensions(xOut, dims, 1);
+
+        FloatLargeArray el = new FloatLargeArray(out.length(), true);
+
+        for (long i = 0; i < out.length(); i++)
+            if (out.get(i) >= 0)
+                el.setFloat(i, elongations.get(out.get(i)));
+
+        long[] cnts = new long[counts.size()];
+        for (int i = 0; i < cnts.length; i++)
+            cnts[i] = counts.get(i);
+        long[] count = new long[regionCount];
         int[] ind = new int[regionCount];
         int[] pind = new int[regionCount];
         for (int i = 0; i < ind.length; i++) {
             count[i] = -cnts[i];
             ind[i] = i;
         } // we use negative counts to obtain decreasing ordering
-        HeapSort.heapsortInt(regionCount, 1, count, ind, 0, 0);
+        HeapSort.heapsortLong(regionCount, 1, count, ind, 0, 0);
         for (int i = 0; i < ind.length; i++) {
             pind[ind[i]] = i;
             count[i] = -count[i];
         }
         int outSize = Math.min(pind.length, params.getMaxComps());
-        outCounts = new int[outSize];
+        outCounts = new long[outSize];
         outElongations = new float[outSize];
         for (int i = 0; i < outSize; i++) {
             int j = ind[i];
             outCounts[i] = cnts[j];
-            outElongations[i] = elTable[j];
+            outElongations[i] = elongations.get(j);
         }
         if (outSize < 254) {
-            byte[] outB = new byte[out.length];
-            Arrays.fill(outB, (byte)0);
-            for (int i = 0; i < out.length; i++)
-                if (out[i] >= 0) {
-                    int k = pind[out[i]];
+            UnsignedByteLargeArray outB = new UnsignedByteLargeArray(out.length(), true);
+
+            for (long i = 0; i < out.length(); i++)
+                if (out.get(i) >= 0) {
+                    int k = pind[out.get(i)];
                     if (k < outSize)
-                        outB[i] = (byte) (0xff & (k + 1));
+                        outB.setByte(i, (byte) (0xff & (k + 1)));
                 }
             String[] dataMap = new String[outSize + 2];
             dataMap[0] = "MAP";
@@ -213,29 +203,32 @@ public class RegionComponents extends OutFieldVisualizationModule
             for (int i = 0; i < outSize ; i++) {
                 dataMap[i + 2] = "" + i + ": component " + i;
             }
-            outField.addComponent(DataArray.create(outB, 1, "regions").userData(dataMap));
-        } 
+            outField.addComponent(DataArray.create(outB, 1, "regions").
+                                  userData(dataMap).
+                                  preferredRanges(0, params.getMaxComps(), 0, params.getMaxComps()));
+        }
         else {
-            short[] outS = new short[out.length];
-            Arrays.fill(outS, (short)0);
-            for (int i = 0; i < out.length; i++)
-                if (out[i] >= 0) {
-                    int k = pind[out[i]];
+            ShortLargeArray outS = new ShortLargeArray(out.length(), true);
+            for (long i = 0; i < out.length(); i++)
+                if (out.get(i) >= 0) {
+                    int k = pind[out.get(i)];
                     if (k < outSize)
-                        outS[i] = (short)(k + 1);
+                        outS.setShort(i, (short)(k + 1));
                 }
             String[] dataMap = new String[outSize + 2];
             dataMap[0] = "MAP";
             dataMap[1] = "-1: background";
             for (int i = 0; i < outSize ; i++) {
-                dataMap[i + 2] = "" + i + ": component " + i;
+                dataMap[i + 2] = "" + i + ": cmp " + i;
             }
-            outField.addComponent(DataArray.create(outS, 1, "regions").userData(dataMap));
+            outField.addComponent(DataArray.create(outS, 1, "regions").
+                                  userData(dataMap).
+                                  preferredRanges(0, params.getMaxComps(), 0, params.getMaxComps()));
         }
         outField.addComponent(DataArray.create(el, 1, "elongation"));
         for (DataArray inDa : inField.getComponents())
             outField.addComponent(inDa.cloneShallow());
-        outRegularField = (RegularField) outField;        
+        outRegularField = (RegularField) outField;
     }
 
 
@@ -259,19 +252,17 @@ public class RegionComponents extends OutFieldVisualizationModule
                     xDims[i] = dims[i] + 2;
                 switch (dims.length) {
                     case 3:
-                        xSize = xDims[2] * xDims[1] * xDims[0];
+                        xSize = (long)xDims[2] * (long)xDims[1] * (long)xDims[0];
                         neighbors = RegularFieldNeighbors.neighbors(xDims)[1];
                         break;
                     case 2:
-                        xSize = xDims[1] * xDims[0];
+                        xSize = (long)xDims[1] * (long)xDims[0];
                         neighbors = RegularFieldNeighbors.neighbors(xDims)[1];
                         break;
                     default:
-                        xSize = xDims[0];
+                        xSize = (long)xDims[0];
                         neighbors = RegularFieldNeighbors.neighbors(xDims)[0];
                 }
-                out = new int[(int) inField.getNNodes()];   // result array (-1 when out of region, otherwise the component number)
-                xOut = new IntLargeArray(xSize);
             }
             return;
         }

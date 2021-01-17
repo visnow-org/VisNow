@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.ConnectedComponents;
 
 import java.util.ArrayList;
@@ -86,14 +86,14 @@ public class ProcessComponents
 
     private void addNeighbors(int[] pNeighb, int[] neighbInd, CellArray cellArray)
     {
-        if (cellArray == null && cellArray.getType().getNVertices() <= 1) 
+        if (cellArray == null && cellArray.getType().getNVertices() <= 1)
             return;
         int n = cellArray.getType().getNVertices();
         int[] nodes = cellArray.getNodes();
-        for (int k = 0; k < nodes.length; k += n) 
+        for (int k = 0; k < nodes.length; k += n)
             for (int i = k; i < k + n; i++) {
                 int i0 = nodes[i];
-                for (int j = k; j < k + n; j++) 
+                for (int j = k; j < k + n; j++)
                     if (i != j) {
                         int i1 = nodes[j];
                         for (int l = neighbInd[i0]; l < neighbInd[i0 + 1]; l++) {
@@ -118,8 +118,8 @@ public class ProcessComponents
         neighbInd = new int[(int) inField.getNNodes() + 1];
         for (int i = 0; i < neighbInd.length; i++)
             neighbInd[i] = 0;
-        
-        for (CellArray cellArray : cs.getCellArrays()) 
+
+        for (CellArray cellArray : cs.getCellArrays())
             if (cellArray != null && cellArray.getType().getNVertices() > 1) {
                 int k = cellArray.getType().getNVertices() - 1;
                 int[] nodes = cellArray.getNodes();
@@ -138,8 +138,8 @@ public class ProcessComponents
 
         for (int i = 0; i < pNeighb.length; i++)
             pNeighb[i] = -1;
-        
-        for (CellArray cellArray : cs.getCellArrays()) 
+
+        for (CellArray cellArray : cs.getCellArrays())
             if (cellArray != null && cellArray.getType().getNVertices() > 1) {
                 addNeighbors(pNeighb, neighbInd, cellArray);
             }
@@ -285,7 +285,7 @@ public class ProcessComponents
                 }
             }
         }
-        outField.addComponent(DataArray.create(componentNumber, 1, "component index"));
+        outField.addComponent(DataArray.create(componentNumber, 1, "component index").preferredRanges(0, nSeparateComponents, 0, nSeparateComponents));
         for (int i = 0; i < inField.getNComponents(); i++)
             outField.addComponent(inField.getComponent(i).cloneShallow());
 

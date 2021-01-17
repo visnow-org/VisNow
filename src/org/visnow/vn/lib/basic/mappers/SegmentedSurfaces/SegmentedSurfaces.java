@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.SegmentedSurfaces;
 
 import javax.swing.event.ChangeEvent;
@@ -68,9 +68,9 @@ import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationMo
  */
 public class SegmentedSurfaces extends OutFieldVisualizationModule
 {
-    
+
     private static final Logger LOGGER = Logger.getLogger(SegmentedSurfaces.class);
-    
+
     /**
      *
      * inField - a 3D field to create isosurface; currently only regular 3D fields are accepted. at
@@ -94,8 +94,8 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    
-    
+
+
     public SegmentedSurfaces()
     {
         parameters = params = new Params();
@@ -171,7 +171,7 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
                 System.arraycopy(surfNormals[i], 0, normals, k, surfCoords[i].length);
                 k += surfCoords[i].length;
             }
-        
+
         if(nNodes <= 0) {
             outIrregularField = null;
             setOutputValue("surfacesField", null);
@@ -183,11 +183,13 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
 
             short[] sets = new short[nNodes];
             for (int n = 0, k = 0, p = 0; n < nSurfNodes.length; n++) {
+                if (names[n] == null)
+                    names[n] = "?";
+                if (nSurfNodes[n] == 0)
+                    continue;
                 for (int i = 0; i < nSurfNodes[n]; i++, k++)
                     sets[k] = (short) n;
                 CellSet cellSet = new CellSet(names[n]);
-                if (nSurfNodes[n] == 0)
-                    continue;
                 byte[] orientations = new byte[nSurfTriangles[n]];
                 for (int i = 0; i < orientations.length; i++)
                     orientations[i] = 1;
@@ -235,7 +237,7 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         }
         byte[] bSegData = (byte[])segmentationData.getRawArray().getData();
         for (int i = 0; i < bSegData.length; i++) {
-            int b = indices[bSegData[i] & 0xff]; 
+            int b = indices[bSegData[i] & 0xff];
             counts[b] += 1;
         }
         float[][] affine = inField.getAffine();
