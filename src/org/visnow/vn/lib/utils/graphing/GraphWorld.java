@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.graphing;
 
 import java.awt.BasicStroke;
@@ -142,14 +142,10 @@ public class GraphWorld  extends Geometry2D {
     {
         super();
         this.params = params;
-        params.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (inField == null)
-                    return;
-                switch (name) {
+        params.addParameterChangelistener((String name1) -> {
+            if (inField == null)
+                return;
+            switch (name1) {
                 case ARGUMENT:
                     updateDisplayedArguments();
                     break;
@@ -158,7 +154,6 @@ public class GraphWorld  extends Geometry2D {
                     updateDisplayedValues();
                     break;
                 default:
-                }
             }
         });
         name = "graph world";
@@ -213,6 +208,9 @@ public class GraphWorld  extends Geometry2D {
 
     public  void updateDisplayedArguments()
     {
+        float[][] xt   = inField.getExtents();
+        float[][] phxt = inField.getPhysicalExtents();
+        float c;
         if (params.getDisplayedData() == null || params.getDisplayedData().length < 1)
             return;
         float[] inCoords = null;
@@ -220,7 +218,7 @@ public class GraphWorld  extends Geometry2D {
             params.getArgument().equalsIgnoreCase("y") ||
             params.getArgument().equalsIgnoreCase("z")) {
             if (inField.hasCoords())
-                inCoords = inField.getCoords(0).getData();
+                inCoords = inField.getCoords(params.getTime()).getData();
             else
                 inCoords = inRegularField.getCoordsFromAffine().getData();
         }
@@ -234,16 +232,19 @@ public class GraphWorld  extends Geometry2D {
                 args[i] = i;
             break;
         case "x":
+            c = (xt[0][0] == xt[1][0]) ? 1 : (phxt[1][0] - phxt[0][0]) / (xt[1][0] - xt[0][0]);
             for (int i = 0; i < dim; i++)
-                args[i] = inCoords[3 * i];
+                args[i] = phxt[0][0] + c * (inCoords[3 * i] - xt[0][0]);
             break;
         case "y":
+            c = (xt[1][0] == xt[1][1]) ? 1 : (phxt[1][1] - phxt[0][1]) / (xt[1][1] - xt[0][1]);
             for (int i = 0; i < dim; i++)
-                args[i] = inCoords[3 * i + 1];
+                args[i] = phxt[0][1] + c * (inCoords[3 * i + 1] - xt[0][1]);
             break;
         case "z":
+            c = (xt[0][2] == xt[1][2]) ? 1 : (phxt[1][2] - phxt[0][2]) / (xt[1][2] - xt[0][2]);
             for (int i = 0; i < dim; i++)
-                args[i] =  inCoords[3 * i + 2];
+                args[i] =  phxt[0][2] + c * (inCoords[3 * i + 2] - xt[0][2]);
             break;
         default:
             argData = inField.getComponent(params.getArgument());
