@@ -71,7 +71,7 @@ public class Segmentation
     protected long nData;
     protected int[] offsets;
     protected ByteLargeArray inAreas;
-    protected ByteLargeArray areas;
+    protected UnsignedByteLargeArray areas;
     protected float thr;
     protected UnsignedByteLargeArray data;
     protected Stack<long[]>[] queue = null;
@@ -86,7 +86,7 @@ public class Segmentation
         dims = inField.getDims();
         nData = inField.getNNodes();
         inAreas = new ByteLargeArray(nData);
-        areas = new ByteLargeArray(nData);
+        areas = new UnsignedByteLargeArray(nData);
         data = new UnsignedByteLargeArray(nData);
         thr = params.getThreshold();
         float[][] af = inField.getAffine();
@@ -262,7 +262,7 @@ public class Segmentation
             else if (inAreas.get(i) == 127)
                 areas.setByte(i, (byte)1);
             else
-                areas.setByte(i,  (byte)(inAreas.get(i) + 1));
+                areas.setByte(i,  (byte)(inAreas.get(i) + 2));
     }
 
     public UnsignedByteLargeArray getBd()
@@ -270,7 +270,7 @@ public class Segmentation
         return data;
     }
 
-    public ByteLargeArray getAreas()
+    public UnsignedByteLargeArray getAreas()
     {
         return areas;
     }
