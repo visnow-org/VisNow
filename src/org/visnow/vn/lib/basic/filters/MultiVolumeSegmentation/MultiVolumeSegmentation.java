@@ -102,6 +102,7 @@ public class MultiVolumeSegmentation extends OutFieldVisualizationModule
             if (inField == null || pts == null || !(pts instanceof IrregularField))
                 return;
             inPts = (IrregularField) pts;
+            params.getRange().setContainerSchema(inField.getSchema());
             return;
         }
         outRegularField = inField.cloneShallow();

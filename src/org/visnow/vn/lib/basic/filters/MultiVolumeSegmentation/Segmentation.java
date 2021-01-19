@@ -72,7 +72,7 @@ public class Segmentation
     protected int[] offsets;
     protected ByteLargeArray inAreas;
     protected UnsignedByteLargeArray areas;
-    protected float thr;
+    protected float minv, maxv;
     protected UnsignedByteLargeArray data;
     protected Stack<long[]>[] queue = null;
     protected Stack<long[]> free = new Stack<>();
@@ -88,28 +88,17 @@ public class Segmentation
         inAreas = new ByteLargeArray(nData);
         areas = new UnsignedByteLargeArray(nData);
         data = new UnsignedByteLargeArray(nData);
-        thr = params.getThreshold();
         float[][] af = inField.getAffine();
         float[][] ia = inField.getInvAffine();
-        DataArray da = inField.getComponent(params.getComponent());
-        float minv = (float)da.getPreferredMinValue();
-        float dv = 255 / ((float)da.getPreferredMaxValue() - minv);
-        switch (da.getType()) {
-            case FIELD_DATA_BYTE:
-                data = da.getRawByteArray();
-                for (long i = 0; i < nData; i++)
-                    inAreas.setByte(i, data.getInt(i) < thr ? (byte)-1 : (byte)127);
-                break;
-            case FIELD_DATA_SHORT:
-            case FIELD_DATA_INT:
-            case FIELD_DATA_FLOAT:
-            case FIELD_DATA_DOUBLE:
-                LargeArray dd = da.getRawArray();
-                for (int i = 0; i < nData; i++) {
-                    inAreas.setByte(i, dd.getDouble(i) < thr ?  (byte)-1 : (byte)127);
-                    data.setByte(i, (byte) ((int) (dv * (dd.getDouble(i) - minv)) & 0xff));
-                }
-                break;
+        DataArray da = inField.getComponent(params.getRange().getComponentName());
+        minv = params.getRange().getComponentMin();
+        maxv   = params.getRange().getComponentMax();
+        float dv = 255 / (maxv - minv);
+        LargeArray dd = da.getRawArray();
+        for (int i = 0; i < nData; i++) {
+            double v = dd.getDouble(i);
+            inAreas.setByte(i, (v > maxv || v < minv ? (byte)127 : (byte)-1));
+            data.setByte(i, (byte) ((int) (dv * (dd.getDouble(i) - minv)) & 0xff));
         }
 
         float[] startCoords = inPts.getCurrentCoords() == null ? null : inPts.getCurrentCoords().getData();

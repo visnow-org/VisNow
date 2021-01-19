@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,13 +38,13 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.MultiVolumeSegmentation;
 
 import org.visnow.vn.engine.core.ParameterEgg;
 import org.visnow.vn.engine.core.ParameterType;
 import org.visnow.vn.engine.core.Parameters;
-
+import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -53,8 +53,8 @@ public class Params extends Parameters
 {
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Float>("threshold", ParameterType.dependent, 128.f),
-        new ParameterEgg<Integer>("component", ParameterType.dependent, 0)
+        new ParameterEgg<ComponentSubrange>("range", ParameterType.dependent, new ComponentSubrange()),
+        new ParameterEgg<Boolean>("run", ParameterType.dependent, false)
     };
 
     public Params()
@@ -62,23 +62,9 @@ public class Params extends Parameters
         super(eggs);
     }
 
-    public float getThreshold()
+    public ComponentSubrange getRange()
     {
-        return (Float) getValue("threshold");
+        return (ComponentSubrange)getValue("range");
     }
 
-    public void setThreshold(float threshold)
-    {
-        setValue("threshold", threshold);
-    }
-
-    public int getComponent()
-    {
-        return (Integer) getValue("component");
-    }
-
-    public void setComponent(int component)
-    {
-        setValue("component", component);
-    }
 }

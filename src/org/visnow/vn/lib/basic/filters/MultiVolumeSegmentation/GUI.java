@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.MultiVolumeSegmentation;
 
 public class GUI extends javax.swing.JPanel
@@ -54,6 +54,7 @@ public class GUI extends javax.swing.JPanel
     public void setParams(Params params)
     {
         this.params = params;
+        componentSubrangeUI.setComponentValue(params.getRange());
     }
 
     /**
@@ -72,27 +73,29 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        buttonGroup1 = new javax.swing.ButtonGroup();
         runButton = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
-        thrSlider = new org.visnow.vn.gui.widgets.FloatSlider();
+        componentSubrangeUI = new org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
 
         setMinimumSize(new java.awt.Dimension(180, 270));
         setPreferredSize(new java.awt.Dimension(220, 320));
         setLayout(new java.awt.GridBagLayout());
 
         runButton.setText("run");
-        runButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        runButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 runButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipadx = 310;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -107,37 +110,30 @@ public class GUI extends javax.swing.JPanel
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 247, Short.MAX_VALUE)
+            .addGap(0, 174, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
-
-        thrSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("segment above"));
-        thrSlider.setMax(255.0F);
-        thrSlider.setMinimumSize(new java.awt.Dimension(90, 65));
-        thrSlider.setPreferredSize(new java.awt.Dimension(200, 65));
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(thrSlider, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 0.5;
+        add(componentSubrangeUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void runButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_runButtonActionPerformed
     {//GEN-HEADEREND:event_runButtonActionPerformed
-        params.setThreshold(thrSlider.getVal());
         params.fireStateChanged();
     }//GEN-LAST:event_runButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.ButtonGroup buttonGroup1;
+    private org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI componentSubrangeUI;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JButton runButton;
-    private org.visnow.vn.gui.widgets.FloatSlider thrSlider;
     // End of variables declaration//GEN-END:variables
 
 }
