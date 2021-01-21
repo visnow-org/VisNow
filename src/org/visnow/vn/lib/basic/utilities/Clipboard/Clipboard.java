@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.utilities.Clipboard;
 
 import java.util.ArrayList;
@@ -46,6 +46,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
@@ -144,7 +145,7 @@ public class Clipboard extends OutFieldVisualizationModule
         computeUI.updateGUI(clonedParameterProxy);
     }
 
-    public static final void add(String name, Field field)
+    public static final void add(String name, Field field, boolean deepCopy)
     {
         int i = 0;
         String fieldname = name;
@@ -152,32 +153,58 @@ public class Clipboard extends OutFieldVisualizationModule
             i++;
             fieldname = name + "(" + Integer.toString(i) + ")";
         }
-        Field shallowCopy = field.cloneShallow();
-        shallowCopy.setName(fieldname);
-        clipboard.put(fieldname, shallowCopy);
+        Field copied = deepCopy ? field.cloneDeep() : field.cloneShallow();
+        copied.setName(fieldname);
+        clipboard.put(fieldname, copied);
         updateGUIs();
+    }
+
+    public static final void add(String name, Field field)
+    {
+       add(name, field, false);
+    }
+
+
+    public static final void add(String name, Object array, long[] dims, int vlen, boolean deepCopy)
+    {
+        if (dims == null || dims.length < 1 || dims.length > 3 || vlen < 1) {
+            throw new IllegalArgumentException("dims == null || dims.length < 1 || dims.length > 3 || vlen < 1");
+        }
+        RegularField field = new RegularField(dims);
+        if (array instanceof LargeArray) {
+            if (field.getNNodes() * vlen != ((LargeArray) array).length())
+                throw new IllegalArgumentException("dims, vector length and array length mismatch");
+
+            field.addComponent(DataArray.create(deepCopy ? ((LargeArray)array).clone() : array, vlen, name, "", null));
+        }
+        else
+            try {
+                field.addComponent(DataArray.create(array, vlen, name, "", null));
+            } catch (Exception e) {
+                throw new IllegalArgumentException("bad type of array (neither LargeArray nor java array) or dims, vector length and array length mismatch");
+            }
+        add(name, field);
+    }
+
+    public static final void add(String name, Object array, int[] dims, int vlen, boolean deepCopy)
+    {
+        if (dims == null || dims.length < 1 || dims.length > 3 || vlen < 1) {
+            throw new IllegalArgumentException("dims == null || dims.length < 1 || dims.length > 3 || vlen < 1");
+        }
+        long[] ldims = new long[dims.length];
+        for (int i = 0; i < ldims.length; i++)
+            ldims[i] = dims[i];
+        add(name, array, ldims, vlen, deepCopy);
     }
 
     public static final void add(String name, Object array, long[] dims, int vlen)
     {
-        if (dims == null || dims.length < 1 || dims.length > 3 || vlen < 1) {
-            throw new IllegalArgumentException("dims == null || dims.length < 1 || dims.length > 3 || vlen < 1");
-        }
-        RegularField field = new RegularField(dims);
-        DataArray da = DataArray.create(array, vlen, name, "", null);
-        field.addComponent(da);
-        add(name, field);
+        add(name, array, dims, vlen, false);
     }
-    
+
     public static final void add(String name, Object array, int[] dims, int vlen)
     {
-        if (dims == null || dims.length < 1 || dims.length > 3 || vlen < 1) {
-            throw new IllegalArgumentException("dims == null || dims.length < 1 || dims.length > 3 || vlen < 1");
-        }
-        RegularField field = new RegularField(dims);
-        DataArray da = DataArray.create(array, vlen, name, "", null);
-        field.addComponent(da);
-        add(name, field);
+        add(name, array, dims, vlen, false);
     }
 
     public static final void add(String name, Object array, int vlen)
@@ -217,7 +244,7 @@ public class Clipboard extends OutFieldVisualizationModule
     {
         add(name, array, dims, 1);
     }
-    
+
     public static final void add(String name, Object array, int[] dims)
     {
         add(name, array, dims, 1);
@@ -237,12 +264,12 @@ public class Clipboard extends OutFieldVisualizationModule
         outField = null;
         outRegularField = null;
         outIrregularField = null;
-        if (tmpField == null || tmpField.getNComponents() < 1) {            
+        if (tmpField == null || tmpField.getNComponents() < 1) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
         } else {
             if (p.get(CREATE_GEOMETRIES)) {
-                outField = tmpField;                
+                outField = tmpField;
             }
             if (tmpField instanceof RegularField) {
                 setOutputValue("outRegularField", new VNRegularField((RegularField) tmpField));

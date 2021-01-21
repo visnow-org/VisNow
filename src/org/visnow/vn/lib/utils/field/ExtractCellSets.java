@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field;
 
 import org.visnow.jscic.CellArray;
@@ -58,6 +58,11 @@ import org.visnow.jscic.TimeData;
 public class ExtractCellSets
 {
 
+    /**
+     * Reduces a given irregular field removing all unselected cell sets and discarding the nodes used in the unselected cell sets.
+     * @param in an irregular field to be reduced
+     * @return reduced field in - only selected cell sets and the nodes occuring in selected cell sets are retained
+     */
     public static IrregularField extractCellSets(IrregularField in)
     {
         boolean[] vpts = new boolean[(int) in.getNNodes()];
@@ -95,15 +100,15 @@ public class ExtractCellSets
             TimeData inTD = da.getTimeData();
             TimeData outTD = new TimeData(da.getType());
             for (int i = 0; i < inTD.getNSteps(); i++)
-                outTD.setValue(arrayCompact(inTD.getValue(inTD.getTime(i)), 
+                outTD.setValue(arrayCompact(inTD.getValue(inTD.getTime(i)),
                                             da.getVectorLength(), nOut, vpts), inTD.getTime(i));
             out.addComponent(DataArray.create(outTD, da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData()));
         }
-            
+
         for (CellSet s : in.getCellSets())
             if (s.isSelected()) {
                 CellSet outS = new CellSet(s.getName());
-                for (DataArray component : s.getComponents()) 
+                for (DataArray component : s.getComponents())
                     outS.addComponent(component.cloneShallow());
                 for (CellArray a : s.getCellArrays())
                     if (a != null) {
@@ -127,8 +132,8 @@ public class ExtractCellSets
             }
         return out;
     }
-    
-    public static LargeArray arrayCompact(LargeArray data, int vlen, int outLen, boolean[] v)
+
+    private static LargeArray arrayCompact(LargeArray data, int vlen, int outLen, boolean[] v)
     {
         long n = data.length() / vlen;
         if (n != v.length)

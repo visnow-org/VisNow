@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.ConnectedComponents;
 
 import org.jogamp.java3d.PickInfo;
@@ -77,29 +77,18 @@ public class ConnectedComponents extends OutFieldVisualizationModule
 
     public ConnectedComponents()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
-                    runQueue++;
-                    startAction();
-                } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
-                    startIfNotInQueue();
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                runQueue++;
+                startAction();
+            } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startIfNotInQueue();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-
-            @Override
-            public void run()
-            {
-                computeUI = new GUI();
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-                computeUI.setParameters(parameters);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
+            computeUI.setParameters(parameters);
         });
     }
 
@@ -166,7 +155,7 @@ public class ConnectedComponents extends OutFieldVisualizationModule
             if(irregularFieldGeometry.getField() == null)
                 irregularFieldGeometry.setField(midIrregularField);
             irregularFieldGeometry.updateCellSetData(n);
-            if (updateUI) 
+            if (updateUI)
                         presentationParams.setInField(midIrregularField);
         }
     }
@@ -234,7 +223,7 @@ public class ConnectedComponents extends OutFieldVisualizationModule
                             }
                         }
                     }
-                    
+
                 } else {
                     int totalSteps = 2;
                     progressAgent = getProgressAgent(totalSteps);

@@ -53,6 +53,7 @@ import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.UnsignedByteLargeArray;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
+import org.visnow.vn.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
  *
@@ -70,7 +71,7 @@ public class Segmentation
     protected int[] dims;
     protected long nData;
     protected int[] offsets;
-    protected ByteLargeArray inAreas;
+    protected ShortLargeArray inAreas;
     protected UnsignedByteLargeArray areas;
     protected float minv, maxv;
     protected UnsignedByteLargeArray data;
@@ -85,22 +86,20 @@ public class Segmentation
         this.inPts = inPts;
         dims = inField.getDims();
         nData = inField.getNNodes();
-        inAreas = new ByteLargeArray(nData);
+        inAreas = new ShortLargeArray(nData);
         areas = new UnsignedByteLargeArray(nData);
         data = new UnsignedByteLargeArray(nData);
         float[][] af = inField.getAffine();
         float[][] ia = inField.getInvAffine();
-        DataArray da = inField.getComponent(params.getRange().getComponentName());
-        minv = params.getRange().getComponentMin();
-        maxv   = params.getRange().getComponentMax();
+        minv = params.getRange().getLow();
+        maxv = params.getRange().getUp();
         float dv = 255 / (maxv - minv);
-        LargeArray dd = da.getRawArray();
+        LargeArray dd = inField.getComponent(params.getRange().getComponentName()).getRawArray();
         for (int i = 0; i < nData; i++) {
             double v = dd.getDouble(i);
-            inAreas.setByte(i, (v > maxv || v < minv ? (byte)127 : (byte)-1));
+            inAreas.setShort(i, v > maxv || v < minv ? Short.MIN_VALUE : Short.MAX_VALUE);
             data.setByte(i, (byte) ((int) (dv * (dd.getDouble(i) - minv)) & 0xff));
         }
-
         float[] startCoords = inPts.getCurrentCoords() == null ? null : inPts.getCurrentCoords().getData();
         float[] x = new float[3];
         float[] y = new float[3];
@@ -130,17 +129,17 @@ public class Segmentation
                             ix[2] <= 0 || ix[2] >= dims[2] - 1)
                             continue;
                         long m = ((long)dims[1] * ix[2] + ix[1]) * dims[0] + ix[0];
-                        if (inAreas.get(m) == 127)
+                        if (inAreas.get(m) == Short.MAX_VALUE)
                             inAreas.set(m, (byte)(iset + 1));
                         for (int i = 0; i < off.length; i++)
-                            if (inAreas.get(m + off[i]) == 127)
+                            if (inAreas.get(m + off[i]) == Short.MAX_VALUE)
                                 inAreas.set(m + off[i], (byte) (iset + 1));
                     }
                 }
         }
     }
 
-    protected void extendMargins()
+    protected void clearMargins()
     {
         if (inAreas == null)
             return;
@@ -149,20 +148,20 @@ public class Segmentation
         l = dims[0] * dims[1];
         m = dims[0] * dims[1] * dims[2];
         for (i = 0; i < l; i++) {
-            inAreas.setByte(i, (byte)-1);
-            inAreas.setByte(i + k, (byte)-1);
+            inAreas.setShort(i, Short.MIN_VALUE);
+            inAreas.setShort(i + k, Short.MIN_VALUE);
         }
         k = dims[0] * (dims[1] - 1);
         for (i = 0; i < m; i += l)
             for (j = 0; j < dims[0]; j++) {
-                inAreas.setByte(i + j, (byte)-1);
-                inAreas.setByte(i + j + k, (byte)-1);
+                inAreas.setShort(i + j, Short.MIN_VALUE);
+                inAreas.setShort(i + j + k, Short.MIN_VALUE);
             }
         k = dims[0] - 1;
         for (i = 0; i < m; i += l)
             for (j = 0; j < l; j += dims[0]) {
-                inAreas.setByte(i + j, (byte)-1);
-                inAreas.setByte(i + j + k, (byte)-1);
+                inAreas.setShort(i + j, Short.MIN_VALUE);
+                inAreas.setShort(i + j + k, Short.MIN_VALUE);
             }
     }
 
@@ -170,7 +169,7 @@ public class Segmentation
     public void compute()
     {
         short cd, d;
-        outd = new ShortLargeArray(nData);
+        outd = new ShortLargeArray(nData, Short.MAX_VALUE);
         long[] qSegment;
         long[] qSeg = null;
         short tollerance = Short.MAX_VALUE;
@@ -178,15 +177,13 @@ public class Segmentation
         queue = new Stack[tollerance];
         for (int i = 0; i < tollerance; i++)
             queue[i] = new Stack<long[]>();
-        for (long i = 0; i < nData; i++)
-            outd.setShort(i, tollerance);
         //set outd to 0 on boundary
-        extendMargins();
+        clearMargins();
         qSegment = new long[SEGLEN];
         //initializing queue to selected points and setting seed values at selected points
         int iSeg = 0;
         for (long k = 0; k < inAreas.length(); k++) {
-            if (inAreas.getByte(k) < 0 || inAreas.getByte(k) == 127)
+            if (inAreas.getShort(k) < 0 || inAreas.getShort(k) == Short.MAX_VALUE)
                 continue;
             outd.setShort(k, (short)0);
             if (iSeg % SEGLEN == 0) {
@@ -215,7 +212,7 @@ public class Segmentation
                         int dl = (0xFF & data.get(n + of)) - (0xFF & data.get(n));
                         int l = cd + dl * dl;
                         if (l < d) {
-                            outd.set(n + of, (short)l);
+                            outd.setShort(n + of, (short)l);
                             inAreas.set(n + of, inAreas.get(n));
                             if (l == i && qSegment[SEGLEN - 1] == -1)
                                 qSeg = qSegment;
@@ -244,19 +241,15 @@ public class Segmentation
                 free.push(qSegment);
             }
         }
+
         free.clear();
         for (long i = 0; i < areas.length(); i++)
             if (inAreas.get(i) < 0)
                 areas.setByte(i, (byte)0);
-            else if (inAreas.get(i) == 127)
+            else if (inAreas.get(i) == Short.MAX_VALUE)
                 areas.setByte(i, (byte)1);
             else
                 areas.setByte(i,  (byte)(inAreas.get(i) + 2));
-    }
-
-    public UnsignedByteLargeArray getBd()
-    {
-        return data;
     }
 
     public UnsignedByteLargeArray getAreas()
@@ -265,6 +258,11 @@ public class Segmentation
     }
 
     private transient FloatValueModificationListener statusListener = null;
+
+    public void clearListener()
+    {
+        statusListener = null;
+    }
 
     public void addFloatValueModificationListener(FloatValueModificationListener listener)
     {

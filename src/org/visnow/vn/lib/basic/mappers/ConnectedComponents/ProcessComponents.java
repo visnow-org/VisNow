@@ -42,6 +42,7 @@
 package org.visnow.vn.lib.basic.mappers.ConnectedComponents;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
@@ -264,8 +265,7 @@ public class ProcessComponents
         }
 
         int[] componentNumber = new int[(int) inField.getNNodes()];
-        for (int i = 0; i < componentNumber.length; i++)
-            componentNumber[i] = 0;
+        Arrays.fill(componentNumber, 0);
         for (int i = 0; i < outField.getNCellSets(); i++) {
             CellSet cs = outField.getCellSet(i);
             for (int j = 0; j < cs.getBoundaryCellArrays().length; j++) {
@@ -273,7 +273,7 @@ public class ProcessComponents
                 if (cArr != null && cArr.getNodes() != null) {
                     int[] cN = cArr.getNodes();
                     for (int k = 0; k < cN.length; k++)
-                        componentNumber[cN[k]] = i;
+                        componentNumber[cN[k]] = i + 1;
                 }
             }
             for (int j = 0; j < cs.getCellArrays().length; j++) {
@@ -281,11 +281,11 @@ public class ProcessComponents
                 if (cArr != null && cArr.getNodes() != null) {
                     int[] cN = cArr.getNodes();
                     for (int k = 0; k < cN.length; k++)
-                        componentNumber[cN[k]] = i;
+                        componentNumber[cN[k]] = i + 1;
                 }
             }
         }
-        outField.addComponent(DataArray.create(componentNumber, 1, "component index").preferredRanges(0, nSeparateComponents, 0, nSeparateComponents));
+        outField.addComponent(DataArray.create(componentNumber, 1, "component index").preferredRanges(1, nSeparateComponents, 1, nSeparateComponents));
         for (int i = 0; i < inField.getNComponents(); i++)
             outField.addComponent(inField.getComponent(i).cloneShallow());
 
