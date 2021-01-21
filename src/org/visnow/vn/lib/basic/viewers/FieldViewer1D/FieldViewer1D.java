@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.FieldViewer1D;
 
 import java.awt.Component;
@@ -94,15 +93,17 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
     {
         this.charts = new ArrayList<>();
         this.currentConnectedComponents = new HashMap<>();
-        
-        parameters.addParameterChangelistener(new ParameterChangeListener() {
+
+        parameters.addParameterChangelistener(new ParameterChangeListener()
+        {
 
             @Override
-            public void parameterChanged(String name) {
-                if(name.equals(DATA_SET.getName())){
+            public void parameterChanged(String name)
+            {
+                if (name.equals(DATA_SET.getName())) {
                     dataSetChanged = true;
                     startAction();
-                }else{
+                } else {
                     dataSetChanged = false;
                 }
             }
@@ -144,8 +145,9 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
         });
 
     }
-    
-    private FieldViewer1D getInstance(){
+
+    private FieldViewer1D getInstance()
+    {
         return this;
     }
 
@@ -155,58 +157,62 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
     public void onActive()
     {
         Parameters p = parameters.getReadOnlyClone();
-        
-        if(dataSetChanged){
+
+        if (dataSetChanged) {
 
             XYSeriesCollection seriesCollection = p.get(DATA_SET);
             Map<String, String> legendLabelsMap = parameters.get(LEGEND_LABELS_MAP);
-            
+
             for (ExtendedChart chart : charts) {
                 chart.setDataSet(seriesCollection);
                 chart.setLegendLabelsMap(legendLabelsMap);
                 chart.update();
             }
             dataSetChanged = false;
-        }else{
+        } else {
             Inputs moduleInputs = getInputs();
             Iterator it = moduleInputs.iterator();
-            
-            if(it.hasNext()){
-                
+
+            if (it.hasNext()) {
+
                 currentConnectedComponents = new HashMap<>();
                 XYSeriesCollection seriesCollection = new XYSeriesCollection();
                 Map<String, String> legendLabelsMap = new HashMap<>();
-                List<Link> links = ((Input)it.next()).getLinks();
+                List<Link> links = ((Input) it.next()).getLinks();
                 for (Link link : links) {
                     String moduleName = link.getName().getOutputModule();
-                    VNRegularField field = (VNRegularField)link.getOutput().getData().getValue();
-                    
-                    if(field != null){
+                    VNRegularField field = (VNRegularField) link.getOutput().getData().getValue();
 
-                    RegularField inFld;
-                    DataArray da; 
+                    if (field != null) {
 
-                    inFld = ((VNRegularField)field).getField();
+                        RegularField inFld;
+                        DataArray da;
+
+                        inFld = ((VNRegularField) field).getField();
 
                         for (int i = 0; i < inFld.getNComponents(); i++) {
                             da = inFld.getComponent(i);
-                            if(da.isNumeric() && da.getVectorLength() == 1){
+                            if (da.isNumeric() && da.getVectorLength() == 1) {
                                 String name = da.getName();
-                                String legendName = da.getUserData(0);
+                                String[] userData = da.getUserData();
+                                String legendName = "";
+                                if (userData != null && userData.length >= 2 && userData[0].equals("description")) {
+                                    legendName = userData[1];
+                                }
 
-                                try{
+                                try {
                                     int j = 2;
                                     String temp_name = name;
-                                    while(true){
+                                    while (true) {
                                         XYSeries series = seriesCollection.getSeries(name);
                                         name = temp_name + j;
                                         j++;
                                     }
-                                }catch(UnknownKeyException ex){
+                                } catch (UnknownKeyException ex) {
                                     seriesCollection.addSeries(Core.createSeries(da, inFld, name));
                                     legendLabelsMap.put(name, legendName);
-                                    currentConnectedComponents.put(da.getName() +"&"+ moduleName, name);
-                                }                  
+                                    currentConnectedComponents.put(da.getName() + "&" + moduleName, name);
+                                }
                             }
                         }
                     }
@@ -215,7 +221,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
             }
         }
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -224,22 +230,25 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
             new Parameter<>(LEGEND_LABELS_MAP, new HashMap())
         };
     }
-    
-    private void setDataSet(XYSeriesCollection seriesCollection){
+
+    private void setDataSet(XYSeriesCollection seriesCollection)
+    {
         parameters.set(DATA_SET, seriesCollection);
     }
-    
-    private void setLegendLabelsMap(Map<String, String> legendLabelsMap){
+
+    private void setLegendLabelsMap(Map<String, String> legendLabelsMap)
+    {
         parameters.set(LEGEND_LABELS_MAP, legendLabelsMap);
     }
-    
+
     @Override
-    public void onInputAttach(LinkFace link) {
-        
-        VNRegularField field = (VNRegularField)link.getOutput().getData().getValue();
+    public void onInputAttach(LinkFace link)
+    {
+
+        VNRegularField field = (VNRegularField) link.getOutput().getData().getValue();
         String moduleName = link.getOutput().getModuleBox().getName();
-        
-        if(field == null)
+
+        if (field == null)
             return;
 
         RegularField inFld;
@@ -248,56 +257,60 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
         XYSeriesCollection seriesCollection = parameters.get(DATA_SET);
         Map<String, String> legendLabelsMap = parameters.get(LEGEND_LABELS_MAP);
 
-        inFld = ((VNRegularField)field).getField();
-           
-            for (int i = 0; i < inFld.getNComponents(); i++) {
-                da = inFld.getComponent(i);
-                if(da.isNumeric() && da.getVectorLength() == 1){
-                    String name = da.getName();
-                    String legendName = da.getUserData(0);
-                    try{
-                        int j = 2;
-                        String temp_name = name;
-                        while(true){
-                            XYSeries series = seriesCollection.getSeries(name);
-                            name = temp_name + j;
-                            j++;
-                        }
-                    }catch(UnknownKeyException ex){
-                        seriesCollection.addSeries(Core.createSeries(da, inFld, name));
-                        legendLabelsMap.put(name, legendName);
-                        currentConnectedComponents.put(da.getName() +"&"+ moduleName, name);
-                        daAdded = true;
-                    }                  
+        inFld = ((VNRegularField) field).getField();
+
+        for (int i = 0; i < inFld.getNComponents(); i++) {
+            da = inFld.getComponent(i);
+            if (da.isNumeric() && da.getVectorLength() == 1) {
+                String name = da.getName();
+                String[] userData = da.getUserData();
+                String legendName = "";
+                if (userData != null && userData.length >= 2 && userData[0].equals("description")) {
+                    legendName = userData[1];
+                }
+                try {
+                    int j = 2;
+                    String temp_name = name;
+                    while (true) {
+                        XYSeries series = seriesCollection.getSeries(name);
+                        name = temp_name + j;
+                        j++;
+                    }
+                } catch (UnknownKeyException ex) {
+                    seriesCollection.addSeries(Core.createSeries(da, inFld, name));
+                    legendLabelsMap.put(name, legendName);
+                    currentConnectedComponents.put(da.getName() + "&" + moduleName, name);
+                    daAdded = true;
                 }
             }
-        if(daAdded){
+        }
+        if (daAdded) {
             setDataSet(seriesCollection);
             setLegendLabelsMap(legendLabelsMap);
         }
     }
 
     @Override
-    public void onInputDetach(LinkFace link) {
-        
+    public void onInputDetach(LinkFace link)
+    {
+
         String moduleName = link.getOutput().getModuleBox().getName();
         HashMap<String, String> newCurrentConnectedComponents = new HashMap<>();
 
         for (Map.Entry entry : currentConnectedComponents.entrySet()) {
-            if(((String)entry.getKey()).split("&")[1].equals(moduleName)){
-                XYSeries seriesToBeRemoved = parameters.get(DATA_SET).getSeries((Comparable)entry.getValue());
+            if (((String) entry.getKey()).split("&")[1].equals(moduleName)) {
+                XYSeries seriesToBeRemoved = parameters.get(DATA_SET).getSeries((Comparable) entry.getValue());
                 parameters.get(DATA_SET).removeSeries(seriesToBeRemoved);
-            }else{
-                newCurrentConnectedComponents.put((String)entry.getKey(), (String)entry.getValue());
+            } else {
+                newCurrentConnectedComponents.put((String) entry.getKey(), (String) entry.getValue());
             }
         }
 
-        if(newCurrentConnectedComponents.size()!=currentConnectedComponents.size()){
+        if (newCurrentConnectedComponents.size() != currentConnectedComponents.size()) {
             currentConnectedComponents = newCurrentConnectedComponents;
             parameters.fireParameterChanged(DATA_SET.getName());
         }
     }
-    
 
     @Override
     public void removeChart(Component comp)
@@ -314,18 +327,19 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
         chartPanel.addRemoveChartListener(this);
         ChartData data = new ChartData();
         ExtendedChart chart = new ExtendedChart(data, chartPanel);
-        
+
         Parameters p = parameters.getReadOnlyClone();
         chart.setDataSet(p.get(DATA_SET));
         chart.setLegendLabelsMap(p.get(LEGEND_LABELS_MAP));
         chart.update();
-        
+
         charts.add(chart);
         frame.addChartToDisplay(chartPanel);
         showLastComponentManagerContainer();
     }
-    
-    private void showLastComponentManagerContainer(){
+
+    private void showLastComponentManagerContainer()
+    {
         boolean show;
         for (int i = 0; i < charts.size(); i++) {
             show = (i == (charts.size() - 1));
@@ -357,7 +371,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
         }
 
     }
-    
+
     @Override
     public void onInitFinished()
     {
@@ -377,10 +391,9 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
     }
 
     @Override
-    public void onDelete() {
+    public void onDelete()
+    {
         frame.dispose();
     }
-    
-    
 
 }
