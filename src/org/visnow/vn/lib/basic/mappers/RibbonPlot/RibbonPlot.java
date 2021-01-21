@@ -54,7 +54,6 @@ import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.events.ColorEvent;
 import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
 import static org.visnow.vn.lib.basic.mappers.RibbonPlot.RibbonPlotShared.*;
@@ -79,29 +78,23 @@ public class RibbonPlot extends AbstractGraph3D
     {
         outObj.setName("ribbon plot");
         renderingParams.setDisplayMode(RenderingParams.SURFACE | RenderingParams.SEGMENT_CELLS);
-        parameters.addParameterChangelistener(new ParameterChangeListener() {
-            @Override
-            public void parameterChanged(String name)
-            {
-                axis   = parameters.get(DIRECTION);
-                ribbon = parameters.get(RIBBON);
-                if (irregularFieldGeometry != null) {
-                    if (name.equals(SCALE_STRING) && parameters.get(ADJUSTING)) {
-                        updateCoords();
-                        irregularFieldGeometry.updateCoords();
-                    } else {
-                        updateCells();
-                        prepareOutputGeometry();
-                        show();
-                    }
+        parameters.addParameterChangelistener((String name) -> {
+            axis   = parameters.get(DIRECTION);
+            ribbon = parameters.get(RIBBON);
+            if (irregularFieldGeometry != null) {
+                if (name.equals(SCALE_STRING) && parameters.get(ADJUSTING)) {
+                    updateCoords();
+                    irregularFieldGeometry.updateCoords();
+                } else {
+                    updateCells();
+                    prepareOutputGeometry();
+                    show();
                 }
             }
         });
         backGroundColorListener = (ColorEvent e) -> {
             renderingParams.setColor(e.getSelectedColor());
-            float[] clr = new float[4];
-            e.getSelectedColor().getComponents(clr);
-            Color3f bgrC = new Color3f(clr);
+            Color3f bgrC = e.getSelectedColor3f();
             renderingParams.setAmbientColor(bgrC);
             renderingParams.setDiffuseColor(bgrC);
         };

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.awt.Color;
@@ -69,6 +69,7 @@ import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
+import org.visnow.vn.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -1075,6 +1076,8 @@ public class CellSetGeometry extends OpenBranchGroup
                 appearance.setTexture(texture);
             else
                 appearance.setTexture(null);
+    System.out.println("" + lineAppearance);
+    VisNowCallTrace.trace();
             lineShape.setAppearance(lineAppearance);
             frameShape.setAppearance(lineAppearance);
             pointShape.setAppearance(lineAppearance);
@@ -1123,7 +1126,7 @@ public class CellSetGeometry extends OpenBranchGroup
             structureChanged = false;
         }
         updateCoords();
-        
+
         if (isPicked && params.getPickIndicator() == PresentationParams.BOX_PICK_INDICATOR ||
                        (params.getRenderingParams().getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0) {
             updateExtents();
@@ -1144,7 +1147,7 @@ public class CellSetGeometry extends OpenBranchGroup
                     }
             boxArr.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
             boxArr.setCoordinates(0, boxVerts);
-           
+
             frameShape.addGeometry(boxArr);
         }
         switch (colorMode) {

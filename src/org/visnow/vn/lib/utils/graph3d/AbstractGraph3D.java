@@ -68,6 +68,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     public static OutputEgg[] outputEggs = null;
     protected Field inField;
     protected DataArray plotDataArray;
+    protected boolean newOutFieldStructure = true;
 
     protected float scale, base;
     protected float phMin, phMax;
@@ -84,15 +85,24 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     public AbstractGraph3D()
     {
         parameters.addParameterChangelistener((String name) -> {
-            if (parameters.get(ADJUSTING)) {
-                updateCoords();
-                if (outField instanceof RegularField)
-                   regularFieldGeometry.updateCoords();
+            switch (name) {
+            case SCALE_STRING:
+                newOutFieldStructure = false;
+                if (parameters.get(ADJUSTING)) {
+                    updateCoords();
+                    if (outField instanceof RegularField)
+                       regularFieldGeometry.updateCoords();
+                    else
+                       irregularFieldGeometry.updateCoords();
+                }
                 else
-                   irregularFieldGeometry.updateCoords();
-            }
-            else
+                    startAction();
+                break;
+            default:
+                newOutFieldStructure = false;
                 startAction();
+                break;
+            }
         });
         parameters.get(COMPONENT).addChangeListener((e) -> {
             startAction();
@@ -246,7 +256,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         outField.setCurrentCoords(new FloatLargeArray(outCoords));
         updateOutBox();
         setOutputValue("outField", new VNRegularField(outBox));
-        if (newFieldStructure)
+        if (newOutFieldStructure)
             prepareOutputGeometry();
         outObj.setExtents(extents);
         updateRenderingParams();
