@@ -1,17 +1,14 @@
-# This template uses jdk8 for verifying and deploying images
-image: openjdk:8
+image: $CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest
 
 
-
-build-code:jdk8:
+build:
     stage: build
-    before_script:
-        - echo "Hello VisNow before_script"
-        - java -version
-        - apt-get install ant
     script:
         - echo "Hello VisNow script"
+        - mvn -version
         - ant -version
+        - pwd
+        - ls -la
     only:
         - gitlabci-test
     
