@@ -1,0 +1,12 @@
+# This template uses jdk8 for verifying and deploying images
+image: maven:3.3.9-jdk-8
+
+
+build-code:jdk8:
+    stage: build
+    script:
+        - echo "Hello VisNow build world!"
+        - ant -version
+    only:
+        - gitlabci-test
+    
