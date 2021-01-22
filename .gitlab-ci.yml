@@ -1,5 +1,4 @@
-image: $CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest
-
+image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest"
 
 build:
     stage: build
