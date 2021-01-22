@@ -1,5 +1,5 @@
 # This template uses jdk8 for verifying and deploying images
-image: ubuntu:20.04
+image: openjdk:8
 
 
 
@@ -7,10 +7,10 @@ build-code:jdk8:
     stage: build
     before_script:
         - echo "Hello VisNow before_script"
-        - sudo apt-get install openjdk-8-jdk
+        - java -version
         - sudo apt-get install ant
     script:
-        - echo "Hello VisNow build world!"
+        - echo "Hello VisNow script"
         - ant -version
     only:
         - gitlabci-test
