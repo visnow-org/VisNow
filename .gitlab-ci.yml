@@ -6,7 +6,7 @@ image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:la
 # Cache downloaded maven dependencies and plugins between builds.
 cache:
   paths:
-    - .m2/repository
+    - ~/.m2/repository
 
 build:
     stage: build
@@ -15,13 +15,13 @@ build:
         - ant -version
         - pwd
         - ls -la
-        - cd deploy
         - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
         - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
-        - mkdir -p ../../JSciC/target
-        - cp ./deps/JSciC* ../../JSciC/target/
-        - cd ..
+        - mkdir -p ../JSciC/target
+        - cp ./deps/JSciC* ../JSciC/target/
+        - ls ../JSciC/target/
         - ant jar -v
+        - ls dist
     only:
         - gitlabci-test
     
