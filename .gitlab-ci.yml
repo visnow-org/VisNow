@@ -1,13 +1,5 @@
 variables:
-    DOCKER_AUTH_CONFIG: 
-    {
-        "auths": {
-                "registry.gitlab.com": {
-                    "auth": "${REGISTRY_AUTH}"
-                }
-        }
-    }
-
+    DOCKER_AUTH_CONFIG: "{\"auths\": {\"registry.gitlab.com\": {\"auth\": \"${REGISTRY_AUTH}\"}}}"
 
 image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest"
 
