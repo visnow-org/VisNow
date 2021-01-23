@@ -1,4 +1,15 @@
-image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-imagebuilder:latest"
+variables:
+    DOCKER_AUTH_CONFIG: 
+    {
+        "auths": {
+                "registry.gitlab.com": {
+                    "auth": "${REGISTRY_AUTH}"
+                }
+        }
+    }
+
+
+image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest"
 
 build:
     stage: build
@@ -8,6 +19,8 @@ build:
         - ant -version
         - pwd
         - ls -la
+        - cd deploy
+        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
     only:
         - gitlabci-test
     
