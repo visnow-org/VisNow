@@ -22,6 +22,11 @@ build:
         - ls ../JSciC/target/
         - ant jar -v
         - ls dist
+        - /root/installbuilder/bin/builder build ./visnow.xml linux-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
+        - /root/installbuilder/bin/builder build ./visnow.xml windows --verbose --license /root/installbuilder/license/license_visnow_org.xml
+        - /root/installbuilder/bin/builder build ./visnow.xml osx --verbose --license /root/installbuilder/license/license_visnow_org.xml
+        - ls dist
+        - ls dist/installers
     only:
         - gitlabci-test
     
