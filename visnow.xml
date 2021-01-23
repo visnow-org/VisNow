@@ -133,8 +133,8 @@
                 </readFile>
                 <globalVariables names="${ts}"/>
                 <setInstallerVariable name="timestamp" value="${ts}"/>
-                <setInstallerVariable name="jrepath" value="/root/installbuilder/jres"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-- keep value /root/installbuilder/jres for gitlab-ci >
-                <setInstallerVariable name="jreversion" value="jre1.8.0_252"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-- keep value jre1.8.0_252 for gitlab-ci> 
+                <setInstallerVariable name="jrepath" value="/root/installbuilder/jres"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value /root/installbuilder/jres for gitlab-ci -->
+                <setInstallerVariable name="jreversion" value="jre1.8.0_252"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value jre1.8.0_252 for gitlab-ci --> 
 
             </actionList>
         </actionGroup>
