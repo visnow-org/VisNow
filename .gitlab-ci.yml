@@ -25,8 +25,10 @@ build:
         - /root/installbuilder/bin/builder build ./visnow.xml linux-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
         - /root/installbuilder/bin/builder build ./visnow.xml windows --verbose --license /root/installbuilder/license/license_visnow_org.xml
         - /root/installbuilder/bin/builder build ./visnow.xml osx --verbose --license /root/installbuilder/license/license_visnow_org.xml
-        - ls dist
-        - ls dist/installers
+        - ls installers
+        - ftp-upload -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.run
+        - ftp-upload -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.exe
+        - ftp-upload -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.dmg
     only:
         - gitlabci-test
     
