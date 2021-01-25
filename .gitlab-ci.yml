@@ -6,9 +6,14 @@ image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:la
 # Cache downloaded maven dependencies and plugins between builds.
 cache:
   paths:
-    - ~/.m2/repository
+    - /root/.m2/repository
+    
+stages:
+  - build
+  - pack
+  - deploy
 
-build:
+build-visnow:
     stage: build
     script:
         - mvn -version
@@ -17,23 +22,46 @@ build:
         - ls -la
         - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
         - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
-        - ls -la /root
         - mkdir -p ../JSciC/target
         - cp ./deps/JSciC* ../JSciC/target/
         - ls ../JSciC/target/
         - ant jar -v
         - ls dist
+    artifacts:
+        paths:
+            - dist/ 
+        expire_in: 1 day
+    only:
+        - gitlabci-test
+ 
+       
+pack-installers:
+    stage: pack
+    script:
+        - ls -la
+        - ls -la ./dist
         - /root/installbuilder/bin/builder build ./visnow.xml linux-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
         - /root/installbuilder/bin/builder build ./visnow.xml windows-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
         - /root/installbuilder/bin/builder build ./visnow.xml osx --verbose --license /root/installbuilder/license/license_visnow_org.xml
         - ls installers
         - rm -rf installers/VisNow-*-installer.app
+    artifacts:
+        paths:
+            - installers/VisNow-*-installer.run
+            - installers/VisNow-*-installer.exe
+            - installers/VisNow-*-installer.dmg
+    only:
+        - gitlabci-test
+
+
+ftp-deploy:
+    stage: deploy
+    script:   
+        - ls -la
+        - ls -la ./installers        
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.run
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.exe
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.dmg
-    artifacts:
-        paths:
-            - installers/*
     only:
         - gitlabci-test
     
