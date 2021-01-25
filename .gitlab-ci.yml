@@ -30,6 +30,7 @@ build-visnow:
     artifacts:
         paths:
             - dist/ 
+            - build/
         expire_in: 1 day
     only:
         - gitlabci-test
