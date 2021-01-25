@@ -27,11 +27,12 @@ build-visnow:
         - ls ../JSciC/target/
         - ant jar -v
         - ls dist
+        - ls -la /root
     artifacts:
         paths:
             - dist/ 
             - build/
-        expire_in: 1 day
+        expire_in: 1 hour
     only:
         - gitlabci-test
  
