@@ -28,6 +28,7 @@ build-visnow:
         - ant jar -v
         - ls dist
         - ls -la /root
+        - ls -la /root/.m2
     artifacts:
         paths:
             - dist/ 
