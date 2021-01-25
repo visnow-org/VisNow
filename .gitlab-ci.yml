@@ -36,32 +36,77 @@ build-visnow:
         - gitlabci-test
  
        
-pack-installers:
+pack-installers-linux:
     stage: pack
     script:
         - ls -la
         - ls -la ./dist
         - /root/installbuilder/bin/builder build ./visnow.xml linux-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
+        - ls installers
+    artifacts:
+        paths:
+            - installers/VisNow-*-installer.run
+    only:
+        - gitlabci-test
+
+
+pack-installers-windows:
+    stage: pack
+    script:
+        - ls -la
+        - ls -la ./dist
         - /root/installbuilder/bin/builder build ./visnow.xml windows-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
+        - ls installers
+    artifacts:
+        paths:
+            - installers/VisNow-*-installer.exe
+    only:
+        - gitlabci-test
+
+
+pack-installers-macos:
+    stage: pack
+    script:
+        - ls -la
+        - ls -la ./dist
         - /root/installbuilder/bin/builder build ./visnow.xml osx --verbose --license /root/installbuilder/license/license_visnow_org.xml
         - ls installers
         - rm -rf installers/VisNow-*-installer.app
     artifacts:
         paths:
-            - installers/VisNow-*-installer.run
-            - installers/VisNow-*-installer.exe
             - installers/VisNow-*-installer.dmg
     only:
         - gitlabci-test
 
 
-ftp-deploy:
+ftp-deploy-linux:
     stage: deploy
+    needs: [pack-installers-linux]
     script:   
         - ls -la
         - ls -la ./installers        
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.run
+    only:
+        - gitlabci-test
+
+
+ftp-deploy-windows:
+    stage: deploy
+    needs: [pack-installers-windows]    
+    script:   
+        - ls -la
+        - ls -la ./installers        
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.exe
+    only:
+        - gitlabci-test
+
+    
+ftp-deploy-macos:
+    stage: deploy
+    needs: [pack-installers-macos]    
+    script:   
+        - ls -la
+        - ls -la ./installers        
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.dmg
     only:
         - gitlabci-test
