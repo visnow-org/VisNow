@@ -108,8 +108,8 @@
             </folderList>
             <startMenuShortcutList>
                 <startMenuShortcut>
-                    <comment>Uninstall ${product_shortname}-${product_version}</comment>
-                    <name>Uninstall ${product_shortname}-${product_version}</name>
+                    <comment>Uninstall ${product_shortname}-${product_version}-${timestamp}</comment> 
+                    <name>Uninstall ${product_shortname}-${product_version}-${timestamp}</name>
                     <runAsAdmin>0</runAsAdmin>
                     <runInTerminal>0</runInTerminal>
                     <windowsExec>${installdir}/${uninstallerName}.${platform_exec_suffix}</windowsExec>
@@ -177,7 +177,7 @@
         <actionGroup progressText="Run ${product_shortname} now">
             <actionList>
                 <runProgram>
-                    <program>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</program>
+                    <program>${installdir}/${product_shortname}-${product_version}-${timestamp}.${platform_exec_suffix}</program>
                     <programArguments>&amp;</programArguments>
 
                     <!-- Use long filename -->
@@ -191,7 +191,7 @@
         <actionGroup progressText="Run ${product_shortname} now">
             <actionList>
                 <runProgram>
-                    <program>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</program>
+                    <program>${installdir}/${product_shortname}-${product_version}-${timestamp}.${platform_exec_suffix}</program>
                     <programArguments>&amp;</programArguments>
                 </runProgram>
             </actionList>
@@ -203,7 +203,7 @@
             <actionList>
                 <runProgram>
                     <program>open</program>
-                    <programArguments>-W "${installdir}/${product_shortname}-${product_version}.app"</programArguments>
+                    <programArguments>-W "${installdir}/${product_shortname}-${product_version}-${timestamp}.app"</programArguments>
                 </runProgram>
             </actionList>
             <ruleList>
@@ -214,13 +214,13 @@
     <postInstallationActionList>
         <associateWindowsFileExtension>
             <extensions>.vnf .vns .vna</extensions>
-            <progID>/${product_shortname}.${product_version}</progID>
+            <progID>/${product_shortname}-${product_version}-${timestamp}</progID>
             <icon>${installdir}/icons/vn.ico</icon>
             <mimeType>application/visnow</mimeType>
             <commandList>
                 <command>
                     <verb>Open</verb>
-                    <runProgram>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</runProgram>
+                    <runProgram>${installdir}/${product_shortname}-${product_version}-${timestamp}.${platform_exec_suffix}</runProgram>
                     <runProgramArguments>"%1"</runProgramArguments>
                 </command>
             </commandList>
@@ -248,16 +248,16 @@
                     <path>~/.local/share/applications</path>
                 </createDirectory>
                 <writeFile>
-                    <path>~/.local/share/applications/${product_shortname}-${product_version}.desktop</path>
+                    <path>~/.local/share/applications/${product_shortname}-${product_version}-${timestamp}.desktop</path>
                     <encoding>utf-8</encoding>
                     <text>[Desktop Entry]
 Version=1.0
 Encoding=UTF-8
 GenericName=
-Name=${product_shortname}-${product_version}
-Comment=This starts ${product_shortname}-${product_version}
+Name=${product_shortname}-${product_version}-${timestamp}
+Comment=This starts ${product_shortname}-${product_version}-${timestamp}
 Path=${installdir}
-Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
+Exec=${installdir}/${product_shortname}-${product_version}-${timestamp}.${platform_exec_suffix}
 Icon=${installdir}/icons/vn.png
 Terminal=false
 Type=Application
@@ -356,7 +356,7 @@ MimeType=application/visnow
             <description>Installer.Parameter.installdir.description</description>
             <explanation>Installer.Parameter.installdir.explanation</explanation>
             <value></value>
-            <default>${platform_install_prefix}/${product_shortname}-${product_version}</default>
+            <default>${platform_install_prefix}/${product_shortname}-${product_version}-${timestamp}</default>
             <allowEmptyValue>0</allowEmptyValue>
             <ask>yes</ask>
             <cliOptionName>prefix</cliOptionName>
