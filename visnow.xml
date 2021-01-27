@@ -1,8 +1,8 @@
 <project>
     <shortName>VisNow</shortName>
     <fullName>VisNow</fullName>
-    <version>1.4.0</version>
-    <installerFilename>${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
+    <version>1.4.0</version> <!-- For non-release builds this version is extended below with the timestamp to form A.B.C-timestamp  -->
+    <installerFilename>${product_shortname}-${product_version}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
     <readmeFile>dist/README.TXT</readmeFile>
     <licenseFile>dist/LICENSE</licenseFile>
     <wrapLicenseFileText>0</wrapLicenseFileText>
@@ -108,8 +108,8 @@
             </folderList>
             <startMenuShortcutList>
                 <startMenuShortcut>
-                    <comment>Uninstall ${product_shortname}-${product_version}-${timestamp}</comment> 
-                    <name>Uninstall ${product_shortname}-${product_version}-${timestamp}</name>
+                    <comment>Uninstall ${product_shortname}-${product_version}</comment> 
+                    <name>Uninstall ${product_shortname}-${product_version}</name>
                     <runAsAdmin>0</runAsAdmin>
                     <runInTerminal>0</runInTerminal>
                     <windowsExec>${installdir}/${uninstallerName}.${platform_exec_suffix}</windowsExec>
@@ -132,10 +132,12 @@
                     <show>0</show>
                 </readFile>
                 <globalVariables names="${ts}"/>
-                <setInstallerVariable name="timestamp" value="${ts}"/>
-                <setInstallerVariable name="jrepath" value="/root/installbuilder/jres"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value /root/installbuilder/jres for gitlab-ci -->
+                <setInstallerVariable name="jrepath" value="/Users/babor/Work/Java/InstallBuilder/jres"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value /root/installbuilder/jres for gitlab-ci -->
                 <setInstallerVariable name="jreversion" value="jre1.8.0_252"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value jre1.8.0_252 for gitlab-ci --> 
-
+                <setInstallerVariable> <!-- remove this section for release build to use A.B.C version instead of A.B.C-timestamp -->
+                    <name>project.version</name>
+                    <value>${project.version}-${ts}</value> 
+                    </setInstallerVariable>
             </actionList>
         </actionGroup>
     </preBuildActionList>
@@ -161,11 +163,11 @@
             <actionList>
                 <runProgram>
                     <program>defaults</program>
-                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier org.visnow.vn</programArguments>
+                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier org.visnow.vn</programArguments>
                 </runProgram>
                 <runProgram>
                     <program>plutil</program>
-                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
+                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
                 </runProgram>
             </actionList>
             <ruleList>
@@ -177,7 +179,7 @@
         <actionGroup progressText="Run ${product_shortname} now">
             <actionList>
                 <runProgram>
-                    <program>${installdir}/${product_shortname}-${product_version}-${timestamp}.${platform_exec_suffix}</program>
+                    <program>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</program>
                     <programArguments>&amp;</programArguments>
 
                     <!-- Use long filename -->
@@ -191,7 +193,7 @@
         <actionGroup progressText="Run ${product_shortname} now">
             <actionList>
                 <runProgram>
-                    <program>${installdir}/${product_shortname}-${product_version}-${timestamp}.${platform_exec_suffix}</program>
+                    <program>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</program>
                     <programArguments>&amp;</programArguments>
                 </runProgram>
             </actionList>
@@ -203,7 +205,7 @@
             <actionList>
                 <runProgram>
                     <program>open</program>
-                    <programArguments>-W "${installdir}/${product_shortname}-${product_version}-${timestamp}.app"</programArguments>
+                    <programArguments>-W "${installdir}/${product_shortname}-${product_version}.app"</programArguments>
                 </runProgram>
             </actionList>
             <ruleList>
@@ -214,13 +216,13 @@
     <postInstallationActionList>
         <associateWindowsFileExtension>
             <extensions>.vnf .vns .vna</extensions>
-            <progID>/${product_shortname}-${product_version}-${timestamp}</progID>
+            <progID>/${product_shortname}-${product_version}</progID>
             <icon>${installdir}/icons/vn.ico</icon>
             <mimeType>application/visnow</mimeType>
             <commandList>
                 <command>
                     <verb>Open</verb>
-                    <runProgram>${installdir}/${product_shortname}-${product_version}-${timestamp}.${platform_exec_suffix}</runProgram>
+                    <runProgram>${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}</runProgram>
                     <runProgramArguments>"%1"</runProgramArguments>
                 </command>
             </commandList>
@@ -248,16 +250,16 @@
                     <path>~/.local/share/applications</path>
                 </createDirectory>
                 <writeFile>
-                    <path>~/.local/share/applications/${product_shortname}-${product_version}-${timestamp}.desktop</path>
+                    <path>~/.local/share/applications/${product_shortname}-${product_version}.desktop</path>
                     <encoding>utf-8</encoding>
                     <text>[Desktop Entry]
 Version=1.0
 Encoding=UTF-8
 GenericName=
-Name=${product_shortname}-${product_version}-${timestamp}
-Comment=This starts ${product_shortname}-${product_version}-${timestamp}
+Name=${product_shortname}-${product_version}
+Comment=This starts ${product_shortname}-${product_version}
 Path=${installdir}
-Exec=${installdir}/${product_shortname}-${product_version}-${timestamp}.${platform_exec_suffix}
+Exec=${installdir}/${product_shortname}-${product_version}.${platform_exec_suffix}
 Icon=${installdir}/icons/vn.png
 Terminal=false
 Type=Application
@@ -356,7 +358,7 @@ MimeType=application/visnow
             <description>Installer.Parameter.installdir.description</description>
             <explanation>Installer.Parameter.installdir.explanation</explanation>
             <value></value>
-            <default>${platform_install_prefix}/${product_shortname}-${product_version}-${timestamp}</default>
+            <default>${platform_install_prefix}/${product_shortname}-${product_version}</default>
             <allowEmptyValue>0</allowEmptyValue>
             <ask>yes</ask>
             <cliOptionName>prefix</cliOptionName>

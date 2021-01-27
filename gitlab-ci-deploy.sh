@@ -29,6 +29,7 @@ else
     ls ../JSciC/target/
     ant jar -v
     ls -la dist
+    du -k dist
     echo " "
 
     echo "Building installer for Linux..."
@@ -45,6 +46,7 @@ else
     echo " "
 
     ls -la installers
+    du -k installers
     echo " "
     
     echo "Uploading installers to FTP..."  
