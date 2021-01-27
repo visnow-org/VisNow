@@ -12,11 +12,23 @@ fi
 echo "LAST_DAILY_BUILD=$LAST_DAILY_BUILD"
 echo "CI_COMMIT_SHA=$CI_COMMIT_SHA"
 
+echo " "
 if [ $CI_COMMIT_SHA == $LAST_DAILY_BUILD ]
 then
     echo "Deployment unncessary. Daily build up to date."
+    echo " "
 else
     echo "Deployment ncessary. Daily build outdated."
+    echo " "
+
+    echo "Building VisNow..."
+#        mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
+#        mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
+#        mkdir -p ../JSciC/target
+#        cp ./deps/JSciC* ../JSciC/target/
+#        ls ../JSciC/target/
+#        ant jar -v
+#        ls -la dist
     echo " "
 
     echo "Building installer for Linux..."

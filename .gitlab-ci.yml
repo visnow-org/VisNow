@@ -8,18 +8,18 @@ cache:
     paths:
         - /root/.m2/repository
     
-#stages:
-#  - build
-#  - deploy
+stages:
+  - build
+  - deploy
 
 
-#build-visnow:
-#    stage: build
-#    script:
-#        - mvn -version
-#        - ant -version
-#        - pwd
-#        - ls -la
+test-build:
+    stage: build
+    script:
+        - mvn -version
+        - ant -version
+        - pwd
+        - ls -la
 #        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
 #        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
 #        - mkdir -p ../JSciC/target
@@ -27,21 +27,15 @@ cache:
 #        - ls ../JSciC/target/
 #        - ant jar -v
 #        - ls -la dist
-#    artifacts:
-#        paths:
-#            - dist/ 
-#            - build/
-#        expire_in: 1 hour
-#    only:
-#        refs:
-#            - gitlabci-test
-#            - schedules
+    only:
+        refs:
+            - gitlabci-test
 
-deploy-visnow:
+deploy-daily:
     stage: deploy
     needs:
         - project: $CI_PROJECT_PATH
-          job: deploy-visnow
+          job: deploy-daily
           ref: gitlabci-test
           artifacts: true
     script:
@@ -49,7 +43,6 @@ deploy-visnow:
         - ant -version
         - pwd
         - ls -la
-        - echo "Building VisNow..."
         - chmod +x gitlab-ci-deploy.sh
         - ./gitlab-ci-deploy.sh
         - echo $CI_COMMIT_SHA > last_daily_build
@@ -58,6 +51,5 @@ deploy-visnow:
             - last_daily_build        
     only:
         refs:
-            - gitlabci-test
             - schedules  
             
