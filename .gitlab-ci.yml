@@ -39,11 +39,11 @@ cache:
 
 deploy-visnow:
     stage: deploy
-    needs:
-        - project: $CI_PROJECT_PATH
-          job: deploy-visnow
-          ref: gitlabci-test
-          artifacts: true
+#    needs:
+#        - project: $CI_PROJECT_PATH
+#          job: deploy-visnow
+#          ref: gitlabci-test
+#          artifacts: true
     script:
         - mvn -version
         - ant -version
