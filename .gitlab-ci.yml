@@ -23,12 +23,16 @@ stages:
 
 build-visnow:
     stage: build
+    needs:
+        - project: $CI_PROJECT_PATH
+          job: daily-update
+          ref: gitlabci-test
+          artifacts: true    
     script:
         - mvn -version
         - ant -version
         - pwd
         - ls -la
-        - 'curl --location --output last_daily_build --header "JOB-TOKEN: $CI_JOB_TOKEN" "https://gitlab.com/api/v4/projects/379451/jobs/artifacts/gitlabci-test/raw/last_daily_build?job=daily-update"'
         - LAST_DAILY_BUILD=`cat last_daily_build`
         - DEPLOY_REQUIRED=$( [ $CI_COMMIT_SHA == $LAST_DAILY_BUILD ] ; echo $? )  
         - echo $CI_COMMIT_SHA
