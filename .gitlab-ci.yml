@@ -1,5 +1,12 @@
+# YAML script for ANT-based VisNow build, InstallBuilder-based creation of instalers, and FTP deployment
+# When pipeline is executed from gitlabci-test branch only build-visnow job should execute to validate build.
+# When pipeline is executed from schedules all jobs should execute.
+# Pack and deploy stages are conditional - only if current commit ID is different from last deploy commit ID 
+# (DEPLOY_REQUIRED==1).
+
 variables:
     DOCKER_AUTH_CONFIG: "{\"auths\": {\"registry.gitlab.com\": {\"auth\": \"${REGISTRY_AUTH}\"}}}"
+    DEPLOY_REQUIRED: 0
 
 image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest"
 
@@ -13,6 +20,7 @@ stages:
   - pack
   - deploy
 
+
 build-visnow:
     stage: build
     script:
@@ -20,6 +28,12 @@ build-visnow:
         - ant -version
         - pwd
         - ls -la
+        - 'curl --location --output last_daily_build --header "JOB-TOKEN: $CI_JOB_TOKEN" "https://gitlab.com/api/v4/projects/379451/jobs/artifacts/gitlabci-test/raw/last_daily_build?job=daily-update"'
+        - LAST_DAILY_BUILD=`cat last_daily_build`
+        - DEPLOY_REQUIRED=$( [ $CI_COMMIT_SHA == $LAST_DAILY_BUILD ] ; echo $? )  
+        - echo $CI_COMMIT_SHA
+        - echo $LAST_DAILY_BUILD
+        - echo $DEPLOY_REQUIRED
         - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
         - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
         - mkdir -p ../JSciC/target
@@ -36,7 +50,19 @@ build-visnow:
         refs:
             - gitlabci-test
             - schedules
-            
+
+fakejob:
+    stage: pack
+    script:
+        - echo "Huhu!"
+    only:
+        refs:
+            - gitlabci-test
+            - schedules            
+        variables:
+            - $DEPLOY_REQUIRED == "1"
+        
+          
        
 pack-installers-linux:
     stage: pack
