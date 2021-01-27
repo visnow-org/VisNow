@@ -29,6 +29,7 @@ else
     ls ../JSciC/target/
     ant jar -v
     ls -la dist
+    ls -la dist/lib
     du -k dist
     echo " "
 

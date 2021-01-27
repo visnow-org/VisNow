@@ -269,7 +269,7 @@ MimeType=application/visnow
                 </writeFile>
                 <runProgram>
                     <program>xdg-mime</program>
-                    <programArguments>default VisNow.desktop application/visnow</programArguments>
+                    <programArguments>default ${product_shortname}-${product_version}.desktop application/visnow</programArguments>
                 </runProgram>
             </actionList>
             <ruleList>
@@ -344,7 +344,7 @@ MimeType=application/visnow
                     <program>xdg-mime</program>
                     <programArguments>uninstall ${installdir}/${project.vendor}-visnow.xml</programArguments>
                 </runProgram>
-                <deleteFile path="~/.local/share/applications/VisNow.desktop"/>
+                <deleteFile path="~/.local/share/applications/${product_shortname}-${product_version}.desktop"/>
                 <deleteFile path="${installdir}/${project.vendor}-visnow.xml"/>
             </actionList>
             <ruleList>
