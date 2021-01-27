@@ -16,6 +16,7 @@ stages:
 build-visnow:
     stage: build
     script:
+        - echo "Test variable is set to: $TEST_VAR"
         - mvn -version
         - ant -version
         - pwd
@@ -27,15 +28,17 @@ build-visnow:
         - ls ../JSciC/target/
         - ant jar -v
         - ls dist
-        - ls -la /root
-        - ls -la /root/.m2
+        - echo "Setting test variable to: true"
+        - TEST_VAR=true
+        - echo "Test variable is set to: $TEST_VAR"
     artifacts:
         paths:
             - dist/ 
             - build/
         expire_in: 1 hour
     only:
-        - gitlabci-test
+        refs:
+            - gitlabci-test
  
        
 pack-installers-linux:
@@ -49,7 +52,8 @@ pack-installers-linux:
         paths:
             - installers/VisNow-*-installer.run
     only:
-        - gitlabci-test
+        refs:
+            - schedules        
 
 
 pack-installers-windows:
@@ -63,7 +67,8 @@ pack-installers-windows:
         paths:
             - installers/VisNow-*-installer.exe
     only:
-        - gitlabci-test
+        refs:
+            - schedules
 
 
 pack-installers-macos:
@@ -78,7 +83,8 @@ pack-installers-macos:
         paths:
             - installers/VisNow-*-installer.dmg
     only:
-        - gitlabci-test
+        refs:
+            - schedules
 
 
 ftp-deploy-linux:
@@ -89,7 +95,8 @@ ftp-deploy-linux:
         - ls -la ./installers        
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.run
     only:
-        - gitlabci-test
+        refs:
+            - schedules
 
 
 ftp-deploy-windows:
@@ -100,7 +107,8 @@ ftp-deploy-windows:
         - ls -la ./installers        
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.exe
     only:
-        - gitlabci-test
+        refs:
+            - schedules
 
     
 ftp-deploy-macos:
@@ -111,5 +119,6 @@ ftp-deploy-macos:
         - ls -la ./installers        
         - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.dmg
     only:
-        - gitlabci-test
+        refs:
+            - schedules
     
