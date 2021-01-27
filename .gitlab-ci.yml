@@ -20,13 +20,13 @@ test-build:
         - ant -version
         - pwd
         - ls -la
-#        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
-#        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
-#        - mkdir -p ../JSciC/target
-#        - cp ./deps/JSciC* ../JSciC/target/
-#        - ls ../JSciC/target/
-#        - ant jar -v
-#        - ls -la dist
+        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
+        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
+        - mkdir -p ../JSciC/target
+        - cp ./deps/JSciC* ../JSciC/target/
+        - ls ../JSciC/target/
+        - ant jar -v
+        - ls -la dist
     only:
         refs:
             - gitlabci-test

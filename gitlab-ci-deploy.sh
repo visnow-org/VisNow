@@ -22,35 +22,36 @@ else
     echo " "
 
     echo "Building VisNow..."
-#        mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
-#        mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
-#        mkdir -p ../JSciC/target
-#        cp ./deps/JSciC* ../JSciC/target/
-#        ls ../JSciC/target/
-#        ant jar -v
-#        ls -la dist
+    mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
+    mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
+    mkdir -p ../JSciC/target
+    cp ./deps/JSciC* ../JSciC/target/
+    ls ../JSciC/target/
+    ant jar -v
+    ls -la dist
     echo " "
 
     echo "Building installer for Linux..."
-    #/root/installbuilder/bin/builder build ./visnow.xml linux-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
+    /root/installbuilder/bin/builder build ./visnow.xml linux-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
     echo " "
 
     echo "Building installer for Windows..."
-    #/root/installbuilder/bin/builder build ./visnow.xml windows-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
+    /root/installbuilder/bin/builder build ./visnow.xml windows-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
     echo " "
 
     echo "Building installer for macOS..."
-    #/root/installbuilder/bin/builder build ./visnow.xml osx --verbose --license /root/installbuilder/license/license_visnow_org.xml
-    #rm -rf installers/VisNow-*-installer.app
+    /root/installbuilder/bin/builder build ./visnow.xml osx --verbose --license /root/installbuilder/license/license_visnow_org.xml
+    rm -rf installers/VisNow-*-installer.app
     echo " "
 
-    #ls -la installers
-
+    ls -la installers
+    echo " "
+    
     echo "Uploading installers to FTP..."  
-    #ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.*
+    ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.*
     echo " "
-
 fi
+
 
 
 
