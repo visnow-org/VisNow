@@ -1,12 +1,5 @@
-# YAML script for ANT-based VisNow build, InstallBuilder-based creation of instalers, and FTP deployment
-# When pipeline is executed from gitlabci-test branch only build-visnow job should execute to validate build.
-# When pipeline is executed from schedules all jobs should execute.
-# Pack and deploy stages are conditional - only if current commit ID is different from last deploy commit ID 
-# (DEPLOY_REQUIRED==1).
-
 variables:
     DOCKER_AUTH_CONFIG: "{\"auths\": {\"registry.gitlab.com\": {\"auth\": \"${REGISTRY_AUTH}\"}}}"
-    DEPLOY_REQUIRED: 0
 
 image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest"
 
@@ -15,153 +8,56 @@ cache:
     paths:
         - /root/.m2/repository
     
-stages:
-  - build
-  - pack
-  - deploy
+#stages:
+#  - build
+#  - deploy
 
 
-build-visnow:
-    stage: build
+#build-visnow:
+#    stage: build
+#    script:
+#        - mvn -version
+#        - ant -version
+#        - pwd
+#        - ls -la
+#        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
+#        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
+#        - mkdir -p ../JSciC/target
+#        - cp ./deps/JSciC* ../JSciC/target/
+#        - ls ../JSciC/target/
+#        - ant jar -v
+#        - ls -la dist
+#    artifacts:
+#        paths:
+#            - dist/ 
+#            - build/
+#        expire_in: 1 hour
+#    only:
+#        refs:
+#            - gitlabci-test
+#            - schedules
+
+deploy-visnow:
+    stage: deploy
     needs:
         - project: $CI_PROJECT_PATH
-          job: daily-update
+          job: deploy-visnow
           ref: gitlabci-test
-          artifacts: true    
+          artifacts: true
     script:
         - mvn -version
         - ant -version
         - pwd
         - ls -la
-        - LAST_DAILY_BUILD=`cat last_daily_build`
-        - DEPLOY_REQUIRED=$( [ $CI_COMMIT_SHA == $LAST_DAILY_BUILD ] ; echo $? )  
-        - echo $CI_COMMIT_SHA
-        - echo $LAST_DAILY_BUILD
-        - echo $DEPLOY_REQUIRED
-        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
-        - mvn dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
-        - mkdir -p ../JSciC/target
-        - cp ./deps/JSciC* ../JSciC/target/
-        - ls ../JSciC/target/
-        - ant jar -v
-        - ls dist
-    artifacts:
-        paths:
-            - dist/ 
-            - build/
-        expire_in: 1 hour
-    only:
-        refs:
-            - gitlabci-test
-            - schedules
-
-fakejob:
-    stage: pack
-    script:
-        - echo "Huhu!"
-    only:
-        refs:
-            - gitlabci-test
-            - schedules            
-        variables:
-            - $DEPLOY_REQUIRED == "1"
-        
-          
-       
-pack-installers-linux:
-    stage: pack
-    script:
-        - ls -la
-        - ls -la ./dist
-        - /root/installbuilder/bin/builder build ./visnow.xml linux-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
-        - ls installers
-    artifacts:
-        paths:
-            - installers/VisNow-*-installer.run
-    only:
-        refs:            
-            - schedules        
-
-
-pack-installers-windows:
-    stage: pack
-    script:
-        - ls -la
-        - ls -la ./dist
-        - /root/installbuilder/bin/builder build ./visnow.xml windows-x64 --verbose --license /root/installbuilder/license/license_visnow_org.xml
-        - ls installers
-    artifacts:
-        paths:
-            - installers/VisNow-*-installer.exe
-    only:
-        refs:
-            - schedules
-
-
-pack-installers-macos:
-    stage: pack
-    script:
-        - ls -la
-        - ls -la ./dist
-        - /root/installbuilder/bin/builder build ./visnow.xml osx --verbose --license /root/installbuilder/license/license_visnow_org.xml
-        - ls installers
-        - rm -rf installers/VisNow-*-installer.app
-    artifacts:
-        paths:
-            - installers/VisNow-*-installer.dmg
-    only:
-        refs:
-            - schedules
-
-
-ftp-deploy-linux:
-    stage: deploy
-    needs: [pack-installers-linux]
-    script:   
-        - ls -la
-        - ls -la ./installers        
-        - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.run
-    only:
-        refs:
-            - schedules
-
-
-ftp-deploy-windows:
-    stage: deploy
-    needs: [pack-installers-windows]    
-    script:   
-        - ls -la
-        - ls -la ./installers        
-        - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.exe
-    only:
-        refs:
-            - schedules
-
-    
-ftp-deploy-macos:
-    stage: deploy
-    needs: [pack-installers-macos]    
-    script:   
-        - ls -la
-        - ls -la ./installers        
-        - ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.dmg
-    only:
-        refs:
-            - schedules
-            
-daily-update:
-    stage: deploy
-    needs:
-        - job: build-visnow
-          artifacts: false        
-    script:
+        - echo "Building VisNow..."
+        - chmod +x gitlab-ci-deploy.sh
+        - ./gitlab-ci-deploy.sh
         - echo $CI_COMMIT_SHA > last_daily_build
     artifacts:
         paths:
-            - last_daily_build
+            - last_daily_build        
     only:
         refs:
             - gitlabci-test
-            - schedules
-
-    
+            - schedules  
+            
