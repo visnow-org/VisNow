@@ -16,7 +16,7 @@ stages:
 build-visnow:
     stage: build
     script:
-        - echo "Test variable is set to: $TEST_VAR"
+        - echo $TEST_VAR
         - mvn -version
         - ant -version
         - pwd
@@ -28,9 +28,8 @@ build-visnow:
         - ls ../JSciC/target/
         - ant jar -v
         - ls dist
-        - echo "Setting test variable to: true"
         - TEST_VAR=true
-        - echo "Test variable is set to: $TEST_VAR"
+        - echo $TEST_VAR
     artifacts:
         paths:
             - dist/ 
