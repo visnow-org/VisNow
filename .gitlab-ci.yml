@@ -5,8 +5,8 @@ image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:la
 
 # Cache downloaded maven dependencies and plugins between builds.
 cache:
-  paths:
-    - /root/.m2/repository
+    paths:
+        - /root/.m2/repository
     
 stages:
   - build
@@ -16,7 +16,6 @@ stages:
 build-visnow:
     stage: build
     script:
-        - echo $TEST_VAR
         - mvn -version
         - ant -version
         - pwd
@@ -28,8 +27,6 @@ build-visnow:
         - ls ../JSciC/target/
         - ant jar -v
         - ls dist
-        - TEST_VAR=true
-        - echo $TEST_VAR
     artifacts:
         paths:
             - dist/ 
@@ -38,7 +35,8 @@ build-visnow:
     only:
         refs:
             - gitlabci-test
- 
+            - schedules
+            
        
 pack-installers-linux:
     stage: pack
@@ -51,7 +49,7 @@ pack-installers-linux:
         paths:
             - installers/VisNow-*-installer.run
     only:
-        refs:
+        refs:            
             - schedules        
 
 
@@ -120,4 +118,20 @@ ftp-deploy-macos:
     only:
         refs:
             - schedules
+            
+daily-update:
+    stage: deploy
+    needs:
+        - job: build-visnow
+          artifacts: false        
+    script:
+        - echo $CI_COMMIT_SHA > last_daily_build
+    artifacts:
+        paths:
+            - last_daily_build
+    only:
+        refs:
+            - gitlabci-test
+            - schedules
+
     
