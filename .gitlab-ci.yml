@@ -1,12 +1,22 @@
+# This YAML configures Gitlb CI for test builds and deployment of VisNow project.
+# Job test-build builds VisNow and is executed on every push to gitlabci-test (it is not executed on scheduled pipelines).
+# Job deploy-daily builds VisNow, builds installers with InstallBuilder, and uploads installerts to FTP server. It is 
+# executed only on the scheduled pipelines. The execution is conditioned inside gitlab-ci-deploy.sh script. 
+# Gitlab commit SHA is used to determine if a last deployed build is up to date. 
+
+# DOCKER_AUTH_CONFIG is a configuration variable for Container Registry authorization.
 variables:
     DOCKER_AUTH_CONFIG: "{\"auths\": {\"registry.gitlab.com\": {\"auth\": \"${REGISTRY_AUTH}\"}}}"
 
+# Docker image from visnow.org/visnow-deploy-docker project is used.
 image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest"
+
 
 # Cache downloaded maven dependencies and plugins between builds.
 cache:
     paths:
         - /root/.m2/repository
+    
     
 stages:
   - build
