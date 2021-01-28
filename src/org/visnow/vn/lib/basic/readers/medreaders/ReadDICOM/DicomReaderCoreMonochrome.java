@@ -2517,6 +2517,7 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         for (int i = 0; i < sSliceData.length; i++) {
             v = (pixelRepresentation==0)?(int)(sSliceData[i]&0xffff):(int)sSliceData[i];
             if (usePixelPaddingValue) {
+                //it is unclear if pixelPaddingValue should be compared to v (accordingly to pixelRepresentation) or to raw sSliceData, we have both examples
                 if (((int)(sSliceData[i]&0xffff) < pixelPaddingValue || (int)(sSliceData[i]&0xffff) > pixelPaddingRangeLimit) && v < bgValue) {
                     bgValue = v;
                 }
