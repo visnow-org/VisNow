@@ -1804,11 +1804,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -1820,11 +1820,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -1882,14 +1882,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < bSliceData.length; i++) {
-                bSliceData[i] = (byte) round((double) (bSliceData[i] & 0xff) * rescaleSlope + (double) rescaleIntercept);
+                bSliceData[i] = (byte) round((double) (bSliceData[i] & 0xff) * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < bSliceData.length; i++) {
                 bSliceData[i] = (byte) ((bSliceData[i] & 0xff) + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         int maxValue = Integer.MIN_VALUE;
@@ -2007,11 +2007,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -2023,11 +2023,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -2103,14 +2103,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < bVolumeData.length; i++) {
-                bVolumeData[i] = (byte) round((double) (bVolumeData[i] & 0xff) * rescaleSlope + (double) rescaleIntercept);
+                bVolumeData[i] = (byte) round((double) (bVolumeData[i] & 0xff) * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < bVolumeData.length; i++) {
                 bVolumeData[i] = (byte) ((bVolumeData[i] & 0xff) + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         int maxValue = Integer.MIN_VALUE;
@@ -2229,11 +2229,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -2245,11 +2245,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -2326,14 +2326,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < bVolumeData.length; i++) {
-                bVolumeData[i] = (byte) round((double) (bVolumeData[i] & 0xff) * rescaleSlope + (double) rescaleIntercept);
+                bVolumeData[i] = (byte) round((double) (bVolumeData[i] & 0xff) * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < bVolumeData.length; i++) {
                 bVolumeData[i] = (byte) ((bVolumeData[i] & 0xff) + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         int maxValue = Integer.MIN_VALUE;
@@ -2449,11 +2449,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -2465,11 +2465,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int)rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int)rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -2527,14 +2527,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < sSliceData.length; i++) {
-                sSliceData[i] = (short) round((double) sSliceData[i] * rescaleSlope + (double) rescaleIntercept);
+                sSliceData[i] = (short) round((double) sSliceData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < sSliceData.length; i++) {
                 sSliceData[i] = (short) (sSliceData[i] + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int)rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -2655,11 +2655,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -2671,11 +2671,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int)rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int)rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -2751,14 +2751,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < sVolumeData.length; i++) {
-                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < sVolumeData.length; i++) {
                 sVolumeData[i] = (short) (sVolumeData[i] + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int)rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -2880,11 +2880,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -2896,11 +2896,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -2976,14 +2976,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < sVolumeData.length; i++) {
-                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < sVolumeData.length; i++) {
                 sVolumeData[i] = (short) (sVolumeData[i] + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -3099,11 +3099,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -3115,11 +3115,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -3177,14 +3177,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < sSliceData.length; i++) {
-                sSliceData[i] = (short) round((double) sSliceData[i] * rescaleSlope + (double) rescaleIntercept);
+                sSliceData[i] = (short) round((double) sSliceData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < sSliceData.length; i++) {
                 sSliceData[i] = (short) (sSliceData[i] + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -3301,11 +3301,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0);
             useRescaleIntercept = true;
         }
 
@@ -3317,11 +3317,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -3397,14 +3397,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < sVolumeData.length; i++) {
-                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < sVolumeData.length; i++) {
                 sVolumeData[i] = (short) (sVolumeData[i] + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -3522,11 +3522,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -3538,11 +3538,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -3618,14 +3618,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < sVolumeData.length; i++) {
-                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < sVolumeData.length; i++) {
                 sVolumeData[i] = (short) (sVolumeData[i] + rescaleIntercept);
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -3734,11 +3734,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -3750,11 +3750,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -3812,14 +3812,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < iSliceData.length; i++) {
-                iSliceData[i] = (int) round((double) iSliceData[i] * rescaleSlope + (double) rescaleIntercept);
+                iSliceData[i] = (int) round((double) iSliceData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < iSliceData.length; i++) {
-                iSliceData[i] = iSliceData[i] + rescaleIntercept;
+                iSliceData[i] = iSliceData[i] + (int) rescaleIntercept;
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -3938,11 +3938,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -3954,11 +3954,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -4034,14 +4034,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < iVolumeData.length; i++) {
-                iVolumeData[i] = (int) round((double) iVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                iVolumeData[i] = (int) round((double) iVolumeData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < iVolumeData.length; i++) {
-                iVolumeData[i] = iVolumeData[i] + rescaleIntercept;
+                iVolumeData[i] = iVolumeData[i] + (int) rescaleIntercept;
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -4161,11 +4161,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             return Integer.MAX_VALUE;
         }
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -4177,11 +4177,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -4257,14 +4257,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
 
         if (useRescaleSlope) {
             for (int i = 0; i < iVolumeData.length; i++) {
-                iVolumeData[i] = (int) round((double) iVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                iVolumeData[i] = (int) round((double) iVolumeData[i] * rescaleSlope + rescaleIntercept);
             }
-            bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+            bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
         } else if (useRescaleIntercept && !useRescaleSlope) {
             for (int i = 0; i < iVolumeData.length; i++) {
-                iVolumeData[i] = iVolumeData[i] + rescaleIntercept;
+                iVolumeData[i] = iVolumeData[i] + (int) rescaleIntercept;
             }
-            bgValue = bgValue + rescaleIntercept;
+            bgValue = bgValue + (int) rescaleIntercept;
         }
 
         if (photometricInterpretation.equals("MONOCHROME1")) {
@@ -4373,11 +4373,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
         int bitsAllocated = att.getSingleIntegerValueOrDefault(16);
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -4389,11 +4389,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -4456,14 +4456,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < bSliceData.length; i++) {
-                            bSliceData[i] = (byte) round((double) (bSliceData[i] & 0xff) * rescaleSlope + (double) rescaleIntercept);
+                            bSliceData[i] = (byte) round((double) (bSliceData[i] & 0xff) * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < bSliceData.length; i++) {
                             bSliceData[i] = (byte) ((bSliceData[i] & 0xff) + rescaleIntercept);
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
@@ -4538,14 +4538,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < iSliceData.length; i++) {
-                            iSliceData[i] = (int) round((double) iSliceData[i] * rescaleSlope + (double) rescaleIntercept);
+                            iSliceData[i] = (int) round((double) iSliceData[i] * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < iSliceData.length; i++) {
-                            iSliceData[i] = iSliceData[i] + rescaleIntercept;
+                            iSliceData[i] = iSliceData[i] + (int) rescaleIntercept;
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
@@ -4620,14 +4620,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < sSliceData.length; i++) {
-                            sSliceData[i] = (short) round((double) sSliceData[i] * rescaleSlope + (double) rescaleIntercept);
+                            sSliceData[i] = (short) round((double) sSliceData[i] * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < sSliceData.length; i++) {
                             sSliceData[i] = (short) (sSliceData[i] + rescaleIntercept);
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
@@ -4749,11 +4749,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
         int bitsAllocated = att.getSingleIntegerValueOrDefault(16);
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -4765,11 +4765,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -4850,14 +4850,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < bVolumeData.length; i++) {
-                            bVolumeData[i] = (byte) round((double) (bVolumeData[i] & 0xff) * rescaleSlope + (double) rescaleIntercept);
+                            bVolumeData[i] = (byte) round((double) (bVolumeData[i] & 0xff) * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < bVolumeData.length; i++) {
                             bVolumeData[i] = (byte) ((bVolumeData[i] & 0xff) + rescaleIntercept);
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
@@ -4950,14 +4950,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < iVolumeData.length; i++) {
-                            iVolumeData[i] = (int) round((double) iVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                            iVolumeData[i] = (int) round((double) iVolumeData[i] * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < iVolumeData.length; i++) {
-                            iVolumeData[i] = iVolumeData[i] + rescaleIntercept;
+                            iVolumeData[i] = iVolumeData[i] + (int) rescaleIntercept;
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
@@ -5050,14 +5050,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < sVolumeData.length; i++) {
-                            sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                            sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < sVolumeData.length; i++) {
                             sVolumeData[i] = (short) (sVolumeData[i] + rescaleIntercept);
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
@@ -5180,11 +5180,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
         }
         int bitsAllocated = att.getSingleIntegerValueOrDefault(16);
 
-        int rescaleIntercept = 0;
+        double rescaleIntercept = 0.0;
         boolean useRescaleIntercept = false;
         att = atl.get(TagFromName.RescaleIntercept);
         if (att != null) {
-            rescaleIntercept = att.getSingleIntegerValueOrDefault(0);
+            rescaleIntercept = att.getSingleDoubleValueOrDefault(0.0);
             useRescaleIntercept = true;
         }
 
@@ -5196,11 +5196,11 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
             useRescaleSlope = true;
         }
 
-        int pixelPaddingValue = rescaleIntercept;
+        int pixelPaddingValue = (int) rescaleIntercept;
         boolean usePixelPaddingValue = false;
         att = atl.get(TagFromName.PixelPaddingValue);
         if (att != null) {
-            pixelPaddingValue = att.getSingleIntegerValueOrDefault(rescaleIntercept);
+            pixelPaddingValue = att.getSingleIntegerValueOrDefault((int) rescaleIntercept);
             usePixelPaddingValue = true;
         }
 
@@ -5281,14 +5281,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < bVolumeData.length; i++) {
-                            bVolumeData[i] = (byte) round((double) (bVolumeData[i] & 0xff) * rescaleSlope + (double) rescaleIntercept);
+                            bVolumeData[i] = (byte) round((double) (bVolumeData[i] & 0xff) * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < bVolumeData.length; i++) {
                             bVolumeData[i] = (byte) ((bVolumeData[i] & 0xff) + rescaleIntercept);
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
@@ -5381,14 +5381,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < iVolumeData.length; i++) {
-                            iVolumeData[i] = (int) round((double) iVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                            iVolumeData[i] = (int) round((double) iVolumeData[i] * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < iVolumeData.length; i++) {
-                            iVolumeData[i] = iVolumeData[i] + rescaleIntercept;
+                            iVolumeData[i] = iVolumeData[i] + (int) rescaleIntercept;
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
@@ -5481,14 +5481,14 @@ public class DicomReaderCoreMonochrome extends DicomReaderCore
                 if (!nativeCrop) {
                     if (useRescaleSlope) {
                         for (int i = 0; i < sVolumeData.length; i++) {
-                            sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + (double) rescaleIntercept);
+                            sVolumeData[i] = (short) round((double) sVolumeData[i] * rescaleSlope + rescaleIntercept);
                         }
-                        bgValue = (int) round((double) bgValue * rescaleSlope + (double) rescaleIntercept);
+                        bgValue = (int) round((double) bgValue * rescaleSlope + rescaleIntercept);
                     } else if (useRescaleIntercept && !useRescaleSlope) {
                         for (int i = 0; i < sVolumeData.length; i++) {
                             sVolumeData[i] = (short) (sVolumeData[i] + rescaleIntercept);
                         }
-                        bgValue = bgValue + rescaleIntercept;
+                        bgValue = bgValue + (int) rescaleIntercept;
                     }
                 }
 
