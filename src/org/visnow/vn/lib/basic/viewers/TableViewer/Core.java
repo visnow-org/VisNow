@@ -121,9 +121,9 @@ public class Core
         if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
             if (inFld.getDimNum() == 2) {
                 data = new String[dims[1]][dims[0]];
-                for (int i = 0; i < dims[0]; i++) {
-                    for (int j = 0; j < dims[1]; j++) {
-                        data[j][i] = Arrays.toString((float[])la.get(i * dims[1] + j));
+                for (int i = 0; i < dims[1]; i++) {
+                    for (int j = 0; j < dims[0]; j++) {
+                        data[i][j] = Arrays.toString((float[])la.get(i * dims[0] + j));
                     }
                 }
             } else {
@@ -135,9 +135,9 @@ public class Core
         } else {
             if (inFld.getDimNum() == 2) {
                 data = new String[dims[1]][dims[0]];
-                for (int i = 0; i < dims[0]; i++) {
-                    for (int j = 0; j < dims[1]; j++) {
-                        data[j][i] = la.get(i * dims[1] + j).toString();
+                for (int i = 0; i < dims[1]; i++) {
+                    for (int j = 0; j < dims[0]; j++) {
+                        data[i][j] = la.get(i * dims[0] + j).toString();
                     }
                 }
             } else {
