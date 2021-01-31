@@ -329,18 +329,16 @@ public class TableViewer extends ModuleCore implements RemoveTableActionListener
         boolean daAdded = false;
         for (int i = 0; i < inFld.getNComponents(); i++) {
             DataArray da = inFld.getComponent(i);
-            if (da.getVectorLength() == 1) {
-                String name = da.getName();
-                int j = 2;
-                String temp_name = name;
-                while (series.containsKey(name)) {
-                    name = temp_name + j;
-                    j++;
-                }
-                series.put(name, Core.createSeries(da, inFld, name));
-                currentConnectedComponents.put(da.getName() + "&" + moduleName, name);
-                daAdded = true;
+            String name = da.getName();
+            int j = 2;
+            String temp_name = name;
+            while (series.containsKey(name)) {
+                name = temp_name + j;
+                j++;
             }
+            series.put(name, Core.createSeries(da, inFld, name));
+            currentConnectedComponents.put(da.getName() + "&" + moduleName, name);
+            daAdded = true;
         }
         return daAdded;
     }

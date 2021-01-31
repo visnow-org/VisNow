@@ -46,10 +46,10 @@ import com.univocity.parsers.csv.CsvWriterSettings;
 import com.univocity.parsers.tsv.TsvWriter;
 import com.univocity.parsers.tsv.TsvWriterSettings;
 import java.util.ArrayList;
-import java.util.List;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.TimeData;
 import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.vn.lib.utils.StringUtils;
 
 /**
  * Static methods for writing CSV files.
@@ -210,7 +210,7 @@ public class CSVWriterCore
                         }
                         for (int j = 0; j < columns; j++) {
                             float[] elem = (float[]) data.get(i * columns + j);
-                            writer.addValue(complexToString(elem));
+                            writer.addValue(StringUtils.complexToString(elem));
                         }
                         if (timeColumn == 1) {
                             writer.addValue(time);
@@ -309,7 +309,7 @@ public class CSVWriterCore
                         }
                         for (int j = 0; j < columns; j++) {
                             float[] elem = (float[]) data.get(i * columns + j);
-                            writer.addValue(complexToString(elem));
+                            writer.addValue(StringUtils.complexToString(elem));
                         }
                         if (timeColumn == 1) {
                             writer.addValue(time);
@@ -340,16 +340,5 @@ public class CSVWriterCore
             }
             return false;
         }
-    }
-
-    private static String complexToString(float[] c)
-    {
-        StringBuilder sb = new StringBuilder(Float.toString(c[0]));
-        if (c[1] >= 0) {
-            sb.append("+");
-        }
-        sb.append(Float.toString(c[1]));
-        sb.append("I");
-        return sb.toString();
     }
 }

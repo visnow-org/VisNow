@@ -340,6 +340,22 @@ public class StringUtils
         }
         return result;
     }
+    
+    /**
+     * Converts complex number to a string a+bi.
+     * @param c complex number {a, b}
+     * @return a+bi
+     */
+    public static String complexToString(float[] c)
+    {
+        StringBuilder sb = new StringBuilder(Float.toString(c[0]));
+        if (c[1] >= 0) {
+            sb.append("+");
+        }
+        sb.append(Float.toString(c[1]));
+        sb.append("i");
+        return sb.toString();
+    }
 
     private StringUtils()
     {

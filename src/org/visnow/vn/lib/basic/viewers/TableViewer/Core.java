@@ -51,6 +51,7 @@ import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.TablePanel;
+import org.visnow.vn.lib.utils.StringUtils;
 
 /**
  *
@@ -91,24 +92,21 @@ public class Core
             throw new IllegalArgumentException("3D fields are not supported.");
         }
 
-        if (da.getVectorLength() > 1) {
-            throw new IllegalArgumentException("Vector components are not supported.");
-        }
-
         long[] ldims = inFld.getLDims();
         int[] dims = new int[ldims.length];
         for (int i = 0; i < dims.length; i++) {
-            if(ldims[i] >= Integer.MAX_VALUE) {
+            if (ldims[i] >= Integer.MAX_VALUE) {
                 throw new IllegalArgumentException("Dimensions of this field are too large.");
-            }
-            else {
-                dims[i] = (int)ldims[i];
+            } else {
+                dims[i] = (int) ldims[i];
             }
         }
-        
+        int vlen = da.getVectorLength();
+
         LargeArray la;
         double[] stats;
         String[][] data;
+        String[] elem = new String[vlen];
         DataArraySchema schema = da.getSchema();
         if (da.isNumeric() && da.getType() != DataArrayType.FIELD_DATA_COMPLEX && !Arrays.equals(schema.getPhysicalMappingCoefficients(), new double[]{1., 0.})) {
             la = da.getPhysicalDoubleArray();
@@ -123,13 +121,27 @@ public class Core
                 data = new String[dims[1]][dims[0]];
                 for (int i = 0; i < dims[1]; i++) {
                     for (int j = 0; j < dims[0]; j++) {
-                        data[i][j] = Arrays.toString((float[])la.get(i * dims[0] + j));
+                        for (int v = 0; v < vlen; v++) {
+                            elem[v] = StringUtils.complexToString((float[]) la.get(i * dims[0] * vlen + j * vlen + v));
+                        }
+                        if (vlen > 1) {
+                            data[i][j] = Arrays.toString(elem);
+                        } else {
+                            data[i][j] = elem[0];
+                        }
                     }
                 }
             } else {
                 data = new String[1][dims[0]];
                 for (int i = 0; i < dims[0]; i++) {
-                    data[0][i] = Arrays.toString((float[])la.get(i));
+                    for (int v = 0; v < vlen; v++) {
+                        elem[v] = StringUtils.complexToString((float[]) la.get(i * vlen + v));
+                    }
+                    if (vlen > 1) {
+                        data[0][i] = Arrays.toString(elem);
+                    } else {
+                        data[0][i] = elem[0];
+                    }
                 }
             }
         } else {
@@ -137,13 +149,27 @@ public class Core
                 data = new String[dims[1]][dims[0]];
                 for (int i = 0; i < dims[1]; i++) {
                     for (int j = 0; j < dims[0]; j++) {
-                        data[i][j] = la.get(i * dims[0] + j).toString();
+                        for (int v = 0; v < vlen; v++) {
+                            elem[v] = la.get(i * dims[0] * vlen + j * vlen + v).toString();
+                        }
+                        if (vlen > 1) {
+                            data[i][j] = Arrays.toString(elem);
+                        } else {
+                            data[i][j] = elem[0];
+                        }
                     }
                 }
             } else {
                 data = new String[1][dims[0]];
                 for (int i = 0; i < dims[0]; i++) {
-                    data[0][i] = la.get(i).toString();
+                    for (int v = 0; v < vlen; v++) {
+                        elem[v] = la.get(i * vlen + v).toString();
+                    }
+                    if (vlen > 1) {
+                        data[0][i] = Arrays.toString(elem);
+                    } else {
+                        data[0][i] = elem[0];
+                    }
                 }
             }
         }
