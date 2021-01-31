@@ -1,0 +1,412 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved.
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+//</editor-fold>
+package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
+
+import java.awt.GridBagConstraints;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
+import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyListener;
+import java.io.IOException;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.DefaultListModel;
+import javax.swing.Icon;
+import javax.swing.JComponent;
+import javax.swing.JList;
+import javax.swing.TransferHandler;
+import static javax.swing.TransferHandler.COPY;
+import javax.swing.event.CellEditorListener;
+import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
+import org.visnow.vn.system.swing.UIIconLoader;
+import org.visnow.vn.system.swing.UIManagerKey;
+
+/**
+ *
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ */
+public class ExtendedChartPanel extends javax.swing.JPanel
+{
+    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ExtendedChartPanel.class);
+    private TablePanel tablePanel = null;
+    private final DataTable seriesTableContainer;
+    private SeriesToDisplayChangedListener seriesToDisplayChangedListener;
+    private RemoveTableActionListener removeChartActionListener;
+
+    /**
+     * Creates new form Viewer1DFrame
+     */
+    public ExtendedChartPanel()
+    {
+        initComponents();
+        
+        componentsList.setTransferHandler(new TransferHandler(){
+                @Override
+                public int getSourceActions(JComponent c) {
+                    return COPY;
+                }
+                
+                @Override
+                protected Transferable createTransferable(JComponent c) {
+                    JList list = (JList)c;
+                    List values = list.getSelectedValuesList();
+
+                    StringBuffer buff = new StringBuffer();
+
+                    for (int i = 0; i < values.size(); i++) {
+                        Object val = values.get(i);
+                        buff.append(val == null ? "" : val.toString());
+                        if (i != values.size() - 1) {
+                            buff.append("\n");
+                        }
+                    }
+                    return new StringSelection(buff.toString());
+                }
+            });
+        componentsList.setDragEnabled(true);
+
+        seriesTableContainer = new DataTable();
+        GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);
+        
+        seriesTableContainer.setTransferHandler(new TransferHandler(){
+            @Override
+            public boolean canImport(TransferHandler.TransferSupport info){
+                // only import Strings                
+                return info.isDataFlavorSupported(DataFlavor.stringFlavor);
+            }
+            
+            @Override
+            public boolean importData(TransferHandler.TransferSupport info) {
+                 if (!info.isDrop()) {
+                    return false;
+                }
+                
+                // Check for String flavor
+                if (!info.isDataFlavorSupported(DataFlavor.stringFlavor)) {
+                    LOGGER.error("Chart doesn't accept a drop of this type.");
+                    return false;
+                }
+                
+                
+                try {
+                    Transferable t = info.getTransferable();
+                    String data = (String) t.getTransferData(DataFlavor.stringFlavor);
+                    
+                    String[] compNames = data.split("\n");
+                    for (String compName : compNames) {
+                        compName = compName.trim();
+                    }
+                    if(seriesToDisplayChangedListener!=null){
+                        seriesChangedAction(compNames);
+                    }
+                    return true;
+                } catch (UnsupportedFlavorException ex) {
+                    Logger.getLogger(DataTable.class.getName()).log(Level.SEVERE, null, ex);
+                } catch (IOException ex) {
+                    Logger.getLogger(DataTable.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                return false;
+            }
+        });
+        
+
+        componentsManagerContainer.add(seriesTableContainer, gridBagConstraints);
+        componentsManagerContainer.revalidate();
+        componentsManagerContainer.repaint();
+        
+        Icon icon = UIIconLoader.getIcon(UIManagerKey.InternalFrame_paletteCloseIcon);
+        closeChartButton.setIcon(icon);
+    }
+
+   
+    public void setTablePanel(TablePanel tablePanel)
+    {
+        this.tablePanel = tablePanel;
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents()
+    {
+        java.awt.GridBagConstraints gridBagConstraints;
+
+        layeredPanel = new javax.swing.JLayeredPane();
+        closeChartButton = new javax.swing.JButton();
+        chartContainer = new javax.swing.JPanel();
+        componentsManagerContainer = new javax.swing.JPanel();
+        componentsListContainer = new javax.swing.JScrollPane();
+        componentsList = new javax.swing.JList();
+        componentsListLabel = new javax.swing.JLabel();
+        componentsListTooltip = new javax.swing.JLabel();
+
+        setMinimumSize(new java.awt.Dimension(800, 200));
+        setPreferredSize(new java.awt.Dimension(0, 0));
+        setLayout(new java.awt.GridBagLayout());
+
+        layeredPanel.setLayout(new java.awt.GridBagLayout());
+
+        closeChartButton.setBackground(new java.awt.Color(153, 153, 153));
+        closeChartButton.setBorderPainted(false);
+        closeChartButton.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        closeChartButton.setFocusPainted(false);
+        closeChartButton.setMaximumSize(new java.awt.Dimension(18, 22));
+        closeChartButton.setMinimumSize(new java.awt.Dimension(18, 22));
+        closeChartButton.setOpaque(false);
+        closeChartButton.setPreferredSize(new java.awt.Dimension(18, 22));
+        closeChartButton.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        closeChartButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                closeChartButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 5);
+        layeredPanel.add(closeChartButton, gridBagConstraints);
+
+        chartContainer.setBackground(new java.awt.Color(255, 255, 255));
+        chartContainer.setMinimumSize(new java.awt.Dimension(400, 300));
+        chartContainer.setPreferredSize(new java.awt.Dimension(400, 300));
+        chartContainer.setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(15, 5, 5, 5);
+        layeredPanel.add(chartContainer, gridBagConstraints);
+
+        componentsManagerContainer.setMaximumSize(new java.awt.Dimension(250, 2147483647));
+        componentsManagerContainer.setMinimumSize(new java.awt.Dimension(350, 300));
+        componentsManagerContainer.setPreferredSize(new java.awt.Dimension(350, 300));
+        componentsManagerContainer.setLayout(new java.awt.GridBagLayout());
+
+        componentsListContainer.setViewportView(componentsList);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 0.3;
+        componentsManagerContainer.add(componentsListContainer, gridBagConstraints);
+
+        componentsListLabel.setText("Components List: ");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        componentsManagerContainer.add(componentsListLabel, gridBagConstraints);
+
+        componentsListTooltip.setFont(new java.awt.Font("Tahoma", 0, 10)); // NOI18N
+        componentsListTooltip.setForeground(new java.awt.Color(120, 120, 120));
+        componentsListTooltip.setText("[Drag and drop items on the table]");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        componentsManagerContainer.add(componentsListTooltip, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(15, 5, 5, 0);
+        layeredPanel.add(componentsManagerContainer, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        add(layeredPanel, gridBagConstraints);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void closeChartButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeChartButtonActionPerformed
+        if(removeChartActionListener != null){
+            removeChartActionListener.removeChart(this);
+        }
+    }//GEN-LAST:event_closeChartButtonActionPerformed
+
+       
+    public void addSeriesListener(SeriesToDisplayChangedListener seriesChangedListener)
+    {
+        seriesToDisplayChangedListener = seriesChangedListener;
+    }
+    
+    private void seriesChangedAction(String[] names){
+        seriesToDisplayChangedListener.addSeriesToDisplay(names);
+    }
+
+    public void addRemoveSeriesListener(ActionListener removeSeriesAL)
+    {
+        seriesTableContainer.addRemoveSeriesActionListener(removeSeriesAL);
+    }
+    
+    public void addKeyPressedOnSeriesTableListener(KeyListener keyListener)
+    {
+        seriesTableContainer.getTable().addKeyListener(keyListener);
+    }
+
+    public void addSeriesColorChangedListener(CellEditorListener seriesColorChangedCEL)
+    {
+        seriesTableContainer.addSeriesColorChangedListener(seriesColorChangedCEL);
+    }
+
+    public void addRemoveChartListener(RemoveTableActionListener removePlotAL)
+    {
+        removeChartActionListener = removePlotAL;
+    }
+
+    public String getSelectedComponentName()
+    {
+        return (String) componentsList.getSelectedValue();
+    }
+
+    public String[] getRemovedSeriesNames()
+    {
+        return seriesTableContainer.getRemovedSeriesNames();
+    }
+    
+    public int getSelectedRow()
+    {
+        return seriesTableContainer.getSelectedRow();
+    }
+
+    public String getSelectedSeriesName()
+    {
+        return seriesTableContainer.getSelectedSeriesName();
+    }
+    
+    public void showComponentsList(boolean show)
+    {
+        componentsListContainer.setVisible(show);
+        componentsListLabel.setVisible(show);
+        componentsListTooltip.setVisible(show);
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel chartContainer;
+    private javax.swing.JButton closeChartButton;
+    private javax.swing.JList componentsList;
+    private javax.swing.JScrollPane componentsListContainer;
+    private javax.swing.JLabel componentsListLabel;
+    private javax.swing.JLabel componentsListTooltip;
+    private javax.swing.JPanel componentsManagerContainer;
+    private javax.swing.JLayeredPane layeredPanel;
+    // End of variables declaration//GEN-END:variables
+    public void showChart()
+    {
+        if (tablePanel != null) {
+
+            GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 0;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            gridBagConstraints.weighty = 1.0;
+            gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);
+
+            chartContainer.removeAll();
+            chartContainer.invalidate();
+            chartContainer.add(tablePanel, gridBagConstraints);
+            chartContainer.validate();
+        }
+    }
+
+    public void initGUIComponents(String[] list)
+    {
+        DefaultListModel listModel = new DefaultListModel();
+        if (list.length > 0) {
+            for (int i = 0; i < list.length; i++) {
+                listModel.addElement(list[i]);
+            }
+            componentsList.setModel(listModel);
+        }else{
+            componentsList.setModel(listModel);
+        }
+    }
+
+    public void update(Map<String, DataSet> series)
+    {
+
+        Object[][] data = new Object[series.size()][5];
+        Iterator<DataSet> values = series.values().iterator();
+        if(tablePanel == null) {
+            tablePanel = new TablePanel();
+        }
+        tablePanel.removeAllTables();
+        for (int i = 0; i < series.size(); i++) {
+            DataSet dataSet = values.next();
+            double[] stats = dataSet.getStats();
+            data[i] = new Object[]{dataSet.getName(), stats[0], stats[1], stats[2], stats[3]};
+            tablePanel.addTable(dataSet);
+        }   
+        seriesTableContainer.updateDataTable(data);
+        seriesTableContainer.repaint();
+        
+    }
+
+}

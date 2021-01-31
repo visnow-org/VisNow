@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.utils;
 
 import java.io.File;
@@ -62,7 +61,7 @@ public class StringUtils
             return false;
 
         for (int i = 0; i < arr2.length; i++) {
-            if(arr1[i] == null || arr2[i] == null)
+            if (arr1[i] == null || arr2[i] == null)
                 return false;
 
             if (!arr1[i].equals(arr2[i]))
@@ -175,7 +174,9 @@ public class StringUtils
 
     /**
      * Replaces all chars special to .vnf syntax by underscores
+     *
      * @param s modified string
+     *
      * @return replacement result
      */
     public static String replaceSpecCharsBy_(String s)
@@ -185,7 +186,7 @@ public class StringUtils
 
     public static final String[] findBlock(String[] src, int start)
     {
-        if (src.length - start <2)
+        if (src.length - start < 2)
             return null;
         int depth = 0;
         for (int i = start + 1, j = 0; i < src.length; i++, j++) {
@@ -206,13 +207,12 @@ public class StringUtils
         return null;
     }
 
-
     /**
      * finds all quote enclosed substrings in processedLine and replaces each such
      * substring by __n, where n is its number
      * <p>
      * @param processedLine - line to be processed
-     * @param substrings      vector of quoted substrings found in the processed string
+     * @param substrings    vector of quoted substrings found in the processed string
      * <p>
      * @return processedLine after substitution
      */
@@ -233,7 +233,9 @@ public class StringUtils
      * finds a triple of strings prefix+"red", prefix+"green", prefix+"blue" or prefix+"r", prefix+"g", prefix+"b"
      * or "red"+suffix, "green"+suffix, "blue"+suffix or "r"+suffix, "g"+suffix, "b"+suffix as candidates for RGB
      * coloring components names.
+     *
      * @param in an array of strings (component names)
+     *
      * @return an array of 3 selected indices or an empty array otherwise
      */
     public static final int[] findRGB(String[] in)
@@ -255,13 +257,13 @@ public class StringUtils
                 for (int j = 0; j < low.length; j++) {
                     if (low[j].startsWith("green") && suffix.equals(trm[j].substring(5)))
                         ig = j;
-                    if (low[j].startsWith("blue")  && suffix.equals(trm[j].substring(4)))
+                    if (low[j].startsWith("blue") && suffix.equals(trm[j].substring(4)))
                         ib = j;
                 }
             }
         }
         if (ir >= 0 && ig >= 0 && ib >= 0)
-            return new int[] {ir, ig, ib};
+            return new int[]{ir, ig, ib};
         ir = ig = ib = -1;              // trying "r"+suffix, "g"+suffix, "b"+suffix
         for (int i = 0; i < low.length; i++) {
             if (low[i].startsWith("r")) {
@@ -276,7 +278,7 @@ public class StringUtils
             }
         }
         if (ir >= 0 && ig >= 0 && ib >= 0)
-            return new int[] {ir, ig, ib};
+            return new int[]{ir, ig, ib};
 
         ir = ig = ib = -1;              // trying prefix+"red,  prefix+"green", prefix+"blue"
         for (int i = 0; i < low.length; i++) {
@@ -286,13 +288,13 @@ public class StringUtils
                 for (int j = 0; j < low.length; j++) {
                     if (low[j].endsWith("green") && prefix.equals(trm[j].substring(0, trm[j].length() - 5)))
                         ig = j;
-                    if (low[j].endsWith("blue")  && prefix.equals(trm[j].substring(0, trm[j].length() - 4)))
+                    if (low[j].endsWith("blue") && prefix.equals(trm[j].substring(0, trm[j].length() - 4)))
                         ib = j;
                 }
             }
         }
         if (ir >= 0 && ig >= 0 && ib >= 0)
-            return new int[] {ir, ig, ib};
+            return new int[]{ir, ig, ib};
         ir = ig = ib = -1;              // trying prefix+"r,  prefix+"g", prefix+"b"
         for (int i = 0; i < low.length; i++) {
             if (low[i].endsWith("r")) {
@@ -307,18 +309,42 @@ public class StringUtils
             }
         }
         if (ir >= 0 && ig >= 0 && ib >= 0)
-            return new int[] {ir, ig, ib};
-
+            return new int[]{ir, ig, ib};
 
         return new int[0];
     }
 
+    /**
+     * Generates the list of column names used in Microsoft Excel.
+     *
+     * @param ncolumns number of columns
+     *
+     * @return list of column names used in Microsoft Excel.
+     */
+    public static String[] generateExcelColumnNames(int ncolumns)
+    {
+        if (ncolumns <= 0) {
+            return null;
+        }
+        String[] result = new String[ncolumns];
+        for (int i = 0; i < ncolumns; i++) {
+            int n = i + 1;
+            StringBuilder sb = new StringBuilder();
+            while (n > 0) {
+                int index = (n - 1) % 26;
+                sb.append((char) (index + 'A'));
+                n = (n - 1) / 26;
+            }
+            result[i] = sb.reverse().toString();
+
+        }
+        return result;
+    }
 
     private StringUtils()
     {
 
     }
-
 
     public static final void main(String[] args)
     {
@@ -354,14 +380,14 @@ public class StringUtils
 //        for (String string : f)
 //            System.out.println(string);
         String[] in = {
-            "aaared","aqqblue", "aaagreen","aaablue","aaarrr"
+            "aaared", "aqqblue", "aaagreen", "aaablue", "aaarrr"
         };
         int[] out = findRGB(in);
         for (int i = 0; i < out.length; i++)
             System.out.println(in[out[i]]);
         System.out.println("");
-        in = new String[] {
-            "aabr","aqq", "aaag","aaab","aaar"
+        in = new String[]{
+            "aabr", "aqq", "aaag", "aaab", "aaar"
         };
         out = findRGB(in);
         for (int i = 0; i < out.length; i++)
