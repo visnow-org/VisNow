@@ -43,7 +43,7 @@
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
 /**
- * Class holding data series (string represention of VisNow component).
+ * Class holding data series (string representation of VisNow component).
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */

@@ -55,7 +55,7 @@ import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.lib.utils.StringUtils;
 
 /**
- * Class holding static methods for converting VisNow components to data series (string represention of a component). 
+ * Class holding static methods for converting VisNow components to data series (string representation of a component). 
  *   
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap

@@ -47,7 +47,7 @@ import java.util.Map;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
 
 /**
- * Class holding all available data series (string represention of VisNow component) and selected (displayed) data series.
+ * Class holding all available data series (string representation of VisNow component) and selected (displayed) data series.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
