@@ -76,6 +76,7 @@ public class TablePanel extends JTabbedPane
     public void addTable(DataSet dataSet)
     {
 
+        final int MIN_COLUMN_WIDTH = 30;
         String[][] data = dataSet.getData();
         int width = data[0].length;
         int height = data.length;
@@ -98,13 +99,17 @@ public class TablePanel extends JTabbedPane
         };
         table.setPreferredScrollableViewportSize(new Dimension(500, 100));
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        int cwidth = 0;
+        int cwidth = MIN_COLUMN_WIDTH; 
         for (int j = 0; j < width; j++) {
-            for (int i = 0; i < height; i++) {
-                TableCellRenderer renderer = table.getCellRenderer(i, j);
-                Component comp = table.prepareRenderer(renderer, i, j);
-                cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-            }
+            TableCellRenderer renderer = table.getCellRenderer(0, j);
+            Component comp = table.prepareRenderer(renderer, 0, j);
+            cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
+            renderer = table.getCellRenderer(height / 2, j);
+            comp = table.prepareRenderer(renderer, height / 2, j);
+            cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
+            renderer = table.getCellRenderer(height - 1, j);
+            comp = table.prepareRenderer(renderer, height - 1, j);
+            cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
             table.getColumn(table.getColumnName(j)).setPreferredWidth((int) FastMath.ceil(1.05 * cwidth));
         }
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -112,7 +117,7 @@ public class TablePanel extends JTabbedPane
         table.changeSelection(0, 1, false, false);
 
         JList<String> rowHeaderList = new JList<>(rowHeadersListModel);
-        rowHeaderList.setFixedCellWidth(String.valueOf(height).length() * 20);
+        rowHeaderList.setFixedCellWidth(FastMath.max(MIN_COLUMN_WIDTH, String.valueOf(height).length() * 15));
         rowHeaderList.setFixedCellHeight(table.getRowHeight());
         rowHeaderList.setCellRenderer(new RowHeaderRenderer(table));
 
