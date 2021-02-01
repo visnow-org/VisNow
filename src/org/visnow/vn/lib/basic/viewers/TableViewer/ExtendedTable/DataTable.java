@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
 import java.awt.Color;
@@ -59,8 +58,10 @@ import org.visnow.vn.gui.utils.Tableutilities;
 import org.visnow.vn.lib.basic.viewers.TableViewer.utils.ExtendedMenuItem;
 
 /**
+ * Table that contains the name and statistics of selected components.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap
  */
 public class DataTable extends JPanel
 {
@@ -70,7 +71,7 @@ public class DataTable extends JPanel
     private final TableModel tableModel;
     private JPopupMenu popup;
     private ExtendedMenuItem removeSeriesPopupItem;
-   
+
     public DataTable()
     {
         super(new GridLayout(1, 0));
@@ -89,7 +90,7 @@ public class DataTable extends JPanel
         //Add the scroll pane to this panel.
         add(scrollPane);
         createPopupMenu();
-        
+
     }
 
     public String[] getRemovedSeriesNames()

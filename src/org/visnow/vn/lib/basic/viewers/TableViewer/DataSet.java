@@ -43,17 +43,19 @@
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
 /**
+ * Class holding data series (string represention of VisNow component).
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-
 public class DataSet
 {
+
     private final String name;
     private final String[][] data;
-    private final double[] stats; 
-    
-    public DataSet(String name, String[][] data, double[] stats) {
+    private final double[] stats;
+
+    public DataSet(String name, String[][] data, double[] stats)
+    {
         this.name = name;
         this.data = data;
         this.stats = stats;
@@ -68,10 +70,10 @@ public class DataSet
     {
         return name;
     }
-    
-    public double[] getStats() {
+
+    public double[] getStats()
+    {
         return stats;
     }
-    
-    
+
 }

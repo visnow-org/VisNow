@@ -43,7 +43,6 @@
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
 import java.util.Arrays;
-import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import org.apache.commons.math3.util.FastMath;
@@ -53,33 +52,25 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArrayType;
-import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.TablePanel;
 import org.visnow.vn.lib.utils.StringUtils;
 
 /**
- *
+ * Class holding static methods for converting VisNow components to data series (string represention of a component). 
+ *   
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap
  */
 public class Core
 {
 
     /**
-     * Creates table pannel from series.
-     * <p>
-     * @param series
-     *               <p>
-     * @return
+     * Creates data series from a given component.
+     *
+     * @param da    component
+     * @param inFld field
+     *
+     * @return data series
      */
-    public static TablePanel createTablePannel(Map<String, DataSet> series)
-    {
-
-        TablePanel tp = new TablePanel();
-        for (DataSet next : series.values()) {
-            tp.addTable(next);
-        }
-        return tp;
-    }
-
     public static DataSet createSeries(DataArray da, RegularField inFld)
     {
         if (da == null || inFld == null) {
@@ -207,6 +198,15 @@ public class Core
         return new DataSet(da.getName(), data, stats);
     }
 
+    /**
+     * Creates data series from a given component.
+     *
+     * @param da         component
+     * @param inFld      field
+     * @param seriesName series name
+     *
+     * @return data series
+     */
     public static DataSet createSeries(DataArray da, RegularField inFld, String seriesName)
     {
         DataArray daClone = da.cloneShallow();

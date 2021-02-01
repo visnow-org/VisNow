@@ -49,36 +49,40 @@ import java.util.Map;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
 
 /**
+ * Extended table.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap
  */
 public class ExtendedTable implements SeriesToDisplayChangedListener
 {
 
     private final TableData data;
-    private final ExtendedChartPanel chartGUI;
-  
-    public ExtendedTable(TableData data, ExtendedChartPanel chartGUI)
+    private final ExtendedTablePanel tableGUI;
+
+    public ExtendedTable(TableData data, ExtendedTablePanel tableGUI)
     {
         this.data = data;
-        this.chartGUI = chartGUI;
-  
-        chartGUI.addSeriesListener(this);
-        chartGUI.addRemoveSeriesListener(new RemoveSeriesListener());
-        chartGUI.addKeyPressedOnSeriesTableListener(new KeyListenerAdapter() {
+        this.tableGUI = tableGUI;
+
+        tableGUI.addSeriesListener(this);
+        tableGUI.addRemoveSeriesListener(new RemoveSeriesListener());
+        tableGUI.addKeyPressedOnSeriesTableListener(new KeyListenerAdapter()
+        {
 
             @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode() == KeyEvent.VK_DELETE){
+            public void keyPressed(KeyEvent e)
+            {
+                if (e.getKeyCode() == KeyEvent.VK_DELETE) {
                     removeSeries();
                 }
             }
         });
     }
 
-    public ExtendedChartPanel getChartPanel()
+    public ExtendedTablePanel getTablePanel()
     {
-        return chartGUI;
+        return tableGUI;
     }
 
     public void setSeries(Map<String, DataSet> series)
@@ -89,44 +93,45 @@ public class ExtendedTable implements SeriesToDisplayChangedListener
     public void update()
     {
         data.updateDisplayedSeries();
-        chartGUI.initGUIComponents(data.getSeriesNames());
-        chartGUI.update(data.getDisplayedSeries());
-        chartGUI.showChart();
+        tableGUI.initGUIComponents(data.getSeriesNames());
+        tableGUI.update(data.getDisplayedSeries());
+        tableGUI.showChart();
     }
-    
+
     private void addSeries(String[] names)
     {
         boolean seriesAdded = false;
-        if(data.getSeriesCount() > 0){
+        if (data.getSeriesCount() > 0) {
             for (String name : names) {
                 if (data.addDatasetToDisplayedSeries(name)) {
                     seriesAdded = true;
                 }
             }
             if (seriesAdded) {
-                chartGUI.update(data.getDisplayedSeries());
+                tableGUI.update(data.getDisplayedSeries());
             }
         }
     }
 
     private void addSeries()
     {
-        if (data.getSeriesCount() > 0 && data.addDatasetToDisplayedSeries(chartGUI.getSelectedComponentName())) {
-            chartGUI.update(data.getDisplayedSeries());
+        if (data.getSeriesCount() > 0 && data.addDatasetToDisplayedSeries(tableGUI.getSelectedComponentName())) {
+            tableGUI.update(data.getDisplayedSeries());
         }
     }
 
     private void removeSeries()
     {
-        String[] names = chartGUI.getRemovedSeriesNames();
+        String[] names = tableGUI.getRemovedSeriesNames();
         if (names != null) {
             data.removeDatasetsFromDisplayedSeries(names);
-            chartGUI.update(data.getDisplayedSeries());
+            tableGUI.update(data.getDisplayedSeries());
         }
     }
 
     @Override
-    public void addSeriesToDisplay(String[] names) {
+    public void addSeriesToDisplay(String[] names)
+    {
         addSeries(names);
     }
 
@@ -151,5 +156,5 @@ public class ExtendedTable implements SeriesToDisplayChangedListener
         }
 
     }
-    
+
 }

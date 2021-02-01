@@ -47,15 +47,17 @@ import java.util.Map;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
 
 /**
+ * Class holding all available data series (string represention of VisNow component) and selected (displayed) data series.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap
  */
 public class TableData
 {
 
     private Map<String, DataSet> series;
     private Map<String, DataSet> seriesToDisplay;
-   
+
     public TableData()
     {
         this.series = new LinkedHashMap<>();
@@ -67,12 +69,10 @@ public class TableData
         if (series.size() > 0) {
             if (seriesToDisplay.size() > 0) {
                 Map<String, DataSet> newSeriesToDisplay = new LinkedHashMap<>();
-                for (String key : seriesToDisplay.keySet()) {
+                seriesToDisplay.keySet().forEach(key -> {
                     DataSet ds = series.get(key);
-                    if(ds != null) {
-                        newSeriesToDisplay.put(key, ds);
-                    }
-                }
+                    if (ds != null) newSeriesToDisplay.put(key, ds);
+                });
                 if (newSeriesToDisplay.size() > 0) {
                     seriesToDisplay = newSeriesToDisplay;
                 } else {
@@ -122,16 +122,6 @@ public class TableData
     public String getDisplayedSeriesName(int idx)
     {
         return seriesToDisplay.keySet().toArray(new String[0])[idx];
-    }
-
-    public double[][] getStats()
-    {
-        double[][] stats = new double[seriesToDisplay.size()][];
-        int i = 0;
-        for (DataSet next : seriesToDisplay.values()) {
-            stats[i++] = next.getStats();
-        }
-        return stats;
     }
 
     public void setSeries(Map<String, DataSet> series)

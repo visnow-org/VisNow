@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.TableViewer.Resources;
 
 import java.awt.Component;
@@ -47,29 +46,38 @@ import javax.swing.Icon;
 import javax.swing.UIManager;
 
 /**
+ * Icon used in the "Add Table" button.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap
  */
-public class NodeIcon implements Icon {
+public class NodeIcon implements Icon
+{
 
     private static final int SIZE = 9;
 
-    private char type;
+    private final char type;
 
-    public NodeIcon(char type) {
+    public NodeIcon(char type)
+    {
         this.type = type;
     }
 
-    public int getIconWidth() {
-        return SIZE;
-    }
-
-    public int getIconHeight() {
+    @Override
+    public int getIconWidth()
+    {
         return SIZE;
     }
 
     @Override
-    public void paintIcon(Component c, Graphics g, int x, int y) {
+    public int getIconHeight()
+    {
+        return SIZE;
+    }
+
+    @Override
+    public void paintIcon(Component c, Graphics g, int x, int y)
+    {
         g.setColor(UIManager.getColor("Tree.background"));
         g.fillRect(x, y, SIZE - 1, SIZE - 1);
 

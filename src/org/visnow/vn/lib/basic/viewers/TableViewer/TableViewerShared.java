@@ -46,10 +46,13 @@ import java.util.Map;
 import org.visnow.vn.engine.core.ParameterName;
 
 /**
+ * Parameters of TableViewer.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-public class TableViewerShared {
+public class TableViewerShared
+{
+
     public static final ParameterName<Map<String, DataSet>> SERIES = new ParameterName("data series");
 
 }

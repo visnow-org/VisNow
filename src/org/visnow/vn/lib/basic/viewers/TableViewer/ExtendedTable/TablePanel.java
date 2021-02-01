@@ -49,7 +49,6 @@ import java.util.concurrent.Future;
 import javax.swing.AbstractListModel;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -70,6 +69,7 @@ import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
 import org.visnow.vn.lib.utils.StringUtils;
 
 /**
+ * Tabbed pane storing visual representation (as JTable) of selected components.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
@@ -102,7 +102,7 @@ public class TablePanel extends JTabbedPane
         };
         table.setPreferredScrollableViewportSize(new Dimension(500, 100));
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-      
+
         int nthreads = (int) FastMath.min(width, ConcurrencyUtils.getNumberOfThreads());
         int k = width / nthreads;
         Future[] futures = new Future[nthreads];
@@ -135,7 +135,7 @@ public class TablePanel extends JTabbedPane
         } catch (InterruptedException | ExecutionException ex) {
             throw new RuntimeException(ex.getMessage());
         }
-       
+
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setCellSelectionEnabled(true);
         table.changeSelection(0, 1, false, false);
@@ -205,15 +205,5 @@ public class TablePanel extends JTabbedPane
             setText((e == null) ? "" : e);
             return this;
         }
-    }
-
-    public static void main(String[] args)
-    {
-        TablePanel tp = new TablePanel();
-        tp.addTable(new DataSet("Table1", new String[][]{{"a"}, {"b"}}, new double[0]));
-        tp.addTable(new DataSet("Table2", new String[][]{{"c", "d"}, {"e", "f"}}, new double[0]));
-        JFrame frame = new JFrame();
-        frame.add(tp);
-        frame.setVisible(true);
     }
 }

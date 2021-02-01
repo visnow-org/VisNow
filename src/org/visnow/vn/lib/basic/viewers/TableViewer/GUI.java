@@ -47,8 +47,10 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 /**
+ * GUI of TableViewer.
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class GUI extends javax.swing.JPanel
 {
@@ -103,7 +105,7 @@ public class GUI extends javax.swing.JPanel
     /**
      * Utility field holding list of ChangeListeners.
      */
-    private transient ArrayList<ChangeListener> changeListenerList
+    private final transient ArrayList<ChangeListener> changeListenerList
         = new ArrayList<ChangeListener>();
 
     /**
@@ -134,8 +136,9 @@ public class GUI extends javax.swing.JPanel
     private void fireStateChanged()
     {
         ChangeEvent e = new ChangeEvent(this);
-        for (ChangeListener listener : changeListenerList)
+        changeListenerList.forEach(listener -> {
             listener.stateChanged(e);
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

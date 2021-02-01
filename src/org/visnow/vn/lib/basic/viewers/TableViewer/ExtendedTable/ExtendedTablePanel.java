@@ -67,21 +67,23 @@ import org.visnow.vn.system.swing.UIIconLoader;
 import org.visnow.vn.system.swing.UIManagerKey;
 
 /**
- *
+ * Panel holding the list of selected components and their visualization (as JTable).
+ * 
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap 
  */
-public class ExtendedChartPanel extends javax.swing.JPanel
+public class ExtendedTablePanel extends javax.swing.JPanel
 {
-    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ExtendedChartPanel.class);
+    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ExtendedTablePanel.class);
     private TablePanel tablePanel = null;
     private final DataTable seriesTableContainer;
     private SeriesToDisplayChangedListener seriesToDisplayChangedListener;
-    private RemoveTableActionListener removeChartActionListener;
+    private RemoveTableActionListener removeTableActionListener;
 
     /**
      * Creates new form Viewer1DFrame
      */
-    public ExtendedChartPanel()
+    public ExtendedTablePanel()
     {
         initComponents();
         
@@ -135,7 +137,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
                 
                 // Check for String flavor
                 if (!info.isDataFlavorSupported(DataFlavor.stringFlavor)) {
-                    LOGGER.error("Chart doesn't accept a drop of this type.");
+                    LOGGER.error("Table doesn't accept a drop of this type.");
                     return false;
                 }
                 
@@ -167,7 +169,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         componentsManagerContainer.repaint();
         
         Icon icon = UIIconLoader.getIcon(UIManagerKey.InternalFrame_paletteCloseIcon);
-        closeChartButton.setIcon(icon);
+        closeTableButton.setIcon(icon);
     }
 
    
@@ -188,8 +190,8 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         layeredPanel = new javax.swing.JLayeredPane();
-        closeChartButton = new javax.swing.JButton();
-        chartContainer = new javax.swing.JPanel();
+        closeTableButton = new javax.swing.JButton();
+        tableContainer = new javax.swing.JPanel();
         componentsManagerContainer = new javax.swing.JPanel();
         componentsListContainer = new javax.swing.JScrollPane();
         componentsList = new javax.swing.JList();
@@ -202,20 +204,20 @@ public class ExtendedChartPanel extends javax.swing.JPanel
 
         layeredPanel.setLayout(new java.awt.GridBagLayout());
 
-        closeChartButton.setBackground(new java.awt.Color(153, 153, 153));
-        closeChartButton.setBorderPainted(false);
-        closeChartButton.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        closeChartButton.setFocusPainted(false);
-        closeChartButton.setMaximumSize(new java.awt.Dimension(18, 22));
-        closeChartButton.setMinimumSize(new java.awt.Dimension(18, 22));
-        closeChartButton.setOpaque(false);
-        closeChartButton.setPreferredSize(new java.awt.Dimension(18, 22));
-        closeChartButton.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        closeChartButton.addActionListener(new java.awt.event.ActionListener()
+        closeTableButton.setBackground(new java.awt.Color(153, 153, 153));
+        closeTableButton.setBorderPainted(false);
+        closeTableButton.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        closeTableButton.setFocusPainted(false);
+        closeTableButton.setMaximumSize(new java.awt.Dimension(18, 22));
+        closeTableButton.setMinimumSize(new java.awt.Dimension(18, 22));
+        closeTableButton.setOpaque(false);
+        closeTableButton.setPreferredSize(new java.awt.Dimension(18, 22));
+        closeTableButton.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        closeTableButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                closeChartButtonActionPerformed(evt);
+                closeTableButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -223,12 +225,12 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         gridBagConstraints.gridy = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_END;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 5);
-        layeredPanel.add(closeChartButton, gridBagConstraints);
+        layeredPanel.add(closeTableButton, gridBagConstraints);
 
-        chartContainer.setBackground(new java.awt.Color(255, 255, 255));
-        chartContainer.setMinimumSize(new java.awt.Dimension(400, 300));
-        chartContainer.setPreferredSize(new java.awt.Dimension(400, 300));
-        chartContainer.setLayout(new java.awt.GridBagLayout());
+        tableContainer.setBackground(new java.awt.Color(255, 255, 255));
+        tableContainer.setMinimumSize(new java.awt.Dimension(400, 300));
+        tableContainer.setPreferredSize(new java.awt.Dimension(400, 300));
+        tableContainer.setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
@@ -236,7 +238,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(15, 5, 5, 5);
-        layeredPanel.add(chartContainer, gridBagConstraints);
+        layeredPanel.add(tableContainer, gridBagConstraints);
 
         componentsManagerContainer.setMaximumSize(new java.awt.Dimension(250, 2147483647));
         componentsManagerContainer.setMinimumSize(new java.awt.Dimension(350, 300));
@@ -284,11 +286,11 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         add(layeredPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void closeChartButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeChartButtonActionPerformed
-        if(removeChartActionListener != null){
-            removeChartActionListener.removeChart(this);
+    private void closeTableButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeTableButtonActionPerformed
+        if(removeTableActionListener != null){
+            removeTableActionListener.removeTable(this);
         }
-    }//GEN-LAST:event_closeChartButtonActionPerformed
+    }//GEN-LAST:event_closeTableButtonActionPerformed
 
        
     public void addSeriesListener(SeriesToDisplayChangedListener seriesChangedListener)
@@ -317,7 +319,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
 
     public void addRemoveChartListener(RemoveTableActionListener removePlotAL)
     {
-        removeChartActionListener = removePlotAL;
+        removeTableActionListener = removePlotAL;
     }
 
     public String getSelectedComponentName()
@@ -348,14 +350,14 @@ public class ExtendedChartPanel extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JPanel chartContainer;
-    private javax.swing.JButton closeChartButton;
+    private javax.swing.JButton closeTableButton;
     private javax.swing.JList componentsList;
     private javax.swing.JScrollPane componentsListContainer;
     private javax.swing.JLabel componentsListLabel;
     private javax.swing.JLabel componentsListTooltip;
     private javax.swing.JPanel componentsManagerContainer;
     private javax.swing.JLayeredPane layeredPanel;
+    private javax.swing.JPanel tableContainer;
     // End of variables declaration//GEN-END:variables
     public void showChart()
     {
@@ -369,10 +371,10 @@ public class ExtendedChartPanel extends javax.swing.JPanel
             gridBagConstraints.weighty = 1.0;
             gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);
 
-            chartContainer.removeAll();
-            chartContainer.invalidate();
-            chartContainer.add(tablePanel, gridBagConstraints);
-            chartContainer.validate();
+            tableContainer.removeAll();
+            tableContainer.invalidate();
+            tableContainer.add(tablePanel, gridBagConstraints);
+            tableContainer.validate();
         }
     }
 

@@ -43,9 +43,13 @@
 package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
 /**
+ * Change listener for updating displayed series.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap
  */
-public interface SeriesToDisplayChangedListener {
+public interface SeriesToDisplayChangedListener
+{
+
     public abstract void addSeriesToDisplay(String[] names);
 }

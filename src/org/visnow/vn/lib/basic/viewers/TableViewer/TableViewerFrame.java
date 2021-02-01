@@ -43,7 +43,7 @@
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
 import java.awt.Component;
-import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.ExtendedChartPanel;
+import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.ExtendedTablePanel;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -62,8 +62,10 @@ import javax.swing.plaf.IconUIResource;
 import org.visnow.vn.lib.basic.viewers.TableViewer.Resources.NodeIcon;
 
 /**
- *
+ * The main frame of TableViewer.
+ * 
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap
  */
 public class TableViewerFrame extends JFrame
 {
@@ -146,7 +148,7 @@ public class TableViewerFrame extends JFrame
         return null;
     }
 
-    public void addChartToDisplay(ExtendedChartPanel chart)
+    public void addTableToDisplay(ExtendedTablePanel chart)
     {
         GridBagConstraints gridBC = new GridBagConstraints();
         gridBC.weightx = 1;
@@ -160,7 +162,7 @@ public class TableViewerFrame extends JFrame
         validate();
     }
 
-    public void removeChartFromDisplay(ExtendedChartPanel chart)
+    public void removeTableFromDisplay(ExtendedTablePanel chart)
     {
         mainPanel.remove(chart);
         Dimension minDims = getMinimumSize();
@@ -169,7 +171,7 @@ public class TableViewerFrame extends JFrame
         repaint();
     }
 
-    public void addChartActionListener(ActionListener addChartAL)
+    public void addTableActionListener(ActionListener addChartAL)
     {
         addChartMenuItem.addActionListener(addChartAL);
         addChartButton.addActionListener(addChartAL);

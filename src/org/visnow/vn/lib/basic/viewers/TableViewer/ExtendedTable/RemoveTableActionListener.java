@@ -45,9 +45,13 @@ package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 import java.awt.Component;
 
 /**
+ * Action listener for removing tables.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author norkap
  */
-public interface RemoveTableActionListener {
-    public abstract void removeChart(Component comp);
+public interface RemoveTableActionListener
+{
+
+    public abstract void removeTable(Component comp);
 }
