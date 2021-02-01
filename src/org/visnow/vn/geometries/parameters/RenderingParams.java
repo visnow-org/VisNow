@@ -596,11 +596,9 @@ public class RenderingParams
         this.shadingMode = shadingMode;
         switch (shadingMode) {
         case GOURAUD_SHADED:
-//            appearance.getColoringAttributes().setShadeModel(ColoringAttributes.SHADE_GOURAUD);
             appearance.setMaterial(material);
             break;
         case FLAT_SHADED:
-//            appearance.getColoringAttributes().setShadeModel(ColoringAttributes.SHADE_FLAT);
             appearance.setMaterial(material);
             break;
         case UNSHADED:
@@ -618,8 +616,8 @@ public class RenderingParams
                 gui.updateDataValuesFromParams();
             break;
         }
-        if (parentPresentationParams != null && !silentInheritingStatus)
-            parentPresentationParams.setRenderingInherited(false);
+//        if (parentPresentationParams != null && !silentInheritingStatus)
+//            parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.GEOMETRY);
         if (detach)
             attachUserData(appearance.getUserData());

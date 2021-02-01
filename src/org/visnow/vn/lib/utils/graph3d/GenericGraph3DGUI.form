@@ -110,7 +110,6 @@
         <Property name="scaleType" type="org.visnow.vn.gui.widgets.ExtendedSlider$ScaleType" editor="org.netbeans.modules.form.editors.EnumEditor">
           <Value id="LOGARITHMIC"/>
         </Property>
-        <Property name="showFieldsButtonVisible" type="boolean" value="false"/>
         <Property name="value" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
           <Connection code=".2" type="code"/>
         </Property>
