@@ -44,6 +44,8 @@ package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
 import java.awt.Component;
 import java.awt.Dimension;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 import javax.swing.AbstractListModel;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -63,6 +65,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
 import org.apache.commons.math3.util.FastMath;
+import org.visnow.jlargearrays.ConcurrencyUtils;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
 import org.visnow.vn.lib.utils.StringUtils;
 
@@ -99,19 +102,40 @@ public class TablePanel extends JTabbedPane
         };
         table.setPreferredScrollableViewportSize(new Dimension(500, 100));
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        int cwidth = MIN_COLUMN_WIDTH; 
-        for (int j = 0; j < width; j++) {
-            TableCellRenderer renderer = table.getCellRenderer(0, j);
-            Component comp = table.prepareRenderer(renderer, 0, j);
-            cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-            renderer = table.getCellRenderer(height / 2, j);
-            comp = table.prepareRenderer(renderer, height / 2, j);
-            cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-            renderer = table.getCellRenderer(height - 1, j);
-            comp = table.prepareRenderer(renderer, height - 1, j);
-            cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-            table.getColumn(table.getColumnName(j)).setPreferredWidth((int) FastMath.ceil(1.05 * cwidth));
+      
+        int nthreads = (int) FastMath.min(width, ConcurrencyUtils.getNumberOfThreads());
+        int k = width / nthreads;
+        Future[] futures = new Future[nthreads];
+        for (int t = 0; t < nthreads; t++) {
+            final int firstIdx = t * k;
+            final int lastIdx = (t == nthreads - 1) ? width : firstIdx + k;
+            futures[t] = ConcurrencyUtils.submit(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    int cwidth = MIN_COLUMN_WIDTH;
+                    for (int j = firstIdx; j < lastIdx; j++) {
+                        TableCellRenderer renderer = table.getCellRenderer(0, j);
+                        Component comp = table.prepareRenderer(renderer, 0, j);
+                        cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
+                        renderer = table.getCellRenderer(height / 2, j);
+                        comp = table.prepareRenderer(renderer, height / 2, j);
+                        cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
+                        renderer = table.getCellRenderer(height - 1, j);
+                        comp = table.prepareRenderer(renderer, height - 1, j);
+                        cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
+                        table.getColumn(table.getColumnName(j)).setPreferredWidth((int) FastMath.ceil(1.05 * cwidth));
+                    }
+                }
+            });
         }
+        try {
+            ConcurrencyUtils.waitForCompletion(futures);
+        } catch (InterruptedException | ExecutionException ex) {
+            throw new RuntimeException(ex.getMessage());
+        }
+       
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setCellSelectionEnabled(true);
         table.changeSelection(0, 1, false, false);
