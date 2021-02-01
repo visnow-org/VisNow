@@ -43,8 +43,11 @@
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import org.apache.commons.math3.util.FastMath;
+import org.visnow.jlargearrays.ConcurrencyUtils;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.LargeArray;
@@ -59,11 +62,6 @@ import org.visnow.vn.lib.utils.StringUtils;
  */
 public class Core
 {
-
-    public Core()
-    {
-
-    }
 
     /**
      * Creates table pannel from series.
@@ -105,7 +103,7 @@ public class Core
 
         LargeArray la;
         double[] stats;
-        String[][] data;
+        final String[][] data;
         String[] elem = new String[vlen];
         DataArraySchema schema = da.getSchema();
         if (da.isNumeric() && da.getType() != DataArrayType.FIELD_DATA_COMPLEX && !Arrays.equals(schema.getPhysicalMappingCoefficients(), new double[]{1., 0.})) {
@@ -116,61 +114,93 @@ public class Core
             stats = new double[]{da.getMinValue(), da.getMeanValue(), da.getMaxValue(), da.getStandardDeviationValue()};
 
         }
-        if (da.getType() == DataArrayType.FIELD_DATA_COMPLEX) {
-            if (inFld.getDimNum() == 2) {
-                data = new String[dims[1]][dims[0]];
-                for (int i = 0; i < dims[1]; i++) {
-                    for (int j = 0; j < dims[0]; j++) {
-                        for (int v = 0; v < vlen; v++) {
-                            elem[v] = StringUtils.complexToString((float[]) la.get(i * dims[0] * vlen + j * vlen + v));
+        if (inFld.getDimNum() == 2) {
+            data = new String[dims[1]][dims[0]];
+            int nthreads = (int) FastMath.min(dims[1], ConcurrencyUtils.getNumberOfThreads());
+            Future[] futures = new Future[nthreads];
+            int k = dims[1] / nthreads;
+            for (int t = 0; t < nthreads; t++) {
+                final int firstIdx = t * k;
+                final int lastIdx = (t == nthreads - 1) ? dims[1] : firstIdx + k;
+                if (da.getType() != DataArrayType.FIELD_DATA_COMPLEX) {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int j = 0; j < dims[0]; j++) {
+                                for (int v = 0; v < vlen; v++) {
+                                    elem[v] = la.get(i * dims[0] * vlen + j * vlen + v).toString();
+                                }
+                                if (vlen > 1) {
+                                    data[i][j] = Arrays.toString(elem);
+                                } else {
+                                    data[i][j] = elem[0];
+                                }
+                            }
                         }
-                        if (vlen > 1) {
-                            data[i][j] = Arrays.toString(elem);
-                        } else {
-                            data[i][j] = elem[0];
+                    });
+                } else {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int j = 0; j < dims[0]; j++) {
+                                for (int v = 0; v < vlen; v++) {
+                                    elem[v] = StringUtils.complexToString((float[]) la.get(i * dims[0] * vlen + j * vlen + v));
+                                }
+                                if (vlen > 1) {
+                                    data[i][j] = Arrays.toString(elem);
+                                } else {
+                                    data[i][j] = elem[0];
+                                }
+                            }
                         }
-                    }
-                }
-            } else {
-                data = new String[1][dims[0]];
-                for (int i = 0; i < dims[0]; i++) {
-                    for (int v = 0; v < vlen; v++) {
-                        elem[v] = StringUtils.complexToString((float[]) la.get(i * vlen + v));
-                    }
-                    if (vlen > 1) {
-                        data[0][i] = Arrays.toString(elem);
-                    } else {
-                        data[0][i] = elem[0];
-                    }
+                    });
+
                 }
             }
+            try {
+                ConcurrencyUtils.waitForCompletion(futures);
+            } catch (InterruptedException | ExecutionException ex) {
+                throw new RuntimeException(ex.getMessage());
+            }
+
         } else {
-            if (inFld.getDimNum() == 2) {
-                data = new String[dims[1]][dims[0]];
-                for (int i = 0; i < dims[1]; i++) {
-                    for (int j = 0; j < dims[0]; j++) {
-                        for (int v = 0; v < vlen; v++) {
-                            elem[v] = la.get(i * dims[0] * vlen + j * vlen + v).toString();
+            data = new String[1][dims[0]];
+            int nthreads = (int) FastMath.min(dims[0], ConcurrencyUtils.getNumberOfThreads());
+            Future[] futures = new Future[nthreads];
+            int k = dims[0] / nthreads;
+            for (int t = 0; t < nthreads; t++) {
+                final int firstIdx = t * k;
+                final int lastIdx = (t == nthreads - 1) ? dims[0] : firstIdx + k;
+                if (da.getType() != DataArrayType.FIELD_DATA_COMPLEX) {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int v = 0; v < vlen; v++) {
+                                elem[v] = la.get(i * vlen + v).toString();
+                            }
+                            if (vlen > 1) {
+                                data[0][i] = Arrays.toString(elem);
+                            } else {
+                                data[0][i] = elem[0];
+                            }
                         }
-                        if (vlen > 1) {
-                            data[i][j] = Arrays.toString(elem);
-                        } else {
-                            data[i][j] = elem[0];
+                    });
+                } else {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int v = 0; v < vlen; v++) {
+                                elem[v] = StringUtils.complexToString((float[]) la.get(i * vlen + v));
+                            }
+                            if (vlen > 1) {
+                                data[0][i] = Arrays.toString(elem);
+                            } else {
+                                data[0][i] = elem[0];
+                            }
                         }
-                    }
+                    });
                 }
-            } else {
-                data = new String[1][dims[0]];
-                for (int i = 0; i < dims[0]; i++) {
-                    for (int v = 0; v < vlen; v++) {
-                        elem[v] = la.get(i * vlen + v).toString();
-                    }
-                    if (vlen > 1) {
-                        data[0][i] = Arrays.toString(elem);
-                    } else {
-                        data[0][i] = elem[0];
-                    }
-                }
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(futures);
+            } catch (InterruptedException | ExecutionException ex) {
+                throw new RuntimeException(ex.getMessage());
             }
         }
 
@@ -182,5 +212,10 @@ public class Core
         DataArray daClone = da.cloneShallow();
         daClone.setName(seriesName);
         return createSeries(daClone, inFld);
+    }
+
+    private Core()
+    {
+
     }
 }
