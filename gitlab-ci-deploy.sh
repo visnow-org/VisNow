@@ -27,6 +27,9 @@ else
     mkdir -p ../JSciC/target
     cp ./deps/JSciC* ../JSciC/target/
     ls ../JSciC/target/
+    mkdir -p ../JViA/target
+    cp ./deps/JViA* ../JViA/target/
+    ls ../JViA/target/
     ant jar -v -Dlibs.CopyLibs.classpath=/root/org-netbeans-modules-java-j2seproject-copylibstask.jar
     echo " "
     echo "Listing dist"
