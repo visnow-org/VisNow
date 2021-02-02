@@ -1,7 +1,7 @@
 <project>
     <shortName>VisNow</shortName>
     <fullName>VisNow</fullName>
-    <version>1.4.0</version> <!-- For non-release builds this version is extended below with the timestamp to form A.B.C-timestamp  -->
+    <version>1.4.1</version> <!-- For non-release builds this version is extended below with the timestamp to form A.B.C-timestamp  -->
     <installerFilename>${product_shortname}-${product_version}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
     <readmeFile>dist/README.TXT</readmeFile>
     <licenseFile>dist/LICENSE</licenseFile>
