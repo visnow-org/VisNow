@@ -13,9 +13,9 @@ image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:la
 
 
 # Cache downloaded maven dependencies and plugins between builds.
-cache:
-    paths:
-        - /root/.m2/repository
+#cache:
+#    paths:
+#        - /root/.m2/repository
     
     
 stages:
