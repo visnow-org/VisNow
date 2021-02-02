@@ -62,12 +62,16 @@ public class ReadCSVShared
     public static final int LONG = DataArrayType.FIELD_DATA_LONG.getValue();
     public static final int FLOAT = DataArrayType.FIELD_DATA_FLOAT.getValue();
     public static final int DOUBLE = DataArrayType.FIELD_DATA_DOUBLE.getValue();
+    public static final int COMPLEX = DataArrayType.FIELD_DATA_COMPLEX.getValue();
     public static final int FLOAT_WITH_NAN = 2 * DataArrayType.getMaxValue() + 1;
     public static final int DOUBLE_WITH_NAN = 2 * DataArrayType.getMaxValue() + 2;
+    public static final int COMPLEX_WITH_NAN = 2 * DataArrayType.getMaxValue() + 3;
 
-    public static final int[] ACTION_CODES = new int[]{NOOP, LOGIC, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE, FLOAT_WITH_NAN, DOUBLE_WITH_NAN};
+    public static final int[] ACTION_CODES = new int[]{NOOP, LOGIC, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE, COMPLEX, FLOAT_WITH_NAN, DOUBLE_WITH_NAN, COMPLEX_WITH_NAN};
 
-    public static final String[] ACTION_NAMES = new String[]{"to string", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double", "to float with nan", "to double with nan"};
+    public static final String[] ACTION_NAMES = new String[]{"to string", "to logic", "to byte", "to short", "to int", "to long", "to float", "to double", "to complex", "to float with nan", "to double with nan", "to complex with nan"};
+
+    public static final int DEFAULT_ACTION_INDEX = 9; // "to float with nan"
 
     static final ParameterName<String> FILENAME = new ParameterName("File name");
 
