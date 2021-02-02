@@ -43,7 +43,7 @@ package org.visnow.vn.lib.basic.filters.AddMargins;
 
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.gui.widgets.RunButton;
-import org.visnow.vn.lib.utils.PaddingType;
+import org.visnow.jvia.spatialops.Padding.PaddingType;
 
 /**
  *
