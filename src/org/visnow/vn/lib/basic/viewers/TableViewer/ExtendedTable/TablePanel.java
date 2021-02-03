@@ -204,7 +204,6 @@ public class TablePanel extends JTabbedPane
         LargeArrayType type = data.getType();
         int vlen = dataset.getVectorLength();
         int[] dims = dataset.getDimentions();
-        String[] elem = new String[vlen];
         final String[][] stringData;
         if (dims.length == 2) {
             stringData = new String[dims[1]][dims[0]];
@@ -216,6 +215,7 @@ public class TablePanel extends JTabbedPane
                 final int lastIdx = (t == nthreads - 1) ? dims[1] : firstIdx + k;
                 if (!type.isComplexNumericType()) {
                     futures[t] = ConcurrencyUtils.submit(() -> {
+                        String[] elem = new String[vlen];
                         for (int i = firstIdx; i < lastIdx; i++) {
                             for (int j = 0; j < dims[0]; j++) {
                                 for (int v = 0; v < vlen; v++) {
@@ -231,6 +231,7 @@ public class TablePanel extends JTabbedPane
                     });
                 } else {
                     futures[t] = ConcurrencyUtils.submit(() -> {
+                        String[] elem = new String[vlen];
                         for (int i = firstIdx; i < lastIdx; i++) {
                             for (int j = 0; j < dims[0]; j++) {
                                 for (int v = 0; v < vlen; v++) {
@@ -263,6 +264,7 @@ public class TablePanel extends JTabbedPane
                 final int lastIdx = (t == nthreads - 1) ? dims[0] : firstIdx + k;
                 if (!type.isComplexNumericType()) {
                     futures[t] = ConcurrencyUtils.submit(() -> {
+                        String[] elem = new String[vlen];
                         for (int i = firstIdx; i < lastIdx; i++) {
                             for (int v = 0; v < vlen; v++) {
                                 elem[v] = String.format(format, data.get(i * vlen + v));
@@ -276,6 +278,7 @@ public class TablePanel extends JTabbedPane
                     });
                 } else {
                     futures[t] = ConcurrencyUtils.submit(() -> {
+                        String[] elem = new String[vlen];
                         for (int i = firstIdx; i < lastIdx; i++) {
                             for (int v = 0; v < vlen; v++) {
                                 elem[v] = StringUtils.complexToString((float[]) data.get(i * vlen + v), format);
