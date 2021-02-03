@@ -187,7 +187,7 @@ public class CsvFieldReader
                 return null;
             }
             if (headersLine == false) {
-                result.add(StringUtils.generateExcelColumnNames(row.length));
+                result.add(StringUtils.generateExcelColumnNames(row.length, false, 0));
                 result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             } else {
                 result.add(row);
@@ -220,7 +220,7 @@ public class CsvFieldReader
                 return null;
             }
             if (headersLine == false) {
-                result.add(StringUtils.generateExcelColumnNames(row.length));
+                result.add(StringUtils.generateExcelColumnNames(row.length, false, 0));
                 result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             } else {
                 result.add(row);
@@ -518,7 +518,7 @@ public class CsvFieldReader
         if (headersLine == true) {
             headerList = new ArrayList<>(Arrays.asList(replaceNullEmptyHeaders(columnProcessor.getHeaders(), NULL_STRING_VALUE, EMPTY_STRING_VALUE)));
         } else {
-            String[] headers = StringUtils.generateExcelColumnNames(nColumns);
+            String[] headers = StringUtils.generateExcelColumnNames(nColumns, false, 0);
             if (columnSelectionList.size() != headers.length) {
                 headerList = new ArrayList<>(columnSelectionList.size());
                 for (int i = 0; i < nColumns; i++) {

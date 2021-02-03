@@ -318,10 +318,12 @@ public class StringUtils
      * Generates the list of column names used in Microsoft Excel.
      *
      * @param ncolumns number of columns
+     * @param numericSuffix if true, then numeric suffix (number) is added to each column name.
+     * @param numericSuffixInitialValue initial value of numeric suffix. 
      *
      * @return list of column names used in Microsoft Excel.
      */
-    public static String[] generateExcelColumnNames(int ncolumns)
+    public static String[] generateExcelColumnNames(int ncolumns, boolean numericSuffix, int numericSuffixInitialValue)
     {
         if (ncolumns <= 0) {
             return null;
@@ -335,7 +337,11 @@ public class StringUtils
                 sb.append((char) (index + 'A'));
                 n = (n - 1) / 26;
             }
-            result[i] = sb.reverse().toString();
+            String name = sb.reverse().toString();
+            if(numericSuffix) {
+                name += "(" + (numericSuffixInitialValue + i) + ")";
+            }
+            result[i] = name;
 
         }
         return result;

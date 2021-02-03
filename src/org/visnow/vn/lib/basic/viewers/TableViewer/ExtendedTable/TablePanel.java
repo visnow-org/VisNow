@@ -83,10 +83,10 @@ public class TablePanel extends JTabbedPane
         String[][] data = dataSet.getData();
         int width = data[0].length;
         int height = data.length;
-        String[] columnHeaders = StringUtils.generateExcelColumnNames(width);
+        String[] columnHeaders = StringUtils.generateExcelColumnNames(width, true, 0);
         String[] rowHeaders = new String[height];
         for (int i = 0; i < height; i++) {
-            rowHeaders[i] = Integer.toString(i + 1);
+            rowHeaders[i] = Integer.toString(i);
         }
         ListModel<String> rowHeadersListModel = new RowHeaderListModel(rowHeaders);
         DefaultTableModel tableModel = new DefaultTableModel(width, height);
@@ -109,24 +109,19 @@ public class TablePanel extends JTabbedPane
         for (int t = 0; t < nthreads; t++) {
             final int firstIdx = t * k;
             final int lastIdx = (t == nthreads - 1) ? width : firstIdx + k;
-            futures[t] = ConcurrencyUtils.submit(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    int cwidth = MIN_COLUMN_WIDTH;
-                    for (int j = firstIdx; j < lastIdx; j++) {
-                        TableCellRenderer renderer = table.getCellRenderer(0, j);
-                        Component comp = table.prepareRenderer(renderer, 0, j);
-                        cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-                        renderer = table.getCellRenderer(height / 2, j);
-                        comp = table.prepareRenderer(renderer, height / 2, j);
-                        cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-                        renderer = table.getCellRenderer(height - 1, j);
-                        comp = table.prepareRenderer(renderer, height - 1, j);
-                        cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-                        table.getColumn(table.getColumnName(j)).setPreferredWidth((int) FastMath.ceil(1.05 * cwidth));
-                    }
+            futures[t] = ConcurrencyUtils.submit(() -> {
+                int cwidth = MIN_COLUMN_WIDTH;
+                for (int j = firstIdx; j < lastIdx; j++) {
+                    TableCellRenderer renderer = table.getCellRenderer(0, j);
+                    Component comp = table.prepareRenderer(renderer, 0, j);
+                    cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
+                    renderer = table.getCellRenderer(height / 2, j);
+                    comp = table.prepareRenderer(renderer, height / 2, j);
+                    cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
+                    renderer = table.getCellRenderer(height - 1, j);
+                    comp = table.prepareRenderer(renderer, height - 1, j);
+                    cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
+                    table.getColumn(table.getColumnName(j)).setPreferredWidth((int) FastMath.ceil(1.05 * cwidth));
                 }
             });
         }
