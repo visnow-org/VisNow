@@ -350,15 +350,16 @@ public class StringUtils
     /**
      * Converts complex number to a string a+bi.
      * @param c complex number {a, b}
+     * @param format string format
      * @return a+bi
      */
-    public static String complexToString(float[] c)
+    public static String complexToString(float[] c, String format)
     {
-        StringBuilder sb = new StringBuilder(Float.toString(c[0]));
+        StringBuilder sb = new StringBuilder(String.format(format, c[0]));
         if (c[1] >= 0) {
             sb.append("+");
         }
-        sb.append(Float.toString(c[1]));
+        sb.append(String.format(format, c[1]));
         sb.append("i");
         return sb.toString();
     }

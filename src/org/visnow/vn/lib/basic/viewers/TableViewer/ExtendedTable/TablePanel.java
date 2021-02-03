@@ -70,6 +70,9 @@ import org.apache.commons.math3.util.FastMath;
 import org.visnow.jlargearrays.ConcurrencyUtils;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
 import org.visnow.vn.lib.utils.StringUtils;
+import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LargeArrayType;
+import java.util.Arrays;
 
 /**
  * Tabbed pane storing visual representation (as JTable) of selected components.
@@ -83,7 +86,7 @@ public class TablePanel extends JTabbedPane
     {
 
         final int MIN_COLUMN_WIDTH = 30;
-        String[][] data = dataSet.getData();
+        String[][] data = datasetToStringData(dataSet, dataSet.getFormat());
         int width = data[0].length;
         int height = data.length;
         String[] columnHeaders = StringUtils.generateExcelColumnNames(width, true, 0);
@@ -103,6 +106,8 @@ public class TablePanel extends JTabbedPane
                 renderRight.setHorizontalAlignment(SwingConstants.RIGHT);
             }
 
+            DefaultTableCellRenderer headerRenderer = new DefaultTableCellRenderer();
+
             @Override
             public TableCellRenderer getCellRenderer(int arg0, int arg1)
             {
@@ -119,38 +124,12 @@ public class TablePanel extends JTabbedPane
         table.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, 12));
         table.setPreferredScrollableViewportSize(new Dimension(500, 100));
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-
-        int nthreads = (int) FastMath.min(width, ConcurrencyUtils.getNumberOfThreads());
-        int k = width / nthreads;
-        Future[] futures = new Future[nthreads];
-        for (int t = 0; t < nthreads; t++) {
-            final int firstIdx = t * k;
-            final int lastIdx = (t == nthreads - 1) ? width : firstIdx + k;
-            futures[t] = ConcurrencyUtils.submit(() -> {
-                int cwidth = MIN_COLUMN_WIDTH;
-                for (int j = firstIdx; j < lastIdx; j++) {
-                    TableCellRenderer renderer = table.getCellRenderer(0, j);
-                    Component comp = table.prepareRenderer(renderer, 0, j);
-                    cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-                    renderer = table.getCellRenderer(height / 2, j);
-                    comp = table.prepareRenderer(renderer, height / 2, j);
-                    cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-                    renderer = table.getCellRenderer(height - 1, j);
-                    comp = table.prepareRenderer(renderer, height - 1, j);
-                    cwidth = (int) FastMath.max(cwidth, comp.getPreferredSize().width);
-                    table.getColumn(table.getColumnName(j)).setPreferredWidth((int) FastMath.ceil(1.05 * cwidth));
-                }
-            });
-        }
-        try {
-            ConcurrencyUtils.waitForCompletion(futures);
-        } catch (InterruptedException | ExecutionException ex) {
-            throw new RuntimeException(ex.getMessage());
-        }
-
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setCellSelectionEnabled(true);
         table.changeSelection(0, 1, false, false);
+
+        TableColumnAdjuster tca = new TableColumnAdjuster(table);
+        tca.adjustColumns();
 
         JList<String> rowHeaderList = new JList<>(rowHeadersListModel);
         rowHeaderList.setFixedCellWidth(FastMath.max(MIN_COLUMN_WIDTH, String.valueOf(height).length() * 15));
@@ -217,5 +196,105 @@ public class TablePanel extends JTabbedPane
             setText((e == null) ? "" : e);
             return this;
         }
+    }
+
+    private static String[][] datasetToStringData(DataSet dataset, String format)
+    {
+        LargeArray data = dataset.getData();
+        LargeArrayType type = data.getType();
+        int vlen = dataset.getVectorLength();
+        int[] dims = dataset.getDimentions();
+        String[] elem = new String[vlen];
+        final String[][] stringData;
+        if (dims.length == 2) {
+            stringData = new String[dims[1]][dims[0]];
+            int nthreads = (int) FastMath.min(dims[1], ConcurrencyUtils.getNumberOfThreads());
+            Future[] futures = new Future[nthreads];
+            int k = dims[1] / nthreads;
+            for (int t = 0; t < nthreads; t++) {
+                final int firstIdx = t * k;
+                final int lastIdx = (t == nthreads - 1) ? dims[1] : firstIdx + k;
+                if (!type.isComplexNumericType()) {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int j = 0; j < dims[0]; j++) {
+                                for (int v = 0; v < vlen; v++) {
+                                    elem[v] = String.format(format, data.get(i * dims[0] * vlen + j * vlen + v));
+                                }
+                                if (vlen > 1) {
+                                    stringData[i][j] = Arrays.toString(elem);
+                                } else {
+                                    stringData[i][j] = elem[0];
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int j = 0; j < dims[0]; j++) {
+                                for (int v = 0; v < vlen; v++) {
+                                    elem[v] = StringUtils.complexToString((float[]) data.get(i * dims[0] * vlen + j * vlen + v), format);
+                                }
+                                if (vlen > 1) {
+                                    stringData[i][j] = Arrays.toString(elem);
+                                } else {
+                                    stringData[i][j] = elem[0];
+                                }
+                            }
+                        }
+                    });
+
+                }
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(futures);
+            } catch (InterruptedException | ExecutionException ex) {
+                throw new RuntimeException(ex.getMessage());
+            }
+
+        } else {
+            stringData = new String[1][dims[0]];
+            int nthreads = (int) FastMath.min(dims[0], ConcurrencyUtils.getNumberOfThreads());
+            Future[] futures = new Future[nthreads];
+            int k = dims[0] / nthreads;
+            for (int t = 0; t < nthreads; t++) {
+                final int firstIdx = t * k;
+                final int lastIdx = (t == nthreads - 1) ? dims[0] : firstIdx + k;
+                if (!type.isComplexNumericType()) {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int v = 0; v < vlen; v++) {
+                                elem[v] = String.format(format, data.get(i * vlen + v));
+                            }
+                            if (vlen > 1) {
+                                stringData[0][i] = Arrays.toString(elem);
+                            } else {
+                                stringData[0][i] = elem[0];
+                            }
+                        }
+                    });
+                } else {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int v = 0; v < vlen; v++) {
+                                elem[v] = StringUtils.complexToString((float[]) data.get(i * vlen + v), format);
+                            }
+                            if (vlen > 1) {
+                                stringData[0][i] = Arrays.toString(elem);
+                            } else {
+                                stringData[0][i] = elem[0];
+                            }
+                        }
+                    });
+                }
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(futures);
+            } catch (InterruptedException | ExecutionException ex) {
+                throw new RuntimeException(ex.getMessage());
+            }
+        }
+        return stringData;
     }
 }

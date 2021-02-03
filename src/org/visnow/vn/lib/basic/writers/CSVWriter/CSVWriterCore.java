@@ -210,7 +210,7 @@ public class CSVWriterCore
                         }
                         for (int j = 0; j < columns; j++) {
                             float[] elem = (float[]) data.get(i * columns + j);
-                            writer.addValue(StringUtils.complexToString(elem));
+                            writer.addValue(StringUtils.complexToString(elem, "%g"));
                         }
                         if (timeColumn == 1) {
                             writer.addValue(time);
@@ -309,7 +309,7 @@ public class CSVWriterCore
                         }
                         for (int j = 0; j < columns; j++) {
                             float[] elem = (float[]) data.get(i * columns + j);
-                            writer.addValue(StringUtils.complexToString(elem));
+                            writer.addValue(StringUtils.complexToString(elem, "%g"));
                         }
                         if (timeColumn == 1) {
                             writer.addValue(time);

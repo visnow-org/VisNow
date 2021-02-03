@@ -42,6 +42,9 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
+import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LargeArrayType;
+
 /**
  * Class holding data series (string representation of VisNow component).
  *
@@ -51,17 +54,21 @@ public class DataSet
 {
 
     private final String name;
-    private final String[][] data;
+    private final LargeArray data;
     private final double[] stats;
+    private final int[] dims;
+    private final int veclen;
 
-    public DataSet(String name, String[][] data, double[] stats)
+    public DataSet(String name, LargeArray data, int[] dims, int veclen, double[] stats)
     {
         this.name = name;
         this.data = data;
+        this.dims = dims;
+        this.veclen = veclen;
         this.stats = stats;
     }
 
-    public String[][] getData()
+    public LargeArray getData()
     {
         return data;
     }
@@ -76,4 +83,25 @@ public class DataSet
         return stats;
     }
 
+    public int[] getDimentions()
+    {
+        return dims;
+    }
+
+    public int getVectorLength()
+    {
+        return veclen;
+    }
+
+    public String getFormat()
+    {
+        String format = "%s";
+        LargeArrayType type = data.getType();
+        if (type.isIntegerNumericType()) {
+            format = "%d";
+        } else if (type.isRealNumericType() || type.isComplexNumericType()) {
+            format = "%.2f";
+        }
+        return format;
+    }
 }

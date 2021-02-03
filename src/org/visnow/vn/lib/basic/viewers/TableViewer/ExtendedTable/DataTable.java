@@ -167,6 +167,7 @@ public class DataTable extends JPanel
     {
 
         private String[] columnNames = {"component",
+                                        "format",
                                         "min",
                                         "avg",
                                         "max",

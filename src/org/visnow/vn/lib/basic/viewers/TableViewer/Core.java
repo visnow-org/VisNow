@@ -43,20 +43,15 @@
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
 import java.util.Arrays;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
-import org.apache.commons.math3.util.FastMath;
-import org.visnow.jlargearrays.ConcurrencyUtils;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArrayType;
-import org.visnow.vn.lib.utils.StringUtils;
 
 /**
- * Class holding static methods for converting VisNow components to data series (string representation of a component). 
- *   
+ * Class holding static methods for converting VisNow components to data series (string representation of a component).
+ *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
@@ -90,112 +85,20 @@ public class Core
                 dims[i] = (int) ldims[i];
             }
         }
-        int vlen = da.getVectorLength();
-
-        LargeArray la;
+        
+        LargeArray data;
         double[] stats;
-        final String[][] data;
-        String[] elem = new String[vlen];
         DataArraySchema schema = da.getSchema();
         if (da.isNumeric() && da.getType() != DataArrayType.FIELD_DATA_COMPLEX && !Arrays.equals(schema.getPhysicalMappingCoefficients(), new double[]{1., 0.})) {
-            la = da.getPhysicalDoubleArray();
+            data = da.getPhysicalDoubleArray();
             stats = new double[]{da.getPhysMinValue(), schema.dataRawToPhys(da.getMeanValue()), da.getPhysMaxValue(), schema.dataRawToPhys(da.getStandardDeviationValue())};
         } else {
-            la = da.getRawArray();
+            data = da.getRawArray();
             stats = new double[]{da.getMinValue(), da.getMeanValue(), da.getMaxValue(), da.getStandardDeviationValue()};
 
         }
-        if (inFld.getDimNum() == 2) {
-            data = new String[dims[1]][dims[0]];
-            int nthreads = (int) FastMath.min(dims[1], ConcurrencyUtils.getNumberOfThreads());
-            Future[] futures = new Future[nthreads];
-            int k = dims[1] / nthreads;
-            for (int t = 0; t < nthreads; t++) {
-                final int firstIdx = t * k;
-                final int lastIdx = (t == nthreads - 1) ? dims[1] : firstIdx + k;
-                if (da.getType() != DataArrayType.FIELD_DATA_COMPLEX) {
-                    futures[t] = ConcurrencyUtils.submit(() -> {
-                        for (int i = firstIdx; i < lastIdx; i++) {
-                            for (int j = 0; j < dims[0]; j++) {
-                                for (int v = 0; v < vlen; v++) {
-                                    elem[v] = la.get(i * dims[0] * vlen + j * vlen + v).toString();
-                                }
-                                if (vlen > 1) {
-                                    data[i][j] = Arrays.toString(elem);
-                                } else {
-                                    data[i][j] = elem[0];
-                                }
-                            }
-                        }
-                    });
-                } else {
-                    futures[t] = ConcurrencyUtils.submit(() -> {
-                        for (int i = firstIdx; i < lastIdx; i++) {
-                            for (int j = 0; j < dims[0]; j++) {
-                                for (int v = 0; v < vlen; v++) {
-                                    elem[v] = StringUtils.complexToString((float[]) la.get(i * dims[0] * vlen + j * vlen + v));
-                                }
-                                if (vlen > 1) {
-                                    data[i][j] = Arrays.toString(elem);
-                                } else {
-                                    data[i][j] = elem[0];
-                                }
-                            }
-                        }
-                    });
-
-                }
-            }
-            try {
-                ConcurrencyUtils.waitForCompletion(futures);
-            } catch (InterruptedException | ExecutionException ex) {
-                throw new RuntimeException(ex.getMessage());
-            }
-
-        } else {
-            data = new String[1][dims[0]];
-            int nthreads = (int) FastMath.min(dims[0], ConcurrencyUtils.getNumberOfThreads());
-            Future[] futures = new Future[nthreads];
-            int k = dims[0] / nthreads;
-            for (int t = 0; t < nthreads; t++) {
-                final int firstIdx = t * k;
-                final int lastIdx = (t == nthreads - 1) ? dims[0] : firstIdx + k;
-                if (da.getType() != DataArrayType.FIELD_DATA_COMPLEX) {
-                    futures[t] = ConcurrencyUtils.submit(() -> {
-                        for (int i = firstIdx; i < lastIdx; i++) {
-                            for (int v = 0; v < vlen; v++) {
-                                elem[v] = la.get(i * vlen + v).toString();
-                            }
-                            if (vlen > 1) {
-                                data[0][i] = Arrays.toString(elem);
-                            } else {
-                                data[0][i] = elem[0];
-                            }
-                        }
-                    });
-                } else {
-                    futures[t] = ConcurrencyUtils.submit(() -> {
-                        for (int i = firstIdx; i < lastIdx; i++) {
-                            for (int v = 0; v < vlen; v++) {
-                                elem[v] = StringUtils.complexToString((float[]) la.get(i * vlen + v));
-                            }
-                            if (vlen > 1) {
-                                data[0][i] = Arrays.toString(elem);
-                            } else {
-                                data[0][i] = elem[0];
-                            }
-                        }
-                    });
-                }
-            }
-            try {
-                ConcurrencyUtils.waitForCompletion(futures);
-            } catch (InterruptedException | ExecutionException ex) {
-                throw new RuntimeException(ex.getMessage());
-            }
-        }
-
-        return new DataSet(da.getName(), data, stats);
+        return new DataSet(da.getName(), data, dims, da.getVectorLength(), stats);
+        
     }
 
     /**

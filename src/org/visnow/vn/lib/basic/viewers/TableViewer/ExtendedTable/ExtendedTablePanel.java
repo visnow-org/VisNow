@@ -394,7 +394,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     public void update(Map<String, DataSet> series)
     {
 
-        Object[][] data = new Object[series.size()][5];
+        Object[][] data = new Object[series.size()][6];
         Iterator<DataSet> values = series.values().iterator();
         if(tablePanel == null) {
             tablePanel = new TablePanel();
@@ -403,7 +403,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         for (int i = 0; i < series.size(); i++) {
             DataSet dataSet = values.next();
             double[] stats = dataSet.getStats();
-            data[i] = new Object[]{dataSet.getName(), stats[0], stats[1], stats[2], stats[3]};
+            data[i] = new Object[]{dataSet.getName(), dataSet.getFormat(), stats[0], stats[1], stats[2], stats[3]};
             tablePanel.addTable(dataSet);
         }   
         seriesTableContainer.updateDataTable(data);
