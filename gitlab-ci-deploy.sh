@@ -26,15 +26,9 @@ else
     echo "Deployment ncessary. Daily build outdated."
     echo " "
 
-    echo "Setting up maven..."
-    MAVEN_CLI_OPTS=${env.MAVEN_CLI_OPTS}
-    MAVEN_OPTS=${env.MAVEN_OPTS}
-    echo "MAVEN_CLI_OPTS=$MAVEN_CLI_OPTS" 
-    echo "MAVEN_OPTS=$MAVEN_OPTS" 
-
     echo "Building VisNow..."
-    mvn $MAVEN_CLI_OPTS dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2
-    mvn $MAVEN_CLI_OPTS dependency:copy-dependencies -DoutputDirectory=./deps -Dhttps.protocols=TLSv1.2 -Dclassifier=sources
+    mvn dependency:copy-dependencies -Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=./.m2/repository -DoutputDirectory=./deps 
+    mvn dependency:copy-dependencies -Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=./.m2/repository -DoutputDirectory=./deps -Dclassifier=sources
     mkdir -p ../JSciC/target
     cp ./deps/JSciC* ../JSciC/target/
     ls ../JSciC/target/
