@@ -44,6 +44,7 @@ package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import javax.swing.AbstractListModel;
@@ -59,7 +60,9 @@ import javax.swing.ListCellRenderer;
 import javax.swing.ListModel;
 import javax.swing.ListSelectionModel;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
 import javax.swing.UIManager;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
@@ -94,12 +97,26 @@ public class TablePanel extends JTabbedPane
 
         JTable table = new JTable(tableModel)
         {
+            DefaultTableCellRenderer renderRight = new DefaultTableCellRenderer();
+
+            {
+                renderRight.setHorizontalAlignment(SwingConstants.RIGHT);
+            }
+
+            @Override
+            public TableCellRenderer getCellRenderer(int arg0, int arg1)
+            {
+                return renderRight;
+            }
+
             @Override
             public boolean editCellAt(int row, int column, java.util.EventObject e)
             {
                 return false;
             }
+
         };
+        table.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, 12));
         table.setPreferredScrollableViewportSize(new Dimension(500, 100));
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
