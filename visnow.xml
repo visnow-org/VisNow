@@ -1,8 +1,8 @@
 <project>
     <shortName>VisNow</shortName>
     <fullName>VisNow</fullName>
-    <version>1.4.0</version>
-    <installerFilename>${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
+    <version>1.4.1</version> <!-- For non-release builds this version is extended below with the timestamp to form A.B.C-timestamp  -->
+    <installerFilename>${product_shortname}-${product_version}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
     <readmeFile>dist/README.TXT</readmeFile>
     <licenseFile>dist/LICENSE</licenseFile>
     <wrapLicenseFileText>0</wrapLicenseFileText>
@@ -108,7 +108,7 @@
             </folderList>
             <startMenuShortcutList>
                 <startMenuShortcut>
-                    <comment>Uninstall ${product_shortname}-${product_version}</comment>
+                    <comment>Uninstall ${product_shortname}-${product_version}</comment> 
                     <name>Uninstall ${product_shortname}-${product_version}</name>
                     <runAsAdmin>0</runAsAdmin>
                     <runInTerminal>0</runInTerminal>
@@ -132,10 +132,12 @@
                     <show>0</show>
                 </readFile>
                 <globalVariables names="${ts}"/>
-                <setInstallerVariable name="timestamp" value="${ts}"/>
-                <setInstallerVariable name="jrepath" value="/opt/installbuilder-18.12.0/jars"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-- keep value /opt/installbuilder-18.12.0/jars for Jenkins >
-                <setInstallerVariable name="jreversion" value="jre1.8.0_191"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java-- keep value jre1.8.0_191 for Jenkins> 
-
+                <setInstallerVariable name="jrepath" value="/root/installbuilder/jres"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value /root/installbuilder/jres for gitlab-ci -->
+                <setInstallerVariable name="jreversion" value="jre1.8.0_252"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value jre1.8.0_252 for gitlab-ci --> 
+                <setInstallerVariable> <!-- remove this section for release build to use A.B.C version instead of A.B.C-timestamp -->
+                    <name>project.version</name>
+                    <value>${project.version}-${ts}</value> 
+                    </setInstallerVariable>
             </actionList>
         </actionGroup>
     </preBuildActionList>
@@ -161,11 +163,11 @@
             <actionList>
                 <runProgram>
                     <program>defaults</program>
-                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier org.visnow.vn</programArguments>
+                    <programArguments>write "${installbuilder_output_directory}/${product_shortname}-${product_version}-${platform_name}-installer.app/Contents/Info" CFBundleIdentifier org.visnow.vn</programArguments>
                 </runProgram>
                 <runProgram>
                     <program>plutil</program>
-                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${timestamp}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
+                    <programArguments>-convert xml1 "${installbuilder_output_directory}/${product_shortname}-${product_version}-${platform_name}-installer.app/Contents/Info.plist" </programArguments>
                 </runProgram>
             </actionList>
             <ruleList>
@@ -214,7 +216,7 @@
     <postInstallationActionList>
         <associateWindowsFileExtension>
             <extensions>.vnf .vns .vna</extensions>
-            <progID>/${product_shortname}.${product_version}</progID>
+            <progID>/${product_shortname}-${product_version}</progID>
             <icon>${installdir}/icons/vn.ico</icon>
             <mimeType>application/visnow</mimeType>
             <commandList>
@@ -267,7 +269,7 @@ MimeType=application/visnow
                 </writeFile>
                 <runProgram>
                     <program>xdg-mime</program>
-                    <programArguments>default VisNow.desktop application/visnow</programArguments>
+                    <programArguments>default ${product_shortname}-${product_version}.desktop application/visnow</programArguments>
                 </runProgram>
             </actionList>
             <ruleList>
@@ -342,7 +344,7 @@ MimeType=application/visnow
                     <program>xdg-mime</program>
                     <programArguments>uninstall ${installdir}/${project.vendor}-visnow.xml</programArguments>
                 </runProgram>
-                <deleteFile path="~/.local/share/applications/VisNow.desktop"/>
+                <deleteFile path="~/.local/share/applications/${product_shortname}-${product_version}.desktop"/>
                 <deleteFile path="${installdir}/${project.vendor}-visnow.xml"/>
             </actionList>
             <ruleList>
