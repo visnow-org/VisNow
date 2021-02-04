@@ -51,11 +51,11 @@ test-build:
             
 deploy-daily:
     stage: deploy
-#    needs:
-#        - project: $CI_PROJECT_PATH
-#          job: deploy-daily
-#          ref: develop
-#          artifacts: true
+    needs:
+        - project: $CI_PROJECT_PATH
+          job: deploy-daily
+          ref: develop
+          artifacts: true
     script:
         - mvn -version
         - ant -version
