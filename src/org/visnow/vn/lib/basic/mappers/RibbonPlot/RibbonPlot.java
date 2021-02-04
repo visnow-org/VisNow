@@ -85,9 +85,10 @@ public class RibbonPlot extends AbstractGraph3D
                     irregularFieldGeometry != null) {
                 updateCoords();
                 irregularFieldGeometry.updateCoords();
-            } else
-                newOutFieldStructure = !SCALE_STRING.equals(name);
+            } else {
+                newOutFieldStructure = true;
                 startAction();
+            }
         });
         backGroundColorListener = (ColorEvent e) -> {
             renderingParams.setColor(e.getSelectedColor());
