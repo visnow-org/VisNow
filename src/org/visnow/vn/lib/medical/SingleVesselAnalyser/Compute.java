@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.medical.SingleVesselAnalyser;
 
 import java.util.Arrays;
@@ -49,13 +48,13 @@ import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.lib.utils.FastIntQueue;
 import org.visnow.vn.lib.utils.events.MessagedChangeEvent;
-import org.visnow.vn.lib.utils.field.ExtendMargins;
 import org.visnow.vn.lib.utils.numeric.SGapproximation.PolynomialApproximation;
 import org.visnow.vn.lib.utils.numeric.ShortScalarHeapSort;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
+import org.visnow.vn.lib.basic.mappers.Skeletonizer.Compute3D;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -220,10 +219,11 @@ public class Compute
             } catch (InterruptedException e) {
             }
         // bdata is now binary map of inside skeletonized area (255) and outside or masked (0)
-        ExtendMargins.fillOut3DMargins(boundaryDistance, dims, (byte) 0);
+        Compute3D.fillOut3DMargins(boundaryDistance, dims, (byte) 0);
         // outd is now initialized by: 0 if outside or on 1 voxel wide margin, -1 if on the boundary, MAXVAL if inside
         // nodeQueue is initialized as the list of indices of boundary voxels
     }
+
 
     protected void createEffectiveMask()
     {

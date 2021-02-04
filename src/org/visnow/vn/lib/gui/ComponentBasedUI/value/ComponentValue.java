@@ -83,6 +83,24 @@ public class ComponentValue extends ComponentFeature
     }
 
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                          boolean scalarsOnly, boolean vectorsOnly,
+                          boolean addNull, boolean prefereNull,
+                          boolean continuousUpdate,
+                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(pseudoComponentsAllowed, preferedItemNames, true,
+              scalarsOnly, vectorsOnly, addNull, prefereNull,
+              continuousUpdate, preferredExtentChangeBehavior);
+    }
+
+    public ComponentValue(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(false, new String[]{}, scalarsOnly, vectorsOnly,
+             addNull, prefereNull, continuousUpdate, KEEP_IF_INSIDE);
+    }
+
+    public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate,
                           PreferredExtentChangeBehavior preferredExtentChangeBehavior)
@@ -107,13 +125,6 @@ public class ComponentValue extends ComponentFeature
     {
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-
-    public ComponentValue(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(false, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate);
     }
 
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,

@@ -54,7 +54,6 @@ import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.events.ColorEvent;
 import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
 import static org.visnow.vn.lib.basic.mappers.RibbonPlot.RibbonPlotShared.*;
@@ -87,6 +86,7 @@ public class RibbonPlot extends AbstractGraph3D
                 updateCoords();
                 irregularFieldGeometry.updateCoords();
             } else
+                newOutFieldStructure = !SCALE_STRING.equals(name);
                 startAction();
         });
         backGroundColorListener = (ColorEvent e) -> {

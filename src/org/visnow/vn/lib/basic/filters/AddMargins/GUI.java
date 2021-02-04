@@ -45,7 +45,7 @@ import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.gui.widgets.RunButton;
 import static org.visnow.vn.lib.basic.filters.AddMargins.AddMarginsShared.*;
-import org.visnow.vn.lib.utils.PaddingType;
+import org.visnow.jvia.spatialops.Padding.PaddingType;
 
 public class GUI extends javax.swing.JPanel
 {

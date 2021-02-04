@@ -241,14 +241,14 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             outField = null;
             return;
         }
-        boolean newFieldStructure = (inField == null || !in.isStructureCompatibleWith(inField));
+        newOutFieldStructure |= (inField == null || !in.isStructureCompatibleWith(inField));
         if (inField == null || !in.isDataCompatibleWith(inField)) {
             parameters.get(COMPONENT).setContainerSchema(in.getSchema());
             additionalParamsSetting(in);
         }
         inField = in;
         createGraph3DData();
-        if (newFieldStructure)
+        if (newOutFieldStructure)
             createOutField();
         else
             updateCoords();
@@ -259,6 +259,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         if (newOutFieldStructure)
             prepareOutputGeometry();
         outObj.setExtents(extents);
+        newOutFieldStructure = false;
         updateRenderingParams();
         show();
     }
