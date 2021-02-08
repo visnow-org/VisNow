@@ -47,12 +47,14 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.Arrays;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.event.CellEditorListener;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import org.visnow.vn.gui.utils.TableUtilities;
 import org.visnow.vn.gui.utils.ExtendedMenuItem;
 
@@ -84,7 +86,11 @@ public class ComponentsTable extends JPanel
         table.putClientProperty("terminateEditOnFocusLost", true);
         table.setDefaultEditor(String.class, new FormatEditor());
         table.getTableHeader().setReorderingAllowed(false);
-
+        table.getColumnModel().getColumn(0).setPreferredWidth(120);
+        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
+        rightRenderer.setHorizontalAlignment(JLabel.RIGHT);
+        table.getColumnModel().getColumn(1).setCellRenderer(rightRenderer);
+        
         JScrollPane scrollPane = new JScrollPane(table);
         add(scrollPane);
         createPopupMenu();
