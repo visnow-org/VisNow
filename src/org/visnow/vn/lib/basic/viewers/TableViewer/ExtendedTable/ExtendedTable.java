@@ -46,7 +46,10 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.util.Map;
+import javax.swing.event.CellEditorListener;
+import javax.swing.event.ChangeEvent;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
+import org.visnow.vn.lib.basic.viewers.TableViewer.utils.FormatEditor;
 
 /**
  * Extended table.
@@ -67,6 +70,7 @@ public class ExtendedTable implements SeriesToDisplayChangedListener
 
         tableGUI.addSeriesListener(this);
         tableGUI.addRemoveSeriesListener(new RemoveSeriesListener());
+        tableGUI.addSeriesFormatChangedListener(new SeriesFormatChangedListener());
         tableGUI.addKeyPressedOnSeriesTableListener(new KeyListenerAdapter()
         {
 
@@ -100,6 +104,7 @@ public class ExtendedTable implements SeriesToDisplayChangedListener
 
     private void addSeries(String[] names)
     {
+        boolean res = true;
         boolean seriesAdded = false;
         if (data.getSeriesCount() > 0) {
             for (String name : names) {
@@ -128,6 +133,14 @@ public class ExtendedTable implements SeriesToDisplayChangedListener
             tableGUI.update(data.getDisplayedSeries());
         }
     }
+    
+    
+    private void updateSeriesFormat(FormatEditor fEditor)
+    {
+        String f = tableGUI.getSeriesFormat(fEditor);
+        data.getDisplayedSeries().get(tableGUI.getSelectedSeriesName()).setFormat(f);
+        tableGUI.updateTable(data.getDisplayedSeries().get(tableGUI.getSelectedSeriesName()));
+    }
 
     @Override
     public void addSeriesToDisplay(String[] names)
@@ -153,6 +166,25 @@ public class ExtendedTable implements SeriesToDisplayChangedListener
         public void actionPerformed(ActionEvent e)
         {
             removeSeries();
+        }
+
+    }
+    
+    class SeriesFormatChangedListener implements CellEditorListener
+    {
+
+        @Override
+        public void editingStopped(ChangeEvent e)
+        {
+            if (e.getSource() instanceof FormatEditor) {
+                updateSeriesFormat((FormatEditor) e.getSource());
+            }
+        }
+
+        @Override
+        public void editingCanceled(ChangeEvent e)
+        {
+
         }
 
     }

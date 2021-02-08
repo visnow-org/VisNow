@@ -58,7 +58,8 @@ public class DataSet
     private final double[] stats;
     private final int[] dims;
     private final int veclen;
-
+    private String format;
+    
     public DataSet(String name, LargeArray data, int[] dims, int veclen, double[] stats)
     {
         this.name = name;
@@ -66,6 +67,13 @@ public class DataSet
         this.dims = dims;
         this.veclen = veclen;
         this.stats = stats;
+        this.format = "%s";
+        LargeArrayType type = data.getType();
+        if (type.isIntegerNumericType()) {
+            this.format = "%d";
+        } else if (type.isRealNumericType() || type.isComplexNumericType()) {
+            this.format = "%.2f";
+        }
     }
 
     public LargeArray getData()
@@ -95,13 +103,11 @@ public class DataSet
 
     public String getFormat()
     {
-        String format = "%s";
-        LargeArrayType type = data.getType();
-        if (type.isIntegerNumericType()) {
-            format = "%d";
-        } else if (type.isRealNumericType() || type.isComplexNumericType()) {
-            format = "%.2f";
-        }
         return format;
+    }
+    
+    public void setFormat(String format)
+    {
+        this.format = format;
     }
 }

@@ -40,7 +40,6 @@
  */
 package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
@@ -56,6 +55,7 @@ import javax.swing.event.CellEditorListener;
 import javax.swing.table.AbstractTableModel;
 import org.visnow.vn.gui.utils.Tableutilities;
 import org.visnow.vn.lib.basic.viewers.TableViewer.utils.ExtendedMenuItem;
+import org.visnow.vn.lib.basic.viewers.TableViewer.utils.FormatEditor;
 
 /**
  * Table that contains the name and statistics of selected components.
@@ -82,12 +82,11 @@ public class DataTable extends JPanel
         Tableutilities.addContentTooltipPopup(table, 0);
         table.setPreferredScrollableViewportSize(new Dimension(450, 300));
         table.setFillsViewportHeight(true);
-
-        //Create the scroll pane and add the table to it.
-        JScrollPane scrollPane = new JScrollPane(table);
-
+        table.putClientProperty("terminateEditOnFocusLost", true);
+        table.setDefaultEditor(String.class, new FormatEditor());
         table.getTableHeader().setReorderingAllowed(false);
-        //Add the scroll pane to this panel.
+
+        JScrollPane scrollPane = new JScrollPane(table);
         add(scrollPane);
         createPopupMenu();
 
@@ -119,9 +118,9 @@ public class DataTable extends JPanel
         removeSeriesPopupItem.addActionListener(remSeriesAL);
     }
 
-    public void addSeriesColorChangedListener(CellEditorListener seriesColorChangedCEL)
+    public void addSeriesFormatChangedListener(CellEditorListener seriesFormatChangedCEL)
     {
-        table.getDefaultEditor(Color.class).addCellEditorListener(seriesColorChangedCEL);
+        table.getDefaultEditor(String.class).addCellEditorListener(seriesFormatChangedCEL);
     }
 
     private void createPopupMenu()
@@ -131,6 +130,11 @@ public class DataTable extends JPanel
         popup.add(removeSeriesPopupItem);
         MouseListener popupListener = new PopupListener(popup);
         table.addMouseListener(popupListener);
+    }
+    
+    public String getSeriesFormat(FormatEditor fEditor)
+    {
+        return (String) fEditor.getCellEditorValue();
     }
 
     public int getSelectedRow()
@@ -211,12 +215,6 @@ public class DataTable extends JPanel
             this.data = data;
         }
 
-        /*
-         * JTable uses this method to determine the default renderer/
-         * editor for each cell.  If we didn't implement this method,
-         * then the last column would contain text ("true"/"false"),
-         * rather than a check box.
-         */
         @Override
         public Class getColumnClass(int c)
         {
@@ -302,6 +300,5 @@ public class DataTable extends JPanel
                 popup.show(e.getComponent(), x, y);
             }
         }
-    }
-
+    }    
 }

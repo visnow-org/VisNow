@@ -148,9 +148,37 @@ public class TablePanel extends JTabbedPane
         addTab(dataSet.getName(), null, panel);
     }
 
+    public void updateTable(DataSet dataSet)
+    {
+
+        int tabIdx;
+        if ((tabIdx = findTabByName(dataSet.getName())) >= 0) {
+            JPanel panel = (JPanel) getComponentAt(tabIdx);
+            JScrollPane scrollPane = (JScrollPane) panel.getComponent(1);
+            JTable table = (JTable) scrollPane.getViewport().getView();
+            DefaultTableModel tableModel = (DefaultTableModel) table.getModel();
+            String[][] data = datasetToStringData(dataSet, dataSet.getFormat());
+            String[] columnHeaders = StringUtils.generateExcelColumnNames(data[0].length, true, 0);
+            tableModel.setDataVector(data, columnHeaders);
+            table.setModel(tableModel);
+            TableColumnAdjuster tca = new TableColumnAdjuster(table);
+            tca.adjustColumns();
+        }
+    }
+
     public void removeAllTables()
     {
         removeAll();
+    }
+
+    private int findTabByName(String title)
+    {
+        int tabCount = getTabCount();
+        for (int i = 0; i < tabCount; i++) {
+            String tabTitle = getTitleAt(i);
+            if (tabTitle.equals(title)) return i;
+        }
+        return -1;
     }
 
     private static class RowHeaderListModel extends AbstractListModel<String>
@@ -251,7 +279,7 @@ public class TablePanel extends JTabbedPane
             try {
                 ConcurrencyUtils.waitForCompletion(futures);
             } catch (InterruptedException | ExecutionException ex) {
-                throw new RuntimeException(ex.getMessage());
+                // don't do anything - return incomplete stringData
             }
 
         } else {
@@ -295,7 +323,7 @@ public class TablePanel extends JTabbedPane
             try {
                 ConcurrencyUtils.waitForCompletion(futures);
             } catch (InterruptedException | ExecutionException ex) {
-                throw new RuntimeException(ex.getMessage());
+                // don't do anything - return incomplete stringData
             }
         }
         return stringData;

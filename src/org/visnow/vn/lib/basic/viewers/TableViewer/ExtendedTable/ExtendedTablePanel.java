@@ -63,6 +63,7 @@ import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
 import javax.swing.event.CellEditorListener;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
+import org.visnow.vn.lib.basic.viewers.TableViewer.utils.FormatEditor;
 import org.visnow.vn.system.swing.UIIconLoader;
 import org.visnow.vn.system.swing.UIManagerKey;
 
@@ -312,9 +313,9 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         seriesTableContainer.getTable().addKeyListener(keyListener);
     }
 
-    public void addSeriesColorChangedListener(CellEditorListener seriesColorChangedCEL)
+    public void addSeriesFormatChangedListener(CellEditorListener seriesFormatChangedCEL)
     {
-        seriesTableContainer.addSeriesColorChangedListener(seriesColorChangedCEL);
+        seriesTableContainer.addSeriesFormatChangedListener(seriesFormatChangedCEL);
     }
 
     public void addRemoveChartListener(RemoveTableActionListener removePlotAL)
@@ -340,6 +341,11 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     public String getSelectedSeriesName()
     {
         return seriesTableContainer.getSelectedSeriesName();
+    }
+    
+    public String getSeriesFormat(FormatEditor fEditor)
+    {
+        return seriesTableContainer.getSeriesFormat(fEditor);
     }
     
     public void showComponentsList(boolean show)
@@ -408,7 +414,13 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         }   
         seriesTableContainer.updateDataTable(data);
         seriesTableContainer.repaint();
-        
     }
+    
+    public void updateTable(DataSet dataSet)
+    {
 
+        if(tablePanel != null) {
+            tablePanel.updateTable(dataSet);
+        }   
+    }
 }
