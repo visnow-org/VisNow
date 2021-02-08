@@ -38,14 +38,15 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
+import java.awt.BasicStroke;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ColorRenderer;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
+import java.awt.Stroke;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -58,11 +59,14 @@ import javax.swing.JTable;
 import javax.swing.event.CellEditorListener;
 import javax.swing.table.AbstractTableModel;
 import org.visnow.vn.gui.utils.Tableutilities;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.StrokeEditor;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.StrokeRenderer;
 import org.visnow.vn.lib.gui.ExtendedMenuItem;
 
 /**
  *
  * @author norkap
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class DataTable extends JPanel
 {
@@ -72,7 +76,6 @@ public class DataTable extends JPanel
     private final TableModel tableModel;
     private JPopupMenu popup;
     private ExtendedMenuItem removeSeriesPopupItem;
-    private boolean remove = false;
 
     public DataTable()
     {
@@ -94,11 +97,17 @@ public class DataTable extends JPanel
         table.setDefaultEditor(Color.class,
                                new ColorEditor());
 
+        table.setDefaultRenderer(BasicStroke.class,
+                                 new StrokeRenderer(true));
+        
+        table.setDefaultEditor(BasicStroke.class,
+                               new StrokeEditor());
+
         table.getTableHeader().setReorderingAllowed(false);
         //Add the scroll pane to this panel.
         add(scrollPane);
         createPopupMenu();
-        
+
     }
 
     public String[] getRemovedSeriesNames()
@@ -132,6 +141,11 @@ public class DataTable extends JPanel
         table.getDefaultEditor(Color.class).addCellEditorListener(seriesColorChangedCEL);
     }
 
+    public void addSeriesStrokeChangedListener(CellEditorListener seriesStrokeChangedCEL)
+    {
+        table.getDefaultEditor(BasicStroke.class).addCellEditorListener(seriesStrokeChangedCEL);
+    }
+
     private void createPopupMenu()
     {
         popup = new JPopupMenu();
@@ -144,6 +158,11 @@ public class DataTable extends JPanel
     public Color getSeriesColor(ColorEditor colorEditor)
     {
         return (Color) colorEditor.getCellEditorValue();
+    }
+
+    public Stroke getSeriesStroke(StrokeEditor strokeEditor)
+    {
+        return (Stroke) strokeEditor.getCellEditorValue();
     }
 
     public int getSelectedRow()
@@ -165,7 +184,7 @@ public class DataTable extends JPanel
     {
         if (data.length == 0) {
             tableModel.data = new Object[][]{
-                {"", "", "", "", "", ""},};
+                {"", "", "", "", "", "", ""},};
         } else {
             tableModel.data = new Object[data.length][data[0].length];
             for (int i = 0; i < data.length; i++) {
@@ -181,6 +200,7 @@ public class DataTable extends JPanel
 
         private String[] columnNames = {"component",
                                         "color",
+                                        "stroke",
                                         "min",
                                         "avg",
                                         "max",
@@ -188,7 +208,7 @@ public class DataTable extends JPanel
         };
 
         private Object[][] data = {
-            {"", "", "", "", "", ""},};
+            {"", "", "", "", "", "", ""},};
 
         @Override
         public int getColumnCount()
@@ -241,7 +261,7 @@ public class DataTable extends JPanel
         {
             //Note that the data/cell address is constant,
             //no matter where the cell appears onscreen.
-            if (col == 1) {
+            if (col == 1 || col == 2) {
                 return true;
             }
 

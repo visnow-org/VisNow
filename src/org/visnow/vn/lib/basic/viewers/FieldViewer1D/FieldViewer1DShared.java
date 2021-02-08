@@ -41,16 +41,17 @@
  
 package org.visnow.vn.lib.basic.viewers.FieldViewer1D;
 
+import java.util.Map;
 import org.jfree.data.xy.XYSeriesCollection;
 import org.visnow.vn.engine.core.ParameterName;
 
 /**
  *
- * @author Norbert_2
+ * @author norkap
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-
-
 public class FieldViewer1DShared {
     public static final ParameterName<XYSeriesCollection> DATA_SET = new ParameterName("data set");
+    public static final ParameterName<Map<String, String>> LEGEND_LABELS_MAP = new ParameterName("legend labels map");
 
 }

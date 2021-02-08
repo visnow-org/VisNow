@@ -54,7 +54,7 @@ import static org.visnow.vn.lib.basic.filters.Convolution.ConvolutionShared.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNRegularField;
-import org.visnow.vn.lib.utils.PaddingType;
+import org.visnow.jvia.spatialops.Padding.PaddingType;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.utils.usermessage.Level;

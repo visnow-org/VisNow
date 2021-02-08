@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.VolumeRenderer;
 
 import org.visnow.vn.geometries.utils.TextureVolumeRenderer;
@@ -46,7 +46,6 @@ import java.util.ArrayList;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.java3d.TransparencyAttributes;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.DataContainerSchema;
@@ -65,7 +64,6 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickType;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
-import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickEvent;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickListener;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
@@ -73,11 +71,8 @@ import org.visnow.vn.lib.types.VNRegularField;
 import static org.visnow.jscic.utils.CropDownUtils.*;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.events.LightDirectionEvent;
-import org.visnow.vn.geometries.events.LightDirectionListener;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
-import org.visnow.vn.geometries.parameters.VolumeShadingParams;
 import org.visnow.vn.lib.basic.filters.ConvexHull.ConvexHullCore;
 import static org.visnow.vn.lib.basic.mappers.VolumeRenderer.Params.*;
 import org.visnow.vn.lib.types.VNField;
@@ -100,11 +95,10 @@ public class VolumeRenderer extends VisualizationModule
     protected TextureVolumeRenderer volRender;
     protected GUI ui = null;
     protected Params params = new Params();
-    private VolumeShadingParams shadingParams = params.getShadingParams();
     protected Field rawInField;
     protected RegularField inField;
     protected RegularField in = null;
-    
+
     protected int trueDim;
     protected FloatLargeArray inCoords = null;
     private float[][] outAffine;
@@ -134,46 +128,31 @@ public class VolumeRenderer extends VisualizationModule
     {
         super();
         parameters = params;
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new GUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new GUI();
         });
         dataMappingParams.getTransparencyParams().getComponentRange().setAddNull(false);
-        params.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                switch (name) {
+        params.addParameterChangelistener((String name) -> {
+            switch (name) {
                 case OUTPUT:
                     outCroppedField = true;
                     break;
                 case RESOLUTION:
                     in = null;
                     break;
-                }
-                startAction();
             }
+            startAction();
         });
 
         ui.setParams(params);
         ui.setDataMappingParams(dataMappingParams);
-        ui.getCropUI().addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (ignoreUI)
-                    return;
-                outObj.detach();
-                if (volRender != null)
-                    volRender.setCrop(ui.getCropUI().getLow(), ui.getCropUI().getUp());
-                outObj.attach();
-            }
+        ui.getCropUI().addChangeListener((ChangeEvent evt) -> {
+            if (ignoreUI)
+                return;
+            outObj.detach();
+            if (volRender != null)
+                volRender.setCrop(ui.getCropUI().getLow(), ui.getCropUI().getUp());
+            outObj.attach();
         });
 
         if (lendUI)
@@ -186,61 +165,51 @@ public class VolumeRenderer extends VisualizationModule
         outObj.addGeometry2D(colormapLegend);
         needPowerOf2Textures = VisNow.get().getMainConfig().isPower2TextureNeeded();
 
-        projectionListener = new ProjectionListener()
-        {
-            @Override
-            public void projectionChanged(ProjectionEvent e)
-            {
-                locToWin = e.getLocalToWindow();
-                if (volRender == null || locToWin == null)
-                    return;
+        projectionListener = (ProjectionEvent e) -> {
+            locToWin = e.getLocalToWindow();
+            if (volRender == null || locToWin == null)
+                return;
 
-                int d;
+            int d;
 
-                if (volRender.getNormalVectors() != null) {
-                    Transform3D t3d = new Transform3D();
-                    volRender.getNormalVectors().getTransform(t3d);
-                    d = locToWin.getDir(t3d);
-                } else
-                    d = locToWin.getDir();
+            if (volRender.getNormalVectors() != null) {
+                Transform3D t3d = new Transform3D();
+                volRender.getNormalVectors().getTransform(t3d);
+                d = locToWin.getDir(t3d);
+            } else
+                d = locToWin.getDir();
 
-                if (d != lastDir ||
+            if (d != lastDir ||
                     (d > 0 && volRender.getDir() != lastDir - 1) ||
                     (d <= 0 && volRender.getDir() != -lastDir - 1)) {
-                    if (d > 0)
-                        volRender.setDir(d - 1, false);
-                    else
-                        volRender.setDir(-d - 1, true);
-                    lastDir = d;
-                }
+                if (d > 0)
+                    volRender.setDir(d - 1, false);
+                else
+                    volRender.setDir(-d - 1, true);
+                lastDir = d;
             }
         };
 
-        lightDirectionListener = new LightDirectionListener()
-        {
-            @Override
-            public void lightChanged(LightDirectionEvent e)
-            {
-                Vector3f ld = new Vector3f(), tld = new Vector3f();
-                Transform3D ltr = new Transform3D();
-                e.getLight().getLocalToVworld(ltr);
-                e.getLight().getDirection(tld);
-                ltr.transform(tld, ld);
-                ld.get(lightDir);
-                boolean newLightDir = false;
-                float ldNorm = 0;
-                for (int i = 0; i < 3; i++) {
-                    if (lastLightDir[i] != lightDir[i])
-                        newLightDir = true;
-                    lastLightDir[i] = lightDir[i];
-                    ldNorm += lightDir[i] * lightDir[i];
-                }
-                ldNorm = 1 / (float) Math.sqrt(ldNorm);
-                for (int i = 0; i < 3; i++)
-                    lightDir[i] *= ldNorm;
-                if (newLightDir && volRender != null) {
-                    volRender.setLightDir(lightDir);
-                }
+        lightDirectionListener = (LightDirectionEvent e) -> {
+            Vector3f ld = new Vector3f(), tld = new Vector3f();
+            Transform3D ltr = new Transform3D();
+            e.getLight().getLocalToVworld(ltr);
+            e.getLight().getDirection(tld);
+            ltr.transform(tld, ld);
+            ld.get(lightDir);
+            boolean newLightDir = false;
+            float ldNorm = 0;
+            for (int i = 0; i < 3; i++) {
+                if (lastLightDir[i] != lightDir[i])
+                    newLightDir = true;
+                lastLightDir[i] = lightDir[i];
+                ldNorm += lightDir[i] * lightDir[i];
+            }
+            ldNorm = 1 / (float) Math.sqrt(ldNorm);
+            for (int i = 0; i < 3; i++)
+                lightDir[i] *= ldNorm;
+            if (newLightDir && volRender != null) {
+                volRender.setLightDir(lightDir);
             }
         };
     }
@@ -276,6 +245,7 @@ public class VolumeRenderer extends VisualizationModule
         phys_exts = inField.getPreferredPhysicalExtents();
         dataMappingParams.setInData(inField, (DataContainerSchema) null);
         ui.setInField(this.inField, dataMappingParams);
+        dataMappingParams.setActive(true);
         volRender = new TextureVolumeRenderer(inField, dataMappingParams, params.getShadingParams(), needPowerOf2Textures);
         outObj.addNode(volRender);
         outObj.setExtents(inField.getPreferredExtents());
@@ -306,6 +276,7 @@ public class VolumeRenderer extends VisualizationModule
         dataMappingParams.getColorMap0().getComponentRange().setLowUp(low, up);
         dataMappingParams.getTransparencyParams().getComponentRange().setLowUp(low, up);
         ui.setInField(this.inField, dataMappingParams);
+        dataMappingParams.setActive(true);
         volRender = new TextureVolumeRenderer(inField, dataMappingParams, params.getShadingParams(), needPowerOf2Textures);
         outObj.addNode(volRender);
         outObj.setExtents(inField.getPreferredExtents());
@@ -357,13 +328,12 @@ public class VolumeRenderer extends VisualizationModule
             if (inField.getCurrentCoords() != null)
                 outField.setCurrentCoords((FloatLargeArray) cropDownArray(inField.getCurrentCoords(), 3, inDims, low, up, down));
             else {
-                float[][] outAffine = new float[4][3];
-                float[][] affine = inField.getAffine();
-                System.arraycopy(affine[3], 0, outAffine[3], 0, 3);
+                outAffine = new float[4][3];
+                System.arraycopy(inField.getAffine()[3], 0, outAffine[3], 0, 3);
                 for (int i = 0; i < outDims.length; i++)
                     for (int j = 0; j < 3; j++) {
-                        outAffine[3][j] += low[i] * affine[i][j];
-                        outAffine[i][j] = affine[i][j];
+                        outAffine[3][j] += low[i] * inField.getAffine()[i][j];
+                        outAffine[i][j] = inField.getAffine()[i][j];
                     }
                 outField.setAffine(outAffine);
             }
@@ -392,7 +362,7 @@ public class VolumeRenderer extends VisualizationModule
             clearAll();
             return;
         }
-        if (in.getDims().length != 3 || in.hasCoords()) { 
+        if (in.getDims().length != 3 || in.hasCoords()) {
             clearAll();
             return;
         }
@@ -442,15 +412,10 @@ public class VolumeRenderer extends VisualizationModule
             inField.setCurrentTime(cTime);
             dataMappingParams.setInData(inField, (DataContainerSchema) null);
             dataMappingParams.setParentObjectSize((int) inField.getNNodes());
+            dataMappingParams.setActive(true);
             volRender = new TextureVolumeRenderer(inField, dataMappingParams, params.getShadingParams(), needPowerOf2Textures);
-            volRender.addStatusListener(
-                new FloatValueModificationListener()
-            {
-                @Override
-                public void floatValueChanged(FloatValueModificationEvent e)
-                {
-                    setProgress(e.getVal());
-                }
+            volRender.addStatusListener((FloatValueModificationEvent e) -> {
+                setProgress(e.getVal());
             });
             ui.setInField(this.inField, dataMappingParams);
             outObj.addNode(volRender);
@@ -472,7 +437,7 @@ public class VolumeRenderer extends VisualizationModule
         }
     }
 
-    
+
     @Override
     public void onInputDetach(LinkFace link)
     {

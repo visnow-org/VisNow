@@ -43,6 +43,7 @@ package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
 import java.awt.Color;
 import java.awt.GridBagConstraints;
+import java.awt.Stroke;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
@@ -67,9 +68,12 @@ import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
 import javax.swing.event.CellEditorListener;
 import org.jfree.chart.ChartPanel;
+import org.jfree.chart.LegendItem;
+import org.jfree.chart.LegendItemCollection;
 import org.jfree.chart.plot.XYPlot;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DCore;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.StrokeEditor;
 import org.visnow.vn.lib.gui.DataSeriesChangedListener;
 import org.visnow.vn.lib.gui.RemoveComponentActionListener;
 import org.visnow.vn.system.swing.UIIconLoader;
@@ -78,6 +82,7 @@ import org.visnow.vn.system.swing.UIManagerKey;
 /**
  *
  * @author norkap
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class ExtendedChartPanel extends javax.swing.JPanel
 {
@@ -182,6 +187,11 @@ public class ExtendedChartPanel extends javax.swing.JPanel
     public void setSeriesColor(int id, Color c)
     {
         chartPanel.getChart().getXYPlot().getRenderer().setSeriesPaint(id, c);
+    }
+    
+    public void setSeriesStroke(int id, Stroke s)
+    {
+        chartPanel.getChart().getXYPlot().getRenderer().setSeriesStroke(id, s);
     }
 
     public void setChartPanel(ChartPanel chartPanel)
@@ -350,6 +360,11 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         seriesTableContainer.addSeriesColorChangedListener(seriesColorChangedCEL);
     }
 
+    public void addSeriesStrokeChangedListener(CellEditorListener seriesStrokeChangedCEL)
+    {
+        seriesTableContainer.addSeriesStrokeChangedListener(seriesStrokeChangedCEL);
+    }
+
     public void addRemoveChartListener(RemoveComponentActionListener removePlotAL)
     {
         removeChartActionListener = removePlotAL;
@@ -365,18 +380,32 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         return seriesTableContainer.getRemovedSeriesNames();
     }
 
-    private Object getPlotColor(int idx)
+    private Color getPlotColor(int idx)
     {
         if (chartPanel != null) {
             Color c = (Color) chartPanel.getChart().getXYPlot().getRenderer().getSeriesPaint(idx);
-            return c == null ? new Color(255, 255, 255) : c;
+            return c == null ? FieldViewer1DCore.PLOT_COLORS[idx % FieldViewer1DCore.PLOT_COLORS.length] : c;
         }
-        return new Color(255, 255, 255);
+        return FieldViewer1DCore.PLOT_COLORS[idx % FieldViewer1DCore.PLOT_COLORS.length];
+    }
+    
+    private Stroke getPlotStroke(int idx)
+    {
+        if (chartPanel != null) {
+            Stroke s = (Stroke) chartPanel.getChart().getXYPlot().getRenderer().getSeriesStroke(idx);
+            return s == null ? FieldViewer1DCore.PLOT_STROKES[idx % FieldViewer1DCore.PLOT_STROKES.length] : s;
+        }
+        return FieldViewer1DCore.PLOT_STROKES[idx % FieldViewer1DCore.PLOT_STROKES.length];
     }
 
     public Color getSeriesColor(ColorEditor colorEditor)
     {
         return seriesTableContainer.getSeriesColor(colorEditor);
+    }
+    
+    public Stroke getSeriesStroke(StrokeEditor strokeEditor)
+    {
+        return seriesTableContainer.getSeriesStroke(strokeEditor);
     }
 
     public int getSelectedRow()
@@ -439,12 +468,13 @@ public class ExtendedChartPanel extends javax.swing.JPanel
             }
             componentsList.setModel(listModel);
             chartPanel.getChart().getXYPlot().getRenderer().setSeriesPaint(0, FieldViewer1DCore.PLOT_COLORS[0]);
+            chartPanel.getChart().getXYPlot().getRenderer().setSeriesStroke(0, FieldViewer1DCore.PLOT_STROKES[0]);
         }else{
             componentsList.setModel(listModel);
         }
     }
 
-    public void update(String[] list, float[][] stats, String[] xLabels)
+    public void update(String[] list, float[][] stats, String[] xLabels, Map<String, String> legendLabelsMap)
     {
 
         Object[][] data = new Object[list.length][6];
@@ -455,9 +485,16 @@ public class ExtendedChartPanel extends javax.swing.JPanel
             xAxisLabel += (i<xLabels.length - 1) ?  ", " : "; "; 
         }
 
+        LegendItemCollection legendCollection = new LegendItemCollection();
+        
         for (int i = 0; i < list.length; i++) {
-            data[i] = new Object[]{list[i], getPlotColor(i), stats[i][0], stats[i][1], stats[i][2], stats[i][3]};
+            Color c = getPlotColor(i);
+            data[i] = new Object[]{list[i], c, getPlotStroke(i), stats[i][0], stats[i][1], stats[i][2], stats[i][3]};
+            String label = legendLabelsMap.get(list[i]).isEmpty() ? list[i] : legendLabelsMap.get(list[i]);
+            LegendItem legendItem = new LegendItem(label, c);
+            legendCollection.add(legendItem);
         }
+        chartPanel.getChart().getXYPlot().setFixedLegendItems(legendCollection);
 
         seriesTableContainer.updateDataTable(data);
         seriesTableContainer.repaint();
@@ -472,7 +509,14 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         return c;
     }
 
-    public void paintPlot(Map<String, Color> seriesColorMap)
+    public Stroke addNewStrokeToPlot(int idx)
+    {
+        Stroke s = FieldViewer1DCore.PLOT_STROKES[idx % FieldViewer1DCore.PLOT_STROKES.length];
+        chartPanel.getChart().getXYPlot().getRenderer().setSeriesStroke(idx, s);
+        return s;
+    }
+
+    public void paintPlot(Map<String, Color> seriesColorMap, Map<String, Stroke> seriesStrokeMap)
     {
         XYPlot plot = chartPanel.getChart().getXYPlot();
         int seriesCount = plot.getSeriesCount();
@@ -480,6 +524,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         for (int i = 0; i < seriesCount; i++) {
             key = (String) plot.getDataset().getSeriesKey(i);
             plot.getRenderer().setSeriesPaint(i, seriesColorMap.get(key));
+            plot.getRenderer().setSeriesStroke(i, seriesStrokeMap.get(key));
         }
     }
 
