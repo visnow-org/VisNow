@@ -59,7 +59,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.plaf.IconUIResource;
-import org.visnow.vn.lib.basic.viewers.TableViewer.Resources.NodeIcon;
+import org.visnow.vn.lib.gui.NodeIcon;
 
 /**
  * The main frame of TableViewer.

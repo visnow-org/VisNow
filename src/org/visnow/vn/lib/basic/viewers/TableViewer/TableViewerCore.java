@@ -55,7 +55,7 @@ import org.visnow.jscic.dataarrays.DataArrayType;
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
-public class Core
+public class TableViewerCore
 {
 
     /**
@@ -117,7 +117,7 @@ public class Core
         return createSeries(daClone, inFld);
     }
 
-    private Core()
+    private TableViewerCore()
     {
 
     }

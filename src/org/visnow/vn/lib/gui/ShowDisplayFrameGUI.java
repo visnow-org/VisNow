@@ -40,25 +40,25 @@
  *  exception statement from your version.
  */
 //</editor-fold> 
-package org.visnow.vn.lib.basic.viewers.TableViewer;
+package org.visnow.vn.lib.gui;
 
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 /**
- * GUI of TableViewer.
+ * ShowDisplayFrameGUI of TableViewer.
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-public class GUI extends javax.swing.JPanel
+public class ShowDisplayFrameGUI extends javax.swing.JPanel
 {
 
     /**
      * Creates new form GUI
      */
-    public GUI()
+    public ShowDisplayFrameGUI()
     {
         initComponents();
     }

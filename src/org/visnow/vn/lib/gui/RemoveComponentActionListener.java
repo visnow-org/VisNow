@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,56 +39,18 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
-package org.visnow.vn.lib.basic.viewers.TableViewer.Resources;
+//</editor-fold>
+package org.visnow.vn.lib.gui;
 
 import java.awt.Component;
-import java.awt.Graphics;
-import javax.swing.Icon;
-import javax.swing.UIManager;
 
 /**
- * Icon used in the "Add Table" button.
+ * Action listener for removing components.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
-public class NodeIcon implements Icon
+public interface RemoveComponentActionListener
 {
-
-    private static final int SIZE = 9;
-
-    private final char type;
-
-    public NodeIcon(char type)
-    {
-        this.type = type;
-    }
-
-    @Override
-    public int getIconWidth()
-    {
-        return SIZE;
-    }
-
-    @Override
-    public int getIconHeight()
-    {
-        return SIZE;
-    }
-
-    @Override
-    public void paintIcon(Component c, Graphics g, int x, int y)
-    {
-        g.setColor(UIManager.getColor("Tree.background"));
-        g.fillRect(x, y, SIZE - 1, SIZE - 1);
-
-        g.setColor(UIManager.getColor("Tree.hash").darker());
-        g.drawRect(x, y, SIZE - 1, SIZE - 1);
-
-        g.setColor(UIManager.getColor("Tree.foreground"));
-        g.drawLine(x + 2, y + SIZE / 2, x + SIZE - 3, y + SIZE / 2);
-        if (type == '+') {
-            g.drawLine(x + SIZE / 2, y + 2, x + SIZE / 2, y + SIZE - 3);
-        }
-    }
+    public abstract void removeComponent(Component comp);
 }

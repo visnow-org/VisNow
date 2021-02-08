@@ -66,14 +66,14 @@ import org.visnow.vn.lib.types.VNRegularField;
  *
  * @author norkap
  */
-public class Core
+public class FieldViewer1DCore
 {
 
     public static final Color[] PLOT_COLORS = new Color[]{Color.RED, Color.GREEN, Color.BLUE, Color.CYAN, Color.MAGENTA, Color.YELLOW, Color.BLACK, Color.PINK, Color.ORANGE};
 
     
 
-    public Core()
+    public FieldViewer1DCore()
     {
 
     }

@@ -58,7 +58,7 @@ import javax.swing.JTable;
 import javax.swing.event.CellEditorListener;
 import javax.swing.table.AbstractTableModel;
 import org.visnow.vn.gui.utils.Tableutilities;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ExtendedMenuItem;
+import org.visnow.vn.lib.gui.ExtendedMenuItem;
 
 /**
  *

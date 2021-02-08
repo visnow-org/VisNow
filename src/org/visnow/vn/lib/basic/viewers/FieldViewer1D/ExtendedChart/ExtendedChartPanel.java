@@ -68,8 +68,10 @@ import static javax.swing.TransferHandler.COPY;
 import javax.swing.event.CellEditorListener;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.plot.XYPlot;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.Core;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DCore;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
+import org.visnow.vn.lib.gui.DataSeriesChangedListener;
+import org.visnow.vn.lib.gui.RemoveComponentActionListener;
 import org.visnow.vn.system.swing.UIIconLoader;
 import org.visnow.vn.system.swing.UIManagerKey;
 
@@ -82,8 +84,8 @@ public class ExtendedChartPanel extends javax.swing.JPanel
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ExtendedChartPanel.class);
     private ChartPanel chartPanel = null;
     private final DataTable seriesTableContainer;
-    private SeriesToDisplayChangedListener seriesToDisplayChangedListener;
-    private RemoveChartActionListener removeChartActionListener;
+    private DataSeriesChangedListener seriesToDisplayChangedListener;
+    private RemoveComponentActionListener removeChartActionListener;
 
     /**
      * Creates new form Viewer1DFrame
@@ -314,7 +316,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
 
     private void closeChartButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeChartButtonActionPerformed
         if(removeChartActionListener != null){
-            removeChartActionListener.removeChart(this);
+            removeChartActionListener.removeComponent(this);
         }
     }//GEN-LAST:event_closeChartButtonActionPerformed
 
@@ -324,7 +326,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         }
     }
     
-    public void addSeriesListener(SeriesToDisplayChangedListener seriesChangedListener)
+    public void addSeriesListener(DataSeriesChangedListener seriesChangedListener)
     {
         seriesToDisplayChangedListener = seriesChangedListener;
     }
@@ -348,7 +350,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         seriesTableContainer.addSeriesColorChangedListener(seriesColorChangedCEL);
     }
 
-    public void addRemoveChartListener(RemoveChartActionListener removePlotAL)
+    public void addRemoveChartListener(RemoveComponentActionListener removePlotAL)
     {
         removeChartActionListener = removePlotAL;
     }
@@ -436,7 +438,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
                 listModel.addElement(list[i]);
             }
             componentsList.setModel(listModel);
-            chartPanel.getChart().getXYPlot().getRenderer().setSeriesPaint(0, Core.PLOT_COLORS[0]);
+            chartPanel.getChart().getXYPlot().getRenderer().setSeriesPaint(0, FieldViewer1DCore.PLOT_COLORS[0]);
         }else{
             componentsList.setModel(listModel);
         }
@@ -465,7 +467,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
 
     public Color addNewColorToPlot(int idx)
     {
-        Color c = Core.PLOT_COLORS[idx % Core.PLOT_COLORS.length];
+        Color c = FieldViewer1DCore.PLOT_COLORS[idx % FieldViewer1DCore.PLOT_COLORS.length];
         chartPanel.getChart().getXYPlot().getRenderer().setSeriesPaint(idx, c);
         return c;
     }

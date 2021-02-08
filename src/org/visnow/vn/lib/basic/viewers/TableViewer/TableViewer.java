@@ -42,6 +42,7 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
+import org.visnow.vn.lib.gui.ShowDisplayFrameGUI;
 import java.awt.Component;
 import java.awt.Frame;
 import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.ExtendedTablePanel;
@@ -69,12 +70,12 @@ import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.ExtendedTable;
 import static org.visnow.vn.lib.basic.viewers.TableViewer.TableViewerShared.*;
-import org.visnow.vn.lib.basic.viewers.TableViewer.utils.ExtendedMenuItem;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.RemoveTableActionListener;
+import org.visnow.vn.lib.gui.ExtendedMenuItem;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.lib.gui.RemoveComponentActionListener;
 
 /**
  * Table viewer
@@ -82,12 +83,12 @@ import org.visnow.vn.system.utils.usermessage.Level;
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
-public class TableViewer extends ModuleCore implements RemoveTableActionListener
+public class TableViewer extends ModuleCore implements RemoveComponentActionListener
 {
 
     protected ArrayList<ExtendedTable> tables;
     protected TableViewerFrame frame = new TableViewerFrame();
-    private GUI ui = null;
+    private ShowDisplayFrameGUI ui = null;
     private boolean seriesChanged = false;
     private Map<String, String> currentConnectedComponents;
 
@@ -108,7 +109,7 @@ public class TableViewer extends ModuleCore implements RemoveTableActionListener
         frame.addTableActionListener(new AddChartListener());
 
         SwingInstancer.swingRunAndWait(() -> {
-            ui = new GUI();
+            ui = new ShowDisplayFrameGUI();
 
             ExtendedTablePanel chartPanel = new ExtendedTablePanel();
             chartPanel.addRemoveChartListener(getInstance());
@@ -240,7 +241,7 @@ public class TableViewer extends ModuleCore implements RemoveTableActionListener
     }
 
     @Override
-    public void removeTable(Component comp)
+    public void removeComponent(Component comp)
     {
         int idx = frame.getComponentIndex(comp);
         tables.remove(idx);
@@ -281,7 +282,7 @@ public class TableViewer extends ModuleCore implements RemoveTableActionListener
         {
             if (e.getSource() instanceof ExtendedMenuItem) {
                 ExtendedMenuItem mItem = (ExtendedMenuItem) e.getSource();
-                removeTable(SwingUtilities.getAncestorOfClass(ExtendedTablePanel.class, mItem.getAncestor()));
+                removeComponent(SwingUtilities.getAncestorOfClass(ExtendedTablePanel.class, mItem.getAncestor()));
             }
         }
 
@@ -334,7 +335,7 @@ public class TableViewer extends ModuleCore implements RemoveTableActionListener
                 name = temp_name + j;
                 j++;
             }
-            series.put(name, Core.createSeries(da, inFld, name));
+            series.put(name, TableViewerCore.createSeries(da, inFld, name));
             currentConnectedComponents.put(da.getName() + "&" + moduleName, name);
             daAdded = true;
         }

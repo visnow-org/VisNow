@@ -40,7 +40,7 @@
  *  exception statement from your version.
  */
 //</editor-fold>
-package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
+package org.visnow.vn.lib.gui;
 
 import java.awt.*;
 import java.awt.event.*;

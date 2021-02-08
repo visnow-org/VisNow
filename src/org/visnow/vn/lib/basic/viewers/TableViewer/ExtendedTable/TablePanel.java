@@ -42,6 +42,7 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
+import org.visnow.vn.lib.gui.TableColumnAdjuster;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;

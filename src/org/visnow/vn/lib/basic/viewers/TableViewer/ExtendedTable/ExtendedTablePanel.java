@@ -42,6 +42,8 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
+import org.visnow.vn.lib.gui.DataSeriesChangedListener;
+import org.visnow.vn.lib.gui.RemoveComponentActionListener;
 import java.awt.GridBagConstraints;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
@@ -63,7 +65,6 @@ import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
 import javax.swing.event.CellEditorListener;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
-import org.visnow.vn.lib.basic.viewers.TableViewer.utils.FormatEditor;
 import org.visnow.vn.system.swing.UIIconLoader;
 import org.visnow.vn.system.swing.UIManagerKey;
 
@@ -78,8 +79,8 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ExtendedTablePanel.class);
     private TablePanel tablePanel = null;
     private final DataTable seriesTableContainer;
-    private SeriesToDisplayChangedListener seriesToDisplayChangedListener;
-    private RemoveTableActionListener removeTableActionListener;
+    private DataSeriesChangedListener seriesToDisplayChangedListener;
+    private RemoveComponentActionListener removeTableActionListener;
 
     /**
      * Creates new form Viewer1DFrame
@@ -289,12 +290,12 @@ public class ExtendedTablePanel extends javax.swing.JPanel
 
     private void closeTableButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeTableButtonActionPerformed
         if(removeTableActionListener != null){
-            removeTableActionListener.removeTable(this);
+            removeTableActionListener.removeComponent(this);
         }
     }//GEN-LAST:event_closeTableButtonActionPerformed
 
        
-    public void addSeriesListener(SeriesToDisplayChangedListener seriesChangedListener)
+    public void addSeriesListener(DataSeriesChangedListener seriesChangedListener)
     {
         seriesToDisplayChangedListener = seriesChangedListener;
     }
@@ -318,7 +319,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         seriesTableContainer.addSeriesFormatChangedListener(seriesFormatChangedCEL);
     }
 
-    public void addRemoveChartListener(RemoveTableActionListener removePlotAL)
+    public void addRemoveChartListener(RemoveComponentActionListener removePlotAL)
     {
         removeTableActionListener = removePlotAL;
     }

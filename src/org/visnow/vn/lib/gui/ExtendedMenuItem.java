@@ -39,14 +39,33 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
+package org.visnow.vn.lib.gui;
+
+import java.awt.Component;
+import javax.swing.JMenuItem;
 
 /**
  *
- * @author Norbert_2
+ * @author norkap
  */
+public class ExtendedMenuItem extends JMenuItem
+{
 
+    private Component ancestor;
 
-public interface SeriesToDisplayChangedListener {
-    public abstract void addSeriesToDisplay(String[] names);
+    public ExtendedMenuItem(String name)
+    {
+        super.setText(name);
+    }
+
+    public Component getAncestor()
+    {
+        return ancestor;
+    }
+
+    public void setAncestor(Component ancestor)
+    {
+        this.ancestor = ancestor;
+    }
+
 }

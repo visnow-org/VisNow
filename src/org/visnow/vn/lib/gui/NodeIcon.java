@@ -39,7 +39,7 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.basic.viewers.FieldViewer1D.Resources;
+package org.visnow.vn.lib.gui;
 
 import java.awt.Component;
 import java.awt.Graphics;
