@@ -78,7 +78,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
 {
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ExtendedTablePanel.class);
     private TablePanel tablePanel = null;
-    private final DataTable seriesTableContainer;
+    private final ComponentsTable seriesTableContainer;
     private DataSeriesChangedListener seriesToDisplayChangedListener;
     private RemoveComponentActionListener removeTableActionListener;
 
@@ -114,7 +114,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
             });
         componentsList.setDragEnabled(true);
 
-        seriesTableContainer = new DataTable();
+        seriesTableContainer = new ComponentsTable();
         GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -157,9 +157,9 @@ public class ExtendedTablePanel extends javax.swing.JPanel
                     }
                     return true;
                 } catch (UnsupportedFlavorException ex) {
-                    Logger.getLogger(DataTable.class.getName()).log(Level.SEVERE, null, ex);
+                    Logger.getLogger(ComponentsTable.class.getName()).log(Level.SEVERE, null, ex);
                 } catch (IOException ex) {
-                    Logger.getLogger(DataTable.class.getName()).log(Level.SEVERE, null, ex);
+                    Logger.getLogger(ComponentsTable.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 return false;
             }

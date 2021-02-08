@@ -62,7 +62,7 @@ import org.visnow.vn.lib.gui.ExtendedMenuItem;
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
-public class DataTable extends JPanel
+public class ComponentsTable extends JPanel
 {
 
     private final boolean DEBUG = false;
@@ -71,11 +71,11 @@ public class DataTable extends JPanel
     private JPopupMenu popup;
     private ExtendedMenuItem removeSeriesPopupItem;
 
-    public DataTable()
+    public ComponentsTable()
     {
         super(new GridLayout(1, 0));
 
-        tableModel = new DataTable.TableModel();
+        tableModel = new ComponentsTable.TableModel();
 
         table = new JTable(tableModel);
         Tableutilities.addContentTooltipPopup(table, 0);
