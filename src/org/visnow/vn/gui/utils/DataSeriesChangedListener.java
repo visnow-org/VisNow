@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,34 +39,16 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
-package org.visnow.vn.lib.gui;
-
-import java.awt.Component;
-import javax.swing.JMenuItem;
+//</editor-fold>
+package org.visnow.vn.gui.utils;
 
 /**
+ * Action listener for updating data series.
  *
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
-public class ExtendedMenuItem extends JMenuItem
+public interface DataSeriesChangedListener
 {
-
-    private Component ancestor;
-
-    public ExtendedMenuItem(String name)
-    {
-        super.setText(name);
-    }
-
-    public Component getAncestor()
-    {
-        return ancestor;
-    }
-
-    public void setAncestor(Component ancestor)
-    {
-        this.ancestor = ancestor;
-    }
-
+    public abstract void addSeriesToDisplay(String[] names);
 }

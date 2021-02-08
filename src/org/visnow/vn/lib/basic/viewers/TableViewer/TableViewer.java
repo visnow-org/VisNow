@@ -42,7 +42,6 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.viewers.TableViewer;
 
-import org.visnow.vn.lib.gui.ShowDisplayFrameGUI;
 import java.awt.Component;
 import java.awt.Frame;
 import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.ExtendedTablePanel;
@@ -72,10 +71,11 @@ import org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable.ExtendedTable;
 import static org.visnow.vn.lib.basic.viewers.TableViewer.TableViewerShared.*;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.vn.lib.gui.ExtendedMenuItem;
+import org.visnow.vn.gui.utils.ExtendedMenuItem;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.utils.usermessage.Level;
-import org.visnow.vn.lib.gui.RemoveComponentActionListener;
+import org.visnow.vn.gui.utils.RemoveComponentActionListener;
+import org.visnow.vn.lib.gui.SimpleOneButtonGUI;
 
 /**
  * Table viewer
@@ -88,7 +88,7 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 
     protected ArrayList<ExtendedTable> tables;
     protected TableViewerFrame frame = new TableViewerFrame();
-    private ShowDisplayFrameGUI ui = null;
+    private SimpleOneButtonGUI ui = null;
     private boolean seriesChanged = false;
     private Map<String, String> currentConnectedComponents;
 
@@ -109,7 +109,7 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
         frame.addTableActionListener(new AddChartListener());
 
         SwingInstancer.swingRunAndWait(() -> {
-            ui = new ShowDisplayFrameGUI();
+            ui = new SimpleOneButtonGUI();
 
             ExtendedTablePanel chartPanel = new ExtendedTablePanel();
             chartPanel.addRemoveChartListener(getInstance());

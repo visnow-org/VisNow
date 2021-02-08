@@ -40,7 +40,7 @@
  *  exception statement from your version.
  */
 //</editor-fold>
-package org.visnow.vn.lib.gui;
+package org.visnow.vn.gui.utils;
 
 import java.awt.*;
 import java.awt.event.*;

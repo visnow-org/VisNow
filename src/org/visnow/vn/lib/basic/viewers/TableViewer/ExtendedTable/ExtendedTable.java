@@ -42,7 +42,7 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
-import org.visnow.vn.lib.gui.DataSeriesChangedListener;
+import org.visnow.vn.gui.utils.DataSeriesChangedListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -50,7 +50,7 @@ import java.util.Map;
 import javax.swing.event.CellEditorListener;
 import javax.swing.event.ChangeEvent;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
-import org.visnow.vn.lib.gui.KeyListenerAdapter;
+import org.visnow.vn.gui.utils.KeyListenerAdapter;
 
 /**
  * Extended table.

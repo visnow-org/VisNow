@@ -70,9 +70,9 @@ import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart.ExtendedChart;
 import static org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DShared.*;
-import org.visnow.vn.lib.gui.ExtendedMenuItem;
-import org.visnow.vn.lib.gui.RemoveComponentActionListener;
-import org.visnow.vn.lib.gui.ShowDisplayFrameGUI;
+import org.visnow.vn.gui.utils.ExtendedMenuItem;
+import org.visnow.vn.gui.utils.RemoveComponentActionListener;
+import org.visnow.vn.lib.gui.SimpleOneButtonGUI;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
@@ -86,7 +86,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
 
     protected ArrayList<ExtendedChart> charts;
     protected Viewer1DFrame frame = new Viewer1DFrame();
-    private ShowDisplayFrameGUI ui = null;
+    private SimpleOneButtonGUI ui = null;
     private boolean dataSetChanged = false;
     private HashMap<String, String> currentConnectedComponents;
 
@@ -117,7 +117,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
             @Override
             public void run()
             {
-                ui = new ShowDisplayFrameGUI();
+                ui = new SimpleOneButtonGUI();
 
                 ExtendedChartPanel chartPanel = new ExtendedChartPanel();
                 chartPanel.addRemoveChartListener(getInstance());

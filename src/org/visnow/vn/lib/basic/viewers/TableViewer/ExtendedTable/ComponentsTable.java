@@ -53,8 +53,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.event.CellEditorListener;
 import javax.swing.table.AbstractTableModel;
-import org.visnow.vn.gui.utils.Tableutilities;
-import org.visnow.vn.lib.gui.ExtendedMenuItem;
+import org.visnow.vn.gui.utils.TableUtilities;
+import org.visnow.vn.gui.utils.ExtendedMenuItem;
 
 /**
  * Table that contains the name and statistics of selected components.
@@ -78,7 +78,7 @@ public class ComponentsTable extends JPanel
         tableModel = new ComponentsTable.TableModel();
 
         table = new JTable(tableModel);
-        Tableutilities.addContentTooltipPopup(table, 0);
+        TableUtilities.addContentTooltipPopup(table, 0);
         table.setPreferredScrollableViewportSize(new Dimension(450, 300));
         table.setFillsViewportHeight(true);
         table.putClientProperty("terminateEditOnFocusLost", true);

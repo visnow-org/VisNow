@@ -42,8 +42,8 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
-import org.visnow.vn.lib.gui.DataSeriesChangedListener;
-import org.visnow.vn.lib.gui.RemoveComponentActionListener;
+import org.visnow.vn.gui.utils.DataSeriesChangedListener;
+import org.visnow.vn.gui.utils.RemoveComponentActionListener;
 import java.awt.GridBagConstraints;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;

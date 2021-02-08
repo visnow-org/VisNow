@@ -62,7 +62,7 @@ import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
-import org.visnow.vn.gui.utils.Tableutilities;
+import org.visnow.vn.gui.utils.TableUtilities;
 import org.visnow.vn.gui.widgets.RunButton;
 import org.visnow.vn.gui.widgets.SteppedComboBox;
 import static org.visnow.vn.lib.basic.filters.ComponentOperations.ComponentOperationsShared.*;
@@ -205,9 +205,9 @@ public class GUI extends javax.swing.JPanel
             }
         });
 
-        Tableutilities.addContentTooltipPopup(actionTable, 0);
-        Tableutilities.addContentTooltipPopup(vectorOperationsTable, 0);
-        Tableutilities.addContentTooltipPopup(complexSplitTable, 0);
+        TableUtilities.addContentTooltipPopup(actionTable, 0);
+        TableUtilities.addContentTooltipPopup(vectorOperationsTable, 0);
+        TableUtilities.addContentTooltipPopup(complexSplitTable, 0);
     }
 
     private boolean retainColumnSelectionInProgress = false;

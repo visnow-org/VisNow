@@ -74,8 +74,8 @@ import org.jfree.chart.plot.XYPlot;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DCore;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.StrokeEditor;
-import org.visnow.vn.lib.gui.DataSeriesChangedListener;
-import org.visnow.vn.lib.gui.RemoveComponentActionListener;
+import org.visnow.vn.gui.utils.DataSeriesChangedListener;
+import org.visnow.vn.gui.utils.RemoveComponentActionListener;
 import org.visnow.vn.system.swing.UIIconLoader;
 import org.visnow.vn.system.swing.UIManagerKey;
 

@@ -58,7 +58,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.plaf.IconUIResource;
-import org.visnow.vn.lib.gui.NodeIcon;
+import org.visnow.vn.gui.utils.NodeIcon;
 
 /**
  *

@@ -40,15 +40,17 @@
  *  exception statement from your version.
  */
 //</editor-fold>
-package org.visnow.vn.lib.gui;
+package org.visnow.vn.gui.utils;
+
+import java.awt.Component;
 
 /**
- * Action listener for updating data series.
+ * Action listener for removing components.
  *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
-public interface DataSeriesChangedListener
+public interface RemoveComponentActionListener
 {
-    public abstract void addSeriesToDisplay(String[] names);
+    public abstract void removeComponent(Component comp);
 }
