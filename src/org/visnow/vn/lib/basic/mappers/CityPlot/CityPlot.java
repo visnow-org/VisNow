@@ -82,22 +82,16 @@ public class CityPlot extends AbstractGraph3D
     public CityPlot()
     {
         outObj.setName("city plot");
-        parameters.addParameterChangelistener((String name) -> {
-            if (parameters.get(ADJUSTING) &&
-                    irregularFieldGeometry != null) {
+        parameters.addParameterChangelistener((name) -> {
+            if ((parameters.get(ADJUSTING) || name.equals(X_COMPONENT_STRING) || name.equals(Y_COMPONENT_STRING)) &&
+                 irregularFieldGeometry != null) {
+                newOutFieldStructure = false;
                 updateCoords();
                 irregularFieldGeometry.updateCoords();
-            } else
+            } else {
+                newOutFieldStructure = true;
                 startAction();
-        });
-        parameters.get(COMPONENT).addChangeListener((e) -> {
-            startAction();
-        });
-        parameters.get(X_COMPONENT).addChangeListener((e) -> {
-            startAction();
-        });
-        parameters.get(Y_COMPONENT).addChangeListener((e) -> {
-            startAction();
+            }
         });
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();

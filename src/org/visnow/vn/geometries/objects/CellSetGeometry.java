@@ -730,7 +730,7 @@ public class CellSetGeometry extends OpenBranchGroup
     {
         if (!force || coords == null)
             return;
-        boolean detach = this.postdetach();
+//        boolean detach = this.postdetach();
         if (triangleArr != null) {
             triangleArr.setCoordRefFloat(coords);
             if ((triangleArr.getVertexFormat() & GeometryArray.NORMALS) != 0) {
@@ -768,8 +768,8 @@ public class CellSetGeometry extends OpenBranchGroup
             edgeArr.setCoordRefFloat(coords);
         if (pointArr != null)
             pointArr.setCoordRefFloat(coords);
-        if (detach)
-            this.postattach();
+//        if (detach)
+//            this.postattach();
     }
 
     protected void updateTextureCoords()

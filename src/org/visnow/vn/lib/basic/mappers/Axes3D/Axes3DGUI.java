@@ -251,7 +251,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         xPanel.add(jLabel7, gridBagConstraints);
 
-        xLabelDensitySlider.setMaximum(40);
+        xLabelDensitySlider.setMaximum(50);
         xLabelDensitySlider.setValue(6);
         xLabelDensitySlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -401,7 +401,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         yPanel.add(jLabel9, gridBagConstraints);
 
-        yLabelDensitySlider.setMaximum(40);
+        yLabelDensitySlider.setMaximum(50);
         yLabelDensitySlider.setSnapToTicks(true);
         yLabelDensitySlider.setValue(6);
         yLabelDensitySlider.addChangeListener(new javax.swing.event.ChangeListener()

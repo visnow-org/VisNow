@@ -51,6 +51,7 @@ import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.graph3d.AbstractGraph3D;
 import org.visnow.vn.lib.utils.graph3d.GenericGraph3DGUI;
+import static org.visnow.vn.lib.utils.graph3d.GenericGraph3DShared.ADJUSTING;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -62,14 +63,26 @@ public class Graph3D extends AbstractGraph3D
     GenericGraph3DGUI computeUI;
     public Graph3D()
     {
-        super();
+        outObj.setName("graph3D");
+        parameters.addParameterChangelistener((String name) -> {
+            if (parameters.get(ADJUSTING)) {
+                newOutFieldStructure = false;
+                updateCoords();
+                if (irregularFieldGeometry != null)
+                    irregularFieldGeometry.updateCoords();
+                if (regularFieldGeometry != null)
+                    regularFieldGeometry.updateCoords();
+            } else {
+                newOutFieldStructure = true;
+                startAction();
+            }
+        });
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GenericGraph3DGUI();
             computeUI.setParameters(parameters);
             ui.addComputeGUI(computeUI);
             setPanel(ui);
         });
-        outObj.setName("graph3D");
     }
 
     @Override

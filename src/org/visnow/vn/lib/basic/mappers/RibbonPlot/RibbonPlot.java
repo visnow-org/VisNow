@@ -81,8 +81,8 @@ public class RibbonPlot extends AbstractGraph3D
         parameters.addParameterChangelistener((String name) -> {
             axis   = parameters.get(DIRECTION);
             ribbon = parameters.get(RIBBON);
-            if (parameters.get(ADJUSTING) &&
-                    irregularFieldGeometry != null) {
+            if (parameters.get(ADJUSTING) && irregularFieldGeometry != null) {
+                newOutFieldStructure = false;
                 updateCoords();
                 irregularFieldGeometry.updateCoords();
             } else {
@@ -111,6 +111,8 @@ public class RibbonPlot extends AbstractGraph3D
         byte[] orientations;
         int[] edges = new int[4 * inDims[1] * inDims[0]];
         byte[] edgeOrientations = new byte[2 * inDims[1] * inDims[0]];
+        axis   = parameters.get(DIRECTION);
+        ribbon = parameters.get(RIBBON);
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
         if (axis == 0) {
@@ -178,7 +180,10 @@ public class RibbonPlot extends AbstractGraph3D
     }
 
     @Override
-    protected void updateCoords() {
+    protected void updateCoords()
+    {
+        axis   = parameters.get(DIRECTION);
+        ribbon = parameters.get(RIBBON);
         if(inField == null)
             return;
         float[] tCoords = new float[inCoords.length];

@@ -68,6 +68,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     public static OutputEgg[] outputEggs = null;
     protected Field inField;
     protected DataArray plotDataArray;
+    protected boolean fromParams = false;
     protected boolean newOutFieldStructure = true;
 
     protected float scale, base;
@@ -84,30 +85,10 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
 
     public AbstractGraph3D()
     {
-        parameters.addParameterChangelistener((String name) -> {
-            switch (name) {
-            case SCALE_STRING:
-                newOutFieldStructure = false;
-                if (parameters.get(ADJUSTING)) {
-                    updateCoords();
-                    if (outField instanceof RegularField)
-                       regularFieldGeometry.updateCoords();
-                    else
-                       irregularFieldGeometry.updateCoords();
-                }
-                else
-                    startAction();
-                break;
-            default:
-                newOutFieldStructure = false;
-                startAction();
-                break;
-            }
-        });
-        parameters.get(COMPONENT).addChangeListener((e) -> {
-            startAction();
-        });
         outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
+        parameters.addParameterChangelistener((String name) -> {
+            fromParams = true;
+        });
     }
 
     @Override
@@ -236,31 +217,34 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         if (getInputFirstValue("inField") == null)
             return;
         Field in = ((VNField) getInputFirstValue("inField")).getField();
-        if (in instanceof RegularField && ((RegularField)in).getDims().length == 3 ||
-            in instanceof IrregularField && ((IrregularField)in).hasCells3D()) {
+        if (!fromParams && in == inField)
+            return;
+        if (in != null &&
+            (in instanceof RegularField && ((RegularField)in).getDims().length == 3 ||
+             in instanceof IrregularField && ((IrregularField)in).hasCells3D())) {
             outField = null;
             return;
         }
-        newOutFieldStructure |= (inField == null || !in.isStructureCompatibleWith(inField));
         if (inField == null || !in.isDataCompatibleWith(inField)) {
             parameters.get(COMPONENT).setContainerSchema(in.getSchema());
             additionalParamsSetting(in);
         }
+        newOutFieldStructure |= (inField == null || !in.isStructureCompatibleWith(inField));
         inField = in;
         createGraph3DData();
-        if (newOutFieldStructure)
+        if (newOutFieldStructure) {
             createOutField();
+            updateOutputData();
+            outField.setCurrentCoords(new FloatLargeArray(outCoords));
+            prepareOutputGeometry();
+            outObj.setExtents(extents);
+            updateRenderingParams();
+            show();
+        }
         else
             updateCoords();
-        updateOutputData();
-        outField.setCurrentCoords(new FloatLargeArray(outCoords));
         updateOutBox();
         setOutputValue("outField", new VNRegularField(outBox));
-        if (newOutFieldStructure)
-            prepareOutputGeometry();
-        outObj.setExtents(extents);
         newOutFieldStructure = false;
-        updateRenderingParams();
-        show();
     }
 }

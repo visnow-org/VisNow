@@ -168,9 +168,9 @@ public class Axes3DObject extends DataMappedGeometryObject
         }
         r *= 2;
         drawn = 3;
-        drawX = x1 - x0 > .1f * r;
-        drawY = y1 - y0 > .1f * r;
-        drawZ = z1 - z0 > .1f * r;
+        drawX = x1 - x0 > .01f * r;
+        drawY = y1 - y0 > .01f * r;
+        drawZ = z1 - z0 > .01f * r;
         if (!drawX) {
             drawn -= 1;
         }
@@ -185,7 +185,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         }
         if (drawX) {
             nx = (int) (params.getXLabelDensity() * (x1 - x0) / r);
-            if (nx < 1) nx = 1;
+            if (nx < 2) nx = 2;
             vx0 = physExts[0][0] + sx * (x0 - ext[0][0]);
             vx1 = physExts[1][0] + sx * (x1 - ext[1][0]);
             rx = new Range(nx, vx0, vx1, false);
@@ -196,7 +196,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         }
         if (drawY) {
             ny = (int) (params.getYLabelDensity() * (y1 - y0) / r);
-            if (ny < 1) ny = 1;
+            if (ny < 2) ny = 2;
             vy0 = physExts[0][1] + sy * (y0 - ext[0][1]);
             vy1 = physExts[1][1] + sy * (y1 - ext[1][1]);
             ry = new Range(ny, vy0, vy1, false);
@@ -207,7 +207,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         }
         if (drawZ) {
             nz = (int) (params.getZLabelDensity() * (z1 - z0) / r);
-            if (nz < 1) nz = 1;
+            if (nz < 2) nz = 2;
             vz0 = physExts[0][2] + sz * (z0 - ext[0][2]);
             vz1 = physExts[1][2] + sz * (z1 - ext[1][2]);
             rz = new Range(nz, vz0, vz1, false);
@@ -218,7 +218,6 @@ public class Axes3DObject extends DataMappedGeometryObject
         }
         // x0-x1, y0-y1, z0--z1 are geom extends corrected for being not too short
         // v.0-v.1 are range ext corrected for .0-.1 ranges
-
         // v.0-v.1 are rounded range ext, .0-.1  are corresponding geometric extends
         createAxes();
     }
