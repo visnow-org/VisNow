@@ -41,6 +41,8 @@
 
 package org.visnow.vn.lib.utils.graph3d;
 
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.vn.engine.core.InputEgg;
@@ -88,6 +90,12 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
         parameters.addParameterChangelistener((String name) -> {
             fromParams = true;
+        });
+        parameters.get(COMPONENT).addChangeListener((ChangeEvent e) -> {
+            createGraph3DData();
+            updateScale();
+            updateCoords();
+            show();
         });
     }
 
@@ -245,6 +253,6 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             updateCoords();
         updateOutBox();
         setOutputValue("outField", new VNRegularField(outBox));
-        newOutFieldStructure = false;
+        newOutFieldStructure = fromParams = false;
     }
 }

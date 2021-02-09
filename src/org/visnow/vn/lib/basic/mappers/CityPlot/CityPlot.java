@@ -42,6 +42,7 @@
 package org.visnow.vn.lib.basic.mappers.CityPlot;
 
 import java.util.Arrays;
+import javax.swing.event.ChangeEvent;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.dataarrays.DataArray;
@@ -92,6 +93,14 @@ public class CityPlot extends AbstractGraph3D
                 newOutFieldStructure = true;
                 startAction();
             }
+        });
+        parameters.get(X_COMPONENT).addChangeListener((ChangeEvent e) -> {
+            updateCoords();
+            show();
+        });
+        parameters.get(Y_COMPONENT).addChangeListener((ChangeEvent e) -> {
+            updateCoords();
+            show();
         });
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();
