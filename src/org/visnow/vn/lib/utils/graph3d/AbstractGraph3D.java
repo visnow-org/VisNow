@@ -181,6 +181,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
 
     protected void updateOutBox()
     {
+        float[][] ext = outField.getExtents(), phExt;
         String[] inCoordsUnits = inField.getCoordsUnits();
         String[] coordsUnits   = new String[3];
         String[] axesNames     = inField.getAxesNames();
@@ -189,21 +190,26 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         System.arraycopy(inCoordsUnits, 0, coordsUnits, 0, 3);
         outField.updatePreferredExtents();
         outField.setCoordsUnits(coordsUnits);
-        float[][] ext =   outField.getExtents();
-        float[][] phExt = outField.getPhysicalExtents();
         if (fieldPlane >= 0) {
+            phExt = new float[2][3];
+            for (int i = 0; i < 3; i++) {
+                phExt[0][i] = inField.getPhysicalExtents()[0][i];
+                phExt[1][i] = inField.getPhysicalExtents()[1][i];
+            }
             phExt[0][fieldPlane] = phMin;
             phExt[1][fieldPlane] = phMax;
-            outField.setPreferredExtents(ext, phExt);
             axesNames[fieldPlane] = plotDataArray.getName();
             coordsUnits[fieldPlane] = plotDataArray.getUnit();
         }
-        outField.setAxesNames(axesNames);
-        outField.setCoordsUnits(coordsUnits);
+        else {
+            phExt = outField.getPhysicalExtents();
+        }
         outBox.setAffine(MatrixMath.computeAffineFromExtents(outBox.getDims(), ext));
-        outBox.setPreferredExtents(outField.getExtents(), outField.getPhysicalExtents());
-        //set axes names
+        outField.setPreferredExtents(ext, phExt);
+        outBox.setPreferredExtents(ext, phExt);
+        outField.setAxesNames(axesNames);
         outBox.setAxesNames(axesNames);
+        outField.setCoordsUnits(coordsUnits);
         outBox.setCoordsUnits(coordsUnits);
     }
 
@@ -252,7 +258,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         else
             updateCoords();
         updateOutBox();
-        setOutputValue("outField", new VNRegularField(outBox));
+        setOutputValue("outBox", new VNRegularField(outBox));
         newOutFieldStructure = fromParams = false;
     }
 }

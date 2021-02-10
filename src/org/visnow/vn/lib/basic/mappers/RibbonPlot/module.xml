@@ -4,12 +4,13 @@
     <inputs>
         <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
+                <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="2"/>
             </acceptor>
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
+        <output name="outBox" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="3"/>
             </schema>
