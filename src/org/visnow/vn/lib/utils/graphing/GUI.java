@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.graphing;
 
 import java.awt.Color;
@@ -113,14 +113,12 @@ public class GUI extends javax.swing.JPanel
         params.setActive(false);
         ArrayList<String> argNames = new ArrayList<>();
         argNames.add("index");
-        if (inField.hasCoords()) {
-            int n = inField.getTrueNSpace();
-            argNames.add("x");
-            if (n < 0 || n > 1)
-                argNames.add("y");
-            if (n < 0 || n > 2)
-                argNames.add("z");
-        }
+        int n = inField.getTrueNSpace();
+        argNames.add("x");
+        if (n < 0 || n > 1)
+            argNames.add("y");
+        if (n < 0 || n > 2)
+            argNames.add("z");
         if (lastFieldSchema == null || inFieldSchema == null ||
             !inFieldSchema.isCompatibleWith(lastFieldSchema, true)) {
             if (inField instanceof RegularField && ((RegularField)inField).getDimNum() > 1 ||
