@@ -113,12 +113,25 @@ public class GUI extends javax.swing.JPanel
         params.setActive(false);
         ArrayList<String> argNames = new ArrayList<>();
         argNames.add("index");
-        int n = inField.getTrueNSpace();
-        argNames.add("x");
-        if (n < 0 || n > 1)
-            argNames.add("y");
-        if (n < 0 || n > 2)
-            argNames.add("z");
+        int trueNSpace = inField.getTrueNSpace();
+        if (!inField.hasCoords()) {
+            float[][] affine = ((RegularField)inField).getAffine();
+            int[] dims = ((RegularField)inField).getDims();
+            boolean[] essential = {false, false, false};
+            for (int i = 0; i < dims.length; i++)
+                for (int j = 0; j < 3; j++)
+                    essential[j] |= (affine[i][j] != 0);
+            for (int i = 0; i < essential.length; i++)
+                if (essential[i])
+                    argNames.add(inField.getAxesNames()[i]);
+        }
+        else {
+            argNames.add("x");
+            if (trueNSpace < 0 || trueNSpace > 1)
+                argNames.add("y");
+            if (trueNSpace < 0 || trueNSpace > 2)
+                argNames.add("z");
+        }
         if (lastFieldSchema == null || inFieldSchema == null ||
             !inFieldSchema.isCompatibleWith(lastFieldSchema, true)) {
             if (inField instanceof RegularField && ((RegularField)inField).getDimNum() > 1 ||
@@ -306,7 +319,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.ipadx = 287;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.BASELINE;
         gridBagConstraints.weightx = 1.0;
