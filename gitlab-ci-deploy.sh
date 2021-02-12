@@ -78,8 +78,7 @@ else
     echo " "  
     
     echo "Uploading installers to FTP..."  
-    #ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.*
-    ncftpput -R -v -u ${FTP_USER} -p ${FTP_PASSWORD} ${FTP_URL} /www/download/daily installers/${VER_DIR}
+     ncftpput -R -v -u ${FTP_USER} -p ${FTP_PASSWORD} ${FTP_URL} /www/download/daily installers/${VER_DIR}
     echo " "
 fi
 
