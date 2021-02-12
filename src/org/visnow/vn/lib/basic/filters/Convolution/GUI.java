@@ -45,7 +45,7 @@ import javax.swing.DefaultComboBoxModel;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.filters.Convolution.ConvolutionShared.*;
-import org.visnow.vn.lib.utils.PaddingType;
+import org.visnow.jvia.spatialops.Padding.PaddingType;
 
 /**
  *

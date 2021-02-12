@@ -146,6 +146,7 @@
         <core package="org.visnow.vn.lib.basic.writers.ImageWriter"/>
         <core package="org.visnow.vn.lib.basic.writers.WriteSTL"/>
         <core package="org.visnow.vn.lib.basic.writers.HDF5Writer"/>
+        <core package="org.visnow.vn.lib.basic.writers.CSVWriter"/>
     </folder>
     <folder name="special viewers">
         <core package="org.visnow.vn.lib.basic.viewers.MultiViewer3D"/>
