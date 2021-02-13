@@ -41,10 +41,13 @@
 
 package org.visnow.vn.lib.utils.graph3d;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jscic.CellArray;
+import org.visnow.jscic.CellSet;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -72,6 +75,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     protected DataArray plotDataArray;
     protected boolean fromParams = false;
     protected boolean newOutFieldStructure = true;
+    protected boolean invalidDataComponent = true;
 
     protected float scale, base;
     protected float phMin, phMax;
@@ -110,6 +114,60 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             new Parameter<>(ADJUSTING,    false),
             new Parameter<>(UPDATING,     false),
         };
+    }
+
+    /**
+     * Checks if structures of two fields are identical: both fields of the same type and the number of nodes,
+     * identical dimensions in the case of regular fields and identical (up to a permutation) cell set structures
+     * (corresponding nodes arrays are identical)
+     * @param f0 first field to be compared
+     * @param f1 second field to be compared
+     * @return true if geometry structures of f0  and f1 are identical
+     */
+    public boolean isStructureIdentical(Field f0, Field f1)
+    {
+        if (f0.getType() != f1.getType() || f0.getNNodes() != f1.getNNodes())
+            return false;
+        switch (f0.getType()) {
+        case FIELD_POINT:
+            return true;
+        case FIELD_REGULAR:
+            int[] d0 = ((RegularField)f0).getDims();
+            int[] d1 = ((RegularField)f1).getDims();
+            if (d0.length != d1.length)
+                return false;
+            for (int i = 0; i < d0.length; i++)
+                if (d0[i] != d1[i])
+                    return false;
+            return true;
+        case FIELD_IRREGULAR:
+            ArrayList<CellSet> cs0 = ((IrregularField)f0).getCellSets();
+            ArrayList<CellSet> cs1 = ((IrregularField)f1).getCellSets();
+            if (cs0.size() != cs1.size())
+                return false;
+            cellSetLoop:
+            for (CellSet s0 : cs0) {
+                for (CellSet s1 : cs1)
+                    if (s0.getName().equals(s1.getName())) {
+                        for (int i = 0; i < s0.getCellArrays().length; i++) {
+                            CellArray c0 = s0.getCellArrays()[i];
+                            CellArray c1 = s1.getCellArrays()[i];
+                            if (c0 == null && c1 == null)
+                                continue;
+                            if (c0 == null && c1 != null ||
+                                c1 == null && c0 != null ||
+                                c0.getNCells() != c1.getNCells())
+                                return false;
+                            if (!Arrays.equals(c0.getNodes(), c1.getNodes()))
+                                return false;
+                        }
+                        continue cellSetLoop;
+                    }
+                return true;
+            }
+        default:
+            return false;
+        }
     }
 
     protected void updateScale()
@@ -239,12 +297,15 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             outField = null;
             return;
         }
+        String currentDataName = parameters.get(COMPONENT).getComponentName();
         if (inField == null || !in.isDataCompatibleWith(inField)) {
             parameters.get(COMPONENT).setContainerSchema(in.getSchema());
             additionalParamsSetting(in);
         }
-        newOutFieldStructure |= (inField == null || !in.isStructureCompatibleWith(inField));
+        newOutFieldStructure |= (inField == null || !isStructureIdentical(inField, in));
         inField = in;
+        if (currentDataName == null || !currentDataName.equals(parameters.get(COMPONENT).getComponentName()))
+            createGraph3DData();
         createGraph3DData();
         if (newOutFieldStructure) {
             createOutField();
