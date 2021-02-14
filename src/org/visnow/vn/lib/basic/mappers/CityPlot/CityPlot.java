@@ -282,6 +282,27 @@ public class CityPlot extends AbstractGraph3D
     }
 
     @Override
+    protected void updateInputCoords()
+    {
+        super.updateInputCoords();
+        regularInField = (RegularField)inField;
+        inDims = regularInField.getDims();
+        if (regularInField.hasCoords())
+            xtCoords = createDualMesh(inDims, regularInField.getCurrentCoords().getData());
+        else
+            xtCoords = createDualMesh(inDims, regularInField.getAffine());
+        if (fieldPlane >= 0) {
+            normals = new float[xtCoords.length];
+            for (int i = 0; i < normals.length; i += 3) {
+                normals[i] = normals[i + 1] = normals[i + 2] = 0;
+                normals[i + fieldPlane] = 1;
+            }
+        }
+        else
+            normals = createNormals(new int[] {inDims[0] + 1, inDims[1] + 1}, xtCoords);
+    }
+
+    @Override
     protected Parameter[] createDefaultParameters()
     {
         Parameter[] generalParams = super.createDefaultParameters();
@@ -338,21 +359,6 @@ public class CityPlot extends AbstractGraph3D
     @Override
     public void createOutField()
     {
-        regularInField = (RegularField)inField;
-        inDims = regularInField.getDims();
-        if (regularInField.hasCoords())
-            xtCoords = createDualMesh(inDims, regularInField.getCurrentCoords().getData());
-        else
-            xtCoords = createDualMesh(inDims, regularInField.getAffine());
-        if (fieldPlane >= 0) {
-            normals = new float[xtCoords.length];
-            for (int i = 0; i < normals.length; i += 3) {
-                normals[i] = normals[i + 1] = normals[i + 2] = 0;
-                normals[i + fieldPlane] = 1;
-            }
-        }
-        else
-            normals = createNormals(new int[] {inDims[0] + 1, inDims[1] + 1}, xtCoords);
         outIrregularField = new IrregularField(8 * (int) regularInField.getNNodes());
         outCoords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();

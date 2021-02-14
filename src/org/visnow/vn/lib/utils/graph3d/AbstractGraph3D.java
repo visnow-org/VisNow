@@ -156,9 +156,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
                                 continue;
                             if (c0 == null && c1 != null ||
                                 c1 == null && c0 != null ||
-                                c0.getNCells() != c1.getNCells())
-                                return false;
-                            if (!Arrays.equals(c0.getNodes(), c1.getNodes()))
+                                !Arrays.equals(c0.getNodes(), c1.getNodes()))
                                 return false;
                         }
                         continue cellSetLoop;
@@ -189,10 +187,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
 
     protected void createGraph3DData()
     {
-        if (inField.hasCoords())
-            inCoords = inField.getCurrentCoords().getData();
-        else
-            inCoords = ((RegularField)inField).getCoordsFromAffine().getData();
+        updateInputCoords();
         plotDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
 
         vals = plotDataArray.getVectorLength() == 1 ?
@@ -279,6 +274,14 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
 
     abstract protected void updateRenderingParams();
 
+    protected void updateInputCoords()
+    {
+        if (inField.hasCoords())
+            inCoords = inField.getCurrentCoords().getData();
+        else
+            inCoords = ((RegularField)inField).getCoordsFromAffine().getData();
+    }
+
     protected void additionalParamsSetting(Field in)
     {
     }
@@ -304,8 +307,6 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         }
         newOutFieldStructure |= (inField == null || !isStructureIdentical(inField, in));
         inField = in;
-        if (currentDataName == null || !currentDataName.equals(parameters.get(COMPONENT).getComponentName()))
-            createGraph3DData();
         createGraph3DData();
         if (newOutFieldStructure) {
             createOutField();
