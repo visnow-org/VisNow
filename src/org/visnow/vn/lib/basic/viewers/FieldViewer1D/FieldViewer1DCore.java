@@ -67,7 +67,7 @@ import org.visnow.vn.lib.types.VNRegularField;
  * @author norkap
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-public class Core
+public class FieldViewer1DCore
 {
 
     public static final Color[] PLOT_COLORS = new Color[]{Color.RED, Color.GREEN, Color.BLUE, Color.CYAN, Color.MAGENTA, Color.YELLOW, Color.BLACK, Color.PINK, Color.ORANGE};
@@ -90,7 +90,7 @@ public class Core
         new BasicStroke(4.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, dashDot, 0.0f)
     };
 
-    public Core()
+    public FieldViewer1DCore()
     {
 
     }

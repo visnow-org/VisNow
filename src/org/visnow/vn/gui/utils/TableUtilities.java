@@ -39,33 +39,54 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils;
+package org.visnow.vn.gui.utils;
 
-import java.awt.Component;
-import javax.swing.JMenuItem;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.Action;
+import javax.swing.JComponent;
+import javax.swing.JTable;
 
 /**
  *
- * @author norkap
+ * @author babor
  */
-public class ExtendedMenuItem extends JMenuItem
-{
 
-    private Component ancestor;
 
-    public ExtendedMenuItem(String name)
-    {
-        super.setText(name);
+public class TableUtilities {
+
+    public static void addContentTooltipPopup(final JTable table, final int column) {
+        table.addMouseMotionListener(new MouseAdapter() {
+            
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                JComponent component = (JComponent) e.getSource();
+                if(component == null)
+                    return;
+                
+                int c = table.columnAtPoint(e.getPoint());
+                if (c == column) {
+                    int r = table.rowAtPoint(e.getPoint());
+                    if(r == -1)
+                        return;
+                    Object obj = table.getModel().getValueAt(r, c);
+                    if(obj == null)
+                        return;
+                    component.setToolTipText(obj.toString());
+                    Action toolTipAction = component.getActionMap().get("postTip");
+                    if (toolTipAction != null) {
+                        ActionEvent postTip = new ActionEvent(component, ActionEvent.ACTION_PERFORMED, "");
+                        toolTipAction.actionPerformed(postTip);
+                    }
+                } else {
+                    component.setToolTipText(null);
+                }
+            }
+        });
+
     }
-
-    public Component getAncestor()
-    {
-        return ancestor;
-    }
-
-    public void setAncestor(Component ancestor)
-    {
-        this.ancestor = ancestor;
-    }
-
+    
+    
+    
 }

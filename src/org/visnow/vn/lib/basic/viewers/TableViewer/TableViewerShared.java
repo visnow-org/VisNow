@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,31 +39,20 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
-package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
+//</editor-fold>
+package org.visnow.vn.lib.basic.viewers.TableViewer;
 
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
+import java.util.Map;
+import org.visnow.vn.engine.core.ParameterName;
 
 /**
+ * Parameters of TableViewer.
  *
- * @author Norbert_2
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
+public class TableViewerShared
+{
 
+    public static final ParameterName<Map<String, DataSet>> SERIES = new ParameterName("data series");
 
-public abstract class KeyListenerAdapter implements KeyListener{
-
-    @Override
-    public void keyTyped(KeyEvent e) {
-        
-    }
-
-    @Override
-    public abstract void keyPressed(KeyEvent e);
-
-    @Override
-    public void keyReleased(KeyEvent e) {
-        
-    }
-    
 }
