@@ -65,18 +65,21 @@ public class SliceHistograms extends OutFieldVisualizationModule {
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-
-    private GUI gui;
-
+    protected GUI gui;
+    protected boolean fromParams = false;
     protected RegularField inField = null;
 
     public SliceHistograms() {
         parameters.addParameterChangelistener((String name) -> {
+            fromParams = true;
             startIfNotInQueue();
         });
         parameters.get(COMPONENT).addChangeListener((ChangeEvent e) -> {
-            if (!parameters.get(COMPONENT).isAdjusting())
-                startIfNotInQueue();
+
+            if (!parameters.get(COMPONENT).isAdjusting()) {
+                fromParams = true;
+                startAction();
+            }
         });
 
         SwingInstancer.swingRunAndWait(() -> {
@@ -151,6 +154,13 @@ public class SliceHistograms extends OutFieldVisualizationModule {
                 if (k >= 0 && k < nBins)
                 rawHisto[i * nBins + k] += 1;
             }
+            if (p.get(HISTO_TYPE) == HistoType.CUMMULATIVE) {
+                long c = 0;
+                for (int j = 0; j < nBins; j++) {
+                        c += rawHisto[i * nBins + j];
+                        rawHisto[i * nBins + j] = c;
+                }
+            }
         }
         switch (p.get(HISTO_TYPE)) {
             case LINEAR:
@@ -162,11 +172,8 @@ public class SliceHistograms extends OutFieldVisualizationModule {
                     histoData[j] = (float)Math.log(rawHisto[j]);
                 break;
             case CUMMULATIVE:
-                long c = 0;
-                for (int j = 0; j < histoData.length; j++) {
-                    c += rawHisto[j];
-                    histoData[j] = (float)c / floatSlice.length;
-                }
+                for (int j = 0; j < histoData.length; j++)
+                    histoData[j] = (float)rawHisto[j] / floatSlice.length;
                 break;
         }
         outRegularField.addComponent(DataArray.create(histoData, 1, "histogam_data"));
@@ -174,7 +181,15 @@ public class SliceHistograms extends OutFieldVisualizationModule {
 
     @Override
     public void onActive() {
-        if (getInputFirstValue("inField") != null) {
+        if (fromParams) {
+            fromParams = false;
+            compute(parameters);
+            setOutputValue("outField", new VNRegularField(outRegularField));
+            outField = outRegularField;
+            prepareOutputGeometry();
+            show();
+        }
+        else if (getInputFirstValue("inField") != null) {
             // 1. Get new field.
             RegularField newInField = ((VNRegularField) getInputFirstValue("inField")).getField();
             // 1a. Set "Different Field" flag.
