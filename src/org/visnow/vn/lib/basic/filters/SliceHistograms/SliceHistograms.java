@@ -129,7 +129,7 @@ public class SliceHistograms extends OutFieldVisualizationModule {
         int[] outDims = new int[] {nBins, nSlices};
         DataArray inDA = inField.getComponent(p.get(COMPONENT).getComponentName());
         outRegularField = new RegularField(outDims);
-        float[][] outAff = new float[][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
+        float[][] outAff = new float[][] {{(float)nSlices / nBins, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
         outRegularField.setAffine(outAff);
         outRegularField.setAxesNames(new String[]{"bin", "slice", ""});
         outRegularField.setPreferredExtents(outRegularField.getExtents(),
@@ -137,28 +137,36 @@ public class SliceHistograms extends OutFieldVisualizationModule {
         long[] rawHisto   = new long[nSlices * nBins];
         float[] histoData = new float[nSlices * nBins];
         double min = p.get(COMPONENT).getLow();
-        double d   = (p.get(NBINS) - 1) / (p.get(COMPONENT).getUp() - p.get(COMPONENT).getLow());
+        double d   = (nBins - 1) / (p.get(COMPONENT).getUp() - p.get(COMPONENT).getLow());
         float[] floatSlice = null;
-        for (int i = 0; i < inDims[p.get(AXIS)]; i++) {
+        for (int i = 0; i < inDims[ax]; i++) {
             if (inDims.length == 2) {
-                int start = p.get(AXIS) == 0 ? i :
-                            p.get(AXIS) == 1 ? i * inDims[0] :
-                                                i * inDims[0] * inDims[1];
-                int step = p.get(AXIS) == 0 ? inDims[0] : 1;
-                floatSlice = inDA.getCurrent1DNormSlice(start, step, inDA.getVectorLength()).getFloatData();
+                int start = ax == 0 ? i :         i * inDims[0];
+                int step =  ax == 0 ? inDims[0] : 1;
+                int n =     ax == 0 ? inDims[1] : inDims[0];
+                if (inDA.getVectorLength() > 1)
+                    floatSlice = inDA.getCurrent1DNormSlice(start, n, step).getData();
+                else
+                    floatSlice = inDA.getCurrent1DFloatSlice(start, n, step).getData();
             }
-            else
-                floatSlice = inDA.getCurrent2DNormSlice(inField.getLDims(), p.get(AXIS), i).getFloatData();
+            else {
+                if (inDA.getVectorLength() > 1)
+                    floatSlice = inDA.getCurrent2DNormSlice(inField.getLDims(), p.get(AXIS), i).getFloatData();
+                else
+                    floatSlice = inDA.getCurrent2DFloatSlice(inField.getLDims(), p.get(AXIS), i).getFloatData();
+            }
+            long c = 0;
             for (int j = 0; j < floatSlice.length; j++) {
                 int k = (int)(d * (floatSlice[j] - min));
-                if (k >= 0 && k < nBins)
-                rawHisto[i * nBins + k] += 1;
+                if (k < 0)
+                    c += 1;
+                else if (k < nBins)
+                    rawHisto[i * nBins + k] += 1;
             }
             if (p.get(HISTO_TYPE) == HistoType.CUMMULATIVE) {
-                long c = 0;
                 for (int j = 0; j < nBins; j++) {
-                        c += rawHisto[i * nBins + j];
-                        rawHisto[i * nBins + j] = c;
+                    c += rawHisto[i * nBins + j];
+                    rawHisto[i * nBins + j] = c;
                 }
             }
         }
