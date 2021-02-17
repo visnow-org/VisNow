@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.Triangulation;
 
 import org.visnow.vn.engine.core.InputEgg;
@@ -54,10 +54,6 @@ import org.visnow.vn.lib.types.VNIrregularField;
  */
 public class Triangulation extends OutFieldVisualizationModule
 {
-
-    /**
-     * Creates a new instance of SurfaceSmoother
-     */
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
 
@@ -69,12 +65,11 @@ public class Triangulation extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") == null || ((VNField) getInputFirstValue("inField")).getField() == null)
-            return;
-        outIrregularField = ((VNField) getInputFirstValue("inField")).getField().getTriangulated();
-        setOutputValue("outField", new VNIrregularField(outIrregularField));
-        outField = outIrregularField;
-        prepareOutputGeometry();
-        show();
+        if (getInputFirstValue("inField") != null || ((VNField) getInputFirstValue("inField")).getField() != null) {
+            outField = outIrregularField = ((VNField) getInputFirstValue("inField")).getField().getTriangulated();
+            setOutputValue("outField", new VNIrregularField(outIrregularField));
+            prepareOutputGeometry();
+            show();
+        }
     }
 }

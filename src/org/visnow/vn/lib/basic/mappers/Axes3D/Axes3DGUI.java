@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
 import org.visnow.jscic.Field;
@@ -251,7 +251,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         xPanel.add(jLabel7, gridBagConstraints);
 
-        xLabelDensitySlider.setMaximum(40);
+        xLabelDensitySlider.setMaximum(50);
         xLabelDensitySlider.setValue(6);
         xLabelDensitySlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -328,7 +328,6 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 7);
         yPanel.add(yGridLabel, gridBagConstraints);
 
@@ -402,7 +401,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         yPanel.add(jLabel9, gridBagConstraints);
 
-        yLabelDensitySlider.setMaximum(40);
+        yLabelDensitySlider.setMaximum(50);
         yLabelDensitySlider.setSnapToTicks(true);
         yLabelDensitySlider.setValue(6);
         yLabelDensitySlider.addChangeListener(new javax.swing.event.ChangeListener()
@@ -479,7 +478,6 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 7);
         zPanel.add(zGridLabel, gridBagConstraints);
 
