@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,55 +39,20 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
-package org.visnow.vn.gui.utils;
+//</editor-fold>
+package org.visnow.vn.lib.basic.viewers.TableViewer;
 
-import java.awt.event.ActionEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import javax.swing.Action;
-import javax.swing.JComponent;
-import javax.swing.JTable;
+import java.util.Map;
+import org.visnow.vn.engine.core.ParameterName;
 
 /**
+ * Parameters of TableViewer.
  *
- * @author babor
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
+public class TableViewerShared
+{
 
+    public static final ParameterName<Map<String, DataSet>> SERIES = new ParameterName("data series");
 
-public class Tableutilities {
-
-    public static void addContentTooltipPopup(final JTable table, final int column) {
-        table.addMouseMotionListener(new MouseAdapter() {
-            
-            @Override
-            public void mouseMoved(MouseEvent e) {
-                JComponent component = (JComponent) e.getSource();
-                if(component == null)
-                    return;
-                
-                int c = table.columnAtPoint(e.getPoint());
-                if (c == column) {
-                    int r = table.rowAtPoint(e.getPoint());
-                    if(r == -1)
-                        return;
-                    Object obj = table.getModel().getValueAt(r, c);
-                    if(obj == null)
-                        return;
-                    component.setToolTipText(obj.toString());
-                    Action toolTipAction = component.getActionMap().get("postTip");
-                    if (toolTipAction != null) {
-                        ActionEvent postTip = new ActionEvent(component, ActionEvent.ACTION_PERFORMED, "");
-                        toolTipAction.actionPerformed(postTip);
-                    }
-                } else {
-                    component.setToolTipText(null);
-                }
-            }
-        });
-
-    }
-    
-    
-    
 }

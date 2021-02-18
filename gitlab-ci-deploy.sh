@@ -63,9 +63,22 @@ else
     ls -la installers
     du -k installers
     echo " "
+
+    VER_DIR=`ls installers/VisNow-*-installer.run | cut -d'-' -f2-3`
+    echo "Creating directory tree for installes in version ${VER_DIR}..."
+
+    mkdir -p installers/${VER_DIR}/linux
+    mv installers/VisNow-*-installer.run installers/${VER_DIR}/linux/
+
+    mkdir -p installers/${VER_DIR}/windows
+    mv installers/VisNow-*-installer.exe installers/${VER_DIR}/windows/
+
+    mkdir -p installers/${VER_DIR}/macos
+    mv installers/VisNow-*-installer.dmg installers/${VER_DIR}/macos/
+    echo " "  
     
     echo "Uploading installers to FTP..."  
-    ftp-upload --passive -h ${FTP_URL} -u ${FTP_USER} --password ${FTP_PASSWORD} -d /www/download/daily installers/VisNow-*-installer.*
+     ncftpput -R -v -u ${FTP_USER} -p ${FTP_PASSWORD} ${FTP_URL} /www/download/daily installers/${VER_DIR}
     echo " "
 fi
 

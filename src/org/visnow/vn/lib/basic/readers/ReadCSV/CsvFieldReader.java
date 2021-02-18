@@ -81,6 +81,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.TimeData;
 import org.visnow.jscic.utils.FloatingPointUtils;
 import org.visnow.jscic.utils.NaNAction;
+import org.visnow.vn.lib.utils.StringUtils;
 
 /**
  * Reads field components from CSV and TSV columns.
@@ -123,28 +124,6 @@ public class CsvFieldReader
         }
         parserSettings.setHeaderExtractionEnabled(headersLine);
         return parserSettings;
-    }
-
-    private static String[] generateHeaderNames(int ncolumns)
-    {
-        if (ncolumns <= 0) {
-            return null;
-        }
-        String alphabet[] = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
-        StringBuilder sb = new StringBuilder();
-        String[] result = new String[ncolumns];
-        for (int j = 0; j < ncolumns; j++) {
-            int index = j / 26;
-            char ch = (char) (j % 26 + 'A');
-            sb.append(ch);
-            String item = "";
-            if (index > 0) {
-                item += alphabet[index - 1];
-            }
-            item += alphabet[j % 26];
-            result[j] = item;
-        }
-        return result;
     }
 
     private static String[] replaceNullEmptyHeaders(String[] headers, String nullValue, String emptyValue)
@@ -208,7 +187,7 @@ public class CsvFieldReader
                 return null;
             }
             if (headersLine == false) {
-                result.add(generateHeaderNames(row.length));
+                result.add(StringUtils.generateExcelColumnNames(row.length, false, 0));
                 result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             } else {
                 result.add(row);
@@ -241,7 +220,7 @@ public class CsvFieldReader
                 return null;
             }
             if (headersLine == false) {
-                result.add(generateHeaderNames(row.length));
+                result.add(StringUtils.generateExcelColumnNames(row.length, false, 0));
                 result.add(replaceNullEmptyHeaders(row, NULL_STRING_VALUE, EMPTY_STRING_VALUE));
             } else {
                 result.add(row);
@@ -539,7 +518,7 @@ public class CsvFieldReader
         if (headersLine == true) {
             headerList = new ArrayList<>(Arrays.asList(replaceNullEmptyHeaders(columnProcessor.getHeaders(), NULL_STRING_VALUE, EMPTY_STRING_VALUE)));
         } else {
-            String[] headers = generateHeaderNames(nColumns);
+            String[] headers = StringUtils.generateExcelColumnNames(nColumns, false, 0);
             if (columnSelectionList.size() != headers.length) {
                 headerList = new ArrayList<>(columnSelectionList.size());
                 for (int i = 0; i < nColumns; i++) {

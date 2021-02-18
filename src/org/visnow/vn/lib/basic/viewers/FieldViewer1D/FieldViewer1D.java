@@ -69,9 +69,10 @@ import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart.ExtendedChart;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart.RemoveChartActionListener;
 import static org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DShared.*;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ExtendedMenuItem;
+import org.visnow.vn.gui.utils.ExtendedMenuItem;
+import org.visnow.vn.gui.utils.RemoveComponentActionListener;
+import org.visnow.vn.lib.gui.SimpleOneButtonGUI;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
@@ -80,12 +81,12 @@ import org.visnow.vn.lib.utils.SwingInstancer;
  * @author norkap
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-public class FieldViewer1D extends ModuleCore implements RemoveChartActionListener
+public class FieldViewer1D extends ModuleCore implements RemoveComponentActionListener
 {
 
     protected ArrayList<ExtendedChart> charts;
     protected Viewer1DFrame frame = new Viewer1DFrame();
-    private GUI ui = null;
+    private SimpleOneButtonGUI ui = null;
     private boolean dataSetChanged = false;
     private HashMap<String, String> currentConnectedComponents;
 
@@ -116,7 +117,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
             @Override
             public void run()
             {
-                ui = new GUI();
+                ui = new SimpleOneButtonGUI();
 
                 ExtendedChartPanel chartPanel = new ExtendedChartPanel();
                 chartPanel.addRemoveChartListener(getInstance());
@@ -209,7 +210,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
                                         j++;
                                     }
                                 } catch (UnknownKeyException ex) {
-                                    seriesCollection.addSeries(Core.createSeries(da, inFld, name));
+                                    seriesCollection.addSeries(FieldViewer1DCore.createSeries(da, inFld, name));
                                     legendLabelsMap.put(name, legendName);
                                     currentConnectedComponents.put(da.getName() + "&" + moduleName, name);
                                 }
@@ -277,7 +278,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
                         j++;
                     }
                 } catch (UnknownKeyException ex) {
-                    seriesCollection.addSeries(Core.createSeries(da, inFld, name));
+                    seriesCollection.addSeries(FieldViewer1DCore.createSeries(da, inFld, name));
                     legendLabelsMap.put(name, legendName);
                     currentConnectedComponents.put(da.getName() + "&" + moduleName, name);
                     daAdded = true;
@@ -313,7 +314,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
     }
 
     @Override
-    public void removeChart(Component comp)
+    public void removeComponent(Component comp)
     {
         int idx = frame.getComponentIndex(comp);
         charts.remove(idx);
@@ -355,7 +356,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveChartActionListen
         {
             if (e.getSource() instanceof ExtendedMenuItem) {
                 ExtendedMenuItem mItem = (ExtendedMenuItem) e.getSource();
-                removeChart(SwingUtilities.getAncestorOfClass(ExtendedChartPanel.class, mItem.getAncestor()));
+                removeComponent(SwingUtilities.getAncestorOfClass(ExtendedChartPanel.class, mItem.getAncestor()));
             }
         }
 

@@ -39,33 +39,49 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils;
+package org.visnow.vn.gui.utils;
 
 import java.awt.Component;
-import javax.swing.JMenuItem;
+import java.awt.Graphics;
+import javax.swing.Icon;
+import javax.swing.UIManager;
 
 /**
  *
- * @author norkap
+ * @author Norbert_2
  */
-public class ExtendedMenuItem extends JMenuItem
-{
 
-    private Component ancestor;
 
-    public ExtendedMenuItem(String name)
-    {
-        super.setText(name);
+public class NodeIcon implements Icon {
+
+    private static final int SIZE = 9;
+
+    private char type;
+
+    public NodeIcon(char type) {
+        this.type = type;
     }
 
-    public Component getAncestor()
-    {
-        return ancestor;
+    public int getIconWidth() {
+        return SIZE;
     }
 
-    public void setAncestor(Component ancestor)
-    {
-        this.ancestor = ancestor;
+    public int getIconHeight() {
+        return SIZE;
     }
 
+    @Override
+    public void paintIcon(Component c, Graphics g, int x, int y) {
+        g.setColor(UIManager.getColor("Tree.background"));
+        g.fillRect(x, y, SIZE - 1, SIZE - 1);
+
+        g.setColor(UIManager.getColor("Tree.hash").darker());
+        g.drawRect(x, y, SIZE - 1, SIZE - 1);
+
+        g.setColor(UIManager.getColor("Tree.foreground"));
+        g.drawLine(x + 2, y + SIZE / 2, x + SIZE - 3, y + SIZE / 2);
+        if (type == '+') {
+            g.drawLine(x + SIZE / 2, y + 2, x + SIZE / 2, y + SIZE - 3);
+        }
+    }
 }
