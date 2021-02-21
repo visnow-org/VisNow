@@ -78,7 +78,7 @@ public class Graph3D extends AbstractGraph3D
             }
         });
         SwingInstancer.swingRunAndWait(() -> {
-            computeUI = new GenericGraph3DGUI();
+            genericGUI = computeUI = new GenericGraph3DGUI();
             computeUI.setParameters(parameters);
             ui.addComputeGUI(computeUI);
             setPanel(ui);
@@ -94,7 +94,7 @@ public class Graph3D extends AbstractGraph3D
             for (int j = 0; j < 3; j++, l++)
                 outCoords[l] = inCoords[l] + v * normals[l];
         }
-        outField.setCoords(new FloatLargeArray(outCoords), 0);
+        outField.setCurrentCoords(new FloatLargeArray(outCoords));
     }
 
     @Override
@@ -116,6 +116,7 @@ public class Graph3D extends AbstractGraph3D
             outField = outIrregularField = ((IrregularField)inField).cloneShallow();
             outRegularField = null;
         }
+        createGraph3DData();
         outCoords = new float[3 * (int)inField.getNNodes()];
         updateCoords();
     }

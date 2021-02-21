@@ -78,8 +78,9 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         minBaseButton = new javax.swing.JRadioButton();
         globalBox = new javax.swing.JCheckBox();
         scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
-        jPanel1 = new javax.swing.JPanel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jLabel2 = new javax.swing.JLabel();
+        physScaleLabel = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setLayout(new java.awt.GridBagLayout());
@@ -161,19 +162,30 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(scaleSlider, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.BorderLayout());
+        jLabel2.setText("<html>graph scale<p> (component physical unit / world geometry unit)</html>");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jPanel1, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new java.awt.Insets(5, 0, 3, 0);
+        add(jLabel2, gridBagConstraints);
+
+        physScaleLabel.setText("1");
+        physScaleLabel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 5;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new java.awt.Insets(0, 35, 0, 0);
+        add(physScaleLabel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
@@ -208,13 +220,19 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         dataComponentUI.setComponentFeature(parameters.get(COMPONENT));
     }
 
+    public void setPhysScaleLabel(float scale)
+    {
+        physScaleLabel.setText(String.format("%10.4f", scale));
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JCheckBox globalBox;
-    private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JRadioButton minBaseButton;
+    private javax.swing.JLabel physScaleLabel;
     private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JRadioButton zeroBaseButton;
     // End of variables declaration//GEN-END:variables

@@ -107,8 +107,8 @@ public class CityPlot extends AbstractGraph3D
             computeUI.setParameters(parameters);
             ui.addComputeGUI(computeUI);
             setPanel(ui);
+            genericGUI = computeUI.getGenericGraph3DGUI();
         });
-        outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
     }
 
     void updateCells()
@@ -319,12 +319,6 @@ public class CityPlot extends AbstractGraph3D
     }
 
     @Override
-    protected void notifySwingGUIs(org.visnow.vn.engine.core.ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
-    {
-        computeUI.updateGUI(clonedParameterProxy, resetFully);
-    }
-
-    @Override
     protected void updateRenderingParams()
     {
         renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
@@ -361,12 +355,13 @@ public class CityPlot extends AbstractGraph3D
     {
         outIrregularField = new IrregularField(8 * (int) regularInField.getNNodes());
         outCoords = new float[3 * (int) outIrregularField.getNNodes()];
+        updateInputCoords();
+        createGraph3DData();
         updateCoords();
         outIrregularField.setCurrentCoords(new FloatLargeArray(outCoords));
         updateCells();
-        CellArray boxes = new CellArray(CellType.HEXAHEDRON, cells, orientations, null);
         CellSet cs = new CellSet();
-        cs.setCellArray(boxes);
+        cs.setCellArray(new CellArray(CellType.HEXAHEDRON, cells, orientations, null));
         cs.generateExternFaces();
         outIrregularField.addCellSet(cs);
         outField = outIrregularField;

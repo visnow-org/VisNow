@@ -44,6 +44,7 @@ package org.visnow.vn.lib.basic.mappers.RibbonPlot;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.mappers.RibbonPlot.RibbonPlotShared.*;
+import org.visnow.vn.lib.utils.graph3d.GenericGraph3DGUI;
 
 /**
  *
@@ -195,9 +196,9 @@ public class GUI extends javax.swing.JPanel
         genericGraph3DGUI.setParameters(parameters);
     }
 
-    public void updateGUI(ParameterProxy p, boolean resetGUIControls)
+    public GenericGraph3DGUI getGenericGraph3DGUI()
     {
-
+        return genericGraph3DGUI;
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

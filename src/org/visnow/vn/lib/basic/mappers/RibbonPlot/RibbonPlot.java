@@ -102,6 +102,7 @@ public class RibbonPlot extends AbstractGraph3D
             computeUI.setParameters(parameters);
             ui.addComputeGUI(computeUI);
             setPanel(ui);
+            genericGUI = computeUI.getGenericGraph3DGUI();
         });
     }
 
@@ -285,6 +286,7 @@ public class RibbonPlot extends AbstractGraph3D
         renderingParams.setShadingMode(parameters.get(RIBBON) ?
                                        RenderingParams.GOURAUD_SHADED :
                                        RenderingParams.BACKGROUND);
+        renderingParams.setLineThickness(parameters.get(RIBBON) ? 1 :2);
     }
 
     @Override
