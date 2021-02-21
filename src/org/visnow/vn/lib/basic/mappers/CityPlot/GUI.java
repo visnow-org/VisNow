@@ -41,9 +41,9 @@
 
 package org.visnow.vn.lib.basic.mappers.CityPlot;
 
-import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.mappers.CityPlot.CityPlotShared.*;
+import org.visnow.vn.lib.utils.graph3d.GenericGraph3DGUI;
 
 
 /**
@@ -216,9 +216,9 @@ public class GUI extends javax.swing.JPanel
         yComponentUI.setComponentFeature(parameters.get(Y_COMPONENT));
     }
 
-    public void updateGUI(ParameterProxy p, boolean resetGUIControls)
+    public GenericGraph3DGUI getGenericGraph3DGUI()
     {
-
+        return genericGraph3DGUI;
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
