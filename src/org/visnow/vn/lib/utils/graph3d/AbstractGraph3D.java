@@ -304,6 +304,12 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         createGraph3DData();
         if (newOutFieldStructure)
             createOutField();
+        else {
+            createGraph3DData();
+            updateRanges();
+            updateScale();
+            updateCoords();
+        }
         updateOutputData();
         prepareOutputGeometry();
         outObj.setExtents(extents);
