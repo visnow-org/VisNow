@@ -102,6 +102,9 @@ public class SimpleProjection3D
         if (inField.getDims().length != 3) {
             return outField;
         }
+        
+        if(axis < 0 || axis > 2)
+            return null;        
 
         int[] inDims = inField.getDims();
         int[] outDims = new int[2];
@@ -193,7 +196,9 @@ public class SimpleProjection3D
         if (outDims == null || outDims.length != 2) {
             return null;
         }
-
+        if(axis < 0 || axis > 2)
+            return null; 
+        
         byte[] out = new byte[outDims[0] * outDims[1] * veclen];
         byte[] tmp = new byte[inDims[axis] * veclen];
         int off;
@@ -331,7 +336,9 @@ public class SimpleProjection3D
         if (outDims == null || outDims.length != 2) {
             return null;
         }
-
+        if(axis < 0 || axis > 2)
+            return null; 
+        
         int[] out = new int[outDims[0] * outDims[1] * veclen];
         int[] tmp = new int[inDims[axis] * veclen];
         int off;
@@ -445,7 +452,9 @@ public class SimpleProjection3D
         if (outDims == null || outDims.length != 2) {
             return null;
         }
-
+        if(axis < 0 || axis > 2)
+            return null; 
+        
         short[] out = new short[outDims[0] * outDims[1] * veclen];
         short[] tmp = new short[inDims[axis] * veclen];
         int off;
@@ -559,7 +568,9 @@ public class SimpleProjection3D
         if (outDims == null || outDims.length != 2) {
             return null;
         }
-
+        if(axis < 0 || axis > 2)
+            return null; 
+        
         float[] out = new float[outDims[0] * outDims[1] * veclen];
         float[] tmp = new float[inDims[axis] * veclen];
         int off;
@@ -673,7 +684,9 @@ public class SimpleProjection3D
         if (outDims == null || outDims.length != 2) {
             return null;
         }
-
+        if(axis < 0 || axis > 2)
+            return null; 
+        
         double[] out = new double[outDims[0] * outDims[1] * veclen];
         double[] tmp = new double[inDims[axis] * veclen];
         int off;

@@ -89,6 +89,9 @@ public class SimpleProjection2D
         if (inField.getDims().length != 2) {
             return outField;
         }
+        
+        if(axis < 0 || axis > 1)
+            return null;        
 
         int[] inDims = inField.getDims();
         int[] outDims = new int[1];
@@ -168,6 +171,8 @@ public class SimpleProjection2D
             return null;
         if (outDims == null || outDims.length != 1)
             return null;
+        if(axis < 0 || axis > 1)
+            return null;        
 
         byte[] out = new byte[outDims[0] * veclen];
         byte[] tmp = new byte[inDims[axis] * veclen];
@@ -274,6 +279,8 @@ public class SimpleProjection2D
             return null;
         if (outDims == null || outDims.length != 1)
             return null;
+        if(axis < 0 || axis > 1)
+            return null;        
 
         short[] out = new short[outDims[0] * veclen];
         short[] tmp = new short[inDims[axis] * veclen];
@@ -350,7 +357,9 @@ public class SimpleProjection2D
             return null;
         if (outDims == null || outDims.length != 1)
             return null;
-
+        if(axis < 0 || axis > 1)
+            return null;
+        
         int[] out = new int[outDims[0] * veclen];
         int[] tmp = new int[inDims[axis] * veclen];
         int off;
@@ -425,6 +434,8 @@ public class SimpleProjection2D
         if (inDims == null || inDims.length != 2)
             return null;
         if (outDims == null || outDims.length != 1)
+            return null;
+        if(axis < 0 || axis > 1)
             return null;
 
         float[] out = new float[outDims[0] * veclen];
@@ -502,7 +513,9 @@ public class SimpleProjection2D
             return null;
         if (outDims == null || outDims.length != 1)
             return null;
-
+        if(axis < 0 || axis > 1)
+            return null;
+        
         double[] out = new double[outDims[0] * veclen];
         double[] tmp = new double[inDims[axis] * veclen];
         int off;
