@@ -6,11 +6,9 @@
         <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="NDIMS" value="2"/>
-                <param name="AFFINE" value="true"/>
             </acceptor>
             <acceptor>
                 <param name="NDIMS" value="3"/>
-                <param name="AFFINE" value="true"/>
             </acceptor>
         </input>
     </inputs>
