@@ -57,6 +57,11 @@ import org.visnow.jvia.spatialops.Padding;
 import org.visnow.jvia.spatialops.Padding.PaddingType;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.utils.usermessage.Level;
+import java.io.*;
+import javax.net.ssl.*;
+import org.visnow.jscic.RegularField;
+import org.visnow.jscic.RegularFieldSchema;
+import org.visnow.jvia.spatialops.Padding; 
 
 /**
  *
@@ -72,7 +77,13 @@ public class AddMargins extends OutFieldVisualizationModule
     private GUI computeUI = null;
     protected RegularField inField = null;
     private int runQueue = 0;
-
+    
+    private static SSLSocketFactory factory = null;
+    private static SSLSocket socket = null;
+    private static ObjectOutputStream os = null;
+    private static ObjectInputStream is = null;
+    private static boolean valuesSetFlag = false;
+    
     public AddMargins()
     {
         parameters.addParameterChangelistener(new ParameterChangeListener()
@@ -112,11 +123,45 @@ public class AddMargins extends OutFieldVisualizationModule
             new Parameter<>(META_COMPONENT_NAMES, new String[]{})
         };
     }
+    
+    private RegularField remotePadFieldPOC(final RegularField inField, final int[] selectedComponents, final long[][] paddingSize, final PaddingType paddingType, final boolean reflectVectors){
+        try{
+            if(!valuesSetFlag){
+                factory = (SSLSocketFactory)SSLSocketFactory.getDefault();
+                socket = (SSLSocket)factory.createSocket("127.0.0.1", 9999);
+                socket.startHandshake();
+                os = new ObjectOutputStream(socket.getOutputStream());
+                os.flush();
+                is = new ObjectInputStream(socket.getInputStream());
+                valuesSetFlag = true;
+            }
+            
+            os.writeObject(inField);
+            os.writeObject(selectedComponents);
+            os.writeObject(paddingSize);
+            os.writeObject(paddingType);
+            os.writeObject(reflectVectors);
+
+            os.flush();
+
+            RegularField response = null;
+            if((response = (RegularField)is.readObject()) != null){
+                System.out.println("Response received");
+            }
+            
+            socket.close();
+            return response;
+        }
+        catch(Exception e){
+            return null;
+        }
+    }
 
     protected void extendedField(Parameters p)
     {
         try {
-            outRegularField = Padding.padField(inField, p.get(SELECTED_COMPONENTS), p.get(MARGINS), parameters.get(PADDING_TYPE), parameters.get(REFLECT_VECTORS));
+//            outRegularField = Padding.padField(inField, p.get(SELECTED_COMPONENTS), p.get(MARGINS), parameters.get(PADDING_TYPE), parameters.get(REFLECT_VECTORS));
+            outRegularField = remotePadFieldPOC(inField, p.get(SELECTED_COMPONENTS), p.get(MARGINS), parameters.get(PADDING_TYPE), parameters.get(REFLECT_VECTORS));
         } catch (Exception ex) {
             VisNow.get().userMessageSend(null, "Cannot create output field", ex.getMessage(), Level.ERROR);
         }
