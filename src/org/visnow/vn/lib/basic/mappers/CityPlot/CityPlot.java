@@ -52,6 +52,7 @@ import org.visnow.jscic.cells.CellType;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.parameters.RenderingParams;
@@ -354,6 +355,13 @@ public class CityPlot extends AbstractGraph3D
     public void createOutField()
     {
         outIrregularField = new IrregularField(8 * (int) regularInField.getNNodes());
+        if (inField.hasMask()) {
+            LogicLargeArray outMask = new LogicLargeArray(8 * (int) regularInField.getNNodes());
+            for (long i = 0, l = 0; i < regularInField.getNNodes(); i++)
+                for (int j = 0; j < 8; j++, l++)
+                    outMask.setBoolean(l, inField.getCurrentMask().getBoolean(i));
+            outIrregularField.setCurrentMask(outMask);
+        }
         outCoords = new float[3 * (int) outIrregularField.getNNodes()];
         updateInputCoords();
         createGraph3DData();

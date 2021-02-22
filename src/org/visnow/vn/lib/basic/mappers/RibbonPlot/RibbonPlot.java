@@ -53,6 +53,7 @@ import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.jogamp.vecmath.Color3f;
+import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.events.ColorEvent;
 import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
@@ -298,6 +299,13 @@ public class RibbonPlot extends AbstractGraph3D
         ribbon = parameters.get(RIBBON);
         createGraph3DData();
         outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
+        if (inField.hasMask()) {
+            LogicLargeArray outMask = new LogicLargeArray(2 * (int) regularInField.getNNodes());
+            for (long i = 0, l = 0; i < regularInField.getNNodes(); i++)
+                for (int j = 0; j < 2; j++, l++)
+                    outMask.setBoolean(l, inField.getCurrentMask().getBoolean(i));
+            outIrregularField.setCurrentMask(outMask);
+        }
         outCoords = new float[3 * (int) outIrregularField.getNNodes()];
         updateCoords();
         updateCells();
