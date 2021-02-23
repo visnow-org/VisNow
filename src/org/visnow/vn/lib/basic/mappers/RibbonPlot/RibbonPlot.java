@@ -190,9 +190,21 @@ public class RibbonPlot extends AbstractGraph3D
             return;
         float[] tCoords = new float[inCoords.length];
         updateScale();
-        for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, l++)
-            for (int j = 0; j < 3; j++, k++)
-                tCoords[k] = inCoords[k] + scale * normals[k] * (vals[l] - base);
+        if (inField.hasMask()) {
+            LogicLargeArray mask = inField.getCurrentMask();
+            for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, l++) {
+                if (mask.getBoolean(i))
+                    for (int j = 0; j < 3; j++, k++)
+                        tCoords[k] = inCoords[k] + scale * normals[k] * (vals[l] - base);
+                else
+                    for (int j = 0; j < 3; j++, k++)
+                        tCoords[k] = inCoords[k];
+            }
+        }
+        else
+            for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, l++)
+                for (int j = 0; j < 3; j++, k++)
+                    tCoords[k] = inCoords[k] + scale * normals[k] * (vals[l] - base);
         if (!ribbon)
             for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, k += 3, l += 6) {
                 System.arraycopy(inCoords, k, outCoords, l,     3);
@@ -300,7 +312,7 @@ public class RibbonPlot extends AbstractGraph3D
         createGraph3DData();
         outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
         if (inField.hasMask()) {
-            LogicLargeArray outMask = new LogicLargeArray(2 * (int) regularInField.getNNodes());
+            LogicLargeArray outMask = new LogicLargeArray(2 * regularInField.getNNodes());
             for (long i = 0, l = 0; i < regularInField.getNNodes(); i++)
                 for (int j = 0; j < 2; j++, l++)
                     outMask.setBoolean(l, inField.getCurrentMask().getBoolean(i));
