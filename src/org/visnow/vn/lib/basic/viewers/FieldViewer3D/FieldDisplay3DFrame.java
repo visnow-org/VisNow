@@ -44,9 +44,13 @@ package org.visnow.vn.lib.basic.viewers.FieldViewer3D;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.Locale;
 import javax.swing.ImageIcon;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 import javax.swing.JToolBar;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
@@ -1636,5 +1640,104 @@ public final class FieldDisplay3DFrame extends javax.swing.JFrame {
                 viewMenu.setVisible(false);
                 break;
         }
+    }
+    
+    private Locale currentLanguage = Locale.US;
+    public void setLanguage(Locale lo) {
+        if(lo.equals(currentLanguage))
+            return;
+        if(currentLanguage != Locale.US) {
+            System.err.println("ERROR! Language already set.");
+        }
+        
+        translateFromUS(this, lo);
+        
+            
+        currentLanguage = lo;
+    }
+    
+    private void translateFromUS(Component c, Locale dstLang) {
+        try {
+            if (c instanceof JTabbedPane) {
+                JTabbedPane tp = (JTabbedPane) c;
+                for (int i = 0; i < tp.getTabCount(); i++) {
+                    //System.out.println("" + tp.getTitleAt(i));
+                    tp.setTitleAt(i, translateStringFromUS(tp.getTitleAt(i), dstLang));
+                }
+            } else {
+                Method mGetText = c.getClass().getMethod("getText");
+                Method mSetText = c.getClass().getMethod("setText",String.class);
+                if (mGetText != null && mSetText != null) {
+                    String textSrc = (String) mGetText.invoke(c);
+                    if(textSrc!= null && !textSrc.isEmpty()) {
+                        String textDst = translateStringFromUS(textSrc, dstLang);
+                        //System.out.println("" + textSrc + " -> "+textDst); 
+                        mSetText.invoke(c, textDst);
+                    }   
+                }                   
+            }
+            
+                 
+        } catch (Exception ex) {
+            //
+        }
+
+        if (c instanceof Container) {
+            Component[] comps = ((Container) c).getComponents();
+            for (int i = 0; i < comps.length; i++) {
+                translateFromUS(comps[i], dstLang);
+            }
+        }    
+    }
+    
+    private String translateStringFromUS(String srcText, Locale dstLang) {
+        if(srcText == null || srcText.isEmpty())
+            return srcText;
+        
+        if(dstLang == Locale.FRANCE || dstLang == Locale.FRENCH) {
+            String out = dictionaryPL.get(srcText);
+            return out==null?srcText:out;
+        } else {
+            return srcText;
+        }
+    }
+    
+    private static final HashMap<String, String> dictionaryPL = new HashMap<>();
+    static {       
+        dictionaryPL.put("File", "Plik");
+        dictionaryPL.put("View", "Widok");
+        dictionaryPL.put("Reset view", "Resetuj widok");
+        dictionaryPL.put("Reset axes", "Resetuj osie");
+        dictionaryPL.put("Scaling:", "Skalowanie:");
+        dictionaryPL.put("Global", "Globalne");
+        dictionaryPL.put("Manual", "Ręczne");
+        dictionaryPL.put("Views info", "Opis widoków");
+        dictionaryPL.put("3D planes", "Przekroje 3D");
+        dictionaryPL.put("Indexed", "Indeksowane");
+        dictionaryPL.put("Custom", "Dowolny");
+        dictionaryPL.put("CustomOrtho", "DowolneOrto");
+        dictionaryPL.put("Axes:", "Osie");
+        dictionaryPL.put("Width", "Szerokość");
+        dictionaryPL.put("Colored", "Kolorowe");
+        dictionaryPL.put("Blue", "Niebieski");
+        dictionaryPL.put("White", "Biały");
+        dictionaryPL.put("Black", "Czarny");
+        dictionaryPL.put("None", "Brak");
+        dictionaryPL.put("Slices", "Przekroje");
+        dictionaryPL.put("3D View", "Widok 3D");
+        dictionaryPL.put("Geometry", "Geometria");
+        dictionaryPL.put("data mapping", "mapowanie danych");
+        dictionaryPL.put("shading", "cieniowanie");
+        dictionaryPL.put("crop", "przycinanie");
+        dictionaryPL.put("points", "punkty");
+        dictionaryPL.put("connections", "połączenia");
+        dictionaryPL.put("calculables", "obliczalne");      
+        dictionaryPL.put("Symmetric", "Symetryczna");
+        dictionaryPL.put("wrap colormap", "powiel mapę");
+        dictionaryPL.put("Logarithmic", "Logarytmiczna");
+        dictionaryPL.put("Reverse", "Odwróć");
+        dictionaryPL.put("Discrete colormap: step", "Dyskretna mapa: krok");
+        dictionaryPL.put("thresholded overlay", "powłoka progowana");
+        dictionaryPL.put("overlay opacity", "krycie powłoki");   
     }
 }

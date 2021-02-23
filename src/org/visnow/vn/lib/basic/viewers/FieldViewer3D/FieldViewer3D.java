@@ -45,6 +45,7 @@ import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Vector;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -254,6 +255,8 @@ public class FieldViewer3D extends ModuleCore
                     }
                 }
                 display3DFrame.getDisplay3DPanel().repaint();
+                
+                display3DFrame.setLanguage(Locale.FRANCE);
             }
         }
         IrregularField outPoints = gparams.getPointsGeometryField(gparams.isAddFieldData());
