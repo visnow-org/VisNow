@@ -319,7 +319,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         seriesTableContainer.addSeriesFormatChangedListener(seriesFormatChangedCEL);
     }
 
-    public void addRemoveChartListener(RemoveComponentActionListener removePlotAL)
+    public void addRemoveTableListener(RemoveComponentActionListener removePlotAL)
     {
         removeTableActionListener = removePlotAL;
     }
@@ -366,7 +366,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     private javax.swing.JLayeredPane layeredPanel;
     private javax.swing.JPanel tableContainer;
     // End of variables declaration//GEN-END:variables
-    public void showChart()
+    public void showTable()
     {
         if (tablePanel != null) {
 

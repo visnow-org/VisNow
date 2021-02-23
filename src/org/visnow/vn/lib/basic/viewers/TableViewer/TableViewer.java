@@ -75,6 +75,7 @@ import org.visnow.vn.gui.utils.ExtendedMenuItem;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.utils.usermessage.Level;
 import org.visnow.vn.gui.utils.RemoveComponentActionListener;
+import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.gui.SimpleOneButtonGUI;
 
 /**
@@ -87,13 +88,17 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 {
 
     protected ArrayList<ExtendedTable> tables;
-    protected TableViewerFrame frame = new TableViewerFrame();
+    private final VisNowFrame frame;
+    private TableViewerInternalFrame internalFrame;
     private SimpleOneButtonGUI ui = null;
     private boolean seriesChanged = false;
     private Map<String, String> currentConnectedComponents;
 
     public TableViewer()
     {
+        this.frame = new VisNowFrame();
+        this.internalFrame = new TableViewerInternalFrame();
+        frame.add(this.internalFrame);
         this.tables = new ArrayList<>();
         this.currentConnectedComponents = new HashMap<>();
 
@@ -106,21 +111,24 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
             }
         });
 
-        frame.addTableActionListener(new AddChartListener());
+        internalFrame.addTableActionListener(new AddTableListener());
 
         SwingInstancer.swingRunAndWait(() -> {
             ui = new SimpleOneButtonGUI();
 
-            ExtendedTablePanel chartPanel = new ExtendedTablePanel();
-            chartPanel.addRemoveChartListener(getInstance());
+            ExtendedTablePanel tablePanel = new ExtendedTablePanel();
+            tablePanel.addRemoveTableListener(getInstance());
             TableData data = new TableData();
 
-            ExtendedTable chart = new ExtendedTable(data, chartPanel);
-            tables.add(chart);
+            ExtendedTable table = new ExtendedTable(data, tablePanel);
+            tables.add(table);
 
-            frame.addTableToDisplay(chartPanel);
-            frame.pack();
+            internalFrame.addTableToDisplay(tablePanel);
+            internalFrame.pack();
+            internalFrame.setVisible(true);
+
             frame.setTitle("VisNow Table Viewer");
+            frame.pack();
             frame.setVisible(true);
 
             ui.addChangeListener(new ChangeListener()
@@ -142,6 +150,16 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
         return this;
     }
 
+    public TableViewerInternalFrame getInternalFrame()
+    {
+        return this.internalFrame;
+    }
+
+    public VisNowFrame getFrame()
+    {
+        return this.frame;
+    }
+
     public static InputEgg[] inputEggs = null;
 
     @Override
@@ -153,9 +171,9 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 
             Map<String, DataSet> series = p.get(SERIES);
 
-            for (ExtendedTable chart : tables) {
-                chart.setSeries(series);
-                chart.update();
+            for (ExtendedTable table : tables) {
+                table.setSeries(series);
+                table.update();
             }
             seriesChanged = false;
         } else {
@@ -243,25 +261,25 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
     @Override
     public void removeComponent(Component comp)
     {
-        int idx = frame.getComponentIndex(comp);
+        int idx = internalFrame.getComponentIndex(comp);
         tables.remove(idx);
-        frame.removeTableFromDisplay((ExtendedTablePanel) comp);
+        internalFrame.removeTableFromDisplay((ExtendedTablePanel) comp);
         showLastComponentManagerContainer();
     }
 
-    private void addChart()
+    private void addTable()
     {
-        ExtendedTablePanel chartPanel = new ExtendedTablePanel();
-        chartPanel.addRemoveChartListener(this);
+        ExtendedTablePanel tablePanel = new ExtendedTablePanel();
+        tablePanel.addRemoveTableListener(this);
         TableData data = new TableData();
-        ExtendedTable chart = new ExtendedTable(data, chartPanel);
+        ExtendedTable table = new ExtendedTable(data, tablePanel);
 
         Parameters p = parameters.getReadOnlyClone();
-        chart.setSeries(p.get(SERIES));
-        chart.update();
+        table.setSeries(p.get(SERIES));
+        table.update();
 
-        tables.add(chart);
-        frame.addTableToDisplay(chartPanel);
+        tables.add(table);
+        internalFrame.addTableToDisplay(tablePanel);
         showLastComponentManagerContainer();
     }
 
@@ -274,7 +292,7 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
         }
     }
 
-    class RemoveChartListener implements ActionListener
+    class RemoveTableListener implements ActionListener
     {
 
         @Override
@@ -288,13 +306,13 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 
     }
 
-    class AddChartListener implements ActionListener
+    class AddTableListener implements ActionListener
     {
 
         @Override
         public void actionPerformed(ActionEvent e)
         {
-            addChart();
+            addTable();
         }
 
     }
@@ -313,14 +331,14 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 
     private void updateFrameName()
     {
-        if (frame != null)
-            frame.setTitle("VisNow Table Viewer - " + this.getApplication().getTitle() + " - " + this.getName());
+        if (internalFrame != null)
+            internalFrame.setTitle("VisNow Table Viewer - " + this.getApplication().getTitle() + " - " + this.getName());
     }
 
     @Override
     public void onDelete()
     {
-        frame.dispose();
+        internalFrame.dispose();
     }
 
     private boolean updateSeries(Map<String, DataSet> series, RegularField inFld, String moduleName)
