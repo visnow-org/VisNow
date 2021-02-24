@@ -147,48 +147,101 @@ public class CityPlot extends AbstractGraph3D
             dy = (yUp - yLow) / (float)(yDA.getPreferredMaxValue() - yValMin);
         }
 
-        for (int i = 0, k = 0; i < inDims[1]; i++)
-            for (int j = 0; j < inDims[0]; j++, k += 24) {
-                int dp = inDims[0] + 1;
-                int p = i * dp + j;
-                float v = scale * (vals[inDims[0] * i + j] - base);
-                float dx0 = xVals == null ? xUp - xLow : dx * (xVals[inDims[0] * i + j] - xValMin);
-                float dy0 = yVals == null ? yUp - yLow : dy * (yVals[inDims[0] * i + j] - yValMin);
-                for (int l = 0; l < 3; l++) {
-                    float x = xLow, y = yLow;
-                    outCoords[k + l] =
-                            y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
-                       (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
-                    outCoords[k + 12 + l] = outCoords[k + l] +
-                            v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
-                            (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
-                    x = xLow + dx0;
-                    y = yLow;
-                    outCoords[k + 3 + l] =
-                            y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
-                       (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p +       l]);
-                    outCoords[k + 15 + l] = outCoords[k + 3 + l] +
-                            v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
-                            (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p +       l]));
-                    x = xLow + dx0;
-                    y = yLow + dy0;
-                    outCoords[k + 6 + l] =
-                            y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
-                       (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
-                    outCoords[k + 18 + l] = outCoords[k + 6 + l] +
-                            v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
-                            (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
-                    x = xLow;
-                    y = yLow+ dy0;
-                    outCoords[k + 9 + l] =
-                            y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
-                       (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
-                    outCoords[k + 21 + l] = outCoords[k + 9 + l] +
-                            v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
-                            (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
+        int dp = inDims[0] + 1;
+        if (inField.hasMask()) {
+            byte[] mask = inField.getCurrentMask().getByteData();
+            for (int i = 0, k = 0, m = 0; i < inDims[1]; i++)
+                for (int j = 0; j < inDims[0]; j++, k += 24, m++) {
+                    int p = i * dp + j;
+                    if (mask[m] == 0) {
+                        for (int l = 0; l < 3; l++)
+                            outCoords[k + l]      = outCoords[k + 3 + l]  = outCoords[k + 6 + l]  = outCoords[k + 9 + l] =
+                            outCoords[k + 12 + l] = outCoords[k + 15 + l] = outCoords[k + 18 + l] = outCoords[k + 21 + l] =
+                                   xtCoords[3 *  p + l];
+                        continue;
+                    }
+                    float v = scale * (vals[inDims[0] * i + j] - base);
+                    float dx0 = xVals == null ? xUp - xLow : dx * (xVals[inDims[0] * i + j] - xValMin);
+                    float dy0 = yVals == null ? yUp - yLow : dy * (yVals[inDims[0] * i + j] - yValMin);
+                    for (int l = 0; l < 3; l++) {
+                        float x = xLow, y = yLow;
+                        outCoords[k + l] =
+                                y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
+                           (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
 
+                        outCoords[k + 12 + l] = outCoords[k + l] +
+                                v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                                (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
+                        x = xLow + dx0;
+                        y = yLow;
+                        outCoords[k + 3 + l] =
+                                y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
+                           (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p +       l]);
+                        outCoords[k + 15 + l] = outCoords[k + 3 + l] +
+                                v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                                (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p +       l]));
+                        x = xLow + dx0;
+                        y = yLow + dy0;
+                        outCoords[k + 6 + l] =
+                                y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
+                           (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
+                        outCoords[k + 18 + l] = outCoords[k + 6 + l] +
+                                v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                                (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
+                        x = xLow;
+                        y = yLow+ dy0;
+                        outCoords[k + 9 + l] =
+                                y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
+                           (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
+                        outCoords[k + 21 + l] = outCoords[k + 9 + l] +
+                                v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                                (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
+
+                    }
                 }
-            }
+        }
+        else
+            for (int i = 0, k = 0; i < inDims[1]; i++)
+                for (int j = 0; j < inDims[0]; j++, k += 24) {
+                    int p = i * dp + j;
+                    float v = scale * (vals[inDims[0] * i + j] - base);
+                    float dx0 = xVals == null ? xUp - xLow : dx * (xVals[inDims[0] * i + j] - xValMin);
+                    float dy0 = yVals == null ? yUp - yLow : dy * (yVals[inDims[0] * i + j] - yValMin);
+                    for (int l = 0; l < 3; l++) {
+                        float x = xLow, y = yLow;
+                        outCoords[k + l] =
+                                y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
+                           (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
+                        outCoords[k + 12 + l] = outCoords[k + l] +
+                                v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                                (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
+                        x = xLow + dx0;
+                        y = yLow;
+                        outCoords[k + 3 + l] =
+                                y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
+                           (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p +       l]);
+                        outCoords[k + 15 + l] = outCoords[k + 3 + l] +
+                                v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                                (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p +       l]));
+                        x = xLow + dx0;
+                        y = yLow + dy0;
+                        outCoords[k + 6 + l] =
+                                y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
+                           (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
+                        outCoords[k + 18 + l] = outCoords[k + 6 + l] +
+                                v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                                (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
+                        x = xLow;
+                        y = yLow+ dy0;
+                        outCoords[k + 9 + l] =
+                                y  * (x * xtCoords[3 * (p + dp + 1) + l] + (1-x) * xtCoords[3 * (p + dp) + l]) +
+                           (1 - y) * (x * xtCoords[3 * (p      + 1) + l] + (1-x) * xtCoords[3 *  p       + l]);
+                        outCoords[k + 21 + l] = outCoords[k + 9 + l] +
+                                v * (y  * (x * normals[3 * (p + dp + 1) + l] + (1-x) * normals[3 * (p + dp) + l]) +
+                                (1 - y) * (x * normals[3 * (p      + 1) + l] + (1-x) * normals[3 *  p       + l]));
+
+                    }
+                }
         outIrregularField.setCoords(new FloatLargeArray(outCoords), 0);
     }
 

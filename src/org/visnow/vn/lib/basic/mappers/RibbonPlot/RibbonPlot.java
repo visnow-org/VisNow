@@ -300,6 +300,7 @@ public class RibbonPlot extends AbstractGraph3D
                                        RenderingParams.GOURAUD_SHADED :
                                        RenderingParams.BACKGROUND);
         renderingParams.setLineThickness(parameters.get(RIBBON) ? 1 :2);
+//        renderingParams.setTransparency(.999f);
     }
 
     @Override

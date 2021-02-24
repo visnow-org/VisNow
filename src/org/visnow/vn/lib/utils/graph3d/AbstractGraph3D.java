@@ -78,7 +78,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     protected boolean newOutFieldStructure = true;
     protected boolean invalidDataComponent = true;
 
-    protected float scale, base;
+    protected float scaleCoeff, scale, base;
     protected float rMin,  rMax;
     protected float phMin, phMax;
 
@@ -176,7 +176,10 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     {
         if (plotDataArray == null)
             return;
-        if (parameters.get(GLOBAL_RANGE)) {
+
+        if (plotDataArray.getMaxValue() == plotDataArray.getMinValue())
+            plotDataArray.recomputeStatistics();
+        if (parameters.get(GLOBAL_RANGE) || plotDataArray.getMaxValue() == plotDataArray.getMinValue()) {
             rMax = (float)plotDataArray.getPreferredMaxValue();
             rMin = (float)plotDataArray.getPreferredMinValue();
         }
@@ -184,6 +187,13 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             rMax = (float)plotDataArray.getMaxValue();
             rMin = (float)plotDataArray.getMinValue();
         }
+        phMin = (float)plotDataArray.getSchema().dataRawToPhys(rMin);
+        phMax = (float)plotDataArray.getSchema().dataRawToPhys(rMax);
+        scaleCoeff = inField.getDiameter() / (phMax - phMin);
+        if (Float.isInfinite(scaleCoeff) || Float.isNaN(scaleCoeff))
+            scaleCoeff = 1;
+        if (genericGUI != null)
+            genericGUI.setValGeomRatio(scaleCoeff);
         if (parameters.get(ZERO_BASED)) {
             double dataZero = plotDataArray.getSchema().dataPhysToRaw(0);
             if (rMin > dataZero)
@@ -191,18 +201,15 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             if (rMax < dataZero)
                 rMax = (float)dataZero;
         }
-        phMin = (float)plotDataArray.getSchema().dataRawToPhys(plotDataArray.getMinValue());
-        phMax = (float)plotDataArray.getSchema().dataRawToPhys(plotDataArray.getMaxValue());
         updateScale();
     }
 
     protected void updateScale()
     {
-        scale = (float)(parameters.get(SCALE) * inField.getDiameter()) / (rMax - rMin);
-        if (Float.isInfinite(scale) || Float.isNaN(scale))
-            scale = 1;
+        scale = (float)(parameters.get(SCALE) * scaleCoeff);
         if (genericGUI != null)
             genericGUI.setPhysScaleLabel(scale);
+            genericGUI.setValGeomRatio(scaleCoeff);
         base = parameters.get(ZERO_BASED) ? (float)(rMin - phMin * (rMax - rMin) / (phMax - phMin)) : phMin;
     }
 
@@ -211,17 +218,29 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         updateRanges();
         updateInputCoords();
         plotDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
-
         vals = plotDataArray.getVectorLength() == 1 ?
                        plotDataArray.getRawFloatArray().getData() :
                        plotDataArray.getVectorNorms().getData();
         fieldPlane = inField.getPlaneOrientationAxis();
         if (fieldPlane >= 0) {
             normals = new float[3 * (int)inField.getNNodes()];
-            for (int i = 0; i < normals.length; i += 3) {
-                normals[i] = normals[i + 1] = normals[i + 2] = 0;
-                normals[i + fieldPlane] = 1;
-            }
+            Arrays.fill(normals, 0);
+            for (int i = fieldPlane; i < normals.length; i += 3)
+                normals[i] = 1;
+        }
+        else if (!inField.hasCoords()) {
+            float[][] af = ((RegularField)inField).getAffine();
+            float[] norm = new float[] {
+                af[0][1] * af[1][2] - af[0][2] * af[1][1],
+                af[0][2] * af[1][0] - af[0][0] * af[1][2],
+                af[0][0] * af[1][1] - af[0][1] * af[1][0],
+            };
+            float nrm = 1 / (float)Math.sqrt(norm[0] * norm[0] + norm[1] * norm[1] + norm[2] * norm[2]);
+            for (int i = 0; i < norm.length; i++)
+                norm[i] *= nrm;
+            normals = new float[3 * (int)inField.getNNodes()];
+            for (int i = 0; i < normals.length; i += 3)
+                System.arraycopy(norm, 0, normals, i, 3);
         }
         else {
             if (inField.getNormals() == null && inField instanceof IrregularField)
