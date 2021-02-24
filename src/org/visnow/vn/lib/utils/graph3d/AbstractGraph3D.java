@@ -99,11 +99,8 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             fromParams = true;
         });
         parameters.get(COMPONENT).addChangeListener((ChangeEvent e) -> {
-            createGraph3DData();
-            updateRanges();
-            updateScale();
-            updateCoords();
-            show();
+            fromParams = true;
+            startAction();
         });
     }
 
