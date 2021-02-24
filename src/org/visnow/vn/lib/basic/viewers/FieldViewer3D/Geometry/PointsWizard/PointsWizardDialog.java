@@ -42,6 +42,7 @@
 package org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.PointsWizard;
 
 import java.awt.Color;
+import java.awt.Frame;
 import java.io.File;
 import java.util.ArrayList;
 import javax.swing.JFileChooser;
@@ -53,7 +54,7 @@ import javax.swing.event.TreeSelectionListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.tree.DefaultTreeSelectionModel;
 import javax.swing.tree.TreePath;
-import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DFrame;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DInternalFrame;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.*;
 import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -70,7 +71,7 @@ public class PointsWizardDialog extends javax.swing.JDialog implements GeometryP
     private NfdEntry nfd = null;
     private GeometryParams gparams = null;
     private CalculableParams cparams = null;
-    private FieldDisplay3DFrame frame = null;
+    private FieldDisplay3DInternalFrame frame = null;
     private int currentPoint = 0;
 
     private boolean started = false;
@@ -89,12 +90,10 @@ public class PointsWizardDialog extends javax.swing.JDialog implements GeometryP
     /**
      * Creates new form PointsWizardDialog
      */
-    public PointsWizardDialog(java.awt.Frame parent, boolean modal)
+    public PointsWizardDialog(FieldDisplay3DInternalFrame frame, boolean modal)
     {
-        super(parent, modal);
-        if (parent instanceof FieldDisplay3DFrame) {
-            frame = (FieldDisplay3DFrame) parent;
-        }
+        super((Frame)null, modal);
+        this.frame = frame;
 
         initComponents();
         nfdTree.getSelectionModel().setSelectionMode(DefaultTreeSelectionModel.SINGLE_TREE_SELECTION);

@@ -55,7 +55,7 @@ import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickEvent;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickListener;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.VolumeRenderer;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.*;
-import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DFrame;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DInternalFrame;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.GUI;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
@@ -81,7 +81,7 @@ public class VolumeSegmentation extends ModuleCore
 
     public static final int FREE = 0;
     public static final int BACKGROUND = 1;
-    protected FieldDisplay3DFrame display3DFrame = null;
+    protected FieldDisplay3DInternalFrame display3DFrame = null;
     protected VolumeRenderer volRender = new VolumeRenderer(false);
     protected GUI ui = null;
     protected DataProvider dp = new DataProvider();
@@ -124,7 +124,7 @@ public class VolumeSegmentation extends ModuleCore
             public void run()
             {
                 ui = new GUI();
-                display3DFrame = new FieldDisplay3DFrame();
+                display3DFrame = new FieldDisplay3DInternalFrame();
                 geomUI = new GeometryUI(display3DFrame);
             }
         });
@@ -272,7 +272,7 @@ public class VolumeSegmentation extends ModuleCore
         segData = new boolean[dims[0] * dims[1] * dims[2]];
     }
 
-    public FieldDisplay3DFrame getDisplay3DFrame()
+    public FieldDisplay3DInternalFrame getDisplay3DFrame()
     {
         return display3DFrame;
     }
