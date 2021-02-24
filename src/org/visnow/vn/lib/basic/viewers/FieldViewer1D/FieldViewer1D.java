@@ -86,7 +86,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
 {
 
     protected ArrayList<ExtendedChart> charts;
-    private final VisNowFrame frame;
+    private VisNowFrame frame;
     private Viewer1DInternalFrame internalFrame;
     private SimpleOneButtonGUI ui = null;
     private boolean dataSetChanged = false;
@@ -94,9 +94,6 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
 
     public FieldViewer1D()
     {
-        this.frame = new VisNowFrame();
-        this.internalFrame = new Viewer1DInternalFrame();
-        frame.add(this.internalFrame);
         this.charts = new ArrayList<>();
         this.currentConnectedComponents = new HashMap<>();
 
@@ -115,14 +112,15 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
             }
         });
 
-        internalFrame.addChartActionListener(new AddChartListener());
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
-                ui = new SimpleOneButtonGUI();
+                frame = new VisNowFrame();
+                internalFrame = new Viewer1DInternalFrame();
+                frame.add(internalFrame);
+                frame.setTitle("VisNow Viewer1D");
 
                 ExtendedChartPanel chartPanel = new ExtendedChartPanel();
                 chartPanel.addRemoveChartListener(getInstance());
@@ -131,14 +129,12 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
                 ExtendedChart chart = new ExtendedChart(data, chartPanel);
                 charts.add(chart);
 
+                internalFrame.addChartActionListener(new AddChartListener());
                 internalFrame.addChartToDisplay(chartPanel);
                 internalFrame.pack();
                 internalFrame.setVisible(true);
 
-                frame.setTitle("VisNow Viewer1D");
-                frame.pack();
-                frame.setVisible(true);
-
+                ui = new SimpleOneButtonGUI();
                 ui.addChangeListener(new ChangeListener()
                 {
                     @Override
@@ -149,6 +145,10 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
                     }
                 });
                 setPanel(ui);
+
+                frame.pack();
+                frame.setVisible(true);
+
             }
 
         });
@@ -405,14 +405,14 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
 
     private void updateFrameName()
     {
-        if (internalFrame != null)
-            internalFrame.setTitle("VisNow Viewer1D - " + this.getApplication().getTitle() + " - " + this.getName());
+        if (frame != null)
+            frame.setTitle("VisNow Viewer1D - " + this.getApplication().getTitle() + " - " + this.getName());
     }
 
     @Override
     public void onDelete()
     {
-        internalFrame.dispose();
+        frame.dispose();
     }
 
 }

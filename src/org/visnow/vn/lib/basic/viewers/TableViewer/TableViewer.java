@@ -88,7 +88,7 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 {
 
     protected ArrayList<ExtendedTable> tables;
-    private final VisNowFrame frame;
+    private VisNowFrame frame;
     private TableViewerInternalFrame internalFrame;
     private SimpleOneButtonGUI ui = null;
     private boolean seriesChanged = false;
@@ -96,9 +96,6 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 
     public TableViewer()
     {
-        this.frame = new VisNowFrame();
-        this.internalFrame = new TableViewerInternalFrame();
-        frame.add(this.internalFrame);
         this.tables = new ArrayList<>();
         this.currentConnectedComponents = new HashMap<>();
 
@@ -111,10 +108,12 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
             }
         });
 
-        internalFrame.addTableActionListener(new AddTableListener());
-
         SwingInstancer.swingRunAndWait(() -> {
-            ui = new SimpleOneButtonGUI();
+
+            frame = new VisNowFrame();
+            internalFrame = new TableViewerInternalFrame();
+            frame.add(internalFrame);
+            frame.setTitle("VisNow Table Viewer");
 
             ExtendedTablePanel tablePanel = new ExtendedTablePanel();
             tablePanel.addRemoveTableListener(getInstance());
@@ -122,15 +121,13 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 
             ExtendedTable table = new ExtendedTable(data, tablePanel);
             tables.add(table);
-
+   
+            internalFrame.addTableActionListener(new AddTableListener());
             internalFrame.addTableToDisplay(tablePanel);
             internalFrame.pack();
             internalFrame.setVisible(true);
 
-            frame.setTitle("VisNow Table Viewer");
-            frame.pack();
-            frame.setVisible(true);
-
+            ui = new SimpleOneButtonGUI();
             ui.addChangeListener(new ChangeListener()
             {
                 @Override
@@ -141,6 +138,10 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
                 }
             });
             setPanel(ui);
+            
+            frame.pack();
+            frame.setVisible(true);
+
         });
 
     }
@@ -331,14 +332,14 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 
     private void updateFrameName()
     {
-        if (internalFrame != null)
-            internalFrame.setTitle("VisNow Table Viewer - " + this.getApplication().getTitle() + " - " + this.getName());
+        if (frame != null)
+            frame.setTitle("VisNow Table Viewer - " + this.getApplication().getTitle() + " - " + this.getName());
     }
 
     @Override
     public void onDelete()
     {
-        internalFrame.dispose();
+        frame.dispose();
     }
 
     private boolean updateSeries(Map<String, DataSet> series, RegularField inFld, String moduleName)
