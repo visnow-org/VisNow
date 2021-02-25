@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.Viewer2D;
 
 import java.awt.Frame;
@@ -50,6 +49,8 @@ import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.LinkFace;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.OutputEgg;
+import org.visnow.vn.gui.widgets.VisNowFrame;
+import org.visnow.vn.lib.basic.viewers.MultiViewer3D.MultiviewInternalFrame;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
@@ -64,7 +65,8 @@ import org.visnow.vn.system.main.VisNow;
 public class Viewer2D extends ModuleCore
 {
 
-    private Display2DFrame window;
+    private VisNowFrame frame;
+    private Display2DInternalFrame internalFrame;
     private GUI ui;
 
     /**
@@ -77,6 +79,15 @@ public class Viewer2D extends ModuleCore
             @Override
             public void run()
             {
+                frame = new VisNowFrame();
+                frame.setTitle("Viewer2D");
+                frame.setLocation(100, 100);
+                internalFrame = new Display2DInternalFrame();
+                frame.add(internalFrame);
+
+                internalFrame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
+                internalFrame.setVisible(true);
+
                 ui = new GUI();
                 ui.addChangeListener(new ChangeListener()
                 {
@@ -84,15 +95,15 @@ public class Viewer2D extends ModuleCore
                     @Override
                     public void stateChanged(ChangeEvent e)
                     {
-                        window.setVisible(true);
-                        window.setExtendedState(Frame.NORMAL);
+                        frame.setVisible(true);
+                        frame.setExtendedState(Frame.NORMAL);
                     }
                 });
-                window = new Display2DFrame();
-                window.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
-                window.setTitle("Viewer 2D");
-                window.setVisible(true);
+
                 setPanel(ui);
+
+                frame.setSize(internalFrame.getSize());
+                frame.setVisible(true);
             }
         });
 
@@ -100,6 +111,16 @@ public class Viewer2D extends ModuleCore
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
+
+    public Display2DInternalFrame getInternalFrame()
+    {
+        return this.internalFrame;
+    }
+
+    public VisNowFrame getFrame()
+    {
+        return this.frame;
+    }
 
     @Override
     public boolean isViewer()
@@ -115,15 +136,15 @@ public class Viewer2D extends ModuleCore
             @Override
             public void run()
             {
-                ArrayList<TransformedGeometryObject2D> tobjList = window.getDisplayPanel().getChildren();
+                ArrayList<TransformedGeometryObject2D> tobjList = internalFrame.getDisplayPanel().getChildren();
                 for (int i = 0; i < tobjList.size(); i++) {
                     TransformedGeometryObject2D tobj = tobjList.get(i);
-                    if(tobj != null) {
+                    if (tobj != null) {
                         tobj.getGeometryObject2DStruct().removeChangeListener(object2DChangedListener);
-                    }                    
+                    }
                 }
-                window.getDisplayPanel().clearAllGeometry();
-                window.dispose();
+                internalFrame.getDisplayPanel().clearAllGeometry();
+                frame.dispose();
             }
         });
     }
@@ -131,8 +152,8 @@ public class Viewer2D extends ModuleCore
     @Override
     public void onActive()
     {
-        if (!window.isVisible())
-            window.setVisible(true);
+        if (!frame.isVisible())
+            frame.setVisible(true);
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -149,7 +170,7 @@ public class Viewer2D extends ModuleCore
                     }
 
                     struct = ((VNGeometryObject) obj).getGeometryObject2DStruct();
-                    if (window.getDisplayPanel().getChildByParentModulePort(struct.getParentModulePort()) == null) {
+                    if (internalFrame.getDisplayPanel().getChildByParentModulePort(struct.getParentModulePort()) == null) {
                         TransformedGeometryObject2D trobj = new TransformedGeometryObject2D(struct);
                         String tmp = struct.getParentModulePort().substring(0, struct.getParentModulePort().indexOf("."));
                         if (!trobj.getName().contains(tmp)) {
@@ -157,16 +178,16 @@ public class Viewer2D extends ModuleCore
                         }
 
                         trobj.setParentModulePort(struct.getParentModulePort());
-                        window.getDisplayPanel().addChild(trobj);
+                        internalFrame.getDisplayPanel().addChild(trobj);
                     } else {
-                        tmpName = window.getDisplayPanel().getChildByParentModulePort(struct.getParentModulePort()).getName();
-                        window.getDisplayPanel().getChildByParentModulePort(struct.getParentModulePort()).updateWithStruct(struct);
+                        tmpName = internalFrame.getDisplayPanel().getChildByParentModulePort(struct.getParentModulePort()).getName();
+                        internalFrame.getDisplayPanel().getChildByParentModulePort(struct.getParentModulePort()).updateWithStruct(struct);
                         String tmp2 = struct.getName() + " (" + struct.getParentModulePort().substring(0, struct.getParentModulePort().indexOf(".")) + ")";
                         if (!tmpName.equals(tmp2)) {
                             tmpName = new String(tmp2);
                         }
-                        window.getDisplayPanel().getChildByParentModulePort(struct.getParentModulePort()).setName(tmpName);
-                        window.getDisplayPanel().update();
+                        internalFrame.getDisplayPanel().getChildByParentModulePort(struct.getParentModulePort()).setName(tmpName);
+                        internalFrame.getDisplayPanel().update();
                     }
                 }
             }
@@ -176,14 +197,14 @@ public class Viewer2D extends ModuleCore
     @Override
     public void onInputDetach(LinkFace link)
     {
-        final TransformedGeometryObject2D tobj = window.getDisplayPanel().getChildByParentModulePort("" + link.getOutput());
+        final TransformedGeometryObject2D tobj = internalFrame.getDisplayPanel().getChildByParentModulePort("" + link.getOutput());
         if (tobj != null) {
             SwingInstancer.swingRunAndWait(new Runnable()
             {
                 @Override
                 public void run()
                 {
-                    window.getDisplayPanel().removeChild(tobj);
+                    internalFrame.getDisplayPanel().removeChild(tobj);
                     tobj.getGeometryObject2DStruct().removeChangeListener(object2DChangedListener);
                 }
             });
@@ -216,8 +237,8 @@ public class Viewer2D extends ModuleCore
             @Override
             public void run()
             {
-                window.getDisplayPanel().addChild(obj);
-                window.getDisplayPanel().reset();
+                internalFrame.getDisplayPanel().addChild(obj);
+                internalFrame.getDisplayPanel().reset();
             }
         });
     }
@@ -245,8 +266,8 @@ public class Viewer2D extends ModuleCore
 
     private void updateFrameName()
     {
-        if (window != null)
-            window.setTitle("VisNow Viewer2D - " + this.getApplication().getTitle() + " - " + this.getName());
+        if (frame != null)
+            frame.setTitle("VisNow Viewer2D - " + this.getApplication().getTitle() + " - " + this.getName());
     }
 
 }
