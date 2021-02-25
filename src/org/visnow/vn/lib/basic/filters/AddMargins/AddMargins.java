@@ -128,14 +128,17 @@ public class AddMargins extends OutFieldVisualizationModule
         try{
             if(!valuesSetFlag){
                 factory = (SSLSocketFactory)SSLSocketFactory.getDefault();
-                socket = (SSLSocket)factory.createSocket("127.0.0.1", 9999);
+                socket = (SSLSocket)factory.createSocket("127.0.0.1", 9998);
                 socket.startHandshake();
+                System.out.println("After handshake. Outputing");
                 os = new ObjectOutputStream(socket.getOutputStream());
                 os.flush();
+                System.out.println("Inputting");
                 is = new ObjectInputStream(socket.getInputStream());
                 valuesSetFlag = true;
             }
             
+            System.out.println("Writing objects");
             os.writeObject(inField);
             os.writeObject(selectedComponents);
             os.writeObject(paddingSize);
