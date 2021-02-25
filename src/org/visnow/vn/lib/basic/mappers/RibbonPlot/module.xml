@@ -4,18 +4,19 @@
     <inputs>
         <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
+                <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="2"/>
             </acceptor>
         </input>
     </inputs>
     <outputs>
-        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
+        <output name="outBox" type="org.visnow.vn.lib.types.VNRegularField">
             <schema>
                 <param name="NDIMS" value="3"/>
             </schema>
         </output>
         <geometryOutput/>
-    </outputs>    
+    </outputs>
     <parameters>
     </parameters>
     <description value="creates a set of plots of slices of a regular 2D field as either ribbons or area type plots"/>

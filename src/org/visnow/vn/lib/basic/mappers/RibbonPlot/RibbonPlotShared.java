@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,15 +38,23 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
-package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
+
+package org.visnow.vn.lib.basic.mappers.RibbonPlot;
+
+import org.visnow.vn.engine.core.ParameterName;
 
 /**
  *
- * @author Norbert_2
+ * @author Piotr Wendykier, University of Warsaw, ICM
  */
+public class RibbonPlotShared
+{
+    public static final String DIRECTION_STRING =     "direction";
+    public static final String RIBBON_STRING =        "ribbon";
+
+    public static final ParameterName<Integer> DIRECTION =            new ParameterName<>(DIRECTION_STRING);
+    public static final ParameterName<Boolean> RIBBON =               new ParameterName<>(RIBBON_STRING);
 
 
-public interface SeriesToDisplayChangedListener {
-    public abstract void addSeriesToDisplay(String[] names);
+
 }

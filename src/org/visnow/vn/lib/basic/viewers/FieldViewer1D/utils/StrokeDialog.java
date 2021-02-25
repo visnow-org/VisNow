@@ -48,7 +48,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JRootPane;
 import org.jfree.chart.ui.StrokeChooserPanel;
 import org.jfree.chart.ui.StrokeSample;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.Core;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DCore;
 
 /**
  *
@@ -74,9 +74,9 @@ public class StrokeDialog
         this.rootPane = null;
         this.options = new String[]{"OK", "Cancel"};
         this.optionIndex = 0;
-        availableStrokeSamples = new StrokeSample[Core.PLOT_STROKES.length];
+        availableStrokeSamples = new StrokeSample[FieldViewer1DCore.PLOT_STROKES.length];
         for (int i = 0; i < availableStrokeSamples.length; i++) {
-            availableStrokeSamples[i] = new StrokeSample(Core.PLOT_STROKES[i]);
+            availableStrokeSamples[i] = new StrokeSample(FieldViewer1DCore.PLOT_STROKES[i]);
         }
         panel = new StrokeChooserPanel(new StrokeSample(availableStrokeSamples[0].getStroke()), this.availableStrokeSamples);
         components = new JComponent[]{panel};

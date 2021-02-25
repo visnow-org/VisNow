@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,16 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.RibbonPlot;
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
-import org.visnow.vn.engine.core.InputEgg;
-import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
@@ -55,91 +51,70 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.vn.geometries.parameters.RenderingParams;
-import org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DObject;
-import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
-import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import static java.lang.Math.*;
+import org.jogamp.vecmath.Color3f;
+import org.visnow.jlargearrays.LogicLargeArray;
+import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.geometries.events.ColorEvent;
+import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
+import static org.visnow.vn.lib.basic.mappers.RibbonPlot.RibbonPlotShared.*;
+import org.visnow.vn.lib.utils.graph3d.AbstractGraph3D;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class RibbonPlot extends OutFieldVisualizationModule
+public class RibbonPlot extends AbstractGraph3D
 {
 
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
-    protected RegularField inField;
     protected GUI computeUI = null;
-    protected boolean ignoreUI = false;
-    protected boolean fromUI = false;
-    protected Params params = null;
+    protected RegularField regularInField;
     protected int[] inDims = null;
-    protected float[] coords = null;
     protected int axis = -1;
-    protected int[] cells = null;
-    protected byte[] orientations = null;
-    protected int[] edges = null;
-    protected byte[] edgeOrientations = null;
+    protected float[] inNormalVector = new float[3];
     protected boolean ribbon = true;
-    protected RegularField outBox = new RegularField(new int[]{2, 2, 2});
-    protected org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DObject axesObj = null;
-    protected org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams axesParams
-        = new org.visnow.vn.lib.basic.mappers.Axes3D.Axes3DParams();
 
     public RibbonPlot()
     {
-        parameters = params = new Params();
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                computeUI = new GUI();
-            }
-        });
-        computeUI.setParams(params);
-        computeUI.getAxesGUI().setParams(axesParams);
-        ui.addComputeGUI(computeUI);
         outObj.setName("ribbon plot");
-        axesObj = new Axes3DObject();
-        axesObj.setName("axes3D");
-        outObj.addChild(axesObj);
         renderingParams.setDisplayMode(RenderingParams.SURFACE | RenderingParams.SEGMENT_CELLS);
+        parameters.addParameterChangelistener((String name) -> {
+            axis   = parameters.get(DIRECTION);
+            ribbon = parameters.get(RIBBON);
+            if (parameters.get(ADJUSTING) && irregularFieldGeometry != null) {
+                newOutFieldStructure = false;
+                updateCoords();
+                irregularFieldGeometry.updateCoords();
+            } else {
+                newOutFieldStructure = true;
+                startAction();
+            }
+        });
+        backGroundColorListener = (ColorEvent e) -> {
+            renderingParams.setColor(e.getSelectedColor());
+            Color3f bgrC = e.getSelectedColor3f();
+            renderingParams.setAmbientColor(bgrC);
+            renderingParams.setDiffuseColor(bgrC);
+        };
 
-        params.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                fromUI = true;
-                if (ignoreUI)
-                    return;
-                if (computeUI.isAdjusting()) {
-                    updateCoords();
-                    irregularFieldGeometry.updateCoords();
-                } else {
-                    axis   = params.getAxis();
-                    ribbon = params.isRibbon();
-                    startAction();
-                }
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+            computeUI.setParameters(parameters);
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
+            genericGUI = computeUI.getGenericGraph3DGUI();
         });
-        axesParams.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (params.showAxes())
-                    axesObj.update(outBox, axesParams);
-            }
-        });
-        setPanel(ui);
     }
 
     void updateCells()
     {
-        edges = new int[4 * inDims[1] * inDims[0]];
-        edgeOrientations = new byte[2 * inDims[1] * inDims[0]];
+        int[] cells;
+        byte[] orientations;
+        int[] edges = new int[4 * inDims[1] * inDims[0]];
+        byte[] edgeOrientations = new byte[2 * inDims[1] * inDims[0]];
+        axis   = parameters.get(DIRECTION);
+        ribbon = parameters.get(RIBBON);
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
         if (axis == 0) {
@@ -196,188 +171,157 @@ public class RibbonPlot extends OutFieldVisualizationModule
                 k += 2;
             }
         }
+        CellArray ribbons = new CellArray(CellType.QUAD, cells, orientations, null);
+        CellArray ribbonEdges = new CellArray(CellType.SEGMENT, edges, edgeOrientations, null);
+        outIrregularField.getCellSets().clear();
+        CellSet cs = new CellSet();
+        cs.setCellArray(ribbons);
+        cs.setCellArray(ribbonEdges);
+        cs.generateDisplayData(outIrregularField.getCurrentCoords());
+        outIrregularField.addCellSet(cs);
     }
 
-    void updateCoords()
+    @Override
+    protected void updateCoords()
     {
-        float[] dataRow;
-        float[] tCoords = new float[3 * inDims[0]];
-        float[] baseCoords, uCoords = null;
-        float base = 0;
-        if (ribbon)
-            uCoords = new float[3 * inDims[0]];
-        if (!params.isZeroBased())
-            base = (float) inField.getComponent(params.getComponent()).getPreferredMinValue();
-        if (inField.getCurrentCoords() == null) {
-            baseCoords = new float[3 * (int) inField.getNNodes()];
-            float[] normalVector = new float[3];     // a versor orthogonal to the field plane
-            float[][] affine = inField.getAffine();
-            normalVector[0] = affine[0][1] * affine[1][2] - affine[0][2] * affine[1][1];
-            normalVector[1] = affine[0][2] * affine[1][0] - affine[0][0] * affine[1][2];
-            normalVector[2] = affine[0][0] * affine[1][1] - affine[0][1] * affine[1][0];
-            float r = (float) (sqrt(normalVector[0] * normalVector[0] +
-                                    normalVector[1] * normalVector[1] +
-                                    normalVector[2] * normalVector[2]));
-            for (int i = 0; i < normalVector.length; i++)
-                normalVector[i] *= params.getScale() / r;
-            float[] transverseDir;
-            if (axis == 0)
-                transverseDir = affine[1];
-            else
-                transverseDir = affine[0];
-
-            for (int i = 0, m = 0; i < inDims[1]; i++) {
-                dataRow = inField.getComponent(params.getComponent()).getCurrent1DFloatSlice(i * inDims[0], inDims[0], 1).getData();
-                for (int j = 0, k = 0; j < inDims[0]; j++)
-                    for (int l = 0; l < 3; l++, k++) {
-                        baseCoords[k] = affine[3][l] + i * affine[1][l] + j * affine[0][l];
-                        tCoords[k] = baseCoords[k] + normalVector[l] * (dataRow[j] - base);
-                    }
-                if (ribbon)
-                    for (int j = 0, k = 0; j < inDims[0]; j++, m += 6)
-                        for (int l = 0; l < 3; l++, k++) {
-                            coords[m +     l] = tCoords[k] - .5f * transverseDir[l];
-                            coords[m + 3 + l] = tCoords[k] + .5f * transverseDir[l];
-                    }
+        axis   = parameters.get(DIRECTION);
+        ribbon = parameters.get(RIBBON);
+        if(inField == null)
+            return;
+        float[] tCoords = new float[inCoords.length];
+        updateScale();
+        if (inField.hasMask()) {
+            LogicLargeArray mask = inField.getCurrentMask();
+            for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, l++) {
+                if (mask.getBoolean(i))
+                    for (int j = 0; j < 3; j++, k++)
+                        tCoords[k] = inCoords[k] + scale * normals[k] * (vals[l] - base);
                 else
-                    for (int j = 0, l = 0; j < inDims[0]; j++, m += 6, l += 3) {
-                        System.arraycopy(baseCoords, l, coords, m,     3);
-                        System.arraycopy(tCoords,    l, coords, m + 3, 3);
-                    }
+                    for (int j = 0; j < 3; j++, k++)
+                        tCoords[k] = inCoords[k];
             }
-        } else {
-            baseCoords = inField.getCurrentCoords().getData();
-            float[] normals = inField.getNormals().getData();
-            int plusOff = 0, minusOff = 0;
-            float scale = 1;
-            for (int i = 0, k = 0, m = 0; i < inDims[1]; i++) {
-                if (axis == 0) {
-                    plusOff  =  3 * inDims[0];
-                    minusOff = -3 * inDims[0];
-                    scale = .5f;
-                    if (i == 0) {
-                        minusOff = 0;
-                        scale = 1;
-                    }
-                    if (i == inDims[1] - 1) {
-                        plusOff = 0;
-                        scale = 1;
-                    }
+        }
+        else
+            for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, l++)
+                for (int j = 0; j < 3; j++, k++)
+                    tCoords[k] = inCoords[k] + scale * normals[k] * (vals[l] - base);
+        if (!ribbon)
+            for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, k += 3, l += 6) {
+                System.arraycopy(inCoords, k, outCoords, l,     3);
+                System.arraycopy(tCoords,  k, outCoords, l + 3, 3);
+            }
+        else if (inField.getCurrentCoords() == null) {
+                float[] transverseDir = (axis == 0) ? ((RegularField)inField).getAffine()[1] :
+                                                      ((RegularField)inField).getAffine()[0];
+                for (int i = 0, k = 0, l = 0; i < inField.getNNodes(); i++, l += 6)
+                    for (int j = 0; j < 3; j++, k++) {
+                        outCoords[l +     j] = tCoords[k] - .5f * transverseDir[j];
+                        outCoords[l + 3 + j] = tCoords[k] + .5f * transverseDir[j];
                 }
-                dataRow = inField.getComponent(params.getComponent()).getCurrent1DFloatSlice(i * inDims[0], inDims[0], 1).
-                                  getData();
-                for (int j = 0; j < inDims[0]; j++) {
-                    if (axis == 1) {
-                        plusOff = 3;
-                        minusOff = -3;
-                        scale = .5f;
-                        if (j == 0) {
-                            minusOff = 0;
-                            scale = 1;
+            }
+            else {
+                int plusOff = 0, minusOff = 0;
+                float t = 0;
+                for (int i = 0, l = 0, m = 0; i < inDims[1]; i++)
+                    for (int j = 0; j < inDims[0]; j++, m += 6)  {
+                        if (axis == 0) {
+                            plusOff  =  3 * inDims[0];
+                            minusOff = -3 * inDims[0];
+                            t = .5f;
+                            if (i == 0) {
+                                minusOff = 0;
+                                t = 1;
+                            }
+                            if (i == inDims[1] - 1) {
+                                plusOff = 0;
+                                t = 1;
+                            }
                         }
-                        if (j == inDims[0] - 1) {
-                            plusOff = 0;
-                            scale = 1;
-                        }
-                    }
-                    float s = params.getScale() * (dataRow[j] - base);
-                    for (int l = 0; l < 3; l++, k++) {
-                        tCoords[3 * j + l] = baseCoords[k] + s * normals[k];
-                        if (ribbon)
-                            uCoords[3 * j + l] = scale * (baseCoords[k + plusOff] - baseCoords[k + minusOff] +
-                                                     s *    (normals[k + plusOff] -    normals[k + minusOff]));
-                    }
-                }
-                if (ribbon) {
-                    for (int j = 0; j < 3 * inDims[0]; m += 6)
-                        for (int l = 0; l < 3; l++, j++) {
-                            coords[m +     l] = tCoords[j] - .5f * uCoords[j];
-                            coords[m + 3 + l] = tCoords[j] + .5f * uCoords[j];
-                        }
-                } else
-                    for (int j = 0, l = 0; j < inDims[0]; j++,  m += 6, l += 3)
-                        System.arraycopy(tCoords, l, coords, m + 3, 3);
+                        else {
+                            plusOff  =  3;
+                            minusOff = -3;
+                            t = .5f;
+                            if (j == 0) {
+                                minusOff = 0;
+                                t = 1;
+                            }
+                            if (j == inDims[0] - 1) {
+                                plusOff = 0;
+                                t = 1;
+                            }
 
+                        }
+                        for (int k = 0; k < 3; k++, l++) {
+                            float u = .5f * t * (inCoords[l + plusOff] - inCoords[l + minusOff]);
+                            outCoords[m +     k] = tCoords[l] - u;
+                            outCoords[m + 3 + k] = tCoords[l] + u;
+                        }
+                    }
             }
-            if (!ribbon)
-                for (int i = 0; i < baseCoords.length; i += 3)
-                    System.arraycopy(baseCoords, i, coords, 2 * i, 3);
+        outIrregularField.setCurrentCoords(new FloatLargeArray(outCoords));
+    }
+
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        Parameter[] generalParams = super.createDefaultParameters();
+        Parameter[] currentParams = new Parameter[]{
+            new Parameter<>(DIRECTION,    0),
+            new Parameter<>(RIBBON,       true),
+        };
+        Parameter[] params = new Parameter[generalParams.length + currentParams.length];
+        System.arraycopy(generalParams, 0, params, 0, generalParams.length);
+        System.arraycopy(currentParams, 0, params, generalParams.length, currentParams.length);
+        return params;
+    }
+
+    @Override
+    protected void updateOutputData()
+    {
+        outIrregularField.getComponents().clear();
+        for (DataArray dta : inField.getComponents()) {
+            int vl = dta.getVectorLength();
+            LargeArray inDD = dta.getRawArray();
+            LargeArray outDD = LargeArrayUtils.create(inDD.getType(), 2 * inDD.length(), false);
+            for (long i = 0, j = 0; i < inField.getNNodes(); i++, j += 2) {
+                LargeArrayUtils.arraycopy(inDD, i * vl, outDD, j * vl, vl);
+                LargeArrayUtils.arraycopy(inDD, i * vl, outDD, (j + 1) * vl, vl);
+            }
+            outIrregularField.addComponent(DataArray.create(outDD, vl, dta.getName()).
+                                                     preferredRanges(dta.getPreferredMinValue(),    dta.getPreferredMaxValue(),
+                                                                     dta.getPreferredPhysMinValue(),dta.getPreferredPhysMaxValue()));
         }
     }
 
     @Override
-    public void onActive()
+    protected void updateRenderingParams()
     {
-        fromUI = false;
-        if (!params.isActive())
-            return;
-        VNRegularField inFld = (VNRegularField) getInputFirstValue("inField");
-        if (inFld == null)
-            return;
-        RegularField in = inFld.getField();
-        if (in == null || in.getNComponents() < 1 ||
-            in.getDims().length != 2 || in.getDims()[0] < 2 || in.getDims()[1] < 2)
-            return;
-        if (in != inField || axis != params.getAxis()) {
-            if (!in.isDataCompatibleWith(inField)) {
-                ignoreUI = true;
-                computeUI.setInField(in);
-                ignoreUI = false;
-            }
-            inField = in;
-            inDims = inField.getDims();
-        }
-        axis = params.getAxis();
-        outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
-        coords = new float[3 * (int) outIrregularField.getNNodes()];
-        updateCoords();
-        FloatLargeArray lCoords = new FloatLargeArray(coords);
-        outIrregularField.setCurrentCoords(lCoords);
-        updateCells();
-        CellArray ribbons = new CellArray(CellType.QUAD, cells, orientations, null);
-        CellArray ribbonEdges = new CellArray(CellType.SEGMENT, edges, edgeOrientations, null);
-        CellSet cs = new CellSet();
-        cs.setCellArray(ribbons);
-        cs.setCellArray(ribbonEdges);
-        cs.generateDisplayData(lCoords);
-        outIrregularField.addCellSet(cs);
-        for (DataArray dta : inField.getComponents()) {
-            if (dta.isNumeric() && dta.getVectorLength() == 1) {
-                LargeArray inDD = dta.getRawArray();
-                LargeArray outDD = LargeArrayUtils.create(inDD.getType(), 2 * dta.getNElements(), false);
-                for (long i = 0, j = 0; i < inDD.length(); i++, j += 2) {
-                    outDD.set(j, inDD.get(i));
-                    outDD.set(j + 1, inDD.get(i));
-                }
-                outIrregularField.addComponent(DataArray.create(outDD, 1, dta.getName()));
-            }
-        }
-        outField = outIrregularField;
-        float[][] phExts = new float[2][3];
-        float[][] exts = outField.getExtents();
-        float[][] boxAffine = new float[4][3];
-        for (int i = 0; i < 3; i++) {
-            boxAffine[3][i] = exts[0][i];
-            for (int j = 0; j < 3; j++) {
-                boxAffine[j][i] = 0;
-            boxAffine[i][i] = exts[1][i] - exts[0][i];
-            }
-        }
-        outBox.setAffine(boxAffine);
-        for (int i = 0; i < 2; i++)
-            System.arraycopy(exts[i], 0, phExts[i], 0, 2);
-        phExts[0][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMinValue();
-        phExts[1][2] = (float) inField.getComponent(params.getComponent()).getPreferredPhysMaxValue();
-        outBox.setPreferredExtents(exts, phExts);
-        if (outBox.getNComponents() == 0) {
-            outBox.addComponent(DataArray.create(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, 1, "dummy"));
-        }
-        setOutputValue("outField", new VNRegularField(outBox));
-        axesObj.update(outBox, axesParams);
-        computeUI.getAxesGUI().setInfield(outBox);
-        prepareOutputGeometry();
-        renderingParams.setShadingMode(params.isRibbon() ? RenderingParams.GOURAUD_SHADED : RenderingParams.BACKGROUND);
-        show();
+        renderingParams.setShadingMode(parameters.get(RIBBON) ?
+                                       RenderingParams.GOURAUD_SHADED :
+                                       RenderingParams.BACKGROUND);
+        renderingParams.setLineThickness(parameters.get(RIBBON) ? 1 :2);
+//        renderingParams.setTransparency(.999f);
     }
 
+    @Override
+    public void createOutField()
+    {
+        regularInField = (RegularField)inField;
+        inDims = regularInField.getDims();
+        axis = parameters.get(DIRECTION);
+        ribbon = parameters.get(RIBBON);
+        createGraph3DData();
+        outIrregularField = new IrregularField(2 * (int) inField.getNNodes());
+        if (inField.hasMask()) {
+            LogicLargeArray outMask = new LogicLargeArray(2 * regularInField.getNNodes());
+            for (long i = 0, l = 0; i < regularInField.getNNodes(); i++)
+                for (int j = 0; j < 2; j++, l++)
+                    outMask.setBoolean(l, inField.getCurrentMask().getBoolean(i));
+            outIrregularField.setCurrentMask(outMask);
+        }
+        outCoords = new float[3 * (int) outIrregularField.getNNodes()];
+        updateCoords();
+        updateCells();
+        outField = outIrregularField;
+    }
 }

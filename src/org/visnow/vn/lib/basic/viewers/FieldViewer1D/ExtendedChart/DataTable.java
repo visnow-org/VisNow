@@ -58,10 +58,10 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.event.CellEditorListener;
 import javax.swing.table.AbstractTableModel;
-import org.visnow.vn.gui.utils.Tableutilities;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ExtendedMenuItem;
+import org.visnow.vn.gui.utils.TableUtilities;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.StrokeEditor;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.StrokeRenderer;
+import org.visnow.vn.gui.utils.ExtendedMenuItem;
 
 /**
  *
@@ -84,7 +84,7 @@ public class DataTable extends JPanel
         tableModel = new DataTable.TableModel();
 
         table = new JTable(tableModel);
-        Tableutilities.addContentTooltipPopup(table, 0);
+        TableUtilities.addContentTooltipPopup(table, 0);
         table.setPreferredScrollableViewportSize(new Dimension(450, 300));
         table.setFillsViewportHeight(true);
 

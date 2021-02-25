@@ -40,6 +40,7 @@
  */
 package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
+import org.visnow.vn.gui.utils.KeyListenerAdapter;
 import java.awt.Color;
 import java.awt.Stroke;
 import java.awt.event.ActionEvent;
@@ -50,16 +51,17 @@ import javax.swing.event.CellEditorListener;
 import javax.swing.event.ChangeEvent;
 import org.jfree.chart.ChartPanel;
 import org.jfree.data.xy.XYSeriesCollection;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.Core;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DCore;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.StrokeEditor;
+import org.visnow.vn.gui.utils.DataSeriesChangedListener;
 
 /**
  *
  * @author norkap
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-public class ExtendedChart implements SeriesToDisplayChangedListener
+public class ExtendedChart implements DataSeriesChangedListener
 {
 
     private final ChartData data;
@@ -105,10 +107,10 @@ public class ExtendedChart implements SeriesToDisplayChangedListener
     public void update()
     {
         data.updateSeriesToDisplay();
-        chartGUI.setChartPanel(new ChartPanel(Core.createPannableXYChart(data.getDataSetToDisplay())));
-        data.initSeriesColorMap(Core.PLOT_COLORS[0]);
-        data.initSeriesStrokeMap(Core.PLOT_STROKES[0]);
-        data.setStats(Core.computeStats(data.getDataSet()));
+        chartGUI.setChartPanel(new ChartPanel(FieldViewer1DCore.createPannableXYChart(data.getDataSetToDisplay())));
+        data.initSeriesColorMap(FieldViewer1DCore.PLOT_COLORS[0]);
+        data.initSeriesStrokeMap(FieldViewer1DCore.PLOT_STROKES[0]);
+        data.setStats(FieldViewer1DCore.computeStats(data.getDataSet()));
         chartGUI.initGUIComponents(data.getSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels());
         chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
         chartGUI.showChart();

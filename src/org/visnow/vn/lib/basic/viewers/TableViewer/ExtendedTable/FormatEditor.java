@@ -39,30 +39,46 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
-
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
+package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
 /**
  *
- * @author Norbert_2
+ * @author norkap
  */
+import javax.swing.AbstractCellEditor;
+import javax.swing.table.TableCellEditor;
+import javax.swing.JTable;
+import java.awt.Component;
+import javax.swing.JComponent;
+import javax.swing.JTextField;
 
+public class FormatEditor extends AbstractCellEditor implements TableCellEditor
+{
+    JComponent component;
+    String currentFormat;
 
-public abstract class KeyListenerAdapter implements KeyListener{
-
-    @Override
-    public void keyTyped(KeyEvent e) {
-        
+    public FormatEditor()
+    {
+        component = new JTextField();
     }
 
+    //Implement the one CellEditor method that AbstractCellEditor doesn't.
     @Override
-    public abstract void keyPressed(KeyEvent e);
-
-    @Override
-    public void keyReleased(KeyEvent e) {
-        
+    public Object getCellEditorValue()
+    {
+        currentFormat = ((JTextField) component).getText();
+        return currentFormat;
     }
-    
+
+    //Implement the one method defined by TableCellEditor.
+    @Override
+    public Component getTableCellEditorComponent(JTable table,
+                                                 Object value,
+                                                 boolean isSelected,
+                                                 int row,
+                                                 int column)
+    {
+        ((JTextField) component).setText((String) value);
+        return component;
+    }
 }
