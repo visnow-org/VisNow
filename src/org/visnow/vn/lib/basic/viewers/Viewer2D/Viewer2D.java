@@ -50,7 +50,6 @@ import org.visnow.vn.engine.core.LinkFace;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.gui.widgets.VisNowFrame;
-import org.visnow.vn.lib.basic.viewers.MultiViewer3D.MultiviewInternalFrame;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;

@@ -60,7 +60,7 @@ import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.VNData;
 import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.objects.RegularField3DOutline;
-import org.visnow.vn.geometries.viewer3d.Display3DFrame;
+import org.visnow.vn.geometries.viewer3d.Display3DInternalFrame;
 import org.visnow.vn.lib.basic.viewers.HapticViewer3D.ILocalToVworldGetter;
 import org.visnow.vn.lib.basic.viewers.HapticViewer3D.ILocalToVworldListener;
 import org.visnow.vn.lib.types.VNGeometryObject;
@@ -104,7 +104,7 @@ public class HapticViewer3D
      */
     private static final Object instancesLock = new Object();
     //
-    protected Display3DFrame window;
+    protected Display3DInternalFrame window;
     private GUI ui;
     /**
      * Helper object managing state of devices and registering/unregistering usage.
@@ -138,7 +138,7 @@ public class HapticViewer3D
             @Override
             public void run()
             {
-                window = new Display3DFrame();
+                window = new Display3DInternalFrame();
                 window.setTitle("VisNow HapticViewer3D");
 
                 /**
@@ -160,7 +160,7 @@ public class HapticViewer3D
                     public void stateChanged(ChangeEvent evt)
                     {
                         window.setVisible(true);
-                        window.setExtendedState(Frame.NORMAL);
+                        //window.setExtendedState(Frame.NORMAL);
                     }
                 });
 

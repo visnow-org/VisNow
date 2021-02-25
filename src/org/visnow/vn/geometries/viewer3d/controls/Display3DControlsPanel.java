@@ -55,6 +55,7 @@ import org.jogamp.java3d.Node;
 import javax.swing.DefaultListModel;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
+import javax.swing.JInternalFrame;
 import javax.swing.JTree;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -101,7 +102,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
     private EditableAmbientLight ambientLight = null;
     LightColorEditor ambientLightColorEditor = new LightColorEditor();
-    private JFrame viewFrame = null;
+    private JInternalFrame viewFrame = null;
     private JFrame fullScreenFrame = null;
 
     /**

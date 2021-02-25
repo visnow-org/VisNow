@@ -60,8 +60,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.SortedSet;
 import java.util.logging.Level;
-import org.jogamp.java3d.*;
 import javax.swing.JFrame;
+import org.jogamp.java3d.*;
+import javax.swing.JInternalFrame;
 import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -338,7 +339,7 @@ public class Display3DPanel
     protected float[][] rootExtents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
     protected float rootDim = 1;
     private Transform3D initialCameraTransform = new Transform3D();
-    protected JFrame parentFrame = null;
+    protected JInternalFrame parentFrame = null;
     protected boolean moveCameraMode = false;
     protected boolean showReper = true;
     protected int reperSize = 50;
@@ -2100,8 +2101,8 @@ public class Display3DPanel
 
     public void moveCamera()
     {
-        if (parentFrame != null && parentFrame instanceof Display3DFrame) {
-            ((Display3DFrame) parentFrame).getTransformMenu().setText("transforming camera");
+        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame) {
+            ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming camera");
         }
         setTransformedNode(TRANSFORMED_CAMERA);
         mouseRotate.setTransformGroup(universe.getViewingPlatform().getViewPlatformTransform());
@@ -2122,8 +2123,8 @@ public class Display3DPanel
 
     public void moveScene()
     {
-        if (parentFrame != null && parentFrame instanceof Display3DFrame) {
-            ((Display3DFrame) parentFrame).getTransformMenu().setText("transforming object");
+        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame) {
+            ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming object");
         }
         setTransformedNode(TRANSFORMED_OBJECT);
         mouseRotate.setTransformGroup(objRotate);
@@ -2191,8 +2192,8 @@ public class Display3DPanel
         transformingCurrentObject = !transformingCurrentObject;
         if (transformingCurrentObject) {
             System.out.println("start: " + externScale + "*" + mouseScale);
-            if (parentFrame != null && parentFrame instanceof Display3DFrame)
-                ((Display3DFrame) parentFrame).getTransformMenu().setText("transforming object");
+            if (parentFrame != null && parentFrame instanceof Display3DInternalFrame)
+                ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming object");
             tg = currentObject.getTransformObj();
             pg = (OpenBranchGroup) tg.getParent();
             ppg = (OpenBranchGroup) pg.getParent();
@@ -2268,8 +2269,8 @@ public class Display3DPanel
 
     public void moveDirectionalLight(int l)
     {
-        if (parentFrame != null && parentFrame instanceof Display3DFrame) {
-            ((Display3DFrame) parentFrame).getTransformMenu().setText("transforming light");
+        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame) {
+            ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming light");
         }
         setTransformedNode(TRANSFORMED_LIGHT);
         mouseRotate.setTransformGroup(directionalLightTransforms.get(l));
@@ -2298,8 +2299,8 @@ public class Display3DPanel
 
     public void movePointLight(int l)
     {
-        if (parentFrame != null && parentFrame instanceof Display3DFrame) {
-            ((Display3DFrame) parentFrame).getTransformMenu().setText("transforming light");
+        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame) {
+            ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming light");
         }
         setTransformedNode(TRANSFORMED_LIGHT);
         mouseTranslate.setTransformGroup(pointLightTransforms.get(l));
@@ -2391,7 +2392,7 @@ public class Display3DPanel
         view.setBackClipDistance(back);
     }
 
-    public void setParentFrame(JFrame parentFrame)
+    public void setParentFrame(JInternalFrame parentFrame)
     {
         this.parentFrame = parentFrame;
     }
@@ -2579,8 +2580,8 @@ public class Display3DPanel
     public void setLockView(boolean lockView)
     {
         this.lockView = lockView;
-        if (this.parentFrame != null && parentFrame instanceof Display3DFrame) {
-            ((Display3DFrame) parentFrame).setLockInfo(lockView);
+        if (this.parentFrame != null && parentFrame instanceof Display3DInternalFrame) {
+            ((Display3DInternalFrame) parentFrame).setLockInfo(lockView);
         }
         if (this.controlsPanel != null) {
             controlsPanel.setLockViewButtonState(lockView);
@@ -2591,7 +2592,7 @@ public class Display3DPanel
         mouseZoom.setEnable(!lockView);
     }
 
-    public JFrame getParentFrame()
+    public JInternalFrame getParentFrame()
     {
         return parentFrame;
     }
