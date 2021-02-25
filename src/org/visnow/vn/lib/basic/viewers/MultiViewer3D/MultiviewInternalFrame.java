@@ -42,16 +42,17 @@
 package org.visnow.vn.lib.basic.viewers.MultiViewer3D;
 
 import java.awt.BorderLayout;
-import javax.swing.ImageIcon;
+import javax.swing.JInternalFrame;
 import org.visnow.vn.geometries.geometryTemplates.Reper;
 import org.visnow.vn.gui.events.IntValueModificationEvent;
 import org.visnow.vn.gui.events.IntValueModificationListener;
+import org.visnow.vn.gui.widgets.VisNowFrame;
 
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class MultiviewFrame extends javax.swing.JFrame
+public class MultiviewInternalFrame extends JInternalFrame
 {
 
     private UniverseBuilder uniBuilder = new UniverseBuilder();
@@ -59,9 +60,12 @@ public class MultiviewFrame extends javax.swing.JFrame
     /**
      * Creates new form MultiviewFrame
      */
-    public MultiviewFrame()
+    public MultiviewInternalFrame()
     {
         initComponents();
+        ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
+        setBorder(null); 
+        setSize(1042, 773);
         uniBuilder.getScene().setBackgroundColor(bgrColorEditor.getColor());
         mainPanel.add(uniBuilder.getRightCamera().getCanvas3D(), BorderLayout.CENTER);
         frontPanel.add(uniBuilder.getFrontCamera().getCanvas3D(), BorderLayout.CENTER);
@@ -115,7 +119,8 @@ public class MultiviewFrame extends javax.swing.JFrame
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jPanel1 = new javax.swing.JPanel();
@@ -133,9 +138,6 @@ public class MultiviewFrame extends javax.swing.JFrame
         jPanel7 = new javax.swing.JPanel();
         topVertTranslationRoller = new org.visnow.vn.gui.widgets.VerticalUnboundedRoller.UnboundedIntRoller();
         jPanel2 = new javax.swing.JPanel();
-
-        setTitle("MultiView3D");
-        setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());
 
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
@@ -232,8 +234,10 @@ public class MultiviewFrame extends javax.swing.JFrame
         jPanel6.setLayout(new java.awt.GridBagLayout());
 
         bgrColorEditor.setBrightness(20);
-        bgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        bgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 bgrColorEditorStateChanged(evt);
             }
         });
@@ -279,8 +283,7 @@ public class MultiviewFrame extends javax.swing.JFrame
         jPanel2.setLayout(new java.awt.GridBagLayout());
         getContentPane().add(jPanel2, java.awt.BorderLayout.NORTH);
 
-        setSize(new java.awt.Dimension(1042, 773));
-        setLocationRelativeTo(null);
+        setBounds(0, 0, 1042, 773);
     }// </editor-fold>//GEN-END:initComponents
 
     private void bgrColorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_bgrColorEditorStateChanged
@@ -306,14 +309,15 @@ public class MultiviewFrame extends javax.swing.JFrame
                 }
             }
         } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(MultiviewFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(MultiviewInternalFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(MultiviewFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(MultiviewInternalFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(MultiviewFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(MultiviewInternalFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(MultiviewFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(MultiviewInternalFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
+        //</editor-fold>
         //</editor-fold>
 
         /* Create and display the form */
@@ -322,10 +326,14 @@ public class MultiviewFrame extends javax.swing.JFrame
             public void run()
             {
                 Reper reper = new Reper();
-                MultiviewFrame f = new MultiviewFrame();
+                VisNowFrame frame = new VisNowFrame();
+                MultiviewInternalFrame f = new MultiviewInternalFrame();
                 f.setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
                 f.getUniBuilder().getScene().addGeomObject(reper);
                 f.setVisible(true);
+                frame.add(f);
+                frame.setSize(f.getSize());
+                frame.setVisible(true);
             }
         });
     }
