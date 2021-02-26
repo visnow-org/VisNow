@@ -60,7 +60,6 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
     public GenericGraph3DGUI()
     {
         initComponents();
-        setValGeomRatio(5);
     }
 
     /**
@@ -79,10 +78,12 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         zeroBaseButton = new javax.swing.JRadioButton();
         minBaseButton = new javax.swing.JRadioButton();
         globalBox = new javax.swing.JCheckBox();
-        scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        physScaleLabel = new javax.swing.JLabel();
+        scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
         geomScaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
@@ -139,7 +140,25 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 10, 0);
         add(globalBox, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel1.setLayout(new java.awt.GridBagLayout());
+
+        jLabel2.setText("<html>geometric scale<p> (graph height / graphed field size)</html>");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(5, 0, 3, 0);
+        jPanel1.add(jLabel2, gridBagConstraints);
 
         scaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         scaleSlider.setGlobalMax(10);
@@ -148,7 +167,7 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         scaleSlider.setMin(.001);
         scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         scaleSlider.setValue(.2);
-        scaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("scale"));
+        scaleSlider.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
@@ -161,34 +180,29 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel1.add(scaleSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(scaleSlider, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 10, 0);
+        add(jPanel1, gridBagConstraints);
 
-        jLabel2.setText("<html>graph scale<p> (component physical unit / world geometry unit)</html>");
+        jPanel2.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        jLabel3.setText("<html>graph scale<p> (component physical unit <p>/ world geometry unit)</html>");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 0, 3, 0);
-        add(jLabel2, gridBagConstraints);
-
-        physScaleLabel.setText("1");
-        physScaleLabel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.insets = new java.awt.Insets(0, 35, 0, 0);
-        add(physScaleLabel, gridBagConstraints);
+        jPanel2.add(jLabel3, gridBagConstraints);
 
         geomScaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         geomScaleSlider.setGlobalMax(10);
@@ -197,7 +211,7 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         geomScaleSlider.setMin(.001);
         geomScaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         geomScaleSlider.setValue(.2);
-        geomScaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("scale"));
+        geomScaleSlider.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         geomScaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
@@ -210,10 +224,16 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel2.add(geomScaleSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(geomScaleSlider, gridBagConstraints);
+        add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
@@ -263,11 +283,7 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         geomScaleSlider.setGlobalMin(.001 * valGeomRatio);
         geomScaleSlider.setMax(10 * valGeomRatio);
         geomScaleSlider.setMin(.001 * valGeomRatio);
-    }
-
-    public void setPhysScaleLabel(float scale)
-    {
-        physScaleLabel.setText(String.format("%10.4f", scale));
+        geomScaleSlider.setValue(parameters.get(SCALE) * valGeomRatio);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -277,8 +293,10 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
     private org.visnow.vn.gui.widgets.ExtendedSlider geomScaleSlider;
     private javax.swing.JCheckBox globalBox;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JRadioButton minBaseButton;
-    private javax.swing.JLabel physScaleLabel;
     private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JRadioButton zeroBaseButton;
     // End of variables declaration//GEN-END:variables

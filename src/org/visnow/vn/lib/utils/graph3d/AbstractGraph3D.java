@@ -198,15 +198,14 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             if (rMax < dataZero)
                 rMax = (float)dataZero;
         }
+        if (genericGUI != null)
+            genericGUI.setValGeomRatio(scaleCoeff);
         updateScale();
     }
 
     protected void updateScale()
     {
         scale = (float)(parameters.get(SCALE) * scaleCoeff);
-        if (genericGUI != null)
-            genericGUI.setPhysScaleLabel(scale);
-            genericGUI.setValGeomRatio(scaleCoeff);
         base = parameters.get(ZERO_BASED) ? (float)(rMin - phMin * (rMax - rMin) / (phMax - phMin)) : phMin;
     }
 
