@@ -103,7 +103,7 @@ public class SliceHistograms extends OutFieldVisualizationModule {
 
     private void validateParamsAndSetSmart(boolean resetParameters) {
         parameters.setParameterActive(false);
-
+        parameters.get(COMPONENT).setActive(false);
         parameters.set(META_NUMBER_OF_DIMENSIONS, inField.getDimNum());
         if (inField.getDimNum() < 3 && parameters.get(AXIS) == 2)
             parameters.set(AXIS, 0);
@@ -113,6 +113,7 @@ public class SliceHistograms extends OutFieldVisualizationModule {
             parameters.set(NBINS, 100);
             parameters.set(HISTO_TYPE, HistoType.LINEAR);
         }
+        parameters.get(COMPONENT).setActive(true);
         parameters.setParameterActive(true);
     }
 
