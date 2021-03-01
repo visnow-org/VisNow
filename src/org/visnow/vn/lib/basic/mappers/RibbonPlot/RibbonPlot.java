@@ -54,6 +54,8 @@ import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.jlargearrays.LogicLargeArray;
+import org.visnow.vn.engine.core.InputEgg;
+import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.events.ColorEvent;
 import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
@@ -67,6 +69,9 @@ import org.visnow.vn.lib.utils.graph3d.AbstractGraph3D;
  */
 public class RibbonPlot extends AbstractGraph3D
 {
+
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
 
     protected GUI computeUI = null;
     protected RegularField regularInField;

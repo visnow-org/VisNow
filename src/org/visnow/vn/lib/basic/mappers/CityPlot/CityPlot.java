@@ -54,6 +54,8 @@ import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.Field;
+import org.visnow.vn.engine.core.InputEgg;
+import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.utils.SwingInstancer;
@@ -68,6 +70,9 @@ import org.visnow.vn.lib.utils.graph3d.AbstractGraph3D;
  */
 public class CityPlot extends AbstractGraph3D
 {
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
+
     protected GUI computeUI;
     protected boolean ignoreUI = false;
     protected boolean fromUI = false;

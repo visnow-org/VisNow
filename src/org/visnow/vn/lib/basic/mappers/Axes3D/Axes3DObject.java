@@ -218,6 +218,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         }
         // x0-x1, y0-y1, z0--z1 are geom extends corrected for being not too short
         // v.0-v.1 are range ext corrected for .0-.1 ranges
+
         // v.0-v.1 are rounded range ext, .0-.1  are corresponding geometric extends
         createAxes();
     }
@@ -385,7 +386,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             l.setCapability(LineArray.ALLOW_COUNT_READ);
             l.setCapability(LineArray.ALLOW_FORMAT_READ);
             l.setCapability(LineArray.ALLOW_COORDINATE_READ);
-            OpenLineAttributes la = new OpenLineAttributes(2.0f, LineAttributes.PATTERN_SOLID, true);
+            OpenLineAttributes la = new OpenLineAttributes(params.getLineWidth(), LineAttributes.PATTERN_SOLID, true);
             OpenShape3D tr = new OpenShape3D();
             Appearance ap = new Appearance();
             ap.setLineAttributes(la);
@@ -428,7 +429,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             l1.setCapability(LineArray.ALLOW_COUNT_READ);
             l1.setCapability(LineArray.ALLOW_FORMAT_READ);
             l1.setCapability(LineArray.ALLOW_COORDINATE_READ);
-            OpenLineAttributes la1 = new OpenLineAttributes(1.f, LineAttributes.PATTERN_SOLID, true);
+            OpenLineAttributes la1 = new OpenLineAttributes(.8f * params.getLineWidth(), LineAttributes.PATTERN_SOLID, true);
             OpenShape3D tr1 = new OpenShape3D();
             OpenAppearance ap1 = new OpenAppearance();
             ap1.setLineAttributes(la1);
@@ -555,7 +556,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         l2.setCapability(LineArray.ALLOW_COORDINATE_READ);
         OpenShape3D tr2 = new OpenShape3D();
         OpenAppearance ap2 = new OpenAppearance();
-        OpenLineAttributes la2 = new OpenLineAttributes(1.f, LineAttributes.PATTERN_SOLID, true);
+        OpenLineAttributes la2 = new OpenLineAttributes(.8f * params.getLineWidth(), LineAttributes.PATTERN_SOLID, true);
         ap2.setLineAttributes(la2);
         tr2.setGeometry(l2);
         tr2.setAppearance(ap2);
@@ -654,7 +655,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             l3.setCapability(LineArray.ALLOW_COORDINATE_READ);
             OpenShape3D tr3 = new OpenShape3D();
             OpenAppearance ap3 = new OpenAppearance();
-            OpenLineAttributes la3 = new OpenLineAttributes(1.f, LineAttributes.PATTERN_DOT, true);
+            OpenLineAttributes la3 = new OpenLineAttributes(.6f * params.getLineWidth(), LineAttributes.PATTERN_DOT, true);
             ap3.setLineAttributes(la3);
             tr3.setGeometry(l3);
             tr3.setAppearance(ap3);
@@ -691,7 +692,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                 } catch (IllegalFormatException ex) {
                     VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format",
                                                                  "Specified format is incorrect: " + valueFormat[0] +
-                                                                 "<br>" + "Dropped to default one: " + defValueFormats[0],
+                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1],
                                                                  Level.WARNING));
                     for (i = 1, m = 0; i < nx; i++, m++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[0], rx.getLow() + i * sx), fontParams, red, 1,
@@ -735,7 +736,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                 } catch (IllegalFormatException ex) {
                     VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format",
                                                                  "Specified format is incorrect: " + valueFormat[2] +
-                                                                 "<br>" + "Dropped to default one: " + defValueFormats[2],
+                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1],
                                                                  Level.WARNING));
                     for (i = 1; i < nz; i++, m++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[2], rz.getLow() + i * sz), fontParams, blue, 1,

@@ -46,6 +46,8 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.vn.engine.core.InputEgg;
+import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNRegularField;
@@ -60,6 +62,10 @@ import static org.visnow.vn.lib.utils.graph3d.GenericGraph3DShared.ADJUSTING;
  */
 public class Graph3D extends AbstractGraph3D
 {
+
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
+
     GenericGraph3DGUI computeUI;
     public Graph3D()
     {

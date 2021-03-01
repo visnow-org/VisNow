@@ -47,8 +47,6 @@ import javax.swing.event.ChangeEvent;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
-import org.visnow.vn.engine.core.InputEgg;
-import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -68,8 +66,6 @@ import static org.visnow.vn.lib.utils.field.GeometricOrientation.createBoundaryN
  */
 public abstract class AbstractGraph3D extends OutFieldVisualizationModule
 {
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
     protected GenericGraph3DGUI genericGUI = null;
 
     protected Field inField;
