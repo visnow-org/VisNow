@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
 import javax.swing.event.ChangeEvent;
@@ -67,6 +67,7 @@ public class Axes3DParams extends Parameters
     protected static final String POSITION = "axPos";
     protected static final String BOX = "box";
     protected static final String AXES = "axes";
+    protected static final String LINE_WIDTH = "lineWidth";
     protected static final String X_DENSITY = "xLabelDensity";
     protected static final String Y_DENSITY = "yLabelDensity";
     protected static final String Z_DENSITY = "zLabelDensity";
@@ -78,6 +79,7 @@ public class Axes3DParams extends Parameters
         new ParameterEgg(POSITION, ParameterType.independent, null),
         new ParameterEgg(BOX, ParameterType.independent, true),
         new ParameterEgg(AXES, ParameterType.independent, true),
+        new ParameterEgg(LINE_WIDTH, ParameterType.independent, 2),
         new ParameterEgg(X_DENSITY, ParameterType.independent, 6),
         new ParameterEgg(Y_DENSITY, ParameterType.independent, 6),
         new ParameterEgg(Z_DENSITY, ParameterType.independent, 6)
@@ -115,7 +117,7 @@ public class Axes3DParams extends Parameters
     {
         return (boolean[]) getValue(GRID);
     }
-    
+
     public boolean isShowUnits()
     {
         return (boolean) getValue(SHOW_UNITS);
@@ -174,13 +176,13 @@ public class Axes3DParams extends Parameters
         ((boolean[]) getValue(GRID))[2] = show;
         fireStateChanged();
     }
-    
+
     public void setShowUnits(boolean show)
     {
         setValue(SHOW_UNITS, show);
         fireStateChanged();
     }
-    
+
     public FontParams getFontParams()
     {
         return fontParams;
@@ -213,6 +215,16 @@ public class Axes3DParams extends Parameters
         fireStateChanged();
     }
 
+    public int getLineWidth()
+    {
+        return (Integer) getValue(LINE_WIDTH);
+    }
+
+    public void setLineWidth(int lineWidth)
+    {
+        setValue(LINE_WIDTH, lineWidth);
+        fireStateChanged();
+    }
     public int getXLabelDensity()
     {
         return (Integer) getValue(X_DENSITY);
@@ -223,7 +235,7 @@ public class Axes3DParams extends Parameters
         setValue(X_DENSITY, labelDensity);
         fireStateChanged();
     }
-    
+
     public int getYLabelDensity()
     {
         return (Integer) getValue(Y_DENSITY);
@@ -234,6 +246,7 @@ public class Axes3DParams extends Parameters
         setValue(Y_DENSITY, labelDensity);
         fireStateChanged();
     }
+
     public int getZLabelDensity()
     {
         return (Integer) getValue(Z_DENSITY);

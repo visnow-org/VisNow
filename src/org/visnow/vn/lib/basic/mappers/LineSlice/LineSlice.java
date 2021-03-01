@@ -192,6 +192,9 @@ public class LineSlice extends OutFieldVisualizationModule
                 for (int j = 0; j < 3; j++)
                     sliceAffine[3][j] += crd[i] * affine[i][j];
         outRegularField.setAffine(sliceAffine);
+        outRegularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
+        outRegularField.setAxesNames(inField.getAxesNames());
+        outRegularField.setCoordsUnits(inField.getCoordsUnits());
 
         // now we are rewriting values from input data to output array
         // input data is 1D even when there are many dimensions, therefore
