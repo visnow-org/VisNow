@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
 import org.visnow.jscic.Field;
@@ -118,6 +118,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         showBoxCB = new javax.swing.JCheckBox();
         showAxesCB = new javax.swing.JCheckBox();
         showUnitsCB = new javax.swing.JCheckBox();
+        lineWidthSlider = new javax.swing.JSlider();
         fontGUI = new org.visnow.vn.geometries.gui.FontGUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
@@ -624,6 +625,26 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         jPanel2.add(showUnitsCB, gridBagConstraints);
 
+        lineWidthSlider.setMaximum(10);
+        lineWidthSlider.setMinimum(1);
+        lineWidthSlider.setMinorTickSpacing(1);
+        lineWidthSlider.setPaintTicks(true);
+        lineWidthSlider.setValue(2);
+        lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("line width"));
+        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                lineWidthSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        jPanel2.add(lineWidthSlider, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
@@ -740,6 +761,11 @@ public class Axes3DGUI extends javax.swing.JPanel
        params.setShowUnits(showUnitsCB.isSelected());
     }//GEN-LAST:event_showUnitsCBActionPerformed
 
+    private void lineWidthSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lineWidthSliderStateChanged
+    {//GEN-HEADEREND:event_lineWidthSliderStateChanged
+        params.setLineWidth(lineWidthSlider.getValue());
+    }//GEN-LAST:event_lineWidthSliderStateChanged
+
     public void setInfield(Field inField)
     {
         params.setActive(false);
@@ -813,6 +839,7 @@ public class Axes3DGUI extends javax.swing.JPanel
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JSlider lineWidthSlider;
     private javax.swing.JCheckBox showAxesCB;
     private javax.swing.JCheckBox showBoxCB;
     private javax.swing.JCheckBox showUnitsCB;
