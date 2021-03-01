@@ -64,7 +64,7 @@ import org.visnow.vn.gui.utils.NodeIcon;
 
 /**
  * The main frame of TableViewer.
- * 
+ *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
@@ -77,15 +77,15 @@ public class TableViewerInternalFrame extends JInternalFrame
     private final JScrollPane scrollPane;
     private final JPanel mainPanel;
 
-    public TableViewerInternalFrame()
+    public TableViewerInternalFrame(JFrame parent)
     {
         setLayout(new GridBagLayout());
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(810, 200));
         setPreferredSize(new Dimension(810, 400));
         ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
-        setBorder(null); 
-        
+        setBorder(null);
+
         menuBar = new JMenuBar();
         JMenu menu = new JMenu("File");
 
@@ -98,7 +98,11 @@ public class TableViewerInternalFrame extends JInternalFrame
             @Override
             public void actionPerformed(ActionEvent e)
             {
-                dispose();
+                if (parent != null) {
+                    parent.dispose();
+                } else {
+                    dispose();
+                }
             }
         });
 
@@ -118,12 +122,11 @@ public class TableViewerInternalFrame extends JInternalFrame
         gridBC.weighty = 1;
         gridBC.fill = GridBagConstraints.BOTH;
         add(scrollPane, gridBC);
-        
-        
-        addTableButton = new JButton("Add Table"); 
+
+        addTableButton = new JButton("Add Table");
         Icon icon = new IconUIResource(new NodeIcon('+'));
         addTableButton.setIcon(icon);
-        
+
         gridBC = new GridBagConstraints();
         gridBC.gridy = 2;
         gridBC.weightx = 1;

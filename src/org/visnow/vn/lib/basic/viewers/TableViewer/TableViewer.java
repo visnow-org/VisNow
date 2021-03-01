@@ -111,7 +111,7 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
         SwingInstancer.swingRunAndWait(() -> {
 
             frame = new VisNowFrame();
-            internalFrame = new TableViewerInternalFrame();
+            internalFrame = new TableViewerInternalFrame(frame);
             frame.add(internalFrame);
             frame.setTitle("VisNow Table Viewer");
 

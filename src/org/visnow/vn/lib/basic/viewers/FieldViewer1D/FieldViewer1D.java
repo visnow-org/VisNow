@@ -46,6 +46,13 @@ import org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart.ExtendedChart
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart.ChartData;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import java.awt.event.ContainerAdapter;
+import java.awt.event.ContainerEvent;
+import java.awt.event.ContainerListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -118,7 +125,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
             public void run()
             {
                 frame = new VisNowFrame();
-                internalFrame = new Viewer1DInternalFrame();
+                internalFrame = new Viewer1DInternalFrame(frame);
                 frame.add(internalFrame);
                 frame.setTitle("VisNow Viewer1D");
 

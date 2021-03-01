@@ -72,14 +72,14 @@ public class Viewer1DInternalFrame extends JInternalFrame
     private final JScrollPane scrollPane;
     private final JPanel mainPanel;
 
-    public Viewer1DInternalFrame()
+    public Viewer1DInternalFrame(JFrame parent)
     {
         setLayout(new GridBagLayout());
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(810, 200));
         setPreferredSize(new Dimension(810, 400));
         ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
-        setBorder(null); 
+        setBorder(null);
 
         menuBar = new JMenuBar();
         JMenu menu = new JMenu("File");
@@ -93,7 +93,11 @@ public class Viewer1DInternalFrame extends JInternalFrame
             @Override
             public void actionPerformed(ActionEvent e)
             {
-                dispose();
+                if (parent != null) {
+                    parent.dispose();
+                } else {
+                    dispose();
+                }
             }
         });
 
