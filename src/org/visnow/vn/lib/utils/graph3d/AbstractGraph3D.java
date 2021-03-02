@@ -322,11 +322,11 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             updateCoords();
         }
         updateOutputData();
+        updateOutBox();
         prepareOutputGeometry();
-        outObj.setExtents(extents);
+        outObj.setExtents(outField.getExtents());
         updateRenderingParams();
         show();
-        updateOutBox();
         setOutputValue("outBox", new VNRegularField(outBox));
         newOutFieldStructure = fromParams = false;
     }
