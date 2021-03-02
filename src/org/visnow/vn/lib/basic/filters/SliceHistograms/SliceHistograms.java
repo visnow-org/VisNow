@@ -132,7 +132,7 @@ public class SliceHistograms extends OutFieldVisualizationModule {
         outRegularField = new RegularField(outDims);
         float[][] outAff = new float[][] {{(float)nSlices / nBins, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
         outRegularField.setAffine(outAff);
-        outRegularField.setAxesNames(new String[]{"bin", "slice", ""});
+        outRegularField.setAxesNames(new String[]{"bin", "slice", "histogram_data"});
         outRegularField.setPreferredExtents(outRegularField.getExtents(),
                                             new float[][] {{p.get(COMPONENT).getLow(), 0, 0},{p.get(COMPONENT).getUp(), nSlices, 0}} );
         long[] rawHisto   = new long[nSlices * nBins];
@@ -170,6 +170,12 @@ public class SliceHistograms extends OutFieldVisualizationModule {
                     rawHisto[i * nBins + j] = c;
                 }
             }
+            if (p.get(HISTO_TYPE) == HistoType.BACK_CUMMULATIVE) {
+                for (int j = nBins -1; j >= 0; j--) {
+                    c += rawHisto[i * nBins + j];
+                    rawHisto[i * nBins + j] = c;
+                }
+            }
         }
         switch (p.get(HISTO_TYPE)) {
             case LINEAR:
@@ -181,11 +187,12 @@ public class SliceHistograms extends OutFieldVisualizationModule {
                     histoData[j] = (float)Math.log(rawHisto[j]);
                 break;
             case CUMMULATIVE:
+            case BACK_CUMMULATIVE:
                 for (int j = 0; j < histoData.length; j++)
                     histoData[j] = (float)rawHisto[j] / floatSlice.length;
                 break;
         }
-        outRegularField.addComponent(DataArray.create(histoData, 1, "histogam_data"));
+        outRegularField.addComponent(DataArray.create(histoData, 1, "histogram_data"));
     }
 
     @Override

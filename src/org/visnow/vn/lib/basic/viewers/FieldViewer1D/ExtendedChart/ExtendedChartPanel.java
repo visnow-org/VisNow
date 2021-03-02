@@ -490,7 +490,7 @@ public class ExtendedChartPanel extends javax.swing.JPanel
         for (int i = 0; i < list.length; i++) {
             Color c = getPlotColor(i);
             data[i] = new Object[]{list[i], c, getPlotStroke(i), stats[i][0], stats[i][1], stats[i][2], stats[i][3]};
-            String label = legendLabelsMap.get(list[i]).isEmpty() ? list[i] : legendLabelsMap.get(list[i]);
+            String label = legendLabelsMap.get(list[i]) == null || legendLabelsMap.get(list[i]).isEmpty() ? list[i] : legendLabelsMap.get(list[i]);
             LegendItem legendItem = new LegendItem(label, c);
             legendCollection.add(legendItem);
         }

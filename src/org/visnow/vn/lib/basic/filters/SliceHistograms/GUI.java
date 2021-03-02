@@ -77,6 +77,7 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1 = new javax.swing.ButtonGroup();
         buttonGroup2 = new javax.swing.ButtonGroup();
+        buttonGroup3 = new javax.swing.ButtonGroup();
         axisPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         iRadioButton = new javax.swing.JRadioButton();
@@ -86,13 +87,14 @@ public class GUI extends javax.swing.JPanel
         histoRangeUI = new org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI();
         jPanel4 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
-        jRadioButton1 = new javax.swing.JRadioButton();
-        jRadioButton2 = new javax.swing.JRadioButton();
-        jRadioButton3 = new javax.swing.JRadioButton();
+        linButton = new javax.swing.JRadioButton();
+        logButton = new javax.swing.JRadioButton();
+        lowButton = new javax.swing.JRadioButton();
+        upButton = new javax.swing.JRadioButton();
 
         setLayout(new java.awt.GridBagLayout());
 
-        axisPanel.setLayout(new java.awt.GridLayout());
+        axisPanel.setLayout(new java.awt.GridLayout(1, 0));
 
         jLabel1.setText("Axis:"); // NOI18N
         axisPanel.add(jLabel1);
@@ -160,7 +162,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(histoRangeUI, gridBagConstraints);
 
-        jPanel4.setLayout(new java.awt.GridLayout());
+        jPanel4.setLayout(new java.awt.GridLayout(1, 0));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
@@ -168,41 +170,52 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(jPanel4, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.GridLayout(3, 0));
+        jPanel1.setLayout(new java.awt.GridLayout(4, 0));
 
-        buttonGroup2.add(jRadioButton1);
-        jRadioButton1.setSelected(true);
-        jRadioButton1.setText("linear");
-        jRadioButton1.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup2.add(linButton);
+        linButton.setSelected(true);
+        linButton.setText("linear");
+        linButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                jRadioButton1ActionPerformed(evt);
+                linButtonActionPerformed(evt);
             }
         });
-        jPanel1.add(jRadioButton1);
+        jPanel1.add(linButton);
 
-        buttonGroup2.add(jRadioButton2);
-        jRadioButton2.setText("logarithmic");
-        jRadioButton2.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup2.add(logButton);
+        logButton.setText("logarithmic");
+        logButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                jRadioButton2ActionPerformed(evt);
+                logButtonActionPerformed(evt);
             }
         });
-        jPanel1.add(jRadioButton2);
+        jPanel1.add(logButton);
 
-        buttonGroup2.add(jRadioButton3);
-        jRadioButton3.setText("cummulative");
-        jRadioButton3.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup2.add(lowButton);
+        lowButton.setText("<html>cummulative <p>(from lower values)</html>");
+        lowButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                jRadioButton3ActionPerformed(evt);
+                lowButtonActionPerformed(evt);
             }
         });
-        jPanel1.add(jRadioButton3);
+        jPanel1.add(lowButton);
+
+        buttonGroup2.add(upButton);
+        upButton.setText("<html>cummulative <p>(from upper values)</html>");
+        upButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                upButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(upButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -220,6 +233,18 @@ public class GUI extends javax.swing.JPanel
             parameters.set(AXIS, 1);
         if (kRadioButton.isSelected())
             parameters.set(AXIS, 2);
+    }
+
+    private void histoTypeSelected()
+    {
+        if (linButton.isSelected())
+            parameters.set(HISTO_TYPE, LINEAR);
+        if (logButton.isSelected())
+            parameters.set(HISTO_TYPE, LOGARITHMIC);
+        if (lowButton.isSelected())
+            parameters.set(HISTO_TYPE, CUMMULATIVE);
+        if (upButton.isSelected())
+            parameters.set(HISTO_TYPE, BACK_CUMMULATIVE);
     }
 
     private void binSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_binSliderStateChanged
@@ -243,20 +268,25 @@ public class GUI extends javax.swing.JPanel
         axisSelected();
     }//GEN-LAST:event_kRadioButtonActionPerformed
 
-    private void jRadioButton1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jRadioButton1ActionPerformed
-    {//GEN-HEADEREND:event_jRadioButton1ActionPerformed
-        parameters.set(HISTO_TYPE, LINEAR);
-    }//GEN-LAST:event_jRadioButton1ActionPerformed
+    private void linButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_linButtonActionPerformed
+    {//GEN-HEADEREND:event_linButtonActionPerformed
+        histoTypeSelected();
+    }//GEN-LAST:event_linButtonActionPerformed
 
-    private void jRadioButton3ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jRadioButton3ActionPerformed
-    {//GEN-HEADEREND:event_jRadioButton3ActionPerformed
-        parameters.set(HISTO_TYPE, CUMMULATIVE);
-    }//GEN-LAST:event_jRadioButton3ActionPerformed
+    private void lowButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_lowButtonActionPerformed
+    {//GEN-HEADEREND:event_lowButtonActionPerformed
+        histoTypeSelected();
+    }//GEN-LAST:event_lowButtonActionPerformed
 
-    private void jRadioButton2ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jRadioButton2ActionPerformed
-    {//GEN-HEADEREND:event_jRadioButton2ActionPerformed
-        parameters.set(HISTO_TYPE, LOGARITHMIC);
-    }//GEN-LAST:event_jRadioButton2ActionPerformed
+    private void logButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_logButtonActionPerformed
+    {//GEN-HEADEREND:event_logButtonActionPerformed
+        histoTypeSelected();
+    }//GEN-LAST:event_logButtonActionPerformed
+
+    private void upButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_upButtonActionPerformed
+    {//GEN-HEADEREND:event_upButtonActionPerformed
+        histoTypeSelected();
+    }//GEN-LAST:event_upButtonActionPerformed
 
     void updateGUI(ParameterProxy parameters, boolean resetGUIControls)
     {
@@ -271,16 +301,18 @@ public class GUI extends javax.swing.JPanel
     private org.visnow.vn.gui.widgets.EnhancedIntSlider binSlider;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.ButtonGroup buttonGroup2;
+    private javax.swing.ButtonGroup buttonGroup3;
     private org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI histoRangeUI;
     private javax.swing.JRadioButton iRadioButton;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JRadioButton jRadioButton;
-    private javax.swing.JRadioButton jRadioButton1;
-    private javax.swing.JRadioButton jRadioButton2;
-    private javax.swing.JRadioButton jRadioButton3;
     private javax.swing.JRadioButton kRadioButton;
+    private javax.swing.JRadioButton linButton;
+    private javax.swing.JRadioButton logButton;
+    private javax.swing.JRadioButton lowButton;
+    private javax.swing.JRadioButton upButton;
     // End of variables declaration//GEN-END:variables
 
     public void setParameters(Parameters parameters)

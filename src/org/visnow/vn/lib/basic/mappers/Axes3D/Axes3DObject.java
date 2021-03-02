@@ -385,7 +385,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             l.setCapability(LineArray.ALLOW_COUNT_READ);
             l.setCapability(LineArray.ALLOW_FORMAT_READ);
             l.setCapability(LineArray.ALLOW_COORDINATE_READ);
-            OpenLineAttributes la = new OpenLineAttributes(2.0f, LineAttributes.PATTERN_SOLID, true);
+            OpenLineAttributes la = new OpenLineAttributes(params.getLineWidth(), LineAttributes.PATTERN_SOLID, true);
             OpenShape3D tr = new OpenShape3D();
             Appearance ap = new Appearance();
             ap.setLineAttributes(la);
@@ -428,7 +428,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             l1.setCapability(LineArray.ALLOW_COUNT_READ);
             l1.setCapability(LineArray.ALLOW_FORMAT_READ);
             l1.setCapability(LineArray.ALLOW_COORDINATE_READ);
-            OpenLineAttributes la1 = new OpenLineAttributes(1.f, LineAttributes.PATTERN_SOLID, true);
+            OpenLineAttributes la1 = new OpenLineAttributes(.8f * params.getLineWidth(), LineAttributes.PATTERN_SOLID, true);
             OpenShape3D tr1 = new OpenShape3D();
             OpenAppearance ap1 = new OpenAppearance();
             ap1.setLineAttributes(la1);
@@ -555,7 +555,7 @@ public class Axes3DObject extends DataMappedGeometryObject
         l2.setCapability(LineArray.ALLOW_COORDINATE_READ);
         OpenShape3D tr2 = new OpenShape3D();
         OpenAppearance ap2 = new OpenAppearance();
-        OpenLineAttributes la2 = new OpenLineAttributes(1.f, LineAttributes.PATTERN_SOLID, true);
+        OpenLineAttributes la2 = new OpenLineAttributes(.8f * params.getLineWidth(), LineAttributes.PATTERN_SOLID, true);
         ap2.setLineAttributes(la2);
         tr2.setGeometry(l2);
         tr2.setAppearance(ap2);
@@ -654,7 +654,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             l3.setCapability(LineArray.ALLOW_COORDINATE_READ);
             OpenShape3D tr3 = new OpenShape3D();
             OpenAppearance ap3 = new OpenAppearance();
-            OpenLineAttributes la3 = new OpenLineAttributes(1.f, LineAttributes.PATTERN_DOT, true);
+            OpenLineAttributes la3 = new OpenLineAttributes(.6f * params.getLineWidth(), LineAttributes.PATTERN_DOT, true);
             ap3.setLineAttributes(la3);
             tr3.setGeometry(l3);
             tr3.setAppearance(ap3);

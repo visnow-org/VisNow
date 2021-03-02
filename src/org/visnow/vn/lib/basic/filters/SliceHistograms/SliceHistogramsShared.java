@@ -49,7 +49,7 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 
 public class SliceHistogramsShared
 {
-    public static enum HistoType {LINEAR, LOGARITHMIC, CUMMULATIVE};
+    public static enum HistoType {LINEAR, LOGARITHMIC, CUMMULATIVE, BACK_CUMMULATIVE};
 
     static final String AXIS_STRING      = "Axis";
     static final String NBINS_STRING     = "NBins";

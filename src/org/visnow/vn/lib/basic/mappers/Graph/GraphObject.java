@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,13 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Graph;
 
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
-import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.FieldType;
 import org.visnow.jscic.RegularField;
@@ -166,8 +165,22 @@ public class GraphObject extends VisualizationModule
             (x.getType() == FieldType.FIELD_REGULAR && ((RegularField)x).getDimNum() == 1) !=
             (y.getType() == FieldType.FIELD_REGULAR && ((RegularField)y).getDimNum() == 1))
             return false;
-        for (int i = 0; i < x.getNComponents(); i++) {
-            DataArray dX = x.getComponent(i);
+        if (!x.hasCoords() && !y.hasCoords()) {
+            float[][] xAf = ((RegularField)x).getAffine();
+            float[][] yAf = ((RegularField)y).getAffine();
+            int[] dims = ((RegularField)x).getDims();
+            boolean[] xEssential = {false, false, false};
+            boolean[] yEssential = {false, false, false};
+            for (int i = 0; i < dims.length; i++)
+                for (int j = 0; j < 3; j++) {
+                    xEssential[j] |= (xAf[i][j] != 0);
+                    yEssential[j] |= (yAf[i][j] != 0);
+                }
+            for (int i = 0; i < xEssential.length; i++)
+                if (xEssential[i] != yEssential[i])
+                    return false;
+        }
+        for (DataArray dX : x.getComponents()) {
             DataArray dY = y.getComponent(dX.getName());
             if (dY == null || (dY.isNumeric() != dX.isNumeric()))
                 return false;
