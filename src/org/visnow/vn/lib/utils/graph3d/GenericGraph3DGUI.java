@@ -251,7 +251,7 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
             val = (float)(scaleSlider.getMax().floatValue() * valGeomRatio);
         if (val != physScaleField.getValue())
             physScaleField.setValue(val);
-        parameters.set(SCALE, val);
+        parameters.set(SCALE, (float)(val / valGeomRatio));
         scaleSlider.setValue(val / valGeomRatio);
     }//GEN-LAST:event_physScaleFieldActionPerformed
 
