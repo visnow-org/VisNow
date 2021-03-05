@@ -163,7 +163,7 @@ public class GenericGraph3DGUI extends javax.swing.JPanel
         scaleSlider.setMax(10);
         scaleSlider.setMin(.001);
         scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        scaleSlider.setValue(.2);
+        scaleSlider.setValue(.3);
         scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
