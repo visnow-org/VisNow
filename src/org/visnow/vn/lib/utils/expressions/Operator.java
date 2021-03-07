@@ -563,7 +563,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SCPROD("sc_prod",".",                      6,         2,            0,   "scalar product of two vector components")
+    SCPROD("sc_prod",".",                      6,         2,            0,   "<html>scalar product of two vector components, <p>only real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -575,7 +575,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    VPROD ("v_prod", "x",                      6,         2,            0,   "vector product of two vector components")
+    VPROD ("v_prod", "x",                      6,         2,            0,   "<html>vector product of two vector components, <p>only real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -583,15 +583,15 @@ public enum Operator {
                 {
                     return evaluateTwoArgVectorFunction(args, doublePrecision, ignoreUnits, VectorOperationResult.VECTOR,
                                                         (in0, in1)-> { return in0.length == 2 ?
-                                                                              new float[]{in0[0] * in1[1] - in0[1] * in1[0]} :
-                                                                              new float[]{in0[1] * in1[2] - in0[2] * in1[1],
-                                                                                          in0[2] * in1[0] - in0[0] * in1[2],
-                                                                                          in0[0] * in1[1] - in0[1] * in1[0]};},
+                                                                       new float[]{in0[0] * in1[1] - in0[1] * in1[0]} :
+                                                                       new float[]{in0[1] * in1[2] - in0[2] * in1[1],
+                                                                                   in0[2] * in1[0] - in0[0] * in1[2],
+                                                                                   in0[0] * in1[1] - in0[1] * in1[0]};},
                                                         (in0, in1)-> { return in0.length == 2 ?
-                                                                              new double[]{in0[0] * in1[1] - in0[1] * in1[0]} :
-                                                                              new double[]{in0[1] * in1[2] - in0[2] * in1[1],
-                                                                                           in0[2] * in1[0] - in0[0] * in1[2],
-                                                                                           in0[0] * in1[1] - in0[1] * in1[0]};});
+                                                                       new double[]{in0[0] * in1[1] - in0[1] * in1[0]} :
+                                                                       new double[]{in0[1] * in1[2] - in0[2] * in1[1],
+                                                                                    in0[2] * in1[0] - in0[0] * in1[2],
+                                                                                    in0[0] * in1[1] - in0[1] * in1[0]};});
                 }
             },
         //</editor-fold>
@@ -611,7 +611,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MINT   ("tmin",  "<html>min<sub>t</html>", 15,        1,            0,   "<html>for each element computes min of values over time ><p>only scalar, real numeric arguments</html>")
+    MINT   ("tmin",  "<html>min<sub>t</html>", 15,        1,            0,   "<html>for each element computes min of values over time <p>only scalar, real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -1714,7 +1714,7 @@ public enum Operator {
         int vlen = dataArrays[0].getVectorLength();
         if (vlen < 2 || vlen > 3)
             throw new IllegalArgumentException("bad argument vector length");
-        int resVlen = resType == VectorOperationResult.SCALAR ? 1 : vlen;
+        int resVlen = resType == VectorOperationResult.SCALAR ? 1 : vlen == 2 ? 1 : 3;
         boolean unitless = dataArrays[0].isUnitless();
         String  unit     = dataArrays[0].getUnit();
         String  outUnit  = (!ignoreUnits && !unitless) ? UnitUtils.getDerivedUnit(unit) : null;
