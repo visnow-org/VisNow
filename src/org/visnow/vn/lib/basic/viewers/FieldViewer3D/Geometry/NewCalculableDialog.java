@@ -41,6 +41,7 @@
  
 package org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry;
 
+import java.awt.Frame;
 import java.util.ArrayList;
 import javax.swing.AbstractListModel;
 import javax.swing.DefaultComboBoxModel;
@@ -74,9 +75,9 @@ public class NewCalculableDialog extends javax.swing.JDialog
     /**
      * Creates new form NewCalculableDialog
      */
-    public NewCalculableDialog(java.awt.Frame parent, boolean modal)
+    public NewCalculableDialog(boolean modal)
     {
-        super(parent, modal);
+        super((Frame)null, modal);
         initComponents();
         //        setIconImage(new ImageIcon(getClass().getResource( VisNow.getIconPath() )).getImage());
 

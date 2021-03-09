@@ -46,6 +46,13 @@ import org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart.ExtendedChart
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart.ChartData;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import java.awt.event.ContainerAdapter;
+import java.awt.event.ContainerEvent;
+import java.awt.event.ContainerListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -72,6 +79,7 @@ import org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart.ExtendedChart
 import static org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DShared.*;
 import org.visnow.vn.gui.utils.ExtendedMenuItem;
 import org.visnow.vn.gui.utils.RemoveComponentActionListener;
+import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.gui.SimpleOneButtonGUI;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
@@ -85,7 +93,8 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
 {
 
     protected ArrayList<ExtendedChart> charts;
-    protected Viewer1DFrame frame = new Viewer1DFrame();
+    private VisNowFrame frame;
+    private Viewer1DInternalFrame internalFrame;
     private SimpleOneButtonGUI ui = null;
     private boolean dataSetChanged = false;
     private HashMap<String, String> currentConnectedComponents;
@@ -110,14 +119,15 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
             }
         });
 
-        frame.addChartActionListener(new AddChartListener());
-
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
-                ui = new SimpleOneButtonGUI();
+                frame = new VisNowFrame();
+                internalFrame = new Viewer1DInternalFrame(frame);
+                frame.add(internalFrame);
+                frame.setTitle("VisNow Viewer1D");
 
                 ExtendedChartPanel chartPanel = new ExtendedChartPanel();
                 chartPanel.addRemoveChartListener(getInstance());
@@ -126,11 +136,12 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
                 ExtendedChart chart = new ExtendedChart(data, chartPanel);
                 charts.add(chart);
 
-                frame.addChartToDisplay(chartPanel);
-                frame.pack();
-                frame.setTitle("VisNow Viewer1D");
-                frame.setVisible(true);
+                internalFrame.addChartActionListener(new AddChartListener());
+                internalFrame.addChartToDisplay(chartPanel);
+                internalFrame.pack();
+                internalFrame.setVisible(true);
 
+                ui = new SimpleOneButtonGUI();
                 ui.addChangeListener(new ChangeListener()
                 {
                     @Override
@@ -141,6 +152,10 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
                     }
                 });
                 setPanel(ui);
+
+                frame.pack();
+                frame.setVisible(true);
+
             }
 
         });
@@ -150,6 +165,16 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
     private FieldViewer1D getInstance()
     {
         return this;
+    }
+
+    public Viewer1DInternalFrame getInternalFrame()
+    {
+        return this.internalFrame;
+    }
+
+    public VisNowFrame getFrame()
+    {
+        return this.frame;
     }
 
     public static InputEgg[] inputEggs = null;
@@ -316,9 +341,9 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
     @Override
     public void removeComponent(Component comp)
     {
-        int idx = frame.getComponentIndex(comp);
+        int idx = internalFrame.getComponentIndex(comp);
         charts.remove(idx);
-        frame.removeChartFromDisplay((ExtendedChartPanel) comp);
+        internalFrame.removeChartFromDisplay((ExtendedChartPanel) comp);
         showLastComponentManagerContainer();
     }
 
@@ -335,7 +360,7 @@ public class FieldViewer1D extends ModuleCore implements RemoveComponentActionLi
         chart.update();
 
         charts.add(chart);
-        frame.addChartToDisplay(chartPanel);
+        internalFrame.addChartToDisplay(chartPanel);
         showLastComponentManagerContainer();
     }
 

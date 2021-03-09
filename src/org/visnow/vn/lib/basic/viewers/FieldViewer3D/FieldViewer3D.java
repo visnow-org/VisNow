@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.FieldViewer3D;
 
 import java.awt.Frame;
@@ -55,9 +54,11 @@ import org.visnow.vn.engine.core.LinkFace;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.geometries.objects.GeometryObject;
+import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickEvent;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickListener;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.VolumeRenderer;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.Viewer1DInternalFrame;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.ConnectionDescriptor;
@@ -79,7 +80,8 @@ public class FieldViewer3D extends ModuleCore
 {
 
     private static org.apache.log4j.Logger log = org.apache.log4j.Logger.getLogger(FieldViewer3D.class);
-    private FieldDisplay3DFrame display3DFrame = null;
+    private VisNowFrame frame;
+    private FieldDisplay3DInternalFrame internalFrame;
     private VolumeRenderer volRender = null;
     private RegularField currentField = null;
     private GUI ui = null;
@@ -107,7 +109,7 @@ public class FieldViewer3D extends ModuleCore
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                display3DFrame.getDisplay3DPanel().repaint();
+                internalFrame.getDisplay3DPanel().repaint();
             }
         });
 
@@ -125,30 +127,35 @@ public class FieldViewer3D extends ModuleCore
             @Override
             public void run()
             {
-                ui = new GUI();
-                display3DFrame = new FieldDisplay3DFrame();
-                display3DFrame.setTitle("VisNow - field viewer 3D");
-                display3DFrame.setLocation(100, 100);
-                display3DFrame.setDataProvider(dp);
-                display3DFrame.getDisplay3DPanel().addChild(volRender.getOutObject());
-                display3DFrame.setGeometryParams(gparams);
-                display3DFrame.setCalculableParams(cparams);
-                display3DFrame.getDisplay3DPanel().addChild(glypher.getGlyphsObject());
-                geomUI = new GeometryUI(display3DFrame);
+                frame = new VisNowFrame();
+                frame.setTitle("VisNow - field viewer 3D");
+                frame.setLocation(100, 100);
+                internalFrame = new FieldDisplay3DInternalFrame();
+                frame.add(internalFrame);
+                internalFrame.setDataProvider(dp);
+                internalFrame.getDisplay3DPanel().addChild(volRender.getOutObject());
+                internalFrame.setGeometryParams(gparams);
+                internalFrame.setCalculableParams(cparams);
+                internalFrame.getDisplay3DPanel().addChild(glypher.getGlyphsObject());
+
+                geomUI = new GeometryUI(internalFrame);
                 geomUI.setParams(gparams, cparams);
+                geomUI.addChangeListener(internalFrame.getManager());
 
-                geomUI.addChangeListener(display3DFrame.getManager());
-                display3DFrame.addUI(dp.getUI(), "Slices");
-                display3DFrame.addUI(volRender.getVolRenderUI(), "3D View");
-                display3DFrame.addUI(geomUI, "Geometry");
+                internalFrame.addUI(dp.getUI(), "Slices");
+                internalFrame.addUI(volRender.getVolRenderUI(), "3D View");
+                internalFrame.addUI(geomUI, "Geometry");
+                internalFrame.pack();
+                internalFrame.setVisible(true);
 
+                ui = new GUI();
                 ui.addChangeListener(new ChangeListener()
                 {
                     @Override
                     public void stateChanged(ChangeEvent evt)
                     {
-                        display3DFrame.setVisible(true);
-                        display3DFrame.setExtendedState(Frame.NORMAL);
+                        frame.setVisible(true);
+                        frame.setExtendedState(Frame.NORMAL);
                     }
                 });
 
@@ -163,9 +170,21 @@ public class FieldViewer3D extends ModuleCore
                 });
 
                 setPanel(ui);
-                display3DFrame.setVisible(true);
+                
+                frame.setMinimumSize(internalFrame.getMinimumSize());
+                frame.setVisible(true);
             }
         });
+    }
+
+    public FieldDisplay3DInternalFrame getInternalFrame()
+    {
+        return this.internalFrame;
+    }
+
+    public VisNowFrame getFrame()
+    {
+        return this.frame;
     }
 
     @Override
@@ -173,16 +192,17 @@ public class FieldViewer3D extends ModuleCore
     {
         //WTF-MUI: getUI().removeAll();
         ui = null;
-        display3DFrame.getDisplay3DPanel().clearCanvas();
-        if (display3DFrame.getDisplay3DPanel().getControlsFrame() != null) {
-            display3DFrame.getDisplay3DPanel().getControlsFrame().dispose();
+        internalFrame.getDisplay3DPanel().clearCanvas();
+        if (internalFrame.getDisplay3DPanel().getControlsFrame() != null) {
+            internalFrame.getDisplay3DPanel().getControlsFrame().dispose();
         }
-        if (display3DFrame.getDisplay3DPanel().getTransientControlsFrame() != null) {
-            display3DFrame.getDisplay3DPanel().getTransientControlsFrame().dispose();
+        if (internalFrame.getDisplay3DPanel().getTransientControlsFrame() != null) {
+            internalFrame.getDisplay3DPanel().getTransientControlsFrame().dispose();
         }
-        display3DFrame.dispose();
+        frame.dispose();
         volRender = null;
-        display3DFrame = null;
+        internalFrame = null;
+        frame = null;
         dp = null;
     }
 
@@ -200,8 +220,6 @@ public class FieldViewer3D extends ModuleCore
 //                currentField = null;
                 return;
             }
-
-
 
             RegularField inField = ((VNRegularField) getInputFirstValue("inField")).getField();
             if (inField != currentField) {
@@ -241,23 +259,23 @@ public class FieldViewer3D extends ModuleCore
 
             geomUI.setParams(gparams, cparams);
 
-            display3DFrame.setGeometryParams(gparams);
+            internalFrame.setGeometryParams(gparams);
 
             if (inField != null && inField.getDimNum() == 3) {
-                display3DFrame.getDisplay3DPanel().clearAllGeometry();
-                display3DFrame.getDisplay3DPanel().addChild(volRender.getOutObject());
-                display3DFrame.getDisplay3DPanel().addChild(glypher.getGlyphsObject());
+                internalFrame.getDisplay3DPanel().clearAllGeometry();
+                internalFrame.getDisplay3DPanel().addChild(volRender.getOutObject());
+                internalFrame.getDisplay3DPanel().addChild(glypher.getGlyphsObject());
                 Vector ins = getInputValues("inObject");
                 for (Object obj : ins) {
                     if ((VNGeometryObject) obj != null && ((VNGeometryObject) obj).getGeometryObject() != null) {
-                        display3DFrame.getDisplay3DPanel().addChild(((VNGeometryObject) obj).getGeometryObject());
+                        internalFrame.getDisplay3DPanel().addChild(((VNGeometryObject) obj).getGeometryObject());
                     }
                 }
-                display3DFrame.getDisplay3DPanel().repaint();
+                internalFrame.getDisplay3DPanel().repaint();
             }
         }
         IrregularField outPoints = gparams.getPointsGeometryField(gparams.isAddFieldData());
-        if(outPoints != null)
+        if (outPoints != null)
             setOutputValue("outPointsGeometryField", new VNIrregularField(outPoints));
         else
             setOutputValue("outPointsGeometryField", null);
@@ -297,10 +315,10 @@ public class FieldViewer3D extends ModuleCore
         updateFrameName();
     }
 
-    private void updateFrameName() {
-        if(display3DFrame != null)
-            display3DFrame.setTitle("VisNow FieldViewer3D - " +  this.getApplication().getTitle()+ " - " + this.getName());
+    private void updateFrameName()
+    {
+        if (frame != null)
+            frame.setTitle("VisNow FieldViewer3D - " + this.getApplication().getTitle() + " - " + this.getName());
     }
-
 
 }

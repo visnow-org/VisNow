@@ -72,9 +72,9 @@ public class FieldViewer3DManager implements DataProviderListener, GlobalParamsL
     private DataProviderParams dataProviderParams = null;
     private GeometryParams geometryParams = null;
     private CalculableParams calculableParams = null;
-    private FieldDisplay3DFrame frame = null;
+    private FieldDisplay3DInternalFrame frame = null;
 
-    public FieldViewer3DManager(ViewsStorage viewsStorage, DataProvider dataProvider, FieldDisplay3DFrame frame)
+    public FieldViewer3DManager(ViewsStorage viewsStorage, DataProvider dataProvider, FieldDisplay3DInternalFrame frame)
     {
         this.viewsStorage = viewsStorage;
         this.dataProvider = dataProvider;

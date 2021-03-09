@@ -100,7 +100,7 @@ public class ExtendedTable implements DataSeriesChangedListener
         data.updateDisplayedSeries();
         tableGUI.initGUIComponents(data.getSeriesNames());
         tableGUI.update(data.getDisplayedSeries());
-        tableGUI.showChart();
+        tableGUI.showTable();
     }
 
     private void addSeries(String[] names)

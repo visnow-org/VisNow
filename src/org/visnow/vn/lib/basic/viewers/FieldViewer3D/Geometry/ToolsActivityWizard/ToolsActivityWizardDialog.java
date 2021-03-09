@@ -41,6 +41,7 @@
  
 package org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.ToolsActivityWizard;
 
+import java.awt.Frame;
 import java.io.File;
 import java.util.ArrayList;
 import javax.swing.JFileChooser;
@@ -52,7 +53,7 @@ import javax.swing.event.TreeSelectionListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.tree.DefaultTreeSelectionModel;
 import javax.swing.tree.TreePath;
-import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DFrame;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DInternalFrame;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParameter;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculablePoint;
@@ -80,7 +81,7 @@ public class ToolsActivityWizardDialog extends javax.swing.JDialog implements Ge
     private RootEntry root = null;
     private GeometryParams gparams = null;
     private CalculableParams cparams = null;
-    private FieldDisplay3DFrame frame = null;
+    private FieldDisplay3DInternalFrame frame = null;
     private GlobalParams globalParams = null;
     private int currentTool = 0;
 
@@ -98,14 +99,12 @@ public class ToolsActivityWizardDialog extends javax.swing.JDialog implements Ge
     /**
      * Creates new form PointsWizardDialog
      */
-    public ToolsActivityWizardDialog(java.awt.Frame parent, boolean modal)
+    public ToolsActivityWizardDialog(FieldDisplay3DInternalFrame frame, boolean modal)
     {
-        super(parent, modal);
-        if (parent instanceof FieldDisplay3DFrame) {
-            frame = (FieldDisplay3DFrame) parent;
-            globalParams = frame.getParams();
-        }
-
+        super((Frame)null, modal);
+        this.frame = frame;
+        globalParams = frame.getParams();
+       
         initComponents();
         structureTree.getSelectionModel().setSelectionMode(DefaultTreeSelectionModel.SINGLE_TREE_SELECTION);
         structureTree.addTreeSelectionListener(new TreeSelectionListener()

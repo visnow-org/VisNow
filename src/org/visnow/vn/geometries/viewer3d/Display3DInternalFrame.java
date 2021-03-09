@@ -43,10 +43,9 @@ package org.visnow.vn.geometries.viewer3d;
 
 import java.awt.Color;
 import java.io.File;
-import javax.swing.ImageIcon;
 import javax.swing.JColorChooser;
 import javax.swing.JFileChooser;
-import javax.swing.JFrame;
+import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
 import javax.swing.JPopupMenu;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -57,28 +56,29 @@ import org.visnow.vn.system.swing.filechooser.VNFileChooser;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class Display3DFrame extends JFrame
+public class Display3DInternalFrame extends JInternalFrame
 {
 
-    private static final org.apache.log4j.Logger log = org.apache.log4j.Logger.getLogger(Display3DFrame.class);
+    private static final org.apache.log4j.Logger log = org.apache.log4j.Logger.getLogger(Display3DInternalFrame.class);
     protected Display3DPanel displayPanel = new Display3DPanel();
     protected JFileChooser chooser = new JFileChooser();
 
     /**
      * Creates new form Display3DFrame
      */
-    public Display3DFrame()
+    public Display3DInternalFrame()
     {
         chooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getWorkeffectPath()));
         chooser.setAcceptAllFileFilterUsed(false);
         JPopupMenu.setDefaultLightWeightPopupEnabled(false);
 //        log.debug("init frame");
-        initComponents();                
+        initComponents();
+        ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
+        setBorder(null); 
         setBounds(VisNow.getPreferredViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
 //        log.debug("adding displayPanel");
         getContentPane().add(displayPanel, java.awt.BorderLayout.CENTER);
         stereoItem.setEnabled(displayPanel.getStereoAvailable());
-        displayPanel.setParentFrame(this);
         
     }
 
@@ -108,9 +108,7 @@ public class Display3DFrame extends JFrame
         lockMenuItem = new javax.swing.JMenuItem();
         unlockMenuItem = new javax.swing.JMenuItem();
 
-        setTitle("Viewer 3D");
-        setBounds(new java.awt.Rectangle(0, 20, 600, 600));
-        setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());
+        setFrameIcon(null);
 
         jMenu1.setText("File");
 
