@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui;
 
 import static org.apache.commons.math3.util.FastMath.*;
@@ -447,12 +447,12 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
         thresholdRemovableList.setName("thresholdRemovableList"); // NOI18N
         thresholdRemovableList.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 thresholdRemovableListUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         jScrollPane2.setViewportView(thresholdRemovableList);
