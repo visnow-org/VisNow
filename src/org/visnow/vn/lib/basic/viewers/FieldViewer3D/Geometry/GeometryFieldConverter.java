@@ -46,21 +46,19 @@ import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.dataarrays.DataObjectInterface;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.ComplexDataArray;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
-import org.visnow.jscic.dataarrays.DataObjectInterface;
 import org.visnow.jscic.dataarrays.LogicDataArray;
-import org.visnow.jscic.dataarrays.ObjectDataArray;
 import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
-import org.visnow.jlargearrays.ObjectLargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.jscic.Field;
+import org.visnow.jscic.PointField;
 
 /**
  * @author Bartosz Borucki (babor@icm.edu.pl) Warsaw University,
@@ -194,12 +192,14 @@ public class GeometryFieldConverter
         return field;
     }
 
-    public static void field2pac(IrregularField ptsField,
+    public static void field2pac(Field ptsField,
                                  RegularField inField,
                                  ArrayList<PointDescriptor> pointsDescriptors,
                                  ArrayList<ConnectionDescriptor> connectionDescriptors)
     {
-
+        if(!(ptsField instanceof IrregularField) && !(ptsField instanceof PointField))
+            return;
+        
         int nPoints = (int) ptsField.getNNodes();
 
         String[] names = null;
@@ -247,8 +247,11 @@ public class GeometryFieldConverter
             }
         }
 
-        for (int i = 0; i < ptsField.getNCellSets(); i++) {
-            CellSet cs = ptsField.getCellSet(i);
+        if(!(ptsField instanceof IrregularField))
+            return;
+        
+        for (int i = 0; i < ((IrregularField)ptsField).getNCellSets(); i++) {
+            CellSet cs = ((IrregularField)ptsField).getCellSet(i);
             if (cs.getCellArray(CellType.SEGMENT) != null &&
                 cs.getCellArray(CellType.SEGMENT).getNCells() > 0) {
                 CellArray ca = cs.getCellArray(CellType.SEGMENT);

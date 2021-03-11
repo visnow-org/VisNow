@@ -9,10 +9,14 @@
                 <param name="NDIMS" value="3"/>
             </acceptor>
         </input>
-        <input name="inPointsGeometryField" type="org.visnow.vn.lib.types.VNIrregularField" modifiers="TRIGGERING">
+        <input name="inPointsGeometryField" type="org.visnow.vn.lib.types.VNField" modifiers="TRIGGERING">
             <description value="Input for points field"/>
             <acceptor>
+                <param name="IRREGULAR" value="true"/>
                 <param name="CELLS_POINT" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="POINT" value="true"/>
             </acceptor>
         </input>
         <input name="inObject" type="org.visnow.vn.lib.types.VNGeometryObject" modifiers="NORMAL" maxConnections="-1"/>

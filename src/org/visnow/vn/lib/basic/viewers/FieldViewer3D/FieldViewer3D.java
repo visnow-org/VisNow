@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.Vector;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.InputEgg;
@@ -67,6 +68,7 @@ import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.GeometryUI;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.Glypher;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.PointDescriptor;
+import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNRegularField;
@@ -236,8 +238,8 @@ public class FieldViewer3D extends ModuleCore
             }
 
             if (getInputFirstValue("inPointsGeometryField") != null &&
-                ((VNIrregularField) getInputFirstValue("inPointsGeometryField")).getField() != null) {
-                IrregularField inPointsGeometryField = ((VNIrregularField) getInputFirstValue("inPointsGeometryField")).getField();
+                ((VNField) getInputFirstValue("inPointsGeometryField")).getField() != null) {
+                Field inPointsGeometryField = ((VNField) getInputFirstValue("inPointsGeometryField")).getField();
                 ArrayList<PointDescriptor> pointsDescriptors = new ArrayList<PointDescriptor>();
                 ArrayList<ConnectionDescriptor> connectionDescriptors = new ArrayList<ConnectionDescriptor>();
                 GeometryFieldConverter.field2pac(inPointsGeometryField, inField, pointsDescriptors, connectionDescriptors);
