@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
-
+ 
 package org.visnow.vn.gui.components;
 
 import java.text.NumberFormat;
@@ -143,30 +143,4 @@ public class FloatFormattedTextField extends FormattedTextField
             return 0.f;
         }
     }
-
-    private static String formatString(float v)
-    {
-        int n = (int)Math.log10(v);
-        if (n <= -3)
-            return "%8.3e";
-        if (n < 0)
-            return "%"+(4-n)+".4f";
-        else if (n < 3)
-            return "%"+(6+n)+"." + (4-n) + "f";
-        else if (n < 7)
-            return "%"+(2+n)+"." + Math.max(0, Math.min(4, n-4))+ "f";
-        else
-            return "%8.3e";
-    }
-
-    private static String format(float v)
-    {
-        return String.format(formatString(v), v);
-    }
-
-    public void setValue(float v)
-    {
-        setText(format(v));
-    }
-
 }

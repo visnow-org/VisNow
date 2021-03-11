@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
-
+ 
 package org.visnow.vn.geometries.parameters;
 
 import java.awt.Color;
@@ -67,7 +67,6 @@ import org.visnow.vn.geometries.objects.generics.OpenMaterial;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
-import org.visnow.vn.lib.utils.VisNowCallTrace;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -525,6 +524,7 @@ public class RenderingParams
 
     public void setLineThickness(float lineThickness)
     {
+
         boolean detach = detachUserData(lineAppearance.getUserData());
         lineAppearance.getLineAttributes().setLineWidth(lineThickness);
         lineAppearance.getPointAttributes().setPointSize(3 * lineThickness);
@@ -596,9 +596,11 @@ public class RenderingParams
         this.shadingMode = shadingMode;
         switch (shadingMode) {
         case GOURAUD_SHADED:
+//            appearance.getColoringAttributes().setShadeModel(ColoringAttributes.SHADE_GOURAUD);
             appearance.setMaterial(material);
             break;
         case FLAT_SHADED:
+//            appearance.getColoringAttributes().setShadeModel(ColoringAttributes.SHADE_FLAT);
             appearance.setMaterial(material);
             break;
         case UNSHADED:
@@ -616,8 +618,8 @@ public class RenderingParams
                 gui.updateDataValuesFromParams();
             break;
         }
-//        if (parentPresentationParams != null && !silentInheritingStatus)
-//            parentPresentationParams.setRenderingInherited(false);
+        if (parentPresentationParams != null && !silentInheritingStatus)
+            parentPresentationParams.setRenderingInherited(false);
         fireStateChanged(RenderEvent.GEOMETRY);
         if (detach)
             attachUserData(appearance.getUserData());

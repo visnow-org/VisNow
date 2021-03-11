@@ -252,7 +252,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         xPanel.add(jLabel7, gridBagConstraints);
 
-        xLabelDensitySlider.setMaximum(50);
+        xLabelDensitySlider.setMaximum(40);
         xLabelDensitySlider.setValue(6);
         xLabelDensitySlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -329,6 +329,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 7);
         yPanel.add(yGridLabel, gridBagConstraints);
 
@@ -402,7 +403,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         yPanel.add(jLabel9, gridBagConstraints);
 
-        yLabelDensitySlider.setMaximum(50);
+        yLabelDensitySlider.setMaximum(40);
         yLabelDensitySlider.setSnapToTicks(true);
         yLabelDensitySlider.setValue(6);
         yLabelDensitySlider.addChangeListener(new javax.swing.event.ChangeListener()
@@ -479,6 +480,7 @@ public class Axes3DGUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 7);
         zPanel.add(zGridLabel, gridBagConstraints);
 

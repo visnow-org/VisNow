@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,12 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
-
+ 
 package org.visnow.vn.lib.utils.field;
 
 import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.jlargearrays.LargeArray;
-import org.visnow.jlargearrays.LargeArrayType;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
@@ -59,7 +57,7 @@ import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.*;
 public class IndexSliceCodim0 extends IndexSlice
 {
     private final int nDim;
-
+    
     private IndexSliceCodim0(RegularField inField, IndexSliceParams params) throws Exception
     {
         this.inField = inField;
@@ -77,8 +75,8 @@ public class IndexSliceCodim0 extends IndexSlice
         }
         collectData(params.isAdjusting());
     }
-
-
+    
+    
     void computeSlicedData()
     {
         int[] xInDims   = new int[nDim];
@@ -96,18 +94,11 @@ public class IndexSliceCodim0 extends IndexSlice
             xInDims[0] = veclen * inDims[0];
             xOutDims[0] = veclen * outDims[0];
             xlow[0] = veclen * low[0];
-            if (inData[idata].getType() == LargeArrayType.FLOAT)
-                LargeArrayUtils.subarraycopy(inData[idata], xInDims, xlow, outData[idata], xOutDims, dest, xOutDims);
-            else {
-                LargeArray tmp = LargeArrayUtils.create(inData[idata].getType(), outData[idata].length());
-                LargeArrayUtils.subarraycopy(inData[idata], xInDims, xlow, tmp, xOutDims, dest, xOutDims);
-                for (long i = 0; i < tmp.length(); i++)
-                    inData[idata].setFloat(i, tmp.getFloat(i));
-            }
-
+            
+            LargeArrayUtils.subarraycopy(inData[idata], xInDims, xlow, outData[idata], xOutDims, dest, xOutDims);
         }
     }
-
+    
     void addIndexCoords()
     {
         FloatLargeArray indexCoords= new  FloatLargeArray(nDim * nOutNodes);
@@ -123,7 +114,7 @@ public class IndexSliceCodim0 extends IndexSlice
         regularSlice.addComponent(DataArray.create(indexCoords, nDim, INDEX_COORDS));
     }
 
-
+    
     public static RegularField slice(RegularField inField, IndexSliceParams params)
     {
         try {
@@ -133,5 +124,5 @@ public class IndexSliceCodim0 extends IndexSlice
             return null;
         }
     }
-
+    
 }

@@ -186,9 +186,6 @@ public class SliceRegularField
         RegularField outField = new RegularField(outDims);
         sliceUpdate(inField, axis, slice, copyPreferedRanges, outField);
         outField.setCurrentTime(inField.getCurrentTime());
-        String[] coordsUnit = new String[3];
-        System.arraycopy(inField.getCoordsUnits(), 0, coordsUnit, 0, 3);
-        outField.setCoordsUnits(coordsUnit);
         return outField;
     }
     

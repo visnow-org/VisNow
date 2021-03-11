@@ -46,7 +46,6 @@ import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
-import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.KEEP_IF_INSIDE;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
@@ -99,42 +98,6 @@ public class ComponentValue extends ComponentFeature
         this(false, new String[]{}, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, KEEP_IF_INSIDE);
     }
-
-    public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        super(pseudoComponentsAllowed, preferedItemNames,
-              numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull,
-              continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    public ComponentValue(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    public ComponentValue(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-
-    public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-
 
     public void setValue(float value)
     {

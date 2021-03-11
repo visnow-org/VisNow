@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
-
+ 
 package org.visnow.vn.system.swing;
 
 import java.awt.Image;
@@ -93,11 +93,10 @@ public class UIIconLoader
             //return null if icon not found
             if (icon == null)
                 return null;
-            if (icon instanceof ImageIcon) {
-                Image img = ((ImageIcon) icon).getImage();
-                Image newimg = img.getScaledInstance(width, height, java.awt.Image.SCALE_SMOOTH);
-                icon = new ImageIcon(newimg);
-            }
+
+            Image img = ((ImageIcon) icon).getImage();
+            Image newimg = img.getScaledInstance(width, height, java.awt.Image.SCALE_SMOOTH);
+            icon = new ImageIcon(newimg);
             icons.put(cacheKey(iconKey, width, height), icon);
         }
         return icons.get(cacheKey(iconKey, width, height));

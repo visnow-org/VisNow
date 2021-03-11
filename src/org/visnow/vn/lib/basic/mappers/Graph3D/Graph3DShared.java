@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
-
+ 
 package org.visnow.vn.lib.basic.mappers.Graph3D;
 
+import org.visnow.jscic.RegularFieldSchema;
 import org.visnow.vn.engine.core.ParameterName;
-import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 
 /**
  *
@@ -50,20 +50,15 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
  */
 public class Graph3DShared
 {
-    public static final String COMPONENT_STRING =     "component";
-    public static final String SCALE_STRING =         "scale";
-    public static final String ZERO_BASED_STRING =    "zeroBased";
-    public static final String GLOBAL_RANGE_STRING =  "global";
-    public static final String UPDATING_STRING =      "updating";
-    public static final String ADJUSTING_STRING =     "adjusting";
-
-    public static final ParameterName<ComponentFeature> COMPONENT =   new ParameterName<>(COMPONENT_STRING);
-    public static final ParameterName<Float> SCALE =                  new ParameterName<>(SCALE_STRING);
-    public static final ParameterName<Boolean> GLOBAL_RANGE =         new ParameterName<>(GLOBAL_RANGE_STRING);
-    public static final ParameterName<Boolean> ZERO_BASED =           new ParameterName<>(ZERO_BASED_STRING);
-    public static final ParameterName<Boolean> ADJUSTING =            new ParameterName<>(ADJUSTING_STRING);
-    public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);
-
-
+    //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
+    //
+    //Specification:
+    public static final ParameterName<Integer> COMPONENT = new ParameterName<>("Component");
+    public static final ParameterName<float[]> SCALE = new ParameterName<>("Scale");
+    public static final ParameterName<Boolean> Z_FROM_DATA = new ParameterName<>("Z from data");
+    public static final ParameterName<Boolean> ADJUSTING = new ParameterName<>("Adjusting");
+    
+    public static final ParameterName<Boolean> META_FIELD_IS_AFFINE_XYZ = new ParameterName("META is affine XYZ");
+    public static final ParameterName<RegularFieldSchema> META_FIELD_SCHEMA = new ParameterName("META field schema");
 
 }
