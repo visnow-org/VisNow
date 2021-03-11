@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.util.ArrayList;
@@ -102,7 +102,7 @@ public class IrregularFieldGeometry extends FieldGeometry
             geometries.addChild(cSetGeometry);
             addBgrColorListener(cSetGeometry.getBgrColorListener());
         }
-//        for (int iSet = 0; iSet < field.getNCellSets(); iSet++) 
+//        for (int iSet = 0; iSet < field.getNCellSets(); iSet++)
 //           cellSetGeometries.get(iSet).setInData(field, field.getCellSet(iSet));
         if (detach)
             geometry.postattach();
@@ -118,7 +118,7 @@ public class IrregularFieldGeometry extends FieldGeometry
         if (inField == null || (int) inField.getNNodes() < 1)
             return;
         setIgnoreUpdate(true);
-        
+
         presentationParams.setInField(inField);
         if (!presentationParamString.isEmpty())
             presentationParams.restorePassivelyValuesFrom(presentationParamString);
@@ -199,12 +199,12 @@ public class IrregularFieldGeometry extends FieldGeometry
     {
         if (field == null || ignoreUpdate)
             return;
-        boolean detach = geometry.postdetach();
+//        boolean detach = geometry.postdetach();
         coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords();
         for (CellSetGeometry cellSetGeometry : cellSetGeometries)
             cellSetGeometry.updateCoords();
-        if (detach)
-            geometry.postattach();
+//        if (detach)
+//            geometry.postattach();
     }
 
     public void updateTextureCoords()

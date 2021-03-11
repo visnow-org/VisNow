@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.awt.Color;
@@ -69,6 +69,7 @@ import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
+import org.visnow.vn.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -729,7 +730,7 @@ public class CellSetGeometry extends OpenBranchGroup
     {
         if (!force || coords == null)
             return;
-        boolean detach = this.postdetach();
+//        boolean detach = this.postdetach();
         if (triangleArr != null) {
             triangleArr.setCoordRefFloat(coords);
             if ((triangleArr.getVertexFormat() & GeometryArray.NORMALS) != 0) {
@@ -767,8 +768,8 @@ public class CellSetGeometry extends OpenBranchGroup
             edgeArr.setCoordRefFloat(coords);
         if (pointArr != null)
             pointArr.setCoordRefFloat(coords);
-        if (detach)
-            this.postattach();
+//        if (detach)
+//            this.postattach();
     }
 
     protected void updateTextureCoords()
@@ -1000,14 +1001,6 @@ public class CellSetGeometry extends OpenBranchGroup
             triangleCellArray = cellSet.getBoundaryCellArray(CellType.TRIANGLE);
             quadCellArray = cellSet.getBoundaryCellArray(CellType.QUAD);
         }
-
-//        if (segCellArray == null && triangleCellArray == null && quadCellArray == null && pointCellArray == null) {
-//            System.out.println("[CellSetGeometry.updateGeometry()]: boundary cell arrays are empty, " +
-//                    "nothing to visualize (tip: try calling generateExternFaces() on your cell set)");
-//            if (detach)
-//                this.postattach();
-//            return;
-//        }
         outObj2DStruct.removeAllChildren();
         outObj2DStruct.setName("irregular geometry");
 
@@ -1075,6 +1068,7 @@ public class CellSetGeometry extends OpenBranchGroup
                 appearance.setTexture(texture);
             else
                 appearance.setTexture(null);
+//    VisNowCallTrace.trace();
             lineShape.setAppearance(lineAppearance);
             frameShape.setAppearance(lineAppearance);
             pointShape.setAppearance(lineAppearance);
@@ -1123,7 +1117,7 @@ public class CellSetGeometry extends OpenBranchGroup
             structureChanged = false;
         }
         updateCoords();
-        
+
         if (isPicked && params.getPickIndicator() == PresentationParams.BOX_PICK_INDICATOR ||
                        (params.getRenderingParams().getDisplayMode() & RenderingParams.OUTLINE_BOX) != 0) {
             updateExtents();
@@ -1144,7 +1138,7 @@ public class CellSetGeometry extends OpenBranchGroup
                     }
             boxArr.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
             boxArr.setCoordinates(0, boxVerts);
-           
+
             frameShape.addGeometry(boxArr);
         }
         switch (colorMode) {

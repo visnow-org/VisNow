@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.system.main;
 
 import java.awt.*;
@@ -113,7 +113,7 @@ public class VisNow {
     public static java.io.File tmpDir = null;
     public static String tmpDirName = "";
     private static boolean devel = false;
-    
+
     public static File getTmpDir() {
         if (tmpDir == null) {
             try {
@@ -296,7 +296,7 @@ public class VisNow {
             return null;
         }
     }
-    
+
     public static String getBuildNumber()
     {
         try (JarInputStream jarStream = new JarInputStream(new FileInputStream(findJarPath()))) {
@@ -627,7 +627,7 @@ public class VisNow {
      */
     private static void reorderLibraries(String[] libraries) {
         // For now, Nvidia CUDA native libraries should be loaded first, so that
-        // JCuda wrapper natives can load without errors.   
+        // JCuda wrapper natives can load without errors.
         Pattern p = Pattern.compile("cuda-.*");
 
         if (p.matcher(libraries[0]).matches()) {
@@ -672,12 +672,12 @@ public class VisNow {
         this.frameVisible = frameVisible;
         SwingInstancer.swingRunAndWait(new Runnable() {
             @Override
-            public void run() {   
+            public void run() {
                 UIStyle.initStyle();
                 initMemory();
                 jarPath = findJarPath();
                 operatingFolder = findOperatingFolder();
-                
+
                 renderSplashFrame(0.1f, "Loading native libraries...");
                 loadNativeLibraries();
                 renderSplashFrame(0.3f, "Initializing Java3D...");
@@ -697,7 +697,7 @@ public class VisNow {
                 LOGGER.debug(getDeviceResolution());
                 mainFrame.setBounds(getPreferredMainWindowBounds(getDeviceResolution()));
 
-                // Automatic application creation when started with a .vna filename as a parameter 
+                // Automatic application creation when started with a .vna filename as a parameter
                 boolean applicationLoaded = false;
                 if (args.length != 0) {
                     for (String arg : args) {
@@ -715,7 +715,7 @@ public class VisNow {
                     mainFrame.getApplicationsPanel().addApplication(app);
                     if (args.length != 0) {
                         for (String arg : args) {
-                            // Initializing with the default reader when called with a .vnf or .vns filename as a parameter            
+                            // Initializing with the default reader when called with a .vnf or .vns filename as a parameter
                             if (arg.endsWith(".vnf") || arg.endsWith(".VNF") || arg.endsWith(".vns") || arg.endsWith(".VNS")) {
                                 //TODO: WARNING: this will be causing problems with thread lockup, ModuleAdder should be used instead of addModuleByName - problem how to set parameter after module instanced?
                                 app.addModuleByName("VisNow field reader",
@@ -944,6 +944,11 @@ public class VisNow {
     private final static SplashScreen splash = SplashScreen.getSplashScreen();
 
     public static void main(final String[] args) {
+//        try {
+//            UIManager.setLookAndFeel(new NapkinLookAndFeel());
+//        } catch (Exception ex) {
+//            System.out.println("no napkinlaf");
+//        }
         EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
@@ -1265,7 +1270,7 @@ public class VisNow {
     public static String getIcon512Path() {
         return "/org/visnow/vn/gui/icons/vn.png";
     }
-    
+
     //<editor-fold defaultstate="collapsed" desc=" **SPLASH** ">
     static final int SPLASH_PROGRESS_BAR_X_POSITION = 212;
     static final int SPLASH_PROGRESS_BAR_Y_POSITION = 158;
@@ -1292,8 +1297,8 @@ public class VisNow {
             if (!splash.isVisible()) {
                 return;
             }
-            Font font = g.getFont();  
-            
+            Font font = g.getFont();
+
             g.setFont(SPLASH_FONT);
             Rectangle bounds = splash.getBounds();
             FontMetrics fm = g.getFontMetrics(SPLASH_FONT);
@@ -1307,23 +1312,23 @@ public class VisNow {
                        textWidth+10,
                        textHeight+10);
             g.setPaintMode();
-             
+
              //draw progress bar
             int progressBarWidth = SPLASH_PROGRESS_BAR_WIDTH;
             if(progress < 1.0f)
                 progressBarWidth = (int) (SPLASH_PROGRESS_BAR_WIDTH * progress);
             g.setColor(SPLASH_PROGRESS_BAR_COLOR);
             g.fillRect(SPLASH_PROGRESS_BAR_X_POSITION,
-                    SPLASH_PROGRESS_BAR_Y_POSITION, 
+                    SPLASH_PROGRESS_BAR_Y_POSITION,
                     progressBarWidth,
                     SPLASH_PROGRESS_BAR_HEIGHT);
-            
+
             //draw load text
             g.setColor(Color.BLACK);
-            g.drawString(text, 
-                    SPLASH_TEXT_X_POSITION, 
-                    SPLASH_TEXT_Y_POSITION+textHeight);           
- 
+            g.drawString(text,
+                    SPLASH_TEXT_X_POSITION,
+                    SPLASH_TEXT_Y_POSITION+textHeight);
+
             //draw version text
             String v = "";
             if(getVersionNumber() != null)
@@ -1332,12 +1337,12 @@ public class VisNow {
             int vHeight = (int) Math.ceil(rect.getHeight());
             int vWidth = (int) Math.ceil(rect.getWidth());
             g.setColor(Color.BLACK);
-            g.drawString(v, 
-                    SPLASH_VERSION_TEXT_X_POSITION-vWidth/2, 
+            g.drawString(v,
+                    SPLASH_VERSION_TEXT_X_POSITION-vWidth/2,
                     SPLASH_VERSION_TEXT_Y_POSITION+vHeight);
-   
+
             splash.update();
-            
+
             g.setFont(font);
         } catch (IllegalStateException ex) {
         }
@@ -1417,9 +1422,9 @@ public class VisNow {
      * @return The device (device ordinal) available for computation. If there is no such device, -1 is returned.
      */
     public static int getCudaDevice() {
-        
+
         final int NO_DEVICE = -1;
-        // CUDA is supported only on Windows and Linux. 
+        // CUDA is supported only on Windows and Linux.
         if(!(getOsType() == OsType.OS_WINDOWS || getOsType() == OsType.OS_LINUX)) {
             return NO_DEVICE;
         }
