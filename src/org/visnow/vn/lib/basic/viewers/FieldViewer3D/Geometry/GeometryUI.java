@@ -50,7 +50,7 @@ import javax.swing.JOptionPane;
 import javax.swing.event.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.visnow.jscic.RegularField;
-import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DFrame;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DInternalFrame;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.PointsWizard.PointsWizardDialog;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.ToolsActivityWizard.ToolsActivityWizardDialog;
 import org.visnow.vn.system.main.VisNow;
@@ -69,7 +69,7 @@ public class GeometryUI extends javax.swing.JPanel implements ListSelectionListe
     protected ConnectionDescriptorTableModel modelConn;
     private JFileChooser fileChooser = new JFileChooser();
     private FileNameExtensionFilter geometryFileNameExtensionFilter = new FileNameExtensionFilter("PAC files (*.pac)", "pac", "PAC");
-    private FieldDisplay3DFrame frame = null;
+    private FieldDisplay3DInternalFrame frame = null;
     private PointsWizardDialog wizard = null;
     private ToolsActivityWizardDialog wizard2 = null;
     private CalculableParams cparams = null;
@@ -84,7 +84,7 @@ public class GeometryUI extends javax.swing.JPanel implements ListSelectionListe
         this(null);
     }
 
-    public GeometryUI(FieldDisplay3DFrame frame)
+    public GeometryUI(FieldDisplay3DInternalFrame frame)
     {
         initComponents();
         fileChooser.setFileFilter(geometryFileNameExtensionFilter);
@@ -1307,7 +1307,7 @@ public class GeometryUI extends javax.swing.JPanel implements ListSelectionListe
     }//GEN-LAST:event_paintCalculableValues2DCBActionPerformed
 
     private void addCalculableButonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addCalculableButonActionPerformed
-        final NewCalculableDialog dlg = new NewCalculableDialog(this.frame, true);
+        final NewCalculableDialog dlg = new NewCalculableDialog(true);
         dlg.setGeometryParams(params);
         dlg.setVisible(true);
         if (dlg.getResult() == NewCalculableDialog.Result.ACCEPT) {

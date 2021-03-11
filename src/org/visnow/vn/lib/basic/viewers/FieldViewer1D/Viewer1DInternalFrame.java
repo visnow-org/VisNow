@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.FieldViewer1D;
 
 import java.awt.Component;
@@ -49,9 +48,9 @@ import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.Icon;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -64,7 +63,7 @@ import org.visnow.vn.gui.utils.NodeIcon;
  *
  * @author norkap
  */
-public class Viewer1DFrame extends JFrame
+public class Viewer1DInternalFrame extends JInternalFrame
 {
 
     private final JMenuBar menuBar;
@@ -73,14 +72,15 @@ public class Viewer1DFrame extends JFrame
     private final JScrollPane scrollPane;
     private final JPanel mainPanel;
 
-    public Viewer1DFrame()
+    public Viewer1DInternalFrame(JFrame parent)
     {
         setLayout(new GridBagLayout());
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(810, 200));
         setPreferredSize(new Dimension(810, 400));
-        setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());
-        
+        ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
+        setBorder(null);
+
         menuBar = new JMenuBar();
         JMenu menu = new JMenu("File");
 
@@ -93,7 +93,11 @@ public class Viewer1DFrame extends JFrame
             @Override
             public void actionPerformed(ActionEvent e)
             {
-                dispose();
+                if (parent != null) {
+                    parent.dispose();
+                } else {
+                    dispose();
+                }
             }
         });
 
@@ -113,12 +117,11 @@ public class Viewer1DFrame extends JFrame
         gridBC.weighty = 1;
         gridBC.fill = GridBagConstraints.BOTH;
         add(scrollPane, gridBC);
-        
-        
-        addChartButton = new JButton("Add Chart"); 
+
+        addChartButton = new JButton("Add Chart");
         Icon icon = new IconUIResource(new NodeIcon('+'));
         addChartButton.setIcon(icon);
-        
+
         gridBC = new GridBagConstraints();
         gridBC.gridy = 2;
         gridBC.weightx = 1;

@@ -44,17 +44,16 @@ package org.visnow.vn.lib.basic.viewers.Viewer3D;
 import java.awt.Frame;
 import java.util.Vector;
 import javax.swing.JFrame;
-import org.visnow.jscic.RegularField;
 import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.LinkFace;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.OutputEgg;
-import org.visnow.vn.geometries.viewer3d.Display3DFrame;
+import org.visnow.vn.geometries.viewer3d.Display3DInternalFrame;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel;
+import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.types.VNGeometryObject;
-import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
@@ -68,11 +67,12 @@ public class Viewer3D extends ModuleCore
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private static org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(Viewer3D.class);
-    protected Display3DFrame window = null;
-    protected Display3DPanel displayPanel = null;
-    protected Display3DControlsPanel controlsPanel = null;
-    protected GUI ui = null;
-    protected boolean showFrameOnActive = true;
+    private VisNowFrame frame;
+    private Display3DInternalFrame internalFrame = null;
+    private Display3DPanel displayPanel = null;
+    private Display3DControlsPanel controlsPanel = null;
+    private GUI ui = null;
+    private boolean showFrameOnActive = true;
 
     /**
      * Creates a new instance of Viewer3D
@@ -82,15 +82,22 @@ public class Viewer3D extends ModuleCore
         SwingInstancer.swingRunAndWait(() -> {
             ui = new GUI();
             ui.setViewerModule(Viewer3D.this);
-            window = new Display3DFrame();
-            window.setTitle("Viewer3D");
-            displayPanel = window.getDisplayPanel();
+            setPanel(ui);
+            
+            frame = new VisNowFrame();
+            frame.setTitle("Viewer3D");
+            frame.setLocation(100, 100);
+            internalFrame = new Display3DInternalFrame();
+            frame.add(internalFrame);
+            displayPanel = internalFrame.getDisplayPanel();
             controlsPanel = new Display3DControlsPanel(displayPanel);
             ui.setControlsPanel(controlsPanel);
             displayPanel.setControlsFrame(null);
             displayPanel.setControlsPanel(controlsPanel);
-            window.setVisible(true);
-            setPanel(ui);
+            internalFrame.setVisible(true);
+            
+            frame.setSize(internalFrame.getSize());
+            frame.setVisible(true);
         });
     }
 
@@ -109,8 +116,8 @@ public class Viewer3D extends ModuleCore
 
     void showWindow()
     {
-        window.setVisible(true);
-        window.setExtendedState(Frame.NORMAL);
+        frame.setVisible(true);
+        frame.setExtendedState(Frame.NORMAL);
     }
 
     void setTransientControlsFrame(JFrame transientControlsFrame)
@@ -121,20 +128,21 @@ public class Viewer3D extends ModuleCore
     @Override
     public void onDelete()
     {
-        window.getDisplayPanel().clearAllGeometry();
-        window.getDisplayPanel().clearCanvas();
-        if (window.getDisplayPanel().getControlsFrame() != null) {
-            window.getDisplayPanel().getControlsFrame().dispose();
+        internalFrame.getDisplayPanel().clearAllGeometry();
+        internalFrame.getDisplayPanel().clearCanvas();
+        if (internalFrame.getDisplayPanel().getControlsFrame() != null) {
+            internalFrame.getDisplayPanel().getControlsFrame().dispose();
         }
-        if (window.getDisplayPanel().getTransientControlsFrame() != null) {
-            window.getDisplayPanel().getTransientControlsFrame().dispose();
+        if (internalFrame.getDisplayPanel().getTransientControlsFrame() != null) {
+            internalFrame.getDisplayPanel().getTransientControlsFrame().dispose();
         }
         if (ui.getDetachedFrame() != null) {
             ui.getDetachedFrame().dispose();
         }
-        window.removeAll();
-        window.dispose();
-        window = null;
+        internalFrame.removeAll();
+        frame.dispose();
+        internalFrame = null;
+        frame = null;
         displayPanel = null;
         controlsPanel = null;
         ui = null;
@@ -159,31 +167,36 @@ public class Viewer3D extends ModuleCore
     @Override
     public void onActive()
     {
-        window.getDisplayPanel().setPostRenderSilent(true);
+        internalFrame.getDisplayPanel().setPostRenderSilent(true);
 
-        if (!window.isVisible() && !controlsPanel.isFullScreen() && showFrameOnActive)
-            window.setVisible(true);
+        if (!internalFrame.isVisible() && !controlsPanel.isFullScreen() && showFrameOnActive)
+            internalFrame.setVisible(true);
 
-        window.getDisplayPanel().clearAllGeometry();
+        internalFrame.getDisplayPanel().clearAllGeometry();
         Vector ins = getInputValues("inObject");
         for (Object obj : ins)
             if ((VNGeometryObject) obj != null &&
                 ((VNGeometryObject) obj).getGeometryObject() != null)
-                window.getDisplayPanel().addChild(
+                internalFrame.getDisplayPanel().addChild(
                     ((VNGeometryObject) obj).getGeometryObject());
 
-        window.getDisplayPanel().setPostRenderSilent(false);
-        //if(window.getDisplayPanel().isStoringFrames())
-        if (window.getDisplayPanel().isWaitingForExternalTrigger())
-            window.getDisplayPanel().forceRender();
+        internalFrame.getDisplayPanel().setPostRenderSilent(false);
+        //if(internalFrame.getDisplayPanel().isStoringFrames())
+        if (internalFrame.getDisplayPanel().isWaitingForExternalTrigger())
+            internalFrame.getDisplayPanel().forceRender();
         //window.repaint();
-        window.getDisplayPanel().kick();
+        internalFrame.getDisplayPanel().kick();
         
     }
 
-    public Display3DFrame getWindow()
+    public Display3DInternalFrame getInternalFrame()
     {
-        return window;
+        return internalFrame;
+    }
+    
+    public VisNowFrame getFrame()
+    {
+        return frame;
     }
 
     public Display3DPanel getDisplayPanel()
@@ -208,8 +221,8 @@ public class Viewer3D extends ModuleCore
         if (displayPanel != null)
             displayPanel.setName(getName());
 
-        if (window != null)
-            window.setTitle("VisNow Viewer3D - " + this.getApplication().getTitle() + " - " + this.getName());
+        if (frame != null)
+            frame.setTitle("VisNow Viewer3D - " + this.getApplication().getTitle() + " - " + this.getName());
     }
 
 }

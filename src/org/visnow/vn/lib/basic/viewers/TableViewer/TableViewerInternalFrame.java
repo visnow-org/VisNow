@@ -53,6 +53,7 @@ import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -63,31 +64,32 @@ import org.visnow.vn.gui.utils.NodeIcon;
 
 /**
  * The main frame of TableViewer.
- * 
+ *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  * @author norkap
  */
-public class TableViewerFrame extends JFrame
+public class TableViewerInternalFrame extends JInternalFrame
 {
 
     private final JMenuBar menuBar;
-    private final JMenuItem addChartMenuItem;
-    private final JButton addChartButton;
+    private final JMenuItem addTableMenuItem;
+    private final JButton addTableButton;
     private final JScrollPane scrollPane;
     private final JPanel mainPanel;
 
-    public TableViewerFrame()
+    public TableViewerInternalFrame(JFrame parent)
     {
         setLayout(new GridBagLayout());
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(810, 200));
         setPreferredSize(new Dimension(810, 400));
-        setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());
-        
+        ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
+        setBorder(null);
+
         menuBar = new JMenuBar();
         JMenu menu = new JMenu("File");
 
-        addChartMenuItem = new JMenuItem("Add Table");
+        addTableMenuItem = new JMenuItem("Add Table");
 
         JMenuItem menuItem3 = new JMenuItem("Exit");
         menuItem3.addActionListener(new ActionListener()
@@ -96,11 +98,15 @@ public class TableViewerFrame extends JFrame
             @Override
             public void actionPerformed(ActionEvent e)
             {
-                dispose();
+                if (parent != null) {
+                    parent.dispose();
+                } else {
+                    dispose();
+                }
             }
         });
 
-        menu.add(addChartMenuItem);
+        menu.add(addTableMenuItem);
         menu.addSeparator();
         menu.add(menuItem3);
         menuBar.add(menu);
@@ -116,18 +122,17 @@ public class TableViewerFrame extends JFrame
         gridBC.weighty = 1;
         gridBC.fill = GridBagConstraints.BOTH;
         add(scrollPane, gridBC);
-        
-        
-        addChartButton = new JButton("Add Table"); 
+
+        addTableButton = new JButton("Add Table");
         Icon icon = new IconUIResource(new NodeIcon('+'));
-        addChartButton.setIcon(icon);
-        
+        addTableButton.setIcon(icon);
+
         gridBC = new GridBagConstraints();
         gridBC.gridy = 2;
         gridBC.weightx = 1;
         gridBC.weighty = 0;
         gridBC.fill = GridBagConstraints.HORIZONTAL;
-        add(addChartButton, gridBC);
+        add(addTableButton, gridBC);
     }
 
     public int getComponentIndex(Component comp)
@@ -148,33 +153,33 @@ public class TableViewerFrame extends JFrame
         return null;
     }
 
-    public void addTableToDisplay(ExtendedTablePanel chart)
+    public void addTableToDisplay(ExtendedTablePanel table)
     {
         GridBagConstraints gridBC = new GridBagConstraints();
         gridBC.weightx = 1;
         gridBC.weighty = 1;
         gridBC.fill = GridBagConstraints.BOTH;
         gridBC.gridx = 0;
-        mainPanel.add(chart, gridBC);
+        mainPanel.add(table, gridBC);
         Dimension dims = getMinimumSize();
         mainPanel.setMinimumSize(new Dimension(800, dims.height + 200));
 
         validate();
     }
 
-    public void removeTableFromDisplay(ExtendedTablePanel chart)
+    public void removeTableFromDisplay(ExtendedTablePanel table)
     {
-        mainPanel.remove(chart);
+        mainPanel.remove(table);
         Dimension minDims = getMinimumSize();
         mainPanel.setMinimumSize(new Dimension(800, minDims.height - 200));
         validate();
         repaint();
     }
 
-    public void addTableActionListener(ActionListener addChartAL)
+    public void addTableActionListener(ActionListener addTableAL)
     {
-        addChartMenuItem.addActionListener(addChartAL);
-        addChartButton.addActionListener(addChartAL);
+        addTableMenuItem.addActionListener(addTableAL);
+        addTableButton.addActionListener(addTableAL);
     }
 
 }

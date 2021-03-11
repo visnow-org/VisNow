@@ -69,7 +69,7 @@ public class Display2DPanel extends javax.swing.JPanel
 {
 
     protected Color bgColor = Color.BLACK;
-    private Display2DFrame parentFrame = null;
+    private Display2DInternalFrame parentFrame = null;
     private TransformedGeometryObject2D root0 = new TransformedGeometryObject2D(new GeometryObject2D("root0"));
     protected TransformedGeometryObject2D root = new TransformedGeometryObject2D(new GeometryObject2D("display")
     {
@@ -548,12 +548,12 @@ public class Display2DPanel extends javax.swing.JPanel
         updateTree();
     }
 
-    public Display2DFrame getParentFrame()
+    public Display2DInternalFrame getParentFrame()
     {
         return parentFrame;
     }
 
-    public void setParentFrame(Display2DFrame parentFrame)
+    public void setParentFrame(Display2DInternalFrame parentFrame)
     {
         this.parentFrame = parentFrame;
     }

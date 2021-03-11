@@ -48,7 +48,7 @@ import java.util.Map;
 import org.jogamp.java3d.Bounds;
 import org.jogamp.java3d.PhysicalEnvironment;
 import javax.swing.JOptionPane;
-import org.visnow.vn.geometries.viewer3d.Display3DFrame;
+import org.visnow.vn.geometries.viewer3d.Display3DInternalFrame;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PointerChangeListener;
 import org.visnow.vn.lib.basic.viewers.HapticViewer3D.model.devices.DeviceName;
 import org.visnow.vn.lib.basic.viewers.HapticViewer3D.model.devices.DeviceType;
@@ -73,7 +73,7 @@ public class ViewerDeviceManager
 {
 
     protected HapticViewer3D viewer;
-    protected Display3DFrame window = null;
+    protected Display3DInternalFrame window = null;
     protected PhysicalEnvironment physEnv;
     /**
      * Devices owned (used) by the HapticViewer3D connected with this ViewerDeviceManager.
@@ -100,10 +100,10 @@ public class ViewerDeviceManager
      * Adds physical environment to the Display3DFrame object. It saves a reference to this
      * Display3DFrame object for future use.
      * <p/>
-     * @param window Display3DFrame used by the <code>viewer</code>. Passed in a separate method
+     * @param window Display3DInternalFrame used by the <code>viewer</code>. Passed in a separate method
      *               because it's constructed in a swingRun() asynchronous method.
      */
-    void initialize(Display3DFrame window)
+    void initialize(Display3DInternalFrame window)
     {
         this.window = window;
 

@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Map;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JTree;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -99,7 +100,8 @@ public class ApplicationFrame extends javax.swing.JFrame {
                     newModule(s, mappers.get(s));
                 }
             });
-            mappersMenu.add(mI);   
+            mappersMenu.add(mI);  
+            workTree = new JTree();
             workTree.setModel(workTreeModel);
         }
         moduleTree.addTreeSelectionListener(new TreeSelectionListener() {
@@ -289,8 +291,7 @@ public class ApplicationFrame extends javax.swing.JFrame {
                 Viewer3D viewer = ((Viewer3D) frame.addModule("viewer 3D", 
                             "org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D"));
                 viewer.setShowFrameOnActive(false);
-                viewer.getWindow().setVisible(false);
-                viewer.setShowFrameOnActive(false);
+                viewer.getFrame().setVisible(false);
                 frame.getDisplayPanel().add(viewer.getDisplayPanel());
                 frame.setVisible(true);
             }

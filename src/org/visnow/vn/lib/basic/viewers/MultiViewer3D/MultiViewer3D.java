@@ -51,6 +51,7 @@ import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel;
+import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.system.main.VisNow;
@@ -66,10 +67,11 @@ public class MultiViewer3D extends ModuleCore
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private static org.apache.log4j.Logger log = org.apache.log4j.Logger.getLogger(MultiViewer3D.class);
-    protected MultiviewFrame window = null;
-    protected Display3DPanel displayPanel = null;
-    protected Display3DControlsPanel controlsPanel = null;
-    protected GUI ui = null;
+    private VisNowFrame frame;
+    private MultiviewInternalFrame internalFrame = null;
+    private Display3DPanel displayPanel = null;
+    private Display3DControlsPanel controlsPanel = null;
+    private GUI ui = null;
 
     /**
      * Creates a new instance of Viewer3D
@@ -80,20 +82,37 @@ public class MultiViewer3D extends ModuleCore
         {
             public void run()
             {
+                frame = new VisNowFrame();
+                frame.setTitle("VisNow OrthoViewer3D");
+                frame.setLocation(100, 100);
+                internalFrame = new MultiviewInternalFrame();
+                frame.add(internalFrame);
+ 
                 ui = new GUI();
                 ui.setViewerModule(MultiViewer3D.this);
-                window = new MultiviewFrame();
-                window.setTitle("VisNow OrthoViewer3D");
-                window.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
-                //            displayPanel = window.getDisplayPanel();
+                internalFrame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
+                //            displayPanel = internalFrame.getDisplayPanel();
                 //            controlsPanel = new Display3DControlsPanel(displayPanel);
                 //            ui.setControlsPanel(controlsPanel);
                 //            displayPanel.setControlsFrame(null);
                 //            displayPanel.setControlsPanel(controlsPanel);
-                window.setVisible(true);
+                internalFrame.setVisible(true);
+                
+                frame.setSize(internalFrame.getSize());
+                frame.setVisible(true);
             }
         });
         setPanel(ui);
+    }
+    
+    public MultiviewInternalFrame getInternalFrame()
+    {
+        return this.internalFrame;
+    }
+
+    public VisNowFrame getFrame()
+    {
+        return this.frame;
     }
 
     @Override
@@ -104,8 +123,8 @@ public class MultiViewer3D extends ModuleCore
 
     void showWindow()
     {
-        window.setVisible(true);
-        window.setExtendedState(Frame.NORMAL);
+        frame.setVisible(true);
+        frame.setExtendedState(Frame.NORMAL);
     }
 
     void setTransientControlsFrame(JFrame transientControlsFrame)
@@ -116,7 +135,7 @@ public class MultiViewer3D extends ModuleCore
     @Override
     public void onDelete()
     {
-        window.dispose();
+        frame.dispose();
     }
 
     @Override
@@ -135,23 +154,23 @@ public class MultiViewer3D extends ModuleCore
     public void onActive()
     {
 
-        //      window.getDisplayPanel().setPostRenderSilent(true);
-        if (!window.isVisible())
-            window.setVisible(true);
-        window.getUniBuilder().getScene().clearAllGeometry();
+        //      internalFrame.getDisplayPanel().setPostRenderSilent(true);
+        if (!frame.isVisible())
+            frame.setVisible(true);
+        internalFrame.getUniBuilder().getScene().clearAllGeometry();
         Vector ins = getInputValues("inObject");
         for (Object obj : ins)
             if ((VNGeometryObject) obj != null) {
                 GeometryObject geomObj = ((VNGeometryObject) obj).getGeometryObject();
                 if (geomObj != null) {
                     geomObj.detach();
-                    window.getUniBuilder().getScene().addGeomObject(geomObj);
+                    internalFrame.getUniBuilder().getScene().addGeomObject(geomObj);
                 }
             }
-        //      window.getDisplayPanel().setPostRenderSilent(false);
-        //      //if(window.getDisplayPanel().isStoringFrames())
-        //      if(window.getDisplayPanel().isWaitingForExternalTrigger())
-        //          window.getDisplayPanel().forceRender();
+        //      internalFrame.getDisplayPanel().setPostRenderSilent(false);
+        //      //if(internalFrame.getDisplayPanel().isStoringFrames())
+        //      if(internalFrame.getDisplayPanel().isWaitingForExternalTrigger())
+        //          internalFrame.getDisplayPanel().forceRender();
 
         //window.repaint();
     }
@@ -170,8 +189,8 @@ public class MultiViewer3D extends ModuleCore
 
     private void updateFrameName()
     {
-        if (window != null)
-            window.setTitle("VisNow OrthoViewer3D - " + this.getApplication().getTitle() + " - " + this.getName());
+        if (frame != null)
+            frame.setTitle("VisNow OrthoViewer3D - " + this.getApplication().getTitle() + " - " + this.getName());
     }
 
 }

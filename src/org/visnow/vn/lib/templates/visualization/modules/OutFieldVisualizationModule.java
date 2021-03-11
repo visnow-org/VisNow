@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.templates.visualization.modules;
 
 import org.apache.log4j.Logger;
@@ -149,7 +149,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     {
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
-        if (outField == null)
+        fieldGeometry = null;
+        if (outField == null || outField.getNNodes() > 100000000)
         {
             SwingInstancer.swingRunLater(new Runnable()
             {
