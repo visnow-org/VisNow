@@ -78,11 +78,11 @@ public class AddMargins extends OutFieldVisualizationModule
     protected RegularField inField = null;
     private int runQueue = 0;
     
-    private static SSLSocketFactory factory = null;
-    private static SSLSocket socket = null;
-    private static ObjectOutputStream os = null;
-    private static ObjectInputStream is = null;
-    private static boolean valuesSetFlag = false;
+    public static SSLSocketFactory factory = null;
+    public static SSLSocket socket = null;
+    public static ObjectOutputStream os = null;
+    public static ObjectInputStream is = null;
+    public static boolean connected = false;
     
     public AddMargins()
     {
@@ -126,36 +126,26 @@ public class AddMargins extends OutFieldVisualizationModule
     
     private RegularField remotePadFieldPOC(final RegularField inField, final int[] selectedComponents, final long[][] paddingSize, final PaddingType paddingType, final boolean reflectVectors){
         try{
-            if(!valuesSetFlag){
-                factory = (SSLSocketFactory)SSLSocketFactory.getDefault();
-                socket = (SSLSocket)factory.createSocket("127.0.0.1", 9998);
-                socket.startHandshake();
-                System.out.println("After handshake. Outputing");
-                os = new ObjectOutputStream(socket.getOutputStream());
+            if(connected){
+            
+                System.out.println("Writing objects");
+                os.writeObject(inField);
+                os.writeObject(selectedComponents);
+                os.writeObject(paddingSize);
+                os.writeObject(paddingType);
+                os.writeObject(reflectVectors);
+
                 os.flush();
-                System.out.println("Inputting");
-                is = new ObjectInputStream(socket.getInputStream());
-                valuesSetFlag = true;
-            }
-            
-            System.out.println("Writing objects");
-            os.writeObject(inField);
-            os.writeObject(selectedComponents);
-            os.writeObject(paddingSize);
-            os.writeObject(paddingType);
-            os.writeObject(reflectVectors);
 
-            os.flush();
+                RegularField response = null;
+                if((response = (RegularField)is.readObject()) != null){
+                    System.out.println("Response received");
+                }
 
-            RegularField response = null;
-            if((response = (RegularField)is.readObject()) != null){
-                System.out.println("Response received");
+                return response;
             }
-            
-            socket.close();
-            return response;
-        }
-        catch(Exception e){
+            else return null;
+        }catch(Exception e){
             return null;
         }
     }

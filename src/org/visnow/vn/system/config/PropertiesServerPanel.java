@@ -42,7 +42,11 @@
 package org.visnow.vn.system.config;
 
 import java.awt.Rectangle;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.Hashtable;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import org.apache.log4j.Logger;
@@ -54,6 +58,8 @@ import org.visnow.vn.datamaps.ColorMapManager;
 import org.visnow.vn.datamaps.widgets.ColorMapCellRenderer;
 import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
 import org.visnow.vn.system.main.VisNow;
+import java.awt.Color;
+import static org.visnow.vn.lib.basic.filters.AddMargins.AddMargins.*;
 
 /**
  *
@@ -79,59 +85,9 @@ public class PropertiesServerPanel extends javax.swing.JPanel
 
     public void init()
     {
-//        JLabel lowEndLabel = new JLabel("low end");
-//        lowEndLabel.setFont(performanceSlider.getFont());
-//        labels.put(0, lowEndLabel);
-//        JLabel stdLabel = new JLabel("standard");
-//        stdLabel.setFont(performanceSlider.getFont());
-//        labels.put(2, stdLabel);
-//        JLabel xtrLabel = new JLabel("extreme");
-//        xtrLabel.setFont(performanceSlider.getFont());
-//        labels.put(4, xtrLabel);
-//        performanceSlider.setLabelTable(labels);
-//        autoconnectViewerCB.setSelected(VisNow.get().getMainConfig().isAutoconnectViewer());
-//
-//        startupViewer2DCB.setSelected(VisNow.get().getMainConfig().isStartupViewer2D());
-//        startupViewer3DCB.setSelected(VisNow.get().getMainConfig().isStartupViewer3D());
-//        startupFieldViewer3DCB.setSelected(VisNow.get().getMainConfig().isStartupFieldViewer3D());
-//        startupOrthoViewer3DCB.setSelected(VisNow.get().getMainConfig().isStartupOrthoViewer3D());
-//        autoconnectOrthoViewer3DCB.setEnabled(startupOrthoViewer3DCB.isSelected());
-//        
         serverURLTextField.setText(VisNow.get().getMainConfig().getDefaultApplicationsPath());
         String tmp = VisNow.get().getMainConfig().getUsableApplicationsPathType();
-//        if (tmp.equalsIgnoreCase("last")) {
-//            useAppDirCB.setSelectedItem("last");
-//        } else if (tmp.equalsIgnoreCase("home")) {
-//            useAppDirCB.setSelectedItem("home");
-//        } else if (tmp.equalsIgnoreCase("default")) {
-//            useAppDirCB.setSelectedItem("default");
-//        }
-
-        connectionPortTextField.setText(VisNow.get().getMainConfig().getDefaultDataPath());
         tmp = VisNow.get().getMainConfig().getUsableDataPathType();
-//        if (tmp.equalsIgnoreCase("last")) {
-//            useDatDirCB.setSelectedItem("last");
-//        } else if (tmp.equalsIgnoreCase("home")) {
-//            useDatDirCB.setSelectedItem("home");
-//        } else if (tmp.equalsIgnoreCase("default")) {
-//            useDatDirCB.setSelectedItem("default");
-//        }
-//        infCombo.setSelectedIndex(VisNow.get().getMainConfig().getInfAction());
-//        nanCombo.setSelectedIndex(VisNow.get().getMainConfig().getNaNAction());
-//        int nThreads = VisNow.availableProcessors();
-//        if (nThreads >= Runtime.getRuntime().availableProcessors()) {
-//            allThreadsRB.setSelected(true);
-//            threadsSP.setEnabled(false);
-//            threadsSP.setValue(nThreads);
-//        } else {
-//            limitedThreadsRB.setSelected(true);
-//            threadsSP.setEnabled(true);
-//            threadsSP.setValue(nThreads);
-//        }
-//        comboBoxRenderer = new ColorMapCellRenderer();
-//        colorMapCombo.setRenderer(comboBoxRenderer);
-//        colorMapCombo.setModel(ColorMapManager.getInstance().getColorMap1DListModel());
-//        colorMapCombo.setSelectedIndex(VisNow.get().getMainConfig().getDefaultColorMap());
 
         preferredMainWindowPosition = VisNow.get().getMainConfig().getMainWindowBounds();
         if (preferredMainWindowPosition == null) preferredMainWindowPosition = "";
@@ -140,15 +96,22 @@ public class PropertiesServerPanel extends javax.swing.JPanel
 
         mainWindowSizeBG.clearSelection();
         viewer3DWindowSizeBG.clearSelection();
-//        mainWindowAutoButton.setSelected(preferredMainWindowPosition.equals(""));
-//        mainWindowCurrentButton.setSelected(preferredMainWindowPosition.equals(getMainWindowBounds()));
-//        viewer3DWindowAutoButton.setSelected(preferredViewer3DWindowPosition.equals(""));
-//        viewer3DWindowCurrentButton.setSelected(preferredViewer3DWindowPosition.equals(getViewer3DBounds()));
-//        
-//        surfaceOffsetTF.setText(""+VisNow.get().getMainConfig().getRenderingSurfaceOffset());
-//        outlineBox.setSelected(VisNow.get().getMainConfig().isDefaultOutline());
     }
-
+    
+    private void connect() throws Exception {
+        factory = (SSLSocketFactory)SSLSocketFactory.getDefault();
+        String serverURL = serverURLTextField.getText(); // TODO check if it is URL
+        int port = (int)portSpinner.getValue();
+        socket = (SSLSocket)factory.createSocket(serverURL, port);
+        socket.startHandshake();
+        System.out.println("After handshake. Outputing");
+        os = new ObjectOutputStream(socket.getOutputStream());
+        os.flush();
+        System.out.println("Inputting");
+        is = new ObjectInputStream(socket.getInputStream());
+    }
+    
+    
     /**
      * This method is called from within the constructor to initialize the form. WARNING: Do NOT
      * modify this code. The content of this method is always regenerated by the Form Editor.
@@ -169,16 +132,16 @@ public class PropertiesServerPanel extends javax.swing.JPanel
         serverURLLabel = new javax.swing.JLabel();
         serverURLTextField = new javax.swing.JTextField();
         connectionPortLabel = new javax.swing.JLabel();
-        connectionPortTextField = new javax.swing.JTextField();
+        portSpinner = new javax.swing.JSpinner();
         connectionPanel = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
+        connectionStatusLabel = new javax.swing.JLabel();
+        connectButton = new javax.swing.JButton();
+        disconnectButton = new javax.swing.JButton();
         testConnectionButton = new javax.swing.JButton();
 
         setLayout(new java.awt.GridBagLayout());
 
-        certificatePanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Startup viewers"));
+        certificatePanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Certificate properties"));
         certificatePanel.setName("certificatePanel"); // NOI18N
         certificatePanel.setLayout(new java.awt.GridBagLayout());
 
@@ -206,7 +169,7 @@ public class PropertiesServerPanel extends javax.swing.JPanel
         gridBagConstraints.gridy = 0;
         add(certificatePanel, gridBagConstraints);
 
-        serverURLPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("File choosers"));
+        serverURLPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Connection properties"));
         serverURLPanel.setToolTipText("");
         serverURLPanel.setName("serverURLPanel"); // NOI18N
         serverURLPanel.setLayout(new java.awt.GridBagLayout());
@@ -222,6 +185,11 @@ public class PropertiesServerPanel extends javax.swing.JPanel
         serverURLPanel.add(serverURLLabel, gridBagConstraints);
 
         serverURLTextField.setName("serverURLTextField"); // NOI18N
+        serverURLTextField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                serverURLTextFieldActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -237,22 +205,16 @@ public class PropertiesServerPanel extends javax.swing.JPanel
         connectionPortLabel.setName("connectionPortLabel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 10, 0, 0);
         serverURLPanel.add(connectionPortLabel, gridBagConstraints);
 
-        connectionPortTextField.setName("connectionPortTextField"); // NOI18N
+        portSpinner.setName("portSpinner"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
-        serverURLPanel.add(connectionPortTextField, gridBagConstraints);
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
+        serverURLPanel.add(portSpinner, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -263,37 +225,43 @@ public class PropertiesServerPanel extends javax.swing.JPanel
         add(serverURLPanel, gridBagConstraints);
         serverURLPanel.getAccessibleContext().setAccessibleName("Connection properties");
 
-        connectionPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Window position on startup"));
+        connectionPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Connection status"));
         connectionPanel.setName("connectionPanel"); // NOI18N
         connectionPanel.setLayout(new java.awt.GridBagLayout());
 
-        jLabel1.setText("No connection");
-        jLabel1.setName("jLabel1"); // NOI18N
-        connectionPanel.add(jLabel1, new java.awt.GridBagConstraints());
+        connectionStatusLabel.setText("No connection");
+        connectionStatusLabel.setName("connectionStatusLabel"); // NOI18N
+        connectionPanel.add(connectionStatusLabel, new java.awt.GridBagConstraints());
 
-        jButton1.setText("Connect");
-        jButton1.setName("jButton1"); // NOI18N
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
+        connectButton.setText("Connect");
+        connectButton.setName("connectButton"); // NOI18N
+        connectButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
+                connectButtonActionPerformed(evt);
             }
         });
-        connectionPanel.add(jButton1, new java.awt.GridBagConstraints());
+        connectionPanel.add(connectButton, new java.awt.GridBagConstraints());
 
-        jButton2.setText("Disconnect");
-        jButton2.setName("jButton2"); // NOI18N
-        connectionPanel.add(jButton2, new java.awt.GridBagConstraints());
+        disconnectButton.setText("Disconnect");
+        disconnectButton.setName("disconnectButton"); // NOI18N
+        connectionPanel.add(disconnectButton, new java.awt.GridBagConstraints());
 
         testConnectionButton.setText("Test connection");
         testConnectionButton.setName("testConnectionButton"); // NOI18N
+        testConnectionButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                testConnectionButtonActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
         connectionPanel.add(testConnectionButton, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
         add(connectionPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -301,9 +269,33 @@ public class PropertiesServerPanel extends javax.swing.JPanel
         // TODO add your handling code here:
     }//GEN-LAST:event_chooseCertificateFileButtonActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void connectButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_connectButtonActionPerformed
+        try{
+            connect();
+            connected = true;
+        }
+        catch(Exception e){
+            connected = false;
+            connectionStatusLabel.setForeground(Color.RED);
+            connectionStatusLabel.setText("Error! "+e.getMessage());
+        }
+    }//GEN-LAST:event_connectButtonActionPerformed
+
+    private void serverURLTextFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_serverURLTextFieldActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_serverURLTextFieldActionPerformed
+
+    private void testConnectionButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_testConnectionButtonActionPerformed
+        try{
+            connect();
+            connectionStatusLabel.setForeground(Color.GREEN);
+            connectionStatusLabel.setText("Test passed");
+        }
+        catch(Exception e){
+            connectionStatusLabel.setForeground(Color.RED);
+            connectionStatusLabel.setText("Test error! "+e.getMessage());
+        }
+    }//GEN-LAST:event_testConnectionButtonActionPerformed
 
     private String getMainWindowBounds()
     {
@@ -331,13 +323,13 @@ public class PropertiesServerPanel extends javax.swing.JPanel
     private javax.swing.JLabel certificateFileNameLabel;
     private javax.swing.JPanel certificatePanel;
     private javax.swing.JButton chooseCertificateFileButton;
+    private javax.swing.JButton connectButton;
     private javax.swing.JPanel connectionPanel;
     private javax.swing.JLabel connectionPortLabel;
-    private javax.swing.JTextField connectionPortTextField;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel connectionStatusLabel;
+    private javax.swing.JButton disconnectButton;
     private javax.swing.ButtonGroup mainWindowSizeBG;
+    private javax.swing.JSpinner portSpinner;
     private javax.swing.JLabel serverURLLabel;
     private javax.swing.JPanel serverURLPanel;
     private javax.swing.JTextField serverURLTextField;
@@ -346,36 +338,8 @@ public class PropertiesServerPanel extends javax.swing.JPanel
     // End of variables declaration//GEN-END:variables
     public void apply()
     {
-
-//        VisNow.get().getMainConfig().setStartupViewer2D(startupViewer2DCB.isSelected());
-//        VisNow.get().getMainConfig().setStartupViewer3D(startupViewer3DCB.isSelected());
-//        VisNow.get().getMainConfig().setStartupFieldViewer3D(startupFieldViewer3DCB.isSelected());
-//        VisNow.get().getMainConfig().setAutoconnectViewer(autoconnectViewerCB.isSelected());
-//        VisNow.get().getMainConfig().setStartupOrthoViewer3D(startupOrthoViewer3DCB.isSelected());
-//        VisNow.get().getMainConfig().setAutoconnectOrthoViewer3D(autoconnectOrthoViewer3DCB.isSelected());
         VisNow.get().getMainConfig().setDefaultApplicationsPath(serverURLTextField.getText());
-//        VisNow.get().getMainConfig().setUsableApplicationsPathType((String) useAppDirCB.getSelectedItem());
         VisNow.get().getMainConfig().setDefaultDataPath(connectionPortTextField.getText());
-//        VisNow.get().getMainConfig().setUsableDataPathType((String) useDatDirCB.getSelectedItem());
-//        VisNow.get().getMainConfig().setColorAdjustingLimit(1 << 4 * performanceSlider.getValue() + 13);
-//        VisNow.get().getMainConfig().setInfAction(infCombo.getSelectedIndex());
-//        VisNow.get().getMainConfig().setNaNAction(nanCombo.getSelectedIndex());
-//        VisNow.get().getMainConfig().setDefaultLengthUnit((String) lengthUnitCombo.getSelectedItem());
-//        VisNow.get().getMainConfig().setDefaultTimeUnit((String) timeUnitCombo.getSelectedItem());
-//        VisNow.get().getMainConfig().setDefaultVelocityUnit((String) velocityUnitCombo.getSelectedItem());
-//        VisNow.get().getMainConfig().setNAvailableThreads(allThreadsRB.isSelected()
-//                ? Runtime.getRuntime().availableProcessors()
-//                : (Integer) threadsSP.getValue());
-//        VisNow.get().getMainConfig().setPerformance(performanceSlider.getValue());
-//        VisNow.get().getMainConfig().setDefaultColorMap(colorMapCombo.getSelectedIndex());
-//        VisNow.get().getMainConfig().setRenderingSurfaceOffset(Integer.parseInt(surfaceOffsetTF.getText()));
-//
-//        if (mainWindowAutoButton.isSelected()) VisNow.get().getMainConfig().setMainWindowBounds("");
-//        else if (mainWindowCurrentButton.isSelected()) VisNow.get().getMainConfig().setMainWindowBounds(getMainWindowBounds());
-//        if (viewer3DWindowAutoButton.isSelected()) VisNow.get().getMainConfig().setViewer3DWindowBounds("");
-//        else if (viewer3DWindowCurrentButton.isSelected() && getViewer3DBounds() != null) VisNow.get().getMainConfig().setViewer3DWindowBounds(getViewer3DBounds());
-//        VisNow.get().getMainConfig().setOutlineDefault(outlineBox.isSelected());
         VisNow.get().getMainConfig().saveConfig();
-
     }
 }

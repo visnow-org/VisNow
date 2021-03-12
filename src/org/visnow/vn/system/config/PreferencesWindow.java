@@ -56,6 +56,7 @@ public class PreferencesWindow extends javax.swing.JFrame
     private PreferencesRecentPanel recent = new PreferencesRecentPanel();
     private PropertiesEditorPanel properties = new PropertiesEditorPanel();
     private PreferencesPluginsPanel plugins = new PreferencesPluginsPanel();
+    private PropertiesServerPanel serverPanel = new PropertiesServerPanel();
 
     /**
      * Creates new form PreferencesWindow
@@ -71,6 +72,8 @@ public class PreferencesWindow extends javax.swing.JFrame
         //tabs.add(folders, "Favorite folders");
         //tabs.add(recent, "Recent");
         tabs.add(plugins, "Plugins");
+        tabs.add(serverPanel, "Server");
+
 
         pack();
     }
