@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,15 +38,17 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Isosurface;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.visnow.jscic.FieldSchema;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.gui.widgets.RunButton;
 import static org.visnow.vn.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
+import org.visnow.vn.lib.gui.ComponentBasedUI.array.ComponentValuesArray;
 
 /**
  *
@@ -54,48 +56,38 @@ import static org.visnow.vn.gui.widgets.RunButton.RunState.RUN_DYNAMICALLY;
  */
 public class IsosurfaceShared
 {
-    //Specification:
-    //0 <= integer < META_COMPONENT_NAMES.length
-    static final ParameterName<Integer> SELECTED_COMPONENT = new ParameterName("Selected component");
-    //non empty array of float within [META_MINMAX_RANGES[s0][0] .. META_MINMAX_RANGES[s0][1]], s0 = SELECTED_COMPONENT    
-    static final ParameterName<float[]> THRESHOLDS = new ParameterName("Threshold values");
-    //integer >= 0
-    static final ParameterName<Integer> SMOOTHING_STEP_COUNT = new ParameterName("Number of steps for mesh smoothing");
-    static final ParameterName<Boolean> UNCERTAINTY_COMPONENT_PRESENT = new ParameterName("Uncertainty component generation");
-    static final ParameterName<Boolean> CELLSET_SEPARATION = new ParameterName("Isosurfaces as separate cell sets");
-    //float within [META_TIME_RANGES[s0][0] .. META_TIME_RANGES[s0][1]], s0 = SELECTED_COMPONENT
-    static final ParameterName<Float> TIME_FRAME = new ParameterName("Selected time frame");
+    public static final String THRESHOLDS_STRING           = "Thresholds";
+    public static final String SMOOTHING_STEP_COUNT_STRING = "mesh smoothing steps";
+    public static final String COMPUTE_UNCERTAINTY_STRING  = "Uncertainty component generation";
+    public static final String CELLSET_SEPARATION_STRING   = "Isosurfaces as separate cell sets";
+    public static final String TIME_STRING                 = "Selected time";
+    public static final String RUNNING_MESSAGE_STRING      = "Running message";
+    public static final String INFIELD_SCHEMA_STRING       = "infield schema";
+    public static final String INFIELD_TIME_RANGE_STRING   = "infield time range";
 
-    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
 
-    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)    
-    //not empty array of Strings
-    static final ParameterName<String[]> META_COMPONENT_NAMES = new ParameterName("META component names");
-    //not empty array of double[2]
-    //length == META_COMPONENT_NAMES.length
-    static final ParameterName<double[][]> META_MINMAX_RANGES = new ParameterName("META component preferredPhysMin / preferredPhysMin ranges");
-    //not empty array of float[2]
-    //length == META_COMPONENT_NAMES.length
-    static final ParameterName<float[][]> META_TIME_RANGES = new ParameterName("META component time ranges");
-    static final ParameterName<Boolean> META_IS_REGULAR = new ParameterName("META is regular field");
+    static final ParameterName<ComponentValuesArray> THRESHOLDS    = new ParameterName<>(THRESHOLDS_STRING);
+    static final ParameterName<Integer> SMOOTHING_STEP_COUNT       = new ParameterName<>(SMOOTHING_STEP_COUNT_STRING);
+    static final ParameterName<Boolean> COMPUTE_UNCERTAINTY        = new ParameterName<>(COMPUTE_UNCERTAINTY_STRING);
+    static final ParameterName<Boolean> CELLSET_SEPARATION         = new ParameterName<>(CELLSET_SEPARATION_STRING);
+    static final ParameterName<Float> TIME                         = new ParameterName<>(TIME_STRING);
+    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>(RUNNING_MESSAGE_STRING);
+    static final ParameterName<FieldSchema> META_INFIELD_SCHEMA    = new ParameterName<>(INFIELD_SCHEMA_STRING);
+    static final ParameterName<float[]> META_TIME_RANGE            = new ParameterName<>(INFIELD_TIME_RANGE_STRING);
 
     public static List<Parameter> createDefaultParametersAsList()
     {
         return new ArrayList<Parameter>()
         {
             {
-                add(new Parameter<>(SELECTED_COMPONENT, 0));
-                add(new Parameter<>(THRESHOLDS, new float[]{127}));
+                add(new Parameter<>(THRESHOLDS, new ComponentValuesArray()));
                 add(new Parameter<>(SMOOTHING_STEP_COUNT, 0));
-                add(new Parameter<>(UNCERTAINTY_COMPONENT_PRESENT, false));
+                add(new Parameter<>(COMPUTE_UNCERTAINTY, false));
                 add(new Parameter<>(CELLSET_SEPARATION, false));
-                add(new Parameter<>(TIME_FRAME, 0f));
+                add(new Parameter<>(TIME, 0f));
                 add(new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY));
-
-                add(new Parameter<>(META_COMPONENT_NAMES, new String[]{"------"}));
-                add(new Parameter<>(META_MINMAX_RANGES, new double[][]{new double[]{0, 1}}));
-                add(new Parameter<>(META_TIME_RANGES, new float[][]{new float[]{0, 0}}));
-                add(new Parameter<>(META_IS_REGULAR, true));
+                add(new Parameter<>(META_INFIELD_SCHEMA, null));
+                add(new Parameter<>(META_TIME_RANGE, new float[]{0, 0}));
             }
         };
     }

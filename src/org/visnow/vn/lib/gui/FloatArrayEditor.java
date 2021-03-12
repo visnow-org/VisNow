@@ -501,7 +501,6 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
                                               Float.parseFloat(minLogRangeField.getText()),
                                               Float.parseFloat(maxLogRangeField.getText()),
                                               eqSpacedLogRangeToggle.isSelected(), true);
-//            LOGGER.debug(Arrays.toString(thresholds));
             setThresholds();
         } catch (NumberFormatException e) {
         }
@@ -550,8 +549,6 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
     private void thresholdRemovableListUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_thresholdRemovableListUserChangeAction
     {//GEN-HEADEREND:event_thresholdRemovableListUserChangeAction
         int[] removedIndices = (int[]) evt.getEventData();
-//on delete selected
-
         float[] newThresholds = new float[thresholds.length - removedIndices.length];
         int removedIndex = 0;
         for (int i = 0, j = 0; i < thresholds.length; i++)
@@ -594,10 +591,6 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
         for (float threshold : thresholds) uniqueThresholds.add(threshold);
         thresholds = NumberUtils.unbox(uniqueThresholds.toArray(new Float[0]));
         Arrays.sort(thresholds);
-
-//        LOGGER.debug(Arrays.toString(thresholds));
-//        LOGGER.debug(Arrays.toString(EngineeringFormattingUtils.formatInContext(thresholds)));
-
         thresholdRemovableList.setListData(EngineeringFormattingUtils.formatInContext(thresholds));
         fireStateChanged();
     }

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Isosurface;
 
 import org.visnow.vn.lib.utils.isosurface.IrregularFieldIsosurface;
@@ -48,12 +48,12 @@ import org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface;
 import java.util.Arrays;
 import java.util.List;
 import org.apache.log4j.Logger;
-import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jscic.FieldSchema;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
@@ -72,6 +72,8 @@ import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.field.MergeIrregularField;
+import org.visnow.vn.lib.utils.field.MergeTimesteps;
+import static org.visnow.vn.lib.utils.field.MergeTimesteps.*;
 import org.visnow.vn.lib.utils.field.SmoothTriangulation;
 
 /**
@@ -81,11 +83,11 @@ import org.visnow.vn.lib.utils.field.SmoothTriangulation;
  */
 public class Isosurface extends OutFieldVisualizationModule
 {
-    
+
     class SliceRemap implements org.visnow.vn.lib.utils.isosurface.SliceRemap
     {
         @Override
-        public void remap(float[] slice, float val) 
+        public void remap(float[] slice, float val)
         {
             for (int i = 0; i < slice.length; i++) {
                 slice[i] -= val;
@@ -93,9 +95,9 @@ public class Isosurface extends OutFieldVisualizationModule
                     slice[i] += .001f;
             }
         }
-        
+
     }
-    
+
     private static final Logger LOGGER = Logger.getLogger(Isosurface.class);
     /**
      *
@@ -175,13 +177,13 @@ public class Isosurface extends OutFieldVisualizationModule
         @Override
         public void floatValueChanged(FloatValueModificationEvent e)
         {
-            setProgress((stateStatus + e.getVal()) / parameters.get(THRESHOLDS).length);
+            setProgress((stateStatus + e.getVal()) / parameters.get(THRESHOLDS).getValues().length);
         }
     };
 
     /**
      * Updates module state.
-     * 
+     *
      * @param parameterProxy ParameterProxy object
      * @param updateRenderingParams true if rendering parameters should be updated
      */
@@ -189,27 +191,21 @@ public class Isosurface extends OutFieldVisualizationModule
     {
         ParameterProxy p = parameterProxy;
         float dataCurrentTime = 0;
-        if (inField.isTimeDependant() && p.get(TIME_FRAME) != inField.getCurrentTime()) {
-            dataCurrentTime = inField.getCurrentTime();
-            inField.setCurrentTime(p.get(TIME_FRAME));
-        }
         IrregularField tmpField = null;
-        float[] thresholds = p.get(THRESHOLDS);
-        DataArraySchema componentSchema = inField.getComponent(p.get(META_COMPONENT_NAMES)[p.get(SELECTED_COMPONENT)]).getSchema();
-
+        float[] thresholds = p.get(THRESHOLDS).getValues();
         int[] up = p.get(CropUIShared.HIGH);
         for (int j = 0; j < up.length; j++) up[j]++;
 
         IsosurfaceEngineParams engineParams
-                = new IsosurfaceEngineParams(p.get(SELECTED_COMPONENT), p.get(DownsizeUIShared.DOWNSIZE),
+                = new IsosurfaceEngineParams(p.get(THRESHOLDS).getComponentIndex(), p.get(DownsizeUIShared.DOWNSIZE),
                                              p.get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
-                                             p.get(UNCERTAINTY_COMPONENT_PRESENT), p.get(CELLSET_SEPARATION), p.get(TIME_FRAME));
+                                             p.get(COMPUTE_UNCERTAINTY), p.get(CELLSET_SEPARATION), p.get(TIME));
 
         stateStatus = 0;
         for (int i = 0; i < thresholds.length; i++, stateStatus++) {
 
             IrregularField currentField
-                    = isosurfaceEngine.makeIsosurface(engineParams, (float) componentSchema.dataPhysToRaw(p.get(THRESHOLDS)[i]));
+                    = isosurfaceEngine.makeIsosurface(engineParams, p.get(THRESHOLDS).getValues()[i]);
             if (currentField != null)
                 tmpField = MergeIrregularField.merge(tmpField, currentField, i, p.get(CELLSET_SEPARATION));
         }
@@ -234,8 +230,8 @@ public class Isosurface extends OutFieldVisualizationModule
             outIrregularField.setName(inField.getName());
             prepareOutputGeometry();
             irregularFieldGeometry.getColormapLegend(0).
-                                   setThrTable(parameters.get(THRESHOLDS), 
-                                               inField.getComponent(parameters.get(SELECTED_COMPONENT)).getName());
+                                   setThrTable(parameters.get(THRESHOLDS).getPhysicalValues(),
+                                               parameters.get(THRESHOLDS).getComponentName());
             if (updateRenderingParams) {
                 renderingParams.setDisplayMode(RenderingParams.SURFACE);
             }
@@ -250,35 +246,19 @@ public class Isosurface extends OutFieldVisualizationModule
     {
         parameters.setParameterActive(false);
 
-        if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) parameters.set(RUNNING_MESSAGE, NO_RUN);
+        if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE)
+            parameters.set(RUNNING_MESSAGE, NO_RUN);
 
-        String previousComponentName = parameters.get(META_COMPONENT_NAMES)[parameters.get(SELECTED_COMPONENT)];
-
-        DataContainer.ComponentSimpleView componentView = inField.getComponentSimpleView(false, false);
-        parameters.set(META_COMPONENT_NAMES, componentView.componentNames);
-        parameters.set(META_MINMAX_RANGES, componentView.preferredPhysMinMaxRanges);
-        parameters.set(META_TIME_RANGES, componentView.timeRanges);
-
-        //validate/smart selected component
-        //(find component with the same name) assuming there are no two compoenents with the same name        
-        int newComponentIndex = Arrays.asList(componentView.componentNames).indexOf(previousComponentName);
-        boolean newComponent = newComponentIndex == -1;
-        newComponentIndex = Math.max(0, newComponentIndex);
-        parameters.set(SELECTED_COMPONENT, newComponentIndex);
-
+        parameters.set(META_INFIELD_SCHEMA, (FieldSchema)inField.getSchema());
+        float[] mergedTimeSteps =
+                mergedTimeSteps(inField, new String[] {"coords",
+                                                       "mask",
+                                                       parameters.get(THRESHOLDS).getComponentName()});
+        parameters.set(META_TIME_RANGE, new float[]{mergedTimeSteps[0],
+                                                    mergedTimeSteps[mergedTimeSteps.length -1]});
         //validate/smart thresholds
-        double[] minMax = componentView.preferredPhysMinMaxRanges[newComponentIndex];
-        float[] thresholds = parameters.get(THRESHOLDS);
-        //set valid single threshold if needed
-        if (resetFully || newComponent)
-            thresholds = new float[]{(float) (minMax[1] + minMax[0]) / 2};
-        else //otherwise thresholds need to be validated against current components (may be same name but different dims and data)
-            for (int i = 0; i < thresholds.length; i++)
-                thresholds[i] = (float) Math.min(minMax[1], Math.max(thresholds[i], minMax[0]));
-        parameters.set(THRESHOLDS, thresholds);
 
         boolean isRegular = inField instanceof RegularField;
-        parameters.set(META_IS_REGULAR, isRegular);
 
         if (isRegular) {
             //validate/smart crop
@@ -327,23 +307,23 @@ public class Isosurface extends OutFieldVisualizationModule
                     inField instanceof IrregularField && newInField instanceof RegularField ||
                     inField instanceof RegularField && newInField instanceof IrregularField);
             boolean isNewIrregularField = !isFromVNA() &&
-                    inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;  
+                    inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;
             boolean isDifferentRegularDims = !isFromVNA() &&
                     inField != null && inField instanceof RegularField && newInField instanceof RegularField &&
                     !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
             inField = newInField;
 
-            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b", 
+            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b",
                                        isNewField, isNonCompatibleField, isNewIrregularField, isDifferentRegularDims));
-            
-            //2. validate params             
+
+            //2. validate params
             Parameters p;
             synchronized (parameters) {
                 validateParamsAndSetSmart(isNonCompatibleField || isNewIrregularField, isDifferentRegularDims);
                 //2b. clone param (local read-only copy)
                 p = parameters.getReadOnlyClone();
             }
-            //3. update gui 
+            //3. update gui
             //TODO: switch to ParameterProxy
             notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
 
