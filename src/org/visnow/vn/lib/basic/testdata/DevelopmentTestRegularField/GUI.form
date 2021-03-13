@@ -151,7 +151,7 @@
                   </Border>
                 </Property>
                 <Property name="max" type="int" value="50000"/>
-                <Property name="min" type="int" value="2"/>
+                <Property name="min" type="int" value="1"/>
                 <Property name="val" type="int" value="40"/>
               </Properties>
               <Events>
@@ -171,7 +171,7 @@
                   </Border>
                 </Property>
                 <Property name="max" type="int" value="50000"/>
-                <Property name="min" type="int" value="2"/>
+                <Property name="min" type="int" value="1"/>
                 <Property name="val" type="int" value="70"/>
               </Properties>
               <Events>
@@ -191,7 +191,7 @@
                   </Border>
                 </Property>
                 <Property name="max" type="int" value="50000"/>
-                <Property name="min" type="int" value="2"/>
+                <Property name="min" type="int" value="1"/>
                 <Property name="val" type="int" value="35"/>
               </Properties>
               <Events>
