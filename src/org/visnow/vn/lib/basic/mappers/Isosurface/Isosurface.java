@@ -51,13 +51,11 @@ import org.apache.log4j.Logger;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.FieldSchema;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.parameters.RenderingParams;
@@ -72,7 +70,6 @@ import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.field.MergeIrregularField;
-import org.visnow.vn.lib.utils.field.MergeTimesteps;
 import static org.visnow.vn.lib.utils.field.MergeTimesteps.*;
 import org.visnow.vn.lib.utils.field.SmoothTriangulation;
 
@@ -123,20 +120,22 @@ public class Isosurface extends OutFieldVisualizationModule
      */
     public Isosurface()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
-                    runQueue++;
-                    startAction();
-                } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
-                    startAction();
-
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            if (!parameters.isParameterActive())
+                return;
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                runQueue++;
+                startAction();
+            } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
         });
 
+        parameters.get(THRESHOLDS).addChangeListener((e) -> {
+            if (!parameters.isParameterActive())
+                return;
+            if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
+        });
         renderingParams.setDisplayMode(RenderingParams.SURFACE);
         SwingInstancer.swingRunAndWait(new Runnable()
         {
@@ -199,7 +198,7 @@ public class Isosurface extends OutFieldVisualizationModule
         IsosurfaceEngineParams engineParams
                 = new IsosurfaceEngineParams(p.get(THRESHOLDS).getComponentIndex(), p.get(DownsizeUIShared.DOWNSIZE),
                                              p.get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
-                                             p.get(COMPUTE_UNCERTAINTY), p.get(CELLSET_SEPARATION), p.get(TIME));
+                                             p.get(COMPUTE_UNCERTAINTY), p.get(CELLSET_SEPARATION), p.get(GRID), p.get(TIME));
 
         stateStatus = 0;
         for (int i = 0; i < thresholds.length; i++, stateStatus++) {
@@ -250,6 +249,7 @@ public class Isosurface extends OutFieldVisualizationModule
             parameters.set(RUNNING_MESSAGE, NO_RUN);
 
         parameters.set(META_INFIELD_SCHEMA, (FieldSchema)inField.getSchema());
+        parameters.get(THRESHOLDS).setContainerSchema(inField.getSchema());
         float[] mergedTimeSteps =
                 mergedTimeSteps(inField, new String[] {"coords",
                                                        "mask",
@@ -302,34 +302,29 @@ public class Isosurface extends OutFieldVisualizationModule
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             //1a. set distinction flags
             boolean isNewField = !isFromVNA() && newInField != inField;
-            boolean isNonCompatibleField = !isFromVNA() &&
-                    (inField == null ||
-                    inField instanceof IrregularField && newInField instanceof RegularField ||
-                    inField instanceof RegularField && newInField instanceof IrregularField);
-            boolean isNewIrregularField = !isFromVNA() &&
-                    inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;
-            boolean isDifferentRegularDims = !isFromVNA() &&
-                    inField != null && inField instanceof RegularField && newInField instanceof RegularField &&
-                    !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
-            inField = newInField;
-
-            LOGGER.debug(String.format("Flags isNewField: %b, isNonCompatibleField: %b, isNewIrregularField: %b, isDifferentRegularDims: %b",
-                                       isNewField, isNonCompatibleField, isNewIrregularField, isDifferentRegularDims));
-
-            //2. validate params
-            Parameters p;
-            synchronized (parameters) {
-                validateParamsAndSetSmart(isNonCompatibleField || isNewIrregularField, isDifferentRegularDims);
-                //2b. clone param (local read-only copy)
-                p = parameters.getReadOnlyClone();
+            if (isNewField) {
+                boolean isNonCompatibleField = !isFromVNA() &&
+                        (inField == null ||
+                        inField instanceof IrregularField && newInField instanceof RegularField ||
+                        inField instanceof RegularField && newInField instanceof IrregularField);
+                boolean isNewIrregularField = !isFromVNA() &&
+                        inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;
+                boolean isDifferentRegularDims = !isFromVNA() &&
+                        inField != null && inField instanceof RegularField && newInField instanceof RegularField &&
+                        !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
+                inField = newInField;
+                Parameters p;
+                synchronized (parameters) {
+                    validateParamsAndSetSmart(isNonCompatibleField || isNewIrregularField, isDifferentRegularDims);
+                    //2b. clone param (local read-only copy)
+                    p = parameters.getReadOnlyClone();
+                }
+                notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
             }
-            //3. update gui
-            //TODO: switch to ParameterProxy
-            notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
 
             //TODO: handle & test: inField.getNComponents() < 1
             //4. run computation and propagate
-            if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
+            if (runQueue > 0 || parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
                 runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
                 if (inField instanceof RegularField) {
                     isosurfaceEngine = new RegularFieldIsosurface((RegularField) inField);
@@ -339,7 +334,7 @@ public class Isosurface extends OutFieldVisualizationModule
                     isosurfaceEngine = new IrregularFieldIsosurface((IrregularField) inField);
                     isosurfaceEngine.addFloatValueModificationListener(progressListener);
                 }
-                update(p, isNewField);
+                update(parameters, isNewField);
             }
         }
     }

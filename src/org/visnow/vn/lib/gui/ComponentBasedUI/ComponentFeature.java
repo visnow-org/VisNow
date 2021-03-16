@@ -310,6 +310,8 @@ public class ComponentFeature implements Cloneable
 
     public void setUI(ComponentFeatureUI ui)
     {
+        if (this.ui == ui)
+            return;
         this.ui = ui;
         localUpdateUI();
     }
@@ -469,7 +471,6 @@ public class ComponentFeature implements Cloneable
 
     public void setComponentSchema(DataArraySchema daSchema)
     {
-
         if (containerSchema == null || daSchema == null ||
             !(containerSchema.getComponentSchemas().contains(daSchema) ||
             pseudoComponentsAllowed &&
@@ -520,9 +521,8 @@ public class ComponentFeature implements Cloneable
         } else {
             oldComponentNameInvalid = (componentSchema == null || !componentSchema.getName().equals(componentName));
             DataArraySchema da = containerSchema.getComponentSchema(componentName);
-            if (da != null && isSchemaAcceptable(da)) {
+            if (isSchemaAcceptable(da))
                 setComponentSchema(da);
-            }
         }
         fireOnUpdate = true;
     }

@@ -60,6 +60,7 @@ public class IsosurfaceShared
     public static final String SMOOTHING_STEP_COUNT_STRING = "mesh smoothing steps";
     public static final String COMPUTE_UNCERTAINTY_STRING  = "Uncertainty component generation";
     public static final String CELLSET_SEPARATION_STRING   = "Isosurfaces as separate cell sets";
+    public static final String GRID_STRING                 = "Create grid lines";
     public static final String TIME_STRING                 = "Selected time";
     public static final String RUNNING_MESSAGE_STRING      = "Running message";
     public static final String INFIELD_SCHEMA_STRING       = "infield schema";
@@ -70,6 +71,7 @@ public class IsosurfaceShared
     static final ParameterName<Integer> SMOOTHING_STEP_COUNT       = new ParameterName<>(SMOOTHING_STEP_COUNT_STRING);
     static final ParameterName<Boolean> COMPUTE_UNCERTAINTY        = new ParameterName<>(COMPUTE_UNCERTAINTY_STRING);
     static final ParameterName<Boolean> CELLSET_SEPARATION         = new ParameterName<>(CELLSET_SEPARATION_STRING);
+    static final ParameterName<Boolean> GRID                       = new ParameterName<>(GRID_STRING);
     static final ParameterName<Float> TIME                         = new ParameterName<>(TIME_STRING);
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>(RUNNING_MESSAGE_STRING);
     static final ParameterName<FieldSchema> META_INFIELD_SCHEMA    = new ParameterName<>(INFIELD_SCHEMA_STRING);
@@ -80,10 +82,11 @@ public class IsosurfaceShared
         return new ArrayList<Parameter>()
         {
             {
-                add(new Parameter<>(THRESHOLDS, new ComponentValuesArray()));
+                add(new Parameter<>(THRESHOLDS, new ComponentValuesArray().preferredCount(1)));
                 add(new Parameter<>(SMOOTHING_STEP_COUNT, 0));
                 add(new Parameter<>(COMPUTE_UNCERTAINTY, false));
                 add(new Parameter<>(CELLSET_SEPARATION, false));
+                add(new Parameter<>(GRID, false));
                 add(new Parameter<>(TIME, 0f));
                 add(new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY));
                 add(new Parameter<>(META_INFIELD_SCHEMA, null));

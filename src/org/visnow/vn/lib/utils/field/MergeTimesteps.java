@@ -48,7 +48,7 @@ import org.visnow.jscic.Field;
 import org.visnow.jscic.TimeData;
 import org.visnow.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.FieldSchema;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArraySchema;
@@ -138,6 +138,7 @@ public class MergeTimesteps
                      compName.toLowerCase().endsWith("valid")) &&
                      fld.hasMask())
                     tmp.addAll(fld.getMask().getTimeDataSchema().getTimesAsList());
+                continue;
             }
             if (fld.getSchema().getComponentSchema(compName).getTimeDataSchema().getTimesAsList().size() > 1)
                 tmp.addAll(fld.getSchema().getComponentSchema(compName).getTimeDataSchema().getTimesAsList());
@@ -211,83 +212,68 @@ public class MergeTimesteps
         return weaklyCompatible(s0.getSchema(), s1.getSchema());
     }
 
+    private static TimeData mergeTimeData(TimeData accumulated, TimeData added, boolean autoIncrementTime)
+    {
+        if (accumulated == null || accumulated.isEmpty())
+            return added;
+        if (added == null || added.isEmpty())
+            return accumulated;
+        if (added.getType() != accumulated.getType())
+            return accumulated;
+        TimeData tmp = accumulated.cloneShallow();
+        if (autoIncrementTime) {
+            float t = accumulated.getEndTime() + 1;
+            LargeArray lastAccumulated = accumulated.getValue(t);
+            for (LargeArray value : added.getValues()) {
+                for (long i = 0; i < value.length(); i++)
+                    if (value.getFloat(i) != lastAccumulated.getFloat(i)) {
+                        tmp.setValue(value.clone(), t);
+                        lastAccumulated = value;
+                        t += 1;
+                        break;
+                    }
+            }
+        }
+        else
+            for (int i = 0; i < added.getNSteps(); i++) {
+                float t = added.getTime(i);
+                tmp.setValue(added.getValue(t).clone(), t);
+            }
+        return  tmp;
+    }
+
     public static Field mergeTimesteps(Field outField, Field inField1,
                                        boolean mergeCoords,
                                        boolean mergeData,
                                        boolean mergeMasks,
                                        boolean appendTime)
     {
-        float maxt = -Float.MAX_VALUE;
-        float t;
         if (outField == null) {
             outField = inField1.cloneDeep();
             if (outField.getCoords() == null)
                 outField.addCoords(((RegularField)outField).getCoordsFromAffine());
             return outField;
         }
-        if (inField1.getNNodes() == outField.getNNodes()) {
-            if (mergeCoords) {
-                TimeData outCoords = outField.getCoords();
-                float endTime = outCoords.getEndTime();
-                TimeData inCoords = inField1.getCoords();
-                if (inCoords == null) {
-                    inCoords = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-                    inCoords.setValue(((RegularField)inField1).getCoordsFromAffine(), 0);
-                }
-                int nSteps = inCoords.getNSteps();
-                float startTime = inCoords.getStartTime();
-                for (int i = 0; i < nSteps; i++) {
-                    t = inCoords.getTime(i);
-                    if (appendTime)
-                        t += endTime + 1 - startTime;
-                    outCoords.setValue(inCoords.getValues().get(i), t);
-                    maxt = max(maxt, t);
-                }
-            }
-
-            if (mergeMasks && outField.getMask() != null && inField1.getMask() != null) {
-                TimeData outMasks = outField.getMask();
-                float endTime = outMasks.getEndTime();
-                TimeData inMasks = inField1.getMask();
-                int nSteps = inMasks.getNSteps();
-                float startTime = inMasks.getStartTime();
-                for (int i = 0; i < nSteps; i++) {
-                    t = inMasks.getTime(i);
-                    if (appendTime)
-                        t += endTime + 1 - startTime;
-                    outMasks.setValue(inMasks.getValues().get(i), t);
-                    maxt = max(maxt, t);
-                }
-            }
-
-            if (mergeData) {
-                for (int iData = 0; iData < inField1.getNComponents(); iData++) {
-                    DataArray inDA = inField1.getComponent(iData);
-                    DataArray outDA = outField.getComponent(inDA.getName());
-                    if (outDA == null) {
-                        outField.addComponent(inDA.cloneDeep());
-                        continue;
-                    }
-                    if (weaklyCompatible(outDA, inDA)) {
-                        float startTime, endTime;
-                        int nSteps;
-                        TimeData bOutData = outDA.getTimeData();
-                        endTime = bOutData.getEndTime();
-                        TimeData bInData =  inDA.getTimeData();
-                        nSteps = bInData.getNSteps();
-                        startTime = bInData.getStartTime();
-                        for (int i = 0; i < nSteps; i++) {
-                            t = bInData.getTime(i);
-                            if (appendTime)
-                                t += endTime + 1 - startTime;
-                            bOutData.setValue(bInData.getValues().get(i), t);
-                            maxt = max(maxt, t);
-                        }
-                    }
-                }
+        if (inField1.getNNodes() != outField.getNNodes())
+            return outField;
+        if (mergeCoords) {
+            outField.setCoords(mergeTimeData(outField.getCoords(), inField1.getCoords(), appendTime));
+        }
+        if (mergeMasks) {
+            outField.setMask(mergeTimeData(outField.getMask(), inField1.getMask(), appendTime));
+        }
+        if (mergeData) {
+            for (int iData = 0; iData < inField1.getNComponents(); iData++) {
+                DataArray inDA = inField1.getComponent(iData);
+                DataArray outDA = outField.getComponent(inDA.getName());
+                if (outDA == null)
+                    outField.addComponent(inDA.cloneDeep());
+                else if (weaklyCompatible(outDA, inDA))
+                    outDA.setTimeData(mergeTimeData(outDA.getTimeData(),
+                                                    inDA.getTimeData(), appendTime));
             }
         }
-        outField.setCurrentTime(maxt);
+        outField.setCurrentTime(outField.getEndTime());
         return outField;
     }
 }

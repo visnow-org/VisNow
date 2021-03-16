@@ -84,10 +84,9 @@ public class ComponentValuesArray extends ComponentFeature
             }
         };
 
-
     public ComponentValuesArray()
     {
-       super();
+        super();
     }
 
     public ComponentValuesArray(boolean pseudoComponentsAllowed, String[] preferedItemNames,
@@ -223,10 +222,8 @@ public class ComponentValuesArray extends ComponentFeature
     @Override
     public void setComponentSchema(String componentName)
     {
-        if (fireOnUpdate) {
-            super.setComponentSchema(componentName);
-            updateComponentValuesArray();
-        }
+        super.setComponentSchema(componentName);
+        updateComponentValuesArray();
     }
 
     public void updateComponentValuesArray()

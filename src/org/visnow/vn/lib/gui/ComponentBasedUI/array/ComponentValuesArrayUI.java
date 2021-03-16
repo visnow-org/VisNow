@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.ComponentBasedUI.array;
 
 
@@ -62,13 +62,8 @@ public class ComponentValuesArrayUI extends ComponentFeatureUI
     {
         super();
         add(valuesArrayEditor, BorderLayout.CENTER);
-        valuesArrayEditor.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                valChanged();
-            }
+        valuesArrayEditor.addChangeListener((ChangeEvent e) -> {
+            valChanged();
         });
     }
 
@@ -79,7 +74,7 @@ public class ComponentValuesArrayUI extends ComponentFeatureUI
         super.setComponentFeature(param);
         param.setUI(this);
         valuesArrayEditor.setValuePreferred(param.preferredCount <= 1);
-        valuesArrayEditor.setMinMax(param.getComponentMin(), param.getComponentMax(), 
+        valuesArrayEditor.setMinMax(param.getComponentMin(), param.getComponentMax(),
                                     param.getComponentPhysMin(), param.getComponentPhysMax());
         userUpdate = true;
     }
@@ -101,12 +96,12 @@ public class ComponentValuesArrayUI extends ComponentFeatureUI
             valuesArrayEditor.setThresholds(param.getPhysicalValues());
         userUpdate = true;
     }
-    
+
     void setMinMax(float min, float max)
     {
         valuesArrayEditor.setMinMax(min, max, min, max);
     }
-    
+
     void setStartSingle(boolean single)
     {
         valuesArrayEditor.setStartSingle(single);
@@ -129,13 +124,13 @@ public class ComponentValuesArrayUI extends ComponentFeatureUI
         if (listener != null && userUpdate)
             listener.stateChanged(new ChangeEvent(this));
     }
-    
-    
+
+
     @Override
     protected void updateUIToNewComponent(boolean isNull)
     {
         valuesArrayEditor.setEnabled(!isNull);
     }
 
-    
+
 }
