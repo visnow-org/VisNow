@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Isolines;
 
 import javax.swing.JPanel;
@@ -63,7 +63,7 @@ public class IsolinesGUI extends JPanel
     private IsolinesParams params = new IsolinesParams();
     private String oldComponentName = "";
     private boolean[] aCS = null;
-    private float vMin = 0, vMax = 255, 
+    private float vMin = 0, vMax = 255,
                   oldMin = Float.NEGATIVE_INFINITY, oldMax = Float.POSITIVE_INFINITY;
     private float physMin = 0, physMax = 255,
                   oldPhysMin = Float.NEGATIVE_INFINITY, oldPhysMax = Float.POSITIVE_INFINITY;
@@ -78,7 +78,6 @@ public class IsolinesGUI extends JPanel
         isoComponentSelector.setTitle("isoline component");
         thresholdsEditor.setMaxRangeCount(2);
         thresholdsEditor.setStartSingle(false);
-        thresholdsEditor.setValuePreferred(false);
         thresholdsEditor.addChangeListener(new ChangeListener()
         {
             @Override
@@ -248,7 +247,7 @@ public class IsolinesGUI extends JPanel
         boolean hasCells3D = false;
         if (inFld instanceof RegularField)
             hasCells3D = ((RegularField)inFld).getDimNum() == 3;
-        else 
+        else
             hasCells3D = ((IrregularField)inFld).hasCells3D();
         estimateQualityBox.setEnabled(inFld instanceof RegularField && ((RegularField)inFld).getDimNum() == 2);
         bdrCheckBox.setEnabled(hasCells3D);
@@ -273,7 +272,7 @@ public class IsolinesGUI extends JPanel
             cellSetList.setListData(cellSetNames);
             cellSetList.setSelectedIndices(indices);
             params.setActiveCellSets(aCS);
-        } 
+        }
         cellSetList.setVisible(inField instanceof IrregularField);
         setDataComponent(isoComponentSelector.getComponent());
         params.setActive(true);

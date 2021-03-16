@@ -53,6 +53,7 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.FieldSchema;
+import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
@@ -131,6 +132,18 @@ public class Isosurface extends OutFieldVisualizationModule
         });
 
         parameters.get(THRESHOLDS).addChangeListener((e) -> {
+            if (inField == null)
+                return;
+            float[] oldRange = parameters.get(META_TIME_RANGE);
+            DataArray da = inField.getComponent(parameters.get(THRESHOLDS).getComponentName());
+            if (da == null)
+                return;
+            float[] newRange = new float[] {da.getStartTime(), da.getEndTime()};
+            if (newRange[0] != oldRange[0] || newRange[1] != oldRange[1]) {
+                parameters.set(META_TIME_RANGE, newRange);
+                if (computeUI != null)
+                    computeUI.updateTimeSlider(newRange, (newRange[0] + newRange[1]) / 2, true);
+            }
             if (!parameters.isParameterActive())
                 return;
             if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)

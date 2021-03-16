@@ -42,7 +42,6 @@
 package org.visnow.vn.lib.basic.mappers.Isosurface;
 
 import javax.swing.JPanel;
-import org.apache.log4j.Logger;
 import org.visnow.jscic.RegularFieldSchema;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.gui.widgets.RunButton;
@@ -56,7 +55,6 @@ import static org.visnow.vn.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
  */
 public class IsosurfaceGUI extends JPanel
 {
-    private static final Logger LOGGER = Logger.getLogger(IsosurfaceGUI.class);
     private ParameterProxy parameterProxy;
 
     private boolean smoothSpinnerActive = true;
@@ -105,9 +103,11 @@ public class IsosurfaceGUI extends JPanel
         runButton.updatePendingState(setRunButtonPending);
     }
 
-    private void updateTimeSlider(float[] range, float value, boolean resetRange)
+    public void updateTimeSlider(float[] range, float value, boolean resetRange)
     {
-        timeSlider.setEnabled(range.length > 1);
+        timeSlider.setVisible(range.length > 1);
+        if (range.length < 2)
+            return;
         timeSlider.setValue(value);
         if (resetRange) {
             timeSlider.setMin(range[0]);

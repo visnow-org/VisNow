@@ -67,7 +67,6 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
     private float[] thresholds = new float[]{};
     private boolean startSingle = true;
     private int decimals = 2;
-    private boolean valuePreferred = true;
     private float rmin = 0, rmax = 100;
     private int maxRangeCount = 10;
 
@@ -77,11 +76,6 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
     public FloatArrayEditor()
     {
         initComponents();
-    }
-
-    public void setValuePreferred(boolean valuePreferred)
-    {
-        this.valuePreferred = valuePreferred;
     }
 
     @Override

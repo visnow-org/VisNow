@@ -82,7 +82,7 @@ public class IsosurfaceShared
         return new ArrayList<Parameter>()
         {
             {
-                add(new Parameter<>(THRESHOLDS, new ComponentValuesArray().preferredCount(1)));
+                add(new Parameter<>(THRESHOLDS, new ComponentValuesArray().preferredCount(1).startSingle(true)));
                 add(new Parameter<>(SMOOTHING_STEP_COUNT, 0));
                 add(new Parameter<>(COMPUTE_UNCERTAINTY, false));
                 add(new Parameter<>(CELLSET_SEPARATION, false));

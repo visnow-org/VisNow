@@ -42,7 +42,6 @@
 package org.visnow.vn.lib.gui.ComponentBasedUI.array;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -63,26 +62,8 @@ public class ComponentValuesArray extends ComponentFeature
     protected float[] values = {0};
     protected float[] physicalValues = {0};
     protected int preferredCount = 1;
+    protected boolean startSingle = true;
     protected ComponentValuesArrayUI valUI = null;
-
-    protected ChangeListener uiChangeListener =
-        new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                if (componentSchema == null || valUI == null || valUI.isAdjusting() && !continuousUpdate)
-                    return;
-                values = valUI.getValues();
-                physicalValues = new float[values.length];
-                double delta = (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) /
-                               (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue());
-                for (int i = 0; i < values.length; i++)
-                    physicalValues[i] = (float)(componentSchema.getPreferredPhysMinValue() +
-                                         delta  * (values[i] - componentSchema.getPreferredMinValue()));
-                fireStateChanged();
-            }
-        };
 
     public ComponentValuesArray()
     {
@@ -120,11 +101,29 @@ public class ComponentValuesArray extends ComponentFeature
             valUI.setStartSingle(preferredCount <= 1);
     }
 
+    public boolean isStartSingle()
+    {
+        return startSingle;
+    }
+
+    public void setStartSingle(boolean startSingle)
+    {
+        this.startSingle = startSingle;
+    }
+
+    public ComponentValuesArray startSingle(boolean startSingle)
+    {
+        this.startSingle = startSingle;
+        if (valUI != null)
+            valUI.setStartSingle(startSingle);
+        return this;
+    }
+
     public ComponentValuesArray preferredCount(int preferredCount)
     {
         this.preferredCount = preferredCount;
         if (valUI != null)
-            valUI.setStartSingle(preferredCount <= 1);
+            valUI.setPreferredCount(preferredCount);
         return this;
     }
 
@@ -211,12 +210,25 @@ public class ComponentValuesArray extends ComponentFeature
     @Override
     protected void localUpdateUI()
     {
-       if (ui != null && ui instanceof ComponentValuesArrayUI)
-       {
-          valUI = (ComponentValuesArrayUI)ui;
-          valUI.setListener(uiChangeListener);
-          valUI.setStartSingle(preferredCount <= 1);
-       }
+        if (ui != null && ui instanceof ComponentValuesArrayUI) {
+            valUI = (ComponentValuesArrayUI) ui;
+            valUI.setStartSingle(startSingle);
+            valUI.setPreferredCount(preferredCount);
+            valUI.setListener(
+                    (ChangeEvent e) -> {
+                        if (componentSchema == null || valUI == null || valUI.isAdjusting() && !continuousUpdate)
+                            return;
+                        values = valUI.getValues();
+                        physicalValues = new float[values.length];
+                        double delta = (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue())
+                        / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue());
+                        for (int i = 0; i < values.length; i++)
+                            physicalValues[i] = (float) (componentSchema.getPreferredPhysMinValue()
+                            + delta * (values[i] - componentSchema.getPreferredMinValue()));
+                        fireStateChanged();
+                    });
+            valUI.setStartSingle(startSingle);
+        }
     }
 
     @Override
