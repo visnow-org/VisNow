@@ -65,7 +65,7 @@ public class Triangulation extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") != null || ((VNField) getInputFirstValue("inField")).getField() != null) {
+        if (getInputFirstValue("inField") != null && ((VNField) getInputFirstValue("inField")).getField() != null) {
             outField = outIrregularField = ((VNField) getInputFirstValue("inField")).getField().getTriangulated();
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             prepareOutputGeometry();
