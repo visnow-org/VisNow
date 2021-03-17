@@ -150,15 +150,12 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
         fieldGeometry = null;
-        if (outField == null || outField.getNNodes() > 100000000)
-        {
-            SwingInstancer.swingRunLater(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    ui.hidePresentation();
-                }
+        if (outField == null ||
+            outField instanceof RegularField &&
+            ((RegularField)outField).getDimNum() < 3 &&
+            outField.getNNodes() > 100000000) {
+            SwingInstancer.swingRunLater(() -> {
+                ui.hidePresentation();
             });
             return;
         }
