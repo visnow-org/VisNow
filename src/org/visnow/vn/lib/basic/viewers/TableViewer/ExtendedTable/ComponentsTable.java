@@ -48,6 +48,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.Arrays;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
@@ -72,6 +73,8 @@ public class ComponentsTable extends JPanel
     private final TableModel tableModel;
     private JPopupMenu popup;
     private ExtendedMenuItem removeSeriesPopupItem;
+    private ExtendedMenuItem saveAsCSVSeriesPopupItem;
+    private ExtendedMenuItem saveAsHDF5SeriesPopupItem;
 
     public ComponentsTable()
     {
@@ -90,7 +93,7 @@ public class ComponentsTable extends JPanel
         DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
         rightRenderer.setHorizontalAlignment(JLabel.RIGHT);
         table.getColumnModel().getColumn(1).setCellRenderer(rightRenderer);
-        
+
         JScrollPane scrollPane = new JScrollPane(table);
         add(scrollPane);
         createPopupMenu();
@@ -122,6 +125,16 @@ public class ComponentsTable extends JPanel
     {
         removeSeriesPopupItem.addActionListener(remSeriesAL);
     }
+    
+    public void addSaveAsCSVSeriesActionListener(ActionListener remSeriesAL)
+    {
+        saveAsCSVSeriesPopupItem.addActionListener(remSeriesAL);
+    }
+    
+    public void addSaveAsHDF5SeriesActionListener(ActionListener remSeriesAL)
+    {
+        saveAsHDF5SeriesPopupItem.addActionListener(remSeriesAL);
+    }
 
     public void addSeriesFormatChangedListener(CellEditorListener seriesFormatChangedCEL)
     {
@@ -131,17 +144,23 @@ public class ComponentsTable extends JPanel
     private void createPopupMenu()
     {
         popup = new JPopupMenu();
-        removeSeriesPopupItem = new ExtendedMenuItem("remove series");
+        removeSeriesPopupItem = new ExtendedMenuItem("Remove series");
+        JMenu sectionsMenu = new JMenu("Save as");
+        saveAsCSVSeriesPopupItem = new ExtendedMenuItem("Save as CSV...");
+        sectionsMenu.add(saveAsCSVSeriesPopupItem);
+        saveAsHDF5SeriesPopupItem = new ExtendedMenuItem("Save as HDF5...");
+        sectionsMenu.add(saveAsHDF5SeriesPopupItem);
         popup.add(removeSeriesPopupItem);
+        popup.add(sectionsMenu);
         MouseListener popupListener = new PopupListener(popup);
         table.addMouseListener(popupListener);
     }
-    
+
     public String getSeriesFormat(FormatEditor fEditor)
     {
         return (String) fEditor.getCellEditorValue();
     }
-
+    
     public int getSelectedRow()
     {
         return table.getSelectedRow();
@@ -305,5 +324,5 @@ public class ComponentsTable extends JPanel
                 popup.show(e.getComponent(), x, y);
             }
         }
-    }    
+    }
 }
