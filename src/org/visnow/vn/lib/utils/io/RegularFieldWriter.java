@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.utils.io;
 
@@ -106,7 +106,7 @@ public class RegularFieldWriter extends FieldWriter
                 headerWriter.println(unitString);
             if (regularField.getCurrentCoords() == null) {
                 float[][] af = regularField.getAffine();
-                headerWriter.printf(Locale.US, "origin %10.4e %10.4e %10.4e %n", af[3][0], af[3][1], af[3][2]);
+                headerWriter.printf(Locale.US,      "origin %10.4e %10.4e %10.4e %n",    af[3][0], af[3][1], af[3][2]);
                 for (int i = 0; i < 3; i++)
                     headerWriter.printf(Locale.US, "    v%d %10.4e %10.4e %10.4e %n", i, af[i][0], af[i][1], af[i][2]);
             }

@@ -164,7 +164,6 @@ public class IrregularFieldWriter extends FieldWriter
     @Override
     public boolean writeField()
     {
-
         boolean status = true;
         try {
             headerWriter.println("#VisNow irregular field");
@@ -188,6 +187,7 @@ public class IrregularFieldWriter extends FieldWriter
                 headerWriter.println(unitString);
             writeExtents();
             WriteContainer.writeHeader(inField, headerWriter);
+            headerWriter.println();
             for (CellSet cellSet : irregularField.getCellSets()) {
                 int nData = 0;
                 if (cellSet.getNComponents() > 0)
@@ -213,6 +213,7 @@ public class IrregularFieldWriter extends FieldWriter
                     }
                 if (cellSet.getNComponents() > 0)
                     WriteContainer.writeHeader(cellSet, headerWriter);
+                headerWriter.println();
             }
             if (binary) {
                 printDataFileHeader();

@@ -154,8 +154,13 @@ public class RegularFieldHeaderParser extends HeaderParser
                 throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
-                FieldUnits units = parseUnitsEntry(line);
+            if (processLine(line, new String[]{"axes"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
+                axesNames = parseAxesNames(line);
+                regularField.setAxesNames(axesNames);
+                line = nextLine();
+            }
+            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
+                FieldUnits units = parseUnitsEntry(line, axesNames);
                 regularField.setTimeUnit(units.timeUnit);
                 String[] geomUnits = units.geomUnits;
                 if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))

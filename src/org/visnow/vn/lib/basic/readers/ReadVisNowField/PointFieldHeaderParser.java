@@ -139,11 +139,19 @@ public class PointFieldHeaderParser extends HeaderParser
             pointField.setUserData(userData);
             schema = new PointFieldIOSchema(pointField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"time"}, new String[]{"c"}, res) == ParseResult.ACCEPTED) {
-                if (res.get(0).length == 3 && res.get(0)[0].startsWith("time") && res.get(0)[1].startsWith("unit"))
-                    pointField.setTimeUnit(res.get(0)[2]);
-                LOGGER.info("time unit " + res.get(0)[2]);
-                nextLine();
+            if (processLine(line, new String[]{"axes"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
+                axesNames = parseAxesNames(line);
+                pointField.setAxesNames(axesNames);
+                line = nextLine();
+            }
+            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
+                FieldUnits units = parseUnitsEntry(line, axesNames);
+                pointField.setTimeUnit(units.timeUnit);
+                String[] geomUnits = units.geomUnits;
+                if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))
+                    pointField.setCoordsUnit(geomUnits[0]);
+                pointField.setCoordsUnits(units.geomUnits);
+                line = nextLine();
             }
             boolean isUserExtent = false;
             float[][] user_extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};

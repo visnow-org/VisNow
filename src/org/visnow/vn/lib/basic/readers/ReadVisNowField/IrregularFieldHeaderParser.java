@@ -236,8 +236,13 @@ public class IrregularFieldHeaderParser extends HeaderParser
             irregularField.setUserData(userData);
             schema = new IrregularFieldIOSchema(irregularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
-                FieldUnits units = parseUnitsEntry(line);
+            if (processLine(line, new String[]{"axes"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
+                axesNames = parseAxesNames(line);
+                irregularField.setAxesNames(axesNames);
+                line = nextLine();
+            }
+            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
+                FieldUnits units = parseUnitsEntry(line, axesNames);
                 irregularField.setTimeUnit(units.timeUnit);
                 String[] geomUnits = units.geomUnits;
                 if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))

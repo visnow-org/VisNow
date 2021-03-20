@@ -207,7 +207,18 @@ abstract public class HeaderParser
         }
     }
 
-    protected FieldUnits parseUnitsEntry(String line)
+    protected String[] parseAxesNames(String line)
+    {
+        if (!line.startsWith("axes"))
+            return null;
+        String[] tokens = line.split("\\s*+");
+        String[] axesNames = {"x", "y", "z"};
+        for (int i = 1; i < Math.min(4, tokens.length); i++)
+            axesNames[i - 1] = tokens[i];
+        return axesNames;
+    }
+
+    protected FieldUnits parseUnitsEntry(String line, String[] axesNames)
             throws VNIOException
     {
         if (!line.startsWith("unit"))
@@ -227,11 +238,11 @@ abstract public class HeaderParser
             if (res.length > 1) {
                 if (res[0].startsWith("time"))
                     timeUnit = res[1];
-                else if (res[0].startsWith("x"))
+                else if (res[0].startsWith(axesNames[0]))
                     xUnit = res[1];
-                else if (res[0].startsWith("y"))
+                else if (res[0].startsWith(axesNames[1]))
                     yUnit = res[1];
-                else if (res[0].startsWith("z"))
+                else if (res[0].startsWith(axesNames[2]))
                     zUnit = res[1];
                 else if (res[0].startsWith("geom") || res[0].startsWith("coords") || res[0].startsWith("len") || res[0].startsWith("dist"))
                     geomUnit = res[1];
