@@ -77,9 +77,6 @@ public class IrregularFieldHeaderParser extends HeaderParser
     public static final String[][] PREFIXES        = {{"point", "pt"}, {"line", "seg"}, {"tri"}, {"quad"}, {"tet"}, {"pyr"}, {"prism"}, {"hex"}};
     public static final String[] FLAT_CELL_PREFIXES = {"point", "pt",   "line", "seg",   "tri",   "quad",   "tet",   "pyr",   "prism",   "hex"};
 
-    String[] axesNames = new String[]{"x", "y", "z"};
-
-    //   private String line = "";
     protected IrregularField irregularField;
 
     public IrregularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName)
@@ -90,13 +87,12 @@ public class IrregularFieldHeaderParser extends HeaderParser
     protected CellSet parseCellSetEntry()
             throws VNIOException
     {
-        CellSet cellSet = null;
         Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"cell"}, new String[]{"file"}, res);
         if (result != ParseResult.ACCEPTED)
             return null;
         String name = res.get(0)[1];
-        cellSet = new CellSet(name);
+        CellSet cellSet = new CellSet(name);
         if (res.size() > 1)
             try {
                 String[] item = res.get(1);
@@ -157,7 +153,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             }
         }
         Vector<String> tNames = new Vector<>();
-        DataArray currentComponent = null;
+        DataArray currentComponent;
         component_loop:
         while ((currentComponent = parseComponentEntry(line, cellSet.getNDataValues(),
                                                        fileName, r.getLineNumber())) != null) {
@@ -213,7 +209,6 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                         userData[j] = stringsInLine[k];
                                     } catch (NumberFormatException e) {
                                     }
-
                             }
                         }
                     }
@@ -250,38 +245,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 irregularField.setCoordsUnits(units.geomUnits);
                 line = nextLine();
             }
-            boolean isUserExtent = false;
-            float[][] user_extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
-            user_extent_loop:
-            while (true) {
-                result = processLine(line, axesNames, new String[]{"c", "f", "v", "r", "o", "t"}, res);
-                switch (result) {
-                    case ACCEPTED:
-                        try {
-                            for (int i = 0; i < 3; i++)
-                                if (res.get(0).length >= 5 && res.get(0)[2].startsWith(axesNames[i])) {
-                                    user_extents[0][i] = Float.parseFloat(res.get(0)[3]);
-                                    user_extents[1][i] = Float.parseFloat(res.get(0)[4]);
-                                    isUserExtent = true;
-                                    break;
-                                }
-                        } catch (NumberFormatException e) {
-                            throw new VNIOException("invalid extents line ", fileName, r.getLineNumber());
-                        }
-                        break;
-                    case EOF:
-                        throw new VNIOException("no data section ", fileName, r.getLineNumber());
-                    case ERROR:
-                        throw new VNIOException("invalid line ", fileName, r.getLineNumber());
-                    case BREAK:
-                        break user_extent_loop;
-                    default:
-                        break;
-                }
-                line = nextLine();
-            }
-            if (isUserExtent)
-                irregularField.setPreferredExtents(irregularField.getPreferredExtents(), user_extents);
+            parseExtentEntry(irregularField);
             Vector<String> tNames = new Vector<>();
             Vector<DataArrayType> tTypes = new Vector<>();
             Vector<Integer> tVlens = new Vector<>();

@@ -49,6 +49,7 @@ import java.util.Vector;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
+import static org.visnow.jscic.utils.FloatingPointUtils.*;
 import static org.visnow.jscic.dataarrays.DataArrayType.*;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
@@ -62,7 +63,6 @@ import org.visnow.vn.lib.utils.io.VNIOException;
  */
 abstract public class HeaderParser
 {
-    private static final Logger LOGGER = Logger.getLogger(HeaderParser.class);
     public static enum ParseResult {EMPTY, ACCEPTED, BREAK, UNKNOWN, EOF, ERROR};
     public static final DataArrayType[] ALLOWED_TYPES =  new DataArrayType[]{
             FIELD_DATA_LOGIC,
@@ -88,6 +88,11 @@ abstract public class HeaderParser
     protected boolean errorFlag = false;
     private boolean rangesSet = false;
     protected FieldIOSchema parsedSchema;
+    protected String[] axesNames = {"x", "y", "z"};
+    protected float[][] preferredExtents = {{MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT},
+                                            {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
+    protected float[][] physicalExtents  = {{MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT},
+                                            {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
 
     public HeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
@@ -211,7 +216,7 @@ abstract public class HeaderParser
     {
         if (!line.startsWith("axes"))
             return null;
-        String[] tokens = line.split("\\s*+");
+        String[] tokens = line.split("\\s+");
         String[] axesNames = {"x", "y", "z"};
         for (int i = 1; i < Math.min(4, tokens.length); i++)
             axesNames[i - 1] = tokens[i];
@@ -251,6 +256,63 @@ abstract public class HeaderParser
             return new FieldUnits(new String[]{geomUnit, geomUnit, geomUnit}, timeUnit);
         else
             return new FieldUnits(new String[]{xUnit, yUnit, zUnit}, timeUnit);
+    }
+
+    protected void parseExtentEntry(Field field)
+            throws VNIOException
+    {
+        String errorString = "extent specification line must be of the form:<p>preferred|physical axis_name low up";
+        Vector<String[]> res = new Vector<>();
+        int preferredExtentsRead = 0, physicalExtentsRead = 0;
+        user_extent_loop:
+        while (true) {
+            ParseResult result = processLine(line, new String[]{"pref", "phys", "user"}, new String[]{"c", "f", "v", "r", "o", "t"}, res);
+            switch (result) {
+                case ACCEPTED:
+                    String[] tokens = line.trim().split("\\s+");
+                    if (tokens.length < 4)
+                        throw new VNIOException(errorString, fileName, r.getLineNumber());
+                    float[][] xt = (tokens[0].toLowerCase().startsWith("pref") ||
+                                    tokens[0].toLowerCase().startsWith("user")) ? preferredExtents :
+                                   (tokens[0].toLowerCase().startsWith("phys")) ? physicalExtents :
+                                   null;
+                    if (xt == null)
+                        throw new VNIOException(errorString, fileName, r.getLineNumber());
+                    int nTokens = tokens.length;
+                    for (int i = 0; i < axesNames.length; i++)
+                        if (tokens[nTokens - 3].equalsIgnoreCase(axesNames[i])) {
+                            try {
+                                float low = Float.parseFloat(tokens[nTokens - 2]);
+                                float up  = Float.parseFloat(tokens[nTokens - 1]);
+                                xt[0][i] = low;
+                                xt[1][i] = up;
+                                if (tokens[0].toLowerCase().startsWith("pref") ||
+                                    tokens[0].toLowerCase().startsWith("user"))
+                                    preferredExtentsRead += 1;
+                                if (tokens[0].toLowerCase().startsWith("phys"))
+                                    physicalExtentsRead += 1;
+                            } catch (Exception e) {
+                                throw new VNIOException(errorString + "low and up must be valid floats", fileName, r.getLineNumber());
+                            }
+                        }
+                    break;
+                case EOF:
+                    throw new VNIOException("no data section ", fileName, r.getLineNumber());
+                case ERROR:
+                    throw new VNIOException("invalid line ", fileName, r.getLineNumber());
+                case BREAK:
+                    break user_extent_loop;
+                default:
+                    break;
+                }
+                line = nextLine();
+            }
+        if (preferredExtentsRead == 3 && physicalExtentsRead == 3)
+            field.setPreferredExtents(preferredExtents, physicalExtents);
+        else if (preferredExtentsRead == 3)
+            field.setPreferredExtents(preferredExtents, preferredExtents);
+        else if (physicalExtentsRead == 3)
+            field.setPreferredExtents(field.getExtents(), physicalExtents);
     }
 
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, int lineNumber)

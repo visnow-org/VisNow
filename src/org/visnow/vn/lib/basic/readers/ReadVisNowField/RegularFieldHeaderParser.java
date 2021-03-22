@@ -85,7 +85,6 @@ public class RegularFieldHeaderParser extends HeaderParser
         int[] dims = null;
         float[][] affine = new float[][]{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
         float[][] extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
-        String[] axesNames = new String[]{"x", "y", "z"};
         String[] affineEntries = new String[]{"v0", "v1", "v2", "orig"};
         String[] affineExtentEntries = new String[]{"r0", "r1", "r2", "orig"};
         String[] userData = null;
@@ -170,7 +169,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             }
             extent_loop:
             while (true) {
-                result = processLine(line, axesNames, new String[]{"c", "f", "v", "r", "o", "t", "u"}, res);
+                result = processLine(line, axesNames, new String[]{"c", "f", "v", "r", "o", "t", "u", "p"}, res);
                 switch (result) {
                     case ACCEPTED:
                         try {
@@ -198,7 +197,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             }
             affine_loop:
             while (true) {
-                result = processLine(line, new String[]{"o", "v", "r"}, new String[]{"c", "f", "t", "u"}, res);
+                result = processLine(line, new String[]{"o", "v", "r"}, new String[]{"c", "f", "t", "u", "p"}, res);
                 switch (result) {
                     case ACCEPTED:
                         try {
@@ -225,41 +224,13 @@ public class RegularFieldHeaderParser extends HeaderParser
                 }
                 line = nextLine();
             }
-            float[][] user_extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
-            user_extent_loop:
-            while (true) {
-                result = processLine(line, new String[] {"user"}, new String[]{"c", "f", "v", "r", "o", "t"}, res);
-                switch (result) {
-                    case ACCEPTED:
-                        try {
-                            for (int i = 0; i < 3; i++)
-                                if (res.get(0).length >= 5 && res.get(0)[2].startsWith(axesNames[i])) {
-                                    user_extents[0][i] = Float.parseFloat(res.get(0)[3]);
-                                    user_extents[1][i] = Float.parseFloat(res.get(0)[4]);
-                                    userExtentsRead = true;
-                                    break;
-                                }
-                        } catch (NumberFormatException e) {
-                            throw new VNIOException("invalid extents line ", fileName, r.getLineNumber());
-                        }
-                        break;
-                    case EOF:
-                        throw new VNIOException("no data section ", fileName, r.getLineNumber());
-                    case ERROR:
-                        throw new VNIOException("bad keyword in user extents section ", fileName, r.getLineNumber());
-                    case BREAK:
-                        break user_extent_loop;
-                    default:
-                        break;
-                }
-                line = nextLine();
-            }
-            if (extentsRead)
+            if (extentsRead && !affineRead)
                 regularField.setAffine(MatrixMath.computeAffineFromExtents(regularField.getDims(), extents));
             else if (affineRead)
                 regularField.setAffine(affine);
-            if (userExtentsRead)
-                regularField.setPreferredExtents(regularField.getPreferredExtents(), user_extents);
+            extents = regularField.getExtents();
+            regularField.setPreferredExtents(extents, extents );
+            parseExtentEntry(regularField);
             Vector<String> tNames = new Vector<>();
             Vector<DataArrayType> tTypes = new Vector<>();
             Vector<Integer> tVlens = new Vector<>();
