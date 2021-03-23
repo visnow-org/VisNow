@@ -74,6 +74,8 @@ abstract public class HeaderParser
             FIELD_DATA_DOUBLE,
             FIELD_DATA_COMPLEX,
             FIELD_DATA_STRING};
+
+
     protected String[] entries;
     protected String line;
     String[] stringsInLine;
@@ -93,6 +95,8 @@ abstract public class HeaderParser
                                             {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
     protected float[][] physicalExtents  = {{MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT},
                                             {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
+
+    protected final String[] GLOBAL_DATA_STOP_STRINGS = new String[]{"c", "f", "v", "o", "x", "y", "z"};
 
     public HeaderParser(LineNumberReader r, File headerFile, String fileName)
     {

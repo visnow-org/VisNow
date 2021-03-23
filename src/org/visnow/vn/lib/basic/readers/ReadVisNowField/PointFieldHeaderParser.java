@@ -137,7 +137,7 @@ public class PointFieldHeaderParser extends HeaderParser
             pointField.setUserData(userData);
             schema = new PointFieldIOSchema(pointField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"axes"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
+            if (processLine(line, new String[]{"axes"}, GLOBAL_DATA_STOP_STRINGS, res) == ParseResult.ACCEPTED) {
                 axesNames = parseAxesNames(line);
                 pointField.setAxesNames(axesNames);
                 line = nextLine();

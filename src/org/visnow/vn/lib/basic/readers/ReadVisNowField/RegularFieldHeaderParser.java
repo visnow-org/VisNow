@@ -153,7 +153,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                 throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"axes"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
+            if (processLine(line, new String[]{"axes"}, GLOBAL_DATA_STOP_STRINGS, res) == ParseResult.ACCEPTED) {
                 axesNames = parseAxesNames(line);
                 regularField.setAxesNames(axesNames);
                 line = nextLine();
