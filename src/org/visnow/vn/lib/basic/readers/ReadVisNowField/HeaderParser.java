@@ -78,9 +78,11 @@ abstract public class HeaderParser
 
     protected String[] entries;
     protected String line;
+    protected Vector<String[]> res = new Vector<>();
     String[] stringsInLine;
     protected LineNumberReader r;
     protected Field field;
+    protected Vector<String> tNames = new Vector<>();
     protected String[] names;
     protected DataArrayType[] types;
     protected int[] vlens;
@@ -105,7 +107,6 @@ abstract public class HeaderParser
         this.fileName = fileName;
     }
 
-
     protected String nextLine()
             throws VNIOException
     {
@@ -129,7 +130,7 @@ abstract public class HeaderParser
         if (lineIn.isEmpty() || lineIn.startsWith("#"))
             return ParseResult.EMPTY;
         for (String s : endStrings)
-            if (lineIn.startsWith(s))
+            if (lineIn.toLowerCase().startsWith(s))
                 return ParseResult.BREAK;
         Vector<String> substrings = new Vector<String>();
         lineIn = findSubstrings(lineIn.trim(), substrings).replaceFirst("#.*", "");
@@ -205,61 +206,48 @@ abstract public class HeaderParser
         return -1;
     }
 
-    public class FieldUnits
-    {
-        public final String[] geomUnits;
-        public final String timeUnit;
-
-        public FieldUnits(String[] geomUnits, String timeUnit) {
-            this.geomUnits = geomUnits;
-            this.timeUnit = timeUnit;
-        }
-    }
-
-    protected String[] parseAxesNames(String line)
-    {
-        if (!line.startsWith("axes"))
-            return null;
-        String[] tokens = line.split("\\s+");
-        String[] axesNames = {"x", "y", "z"};
-        for (int i = 1; i < Math.min(4, tokens.length); i++)
-            axesNames[i - 1] = tokens[i];
-        return axesNames;
-    }
-
-    protected FieldUnits parseUnitsEntry(String line, String[] axesNames)
+    protected void parseAxesDescription(Field field)
             throws VNIOException
     {
-        if (!line.startsWith("unit"))
-            return null;
-        Vector<String> substrings = new Vector<>();
-        Vector<String[]> result = new Vector<>();
-        splitLine(line, substrings, result);
-        String[] res0 = result.get(0);
-        String[] res0s = new String[res0.length - 1];
-        for (int i = 0; i < res0.length - 1; i++)
-            res0s[i] = res0[i + 1];
-        result.set(0, res0s);
-        String timeUnit = "";
-        String geomUnit = "";
-        String xUnit = "", yUnit = "", zUnit = "";
-        for (String[] res : result)
-            if (res.length > 1) {
-                if (res[0].startsWith("time"))
-                    timeUnit = res[1];
-                else if (res[0].startsWith(axesNames[0]))
-                    xUnit = res[1];
-                else if (res[0].startsWith(axesNames[1]))
-                    yUnit = res[1];
-                else if (res[0].startsWith(axesNames[2]))
-                    zUnit = res[1];
-                else if (res[0].startsWith("geom") || res[0].startsWith("coords") || res[0].startsWith("len") || res[0].startsWith("dist"))
-                    geomUnit = res[1];
+        if (processLine(line, new String[]{"axes"}, GLOBAL_DATA_STOP_STRINGS, res) == ParseResult.ACCEPTED) {
+        String[] tokens = line.split("\\s+");
+        for (int i = 1; i < Math.min(4, tokens.length); i++)
+            axesNames[i - 1] = tokens[i];
+                field.setAxesNames(axesNames);
+                line = nextLine();
             }
-        if (!geomUnit.isEmpty())
-            return new FieldUnits(new String[]{geomUnit, geomUnit, geomUnit}, timeUnit);
-        else
-            return new FieldUnits(new String[]{xUnit, yUnit, zUnit}, timeUnit);
+        if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
+            Vector<String> substrings = new Vector<>();
+            Vector<String[]> result = new Vector<>();
+            splitLine(line, substrings, result);
+            String[] res0 = result.get(0);
+            String[] res0s = new String[res0.length - 1];
+            for (int i = 0; i < res0.length - 1; i++)
+                res0s[i] = res0[i + 1];
+            result.set(0, res0s);
+            String timeUnit = "";
+            String geomUnit = "";
+            String xUnit = "", yUnit = "", zUnit = "";
+            for (String[] str : result)
+                if (str.length > 1) {
+                    if (str[0].startsWith("time"))
+                        timeUnit = str[1];
+                    else if (str[0].startsWith(axesNames[0]))
+                        xUnit = str[1];
+                    else if (str[0].startsWith(axesNames[1]))
+                        yUnit = str[1];
+                    else if (str[0].startsWith(axesNames[2]))
+                        zUnit = str[1];
+                    else if (str[0].startsWith("geom") || str[0].startsWith("coords") || str[0].startsWith("len") || str[0].startsWith("dist"))
+                        geomUnit = str[1];
+                }
+            field.setTimeUnit(timeUnit);
+            if (geomUnit.isEmpty())
+                field.setCoordsUnits(new String[]{xUnit, yUnit, zUnit});
+            else
+                field.setCoordsUnit(geomUnit);
+            line = nextLine();
+        }
     }
 
     protected void parseExtentEntry(Field field)
@@ -450,6 +438,51 @@ abstract public class HeaderParser
         }
         schema.setMatrixProperties(dims, symmetric);
         return DataArray.create(schema);
+    }
+
+    protected void createReservedNames()
+    {
+        String[] specialNames = new String[]{"skip", "stride", "sep", "tile", "timestep", "repeat"};
+        names = new String[tNames.size() + specialNames.length];
+        for (int i = 0; i < tNames.size(); i++)
+            names[i] = tNames.get(i);
+        System.arraycopy(specialNames, 0, names, tNames.size(), specialNames.length);
+    }
+
+    protected void parseDataItems(Field field) throws VNIOException
+    {
+
+        Vector<DataArrayType> tTypes = new Vector<>();
+        Vector<Integer> tVlens = new Vector<>();
+        DataArray currentComponent;
+        component_loop:
+        while ((currentComponent = parseComponentEntry(line, field.getNNodes(),
+                                                       fileName, r.getLineNumber())) != null) {
+            for (int i = 0; i < tNames.size(); i++)
+                if (currentComponent.getName().equalsIgnoreCase(tNames.get(i)))
+                    throw new VNIOException("duplicate component name " + currentComponent.getName(), fileName, r.getLineNumber());
+            tNames.add(currentComponent.getName());
+            tTypes.add(currentComponent.getType());
+            tVlens.add(currentComponent.getVectorLength());
+            field.addComponent(currentComponent);
+            line = nextLine();
+        }
+
+        tNames.add("coord");
+        tTypes.add(DataArrayType.FIELD_DATA_FLOAT);
+        tVlens.add(3);
+
+        tNames.add("mask");
+        tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
+        tVlens.add(1);
+
+        createReservedNames();
+        types = new DataArrayType[tTypes.size()];
+        for (int i = 0; i < types.length; i++)
+            types[i] = tTypes.get(i);
+        vlens = new int[tVlens.size()];
+        for (int i = 0; i < vlens.length; i++)
+            vlens[i] = tVlens.get(i);
     }
 
     protected SkipSchema parseSkipSection(String[] items)

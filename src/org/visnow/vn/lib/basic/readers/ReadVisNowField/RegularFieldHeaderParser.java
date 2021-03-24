@@ -153,20 +153,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                 throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"axes"}, GLOBAL_DATA_STOP_STRINGS, res) == ParseResult.ACCEPTED) {
-                axesNames = parseAxesNames(line);
-                regularField.setAxesNames(axesNames);
-                line = nextLine();
-            }
-            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
-                FieldUnits units = parseUnitsEntry(line, axesNames);
-                regularField.setTimeUnit(units.timeUnit);
-                String[] geomUnits = units.geomUnits;
-                if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))
-                    regularField.setCoordsUnit(geomUnits[0]);
-                regularField.setCoordsUnits(units.geomUnits);
-                line = nextLine();
-            }
+            parseAxesDescription(regularField);
             extent_loop:
             while (true) {
                 result = processLine(line, axesNames, new String[]{"c", "f", "v", "r", "o", "t", "u", "p"}, res);
@@ -231,43 +218,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             extents = regularField.getExtents();
             regularField.setPreferredExtents(extents, extents );
             parseExtentEntry(regularField);
-            Vector<String> tNames = new Vector<>();
-            Vector<DataArrayType> tTypes = new Vector<>();
-            Vector<Integer> tVlens = new Vector<>();
-            DataArray currentComponent;
-            component_loop:
-            while ((currentComponent = parseComponentEntry(line, regularField.getNNodes(),
-                    fileName, r.getLineNumber())) != null) {
-                for (String tName : tNames)
-                    if (currentComponent.getName().equalsIgnoreCase(tName))
-                        throw new VNIOException("duplicate component name " + currentComponent.getName(), fileName, r.getLineNumber());
-                tNames.add(currentComponent.getName());
-                tTypes.add(currentComponent.getType());
-                tVlens.add(currentComponent.getVectorLength());
-                regularField.addComponent(currentComponent);
-                line = nextLine();
-            }
-
-            tNames.add("coord");
-            tTypes.add(DataArrayType.FIELD_DATA_FLOAT);
-            tVlens.add(3);
-
-            tNames.add("mask");
-            tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
-            tVlens.add(1);
-
-            names = new String[tNames.size() + 6];
-            String[] specialNames = new String[]{"skip", "stride", "sep", "tile", "timestep", "repeat"};
-            for (int i = 0; i < tNames.size(); i++)
-                names[i] = tNames.get(i);
-            System.arraycopy(specialNames, 0, names, tNames.size(), 6);
-            types = new DataArrayType[tTypes.size()];
-            for (int i = 0; i < types.length; i++)
-                types[i] = tTypes.get(i);
-            vlens = new int[tVlens.size()];
-            for (int i = 0; i < vlens.length; i++)
-                vlens[i] = tVlens.get(i);
-
+            parseDataItems(regularField);
             DataFileSchema dataFileSchema;
             schema.generateDataInputStatus();
             parsedSchema = schema;

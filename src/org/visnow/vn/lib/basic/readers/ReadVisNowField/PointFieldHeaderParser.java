@@ -137,57 +137,9 @@ public class PointFieldHeaderParser extends HeaderParser
             pointField.setUserData(userData);
             schema = new PointFieldIOSchema(pointField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"axes"}, GLOBAL_DATA_STOP_STRINGS, res) == ParseResult.ACCEPTED) {
-                axesNames = parseAxesNames(line);
-                pointField.setAxesNames(axesNames);
-                line = nextLine();
-            }
-            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
-                FieldUnits units = parseUnitsEntry(line, axesNames);
-                pointField.setTimeUnit(units.timeUnit);
-                String[] geomUnits = units.geomUnits;
-                if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))
-                    pointField.setCoordsUnit(geomUnits[0]);
-                pointField.setCoordsUnits(units.geomUnits);
-                line = nextLine();
-            }
+            parseAxesDescription(pointField);
             parseExtentEntry(pointField);
-            Vector<String> tNames = new Vector<>();
-            Vector<DataArrayType> tTypes = new Vector<>();
-            Vector<Integer> tVlens = new Vector<>();
-            DataArray currentComponent = null;
-            component_loop:
-            while ((currentComponent = parseComponentEntry(line, pointField.getNNodes(),
-                                                           fileName, r.getLineNumber())) != null) {
-                for (int i = 0; i < tNames.size(); i++)
-                    if (currentComponent.getName().equalsIgnoreCase(tNames.get(i)))
-                        throw new VNIOException("duplicate component name " + currentComponent.getName(), fileName, r.getLineNumber());
-                tNames.add(currentComponent.getName());
-                tTypes.add(currentComponent.getType());
-                tVlens.add(currentComponent.getVectorLength());
-                pointField.addComponent(currentComponent);
-                line = nextLine();
-            }
-
-            tNames.add("coord");
-            tTypes.add(DataArrayType.FIELD_DATA_FLOAT);
-            tVlens.add(3);
-
-            tNames.add("mask");
-            tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
-            tVlens.add(1);
-
-            String[] specialNames = new String[]{"skip", "stride", "sep", "tile", "timestep", "repeat"};
-            names = new String[tNames.size() + specialNames.length];
-            for (int i = 0; i < tNames.size(); i++)
-                names[i] = tNames.get(i);
-            System.arraycopy(specialNames, 0, names, tNames.size(), specialNames.length);
-            types = new DataArrayType[tTypes.size()];
-            for (int i = 0; i < types.length; i++)
-                types[i] = tTypes.get(i);
-            vlens = new int[tVlens.size()];
-            for (int i = 0; i < vlens.length; i++)
-                vlens[i] = tVlens.get(i);
+            parseDataItems(pointField);
             DataFileSchema dataFileSchema;
             schema.generateDataInputStatus();
             parsedSchema = schema;
@@ -211,7 +163,7 @@ public class PointFieldHeaderParser extends HeaderParser
         int[][] tile = null;
         String separator = "";
         int cOffset = 0;
-        Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
+        Vector<DataElementIOSchema> compSchemas = new Vector<>();
 
         for (int i = 0; i < tokens.size(); i++) {
             String[] strings = tokens.get(i); // parsing i-th item with file part description line

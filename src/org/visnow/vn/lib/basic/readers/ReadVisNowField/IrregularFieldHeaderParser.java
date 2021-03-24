@@ -152,17 +152,17 @@ public class IrregularFieldHeaderParser extends HeaderParser
                     break cell_array_loop;
             }
         }
-        Vector<String> tNames = new Vector<>();
+        Vector<String> cellSetComponentNames = new Vector<>();
         DataArray currentComponent;
         component_loop:
         while ((currentComponent = parseComponentEntry(line, cellSet.getNDataValues(),
                                                        fileName, r.getLineNumber())) != null) {
-            for (int i = 0; i < tNames.size(); i++)
-                if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
+            for (int i = 0; i < cellSetComponentNames.size(); i++)
+                if (currentComponent.getName().equalsIgnoreCase(cellSetComponentNames.get(i))) {
                     throw new VNIOException("duplicate component name " + currentComponent.getName() +
                         ",<p>only first one is valid", fileName, r.getLineNumber());
                 }
-            tNames.add(currentComponent.getName());
+            cellSetComponentNames.add(currentComponent.getName());
             cellSet.addComponent(currentComponent);
             line = nextLine();
         }
@@ -231,65 +231,17 @@ public class IrregularFieldHeaderParser extends HeaderParser
             irregularField.setUserData(userData);
             schema = new IrregularFieldIOSchema(irregularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"axes"}, GLOBAL_DATA_STOP_STRINGS, res) == ParseResult.ACCEPTED) {
-                axesNames = parseAxesNames(line);
-                irregularField.setAxesNames(axesNames);
-                line = nextLine();
-            }
-            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
-                FieldUnits units = parseUnitsEntry(line, axesNames);
-                irregularField.setTimeUnit(units.timeUnit);
-                String[] geomUnits = units.geomUnits;
-                if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))
-                    irregularField.setCoordsUnit(geomUnits[0]);
-                irregularField.setCoordsUnits(units.geomUnits);
-                line = nextLine();
-            }
+            parseAxesDescription(irregularField);
             parseExtentEntry(irregularField);
-            Vector<String> tNames = new Vector<>();
-            Vector<DataArrayType> tTypes = new Vector<>();
-            Vector<Integer> tVlens = new Vector<>();
-            DataArray currentComponent = null;
-            component_loop:
-            while ((currentComponent = parseComponentEntry(line, (int) irregularField.getNNodes(),
-                                                           fileName, r.getLineNumber())) != null) {
-                for (int i = 0; i < tNames.size(); i++)
-                    if (currentComponent.getName().equalsIgnoreCase(tNames.get(i))) {
-                        throw new VNIOException("duplicate component name " + currentComponent.getName() +
-                            ",<p>only first one is valid", fileName, r.getLineNumber());
-                    }
-                tNames.add(currentComponent.getName());
-                tTypes.add(currentComponent.getType());
-                tVlens.add(currentComponent.getVectorLength());
-                irregularField.addComponent(currentComponent);
-                line = nextLine();
-            }
-
-            tNames.add("coord");
-            tTypes.add(DataArrayType.FIELD_DATA_FLOAT);
-            tVlens.add(3);
-
-            tNames.add("mask");
-            tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
-            tVlens.add(1);
-
+            parseDataItems(irregularField);
             CellSet newCellSet = null;
             while ((newCellSet = parseCellSetEntry()) != null)
                 irregularField.addCellSet(newCellSet);
 
             for (CellSet cellSet : irregularField.getCellSets())
                 tNames.add(cellSet.getName());
-            String[] specialNames = new String[]{"skip", "stride", "sep", "tile", "timestep", "repeat"};
-            names = new String[tNames.size() + specialNames.length];
-            for (int i = 0; i < tNames.size(); i++)
-                names[i] = tNames.get(i);
-            System.arraycopy(specialNames, 0, names, tNames.size(), specialNames.length);
-            types = new DataArrayType[tTypes.size()];
-            for (int i = 0; i < types.length; i++)
-                types[i] = tTypes.get(i);
-            vlens = new int[tVlens.size()];
-            for (int i = 0; i < vlens.length; i++)
-                vlens[i] = tVlens.get(i);
+            createReservedNames();
+
             DataFileSchema dataFileSchema;
             schema.generateDataInputStatus();
             parsedSchema = schema;
