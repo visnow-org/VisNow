@@ -56,14 +56,7 @@ import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.DataContainer;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.ComponentIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IntArrayIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.IrregularFieldIOSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**

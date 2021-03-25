@@ -42,12 +42,6 @@
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.Skip;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.SkipSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.TimestepSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 import java.io.*;
 import java.net.URL;
 import java.net.URLConnection;
@@ -58,8 +52,7 @@ import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.ProgressAgent;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
@@ -94,8 +87,8 @@ public class ReadFile
      * @param file iterates through files in a VNF
      * @param nFiles number of files in VNF file
      * @param isURL true if a file is given via URL
-     * @param errorFrame error handling
      * @param progressAgent progress bar handling agent
+     * @throws org.visnow.vn.lib.utils.io.VNIOException caught by the calling module method (displays error cause, allows for editing .vnf file and re-reading)
      */
     public ReadFile(Field outField, FieldIOSchema schema, int file, int nFiles, boolean isURL, ProgressAgent progressAgent)
             throws VNIOException

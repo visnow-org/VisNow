@@ -46,14 +46,12 @@ import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
 import java.util.Vector;
-import org.apache.log4j.Logger;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import static org.visnow.jscic.utils.FloatingPointUtils.*;
 import static org.visnow.jscic.dataarrays.DataArrayType.*;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
-import org.visnow.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
@@ -97,8 +95,6 @@ abstract public class HeaderParser
                                             {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
     protected float[][] physicalExtents  = {{MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT},
                                             {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
-
-    protected final String[] GLOBAL_DATA_STOP_STRINGS = new String[]{"c", "f", "v", "o", "x", "y", "z"};
 
     public HeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
@@ -209,14 +205,16 @@ abstract public class HeaderParser
     protected void parseAxesDescription(Field field)
             throws VNIOException
     {
-        if (processLine(line, new String[]{"axes"}, GLOBAL_DATA_STOP_STRINGS, res) == ParseResult.ACCEPTED) {
+        if (processLine(line, new String[]{"axes"},
+                              new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
         String[] tokens = line.split("\\s+");
         for (int i = 1; i < Math.min(4, tokens.length); i++)
             axesNames[i - 1] = tokens[i];
                 field.setAxesNames(axesNames);
                 line = nextLine();
             }
-        if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
+        if (processLine(line, new String[]{"unit"},
+                              new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
             Vector<String> substrings = new Vector<>();
             Vector<String[]> result = new Vector<>();
             splitLine(line, substrings, result);
@@ -238,7 +236,10 @@ abstract public class HeaderParser
                         yUnit = str[1];
                     else if (str[0].startsWith(axesNames[2]))
                         zUnit = str[1];
-                    else if (str[0].startsWith("geom") || str[0].startsWith("coords") || str[0].startsWith("len") || str[0].startsWith("dist"))
+                    else if (str[0].startsWith("geom") ||
+                             str[0].startsWith("coords") ||
+                             str[0].startsWith("len") ||
+                             str[0].startsWith("dist"))
                         geomUnit = str[1];
                 }
             field.setTimeUnit(timeUnit);
@@ -258,7 +259,8 @@ abstract public class HeaderParser
         int preferredExtentsRead = 0, physicalExtentsRead = 0;
         user_extent_loop:
         while (true) {
-            ParseResult result = processLine(line, new String[]{"pref", "phys", "user"}, new String[]{"c", "f", "v", "r", "o", "t"}, res);
+            ParseResult result = processLine(line, new String[]{"pref", "phys", "user"},
+                                                   new String[]{"c", "f", "v", "r", "o", "t"}, res);
             switch (result) {
                 case ACCEPTED:
                     String[] tokens = line.trim().split("\\s+");
@@ -311,7 +313,8 @@ abstract public class HeaderParser
             throws VNIOException
     {
         Vector<String[]> res = new Vector<>();
-        ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
+        ParseResult result = processLine(line, new String[]{"comp", "cmp"},
+                                               new String[]{"file", "cell"}, res);
         if (result == ParseResult.ERROR)
             throw new VNIOException("invalid keyword", fileName, r.getLineNumber());
         if (result != ParseResult.ACCEPTED)
@@ -340,7 +343,6 @@ abstract public class HeaderParser
         boolean isPreferredMin = false, isPreferredMax = false;
         double preferredMin = 0, preferredMax = 1;
         String[] userData = null;
-        DataOutsideRangeAction dataOutsideRange = DataOutsideRangeAction.LEAVE;
         for (int i = 1; i < res.size(); i++) {
             String[] strings = res.get(i);
             dims[0] = -1;

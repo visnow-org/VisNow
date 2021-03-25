@@ -42,24 +42,16 @@
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
-import org.apache.log4j.Logger;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.RegularFieldIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
 import java.util.Vector;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.utils.MatrixMath;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 /**
  *
@@ -67,10 +59,9 @@ import org.visnow.vn.lib.utils.io.VNIOException;
  */
 public class RegularFieldHeaderParser extends HeaderParser
 {
-    private static final Logger LOGGER = Logger.getLogger(RegularFieldHeaderParser.class);
 
     private RegularField regularField;
-    private boolean extentsRead = false, affineRead = false, userExtentsRead = false;
+    private boolean extentsRead = false, affineRead = false;
     public RegularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
         super(r, headerFile, fileName);

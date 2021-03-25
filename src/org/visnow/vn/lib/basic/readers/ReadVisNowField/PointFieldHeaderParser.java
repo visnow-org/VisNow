@@ -48,15 +48,8 @@ import java.io.IOException;
 import java.io.LineNumberReader;
 import java.util.Vector;
 import org.visnow.jscic.PointField;
-import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.PointFieldIOSchema;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
 /**
