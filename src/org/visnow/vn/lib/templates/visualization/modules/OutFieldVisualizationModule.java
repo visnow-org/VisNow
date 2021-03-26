@@ -49,6 +49,7 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
+import org.visnow.jscic.utils.FieldUtils;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.main.ModuleSaturation;
 import org.visnow.vn.geometries.events.ProjectionEvent;
@@ -62,6 +63,8 @@ import org.visnow.vn.lib.templates.visualization.guis.FieldVisualizationGUI;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.TimeStamper;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.utils.usermessage.Level;
 
 /**
  *
@@ -150,10 +153,17 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
         fieldGeometry = null;
-        if (outField == null ||
-            outField instanceof RegularField &&
-            ((RegularField)outField).getDimNum() < 3 &&
-            outField.getNNodes() > 100000000) {
+        if (outField == null)
+            return;
+        boolean smallField = outField instanceof RegularField && FieldUtils.atLeastOneDimensionIsOne(((RegularField)outField).getLDims());
+        boolean tooLargeField = (outField instanceof IrregularField ||
+                                 outField instanceof RegularField && ((RegularField)outField).getDimNum() < 3) &&
+                                 outField.getNNodes() > 5e7;
+        if(smallField)
+            VisNow.get().userMessageSend(this, "At least one dimension of the output field is too small to create a geometry object", "", Level.WARNING);
+        if(tooLargeField)
+            VisNow.get().userMessageSend(this, "Field is too large to display", "", Level.WARNING);
+        if (smallField || tooLargeField)  {
             SwingInstancer.swingRunLater(() -> {
                 ui.hidePresentation();
             });

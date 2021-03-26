@@ -54,6 +54,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.FieldSchema;
 import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
@@ -241,9 +242,13 @@ public class Isosurface extends OutFieldVisualizationModule
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             outIrregularField.setName(inField.getName());
             prepareOutputGeometry();
-            irregularFieldGeometry.getColormapLegend(0).
-                                   setThrTable(parameters.get(THRESHOLDS).getPhysicalValues(),
-                                               parameters.get(THRESHOLDS).getComponentName());
+
+            float[] thrs = new float[thresholds.length];
+            DataArraySchema componentSchema = p.get(THRESHOLDS).getComponentSchema();
+            double[] coeff = componentSchema.getPhysicalMappingCoefficients();
+            for (int i = 0; i < thrs.length; i++)
+                thrs[i] = (float)((thresholds[i] - coeff[1]) / coeff[0]);
+            irregularFieldGeometry.getColormapLegend(0).setThrTable(thrs, componentSchema.getName());
             if (updateRenderingParams) {
                 renderingParams.setDisplayMode(RenderingParams.SURFACE);
             }
