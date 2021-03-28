@@ -148,33 +148,4 @@ public class PointFieldHeaderParser extends HeaderParser
         return schema;
     }
 
-    @Override
-    protected FilePartSchema parseFileSectionEntry(FileType fileType, Vector<String[]> tokens)
-            throws VNIOException
-    {
-        int stride = -1;
-        int[][] tile = null;
-        String separator = "";
-        int cOffset = 0;
-        Vector<DataElementIOSchema> compSchemas = new Vector<>();
-
-        for (int i = 0; i < tokens.size(); i++) {
-            String[] strings = tokens.get(i); // parsing i-th item with file part description line
-            if (strings[0].startsWith("stride") && strings.length > 1)
-                stride = Integer.parseInt(strings[1]);
-            else if (strings[0].startsWith("separator") && strings.length > 1)
-                separator = strings[1];
-            else
-                cOffset = parseComponentSchema(pointField, strings, fileType, compSchemas, cOffset);
-        }
-        if (stride == -1)
-            stride = cOffset;
-        FileSectionSchema secSchema;
-        if (compSchemas.isEmpty())
-            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, null, fileType.isBinary());
-        else
-            secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas, vlens, fileType.isBinary());
-        return secSchema;
-    }
-
 }

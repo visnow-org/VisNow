@@ -444,7 +444,7 @@ abstract public class HeaderParser
 
     protected void createReservedNames()
     {
-        String[] specialNames = new String[]{"skip", "stride", "sep", "tile", "timestep", "repeat"};
+        String[] specialNames = new String[]{",", "skip", "stride", "tile", "timestep", "repeat"};
         names = new String[tNames.size() + specialNames.length];
         for (int i = 0; i < tNames.size(); i++)
             names[i] = tNames.get(i);
@@ -566,7 +566,6 @@ abstract public class HeaderParser
             throws VNIOException
     {
         int stride = -1;
-        int[][] tile = null;
         int cOffset = 0;
         Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
 
@@ -584,8 +583,6 @@ abstract public class HeaderParser
         FileSectionSchema secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas,
                                                             compSchemas.isEmpty() ? null : vlens,
                                                             fileType.isBinary());
-        if (tile != null)
-            secSchema.setTile(tile);
         return secSchema;
     }
 
@@ -734,6 +731,10 @@ abstract public class HeaderParser
     protected int parseComponentSchema(DataContainer field, String[] strings, FileType fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
             throws VNIOException
     {
+        if (strings == null ||
+            strings.length < 1 ||
+            strings.length == 1 && (strings[0] == null || strings[0].isEmpty() || strings[0].equals("_")))
+            return cOffset + 1;
         int crd = 0, cmp = -1, offUnitMult = 1;
         String[] keyData = strings[0].split("\\.");
         int nData = field.getNComponents();
