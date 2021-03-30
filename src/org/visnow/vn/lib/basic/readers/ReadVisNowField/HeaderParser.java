@@ -133,10 +133,10 @@ abstract public class HeaderParser
         stringsInLine = new String[substrings.size()];
         for (int i = 0; i < substrings.size(); i++)
             stringsInLine[i] = substrings.get(i);
-        String ll = lineIn.replaceFirst("\"", "");
+        String ll = lineIn.replaceFirst("\"", "").replaceAll("\\s", "_").toLowerCase();
         for (String s : acceptStrings)
-            if (DataArraySchema.correctDataArrayName(ll).toLowerCase().startsWith(s.toLowerCase())) {
-                splitLine(ll, substrings, result);
+            if (ll.startsWith(s.toLowerCase())) {
+                splitLine(lineIn.replaceFirst("\"", ""), substrings, result);
                 return ParseResult.ACCEPTED;
             }
         return ParseResult.UNKNOWN;
@@ -444,7 +444,7 @@ abstract public class HeaderParser
 
     protected void createReservedNames()
     {
-        String[] specialNames = new String[]{",", "skip", "stride", "tile", "timestep", "repeat"};
+        String[] specialNames = new String[]{",", ">", "skip", "stride", "tile", "timestep", "repeat"};
         names = new String[tNames.size() + specialNames.length];
         for (int i = 0; i < tNames.size(); i++)
             names[i] = tNames.get(i);
@@ -733,15 +733,21 @@ abstract public class HeaderParser
     {
         if (strings == null ||
             strings.length < 1 ||
-            strings.length == 1 && (strings[0] == null || strings[0].isEmpty() || strings[0].equals("_")))
+            strings.length == 1 && (strings[0] == null || strings[0].isEmpty()))
             return cOffset + 1;
+        if (strings[0].startsWith(">"))
+            try {
+                return cOffset + Integer.parseInt(strings[0].substring(1));
+            } catch (NumberFormatException e) {
+                throw new VNIOException("invalid skip item", fileName, r.getLineNumber());
+            }
         int crd = 0, cmp = -1, offUnitMult = 1;
         String[] keyData = strings[0].split("\\.");
         int nData = field.getNComponents();
         if (keyData.length == 1) {
             for (int j = 0; j < names.length; j++)
-                if (DataArraySchema.correctDataArrayName(keyData[0]).equalsIgnoreCase(names[j]) ||
-                                                         j >= nData && keyData[0].startsWith(names[j])) {
+                if (keyData[0].replaceAll("\\W", "_").equalsIgnoreCase(names[j]) ||
+                    j >= nData && keyData[0].startsWith(names[j])) {
                     cmp = j;
                     if (cmp < field.getNComponents() && field.getComponent(cmp).getType() == FIELD_DATA_COMPLEX)
                         offUnitMult = 2;
@@ -764,7 +770,7 @@ abstract public class HeaderParser
                 }
         }
         if (cmp == -1)
-            throw new VNIOException("invalid component name", fileName, r.getLineNumber());
+            throw new VNIOException("invalid data item name", fileName, r.getLineNumber());
 
         int[] offsets = {-1, -1};
         cOffset = parseOffset(strings, fileType, cOffset, offsets);

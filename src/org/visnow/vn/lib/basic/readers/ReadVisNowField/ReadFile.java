@@ -228,8 +228,8 @@ public class ReadFile
                 inStream.close();
             if (reader != null)
                 reader.close();
-        } catch (VNIOException e) {
-            throw  e;
+//        } catch (VNIOException e) {
+//            throw  e;
         } catch (FileNotFoundException e) {
             throw new VNIOException("cannot open " + filePath, "", -1);
         } catch (IOException e) {
