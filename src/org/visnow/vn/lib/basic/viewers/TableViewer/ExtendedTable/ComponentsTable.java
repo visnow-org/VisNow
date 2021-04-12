@@ -125,12 +125,12 @@ public class ComponentsTable extends JPanel
     {
         removeSeriesPopupItem.addActionListener(remSeriesAL);
     }
-    
+
     public void addSaveAsCSVSeriesActionListener(ActionListener remSeriesAL)
     {
         saveAsCSVSeriesPopupItem.addActionListener(remSeriesAL);
     }
-    
+
     public void addSaveAsHDF5SeriesActionListener(ActionListener remSeriesAL)
     {
         saveAsHDF5SeriesPopupItem.addActionListener(remSeriesAL);
@@ -160,7 +160,7 @@ public class ComponentsTable extends JPanel
     {
         return (String) fEditor.getCellEditorValue();
     }
-    
+
     public int getSelectedRow()
     {
         return table.getSelectedRow();
@@ -311,6 +311,14 @@ public class ComponentsTable extends JPanel
         @Override
         public void mouseReleased(MouseEvent e)
         {
+            if (e.getButton() == java.awt.event.MouseEvent.BUTTON3) {
+                int r = table.rowAtPoint(e.getPoint());
+                if (r >= 0 && r < table.getRowCount()) {
+                    table.setRowSelectionInterval(r, r);
+                } else {
+                    table.clearSelection();
+                }
+            }
             if (table.getSelectedRow() != -1) {
                 maybeShowPopup(e);
             }

@@ -99,7 +99,7 @@ public class DataTable extends JPanel
 
         table.setDefaultRenderer(BasicStroke.class,
                                  new StrokeRenderer(true));
-        
+
         table.setDefaultEditor(BasicStroke.class,
                                new StrokeEditor());
 
@@ -322,6 +322,14 @@ public class DataTable extends JPanel
         @Override
         public void mouseReleased(MouseEvent e)
         {
+            if (e.getButton() == java.awt.event.MouseEvent.BUTTON3) {
+                int r = table.rowAtPoint(e.getPoint());
+                if (r >= 0 && r < table.getRowCount()) {
+                    table.setRowSelectionInterval(r, r);
+                } else {
+                    table.clearSelection();
+                }
+            }
             if (table.getSelectedRow() != -1) {
                 maybeShowPopup(e);
             }
