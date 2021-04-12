@@ -47,12 +47,10 @@ import java.util.Set;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.TimeData;
 import org.visnow.jscic.dataarrays.DataArray;
-import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.FieldSchema;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArraySchema;
-import org.visnow.jscic.dataarrays.DataArrayType;
 
 /**
  *
@@ -60,6 +58,26 @@ import org.visnow.jscic.dataarrays.DataArrayType;
  */
 public class MergeTimesteps
 {
+
+    public enum Action {
+        ACCUMULATE("accumulate"),
+        MERGE("merge timelines"),
+        FIRST("leave first"),
+        IGNORE("ignore");
+
+        private final String name;
+
+        private Action(String name)
+        {
+            this.name = name;
+        }
+
+        @Override
+        public String toString()
+        {
+            return name;
+        }
+    };
 
     /**
      * checks if time data for t0 and t1 are the same assuming that timeSteps
@@ -212,7 +230,7 @@ public class MergeTimesteps
         return weaklyCompatible(s0.getSchema(), s1.getSchema());
     }
 
-    private static TimeData mergeTimeData(TimeData accumulated, TimeData added, boolean autoIncrementTime)
+    private static TimeData mergeTimeData(TimeData accumulated, TimeData added, Action action, float timeIncrement)
     {
         if (accumulated == null || accumulated.isEmpty())
             return added;
@@ -221,59 +239,65 @@ public class MergeTimesteps
         if (added.getType() != accumulated.getType())
             return accumulated;
         TimeData tmp = accumulated.cloneShallow();
-        if (autoIncrementTime) {
-            float t = accumulated.getEndTime() + 1;
-            LargeArray lastAccumulated = accumulated.getValue(t);
+        float currentT;
+        switch (action) {
+        case ACCUMULATE:
+            currentT = accumulated.getEndTime();
+            LargeArray lastAccumulated = accumulated.getValue(currentT);
             for (LargeArray value : added.getValues()) {
                 for (long i = 0; i < value.length(); i++)
                     if (value.getFloat(i) != lastAccumulated.getFloat(i)) {
-                        tmp.setValue(value.clone(), t);
+                        currentT += timeIncrement;
+                        tmp.setValue(value.clone(), currentT);
                         lastAccumulated = value;
-                        t += 1;
                         break;
                     }
             }
-        }
-        else
+            break;
+        case MERGE:
             for (int i = 0; i < added.getNSteps(); i++) {
-                float t = added.getTime(i);
-                tmp.setValue(added.getValue(t).clone(), t);
+                currentT = added.getTime(i);
+                tmp.setValue(added.getValue(currentT).clone(), currentT);
             }
-        return  tmp;
+            break;
+        case FIRST     :
+            if (accumulated.isEmpty())
+                accumulated = added.cloneShallow();
+            break;
+        case IGNORE:
+            break;
+        }
+        return tmp;
     }
 
-    public static Field mergeTimesteps(Field outField, Field inField1,
-                                       boolean mergeCoords,
-                                       boolean mergeData,
-                                       boolean mergeMasks,
-                                       boolean appendTime)
+    public static Field mergeTimesteps(Field accumulated, Field added, String[] names, Action[] actions, float timeIncrement)
     {
-        if (outField == null) {
-            outField = inField1.cloneDeep();
-            if (outField.getCoords() == null)
-                outField.addCoords(((RegularField)outField).getCoordsFromAffine());
-            return outField;
+        if (accumulated == null) {
+            accumulated = added.cloneDeep();
+            if (accumulated.getCoords() == null)
+                accumulated.addCoords(((RegularField)accumulated).getCoordsFromAffine());
+            return accumulated;
         }
-        if (inField1.getNNodes() != outField.getNNodes())
-            return outField;
-        if (mergeCoords) {
-            outField.setCoords(mergeTimeData(outField.getCoords(), inField1.getCoords(), appendTime));
-        }
-        if (mergeMasks) {
-            outField.setMask(mergeTimeData(outField.getMask(), inField1.getMask(), appendTime));
-        }
-        if (mergeData) {
-            for (int iData = 0; iData < inField1.getNComponents(); iData++) {
-                DataArray inDA = inField1.getComponent(iData);
-                DataArray outDA = outField.getComponent(inDA.getName());
+        if (added.getNNodes() != accumulated.getNNodes())
+            return accumulated;
+        for (int i = 0; i < actions.length; i++) {
+            if (added.getComponent(names[i]) != null) {
+                DataArray inDA = added.getComponent(names[i]);
+                DataArray outDA = accumulated.getComponent(inDA.getName());
                 if (outDA == null)
-                    outField.addComponent(inDA.cloneDeep());
+                    accumulated.addComponent(inDA.cloneDeep());
                 else if (weaklyCompatible(outDA, inDA))
-                    outDA.setTimeData(mergeTimeData(outDA.getTimeData(),
-                                                    inDA.getTimeData(), appendTime));
+                    outDA.setTimeData(mergeTimeData(outDA.getTimeData(), inDA.getTimeData(),
+                                                    actions[i], timeIncrement));
             }
+            if (names[i].equalsIgnoreCase("coordinates"))
+                accumulated.setCoords(mergeTimeData(accumulated.getCoords(), added.getCoords(),
+                                                 actions[i], timeIncrement));
+            if (names[i].equalsIgnoreCase("mask"))
+                accumulated.setMask(mergeTimeData(accumulated.getMask(), added.getMask(),
+                                               actions[i], timeIncrement));
         }
-        outField.setCurrentTime(outField.getEndTime());
-        return outField;
+        accumulated.setCurrentTime(accumulated.getEndTime());
+        return accumulated;
     }
 }

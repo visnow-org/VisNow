@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,12 +38,17 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
+import java.util.ArrayList;
+import org.visnow.jscic.DataContainerSchema;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.engine.core.ParameterEgg;
 import org.visnow.vn.engine.core.ParameterType;
 import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;
+import static org.visnow.vn.lib.utils.field.MergeTimesteps.Action.*;
 
 /**
  *
@@ -51,19 +56,71 @@ import org.visnow.vn.engine.core.Parameters;
  */
 public class Params extends Parameters
 {
-
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Boolean>("accumulate", ParameterType.dependent, true),
-        new ParameterEgg<Boolean>("mergeCoords", ParameterType.dependent, true),
-        new ParameterEgg<Boolean>("mergeMasks", ParameterType.dependent, true),
-        new ParameterEgg<Boolean>("mergeData", ParameterType.dependent, true),
-        new ParameterEgg<Boolean>("appendTime", ParameterType.dependent, true),
-        new ParameterEgg<Boolean>("resetting", ParameterType.dependent, false)
+        new ParameterEgg<Boolean>("accumulate",   ParameterType.dependent, true),
+        new ParameterEgg<Float>("time increment", ParameterType.dependent, 1f),
+        new ParameterEgg<String[]>("items",       ParameterType.dependent, null),
+        new ParameterEgg<Action[]>("actions",     ParameterType.dependent, null),
+        new ParameterEgg<Boolean>("resetting",    ParameterType.dependent, false)
     };
+
+    private String[] itemNames = new String[0];
+    private Action[] itemActions = new Action[0];
 
     public Params()
     {
         super(eggs);
+    }
+
+    public void setSchema(DataContainerSchema schema, boolean hasCoords, boolean hasTimeCoords, boolean hasMask, boolean hasTimeMask)
+    {
+        ArrayList<DataArraySchema> compSchemas = schema.getComponentSchemas();
+        int nAdded = hasCoords ? 1 : 0;
+        if (hasMask)
+            nAdded += 1;
+        int n = compSchemas.size() + nAdded;
+        itemNames = new String[n];
+        itemActions = new Action[n];
+        int l = 0;
+        for (int i = 0; i < compSchemas.size(); i++, l++) {
+            itemNames[l] = compSchemas.get(i).getName();
+            if (compSchemas.get(i).getTimeDataSchema().getStartTime() == compSchemas.get(i).getTimeDataSchema().getEndTime())
+                itemActions[l] = ACCUMULATE;
+            else
+                itemActions[l] = MERGE;
+        }
+        if (hasCoords) {
+            itemNames[l] = "coordinates";
+            itemActions[l] = hasTimeCoords ? MERGE : ACCUMULATE;
+            l += 1;
+        }
+        if (hasMask) {
+            itemNames[l] = "mask";
+            itemActions[l] = hasTimeMask ? MERGE : ACCUMULATE;
+            l += 1;
+        }
+        setItems(itemNames);
+        setActions(itemActions);
+    }
+
+    public String[] getItems()
+    {
+        return (String[])getValue("items");
+    }
+
+    public void setItems(String[] items)
+    {
+        setValue("items", items);
+    }
+
+    public Action[] getActions()
+    {
+        return (Action[])getValue("actions");
+    }
+
+    public void setActions(Action[] actions)
+    {
+        setValue("actions", actions);
     }
 
     public boolean accumulating()
@@ -76,44 +133,14 @@ public class Params extends Parameters
         setValue("accumulate", accumulating);
     }
 
-    public boolean mergeCoords()
+    public float getTimeIncrement()
     {
-        return (Boolean) getValue("mergeCoords");
+        return (Float) getValue("time increment");
     }
 
-    public void setMergeCoords(boolean mergeCoords)
+    public void setTimeIncrement(float timeIncrement)
     {
-        setValue("mergeCoords", mergeCoords);
-    }
-
-    public boolean mergeMasks()
-    {
-        return (Boolean) getValue("mergeMasks");
-    }
-
-    public void setMergeMasks(boolean mergeMasks)
-    {
-        setValue("mergeMasks", mergeMasks);
-    }
-
-    public boolean mergeData()
-    {
-        return (Boolean) getValue("mergeData");
-    }
-
-    public void setMergeData(boolean mergeData)
-    {
-        setValue("mergeData", mergeData);
-    }
-
-    public boolean appendTime()
-    {
-        return (Boolean) getValue("appendTime");
-    }
-
-    public void setappendTime(boolean appendTime)
-    {
-        setValue("appendTime", appendTime);
+        setValue("time increment", timeIncrement);
     }
 
     public boolean isResetting()

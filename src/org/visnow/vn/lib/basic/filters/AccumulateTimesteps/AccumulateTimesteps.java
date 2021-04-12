@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
 import javax.swing.event.ChangeEvent;
@@ -65,7 +65,6 @@ import static org.visnow.vn.lib.utils.field.MergeTimesteps.*;
 public class AccumulateTimesteps extends OutFieldVisualizationModule
 
 {
-
     private GUI computeUI = null;
     protected Field inField = null;
     protected Params params;
@@ -116,19 +115,21 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         }
         if (!params.accumulating())
             return;
-
         if (getInputFirstValue("inField") == null)
             return;
         VNField input = ((VNField) getInputFirstValue("inField"));
-        Field newInField = input.getField();
+        inField = input.getField();
+        if (inField != null && outField!= null && (!inField.isDataCompatibleWith(outField) || !inField.isStructureCompatibleWith(outField)))
+            reset();
+        boolean timeDependentCoords =  inField.hasCoords() && inField.getCoords().getNSteps() > 1;
+        boolean timeDependentMask =    inField.hasMask() &&   inField.getMask().getNSteps() > 1;
         boolean newOutField = outField == null;
-        {
-            inField = newInField;
-            outField = mergeTimesteps(outField, inField,
-                                      params.mergeCoords(),
-                                      params.mergeData(),
-                                      params.mergeMasks(), params.appendTime());
+        if (outField == null) {
+            params.setSchema(inField.getSchema(), inField.hasCoords(), timeDependentCoords, inField.hasMask(), timeDependentMask);
+            if (computeUI != null)
+                computeUI.update();
         }
+        outField = mergeTimesteps(outField, inField, params.getItems(), params.getActions(), params.getTimeIncrement());
         if (outField == null) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
