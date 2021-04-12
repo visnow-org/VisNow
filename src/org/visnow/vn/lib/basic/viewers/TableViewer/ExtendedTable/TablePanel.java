@@ -188,13 +188,11 @@ public class TablePanel extends JTabbedPane
     public void saveTables(Map<String, DataSet> series, String[] names, String format)
     {
         FileNameExtensionFilter filter = null;
-        if(format.equalsIgnoreCase("csv")) {
+        if (format.equalsIgnoreCase("csv")) {
             filter = new FileNameExtensionFilter("CSV files (*.csv)", "csv", "CSV");
-        }
-        else if(format.equalsIgnoreCase("hdf5")) {
+        } else if (format.equalsIgnoreCase("hdf5")) {
             filter = new FileNameExtensionFilter("HDF5 files", "h5", "H5");
-        }
-        else {
+        } else {
             return;
         }
         JFileChooser fileChooser = new JFileChooser();
@@ -217,10 +215,9 @@ public class TablePanel extends JTabbedPane
             Map<String, DataSet> outSeries = series.entrySet().stream().
                 filter(x -> namesList.contains(x.getValue().getName())).
                 collect(Collectors.toMap(x -> x.getKey(), x -> x.getValue()));
-            if(format.equalsIgnoreCase("csv")) {
+            if (format.equalsIgnoreCase("csv")) {
                 saveTablesAsCVS(outSeries, path);
-            }
-            else if(format.equalsIgnoreCase("hdf5")) {
+            } else if (format.equalsIgnoreCase("hdf5")) {
                 saveTablesAsHDF5(outSeries, path);
             }
         }
@@ -228,12 +225,13 @@ public class TablePanel extends JTabbedPane
 
     private static String addSuffixToFileName(String path, String suffix)
     {
-        String newPath = FilenameUtils.removeExtension(path) + "_" + suffix + "." + FilenameUtils.getExtension(path);
+        String newPath = suffix.isEmpty() ? path : FilenameUtils.removeExtension(path) + "_" + suffix + "." + FilenameUtils.getExtension(path);
         File f = new File(newPath);
         int count = 1;
-        while(f.exists()) {
-            newPath = FilenameUtils.removeExtension(path) + "_" + suffix + "(" + count + ")." + FilenameUtils.getExtension(path);
+        while (f.exists()) {
+            newPath = FilenameUtils.removeExtension(path) + (suffix.isEmpty() ? "_" + suffix : "") + "(" + count + ")." + FilenameUtils.getExtension(path);
             f = new File(newPath);
+            count++;
         }
         return newPath;
     }
@@ -241,7 +239,7 @@ public class TablePanel extends JTabbedPane
     private static void saveTablesAsCVS(Map<String, DataSet> series, String path)
     {
         for (DataSet dataSet : series.values()) {
-            String outPath = addSuffixToFileName(path, dataSet.getName());
+            String outPath = addSuffixToFileName(path, series.size() > 1 ? dataSet.getName() : "");
             DataArray da = DataArray.create(dataSet.getData(), dataSet.getVectorLength(), dataSet.getName());
             int[] dimsi = dataSet.getDimentions();
             long[] dims = new long[dimsi.length];
@@ -272,7 +270,7 @@ public class TablePanel extends JTabbedPane
         }
         if (differentDims) {
             for (DataSet dataSet : series.values()) {
-                String outPath = addSuffixToFileName(path, dataSet.getName());
+                String outPath = addSuffixToFileName(path, series.size() > 1 ? dataSet.getName() : "");
                 DataArray da = DataArray.create(dataSet.getData(), dataSet.getVectorLength(), dataSet.getName());
                 RegularField field = new RegularField(dataSet.getDimentions());
                 field.addComponent(da);
