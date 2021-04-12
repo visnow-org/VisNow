@@ -229,7 +229,7 @@ public class TablePanel extends JTabbedPane
         File f = new File(newPath);
         int count = 1;
         while (f.exists()) {
-            newPath = FilenameUtils.removeExtension(path) + (suffix.isEmpty() ? "_" + suffix : "") + "(" + count + ")." + FilenameUtils.getExtension(path);
+            newPath = FilenameUtils.removeExtension(path) + (!suffix.isEmpty() ? "_" + suffix : "") + "(" + count + ")." + FilenameUtils.getExtension(path);
             f = new File(newPath);
             count++;
         }
