@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI;
 
 import java.util.ArrayList;
@@ -53,24 +53,24 @@ import org.visnow.jscic.RegularFieldSchema;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class IndexSliceParams 
+public class IndexSliceParams
 {
     public static enum Type {UNDEFINED, POINT, LINE, PLANE, WHOLE};
-    
+
     private final int[] dims =       {10, 10, 10};
     private final float[] position = {0,   0, 0};
     private final int[] low =        {0,   0, 0};
     private final int[] up =         {10, 10, 10};
-    private final boolean[] fixed = {false, false, false}; 
+    private final boolean[] fixed = {false, false, false};
     private int nDims = 3;
     private Type type = Type.WHOLE;
     private boolean active = false;
     private boolean adjusting = false;
-    private boolean glyphVisible = true; 
+    private boolean glyphVisible = true;
     private IndexSliceGUI gui = null;
     private boolean essentialChange = false;
-    
-    public void setFieldSchema(RegularFieldSchema schema) 
+
+    public void setFieldSchema(RegularFieldSchema schema)
     {
         long[] lDims = schema.getDims();
         nDims = lDims.length;
@@ -79,9 +79,9 @@ public class IndexSliceParams
             up[i]  = dims[i] = (int)lDims[i];
             position[i] = .5f * dims[i];
         }
-        if (type == Type.PLANE && nDims <= 2) 
+        if (type == Type.PLANE && nDims <= 2)
             setType(Type.WHOLE);
-        if (gui != null) 
+        if (gui != null)
             gui.updateFromParams();
         essentialChange = true;
     }
@@ -131,14 +131,14 @@ public class IndexSliceParams
         }
         this.type = type;
         active = false;
-        if (gui != null) 
+        if (gui != null)
             gui.updateFromParams();
         active = true;
         essentialChange = true;
         if (!silent)
             fireStateChanged();
     }
-    
+
     public void setType(Type type)
     {
         setType(type, true);
@@ -159,7 +159,7 @@ public class IndexSliceParams
     {
         return position;
     }
-    
+
     public int getAxis()
     {
         switch (type) {
@@ -177,7 +177,7 @@ public class IndexSliceParams
         }
         return -1;
     }
-    
+
     /**
      * Set the value of axis
      *
@@ -199,9 +199,9 @@ public class IndexSliceParams
             default:
         }
         essentialChange = true;
-        glyphVisible = true; 
+        glyphVisible = true;
     }
-    
+
     /**
      * Get the value of extents
      *
@@ -216,7 +216,7 @@ public class IndexSliceParams
     {
         return up;
     }
-    
+
     /**
      * Get the value of adjusting
      *
@@ -244,7 +244,7 @@ public class IndexSliceParams
 
     public void setGlyphVisible(boolean glyphVisible)
     {
-        if (this.glyphVisible != glyphVisible)  {  
+        if (this.glyphVisible != glyphVisible)  {
             this.glyphVisible = glyphVisible;
             fireStateChanged();
         }
@@ -260,7 +260,7 @@ public class IndexSliceParams
         gui.updateFromParams();
     }
     /**
-     * Utility field holding list of global 
+     * Utility field holding list of global
         active = true;ChangeListeners.
      */
     protected transient ArrayList<ChangeListener> changeListenerList = new ArrayList<ChangeListener>();
@@ -300,7 +300,7 @@ public class IndexSliceParams
     {
         if (active) {
             ChangeEvent e = new ChangeEvent(this);
-            for (int i = 0; i < changeListenerList.size(); i++) 
+            for (int i = 0; i < changeListenerList.size(); i++)
                 changeListenerList.get(i).stateChanged(e);
         }
         essentialChange = false;
