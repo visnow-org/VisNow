@@ -211,7 +211,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ABS   ("abs",    "| |",                    15,        1,         LEFT_ASSOC,   "<html>absolute value for scalar somponents<p>norms for vector components")
+    ABS   ("abs",    "| |",                    15,        1,         LEFT_ASSOC,   "<html>absolute value for scalar components<p>norms for vector components")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -597,7 +597,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MAXT   ("tmax",  "<html>max<sub>t</html>", 15,        1,         LEFT_ASSOC,  "<html>for each element computes max of values over time <p>only scalar, real numeric argument</html>")
+    MAXT   ("tmax",  "<html>max<sub>t</html>", 15,        1,         LEFT_ASSOC,   "<html>for each element computes max of values over time <p>only scalar, real numeric argument</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -629,7 +629,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    INTT   ("intt",  "<html>&int dt</html>",   15,        1,         LEFT_ASSOC,   "<html>for each element computes integral of values over time ><p>only scalar, real numeric arguments</html>")
+    INTT   ("intt",  "<html>&int dt</html>",   15,        1,         LEFT_ASSOC,   "<html>for each element computes integral of values over time ><p>only real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -652,7 +652,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    AVGT   ("tavg",  "<html>avg<sub>t</html>", 15,        1,         LEFT_ASSOC,   "<html>for each element computes average of values over time ><p>only scalar, real numeric arguments</html>")
+    AVGT   ("tavg",  "<html>avg<sub>t</html>", 15,        1,         LEFT_ASSOC,   "<html>for each element computes average of values over time ><p>only real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -679,8 +679,6 @@ public enum Operator {
         //</editor-fold>
 
     private enum VectorOperationResult {SCALAR, VECTOR};
-//    public static final int LEFT_ASSOC = 0;
-//    public static final int RIGHT_ASSOC = 1;
 
     public static final Map<String, Operator> operatorByName = new HashMap<>();
     static
@@ -1478,8 +1476,8 @@ public enum Operator {
                         }
                     }
                 }
-            dataSeries.add(res);
             }
+            dataSeries.add(res);
         }
         return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), nData, "vect", outUnit, null);
     }
@@ -1714,7 +1712,7 @@ public enum Operator {
             throw new IllegalArgumentException("bad number of arguments arguments");
         long nElements = dataArrays[0].getNElements();
         int vlen = dataArrays[0].getVectorLength();
-        if (vlen < 2 || vlen > 3)
+        if (resType == VectorOperationResult.VECTOR && (vlen < 2 || vlen > 3))
             throw new IllegalArgumentException("bad argument vector length");
         int resVlen = resType == VectorOperationResult.SCALAR ? 1 : vlen == 2 ? 1 : 3;
         boolean unitless = dataArrays[0].isUnitless();
@@ -1837,8 +1835,8 @@ public enum Operator {
                         }
                     }
                 }
-            dataSeries.add(res);
             }
+            dataSeries.add(res);
         }
         return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), resVlen,
                                 resType.name(), outUnit, null);
