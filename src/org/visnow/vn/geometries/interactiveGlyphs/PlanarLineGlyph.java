@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.interactiveGlyphs;
 
 import org.jogamp.java3d.GeometryArray;
@@ -56,7 +56,7 @@ public class PlanarLineGlyph extends Glyph
 {
     protected float[] lineColors = { 1, 0, 0, 0, 0, 1};
 
-    
+
     public PlanarLineGlyph(InteractiveGlyphParams params)
     {
         super(params);
@@ -64,6 +64,7 @@ public class PlanarLineGlyph extends Glyph
         setName("plaar line glyph");
         visibleWidgets = W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS |
+                         W_RANGE_VIS |
                          SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS;
         params.setVisibleWidgets(visibleWidgets);
         glyphVerts = new float[] {-1.f,    0,  0,
@@ -84,7 +85,7 @@ public class PlanarLineGlyph extends Glyph
         params.setAxis(0);
         glyphGroup.addChild(lineShape);
     }
-    
+
     public PlanarLineGlyph(InteractiveGlyphParams params, boolean useRadius)
     {
         super(params, useRadius);
@@ -93,6 +94,7 @@ public class PlanarLineGlyph extends Glyph
         visibleWidgets = useRadius ?  W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS |
                                       SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS | RADIUS_VIS
                                     : W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS |
+                                      W_RANGE_VIS |
                                       SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS;
         params.setVisibleWidgets(visibleWidgets);
         glyphVerts = new float[] {-1.f,    0,  0,
@@ -113,18 +115,18 @@ public class PlanarLineGlyph extends Glyph
         params.setAxis(0);
         glyphGroup.addChild(lineShape);
     }
-    
+
     @Override
     public void update()
     {
-        for (int i = 0; i < 2; i++) 
-            for (int j = 0; j < 3; j++) 
+        for (int i = 0; i < 2; i++)
+            for (int j = 0; j < 3; j++)
                 lineColors[3 * i + j] = currentColors[i + 1][j];
         for (int i = 0; i < 3; i++) {
             float c = params.center[i];
             float u = params.glyphDim * params.u[i];
             float v = params.glyphDim * params.v[i];
-            
+
             glyphVerts[i]      = c - u;
             glyphVerts[3 + i]  = c + u;
             glyphVerts[6 + i]  = c - .3f * v;
