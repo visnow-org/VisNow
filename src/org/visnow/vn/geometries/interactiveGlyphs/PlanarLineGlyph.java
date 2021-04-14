@@ -64,7 +64,7 @@ public class PlanarLineGlyph extends Glyph
         setName("plaar line glyph");
         visibleWidgets = W_ROT_VIS |
                          U_TRANS_VIS | V_TRANS_VIS |
-                         W_RANGE_VIS |
+                         U_RANGE_VIS |
                          SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS;
         params.setVisibleWidgets(visibleWidgets);
         glyphVerts = new float[] {-1.f,    0,  0,
@@ -94,7 +94,7 @@ public class PlanarLineGlyph extends Glyph
         visibleWidgets = useRadius ?  W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS |
                                       SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS | RADIUS_VIS
                                     : W_ROT_VIS | U_TRANS_VIS | V_TRANS_VIS |
-                                      W_RANGE_VIS |
+                                      U_RANGE_VIS |
                                       SCALE_VIS   | X_AXIS_VIS | Y_AXIS_VIS;
         params.setVisibleWidgets(visibleWidgets);
         glyphVerts = new float[] {-1.f,    0,  0,
