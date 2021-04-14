@@ -254,7 +254,7 @@ abstract public class HeaderParser
     protected void parseExtentEntry(Field field)
             throws VNIOException
     {
-        String errorString = "extent specification line must be of the form:<p>preferred|physical axis_name low up";
+        String errorString = "extent specification line:<p>preferred|physical axis_name low up<p>alternatively<p>user extent axis_name low up";
         Vector<String[]> res = new Vector<>();
         int preferredExtentsRead = 0, physicalExtentsRead = 0;
         user_extent_loop:
@@ -266,24 +266,26 @@ abstract public class HeaderParser
                     String[] tokens = line.trim().split("\\s+");
                     if (tokens.length < 4)
                         throw new VNIOException(errorString, fileName, r.getLineNumber());
-                    float[][] xt = (tokens[0].toLowerCase().startsWith("pref") ||
-                                    tokens[0].toLowerCase().startsWith("user")) ? preferredExtents :
-                                   (tokens[0].toLowerCase().startsWith("phys")) ? physicalExtents :
+                    float[][] xt = tokens[0].toLowerCase().startsWith("pref") ? preferredExtents :
+                                  (tokens[0].toLowerCase().startsWith("user")||
+                                   tokens[0].toLowerCase().startsWith("phys")) ? physicalExtents :
                                    null;
                     if (xt == null)
                         throw new VNIOException(errorString, fileName, r.getLineNumber());
-                    int nTokens = tokens.length;
+                    int off = 1;
+                    if (tokens[0].toLowerCase().startsWith("user") &&
+                        tokens[1].toLowerCase().startsWith("ext"))
+                        off = 2;
                     for (int i = 0; i < axesNames.length; i++)
-                        if (tokens[nTokens - 3].equalsIgnoreCase(axesNames[i])) {
+                        if (tokens[off].equalsIgnoreCase(axesNames[i])) {
                             try {
-                                float low = Float.parseFloat(tokens[nTokens - 2]);
-                                float up  = Float.parseFloat(tokens[nTokens - 1]);
+                                float low = Float.parseFloat(tokens[off + 1]);
+                                float up  = Float.parseFloat(tokens[off + 2]);
                                 xt[0][i] = low;
                                 xt[1][i] = up;
-                                if (tokens[0].toLowerCase().startsWith("pref") ||
-                                    tokens[0].toLowerCase().startsWith("user"))
+                                if (xt == preferredExtents)
                                     preferredExtentsRead += 1;
-                                if (tokens[0].toLowerCase().startsWith("phys"))
+                                if (xt == physicalExtents)
                                     physicalExtentsRead += 1;
                             } catch (Exception e) {
                                 throw new VNIOException(errorString + "low and up must be valid floats", fileName, r.getLineNumber());
