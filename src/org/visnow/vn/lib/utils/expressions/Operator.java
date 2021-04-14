@@ -66,6 +66,7 @@ import org.visnow.jscic.utils.DataArrayArithmetics;
 import org.visnow.jscic.utils.DataArrayStatistics;
 import org.visnow.jscic.utils.UnitUtils;
 import org.visnow.vn.lib.utils.MergeTimeSeries;
+import static org.visnow.vn.lib.utils.expressions.Associativity.*;
 
 /**
  *
@@ -78,8 +79,9 @@ import org.visnow.vn.lib.utils.MergeTimeSeries;
  */
 
 public enum Operator {
-//        symbol     label             precedence arguments associativity tooltip
-    SUM   ("+",      "+",                       3,        2,            0,    "")
+//        symbol     label             precedence arguments       associativity tooltip
+
+    SUM   ("+",      "+",                       3,        2,         LEFT_ASSOC,    "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -90,7 +92,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    DIFF  ("-",      "-",                       3,        2,            0,    "")
+    DIFF  ("-",      "-",                       3,        2,         LEFT_ASSOC,    "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -101,7 +103,7 @@ public enum Operator {
                 }
            },
         //</editor-fold>
-    MULT  ("*",      "*",                       5,        2,            0,   "")
+    MULT  ("*",      "*",                       5,        2,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -112,7 +114,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    DIV   ("/",      "/",                       5,        2,            0,   "")
+    DIV   ("/",      "/",                       5,        2,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -123,7 +125,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    POV   ("^",      "^",                      10,        2,            1,   "")
+    POV   ("^",      "^",                      10,        2,        RIGHT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -139,7 +141,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    NEG   ("~",      "-",                       8,        1,            0,   "unary minus")
+    NEG   ("~",      "-",                       8,        1,         LEFT_ASSOC,   "unary minus")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -153,7 +155,7 @@ public enum Operator {
                 }
            },
         //</editor-fold>
-    SQRT  ("sqrt",   "<html>&radic</html>",    15,        1,            0,   "")
+    SQRT  ("sqrt",   "<html>&radic</html>",    15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -167,7 +169,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LOG   ("log",    "log",                    15,        1,            0,   "")
+    LOG   ("log",    "log",                    15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -181,7 +183,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LOG10 ("log10",  "<html>log<sub>10",       15,        1,            0,   "")
+    LOG10 ("log10",  "<html>log<sub>10",       15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -195,7 +197,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    EXP   ("exp",    "exp",                    15,        1,            0,   "")
+    EXP   ("exp",    "exp",                    15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -209,7 +211,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ABS   ("abs",    "| |",                    15,        1,            0,   "")
+    ABS   ("abs",    "| |",                    15,        1,         LEFT_ASSOC,   "<html>absolute value for scalar somponents<p>norms for vector components")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -223,7 +225,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SIN   ("sin",    "sin",                    15,        1,            0,   "")
+    SIN   ("sin",    "sin",                    15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -237,7 +239,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    COS   ("cos",    "cos",                    15,        1,            0,   "")
+    COS   ("cos",    "cos",                    15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -251,7 +253,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    TAN   ("tan",    "tan",                    15,        1,            0,   "")
+    TAN   ("tan",    "tan",                    15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -265,7 +267,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ASIN  ("asin",   "asin",                   15,        1,            0,   "")
+    ASIN  ("asin",   "asin",                   15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -279,7 +281,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ACOS  ("acos",   "acos",                   15,        1,            0,   "")
+    ACOS  ("acos",   "acos",                   15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -293,7 +295,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ATAN  ("atan",   "atan",                   15,        1,            0,   "")
+    ATAN  ("atan",   "atan",                   15,        1,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -307,7 +309,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    ATAN2 ("atan2",  "atan2",                  15,        2,            0,   "")
+    ATAN2 ("atan2",  "atan2",                  15,        2,         LEFT_ASSOC,   "")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -317,7 +319,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MIN   ("min",    "min",                    15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, real numeric arguments</html>")
+    MIN   ("min",    "min",                    15, Integer.MAX_VALUE,LEFT_ASSOC,   "<html>arbitrary number of arguments<p>only scalar, real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -329,7 +331,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MAX   ("max",    "max",                    15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, real numeric arguments</html>")
+    MAX   ("max",    "max",                    15, Integer.MAX_VALUE,LEFT_ASSOC,   "<html>arbitrary number of arguments<p>only scalar, real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -341,7 +343,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SIG   ("sgn",    "sgn",                    15,        1,            0,   "only real numeric arguments")
+    SIG   ("sgn",    "sgn",                    15,        1,         LEFT_ASSOC,   "only real numeric arguments")
         //<editor-fold defaultstate="collapsed">
             {
             @Override
@@ -354,7 +356,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LT    ("<",      "<",                       2,        2,            0,   "only real numeric arguments")
+    LT    ("<",      "<",                       2,        2,         LEFT_ASSOC,   "only real numeric arguments")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -364,7 +366,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    GT    (">",      ">",                       2,        2,            0,   "only real numeric arguments")
+    GT    (">",      ">",                       2,        2,         LEFT_ASSOC,   "only real numeric arguments")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -374,7 +376,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    LE    ("<=",     "<html>&le</html>",        2,        2,            0,   "only real numeric arguments")
+    LE    ("<=",     "<html>&le</html>",        2,        2,         LEFT_ASSOC,   "only real numeric arguments")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -384,7 +386,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    GE    (">=",     "<html>&ge</html>",        2,        2,            0,   "only real numeric arguments")
+    GE    (">=",     "<html>&ge</html>",        2,        2,         LEFT_ASSOC,   "only real numeric arguments")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -394,7 +396,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    EQ    ("==",     "==",                      2,        2,            0,   "strict comparison of all elements")
+    EQ    ("==",     "==",                      2,        2,         LEFT_ASSOC,   "strict comparison of all elements")
         //<editor-fold defaultstate="collapsed">
              {
                 @Override
@@ -406,7 +408,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    NEQ   ("!=",     "<html>&ne</html>",        2,        2,            0,   "strict comparison of all elements")
+    NEQ   ("!=",     "<html>&ne</html>",        2,        2,         LEFT_ASSOC,   "strict comparison of all elements")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -418,9 +420,9 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    AVG   ("avg",    "avg",                    15, Integer.MAX_VALUE,   0,   "<html>if one argument, generates a constant component<p>" +
-                                                                             "averaging data for each timestep<p>" +
-                                                                             "else averages the arguments pointwise</html>")
+    AVG   ("avg",    "avg",                    15, Integer.MAX_VALUE,LEFT_ASSOC,   "<html>if one argument, generates a constant component<p>" +
+                                                                                   "averaging data for each timestep<p>" +
+                                                                                   "else averages the arguments pointwise</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -475,9 +477,9 @@ public enum Operator {
                 }
             },
             //</editor-fold>
-    STDDEV("stdev",  "<html>&sigma</html>",    15, Integer.MAX_VALUE,   0,   "<html>if one argument, generates a constant component<p>" +
-                                                                             "computing standard deviation of data for each timestep<p>" +
-                                                                             "else computes standard deviation of the arguments pointwise</html>")
+    STDDEV("stdev",  "<html>&sigma</html>",    15, Integer.MAX_VALUE,LEFT_ASSOC,   "<html>if one argument, generates a constant component<p>" +
+                                                                                   "computing standard deviation of data for each timestep<p>" +
+                                                                                   "else computes standard deviation of the arguments pointwise</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -536,7 +538,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    RAND  ("rand",   "rand",                   15,        0,            0,   "<html>no argument <p>fills data array with random floats from [0, 1] range</html>")
+    RAND  ("rand",   "rand",                   15,        0,         LEFT_ASSOC,   "<html>no argument <p>fills data array with random floats from [0, 1] range</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -553,7 +555,7 @@ public enum Operator {
 
             },
         //</editor-fold>
-    VECT  ("vect",   "vect",                   15, Integer.MAX_VALUE,   0,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>")
+    VECT  ("vect",   "vect",                   15, Integer.MAX_VALUE,LEFT_ASSOC,   "<html>arbitrary number of arguments<p>only scalar, numeric, not complex argument</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -563,7 +565,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SCPROD("sc_prod",".",                      6,         2,            0,   "<html>scalar product of two vector components, <p>only real numeric arguments</html>")
+    SCPROD("sc_prod",".",                       6,        2,         LEFT_ASSOC,   "<html>scalar product of two vector components, <p>only real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -575,7 +577,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    VPROD ("v_prod", "x",                      6,         2,            0,   "<html>vector product of two vector components, <p>only real numeric arguments</html>")
+    VPROD ("v_prod", "x",                       6,        2,         LEFT_ASSOC,   "<html>vector product of two vector components, <p>only real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -595,7 +597,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MAXT   ("tmax",  "<html>max<sub>t</html>", 15,        1,            0,   "<html>for each element computes max of values over time <p>only scalar, real numeric argument</html>")
+    MAXT   ("tmax",  "<html>max<sub>t</html>", 15,        1,         LEFT_ASSOC,  "<html>for each element computes max of values over time <p>only scalar, real numeric argument</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -611,7 +613,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    MINT   ("tmin",  "<html>min<sub>t</html>", 15,        1,            0,   "<html>for each element computes min of values over time <p>only scalar, real numeric arguments</html>")
+    MINT   ("tmin",  "<html>min<sub>t</html>", 15,        1,         LEFT_ASSOC,   "<html>for each element computes min of values over time <p>only scalar, real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -627,7 +629,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    INTT   ("intt",  "<html>&int dt</html>",   15,        1,            0,   "<html>for each element computes integral of values over time ><p>only scalar, real numeric arguments</html>")
+    INTT   ("intt",  "<html>&int dt</html>",   15,        1,         LEFT_ASSOC,   "<html>for each element computes integral of values over time ><p>only scalar, real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -650,7 +652,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    AVGT   ("tavg",  "<html>avg<sub>t</html>", 15,        1,            0,   "<html>for each element computes average of values over time ><p>only scalar, real numeric arguments</html>")
+    AVGT   ("tavg",  "<html>avg<sub>t</html>", 15,        1,         LEFT_ASSOC,   "<html>for each element computes average of values over time ><p>only scalar, real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -658,8 +660,6 @@ public enum Operator {
                 {
                     if (args[0] == null)
                         throw new Exception("null argument");
-                    if (args[0].getVectorLength() > 1)
-                        throw new Exception("can not compute average of vector fields");
                     return evaluateTimeStatistics(args[0], doublePrecision, ignoreUnits,
                                                  (times, in) -> {int n = times.length - 1;
                                                                  float y  = in[0] * (times[1] - times[0]) / 2;
@@ -678,8 +678,10 @@ public enum Operator {
             };
         //</editor-fold>
 
-    public static final int LEFT_ASSOC = 0;
-    public static final int RIGHT_ASSOC = 1;
+    private enum VectorOperationResult {SCALAR, VECTOR};
+//    public static final int LEFT_ASSOC = 0;
+//    public static final int RIGHT_ASSOC = 1;
+
     public static final Map<String, Operator> operatorByName = new HashMap<>();
     static
     {
@@ -692,12 +694,12 @@ public enum Operator {
     private final String label;
     private final int precedence;
     private final int nArguments;
-    private final int associativity;
+    private final Associativity associativity;
     private final String tooltip;
 
     abstract public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args) throws Exception;
 
-    private Operator(String symbol, String label, int precedence, int nArguments, int associativity, String tooltip) {
+    private Operator(String symbol, String label, int precedence, int nArguments, Associativity associativity, String tooltip) {
         this.symbol = symbol;
         this.label = label;
         this.precedence = precedence;
@@ -738,12 +740,12 @@ public enum Operator {
         return -1;
     }
 
-    public int getAssociativity()
+    public Associativity getAssociativity()
     {
         return associativity;
     }
 
-    public static boolean isAssociative(Operator op, int type)
+    public static boolean isAssociative(Operator op, Associativity type)
     {
         return (op.getAssociativity() == type);
     }
@@ -771,7 +773,7 @@ public enum Operator {
     }
 
 
-    public static boolean isAssociative(String token, int type)
+    public static boolean isAssociative(String token, Associativity type)
     {
         Operator op = getOperator(token);
         if (op == null)
@@ -1610,7 +1612,8 @@ public enum Operator {
         if (!arg.isTimeDependant())
             return arg;
         TimeData timeData = arg.getTimeData();
-        long nElements = arg.getNElements();
+        int vLen = arg.getVectorLength();
+        long nElements = vLen * arg.getNElements();
         int nData = arg.getNFrames();
         int nthreads = (int) FastMath.min(nElements, ConcurrencyUtils.getNumberOfThreads());
         boolean unitless = arg.isUnitless();
@@ -1657,7 +1660,7 @@ public enum Operator {
                     }
                 }
             }
-            return DataArray.create(res, 1, "max_data", outUnit, null);
+            return DataArray.create(res, vLen, "out_data", outUnit, null);
         }
         else {
             FloatLargeArray res = new FloatLargeArray(nElements);
@@ -1698,12 +1701,11 @@ public enum Operator {
                     }
                 }
             }
-            return DataArray.create(res, 1, "max_data", outUnit, null);
+            return DataArray.create(res, vLen, "out_data", outUnit, null);
         }
     }
         //</editor-fold>
 
-    private enum VectorOperationResult {SCALAR, VECTOR};
     private static DataArray evaluateTwoArgVectorFunction(DataArray[] dataArrays, boolean doublePrecision, boolean ignoreUnits,
                                                           VectorOperationResult resType, BinaryOperator<float[]>  floatFun, BinaryOperator<double[]>  dblFun)
         //<editor-fold defaultstate="collapsed">

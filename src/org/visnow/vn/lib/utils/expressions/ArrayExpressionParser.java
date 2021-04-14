@@ -51,6 +51,7 @@ import org.apache.log4j.Logger;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jscic.utils.PhysicalConstants;
+import static org.visnow.vn.lib.utils.expressions.Associativity.*;
 
 /**
  *
