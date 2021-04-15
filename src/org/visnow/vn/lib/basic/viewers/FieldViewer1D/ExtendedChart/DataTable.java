@@ -191,7 +191,7 @@ public class DataTable extends JPanel
                 tableModel.data[i] = Arrays.copyOf(data[i], data[i].length);
             }
         }
-
+        table.clearSelection();
         table.setModel(tableModel);
     }
 

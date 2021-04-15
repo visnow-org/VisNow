@@ -187,7 +187,7 @@ public class ComponentsTable extends JPanel
                 tableModel.data[i] = Arrays.copyOf(data[i], data[i].length);
             }
         }
-
+        table.clearSelection();
         table.setModel(tableModel);
     }
 
@@ -305,6 +305,7 @@ public class ComponentsTable extends JPanel
         @Override
         public void mousePressed(MouseEvent e)
         {
+            table.validate();
             if (e.getButton() == java.awt.event.MouseEvent.BUTTON3 && table.getSelectedRow() == -1) {
                 int r = table.rowAtPoint(e.getPoint());
                 if (r >= 0 && r < table.getRowCount()) {
