@@ -324,6 +324,13 @@ public class DataTable extends JPanel
             }
             maybeShowPopup(e);
         }
+        
+        @Override
+        public void mouseReleased(MouseEvent e)
+        {
+            mousePressed(e);
+        }
+
 
         private void maybeShowPopup(MouseEvent e)
         {

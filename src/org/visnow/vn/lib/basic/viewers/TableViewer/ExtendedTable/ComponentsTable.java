@@ -309,9 +309,15 @@ public class ComponentsTable extends JPanel
                 int r = table.rowAtPoint(e.getPoint());
                 if (r >= 0 && r < table.getRowCount()) {
                     table.setRowSelectionInterval(r, r);
-                } 
+                }
             }
             maybeShowPopup(e);
+        }
+
+        @Override
+        public void mouseReleased(MouseEvent e)
+        {
+            mousePressed(e);
         }
 
         private void maybeShowPopup(MouseEvent e)
