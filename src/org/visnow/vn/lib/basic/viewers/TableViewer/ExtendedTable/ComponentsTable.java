@@ -305,31 +305,24 @@ public class ComponentsTable extends JPanel
         @Override
         public void mousePressed(MouseEvent e)
         {
-            maybeShowPopup(e);
-        }
-
-        @Override
-        public void mouseReleased(MouseEvent e)
-        {
             if (e.getButton() == java.awt.event.MouseEvent.BUTTON3 && table.getSelectedRow() == -1) {
                 int r = table.rowAtPoint(e.getPoint());
                 if (r >= 0 && r < table.getRowCount()) {
                     table.setRowSelectionInterval(r, r);
-                } else {
-                    table.clearSelection();
-                }
+                } 
             }
-            if (table.getSelectedRow() != -1) {
-                maybeShowPopup(e);
-            }
+            maybeShowPopup(e);
         }
 
         private void maybeShowPopup(MouseEvent e)
         {
-            if (e.isPopupTrigger()) {
-                int x = e.getX();
-                int y = e.getY();
-                popup.show(e.getComponent(), x, y);
+            if (e.isPopupTrigger() && table.getSelectedRow() != -1) {
+                int r = table.rowAtPoint(e.getPoint());
+                if (r >= 0 && r < table.getRowCount()) {
+                    int x = e.getX();
+                    int y = e.getY();
+                    popup.show(e.getComponent(), x, y);
+                }
             }
         }
     }
