@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.utils.io;
 
@@ -57,22 +57,22 @@ public class PointFieldWriter extends FieldWriter
 {
 
     private static final Logger LOGGER = Logger.getLogger(PointFieldWriter.class);
-    private final PointField pointField;
+    private final PointField field;
 
     /**
      * Creates a new instance of PointFieldWriter.
      *
-     * @param pointField the field to be written
+     * @param field the field to be written
      * @param path       a string indicating the directory and the base file name for the .vnf file
      * @param binary     true if writing binary data files and ascii string components file, false if all data will be written to an ASCII file
      * @param overwrite  if true, then existing header and data files will be overwritten
      * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
      * @throws FileSystemException        if cannot write to output files.
      */
-    public PointFieldWriter(PointField pointField, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
+    public PointFieldWriter(PointField field, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
     {
-        super(pointField, path, binary, overwrite);
-        this.pointField = pointField;
+        super(field, path, binary, overwrite);
+        this.field = field;
     }
 
     @Override
@@ -81,23 +81,34 @@ public class PointFieldWriter extends FieldWriter
         boolean status;
         try {
             headerWriter.println("#VisNow point field file");
-            headerWriter.print("field = " + pointField.getName() + ", nnodes = " + pointField.getNNodes());
-            if (pointField.hasMask())
+            headerWriter.print("field = " + field.getName() + ", nnodes = " + field.getNNodes());
+            if (field.hasMask())
                 headerWriter.println(", mask");
             else
                 headerWriter.println();
+            if (field.getUserData() != null) {
+                headerWriter.print(", user:");
+                String[] udata = field.getUserData();
+                for (int j = 0; j < udata.length; j++) {
+                    if (j > 0)
+                        headerWriter.print(";");
+                    headerWriter.print("\"" + udata[j] + "\"");
+                }
+            }
+            headerWriter.println();
+            headerWriter.printf("axes %s %s %s%n", field.getAxesNames()[0], field.getAxesNames()[1], field.getAxesNames()[2]);
             WriteContainer.writeHeader(inField, headerWriter);
             if (binary) {
                 printDataFileHeader();
-                WriteContainer.writeBinary(pointField, "", headerWriter, largeContentOutput);
+                WriteContainer.writeBinary(field, "", headerWriter, largeContentOutput);
                 if (strings) {
                     printAsciiFileHeader();
-                    WriteContainer.writeStrings(pointField, "", headerWriter, contentWriter);
+                    WriteContainer.writeStrings(field, "", headerWriter, contentWriter);
                 }
             }
             else {
                 printAsciiFileHeader();
-                WriteContainer.writeASCII(pointField, "", headerWriter, contentWriter);
+                WriteContainer.writeASCII(field, "", headerWriter, contentWriter);
             }
             status =  true;
         }   catch (Exception ex) {

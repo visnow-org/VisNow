@@ -62,7 +62,7 @@ import org.visnow.jlargearrays.UnsignedByteLargeArray;
 public class IrregularFieldWriter extends FieldWriter
 {
 
-    private final IrregularField irregularField;
+    private final IrregularField field;
 
     private static final Logger LOGGER = Logger.getLogger(IrregularFieldWriter.class);
 
@@ -70,7 +70,7 @@ public class IrregularFieldWriter extends FieldWriter
     /**
      * Creates a new instance of IrregularFieldWriter.
      *
-     * @param irregularField  the field to be written
+     * @param field  the field to be written
      * @param path       a string indicating the directory and the base file name for the .vnf file
      * @param binary     true if writing binary data files and ascii string components file, false if all data will be written to an ASCII file
      * @param overwrite  if true, then existing header and data files will be overwritten
@@ -78,10 +78,10 @@ public class IrregularFieldWriter extends FieldWriter
      * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
      * @throws FileSystemException        if cannot write to output files.
      */
-    public IrregularFieldWriter(IrregularField irregularField, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
+    public IrregularFieldWriter(IrregularField field, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
     {
-        super(irregularField, path, binary, overwrite);
-        this.irregularField = irregularField;
+        super(field, path, binary, overwrite);
+        this.field = field;
     }
 
     private String clean(String s)
@@ -167,14 +167,14 @@ public class IrregularFieldWriter extends FieldWriter
         boolean status = true;
         try {
             headerWriter.println("#VisNow irregular field");
-            if (irregularField.getName() != null)
-                headerWriter.print("field \"" + irregularField.getName() + "\"");
-            headerWriter.print(", nnodes = " + irregularField.getNNodes());
-            if (irregularField.hasMask())
+            if (field.getName() != null)
+                headerWriter.print("field \"" + field.getName() + "\"");
+            headerWriter.print(", nnodes = " + field.getNNodes());
+            if (field.hasMask())
                 headerWriter.print(", mask");
-            if (irregularField.getUserData() != null) {
+            if (field.getUserData() != null) {
                 headerWriter.print(", user:");
-                String[] udata = irregularField.getUserData();
+                String[] udata = field.getUserData();
                 for (int j = 0; j < udata.length; j++) {
                     if (j > 0)
                         headerWriter.print(";");
@@ -182,13 +182,14 @@ public class IrregularFieldWriter extends FieldWriter
                 }
             }
             headerWriter.println();
-            String unitString = VisNowFieldWriter.createUnitString(irregularField);
+            headerWriter.printf("axes %s %s %s%n", field.getAxesNames()[0], field.getAxesNames()[1], field.getAxesNames()[2]);
+            String unitString = VisNowFieldWriter.createUnitString(field);
             if (unitString != null)
                 headerWriter.println(unitString);
             writeExtents();
             WriteContainer.writeHeader(inField, headerWriter);
             headerWriter.println();
-            for (CellSet cellSet : irregularField.getCellSets()) {
+            for (CellSet cellSet : field.getCellSets()) {
                 int nData = 0;
                 if (cellSet.getNComponents() > 0)
                     nData = (int)cellSet.getComponent(0).getNElements();
@@ -223,8 +224,8 @@ public class IrregularFieldWriter extends FieldWriter
                 if (!WriteContainer.writeASCII(inField, "", headerWriter, contentWriter))
                     status = false;
             }
-            int nDigits = (int)(Math.log10(irregularField.getNNodes())) + 1;
-            for (CellSet cellSet : irregularField.getCellSets()) {
+            int nDigits = (int)(Math.log10(field.getNNodes())) + 1;
+            for (CellSet cellSet : field.getCellSets()) {
                 if (binary)
                     status = status && writeCellSetBinary(cellSet, headerWriter, largeContentOutput);
                 else
@@ -232,8 +233,8 @@ public class IrregularFieldWriter extends FieldWriter
             }
             if (binary && strings) {
                 printAsciiFileHeader();
-                status = status && WriteContainer.writeStrings(irregularField, "", headerWriter, contentWriter);
-                for (CellSet cellSet : irregularField.getCellSets()) {
+                status = status && WriteContainer.writeStrings(field, "", headerWriter, contentWriter);
+                for (CellSet cellSet : field.getCellSets()) {
                     String setName = clean(cellSet.getName());
                     if (cellSet.getNComponents() > 0)
                         status = status && WriteContainer.writeStrings(cellSet, setName, headerWriter, contentWriter);
