@@ -197,7 +197,7 @@ public class GeometryFieldConverter
                                  ArrayList<PointDescriptor> pointsDescriptors,
                                  ArrayList<ConnectionDescriptor> connectionDescriptors)
     {
-        if(!(ptsField instanceof IrregularField) && !(ptsField instanceof PointField))
+        if(ptsField == null)
             return;
         
         int nPoints = (int) ptsField.getNNodes();
@@ -217,8 +217,12 @@ public class GeometryFieldConverter
         }
 
         int cId;
-        float[] coords = ptsField.getCurrentCoords() == null ? null : ptsField.getCurrentCoords().getData();
-        //int[] data = ptsField.getData(0).getIData().getData();        
+        float[] coords = null;
+        if(ptsField.getCurrentCoords() != null)
+            coords = ptsField.getCurrentCoords().getData();
+        else if(ptsField instanceof RegularField)
+            coords = ((RegularField) ptsField).getCoordsFromAffine().getData();
+
         int c = 0;
         for (int i = 0; i < nPoints; i++) {
             String name;
