@@ -41,21 +41,26 @@
 
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
+import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimestepsShared.*;
 import static org.visnow.vn.lib.utils.field.MergeTimesteps.*;
+import static org.visnow.vn.lib.utils.field.MergeTimesteps.Action.*;
 
 /**
  *
@@ -65,34 +70,31 @@ import static org.visnow.vn.lib.utils.field.MergeTimesteps.*;
 public class AccumulateTimesteps extends OutFieldVisualizationModule
 
 {
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
     private GUI computeUI = null;
     protected Field inField = null;
-    protected Params params;
-    protected boolean fromGUI = false;
     protected boolean separate = false;
 
     public AccumulateTimesteps()
     {
-        parameters = params = new Params();
-        params.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                fromGUI = true;
+        parameters.addParameterChangelistener((name) -> {
+            if (name.equals(RESET_STRING))
                 startAction();
-            }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                computeUI = new GUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+            computeUI.setParameterProxy(parameters);
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
-        computeUI.setParams(params);
-        ui.addComputeGUI(computeUI);
-        setPanel(ui);
         outObj.setName("accumulated");
+    }
+
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return AccumulateTimestepsShared.createDefaultParameters();
     }
 
     private void reset()
@@ -103,33 +105,67 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         outObj.clearAllGeometry();
     }
 
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
+    public void setSchema(DataContainerSchema schema, boolean hasCoords, boolean hasTimeCoords, boolean hasMask, boolean hasTimeMask)
+    {
+        ArrayList<DataArraySchema> compSchemas = schema.getComponentSchemas();
+        int nAdded = hasCoords ? 1 : 0;
+        if (hasMask)
+            nAdded += 1;
+        int n = compSchemas.size() + nAdded;
+        String[] itemNames = new String[n];
+        Action[] itemActions = new Action[n];
+        int l = 0;
+        for (int i = 0; i < compSchemas.size(); i++, l++) {
+            itemNames[l] = compSchemas.get(i).getName();
+            if (compSchemas.get(i).getTimeDataSchema().getStartTime() == compSchemas.get(i).getTimeDataSchema().getEndTime())
+                itemActions[l] = ACCUMULATE;
+            else
+                itemActions[l] = MERGE;
+        }
+        if (hasCoords) {
+            itemNames[l] = "coordinates";
+            itemActions[l] = hasTimeCoords ? MERGE : ACCUMULATE;
+            l += 1;
+        }
+        if (hasMask) {
+            itemNames[l] = "mask";
+            itemActions[l] = hasTimeMask ? MERGE : ACCUMULATE;
+            l += 1;
+        }
+        parameters.set(ITEMS, itemNames);
+        parameters.set(ACTIONS, itemActions);
+    }
+
 
     @Override
     public void onActive()
     {
-        if (params.isResetting()) {
+        if (parameters.get(RESET)) {
             reset();
             return;
         }
-        if (!params.accumulating())
+        if (!parameters.get(ACCUMULATE_TIMESTEPS))
             return;
         if (getInputFirstValue("inField") == null)
             return;
         VNField input = ((VNField) getInputFirstValue("inField"));
         inField = input.getField();
-        if (inField != null && outField!= null && (!inField.isDataCompatibleWith(outField) || !inField.isStructureCompatibleWith(outField)))
+        if (parameters.get(RESET)) {
+            outField = null;
+            parameters.set(RESET, false);
+        }
+        if (inField != null && outField!= null &&
+          (!inField.isDataCompatibleWith(outField) || !inField.isStructureCompatibleWith(outField)))
             reset();
         boolean timeDependentCoords =  inField.hasCoords() && inField.getCoords().getNSteps() > 1;
         boolean timeDependentMask =    inField.hasMask() &&   inField.getMask().getNSteps() > 1;
         boolean newOutField = outField == null;
         if (outField == null) {
-            params.setSchema(inField.getSchema(), inField.hasCoords(), timeDependentCoords, inField.hasMask(), timeDependentMask);
+            setSchema(inField.getSchema(), inField.hasCoords(), timeDependentCoords, inField.hasMask(), timeDependentMask);
             if (computeUI != null)
-                computeUI.update();
+                computeUI.updateGUI(parameters, newOutField);
         }
-        outField = mergeTimesteps(outField, inField, params.getItems(), params.getActions(), params.getTimeIncrement());
+        outField = mergeTimesteps(outField, inField, parameters.get(ITEMS), parameters.get(ACTIONS), parameters.get(TIME_INCREMENT));
         if (outField == null) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
@@ -156,6 +192,5 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         if (newOutField)
             prepareOutputGeometry();
         show();
-        fromGUI = false;
     }
 }

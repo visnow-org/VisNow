@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
@@ -38,32 +39,44 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
+//</editor-fold>
+package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
-package org.visnow.vn.lib.basic.mappers.Graph3D;
-
+import java.util.ArrayList;
+import java.util.List;
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
-import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;
 
 /**
  *
- * @author Piotr Wendykier, University of Warsaw, ICM
+ * @author know
  */
-public class Graph3DShared
+public class AccumulateTimestepsShared
 {
-    public static final String COMPONENT_STRING =     "component";
-    public static final String SCALE_STRING =         "scale";
-    public static final String ZERO_BASED_STRING =    "zeroBased";
-    public static final String GLOBAL_RANGE_STRING =  "global";
-    public static final String UPDATING_STRING =      "updating";
-    public static final String ADJUSTING_STRING =     "adjusting";
 
-    public static final ParameterName<ComponentFeature> COMPONENT =   new ParameterName<>(COMPONENT_STRING);
-    public static final ParameterName<Float> SCALE =                  new ParameterName<>(SCALE_STRING);
-    public static final ParameterName<Boolean> GLOBAL_RANGE =         new ParameterName<>(GLOBAL_RANGE_STRING);
-    public static final ParameterName<Boolean> ZERO_BASED =           new ParameterName<>(ZERO_BASED_STRING);
-    public static final ParameterName<Boolean> ADJUSTING =            new ParameterName<>(ADJUSTING_STRING);
-    public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);
+    public static final String ACCUMULATE_TIMESTEPS_STRING =     "accumulate";
+    public static final String TIME_INCREMENT_STRING =           "time increment";
+    public static final String ITEMS_STRING =                    "items";
+    public static final String ACTIONS_STRING =                  "actions";
+    public static final String RESET_STRING =                    "reset";
 
+    public static final ParameterName<Boolean>  ACCUMULATE_TIMESTEPS =     new ParameterName<>(ACCUMULATE_TIMESTEPS_STRING);
+    public static final ParameterName<Float>    TIME_INCREMENT =           new ParameterName<>(TIME_INCREMENT_STRING);
+    public static final ParameterName<String[]> ITEMS =                    new ParameterName<>(ITEMS_STRING);
+    public static final ParameterName<Action[]> ACTIONS =                  new ParameterName<>(ACTIONS_STRING);
+    public static final ParameterName<Boolean>  RESET =                    new ParameterName<>(RESET_STRING);
 
+    public static Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]
+        {
+            new Parameter<>(ACCUMULATE_TIMESTEPS, true),
+            new Parameter<>(TIME_INCREMENT, 1f),
+            new Parameter<>(ITEMS, new String[0]),
+            new Parameter<>(ACTIONS, new Action[0]),
+            new Parameter<>(RESET, false)
+        };
+    }
 
 }

@@ -44,13 +44,14 @@ package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JTable;
 import javax.swing.event.TableModelEvent;
-import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableModel;
+import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.gui.widgets.SteppedComboBox;
 import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;
+import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimestepsShared.*;
 
 /**
  *
@@ -65,7 +66,7 @@ public class GUI extends javax.swing.JPanel
 
     private Object[][] actionTableContent = new Object[1][2];
 
-    private Params params = new Params();
+    private ParameterProxy parameterProxy;
 
     /**
      * Creates new form GUI
@@ -227,31 +228,70 @@ public class GUI extends javax.swing.JPanel
 
     private void resetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
     {//GEN-HEADEREND:event_resetButtonActionPerformed
-        if (params != null)
-            params.setReset(true);
+        if (parameterProxy != null)
+            parameterProxy.set(RESET, true);
     }//GEN-LAST:event_resetButtonActionPerformed
 
     private void accumulateToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_accumulateToggleActionPerformed
     {//GEN-HEADEREND:event_accumulateToggleActionPerformed
-        if (params != null) {
-            params.setAccumulate(accumulateToggle.isSelected());
-        }
+        if (parameterProxy != null)
+            parameterProxy.set(ACCUMULATE_TIMESTEPS, accumulateToggle.isSelected());
     }//GEN-LAST:event_accumulateToggleActionPerformed
 
     private void timeIncrementSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_timeIncrementSliderUserAction
     {//GEN-HEADEREND:event_timeIncrementSliderUserAction
-        params.setTimeIncrement(timeIncrementSlider.getValue().floatValue());
+        if (parameterProxy != null)
+            parameterProxy.set(TIME_INCREMENT, timeIncrementSlider.getValue().floatValue());
     }//GEN-LAST:event_timeIncrementSliderUserAction
 
-    public void setParams(Params params)
+    public void setParameterProxy(ParameterProxy parameterProxy)
     {
-        this.params = params;
+        //putting run button between logic and gui
+        this.parameterProxy = parameterProxy;
     }
+
+    void updateGUI(final ParameterProxy p, boolean resetFully)
+    {
+        String[] names = p.get(ITEMS);
+        Action[] actions = p.get(ACTIONS);
+        actionTableContent = new Object[names.length][2];
+        for (int i = 0; i < actionTableContent.length; i++) {
+            actionTableContent[i][0] = names[i];
+            actionTableContent[i][1] = actions[i];
+        }
+        TableModel model = new DefaultTableModel(actionTableContent, ACTION_TABLE_HEADER)
+        {
+            @Override
+            public Class getColumnClass(int columnIndex)
+            {
+                return ACTION_TABLE_TYPES[columnIndex];
+            }
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex)
+            {
+                return columnIndex == 1;
+            }
+        };
+        model.addTableModelListener((TableModelEvent e) -> {
+            for (int i = 0; i < actions.length; i ++)
+                actions[i] =  (Action)actionTableContent[i][1];
+        });
+        actionTable.setModel(model);
+        actionTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        SteppedComboBox comboBox = new SteppedComboBox(Action.values());
+        setUpComponentColumn(comboBox, actionTable.getColumnModel().getColumn(1));
+        for (int i = 0; i < ACTION_TABLE_COL_WIDTH.length; i++) {
+            TableColumn column = actionTable.getColumnModel().getColumn(i);
+            column.setPreferredWidth(ACTION_TABLE_COL_WIDTH[i]);
+        }
+        actionTable.doLayout();
+    }
+
 
     public void update()
     {
-        String[] names = params.getItems();
-        Action[] actions = params.getActions();
+        String[] names = parameterProxy.get(ITEMS);
+        Action[] actions = parameterProxy.get(ACTIONS);
         actionTableContent = new Object[names.length][2];
         for (int i = 0; i < actionTableContent.length; i++) {
             actionTableContent[i][0] = names[i];
