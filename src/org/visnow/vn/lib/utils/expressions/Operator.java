@@ -65,6 +65,7 @@ import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jscic.utils.DataArrayArithmetics;
 import org.visnow.jscic.utils.DataArrayStatistics;
 import org.visnow.jscic.utils.UnitUtils;
+import org.visnow.vn.lib.basic.utilities.Clipboard.Clipboard;
 import org.visnow.vn.lib.utils.MergeTimeSeries;
 import static org.visnow.vn.lib.utils.expressions.Associativity.*;
 
@@ -103,14 +104,21 @@ public enum Operator {
                 }
            },
         //</editor-fold>
-    MULT  ("*",      "*",                       5,        2,         LEFT_ASSOC,   "")
+    MULT  ("*",      "*",                       5,        2,         LEFT_ASSOC,    "<html>scalar*scalar, scalar*vector or componentwise vector*vector multiplication")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    if (doublePrecision) return DataArrayArithmetics.multD(args[1], args[0], ignoreUnits);
-                    else                 return DataArrayArithmetics.multF(args[1], args[0], ignoreUnits);
+                    if (args[0].getVectorLength() > 1 && args[1].getVectorLength() > 1 && args[0].getVectorLength() != args[1].getVectorLength())
+                        throw new IllegalArgumentException("componentwise multiplication requires arguments of equal vector length");
+                    else if (args[0].getVectorLength() == 1 || args[1].getVectorLength() == 1) {
+                        if (doublePrecision) return DataArrayArithmetics.multD(args[1], args[0], ignoreUnits);
+                        else                 return DataArrayArithmetics.multF(args[1], args[0], ignoreUnits);
+                    }
+                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, true,
+                                                 (in)-> {return in[0] * in[1];},
+                                                 (in)-> {return in[0] * in[1];});
                 }
             },
         //</editor-fold>
@@ -315,7 +323,7 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, (in)-> (float)Math.atan2(in[0], in[1]), (in)-> Math.atan2(in[0], in[1]));
+                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, true, (in)-> (float)Math.atan2(in[0], in[1]), (in)-> Math.atan2(in[0], in[1]));
                 }
             },
         //</editor-fold>
@@ -325,7 +333,7 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits,
+                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, false,
                                                   (in)-> {float y  = Float.MAX_VALUE;  for (float  x : in) y = x < y ? x : y;  return y;},
                                                   (in)-> {double y = Double.MAX_VALUE; for (double x : in) y = x < y ? x : y;  return y;});
                 }
@@ -337,7 +345,7 @@ public enum Operator {
                 @Override
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
-                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits,
+                    return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, false,
                                                   in -> {float y  = -Float.MAX_VALUE;  for (float  x : in) y = x > y ? x : y;  return y;},
                                                   in -> {double y = -Double.MAX_VALUE; for (double x : in) y = x > y ? x : y;  return y;});
                 }
@@ -429,7 +437,7 @@ public enum Operator {
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
                     if (args.length > 1)
-                        return evaluateVarArgFunction(args, doublePrecision, ignoreUnits,
+                        return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, false,
                                                      (in)-> {float y  = 0; for (float  x : in) y += x;  return y / in.length;},
                                                      (in)-> {double y = 0; for (double x : in) y += x;  return y / in.length;});
                     double[][] avg = DataArrayStatistics.avg(args[0]);
@@ -486,7 +494,7 @@ public enum Operator {
                 public DataArray evaluate(long length, boolean doublePrecision, boolean ignoreUnits, DataArray[] args)
                 {
                     if (args.length > 1)
-                        return evaluateVarArgFunction(args, doublePrecision, ignoreUnits,
+                        return evaluateVarArgFunction(args, doublePrecision, ignoreUnits, false,
                                                      (in)-> {float y = 0; for (float  x : in) y += x;  y /= in.length;
                                                              float s = 0; for (float  x : in) s += (x - y) * (x - y);
                                                              return (float)Math.sqrt(s / (in.length - 1));},
@@ -565,7 +573,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    SCPROD("sc_prod",".",                       6,        2,         LEFT_ASSOC,   "<html>scalar product of two vector components, <p>only real numeric arguments</html>")
+    SCPROD("sc_prod","<html>&middot</html>",    6,        2,         LEFT_ASSOC,   "<html>scalar (dot) product of two vector components, <p>only real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -577,7 +585,7 @@ public enum Operator {
                 }
             },
         //</editor-fold>
-    VPROD ("v_prod", "x",                       6,        2,         LEFT_ASSOC,   "<html>vector product of two vector components, <p>only real numeric arguments</html>")
+    VPROD ("v_prod", "x",                       6,        2,         LEFT_ASSOC,   "<html>vector (cross) product of two vector components, <p>only real numeric arguments</html>")
         //<editor-fold defaultstate="collapsed">
             {
                 @Override
@@ -1483,7 +1491,7 @@ public enum Operator {
     }
         //</editor-fold>
 
-    private static DataArray evaluateVarArgFunction(DataArray[] dataArrays, boolean doublePrecision, boolean ignoreUnits,
+    private static DataArray evaluateVarArgFunction(DataArray[] dataArrays, boolean doublePrecision, boolean ignoreUnits, boolean allowVectorArgs,
                                                     Function<float[],  Float> floatFun, Function<double[], Double>  dblFun)
         //<editor-fold defaultstate="collapsed">
     {
@@ -1492,6 +1500,9 @@ public enum Operator {
         if (dataArrays.length == 1)
             return dataArrays[0];
         int nData = dataArrays.length;
+        int vLen = dataArrays[0].getVectorLength();
+        if (!allowVectorArgs && vLen > 1)
+            throw new IllegalArgumentException("only scalar arguments are allowed");
         long nElements = dataArrays[0].getNElements();
         boolean unitless = dataArrays[0].isUnitless();
         String  unit     = dataArrays[0].getUnit();
@@ -1499,13 +1510,13 @@ public enum Operator {
         for (DataArray dataArray : dataArrays) {
             if (dataArray == null ||
                !dataArray.isNumeric() || dataArray.getType() == DataArrayType.FIELD_DATA_COMPLEX ||
-                dataArray.getNElements() != nElements || dataArray.getVectorLength() != 1)
-                throw new IllegalArgumentException("some input is null, non-numeric, complex, not scalar or has wrong number of elements");
+                dataArray.getNElements() != nElements || dataArray.getVectorLength() != vLen)
+                throw new IllegalArgumentException("some input is null, non-numeric, complex, has wrong number of elements or vector lengths");
             if (!ignoreUnits && (unitless != dataArray.isUnitless() ||
                                 !unitless && !UnitUtils.areValidAndCompatibleUnits(unit, dataArray.getUnit())))
                 throw new IllegalArgumentException("Incompatible or invalid units: " + unit + " and " + dataArray.getUnit());
         }
-
+        long nDataVals = nElements * vLen;
         ArrayList<Float> timeSeries = MergeTimeSeries.mergeTimeSteps(dataArrays);
         ArrayList<LargeArray> dataSeries = new ArrayList<>(timeSeries.size());
 
@@ -1517,11 +1528,11 @@ public enum Operator {
         for (Float time : timeSeries) {
             for (int i = 0; i < nData; i++)
                 dataVals[i] = dataArrays[i].getTimeData().getPhysicalValue(time, physMappingCoeffs[i]);
-            LargeArray res = LargeArrayUtils.create(doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT, nElements, false);
-            int nthreads = (int) FastMath.min(nElements, ConcurrencyUtils.getNumberOfThreads());
+            LargeArray res = LargeArrayUtils.create(doublePrecision ? LargeArrayType.DOUBLE : LargeArrayType.FLOAT, nDataVals, false);
+            int nthreads = (int) FastMath.min(nDataVals, ConcurrencyUtils.getNumberOfThreads());
             if (doublePrecision) {
-                if (nthreads < 2 || nElements < ConcurrencyUtils.getConcurrentThreshold())
-                    for (long i = 0; i < nElements; i++) {
+                if (nthreads < 2 || nDataVals < ConcurrencyUtils.getConcurrentThreshold())
+                    for (long i = 0; i < nDataVals; i++) {
                         double[] args = new double[nData];
                         for (int v = 0; v < nData; v++)
                             args[nData - v - 1] = dataVals[v].getDouble(i);
@@ -1530,8 +1541,8 @@ public enum Operator {
                 else {
                     Future[] threads = new Future[nthreads];
                     for (int j = 0; j < nthreads; j++) {
-                        final long firstIdx = (j       * nElements) / nthreads;
-                        final long lastIdx  = ((j + 1) * nElements) / nthreads;
+                        final long firstIdx = (j       * nDataVals) / nthreads;
+                        final long lastIdx  = ((j + 1) * nDataVals) / nthreads;
                         threads[j] = ConcurrencyUtils.submit(new Runnable()
                         {
                             @Override
@@ -1549,7 +1560,7 @@ public enum Operator {
                     try {
                         ConcurrencyUtils.waitForCompletion(threads);
                     } catch (InterruptedException | ExecutionException ex) {
-                        for (long i = 0; i < nElements; i++) {
+                        for (long i = 0; i < nDataVals; i++) {
                             double[] args = new double[nData];
                             for (int v = 0; v < nData; v++)
                                 args[nData - v - 1] = dataVals[v].getDouble(i);
@@ -1559,8 +1570,8 @@ public enum Operator {
                 }
             }
             else {
-                if (nthreads < 2 || nElements < ConcurrencyUtils.getConcurrentThreshold())
-                    for (long i = 0; i < nElements; i++) {
+                if (nthreads < 2 || nDataVals < ConcurrencyUtils.getConcurrentThreshold())
+                    for (long i = 0; i < nDataVals; i++) {
                         float[] args = new float[nData];
                         for (int v = 0; v < nData; v++)
                             args[nData - v - 1] = dataVals[v].getFloat(i);
@@ -1569,8 +1580,8 @@ public enum Operator {
                 else {
                     Future[] threads = new Future[nthreads];
                     for (int j = 0; j < nthreads; j++) {
-                        final long firstIdx = (j       * nElements) / nthreads;
-                        final long lastIdx  = ((j + 1) * nElements) / nthreads;
+                        final long firstIdx = (j       * nDataVals) / nthreads;
+                        final long lastIdx  = ((j + 1) * nDataVals) / nthreads;
                         threads[j] = ConcurrencyUtils.submit(new Runnable()
                         {
                             @Override
@@ -1588,7 +1599,7 @@ public enum Operator {
                     try {
                         ConcurrencyUtils.waitForCompletion(threads);
                     } catch (InterruptedException | ExecutionException ex) {
-                        for (long i = 0; i < nElements; i++) {
+                        for (long i = 0; i < nDataVals; i++) {
                             float[] args = new float[nData];
                             for (int v = 0; v < nData; v++)
                                 args[nData - v - 1] = dataVals[v].getFloat(i);
@@ -1596,10 +1607,10 @@ public enum Operator {
                         }
                     }
                 }
-            dataSeries.add(res);
+                dataSeries.add(res);
             }
         }
-        return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), 1, "max_data", outUnit, null);
+        return DataArray.create(new TimeData(timeSeries, dataSeries, timeSeries.get(0)), vLen, "res", outUnit, null);
     }
         //</editor-fold>
 
