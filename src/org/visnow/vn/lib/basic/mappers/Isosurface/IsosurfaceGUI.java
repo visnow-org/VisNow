@@ -42,7 +42,6 @@
 package org.visnow.vn.lib.basic.mappers.Isosurface;
 
 import javax.swing.JPanel;
-import org.visnow.jscic.RegularFieldSchema;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.gui.widgets.RunButton;
 import static org.visnow.vn.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
@@ -80,11 +79,10 @@ public class IsosurfaceGUI extends JPanel
 
     void updateGUI(final ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
     {
-        boolean regularInField = p.get(META_INFIELD_SCHEMA) instanceof RegularFieldSchema;
         if (p.get(THRESHOLDS).getComponentSchema() != null)
             updateTimeSlider(p.get(THRESHOLDS).getComponentSchema().getTimeDataSchema().getTimesAsArray(), p.get(TIME), resetFully);
-        uncertaintyBox.setEnabled(regularInField);
-        gridCheckbox.setEnabled(regularInField);
+        uncertaintyBox.setEnabled(p.get(META_REGULAR_INPUT));
+        gridCheckbox.setEnabled(p.get(META_REGULAR_INPUT));
         separateSetsBox.setSelected(p.get(CELLSET_SEPARATION));
         uncertaintyBox.setSelected(p.get(COMPUTE_UNCERTAINTY));
         gridCheckbox.setSelected(p.get(GRID));
@@ -96,7 +94,7 @@ public class IsosurfaceGUI extends JPanel
         }
         updateSmoothSpinner();
 
-        preprocessingRegularPanel.setVisible(regularInField); //2nd level of crop visibility is cropPresentationPanel
+        preprocessingRegularPanel.setVisible(p.get(META_REGULAR_INPUT)); //2nd level of crop visibility is cropPresentationPanel
         cropUI.updateGUI(p, resetFully);
         downsizeUI.updateGUI(p);
         runButton.updateAutoState(p.get(RUNNING_MESSAGE));

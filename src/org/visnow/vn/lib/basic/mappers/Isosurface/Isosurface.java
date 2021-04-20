@@ -52,7 +52,6 @@ import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.jscic.FieldSchema;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.engine.core.InputEgg;
@@ -266,7 +265,7 @@ public class Isosurface extends OutFieldVisualizationModule
         if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE)
             parameters.set(RUNNING_MESSAGE, NO_RUN);
 
-        parameters.set(META_INFIELD_SCHEMA, (FieldSchema)inField.getSchema());
+        parameters.set(META_REGULAR_INPUT, inField instanceof RegularField);
         parameters.get(THRESHOLDS).setContainerSchema(inField.getSchema());
         float[] mergedTimeSteps =
                 mergedTimeSteps(inField, new String[] {"coords",

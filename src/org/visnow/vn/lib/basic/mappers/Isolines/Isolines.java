@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Isolines;
 
 import org.visnow.vn.lib.utils.isolines.IrregularFieldIsolines;
@@ -96,25 +96,15 @@ public class Isolines extends OutFieldVisualizationModule
     public Isolines()
     {
         parameters = params = new IsolinesParams();
-        params.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (inField != null && !fromIn)
-                    startAction();
-            }
+        params.addChangeListener((ChangeEvent evt) -> {
+            if (inField != null && !fromIn)
+                startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new IsolinesGUI();
-                computeUI.setParams(params);
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new IsolinesGUI();
+            computeUI.setParams(params);
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
         outObj.setName("isolines");
     }
@@ -123,7 +113,6 @@ public class Isolines extends OutFieldVisualizationModule
     public void onDelete()
     {
         detach();
-        //      ((Container) getPanel()).removeAll();
         ui = null;
         regularFieldIsolines = null;
         out2D = null;
@@ -253,7 +242,7 @@ public class Isolines extends OutFieldVisualizationModule
         }
     }
 
-    
+
     private void setRange(float a, float b, float[] q, int[] l, float min, float scale, float weight)
     {
         int low, up;
@@ -274,7 +263,7 @@ public class Isolines extends OutFieldVisualizationModule
             l[i] += weight;
         }
     }
-    
+
     public DataArray thrQuality()
     {
         int THR_QUALITY_PRECISION = 1024;
@@ -295,7 +284,7 @@ public class Isolines extends OutFieldVisualizationModule
             low = (float)inField.getComponent(params.getComponent()).getMinValue();
             up  = (float)inField.getComponent(params.getComponent()).getMaxValue();
         }
-        if (low == up) 
+        if (low == up)
             return null;
         Arrays.fill(quality, 0);
         Arrays.fill(length, 0);
@@ -303,18 +292,18 @@ public class Isolines extends OutFieldVisualizationModule
 
         int[] nbhrs = RegularFieldNeighbors.symmetricNeighbors(dims)[0];
         float[] weights = RegularFieldNeighbors.SYMMETRIC_WEIGHTS2D[0];
-        for (int i = 1; i < dims[1] - 1; i++) 
+        for (int i = 1; i < dims[1] - 1; i++)
             for (int j = 1, k = i * dims[0]; j < dims[0] - 1; j++, k++)
-                for (int l = 0; l < nbhrs.length; l++) 
+                for (int l = 0; l < nbhrs.length; l++)
                     setRange(vals[k], vals[k + nbhrs[l]], quality, length, low, d, weights[l]);
-        
+
         for (int i = 0; i < quality.length; i++)
             if (length[i] > 0 && quality[i] > 0)
                 quality[i] = -(float)(Math.log(quality[i] / length[i]));
              else
                 quality[i] = 0;
         float[] isoVals = outIrregularField.getComponent(0).getVectorNorms().getFloatData();
-        for (int i = 0; i < isoVals.length; i++) 
+        for (int i = 0; i < isoVals.length; i++)
             thrQuality[i] = quality[(int)(.5f + d * (isoVals[i] - low))];
         return DataArray.create(thrQuality, 1, "relative_threshold_quality");
     }
@@ -335,25 +324,25 @@ public class Isolines extends OutFieldVisualizationModule
                         RegularField in = (RegularField)inField;
                         int[] dims = in.getDims();
                         outIrregularField =               RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, 0, false), params);
-                        outIrregularField =  
-                                MergeIrregularField.merge(outIrregularField, 
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, dims[0] - 1, false), params), 
+                        outIrregularField =
+                                MergeIrregularField.merge(outIrregularField,
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, dims[0] - 1, false), params),
                                                           1, false);
-                        outIrregularField =  
-                                MergeIrregularField.merge(outIrregularField, 
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, 0, false), params), 
+                        outIrregularField =
+                                MergeIrregularField.merge(outIrregularField,
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, 0, false), params),
                                                           2, false);
-                        outIrregularField =  
-                                MergeIrregularField.merge(outIrregularField, 
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, dims[1] - 1, false), params), 
+                        outIrregularField =
+                                MergeIrregularField.merge(outIrregularField,
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, dims[1] - 1, false), params),
                                                           3, false);
-                        outIrregularField =  
-                                MergeIrregularField.merge(outIrregularField, 
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, 0, false), params), 
+                        outIrregularField =
+                                MergeIrregularField.merge(outIrregularField,
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, 0, false), params),
                                                           4, false);
-                        outIrregularField =  
-                                MergeIrregularField.merge(outIrregularField, 
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, dims[2] - 1, false), params), 
+                        outIrregularField =
+                                MergeIrregularField.merge(outIrregularField,
+                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, dims[2] - 1, false), params),
                                                           5, false);
                     }
                     else
@@ -384,7 +373,7 @@ public class Isolines extends OutFieldVisualizationModule
             else {
                 setOutputValue("outField", null);
             }
-                
+
         }
     }
 

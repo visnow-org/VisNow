@@ -43,7 +43,6 @@ package org.visnow.vn.lib.basic.mappers.Isosurface;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.visnow.jscic.FieldSchema;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.gui.widgets.RunButton;
@@ -63,7 +62,7 @@ public class IsosurfaceShared
     public static final String GRID_STRING                 = "Create grid lines";
     public static final String TIME_STRING                 = "Selected time";
     public static final String RUNNING_MESSAGE_STRING      = "Running message";
-    public static final String INFIELD_SCHEMA_STRING       = "infield schema";
+    public static final String REGULAR_INPUT_STRING        = "regular infield";
     public static final String INFIELD_TIME_RANGE_STRING   = "infield time range";
 
 
@@ -74,7 +73,7 @@ public class IsosurfaceShared
     static final ParameterName<Boolean> GRID                       = new ParameterName<>(GRID_STRING);
     static final ParameterName<Float> TIME                         = new ParameterName<>(TIME_STRING);
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>(RUNNING_MESSAGE_STRING);
-    static final ParameterName<FieldSchema> META_INFIELD_SCHEMA    = new ParameterName<>(INFIELD_SCHEMA_STRING);
+    static final ParameterName<Boolean> META_REGULAR_INPUT         = new ParameterName<>(REGULAR_INPUT_STRING);
     static final ParameterName<float[]> META_TIME_RANGE            = new ParameterName<>(INFIELD_TIME_RANGE_STRING);
 
     public static List<Parameter> createDefaultParametersAsList()
@@ -89,7 +88,7 @@ public class IsosurfaceShared
                 add(new Parameter<>(GRID, false));
                 add(new Parameter<>(TIME, 0f));
                 add(new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY));
-                add(new Parameter<>(META_INFIELD_SCHEMA, null));
+                add(new Parameter<>(META_REGULAR_INPUT, true));
                 add(new Parameter<>(META_TIME_RANGE, new float[]{0, 0}));
             }
         };
