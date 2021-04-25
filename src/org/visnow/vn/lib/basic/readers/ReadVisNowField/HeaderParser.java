@@ -641,7 +641,7 @@ abstract public class HeaderParser
                         if (!f.canRead())  {
                             throw new VNIOException("can not read file: ", fileName, r.getLineNumber());
                         }
-                    } catch (Exception e) {
+                    } catch (VNIOException e) {
                         throw new VNIOException("file error ", fileName, r.getLineNumber());
                     }
                     break;

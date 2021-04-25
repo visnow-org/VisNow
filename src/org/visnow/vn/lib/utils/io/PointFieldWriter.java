@@ -97,6 +97,10 @@ public class PointFieldWriter extends FieldWriter
             }
             headerWriter.println();
             headerWriter.printf("axes %s %s %s%n", field.getAxesNames()[0], field.getAxesNames()[1], field.getAxesNames()[2]);
+            String unitString = VisNowFieldWriter.createUnitString(field);
+            if (unitString != null)
+                headerWriter.println(unitString);
+            writeExtents();
             WriteContainer.writeHeader(inField, headerWriter);
             if (binary) {
                 printDataFileHeader();

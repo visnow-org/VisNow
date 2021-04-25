@@ -133,6 +133,7 @@ public class PointFieldHeaderParser extends HeaderParser
             parseAxesDescription(pointField);
             parseExtentEntry(pointField);
             parseDataItems(pointField);
+            field = pointField;
             DataFileSchema dataFileSchema;
             schema.generateDataInputStatus();
             parsedSchema = schema;

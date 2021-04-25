@@ -230,6 +230,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
             CellSet newCellSet = null;
             while ((newCellSet = parseCellSetEntry()) != null)
                 irregularField.addCellSet(newCellSet);
+            field = irregularField;
 
             for (CellSet cellSet : irregularField.getCellSets())
                 tNames.add(cellSet.getName());

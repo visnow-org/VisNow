@@ -208,6 +208,7 @@ public class RegularFieldHeaderParser extends HeaderParser
                 regularField.setAffine(affine);
             extents = regularField.getExtents();
             regularField.setPreferredExtents(extents, extents );
+            field = regularField;
             parseExtentEntry(regularField);
             parseDataItems(regularField);
             DataFileSchema dataFileSchema;
