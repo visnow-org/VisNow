@@ -347,7 +347,7 @@ class SectionModel
                     dblArrs[modelComponentIndex + l] =   dblArrs[modelComponentIndex];
                     cplxArrs[modelComponentIndex + l] =  cplxArrs[modelComponentIndex];
                     strArrs[modelComponentIndex + l] =   strArrs[modelComponentIndex];
-                    offsets[modelComponentIndex + l] =  deSchema.getOffsetFrom() + l;
+                    offsets[modelComponentIndex + l] =  deSchema.getOffsetFrom() + l * deSchema.getType().getSize();
                     offsets1[modelComponentIndex + l] = deSchema.getOffsetTo();
                     ind[modelComponentIndex + l] = l;
                     if (coord == -1 && !sectionSchema.isSingleComponent())
