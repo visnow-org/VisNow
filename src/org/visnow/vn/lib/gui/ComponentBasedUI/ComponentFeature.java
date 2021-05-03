@@ -71,7 +71,22 @@ public class ComponentFeature implements Cloneable
     protected float componentPhysMin, componentPhysMax;
     protected boolean active = true;
     protected boolean lastActive = true;
-
+    protected ComponentSchemaAcceptor schemaAcceptor = new ComponentSchemaAcceptor()
+    {
+        @Override
+        public boolean accepted(DataArraySchema da)
+        {
+            return true;
+        }
+    };
+    protected ComponentAcceptor acceptor = new ComponentAcceptor()
+    {
+        @Override
+        public boolean accepted(DataArray da)
+        {
+            return true;
+        }
+    };
     /**
      * indicates how the values are set when component preferredMinValue/preferredMaxValue change
      */
@@ -122,7 +137,6 @@ public class ComponentFeature implements Cloneable
 
     public ComponentFeature()
     {
-        this(false, false, false, false, false, false);
     }
 
     public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
@@ -172,7 +186,6 @@ public class ComponentFeature implements Cloneable
         this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
-
     public ComponentFeature clone()
     {
         ComponentFeature cloned = new ComponentFeature(pseudoComponentsAllowed, preferedItemNames,
@@ -308,6 +321,16 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
+    public void setComponentSchemaAcceptor(ComponentSchemaAcceptor acceptor)
+    {
+        this.schemaAcceptor = acceptor;
+    }
+
+    public void setComponentAcceptor(ComponentAcceptor acceptor)
+    {
+        this.acceptor = acceptor;
+    }
+
     public void setUI(ComponentFeatureUI ui)
     {
         this.ui = ui;
@@ -353,7 +376,8 @@ public class ComponentFeature implements Cloneable
             da != null &&
             (!numericsOnly || da.isNumeric()) &&
             (!scalarsOnly || da.getVectorLength() == 1) &&
-            (!vectorsOnly || da.getVectorLength() != 1);
+            (!vectorsOnly || da.getVectorLength() != 1) &&
+            acceptor.accepted(da);
     }
 
     public boolean isSchemaAcceptable(DataArraySchema da)
@@ -362,12 +386,14 @@ public class ComponentFeature implements Cloneable
             isComponentSchemaAcceptable(da);
     }
 
-    public boolean isComponentSchemaAcceptable(DataArraySchema da)
+    public boolean isComponentSchemaAcceptable(DataArraySchema daSchema)
     {
-        return da != null &&
-            (!numericsOnly || da.isNumeric()) &&
-            (!scalarsOnly || da.getVectorLength() == 1) &&
-            (!vectorsOnly || da.getVectorLength() != 1);
+
+        return daSchema != null &&
+            (!numericsOnly || daSchema.isNumeric()) &&
+            (!scalarsOnly  || daSchema.getVectorLength() == 1) &&
+            (!vectorsOnly  || daSchema.getVectorLength() != 1) &&
+            schemaAcceptor.accepted(daSchema);
     }
 
     public DataContainerSchema getContainerSchema()

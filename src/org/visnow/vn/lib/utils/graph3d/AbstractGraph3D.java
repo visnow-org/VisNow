@@ -211,8 +211,8 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         updateInputCoords();
         plotDataArray = inField.getComponent(parameters.get(COMPONENT).getComponentName());
         vals = plotDataArray.getVectorLength() == 1 ?
-                       plotDataArray.getRawFloatArray().getData() :
-                       plotDataArray.getVectorNorms().getData();
+               plotDataArray.getRawFloatArray().getData() :
+               plotDataArray.getVectorNorms().getData();
         fieldPlane = inField.getPlaneOrientationAxis();
         if (fieldPlane >= 0) {
             normals = new float[3 * (int)inField.getNNodes()];

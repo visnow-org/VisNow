@@ -123,6 +123,7 @@
     <folder name="2D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_2d.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.mappers.Axes3D"/>
         <core package="org.visnow.vn.lib.basic.mappers.FieldMapper"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Hedgehog"/>
         <core package="org.visnow.vn.lib.basic.mappers.Glyphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.LineSlice"/>
         <core package="org.visnow.vn.lib.basic.mappers.Isolines"/>
