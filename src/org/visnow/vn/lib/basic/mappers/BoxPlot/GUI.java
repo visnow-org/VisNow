@@ -42,7 +42,7 @@
 package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
 import org.visnow.vn.engine.core.Parameters;
-import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
+import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
 
 /**
  *
@@ -85,6 +85,7 @@ public class GUI extends javax.swing.JPanel
         jPanel2 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         physScaleField = new org.visnow.vn.gui.components.FloatFormattedTextField();
+        downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Plot component and scale", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
         setLayout(new java.awt.GridBagLayout());
@@ -142,7 +143,7 @@ public class GUI extends javax.swing.JPanel
         add(globalBox, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
@@ -218,6 +219,12 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel2, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(downsizeUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
@@ -264,6 +271,7 @@ public class GUI extends javax.swing.JPanel
     {
         this.parameters = parameters;
         dataComponentUI.setComponentFeature(parameters.get(COMPONENT));
+        downsizeUI.setParams(parameters.get(DOWNSIZE));
     }
 
     public void setValGeomRatio(double valGeomRatio)
@@ -275,6 +283,7 @@ public class GUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
+    private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JCheckBox globalBox;
     private javax.swing.JLabel jLabel2;

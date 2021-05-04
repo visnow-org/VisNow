@@ -42,55 +42,56 @@
 //</editor-fold>
 package org.visnow.vn.lib.utils.statistics;
 
+import java.util.function.Predicate;
 import org.visnow.jscic.dataarrays.DataArraySchema;
-import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentSchemaAcceptor;
+import org.visnow.jscic.dataarrays.DataArrayType;
 
 /**
  *
  * @author know
  */
-public class StatsAcceptor extends ComponentSchemaAcceptor
+public class StatsAcceptor
 {
-
-    @Override
-    public boolean accepted(DataArraySchema daSchema)
-    {
-        String[] uData = daSchema.getUserData();
-        if (uData == null|| uData.length < 3 || !uData[0].equalsIgnoreCase("statistics") ||
-            daSchema.getVectorLength() < 2 || daSchema.getVectorLength() != uData.length - 1)
-            return false;
-        boolean minPos = false;
-        boolean maxPos = false;
-        boolean avgPos = false;
-        boolean sigmaPos = false;
-        boolean q1Pos = false;
-        boolean medPos = false;
-        boolean q3Pos = false;
-        for (int i = 1; i < uData.length; i++)
-            switch (uData[i]) {
-                case "min":
-                    minPos   = true;
-                    break;
-                case "max":
-                    maxPos   = true;
-                    break;
-                case "avg":
-                    avgPos   = true;
-                    break;
-                case "sigma":
-                    sigmaPos = true;
-                    break;
-                case "q1":
-                    q1Pos    = true;
-                    break;
-                case "med":
-                    medPos   = true;
-                    break;
-                case "q3":
-                    q3Pos    = true;
-                    break;
-            }
-        return minPos && maxPos && (avgPos && sigmaPos || q1Pos && medPos && q3Pos);
-    }
-
+    public static Predicate<DataArraySchema> statsAcceptor =
+        daSchema ->
+        {
+            if (!daSchema.isNumeric() || daSchema.getType() == DataArrayType.FIELD_DATA_COMPLEX)
+                return false;
+            String[] uData = daSchema.getUserData();
+            if (uData == null|| uData.length < 3 || !uData[0].equalsIgnoreCase("statistics") ||
+                daSchema.getVectorLength() < 2 || daSchema.getVectorLength() != uData.length - 1)
+                return false;
+            boolean minPos = false;
+            boolean maxPos = false;
+            boolean avgPos = false;
+            boolean sigmaPos = false;
+            boolean q1Pos = false;
+            boolean medPos = false;
+            boolean q3Pos = false;
+            for (int i = 1; i < uData.length; i++)
+                switch (uData[i]) {
+                    case "min":
+                        minPos   = true;
+                        break;
+                    case "max":
+                        maxPos   = true;
+                        break;
+                    case "avg":
+                        avgPos   = true;
+                        break;
+                    case "sigma":
+                        sigmaPos = true;
+                        break;
+                    case "q1":
+                        q1Pos    = true;
+                        break;
+                    case "med":
+                        medPos   = true;
+                        break;
+                    case "q3":
+                        q3Pos    = true;
+                        break;
+                }
+            return minPos && maxPos && (avgPos && sigmaPos || q1Pos && medPos && q3Pos);
+        };
 }

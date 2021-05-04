@@ -46,6 +46,8 @@ import java.util.List;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
+import org.visnow.vn.lib.utils.statistics.StatsAcceptor;
 
 /**
  *
@@ -54,6 +56,7 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 public class BoxPlotShared
 {
     public static final String COMPONENT_STRING =      "component";
+    public static final String DOWNSIZE_STRING =       "downsize";
     public static final String SCALE_STRING =          "scale";
     public static final String WIDTH_STRING =          "width";
     public static final String WIDTH_BY_COUNT_STRING = "width by count";
@@ -63,6 +66,7 @@ public class BoxPlotShared
     public static final String ADJUSTING_STRING =      "adjusting";
 
     public static final ParameterName<ComponentFeature> COMPONENT =   new ParameterName<>(COMPONENT_STRING);
+    public static final ParameterName<DownsizeParams> DOWNSIZE =      new ParameterName<>(DOWNSIZE_STRING);
     public static final ParameterName<Float> SCALE =                  new ParameterName<>(SCALE_STRING);
     public static final ParameterName<Float> WIDTH =                  new ParameterName<>(WIDTH_STRING);
     public static final ParameterName<Boolean> WIDTH_BY_COUNT =       new ParameterName<>(WIDTH_BY_COUNT_STRING);
@@ -77,7 +81,9 @@ public class BoxPlotShared
         return new ArrayList<Parameter>()
         {
             {
-                add(new Parameter<>(COMPONENT, new ComponentFeature(true, false, false, false, false, true)));
+                add(new Parameter<>(COMPONENT, new ComponentFeature(true, false, true, false, false, true).
+                                                                    withSchemaAcceptor(StatsAcceptor.statsAcceptor)));
+                add(new Parameter<>(DOWNSIZE, new DownsizeParams(1, 1000, true)));
                 add(new Parameter<>(SCALE, .03f));
                 add(new Parameter<>(WIDTH, .005f));
                 add(new Parameter<>(WIDTH_BY_COUNT, false));

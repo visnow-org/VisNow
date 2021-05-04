@@ -53,33 +53,24 @@ import java.util.Vector;
 import org.jogamp.java3d.*;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
-import static org.visnow.jscic.dataarrays.DataArrayType.*;
-import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
-import org.visnow.jlargearrays.LargeArrayUtils;
-import org.visnow.jlargearrays.ObjectLargeArray;
-import org.visnow.jlargearrays.StringLargeArray;
-import org.visnow.jscic.dataarrays.ComplexDataArray;
 import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.jscic.dataarrays.ObjectDataArray;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.objects.DataMappedGeometryObject;
-import org.visnow.vn.lib.basic.mappers.TextGlyphs.Params;
 import org.visnow.vn.lib.utils.field.subset.DownsizeSelect;
-import org.visnow.vn.lib.utils.field.subset.MaskSelector;
 import org.visnow.vn.lib.utils.field.subset.NodeSelector;
-import org.visnow.vn.lib.utils.field.subset.ThresholdMaskSelector;
-import org.visnow.vn.lib.utils.field.subset.ThresholdSelector;
+import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
+import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 import org.visnow.vn.lib.utils.statistics.SingleBoxplot;
 
 public class BoxPlotObject extends DataMappedGeometryObject
 {
 
     protected Vector<SingleBoxplot> boxes = new Vector<>();
-    protected Params params;
+    protected Parameters params;
     protected FontParams fontParams;
     protected Field inField = null;
     protected DataArray glyphDataArray;
@@ -119,7 +110,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
-        if (boxes == null || ltw == null || params == null || params.getFontParams().isThreeDimensional())
+        if (boxes == null || ltw == null || params == null)
             return;
         for (SingleBoxplot box : boxes) {
 
@@ -164,37 +155,45 @@ public class BoxPlotObject extends DataMappedGeometryObject
     private void prepareGlyphCount()
     {
         nGlyphs = 0;
-        glyphDataArray = inField.getComponent(params.getComponent());
+        glyphDataArray = inField.getComponent(params.get(COMPONENT).getComponentName());
         if (glyphDataArray == null)
             return;
         NodeSelector nodeSelector = new NodeSelector();
-        DataArray thresholdDataArray = inField.getComponent(params.getValidComponentRange().getComponentName());
-        if (thresholdDataArray != null && inField.hasMask())
-            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(),
-                                                     thresholdDataArray,
-                                                     params.getValidComponentRange().getLow(),
-                                                     params.getValidComponentRange().getUp(),
-                                                     params.isInsideRange());
-        else if (thresholdDataArray != null)
-            nodeSelector = new ThresholdSelector(thresholdDataArray,
-                                                 params.getValidComponentRange().getLow(),
-                                                 params.getValidComponentRange().getUp(),
-                                                 params.isInsideRange());
-        else if (inField.hasMask())
-            nodeSelector = new MaskSelector(inField.getCurrentMask());
+//        DataArray thresholdDataArray = inField.getComponent(params.getValidComponentRange().getComponentName());
+//        if (thresholdDataArray != null && inField.hasMask())
+//            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(),
+//                                                     thresholdDataArray,
+//                                                     params.getValidComponentRange().getLow(),
+//                                                     params.getValidComponentRange().getUp(),
+//                                                     params.isInsideRange());
+//        else if (thresholdDataArray != null)
+//            nodeSelector = new ThresholdSelector(thresholdDataArray,
+//                                                 params.getValidComponentRange().getLow(),
+//                                                 params.getValidComponentRange().getUp(),
+//                                                 params.isInsideRange());
+//        else if (inField.hasMask())
+//            nodeSelector = new MaskSelector(inField.getCurrentMask());
 
         int maxNGlyphs = 1;
+        DownsizeParams downParams = params.get(DOWNSIZE);
+        int[] low = new int[0];
+        int[] up = new int[0];
+        int[] down = new int[0];
         if (inField instanceof RegularField) {
-            int[] low = params.getLowCrop();
-            int[] up = params.getUpCrop();
-            int[] down = params.getDown();
+            int[] dims = ((RegularField)inField).getDims();
+            low = new int[dims.length];
+            up = new int[dims.length];
+            for (int i = 0; i < dims.length; i++) {
+                up[i]  = dims[i];
+                low[i] = 0;
+            }
+            down = downParams.getDown();
             for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
-            maxNGlyphs = (int)params.getDownsizeParams().getPreferredSize();
-        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().isRandom(), maxNGlyphs,
-                                        nodeSelector, params.getLowCrop(), params.getUpCrop(),
-                                        params.getDown(), true);
+            maxNGlyphs = (int)downParams.getPreferredSize();
+        glyphIn = DownsizeSelect.select(inField, downParams.isRandom(), maxNGlyphs,
+                                        nodeSelector, low, up, down, true);
         nGlyphs = glyphIn.length;
     }
 
@@ -207,134 +206,89 @@ public class BoxPlotObject extends DataMappedGeometryObject
         fontParams.createFontMetrics(localToWindow,
                                      getCurrentViewer().getWidth(),
                                      getCurrentViewer().getHeight());
-        glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray == null || nGlyphs < 1)
             return;
-        int vlen = glyphDataArray.getVectorLength();
-        String format = params.getFormat();
-        String[][] texts = new String[nGlyphs][];
-        switch (glyphDataArray.getType()) {
-        case FIELD_DATA_STRING:
-            StringLargeArray sData = ((StringDataArray)glyphDataArray).getRawArray();
-            for (int i = 0; i < texts.length; i++) {
-                texts[i] = new String[vlen];
-                LargeArrayUtils.arraycopy(sData, vlen * glyphIn[i], texts[i], 0, vlen);
-            }
-            break;
-        case FIELD_DATA_OBJECT:
-            ObjectLargeArray objData = ((ObjectDataArray)glyphDataArray).getRawArray();
-            for (int i = 0; i < texts.length; i++) {
-                texts[i] = new String[vlen];
-                for (int j = 0; j < vlen; j++)
-                    texts[i][j] = objData.get(glyphIn[i]).toString();
-            }
-            break;
-        case FIELD_DATA_COMPLEX:
-            texts = new String[nGlyphs][1];
-            ComplexDataArray cDataArray = (ComplexDataArray)glyphDataArray;
-            float[][] cData;
-            for (int i = 0; i < texts.length; i++) {
-                cData = cDataArray.getComplexFloatElement(i);
-                if (format.endsWith("d")) {
-                    StringBuilder b = new StringBuilder();
-                    if (cData.length > 1)
-                        b.append("[");
-                    for (int j = 0; j < cData.length; j++) {
-                        if (j > 0)
-                            b.append(",");
-                        b.append(String.format(format + "+" + format + "i", (int)cData[j][0], (int)cData[j][1]));
-                    }
-                    if (cData.length > 1)
-                        b.append("]");
-                    texts[i][0] = b.toString();
-                }
-                else{
-                    StringBuilder b = new StringBuilder();
-                    if (cData.length > 1)
-                        b.append("[");
-                    for (int j = 0; j < cData.length; j++) {
-                        if (j > 0)
-                            b.append(",");
-                        b.append(String.format(format + "+" + format + "i", cData[j][0], cData[j][1]));
-                    }
-                    if (cData.length > 1)
-                        b.append("]");
-                    texts[i][0] = b.toString();
-                }
-            }
-            break;
-        default:             // real numeric data
-            texts = new String[nGlyphs][1];
-            format = format.trim();
-            float[] fData;
-            for (int i = 0; i < texts.length; i++) {
-                fData = glyphDataArray.getFloatElement(glyphIn[i]);
-                if (format.endsWith("d")) {
-                    StringBuilder b = new StringBuilder();
-                    if (fData.length > 1)
-                        b.append("[");
-                    for (int j = 0; j < fData.length; j++) {
-                        if (j > 0)
-                            b.append(",");
-                        b.append(String.format(format, (int)fData[j]));
-                    }
-                    if (fData.length > 1)
-                        b.append("]");
-                    texts[i][0] = b.toString();
-                }
-                else{
-                    StringBuilder b = new StringBuilder();
-                    if (fData.length > 1)
-                        b.append("[");
-                    for (int j = 0; j < fData.length; j++) {
-                        if (j > 0)
-                            b.append(",");
-                        b.append(String.format(format, fData[j]));
-                    }
-                    if (fData.length > 1)
-                        b.append("]");
-                    texts[i][0]= b.toString();
-                }
-            }
+        float[] coords = inField.hasCoords() ?
+                         inField.getCurrentCoords().getData() :
+          ((RegularField)inField).getCoordsFromAffine().getData();
+        double maxGlyphVal = -Double.MAX_VALUE;
+        double minGlyphVal =  Double.MAX_VALUE;
+        for (int i = 0; i < glyphIn.length; i++) {
+            int iGlyph = (int)glyphIn[i];
+            double[] glyphData = glyphDataArray.getDoubleElement(iGlyph);
+            if (glyphData[minPos] < minGlyphVal)
+                minGlyphVal = glyphData[minPos];
+            if (glyphData[maxPos] > maxGlyphVal)
+                maxGlyphVal = glyphData[maxPos];
         }
+        vScale = (float)(maxGlyphVal - minGlyphVal);
+
 //            boxes = new Texts2D(baseCoords, texts, fontParams);
             geometryObj.getCurrentViewer().refresh();
+    }
+
+    private void clearGlyphs()
+    {
+
+        geometryObj.getCurrentViewer().refresh();
     }
 
 
     public void update(Field inField, Parameters params)
     {
-        this.inField = inField;
-        if (params == null)
+        if (inField == null || params == null) {
+            clearGlyphs();
             return;
-//        if (inField == null) {
-//            glyphIn = new long[0];
-//            baseCoords = new float[0];
-//            outGroup = new Texts3D(baseCoords, new String[0], fontParams);
-//            boxes = new Texts2D(baseCoords, new String[0][0], fontParams);
-//            return;
-//        }
-//        this.params = params;
-//        if (defaultTextFormat == null)
-//            defaultTextFormat = params.getFormat();
-//        if (params.getChange() == Params.COUNT_CHANGED)
-//            prepareGlyphCount();
-//        if (nGlyphs < 1) {
-//            if (outGroup != null)
-//                outGroup.detach();
-//            outGroup = null;
-//            String[][] texts = new String[0][1];
-//            boxes = new Texts2D(baseCoords, texts, fontParams);
-//            geometryObj.getCurrentViewer().refresh();
-//            return;
-//        }
-//        if (params.getChange() == Params.THRESHOLD_CHANGED)
-//            prepareGlyphCount();
-//        if (params.getChange() >= Params.GLYPHS_CHANGED) {
-//            updateCoords();
+        }
+        this.inField = inField;
+        this.params = params;
+        String componentName = params.get(COMPONENT).getComponentName();
+        if (componentName == null) {
+            clearGlyphs();
+            return;
+        }
+        glyphDataArray = inField.getComponent(componentName);
+
+        minPos = -1;
+        maxPos = -1;
+        avgPos = -1;
+        sigmaPos = -1;
+        q1Pos = -1;
+        medPos = -1;
+        q3Pos = -1;
+        String[] uData = glyphDataArray.getUserData();
+        for (int i = 1; i < uData.length; i++)
+            switch (uData[i]) {
+                case "min":
+                    minPos   = i - 1;
+                    break;
+                case "max":
+                    maxPos   = i - 1;
+                    break;
+                case "avg":
+                    avgPos   = i - 1;
+                    break;
+                case "sigma":
+                    sigmaPos = i - 1;
+                    break;
+                case "q1":
+                    q1Pos    = i - 1;
+                    break;
+                case "med":
+                    medPos   = i - 1;
+                    break;
+                case "q3":
+                    q3Pos    = i - 1;
+                    break;
+            }
+        prepareGlyphCount();
+        if (nGlyphs < 1) {
+            clearGlyphs();
+            return;
+        }
+        updateCoords();
 //            prepareGlyphs();
-//        }
-//        params.setChange(0);
+        geometryObj.getCurrentViewer().refresh();
     }
 
     @Override

@@ -50,6 +50,5 @@ import org.visnow.jscic.dataarrays.DataArray;
  */
 abstract public class ComponentAcceptor
 {
-    abstract public boolean accepted(DataArray da);
-
+    abstract public boolean apply(DataArray da);
 }
