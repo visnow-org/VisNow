@@ -79,7 +79,7 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
     public AccumulateTimesteps()
     {
         parameters.addParameterChangelistener((name) -> {
-            if (name.equals(RESET_STRING))
+            if (name.equals(RESET_STRING) || name.equals(ACCUMULATE_TIMESTEPS_STRING))
                 startAction();
         });
         SwingInstancer.swingRunAndWait(() -> {
@@ -144,8 +144,6 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
             reset();
             return;
         }
-        if (!parameters.get(ACCUMULATE_TIMESTEPS))
-            return;
         if (getInputFirstValue("inField") == null)
             return;
         VNField input = ((VNField) getInputFirstValue("inField"));
@@ -165,6 +163,8 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
             if (computeUI != null)
                 computeUI.updateGUI(parameters, newOutField);
         }
+        if (!parameters.get(ACCUMULATE_TIMESTEPS))
+            return;
         outField = mergeTimesteps(outField, inField, parameters.get(ITEMS), parameters.get(ACTIONS), parameters.get(TIME_INCREMENT));
         if (outField == null) {
             setOutputValue("outRegularField", null);

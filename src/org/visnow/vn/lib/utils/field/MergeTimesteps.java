@@ -274,6 +274,9 @@ public class MergeTimesteps
     {
         if (accumulated == null) {
             accumulated = added.cloneDeep();
+            for (int i = 0; i < actions.length; i++)
+                if (actions[i] == Action.IGNORE && accumulated.getComponent(names[i]) == null)
+                    accumulated.removeComponent(names[i]);
             if (accumulated.getCoords() == null)
                 accumulated.addCoords(((RegularField)accumulated).getCoordsFromAffine());
             return accumulated;
@@ -281,7 +284,7 @@ public class MergeTimesteps
         if (added.getNNodes() != accumulated.getNNodes())
             return accumulated;
         for (int i = 0; i < actions.length; i++) {
-            if (added.getComponent(names[i]) != null) {
+            if (added.getComponent(names[i]) != null && actions[i] != Action.IGNORE && actions[i] != Action.FIRST) {
                 DataArray inDA = added.getComponent(names[i]);
                 DataArray outDA = accumulated.getComponent(inDA.getName());
                 if (outDA == null)
@@ -290,10 +293,10 @@ public class MergeTimesteps
                     outDA.setTimeData(mergeTimeData(outDA.getTimeData(), inDA.getTimeData(),
                                                     actions[i], timeIncrement));
             }
-            if (names[i].equalsIgnoreCase("coordinates"))
+            if (names[i].equalsIgnoreCase("coordinates") && actions[i] != Action.FIRST)
                 accumulated.setCoords(mergeTimeData(accumulated.getCoords(), added.getCoords(),
                                                  actions[i], timeIncrement));
-            if (names[i].equalsIgnoreCase("mask"))
+            if (names[i].equalsIgnoreCase("mask") && actions[i] != Action.IGNORE && actions[i] != Action.FIRST)
                 accumulated.setMask(mergeTimeData(accumulated.getMask(), added.getMask(),
                                                actions[i], timeIncrement));
         }

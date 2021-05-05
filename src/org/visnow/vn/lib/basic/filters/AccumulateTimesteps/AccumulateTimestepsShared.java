@@ -71,7 +71,7 @@ public class AccumulateTimestepsShared
     {
         return new Parameter[]
         {
-            new Parameter<>(ACCUMULATE_TIMESTEPS, true),
+            new Parameter<>(ACCUMULATE_TIMESTEPS, false),
             new Parameter<>(TIME_INCREMENT, 1f),
             new Parameter<>(ITEMS, new String[0]),
             new Parameter<>(ACTIONS, new Action[0]),

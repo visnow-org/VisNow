@@ -135,7 +135,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 15);
         add(resetButton, gridBagConstraints);
 
-        accumulateToggle.setSelected(true);
         accumulateToggle.setText("accumulate");
         accumulateToggle.addActionListener(new java.awt.event.ActionListener()
         {

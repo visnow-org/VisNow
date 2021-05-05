@@ -40,7 +40,6 @@
     </Component>
     <Component class="javax.swing.JToggleButton" name="accumulateToggle">
       <Properties>
-        <Property name="selected" type="boolean" value="true"/>
         <Property name="text" type="java.lang.String" value="accumulate"/>
       </Properties>
       <Events>
