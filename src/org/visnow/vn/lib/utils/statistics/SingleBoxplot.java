@@ -45,6 +45,7 @@ package org.visnow.vn.lib.utils.statistics;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 
 /**
  *
@@ -52,33 +53,57 @@ import java.awt.Graphics2D;
  */
 public class SingleBoxplot
 {
+    private final double[] data;
+    private final Color lineColor;
+    private final Color fillColor;
+    /**
+     * @param data {min y value, low box y value, median y value, up box y value, max y value, box width}
+     * @param lineColor lines color
+     * @param fillColor rectangle fill color
+     */
+
+    public SingleBoxplot(double[] data, Color lineColor, Color fillColor)
+    {
+        this.data = data;
+        this.lineColor = lineColor;
+        this.fillColor = fillColor;
+    }
 
     /**
      *
      * @param gr graphics to draw the boxplot
-     * @param x screen x position of base point
-     * @param y screen y position of base point
-     * @param data {min y value, low box y value, median y value, up box y
-     * value, max y value, box width}
-     * @param lineColor lines color
-     * @param fillColor rectangle fill color
+     * @param x  window x coordinate of the plot
+     * @param y  window y coordinate of the plot
      */
-    public void draw2D(Graphics2D gr, int x, int y, int[] data, Color lineColor, Color fillColor)
+    public void draw2D(Graphics2D gr, int x, int y, float scale)
     {
+        int[] iData = new int[data.length];
+        for (int i = 0; i < iData.length; i++)
+            iData[i] = (int)(scale * data[i]);
+        AffineTransform saveAT = gr.getTransform();
+        gr.translate(x, y);
+        gr.scale(1, -1);
         if (fillColor != null) {
             gr.setColor(fillColor);
-            gr.fillRect(x - data[5] / 2, y + data[1], data[5], data[4] - data[1]);
+            gr.fillRect(-iData[5] / 2, iData[1],
+                         iData[5],     iData[3] - iData[1]);
         }
         gr.setColor(lineColor);
         gr.setStroke(new BasicStroke(2));
-        gr.drawRect(x - data[5] / 2, y + data[1], data[5], data[4] - data[1]);
-        gr.drawLine((int) (x - .6 * data[5]), y + data[2], (int) (x + .6 * data[5]), y + data[2]);
-        gr.drawLine(x, y + data[0], x, y + data[1]);
-        gr.drawLine(x, y + data[3], x, y + data[4]);
-        gr.drawLine(x, y + data[0], x, y + data[1]);
-        gr.drawLine(x - data[5] / 4, y + data[4], x + data[5] / 4, y + data[4]);
-        gr.drawLine(x - data[5] / 4, y + data[0], x + data[5] / 4, y + data[0]);
+        gr.drawRect(-iData[5] / 2,  iData[1],
+                     iData[5],      iData[3] - iData[1]);
+        gr.drawLine(-(int)(.6 * iData[5]), iData[2],
+                     (int)(.6 * iData[5]), iData[2]);
+        gr.drawLine(-(int)(.2 * iData[5]), iData[0],
+                     (int)(.2 * iData[5]), iData[0]);
+        gr.drawLine(0, iData[0],
+                    0, iData[1]);
+        gr.drawLine(0, iData[3],
+                    0, iData[4]);
+        gr.drawLine(-(int)(.2 * iData[5]), iData[4],
+                     (int)(.2 * iData[5]), iData[4]);
         gr.setStroke(new BasicStroke(1));
-        gr.drawLine(x, y, x, y + data[0]);
+        gr.drawLine(0, 0, 0, iData[0]);
+        gr.setTransform(saveAT);
     }
 }

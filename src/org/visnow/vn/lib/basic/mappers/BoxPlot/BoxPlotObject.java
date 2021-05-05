@@ -48,6 +48,7 @@ package org.visnow.vn.lib.basic.mappers.BoxPlot;
  */
 
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.Vector;
 import org.jogamp.java3d.*;
@@ -94,11 +95,10 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected float vScale;
     protected float hScale;
 
-    private String defaultTextFormat;
 
     public BoxPlotObject()
     {
-        name = "text glyphs";
+        name = "box plots";
     }
 
     public void clear()
@@ -110,13 +110,19 @@ public class BoxPlotObject extends DataMappedGeometryObject
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
+        clear();
+
         if (boxes == null || ltw == null || params == null)
             return;
-        for (SingleBoxplot box : boxes) {
-
-//            box.draw2D();
+        for (int i = 0; i < nGlyphs; i++)
+            boxes.add(new SingleBoxplot(new double[] {20 + i,30+i,50 + 2 * i,70,90,20 + i}, Color.WHITE, Color.LIGHT_GRAY));
+        for (int i = 0; i < nGlyphs; i++) {
+            float[] crds = new float[3];
+            int[] windowCrds = new int[2];
+            System.arraycopy(baseCoords, 3 * i, crds, 0, 3);
+            ltw.transformPt(crds, windowCrds);
+            boxes.get(i).draw2D((Graphics2D)vGraphics, windowCrds[0], windowCrds[1], 1 + .1f * i);
         }
-
     }
 
     private void updateCoords()
@@ -128,28 +134,11 @@ public class BoxPlotObject extends DataMappedGeometryObject
             baseCoords = new float[3 * nGlyphs];
         for (int i = 0; i < baseCoords.length; i++)
             baseCoords[i] = 0;
-        if (inField.getCurrentCoords() != null) {
-            FloatLargeArray inCoords = inField.getCurrentCoords();
-            float[] p = new float[3];
-            for (int i = 0; i < nGlyphs; i++)
-                System.arraycopy(inCoords.getFloatData(p, 3 * glyphIn[i], 3 * glyphIn[i] + 3, 1), 0, baseCoords, 3 * i, 3);
-        } else if (inField instanceof RegularField) {
-            float[][] inAff = ((RegularField) inField).getAffine();
-            int[] dims = ((RegularField) inField).getDims();
-            long i0 = 0, i1 = 0, i2 = 0;
-            for (int i = 0; i < nGlyphs; i++) {
-                long j = glyphIn[i];
-                i0 = j % dims[0];
-                if (dims.length > 1) {
-                    j /= dims[0];
-                    i1 = j % dims[1];
-                    if (dims.length > 2)
-                        i2 = j / dims[1];
-                }
-                for (int k = 0; k < 3; k++)
-                    baseCoords[3 * i + k] = inAff[3][k] + i0 * inAff[0][k] + i1 * inAff[1][k] + i2 * inAff[2][k];
-            }
-        }
+        float[] coords = inField.hasCoords() ?
+                         inField.getCurrentCoords().getData() :
+          ((RegularField)inField).getCoordsFromAffine().getData();
+        for (int i = 0; i < nGlyphs; i++)
+            System.arraycopy(coords, 3 * (int)glyphIn[i], baseCoords, 3 * i, 3);
     }
 
     private void prepareGlyphCount()
@@ -208,9 +197,6 @@ public class BoxPlotObject extends DataMappedGeometryObject
                                      getCurrentViewer().getHeight());
         if (glyphDataArray == null || nGlyphs < 1)
             return;
-        float[] coords = inField.hasCoords() ?
-                         inField.getCurrentCoords().getData() :
-          ((RegularField)inField).getCoordsFromAffine().getData();
         double maxGlyphVal = -Double.MAX_VALUE;
         double minGlyphVal =  Double.MAX_VALUE;
         for (int i = 0; i < glyphIn.length; i++) {
@@ -221,16 +207,14 @@ public class BoxPlotObject extends DataMappedGeometryObject
             if (glyphData[maxPos] > maxGlyphVal)
                 maxGlyphVal = glyphData[maxPos];
         }
-        vScale = (float)(maxGlyphVal - minGlyphVal);
-
-//            boxes = new Texts2D(baseCoords, texts, fontParams);
-            geometryObj.getCurrentViewer().refresh();
+        vScale = 1000 / (float)(maxGlyphVal - minGlyphVal);
+        geometryObj.getCurrentViewer().refresh();
     }
 
     private void clearGlyphs()
     {
-
-        geometryObj.getCurrentViewer().refresh();
+//
+//        geometryObj.getCurrentViewer().refresh();
     }
 
 
