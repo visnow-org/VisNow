@@ -49,6 +49,7 @@ import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNGeometryObject;
@@ -74,6 +75,9 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
 
     public BoxPlot()
     {
+        parameters.addParameterChangelistener((String name) -> {
+            boxPlotObj.update(inField, parameters);
+        });
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override

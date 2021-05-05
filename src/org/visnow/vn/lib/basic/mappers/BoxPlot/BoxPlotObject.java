@@ -54,7 +54,6 @@ import java.util.Vector;
 import org.jogamp.java3d.*;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
-import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
@@ -65,6 +64,8 @@ import org.visnow.vn.lib.utils.field.subset.DownsizeSelect;
 import org.visnow.vn.lib.utils.field.subset.NodeSelector;
 import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
+import org.visnow.vn.lib.utils.sort.IndirectComparator;
+import static org.visnow.vn.lib.utils.sort.IndirectSort.indirectSort;
 import org.visnow.vn.lib.utils.statistics.SingleBoxplot;
 
 public class BoxPlotObject extends DataMappedGeometryObject
@@ -90,10 +91,9 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected int q1Pos = -1;
     protected int medPos = -1;
     protected int q3Pos = -1;
-    protected int count = -1;
+    protected int countPos = -1;
 
-    protected float vScale;
-    protected float hScale;
+    protected float scale;
 
 
     public BoxPlotObject()
@@ -101,27 +101,26 @@ public class BoxPlotObject extends DataMappedGeometryObject
         name = "box plots";
     }
 
-    public void clear()
-    {
-        if (boxes != null)
-            boxes.clear();
-    }
-
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
-        clear();
-
         if (boxes == null || ltw == null || params == null)
             return;
-        for (int i = 0; i < nGlyphs; i++)
-            boxes.add(new SingleBoxplot(new double[] {20 + i,30+i,50 + 2 * i,70,90,20 + i}, Color.WHITE, Color.LIGHT_GRAY));
-        for (int i = 0; i < nGlyphs; i++) {
-            float[] crds = new float[3];
-            int[] windowCrds = new int[2];
+        float[] crds = new float[3];
+        float[][] windowCrds = new float[boxes.size()][3];
+        for (int i = 0; i < boxes.size(); i++) {
             System.arraycopy(baseCoords, 3 * i, crds, 0, 3);
-            ltw.transformPt(crds, windowCrds);
-            boxes.get(i).draw2D((Graphics2D)vGraphics, windowCrds[0], windowCrds[1], 1 + .1f * i);
+            windowCrds[i][2] = (float)ltw.transformPt(crds, windowCrds[i]);
+        }
+        int[] sorted = new int[boxes.size()];
+        for (int i = 0; i < sorted.length; i++)
+            sorted[i] = i;
+        indirectSort(sorted, (int i, int j) -> windowCrds[i][2] < windowCrds[j][2] ? 1 :
+                                               windowCrds[i][2] > windowCrds[j][2] ? -1 :
+                                               0, false);
+        for (int i = 0; i < sorted.length; i++) {
+            float[] icrds = windowCrds[sorted[i]];
+            boxes.get(sorted[i]).draw2D((Graphics2D)vGraphics, (int)icrds[0], (int)icrds[1], height * scale);
         }
     }
 
@@ -188,15 +187,14 @@ public class BoxPlotObject extends DataMappedGeometryObject
 
     public void prepareGlyphs()
     {
+        boxes.clear();
         if (localToWindow == null)
             localToWindow = getCurrentViewer().getLocToWin();
-        if (getCurrentViewer() == null || localToWindow == null || fontParams == null || inField == null)
+        if (getCurrentViewer() == null || localToWindow == null || inField == null)
             return;
-        fontParams.createFontMetrics(localToWindow,
-                                     getCurrentViewer().getWidth(),
-                                     getCurrentViewer().getHeight());
         if (glyphDataArray == null || nGlyphs < 1)
             return;
+        double maxSample   = -Double.MAX_VALUE;
         double maxGlyphVal = -Double.MAX_VALUE;
         double minGlyphVal =  Double.MAX_VALUE;
         for (int i = 0; i < glyphIn.length; i++) {
@@ -206,8 +204,27 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 minGlyphVal = glyphData[minPos];
             if (glyphData[maxPos] > maxGlyphVal)
                 maxGlyphVal = glyphData[maxPos];
+            if (countPos >= 0 && glyphData[countPos] > maxSample)
+                maxSample = glyphData[countPos];
+            double[] glData = new double[6];
+            glData[0] = glyphData[minPos];
+            glData[0] = glyphData[maxPos];
+            if (medPos >= 0) {
+                glData[1] = glyphData[q1Pos];
+                glData[2] = glyphData[medPos];
+                glData[3] = glyphData[q3Pos];
+            }
+            else {
+                glData[1] = glyphData[avgPos] - glyphData[sigmaPos];
+                glData[2] = glyphData[avgPos];
+                glData[3] = glyphData[avgPos] + glyphData[sigmaPos];
+            }
+            glData[5] = 5;
+            if (countPos >= 0)
+                glData[5] *= glyphData[countPos] / maxGlyphVal;
+            boxes.add(new SingleBoxplot(glData, Color.WHITE, Color.LIGHT_GRAY));
         }
-        vScale = 1000 / (float)(maxGlyphVal - minGlyphVal);
+        scale = params.get(SCALE) / (float)(maxGlyphVal - minGlyphVal);
         geometryObj.getCurrentViewer().refresh();
     }
 
@@ -264,6 +281,9 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 case "q3":
                     q3Pos    = i - 1;
                     break;
+                case "count":
+                    countPos    = i - 1;
+                    break;
             }
         prepareGlyphCount();
         if (nGlyphs < 1) {
@@ -271,7 +291,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
             return;
         }
         updateCoords();
-//            prepareGlyphs();
+        prepareGlyphs();
         geometryObj.getCurrentViewer().refresh();
     }
 
