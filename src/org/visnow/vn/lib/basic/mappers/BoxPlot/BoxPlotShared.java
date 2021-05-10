@@ -61,7 +61,6 @@ public class BoxPlotShared
     public static final String WIDTH_STRING =          "width";
     public static final String WIDTH_BY_COUNT_STRING = "width by count";
     public static final String ZERO_BASED_STRING =     "zeroBased";
-    public static final String GLOBAL_RANGE_STRING =   "global";
     public static final String UPDATING_STRING =       "updating";
     public static final String ADJUSTING_STRING =      "adjusting";
 
@@ -70,7 +69,6 @@ public class BoxPlotShared
     public static final ParameterName<Float> SCALE =                  new ParameterName<>(SCALE_STRING);
     public static final ParameterName<Float> WIDTH =                  new ParameterName<>(WIDTH_STRING);
     public static final ParameterName<Boolean> WIDTH_BY_COUNT =       new ParameterName<>(WIDTH_BY_COUNT_STRING);
-    public static final ParameterName<Boolean> GLOBAL_RANGE =         new ParameterName<>(GLOBAL_RANGE_STRING);
     public static final ParameterName<Boolean> ZERO_BASED =           new ParameterName<>(ZERO_BASED_STRING);
     public static final ParameterName<Boolean> ADJUSTING =            new ParameterName<>(ADJUSTING_STRING);
     public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);
@@ -84,10 +82,9 @@ public class BoxPlotShared
                 add(new Parameter<>(COMPONENT, new ComponentFeature(true, false, true, false, false, true).
                                                                     withSchemaAcceptor(StatsAcceptor.statsAcceptor)));
                 add(new Parameter<>(DOWNSIZE, new DownsizeParams(1, 1000, true)));
-                add(new Parameter<>(SCALE, .03f));
+                add(new Parameter<>(SCALE, .1f));
                 add(new Parameter<>(WIDTH, .005f));
                 add(new Parameter<>(WIDTH_BY_COUNT, false));
-                add(new Parameter<>(GLOBAL_RANGE, false));
                 add(new Parameter<>(ZERO_BASED, false));
                 add(new Parameter<>(ADJUSTING, false));
                 add(new Parameter<>(UPDATING, false));

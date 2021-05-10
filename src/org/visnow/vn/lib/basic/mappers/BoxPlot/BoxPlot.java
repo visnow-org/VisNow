@@ -42,6 +42,8 @@
 package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
 import java.util.List;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
@@ -49,7 +51,6 @@ import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNGeometryObject;
@@ -70,12 +71,22 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
     public static OutputEgg[] outputEggs = null;
     private GUI ui = null;
     private Field inField = null;
-    private boolean fromIn = false;
     private BoxPlotObject boxPlotObj = new BoxPlotObject();
 
     public BoxPlot()
     {
         parameters.addParameterChangelistener((String name) -> {
+            if (name.equals(ADJUSTING_STRING))
+                return;
+            if (name.equals(SCALE_STRING))
+                outObj.getCurrentViewer().refresh();
+            else
+                boxPlotObj.update(inField, parameters);
+        });
+        parameters.get(COMPONENT).addChangeListener((ChangeEvent e) -> {
+            boxPlotObj.update(inField, parameters);
+        });
+        parameters.get(DOWNSIZE).addChangeListener((ChangeEvent e) -> {
             boxPlotObj.update(inField, parameters);
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -111,7 +122,6 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
         if (getInputFirstValue("inField") != null &&
             ((VNField) getInputFirstValue("inField")).getField() != null) {
             parameters.setActive(false);
-            fromIn = true;
             if (((VNField) getInputFirstValue("inField")).getField() != inField) {
                 inField = ((VNField) getInputFirstValue("inField")).getField();
                 parameters.get(COMPONENT).setContainer(inField);
@@ -120,7 +130,6 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
                                                       ((RegularField)inField).getDims() : null);
             }
             parameters.setActive(true);
-            fromIn = false;
         }
         else
             inField = null;

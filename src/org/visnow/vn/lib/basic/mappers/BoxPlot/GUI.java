@@ -77,14 +77,11 @@ public class GUI extends javax.swing.JPanel
         dataComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
         zeroBaseButton = new javax.swing.JRadioButton();
         minBaseButton = new javax.swing.JRadioButton();
-        globalBox = new javax.swing.JCheckBox();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jPanel2 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
-        physScaleField = new org.visnow.vn.gui.components.FloatFormattedTextField();
         downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Plot component and scale", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
@@ -125,22 +122,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
         add(minBaseButton, gridBagConstraints);
-
-        globalBox.setText("use global (preferred) min/max");
-        globalBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                globalBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 10, 0);
-        add(globalBox, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
@@ -161,10 +142,10 @@ public class GUI extends javax.swing.JPanel
         scaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         scaleSlider.setGlobalMax(10);
         scaleSlider.setGlobalMin(.001);
-        scaleSlider.setMax(10);
-        scaleSlider.setMin(.001);
+        scaleSlider.setMax(1);
+        scaleSlider.setMin(.02);
         scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        scaleSlider.setValue(.3);
+        scaleSlider.setValue(.1);
         scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
@@ -190,29 +171,6 @@ public class GUI extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         jPanel2.setLayout(new java.awt.GridBagLayout());
-
-        jLabel3.setText("<html>graph scale (world geometry unit per component physical unit)</html>");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(5, 0, 3, 0);
-        jPanel2.add(jLabel3, gridBagConstraints);
-
-        physScaleField.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                physScaleFieldActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel2.add(physScaleField, gridBagConstraints);
-
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
@@ -237,30 +195,11 @@ public class GUI extends javax.swing.JPanel
         parameters.set(ZERO_BASED, zeroBaseButton.isSelected());
     }//GEN-LAST:event_minBaseButtonActionPerformed
 
-    private void globalBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_globalBoxActionPerformed
-    {//GEN-HEADEREND:event_globalBoxActionPerformed
-        parameters.set(GLOBAL_RANGE, globalBox.isSelected());
-    }//GEN-LAST:event_globalBoxActionPerformed
-
     private void scaleSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_scaleSliderUserAction
     {//GEN-HEADEREND:event_scaleSliderUserAction
         parameters.set(SCALE, scaleSlider.getValue().floatValue());
-        physScaleField.setValue(scaleSlider.getValue().floatValue() * (float)valGeomRatio);
         parameters.set(ADJUSTING, scaleSlider.isAdjusting());
     }//GEN-LAST:event_scaleSliderUserAction
-
-    private void physScaleFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_physScaleFieldActionPerformed
-    {//GEN-HEADEREND:event_physScaleFieldActionPerformed
-        float val = physScaleField.getValue();
-        if (val < scaleSlider.getMin().floatValue() * valGeomRatio)
-            val = (float)(scaleSlider.getMin().floatValue() * valGeomRatio);
-        if (val > scaleSlider.getMax().floatValue() * valGeomRatio)
-            val = (float)(scaleSlider.getMax().floatValue() * valGeomRatio);
-        if (val != physScaleField.getValue())
-            physScaleField.setValue(val);
-        parameters.set(SCALE, (float)(val / valGeomRatio));
-        scaleSlider.setValue(val / valGeomRatio);
-    }//GEN-LAST:event_physScaleFieldActionPerformed
 
     /**
      * Set the value of parameters
@@ -277,7 +216,6 @@ public class GUI extends javax.swing.JPanel
     public void setValGeomRatio(double valGeomRatio)
     {
         this.valGeomRatio = valGeomRatio;
-        physScaleField.setValue(scaleSlider.getValue().floatValue() * (float)valGeomRatio);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -285,13 +223,10 @@ public class GUI extends javax.swing.JPanel
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
     private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
-    private javax.swing.JCheckBox globalBox;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JRadioButton minBaseButton;
-    private org.visnow.vn.gui.components.FloatFormattedTextField physScaleField;
     private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JRadioButton zeroBaseButton;
     // End of variables declaration//GEN-END:variables

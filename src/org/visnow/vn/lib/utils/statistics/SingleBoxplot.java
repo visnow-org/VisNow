@@ -80,18 +80,23 @@ public class SingleBoxplot
         int[] iData = new int[data.length];
         for (int i = 0; i < iData.length; i++)
             iData[i] = (int)(scale * data[i]);
+
+        iData[5] /= 20;
+
         AffineTransform saveAT = gr.getTransform();
         gr.translate(x, y);
         gr.scale(1, -1);
         if (fillColor != null) {
             gr.setColor(fillColor);
-            gr.fillRect(-iData[5] / 2, iData[1],
-                         iData[5],     iData[3] - iData[1]);
+            gr.fillRect(-iData[5] / 4, iData[1],
+                         iData[5] / 2, iData[3] - iData[1]);
         }
         gr.setColor(lineColor);
+        gr.setStroke(new BasicStroke(.5f));
+        gr.drawLine(0, 0, 0, iData[0]);
+        gr.drawRect(-iData[5] / 4,  iData[1],
+                     iData[5] / 2,  iData[3] - iData[1]);
         gr.setStroke(new BasicStroke(2));
-        gr.drawRect(-iData[5] / 2,  iData[1],
-                     iData[5],      iData[3] - iData[1]);
         gr.drawLine(-(int)(.6 * iData[5]), iData[2],
                      (int)(.6 * iData[5]), iData[2]);
         gr.drawLine(-(int)(.2 * iData[5]), iData[0],
@@ -102,8 +107,6 @@ public class SingleBoxplot
                     0, iData[4]);
         gr.drawLine(-(int)(.2 * iData[5]), iData[4],
                      (int)(.2 * iData[5]), iData[4]);
-        gr.setStroke(new BasicStroke(1));
-        gr.drawLine(0, 0, 0, iData[0]);
         gr.setTransform(saveAT);
     }
 }

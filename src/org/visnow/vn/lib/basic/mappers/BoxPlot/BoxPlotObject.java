@@ -64,7 +64,6 @@ import org.visnow.vn.lib.utils.field.subset.DownsizeSelect;
 import org.visnow.vn.lib.utils.field.subset.NodeSelector;
 import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
-import org.visnow.vn.lib.utils.sort.IndirectComparator;
 import static org.visnow.vn.lib.utils.sort.IndirectSort.indirectSort;
 import org.visnow.vn.lib.utils.statistics.SingleBoxplot;
 
@@ -93,6 +92,9 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected int q3Pos = -1;
     protected int countPos = -1;
 
+    protected double maxSample   = -Double.MAX_VALUE;
+    protected double maxGlyphVal = -Double.MAX_VALUE;
+    protected double minGlyphVal =  Double.MAX_VALUE;
     protected float scale;
 
 
@@ -104,6 +106,8 @@ public class BoxPlotObject extends DataMappedGeometryObject
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
+
+        scale = params.get(SCALE) / (float)(maxGlyphVal - minGlyphVal);
         if (boxes == null || ltw == null || params == null)
             return;
         float[] crds = new float[3];
@@ -194,9 +198,9 @@ public class BoxPlotObject extends DataMappedGeometryObject
             return;
         if (glyphDataArray == null || nGlyphs < 1)
             return;
-        double maxSample   = -Double.MAX_VALUE;
-        double maxGlyphVal = -Double.MAX_VALUE;
-        double minGlyphVal =  Double.MAX_VALUE;
+        maxSample   = -Double.MAX_VALUE;
+        maxGlyphVal = -Double.MAX_VALUE;
+        minGlyphVal =  Double.MAX_VALUE;
         for (int i = 0; i < glyphIn.length; i++) {
             int iGlyph = (int)glyphIn[i];
             double[] glyphData = glyphDataArray.getDoubleElement(iGlyph);
@@ -208,7 +212,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 maxSample = glyphData[countPos];
             double[] glData = new double[6];
             glData[0] = glyphData[minPos];
-            glData[0] = glyphData[maxPos];
+            glData[4] = glyphData[maxPos];
             if (medPos >= 0) {
                 glData[1] = glyphData[q1Pos];
                 glData[2] = glyphData[medPos];
@@ -219,35 +223,23 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 glData[2] = glyphData[avgPos];
                 glData[3] = glyphData[avgPos] + glyphData[sigmaPos];
             }
-            glData[5] = 5;
+            glData[5] = 3;
             if (countPos >= 0)
-                glData[5] *= glyphData[countPos] / maxGlyphVal;
+                glData[5] *= glyphData[countPos] / maxSample;
             boxes.add(new SingleBoxplot(glData, Color.WHITE, Color.LIGHT_GRAY));
         }
-        scale = params.get(SCALE) / (float)(maxGlyphVal - minGlyphVal);
         geometryObj.getCurrentViewer().refresh();
     }
 
-    private void clearGlyphs()
-    {
-//
-//        geometryObj.getCurrentViewer().refresh();
-    }
-
-
     public void update(Field inField, Parameters params)
     {
-        if (inField == null || params == null) {
-            clearGlyphs();
+        if (inField == null || params == null)
             return;
-        }
         this.inField = inField;
         this.params = params;
         String componentName = params.get(COMPONENT).getComponentName();
-        if (componentName == null) {
-            clearGlyphs();
+        if (componentName == null)
             return;
-        }
         glyphDataArray = inField.getComponent(componentName);
 
         minPos = -1;
@@ -286,10 +278,8 @@ public class BoxPlotObject extends DataMappedGeometryObject
                     break;
             }
         prepareGlyphCount();
-        if (nGlyphs < 1) {
-            clearGlyphs();
+        if (nGlyphs < 1)
             return;
-        }
         updateCoords();
         prepareGlyphs();
         geometryObj.getCurrentViewer().refresh();

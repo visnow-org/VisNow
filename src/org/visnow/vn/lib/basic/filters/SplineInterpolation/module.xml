@@ -3,7 +3,7 @@
 <module name="spline interpolation" class="SplineInterpolation">
 
     <inputs>
-        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="REGULAR" value="true"/>
                 <param name="LARGE" value="true"/>
@@ -16,6 +16,6 @@
         </output>
         <geometryOutput/>
     </outputs>
-    
+
     <description value="interpolates input by 1D/2D/3D cubic splines to given dimensions or by given density"/>
 </module>
