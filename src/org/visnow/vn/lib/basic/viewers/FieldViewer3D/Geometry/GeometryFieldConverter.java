@@ -208,6 +208,12 @@ public class GeometryFieldConverter
         } else if (ptsField.getComponent("name") != null && ptsField.getComponent("name").getType() == DataArrayType.FIELD_DATA_STRING) {
             names = ((StringDataArray) ptsField.getComponent("name")).getRawArray().getData();
         }
+        if(names == null) {
+            names = new String[nPoints];
+            for (int i = 0; i < names.length; i++) {
+                names[i] = "ip" + i;                
+            }
+        }
 
         int[] classes = null;
         if (ptsField.getComponent("class") != null && ptsField.getComponent("class").getType() == DataArrayType.FIELD_DATA_INT) {
@@ -225,13 +231,6 @@ public class GeometryFieldConverter
 
         int c = 0;
         for (int i = 0; i < nPoints; i++) {
-            String name;
-            if (names != null) {
-                name = names[i];
-            } else {
-                name = "ip" + c++;
-            }
-
             if (classes != null) {
                 cId = classes[i];
             } else {
@@ -243,11 +242,11 @@ public class GeometryFieldConverter
                 for (int j = 0; j < 3; j++) {
                     cp[j] = coords[3 * i + j];
                 }
-                pointsDescriptors.add(new PointDescriptor(name, null, cp, cId));
+                pointsDescriptors.add(new PointDescriptor(names[i], null, cp, cId));
             } else {
                 int[] p = inField.getIndices(coords[3 * i], coords[3 * i + 1], coords[3 * i + 2]);
                 float[] cp = inField.getGridCoords((float) (p[0]), (float) (p[1]), (float) (p[2]));
-                pointsDescriptors.add(new PointDescriptor(name, p, cp, cId));
+                pointsDescriptors.add(new PointDescriptor(names[i], p, cp, cId));
             }
         }
 
