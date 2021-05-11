@@ -84,6 +84,7 @@ public class GUI extends javax.swing.JPanel
         jPanel3 = new javax.swing.JPanel();
         zeroBaseButton = new javax.swing.JRadioButton();
         minBasedButton = new javax.swing.JRadioButton();
+        logSampleBox = new javax.swing.JCheckBox();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Plot component and scale", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
         setLayout(new java.awt.GridBagLayout());
@@ -102,7 +103,7 @@ public class GUI extends javax.swing.JPanel
         jPanel2.setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel2, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -135,12 +136,13 @@ public class GUI extends javax.swing.JPanel
         jPanel1.add(scaleSlider);
 
         horizontalScaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
-        horizontalScaleSlider.setGlobalMax(10);
+        horizontalScaleSlider.setGlobalMax(.1);
         horizontalScaleSlider.setGlobalMin(.001);
-        horizontalScaleSlider.setMax(1);
-        horizontalScaleSlider.setMin(.02);
+        horizontalScaleSlider.setMax(.1
+        );
+        horizontalScaleSlider.setMin(.001);
         horizontalScaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        horizontalScaleSlider.setValue(.1);
+        horizontalScaleSlider.setValue(.005);
         horizontalScaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("horizontal scale"));
         horizontalScaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
@@ -160,7 +162,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel1, gridBagConstraints);
 
-        jPanel3.setLayout(new java.awt.GridLayout());
+        jPanel3.setLayout(new java.awt.GridLayout(1, 0));
 
         buttonGroup1.add(zeroBaseButton);
         zeroBaseButton.setSelected(true);
@@ -190,6 +192,21 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel3, gridBagConstraints);
+
+        logSampleBox.setText("<html>use logarithmed sample size<p> to scale box width</html>");
+        logSampleBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                logSampleBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        add(logSampleBox, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
@@ -213,6 +230,11 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_minBasedButtonActionPerformed
         parameters.set(ZERO_BASED, !minBasedButton.isSelected());
     }//GEN-LAST:event_minBasedButtonActionPerformed
+
+    private void logSampleBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_logSampleBoxActionPerformed
+    {//GEN-HEADEREND:event_logSampleBoxActionPerformed
+        parameters.set(WIDTH_BY_COUNT_LOG, logSampleBox.isSelected());
+    }//GEN-LAST:event_logSampleBoxActionPerformed
 
     /**
      * Set the value of parameters
@@ -240,6 +262,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JCheckBox logSampleBox;
     private javax.swing.JRadioButton minBasedButton;
     private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JRadioButton zeroBaseButton;

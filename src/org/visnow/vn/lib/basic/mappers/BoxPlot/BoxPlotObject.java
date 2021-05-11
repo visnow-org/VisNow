@@ -92,6 +92,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected int q3Pos = -1;
     protected int countPos = -1;
 
+    protected double maxRange    = -Double.MAX_VALUE;
     protected double maxSample   = -Double.MAX_VALUE;
     protected double maxGlyphVal = -Double.MAX_VALUE;
     protected double minGlyphVal =  Double.MAX_VALUE;
@@ -212,6 +213,12 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 maxGlyphVal = glyphData[maxPos];
             if (countPos >= 0 && glyphData[countPos] > maxSample)
                 maxSample = glyphData[countPos];
+            if (glyphData[maxPos] - glyphData[minPos] > maxRange)
+                maxRange = glyphData[maxPos] - glyphData[minPos];
+        }
+        for (int i = 0; i < glyphIn.length; i++) {
+            int iGlyph = (int)glyphIn[i];
+            double[] glyphData = glyphDataArray.getDoubleElement(iGlyph);
             double[] glData = new double[6];
             glData[0] = glyphData[minPos];
             glData[4] = glyphData[maxPos];
@@ -225,9 +232,15 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 glData[2] = glyphData[avgPos];
                 glData[3] = glyphData[avgPos] + glyphData[sigmaPos];
             }
+            if (!params.get(ZERO_BASED))
+                for (int j = 0; j < glData.length - 1; j++) {
+                    glData[j] -= minGlyphVal;
+                }
             glData[5] = 3;
             if (countPos >= 0)
-                glData[5] *= glyphData[countPos] / maxSample;
+                glData[5] *= params.get(WIDTH_BY_COUNT_LOG) ?
+                             Math.log10(glyphData[countPos]):
+                             glyphData[countPos] / maxSample;
             boxes.add(new SingleBoxplot(glData, Color.WHITE, Color.LIGHT_GRAY));
         }
         geometryObj.getCurrentViewer().refresh();

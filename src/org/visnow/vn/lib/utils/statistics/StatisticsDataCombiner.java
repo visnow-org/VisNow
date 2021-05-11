@@ -162,8 +162,8 @@ public class StatisticsDataCombiner
                             }
                     }
                     for (String synonym : SAMPLE_SIZE_SYNONYMS)
-                        if (name.equals(synonym + preName))
-                            preComponentNames[i][iVersion][version.length] = synonym;
+                        if (name.equals(synonym + preName) || name.equals(synonym))
+                            preComponentNames[i][iVersion][version.length] = synonym + preName;
                 }
             }
         }
@@ -186,8 +186,8 @@ public class StatisticsDataCombiner
                             }
                     }
                     for (String synonym : SAMPLE_SIZE_SYNONYMS)
-                        if (name.equals(postName + synonym))
-                            postComponentNames[i][iVersion][version.length] = synonym;
+                        if (name.equals(postName + synonym) || name.equals(synonym))
+                            postComponentNames[i][iVersion][version.length] = postName + synonym;
                 }
             }
         }
@@ -213,12 +213,8 @@ public class StatisticsDataCombiner
             }
 
         String[][] componentNames = new String[selectedStats.size()][];
-        for (int i = 0; i < componentNames.length; i++) {
+        for (int i = 0; i < componentNames.length; i++)
             componentNames[i] = selectedStats.get(i);
-            for (int j = 0; j < componentNames[i].length; j++)
-                System.out.printf("%12s",  componentNames[i][j]);
-            System.out.println("  " + componentNames[i].length + " items");
-        }
 
         return componentNames;
     }

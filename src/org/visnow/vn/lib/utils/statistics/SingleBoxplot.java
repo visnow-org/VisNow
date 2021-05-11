@@ -81,7 +81,7 @@ public class SingleBoxplot
         for (int i = 0; i < iData.length; i++)
             iData[i] = (int)(scale * data[i]);
 
-        iData[5] = (int)hscale;
+        iData[5] = (int)(hscale * data[5]);
 
         AffineTransform saveAT = gr.getTransform();
         gr.translate(x, y);
