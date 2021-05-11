@@ -133,6 +133,9 @@ public class ReadHDF5Core
                 return false;
             }
         }
+        catch(Exception ex) {
+            return false;
+        }
     }
 
     /**
