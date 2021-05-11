@@ -58,7 +58,7 @@ public class BoxPlotShared
     public static final String COMPONENT_STRING =      "component";
     public static final String DOWNSIZE_STRING =       "downsize";
     public static final String SCALE_STRING =          "scale";
-    public static final String WIDTH_STRING =          "width";
+    public static final String HSCALE_STRING =         "horizontal scale";
     public static final String WIDTH_BY_COUNT_STRING = "width by count";
     public static final String ZERO_BASED_STRING =     "zeroBased";
     public static final String UPDATING_STRING =       "updating";
@@ -67,7 +67,7 @@ public class BoxPlotShared
     public static final ParameterName<ComponentFeature> COMPONENT =   new ParameterName<>(COMPONENT_STRING);
     public static final ParameterName<DownsizeParams> DOWNSIZE =      new ParameterName<>(DOWNSIZE_STRING);
     public static final ParameterName<Float> SCALE =                  new ParameterName<>(SCALE_STRING);
-    public static final ParameterName<Float> WIDTH =                  new ParameterName<>(WIDTH_STRING);
+    public static final ParameterName<Float> HSCALE =                 new ParameterName<>(HSCALE_STRING);
     public static final ParameterName<Boolean> WIDTH_BY_COUNT =       new ParameterName<>(WIDTH_BY_COUNT_STRING);
     public static final ParameterName<Boolean> ZERO_BASED =           new ParameterName<>(ZERO_BASED_STRING);
     public static final ParameterName<Boolean> ADJUSTING =            new ParameterName<>(ADJUSTING_STRING);
@@ -83,7 +83,7 @@ public class BoxPlotShared
                                                                     withSchemaAcceptor(StatsAcceptor.statsAcceptor)));
                 add(new Parameter<>(DOWNSIZE, new DownsizeParams(1, 1000, true)));
                 add(new Parameter<>(SCALE, .1f));
-                add(new Parameter<>(WIDTH, .005f));
+                add(new Parameter<>(HSCALE_STRING, .005f));
                 add(new Parameter<>(WIDTH_BY_COUNT, false));
                 add(new Parameter<>(ZERO_BASED, false));
                 add(new Parameter<>(ADJUSTING, false));

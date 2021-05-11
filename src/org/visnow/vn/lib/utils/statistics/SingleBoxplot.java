@@ -75,13 +75,13 @@ public class SingleBoxplot
      * @param x  window x coordinate of the plot
      * @param y  window y coordinate of the plot
      */
-    public void draw2D(Graphics2D gr, int x, int y, float scale)
+    public void draw2D(Graphics2D gr, int x, int y, float scale, float hscale)
     {
         int[] iData = new int[data.length];
         for (int i = 0; i < iData.length; i++)
             iData[i] = (int)(scale * data[i]);
 
-        iData[5] /= 20;
+        iData[5] = (int)hscale;
 
         AffineTransform saveAT = gr.getTransform();
         gr.translate(x, y);

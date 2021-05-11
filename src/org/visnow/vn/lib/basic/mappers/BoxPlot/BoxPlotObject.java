@@ -96,6 +96,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected double maxGlyphVal = -Double.MAX_VALUE;
     protected double minGlyphVal =  Double.MAX_VALUE;
     protected float scale;
+    protected float hscale;
 
 
     public BoxPlotObject()
@@ -108,6 +109,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
     {
 
         scale = params.get(SCALE) / (float)(maxGlyphVal - minGlyphVal);
+        hscale = params.get(HSCALE);
         if (boxes == null || ltw == null || params == null)
             return;
         float[] crds = new float[3];
@@ -124,7 +126,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
                                                0, false);
         for (int i = 0; i < sorted.length; i++) {
             float[] icrds = windowCrds[sorted[i]];
-            boxes.get(sorted[i]).draw2D((Graphics2D)vGraphics, (int)icrds[0], (int)icrds[1], height * scale);
+            boxes.get(sorted[i]).draw2D((Graphics2D)vGraphics, (int)icrds[0], (int)icrds[1], height * scale, width * hscale);
         }
     }
 

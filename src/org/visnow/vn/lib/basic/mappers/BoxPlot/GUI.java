@@ -75,24 +75,92 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1 = new javax.swing.ButtonGroup();
         dataComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
-        zeroBaseButton = new javax.swing.JRadioButton();
-        minBaseButton = new javax.swing.JRadioButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
-        jPanel1 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jPanel2 = new javax.swing.JPanel();
         downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
+        jPanel1 = new javax.swing.JPanel();
+        scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        horizontalScaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        jPanel3 = new javax.swing.JPanel();
+        zeroBaseButton = new javax.swing.JRadioButton();
+        minBasedButton = new javax.swing.JRadioButton();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Plot component and scale", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
         setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(dataComponentUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
+
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel2, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(downsizeUI, gridBagConstraints);
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel1.setLayout(new java.awt.GridLayout(2, 0));
+
+        scaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        scaleSlider.setGlobalMax(10);
+        scaleSlider.setGlobalMin(.001);
+        scaleSlider.setMax(1);
+        scaleSlider.setMin(.02);
+        scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        scaleSlider.setValue(.1);
+        scaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("vertical scale"));
+        scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
+        {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+                scaleSliderUserAction(evt);
+            }
+        });
+        jPanel1.add(scaleSlider);
+
+        horizontalScaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        horizontalScaleSlider.setGlobalMax(10);
+        horizontalScaleSlider.setGlobalMin(.001);
+        horizontalScaleSlider.setMax(1);
+        horizontalScaleSlider.setMin(.02);
+        horizontalScaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        horizontalScaleSlider.setValue(.1);
+        horizontalScaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("horizontal scale"));
+        horizontalScaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
+        {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+                horizontalScaleSliderUserAction(evt);
+            }
+        });
+        jPanel1.add(horizontalScaleSlider);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel1, gridBagConstraints);
+
+        jPanel3.setLayout(new java.awt.GridLayout());
 
         buttonGroup1.add(zeroBaseButton);
         zeroBaseButton.setSelected(true);
@@ -104,85 +172,24 @@ public class GUI extends javax.swing.JPanel
                 zeroBaseButtonActionPerformed(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        add(zeroBaseButton, gridBagConstraints);
+        jPanel3.add(zeroBaseButton);
 
-        buttonGroup1.add(minBaseButton);
-        minBaseButton.setText("min based");
-        minBaseButton.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup1.add(minBasedButton);
+        minBasedButton.setText("minBased");
+        minBasedButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                minBaseButtonActionPerformed(evt);
+                minBasedButtonActionPerformed(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        add(minBaseButton, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        jPanel3.add(minBasedButton);
 
-        jPanel1.setLayout(new java.awt.GridBagLayout());
-
-        jLabel2.setText("<html>graph geometric proportions<p> (flat / tall)</html>");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(5, 0, 3, 0);
-        jPanel1.add(jLabel2, gridBagConstraints);
-
-        scaleSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
-        scaleSlider.setGlobalMax(10);
-        scaleSlider.setGlobalMin(.001);
-        scaleSlider.setMax(1);
-        scaleSlider.setMin(.02);
-        scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        scaleSlider.setValue(.1);
-        scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                scaleSliderUserAction(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel1.add(scaleSlider, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 10, 0);
-        add(jPanel1, gridBagConstraints);
-
-        jPanel2.setLayout(new java.awt.GridBagLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jPanel2, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(downsizeUI, gridBagConstraints);
+        add(jPanel3, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
@@ -190,16 +197,22 @@ public class GUI extends javax.swing.JPanel
         parameters.set(ZERO_BASED, zeroBaseButton.isSelected());
     }//GEN-LAST:event_zeroBaseButtonActionPerformed
 
-    private void minBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_minBaseButtonActionPerformed
-    {//GEN-HEADEREND:event_minBaseButtonActionPerformed
-        parameters.set(ZERO_BASED, zeroBaseButton.isSelected());
-    }//GEN-LAST:event_minBaseButtonActionPerformed
-
     private void scaleSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_scaleSliderUserAction
     {//GEN-HEADEREND:event_scaleSliderUserAction
         parameters.set(SCALE, scaleSlider.getValue().floatValue());
         parameters.set(ADJUSTING, scaleSlider.isAdjusting());
     }//GEN-LAST:event_scaleSliderUserAction
+
+    private void horizontalScaleSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_horizontalScaleSliderUserAction
+    {//GEN-HEADEREND:event_horizontalScaleSliderUserAction
+        parameters.set(HSCALE, horizontalScaleSlider.getValue().floatValue());
+        parameters.set(ADJUSTING, horizontalScaleSlider.isAdjusting());
+    }//GEN-LAST:event_horizontalScaleSliderUserAction
+
+    private void minBasedButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_minBasedButtonActionPerformed
+    {//GEN-HEADEREND:event_minBasedButtonActionPerformed
+        parameters.set(ZERO_BASED, !minBasedButton.isSelected());
+    }//GEN-LAST:event_minBasedButtonActionPerformed
 
     /**
      * Set the value of parameters
@@ -223,10 +236,11 @@ public class GUI extends javax.swing.JPanel
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
     private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
-    private javax.swing.JLabel jLabel2;
+    private org.visnow.vn.gui.widgets.ExtendedSlider horizontalScaleSlider;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JRadioButton minBaseButton;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JRadioButton minBasedButton;
     private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JRadioButton zeroBaseButton;
     // End of variables declaration//GEN-END:variables
