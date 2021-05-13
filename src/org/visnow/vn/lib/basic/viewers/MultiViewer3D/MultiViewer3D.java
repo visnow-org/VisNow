@@ -54,7 +54,6 @@ import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel;
 import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.vn.system.main.VisNow;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -96,7 +95,7 @@ public class MultiViewer3D extends ModuleCore
                 //            displayPanel.setControlsPanel(controlsPanel);
                 internalFrame.setVisible(true);
                 
-                frame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
+                frame.setBounds(100, 100, 1200, 800);
                 frame.setVisible(true);
             }
         });
