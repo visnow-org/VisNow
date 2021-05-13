@@ -84,13 +84,11 @@ public class MultiViewer3D extends ModuleCore
             {
                 frame = new VisNowFrame();
                 frame.setTitle("VisNow OrthoViewer3D");
-                frame.setLocation(100, 100);
                 internalFrame = new MultiviewInternalFrame();
                 frame.add(internalFrame);
  
                 ui = new GUI();
                 ui.setViewerModule(MultiViewer3D.this);
-                internalFrame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
                 //            displayPanel = internalFrame.getDisplayPanel();
                 //            controlsPanel = new Display3DControlsPanel(displayPanel);
                 //            ui.setControlsPanel(controlsPanel);
@@ -98,7 +96,7 @@ public class MultiViewer3D extends ModuleCore
                 //            displayPanel.setControlsPanel(controlsPanel);
                 internalFrame.setVisible(true);
                 
-                frame.setSize(internalFrame.getSize());
+                frame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
                 frame.setVisible(true);
             }
         });
