@@ -43,7 +43,6 @@ package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
 import java.util.List;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
@@ -76,12 +75,17 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
     public BoxPlot()
     {
         parameters.addParameterChangelistener((String name) -> {
-            if (name.equals(ADJUSTING_STRING))
-                return;
-            if (name.equals(SCALE_STRING))
-                outObj.getCurrentViewer().refresh();
-            else
-                boxPlotObj.update(inField, parameters);
+            switch (name) {
+                case WIDTH_BY_COUNT_LOG_STRING:
+                    boxPlotObj.prepareGlyphs();
+                    break;
+                case SCALE_STRING:
+                case HSCALE_STRING:
+                    outObj.getCurrentViewer().refresh();
+                    break;
+                default:
+                    boxPlotObj.update(inField, parameters);
+            }
         });
         parameters.get(COMPONENT).addChangeListener((ChangeEvent e) -> {
             boxPlotObj.update(inField, parameters);
@@ -89,23 +93,17 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
         parameters.get(DOWNSIZE).addChangeListener((ChangeEvent e) -> {
             boxPlotObj.update(inField, parameters);
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new GUI();
-                ui.setParameters(parameters);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new GUI();
+            ui.setParameters(parameters);
+            setPanel(ui);
         });
     }
 
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        List<Parameter> defaultParameters = createDefaultParametersAsList();
-        return defaultParameters.toArray(new Parameter[defaultParameters.size()]);
+        return BoxPlotShared.createDefaultParameters();
     }
 
     @Override

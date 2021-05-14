@@ -114,63 +114,73 @@ public class Hedgehog extends AbstractGraph3D
         updateScale();
 
         int l = 0;
-        for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
-            for (int j = 0; j < vlen; j++)
-            System.out.println("");
-            float v = scale * (vals[i * vlen] - base);
-            for (int j = 0; j < 3; j++) {
-                outCoords[l + j]     = inCoords[m + j];
-                outCoords[l + j + 3] = inCoords[m + j] + v * normals[m + j];
-            }
-        }
-        if (minPos >= 0 && maxPos >= 0) {
+        if (stats) {
             for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
-                float u = scale * (vals[i * vlen + minPos] - base);
-                float v = scale * (vals[i * vlen + maxPos] - base);
+                float v = scale * (vals[i * vlen] - base);
                 for (int j = 0; j < 3; j++) {
-                    outCoords[l + j]     = inCoords[m + j] + u * normals[m + j];
+                    outCoords[l + j]     = inCoords[m + j];
                     outCoords[l + j + 3] = inCoords[m + j] + v * normals[m + j];
                 }
             }
-        }
-        if (q1Pos >= 0 && q3Pos >= 0) {
-            for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
-                float u = scale * (vals[i * vlen + q1Pos] - base);
-                float v = scale * (vals[i * vlen + q3Pos] - base);
-                for (int j = 0; j < 3; j++) {
-                    outCoords[l + j]     = inCoords[m + j] + u * normals[m + j];
-                    outCoords[l + j + 3] = inCoords[m + j] + v * normals[m + j];
+            if (minPos >= 0 && maxPos >= 0) {
+                for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
+                    float u = scale * (vals[i * vlen + minPos] - base);
+                    float v = scale * (vals[i * vlen + maxPos] - base);
+                    for (int j = 0; j < 3; j++) {
+                        outCoords[l + j]     = inCoords[m + j] + u * normals[m + j];
+                        outCoords[l + j + 3] = inCoords[m + j] + v * normals[m + j];
+                    }
+                }
+            }
+            if (q1Pos >= 0 && q3Pos >= 0) {
+                for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
+                    float u = scale * (vals[i * vlen + q1Pos] - base);
+                    float v = scale * (vals[i * vlen + q3Pos] - base);
+                    for (int j = 0; j < 3; j++) {
+                        outCoords[l + j]     = inCoords[m + j] + u * normals[m + j];
+                        outCoords[l + j + 3] = inCoords[m + j] + v * normals[m + j];
+                    }
+                }
+            }
+            else if (avgPos >= 0 && sigmaPos >= 0) {
+                for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
+                    float u = scale * (vals[i * vlen + avgPos] - vals[i * vlen + sigmaPos] - base);
+                    float v = scale * (vals[i * vlen + avgPos] - vals[i + vlen + sigmaPos] - base);
+                    for (int j = 0; j < 3; j++) {
+                        outCoords[l + j]     = inCoords[m + j] + u * normals[m + j];
+                        outCoords[l + j + 3] = inCoords[m + j] + v * normals[m + j];
+                    }
+                }
+            }
+            int centrPos = -1;
+            if (medPos >= 0)
+                centrPos = medPos;
+            else if (avgPos >= 0)
+                centrPos = avgPos;
+            if (centrPos >= 0)
+                for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
+                    float u = vals[i * vlen + centrPos] - base;
+                    float v = sigmaPos >= 0 ?
+                                  .05f * vals[i * vlen + sigmaPos]:
+                                  q1Pos >= 0 && q3Pos >= 0 ?
+                                      .03f * (vals[i * vlen + q3Pos]  - vals[i * vlen + q1Pos]):
+                                      .01f * (vals[i * vlen + maxPos] - vals[i * vlen + minPos]);
+                    u = scale * (u - v);
+                    v = scale * (u + v);
+                    for (int j = 0; j < 3; j++) {
+                        outCoords[l + j]     = inCoords[m + j] + (u - v) * normals[m + j];
+                        outCoords[l + j + 3] = inCoords[m + j] + (u + v) * normals[m + j];
                 }
             }
         }
-        else if (avgPos >= 0 && sigmaPos >= 0) {
+        else
+        {
             for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
-                float u = scale * (vals[i * vlen + avgPos] - vals[i * vlen + sigmaPos] - base);
-                float v = scale * (vals[i * vlen + avgPos] - vals[i + vlen + sigmaPos] - base);
+                float v = scale * (vals[i] - base);
                 for (int j = 0; j < 3; j++) {
-                    outCoords[l + j]     = inCoords[m + j] + u * normals[m + j];
+                    outCoords[l + j]     = inCoords[m + j];
                     outCoords[l + j + 3] = inCoords[m + j] + v * normals[m + j];
                 }
-            }
-        }
-        int centrPos = -1;
-        if (medPos >= 0)
-            centrPos = medPos;
-        else if (avgPos >= 0)
-            centrPos = avgPos;
-        if (centrPos >= 0)
-            for (int i = 0, m = 0; i < inField.getNNodes(); i++, l += 6, m+= 3) {
-                float u = vals[i * vlen + centrPos] - base;
-                float v = sigmaPos >= 0 ?
-                              .05f * vals[i * vlen + sigmaPos]:
-                              q1Pos >= 0 && q3Pos >= 0 ?
-                                  .03f * (vals[i * vlen + q3Pos]  - vals[i * vlen + q1Pos]):
-                                  .01f * (vals[i * vlen + maxPos] - vals[i * vlen + minPos]);
-                u = scale * (u - v);
-                v = scale * (u + v);
-                for (int j = 0; j < 3; j++) {
-                    outCoords[l + j]     = inCoords[m + j] + (u - v) * normals[m + j];
-                    outCoords[l + j + 3] = inCoords[m + j] + (u + v) * normals[m + j];
             }
         }
         outIrregularField.setCurrentCoords(new FloatLargeArray(outCoords));
@@ -194,7 +204,10 @@ public class Hedgehog extends AbstractGraph3D
         avgPos = sigmaPos = -1;
         q1Pos = medPos = q3Pos = -1;
         vlen = plotDataArray.getVectorLength();
-        if (vlen > 1 && plotDataArray.getUserData()[0].startsWith("statistics")) {
+        if (vlen > 1  &&
+            plotDataArray.getUserData()!= null &&
+            plotDataArray.getUserData().length > 2 &&
+            plotDataArray.getUserData()[0].startsWith("statistics")) {
             String[] uData = plotDataArray.getUserData();
             for (int i = 1; i < uData.length; i++)
                 switch (uData[i]) {
@@ -307,10 +320,9 @@ public class Hedgehog extends AbstractGraph3D
     {
         for (PresentationParams lineParams : presentationParams.getChildrenParams()) {
             String objectName = lineParams.getName();
-            System.out.println(objectName + "  " + lineParams.getRenderingParams().getLineThickness());
             switch (objectName) {
                 case "minMax":
-                    lineParams.getRenderingParams().setLineThickness(12);
+                    lineParams.getRenderingParams().setLineThickness(20);
                     break;
                 case "central":
                     lineParams.getRenderingParams().setLineThickness(8);

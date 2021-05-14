@@ -95,7 +95,7 @@ public class StatisticsDataCombiner
         "average","avg", "sigma", "std_dev", "stddev", "stdev"};
 
     private static final String[] SAMPLE_SIZE_SYNONYMS =
-         {"sample_size", "sample_count", "sample", "count"};
+         {"sample_size", "sample_count", "sample", "count", "histogram"};
 
     private static String[][] initNames(Vector<String> inNames)
     {
@@ -144,6 +144,12 @@ public class StatisticsDataCombiner
 
         // postComponentNames are defined as preComponentNames
 
+        String sampleCountSynonym = null;
+        for (String name : inNames)
+            for (String synonym : SAMPLE_SIZE_SYNONYMS)
+                if (name.equals(synonym))
+                    sampleCountSynonym = name;
+
         for (int i = 0; i < preComponentNames.length; i++) {
             String preName = preNames[i];
             for (String name : inNames) {
@@ -161,9 +167,8 @@ public class StatisticsDataCombiner
                                 break;
                             }
                     }
-                    for (String synonym : SAMPLE_SIZE_SYNONYMS)
-                        if (name.equals(synonym + preName) || name.equals(synonym))
-                            preComponentNames[i][iVersion][version.length] = synonym + preName;
+                    if (sampleCountSynonym != null)
+                        preComponentNames[i][iVersion][version.length] = sampleCountSynonym;
                 }
             }
         }
@@ -185,9 +190,8 @@ public class StatisticsDataCombiner
                                 break;
                             }
                     }
-                    for (String synonym : SAMPLE_SIZE_SYNONYMS)
-                        if (name.equals(postName + synonym) || name.equals(synonym))
-                            postComponentNames[i][iVersion][version.length] = postName + synonym;
+                    if (sampleCountSynonym != null)
+                        postComponentNames[i][iVersion][version.length] = sampleCountSynonym;
                 }
             }
         }

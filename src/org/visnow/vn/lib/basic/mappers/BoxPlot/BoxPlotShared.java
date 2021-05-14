@@ -74,21 +74,19 @@ public class BoxPlotShared
     public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);
 
 
-    public static List<Parameter> createDefaultParametersAsList()
+    public static Parameter[] createDefaultParameters()
     {
-        return new ArrayList<Parameter>()
+        return new Parameter[]
         {
-            {
-                add(new Parameter<>(COMPONENT, new ComponentFeature(true, false, true, false, false, true).
-                                                                    withSchemaAcceptor(StatsAcceptor.statsAcceptor)));
-                add(new Parameter<>(DOWNSIZE, new DownsizeParams(1, 1000, true)));
-                add(new Parameter<>(SCALE, .1f));
-                add(new Parameter<>(HSCALE_STRING, .005f));
-                add(new Parameter<>(WIDTH_BY_COUNT_LOG, false));
-                add(new Parameter<>(ZERO_BASED, true));
-                add(new Parameter<>(ADJUSTING, false));
-                add(new Parameter<>(UPDATING, false));
-            }
+            new Parameter<>(COMPONENT, new ComponentFeature(true, false, true, false, false, true).
+                                                                withSchemaAcceptor(StatsAcceptor.statsAcceptor)),
+            new Parameter<>(DOWNSIZE, new DownsizeParams(1, 1000, true)),
+            new Parameter<>(SCALE, .1f),
+            new Parameter<>(HSCALE_STRING, .005f),
+            new Parameter<>(WIDTH_BY_COUNT_LOG, false),
+            new Parameter<>(ZERO_BASED, true),
+            new Parameter<>(ADJUSTING, false),
+            new Parameter<>(UPDATING, false)
         };
     }
 }

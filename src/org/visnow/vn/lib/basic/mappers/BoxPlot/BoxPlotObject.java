@@ -77,7 +77,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected DataArray glyphDataArray;
     protected NodeSelector nodeSelector = new NodeSelector();
     protected float[] baseCoords = null;
-    protected long[] glyphIn = null;
+    protected int[] glyphIn = null;
     protected int nGlyphs = 0;
     protected Graphics2D graphics;
     protected float[] data;
@@ -187,9 +187,12 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
             maxNGlyphs = (int)downParams.getPreferredSize();
-        glyphIn = DownsizeSelect.select(inField, downParams.isRandom(), maxNGlyphs,
-                                        nodeSelector, low, up, down, true);
-        nGlyphs = glyphIn.length;
+        long[] tmpGlyphIn = DownsizeSelect.select(inField, downParams.isRandom(), maxNGlyphs,
+                                                  nodeSelector, low, up, down, true);
+        nGlyphs = tmpGlyphIn.length;
+        glyphIn = new int[nGlyphs];
+        for (int i = 0; i < tmpGlyphIn.length; i++)
+            glyphIn[i] = (int)tmpGlyphIn[i];
     }
 
     public void prepareGlyphs()
@@ -205,7 +208,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
         maxGlyphVal = -Double.MAX_VALUE;
         minGlyphVal =  Double.MAX_VALUE;
         for (int i = 0; i < glyphIn.length; i++) {
-            int iGlyph = (int)glyphIn[i];
+            int iGlyph = glyphIn[i];
             double[] glyphData = glyphDataArray.getDoubleElement(iGlyph);
             if (glyphData[minPos] < minGlyphVal)
                 minGlyphVal = glyphData[minPos];
@@ -217,7 +220,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 maxRange = glyphData[maxPos] - glyphData[minPos];
         }
         for (int i = 0; i < glyphIn.length; i++) {
-            int iGlyph = (int)glyphIn[i];
+            int iGlyph = glyphIn[i];
             double[] glyphData = glyphDataArray.getDoubleElement(iGlyph);
             double[] glData = new double[6];
             glData[0] = glyphData[minPos];
@@ -239,7 +242,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
             glData[5] = 3;
             if (countPos >= 0)
                 glData[5] *= params.get(WIDTH_BY_COUNT_LOG) ?
-                             Math.log10(glyphData[countPos]):
+                             Math.log10(1 + glyphData[countPos]):
                              glyphData[countPos] / maxSample;
             boxes.add(new SingleBoxplot(glData, Color.WHITE, Color.LIGHT_GRAY));
         }
