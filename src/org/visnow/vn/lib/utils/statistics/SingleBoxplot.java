@@ -53,7 +53,7 @@ import java.awt.geom.AffineTransform;
  */
 public class SingleBoxplot
 {
-    private final double[] data;
+    public final double[] data;
     private final Color lineColor;
     private final Color fillColor;
     /**

@@ -49,7 +49,10 @@ package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
+import static java.lang.Math.log10;
+import java.text.DecimalFormat;
 import java.util.Vector;
 import org.jogamp.java3d.*;
 import org.visnow.jscic.Field;
@@ -64,6 +67,8 @@ import org.visnow.vn.lib.utils.field.subset.DownsizeSelect;
 import org.visnow.vn.lib.utils.field.subset.NodeSelector;
 import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
+import org.visnow.vn.lib.utils.Range;
+import org.visnow.vn.lib.utils.field.subset.MaskSelector;
 import static org.visnow.vn.lib.utils.sort.IndirectSort.indirectSort;
 import org.visnow.vn.lib.utils.statistics.SingleBoxplot;
 
@@ -71,6 +76,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
 {
 
     protected Vector<SingleBoxplot> boxes = new Vector<>();
+    protected SingleBoxplot legendPlot = null;
     protected Parameters params;
     protected FontParams fontParams;
     protected Field inField = null;
@@ -108,7 +114,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
-
+        Graphics2D gr = (Graphics2D)vGraphics;
         scale = params.get(SCALE) / (float)(maxGlyphVal - minGlyphVal);
         hscale = params.get(HSCALE);
         if (boxes == null || ltw == null || params == null)
@@ -127,8 +133,29 @@ public class BoxPlotObject extends DataMappedGeometryObject
                                                0, false);
         for (int i = 0; i < sorted.length; i++) {
             float[] icrds = windowCrds[sorted[i]];
-            boxes.get(sorted[i]).draw2D((Graphics2D)vGraphics, (int)icrds[0], (int)icrds[1], height * scale, width * hscale);
+            boxes.get(sorted[i]).draw2D(gr, (int)icrds[0], (int)icrds[1], height * scale, width * hscale);
         }
+
+        legendPlot.draw2D((Graphics2D)vGraphics, 50, height - 200, height * scale, width * hscale);
+        float low = (float)legendPlot.data[0];
+        float up = (float)legendPlot.data[4];
+        Range range = new Range(3, low, up, true);
+        int k = (int) (-log10(range.getStep())) + 1;
+        String fString = "####";
+        if (k > 0) {
+            fString = fString += ".";
+            for (int i = 0; i < k; i++)
+                fString = fString += "#";
+        }
+        int fontSize = height / 70;
+        int titleFontSize = (int) (1.25 * fontSize);
+        Font font = new Font("Dialog", 0, fontSize);
+        Font titleFont = new Font("Dialog", 0, titleFontSize);
+        DecimalFormat intf = new DecimalFormat(fString);
+        vGraphics.setFont(font);
+        for (float t = range.getLow(); t <= up; t += range.getStep())
+            gr.drawString(intf.format(t), 70, height - 200 - (int) (height * scale * t));
+        gr.setFont(titleFont);
     }
 
     private void updateCoords()
@@ -154,20 +181,8 @@ public class BoxPlotObject extends DataMappedGeometryObject
         if (glyphDataArray == null)
             return;
         NodeSelector nodeSelector = new NodeSelector();
-//        DataArray thresholdDataArray = inField.getComponent(params.getValidComponentRange().getComponentName());
-//        if (thresholdDataArray != null && inField.hasMask())
-//            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(),
-//                                                     thresholdDataArray,
-//                                                     params.getValidComponentRange().getLow(),
-//                                                     params.getValidComponentRange().getUp(),
-//                                                     params.isInsideRange());
-//        else if (thresholdDataArray != null)
-//            nodeSelector = new ThresholdSelector(thresholdDataArray,
-//                                                 params.getValidComponentRange().getLow(),
-//                                                 params.getValidComponentRange().getUp(),
-//                                                 params.isInsideRange());
-//        else if (inField.hasMask())
-//            nodeSelector = new MaskSelector(inField.getCurrentMask());
+        if (inField.hasMask())
+            nodeSelector = new MaskSelector(inField.getCurrentMask());
 
         int maxNGlyphs = 1;
         DownsizeParams downParams = params.get(DOWNSIZE);
@@ -246,6 +261,10 @@ public class BoxPlotObject extends DataMappedGeometryObject
                              glyphData[countPos] / maxSample;
             boxes.add(new SingleBoxplot(glData, Color.WHITE, Color.LIGHT_GRAY));
         }
+        double[] legendPlotData = new double[] {minGlyphVal, minGlyphVal + .2 * maxRange,
+                                                minGlyphVal + .3 * maxRange,  minGlyphVal + .5 * maxRange,
+                                                maxGlyphVal, 2 };
+        legendPlot = new SingleBoxplot(legendPlotData, Color.WHITE, Color.LIGHT_GRAY);
         geometryObj.getCurrentViewer().refresh();
     }
 
@@ -260,40 +279,37 @@ public class BoxPlotObject extends DataMappedGeometryObject
             return;
         glyphDataArray = inField.getComponent(componentName);
 
-        minPos = -1;
-        maxPos = -1;
-        avgPos = -1;
-        sigmaPos = -1;
-        q1Pos = -1;
-        medPos = -1;
-        q3Pos = -1;
+        minPos = maxPos = -1;
+        avgPos = sigmaPos = -1;
+        q1Pos = medPos = q3Pos = -1;
+        countPos = -1;
         String[] uData = glyphDataArray.getUserData();
         for (int i = 1; i < uData.length; i++)
             switch (uData[i]) {
-                case "min":
-                    minPos   = i - 1;
-                    break;
-                case "max":
-                    maxPos   = i - 1;
-                    break;
-                case "avg":
-                    avgPos   = i - 1;
-                    break;
-                case "sigma":
-                    sigmaPos = i - 1;
-                    break;
-                case "q1":
-                    q1Pos    = i - 1;
-                    break;
-                case "med":
-                    medPos   = i - 1;
-                    break;
-                case "q3":
-                    q3Pos    = i - 1;
-                    break;
-                case "count":
-                    countPos    = i - 1;
-                    break;
+            case "min":
+                minPos   = i - 1;
+                break;
+            case "max":
+                maxPos   = i - 1;
+                break;
+            case "avg":
+                avgPos   = i - 1;
+                break;
+            case "sigma":
+                sigmaPos = i - 1;
+                break;
+            case "q1":
+                q1Pos    = i - 1;
+                break;
+            case "med":
+                medPos   = i - 1;
+                break;
+            case "q3":
+                q3Pos    = i - 1;
+                break;
+            case "count":
+                countPos = i - 1;
+                break;
             }
         prepareGlyphCount();
         if (nGlyphs < 1)
