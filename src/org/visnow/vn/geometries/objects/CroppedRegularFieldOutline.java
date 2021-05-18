@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,13 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.util.Arrays;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
-import org.apache.log4j.Logger;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
@@ -88,7 +87,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
     protected int lastSubsetDims = -1;
     protected float[] center;
 
-    
+
     public CroppedRegularFieldOutline(int nSegments)
     {
         super();
@@ -129,7 +128,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         coords = inField.getCurrentCoords() == null ? null : inField.getCurrentCoords().getData();
         af = inField.getAffine();
         this.field = inField;
-        lastSubsetDims =  nSubsetDims = nDims; 
+        lastSubsetDims =  nSubsetDims = nDims;
         makeOutlineBox();
         return true;
     }
@@ -140,12 +139,12 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
      * @param low new value of lower crop extents
      * @param up new value of upper crop extents
      * @return true low and up form valid crop range
-     */    
+     */
     public boolean setCrop(int[] low, int[] up)
     {
         if (low == null || low.length < nDims || up == null || up.length < nDims)
             return false;
-        for (int i = 0; i < nDims; i++) 
+        for (int i = 0; i < nDims; i++)
             if (low[i] < 0 || up[i] <= low[i] || up[i] > dims[i])
                 return false;
         this.low = low;
@@ -153,7 +152,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         updateBoxCoords(position, fixed, low, up);
         return true;
     }
-    
+
     /**
      * set the position of index space slice
      * @param pos    float coordinates of a point in the index space contained in the slice
@@ -162,8 +161,8 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
      */
     public boolean setPosition(float[] pos, boolean[] fix, int[] low, int[] up)
     {
-        if (pos == null || pos.length < nDims || 
-            fix == null || fix.length < nDims || 
+        if (pos == null || pos.length < nDims ||
+            fix == null || fix.length < nDims ||
             low == null || low.length < nDims ||
             up  == null ||  up.length < nDims)
             return false;
@@ -180,10 +179,10 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
             updateBoxCoords(pos, fix, low, up);
         else
             makeOutlineBox();
-        lastSubsetDims =  nSubsetDims;   
+        lastSubsetDims =  nSubsetDims;
         return true;
     }
-    
+
     private int getInd(int i, int j, int k)
     {
         return ((i * dims[1] + j) * dims[0] + k) * 3;
@@ -218,29 +217,29 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         v -= j;
         if (v != 0)
             inexact += 2;
-        int m = j * dims[0] + i;            
+        int m = j * dims[0] + i;
         switch (inexact) {
         case 0:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = coords[3 * m + cmp];
             break;
         case 1:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = u *       coords[3 * (m + 1) + cmp] +
                            (1 - u) * coords[3 *  m +      cmp];
             break;
         case 2:
-                for (int cmp = 0; cmp < 3; cmp++) 
+                for (int cmp = 0; cmp < 3; cmp++)
                     out[cmp] = v *       coords[3 * (m + n0) + cmp] +
                                (1 - v) * coords[3 *  m +       cmp];
         case 3:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = v *       (u *      coords[3 * (m + n0 + 1) + cmp] +
-                                     (1 - u) * coords[3 * (m + n0) +     cmp]) + 
+                                     (1 - u) * coords[3 * (m + n0) +     cmp]) +
                            (1 - v) * (u *      coords[3 * (m +      1) + cmp] +
                                      (1 - u) * coords[3 *  m +           cmp]);
             break;
-        }  
+        }
         return out;
     }
 
@@ -253,7 +252,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                 out[i] += u * af[0][i] + v * af[1][i] + w * af[2][i];
             return out;
         }
-            
+
         int n0 = dims[0];
         int n1 = dims[0] * dims[1];
         int inexact = 0;
@@ -272,50 +271,50 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         w -= k;
         if (w != 0)
             inexact += 4;
-        int m = (dims[1] * k + j) * dims[0] + i;    
+        int m = (dims[1] * k + j) * dims[0] + i;
         switch (inexact) {
         case 0:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = coords[3 * m + cmp];
             break;
         case 1:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = u *       coords[3 * (m + 1) + cmp] +
                            (1 - u) * coords[3 *  m +      cmp];
             break;
         case 2:
-                for (int cmp = 0; cmp < 3; cmp++) 
+                for (int cmp = 0; cmp < 3; cmp++)
                     out[cmp] = v *       coords[3 * (m + n0) + cmp] +
                                (1 - v) * coords[3 *  m +       cmp];
             break;
         case 3:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = v *       (u *      coords[3 * (m + n0 + 1) + cmp] +
-                                     (1 - u) * coords[3 * (m + n0) +     cmp]) + 
+                                     (1 - u) * coords[3 * (m + n0) +     cmp]) +
                            (1 - v) * (u *      coords[3 * (m +      1) + cmp] +
                                      (1 - u) * coords[3 *  m +           cmp]);
             break;
         case 4:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = w *       coords[3 * (m + n1) + cmp] +
                            (1 - w) * coords[3 *  m +       cmp];
             break;
         case 5:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = w *       (u *      coords[3 * (m + n1 + 1) + cmp] +
-                                     (1 - u) * coords[3 * (m + n1) +     cmp]) + 
+                                     (1 - u) * coords[3 * (m + n1) +     cmp]) +
                            (1 - w) * (u *      coords[3 * (m +      1) + cmp] +
                                      (1 - u) * coords[3 *  m +           cmp]);
             break;
         case 6:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = w *       (v *      coords[3 * (m + n1 + n0) + cmp] +
-                                     (1 - v) * coords[3 * (m + n1) +      cmp]) + 
+                                     (1 - v) * coords[3 * (m + n1) +      cmp]) +
                            (1 - w) * (v *      coords[3 * (m +      n0) + cmp] +
                                      (1 - v) * coords[3 *  m +            cmp]);
             break;
         case 7:
-            for (int cmp = 0; cmp < 3; cmp++) 
+            for (int cmp = 0; cmp < 3; cmp++)
                 out[cmp] = w *       (v *      (u *      coords[3 * (m + n1 + n0 + 1) + cmp] +
                                                (1 - u) * coords[3 * (m + n1 + n0) +     cmp]) +
                                      (1 - v) * (u *      coords[3 * (m + n1 +      1) + cmp] +
@@ -325,10 +324,10 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                                      (1 - v) * (u *      coords[3 * (m +           1) + cmp] +
                                                (1 - u) * coords[3 *  m +                cmp]));
             break;
-        }  
+        }
         return out;
     }
-    
+
     private void computePointGlyphCoords()
     {
         switch (nDims) {
@@ -342,13 +341,13 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
             center = computeAtPoint(position[0], position[1], position[2]);
         }
         float r = 0;
-        for (int i = 0; i < 3; i++) 
+        for (int i = 0; i < 3; i++)
             r += (field.getExtents()[1][i] - field.getExtents()[0][i]) *
                  (field.getExtents()[1][i] - field.getExtents()[0][i]);
         r = (float)Math.sqrt(r) /150;
-        for (int i = 0; i < 3; i++) 
-            boxVerts[i]      = boxVerts[i + 3] = 
-            boxVerts[i + 6]  = boxVerts[i + 9] = 
+        for (int i = 0; i < 3; i++)
+            boxVerts[i]      = boxVerts[i + 3] =
+            boxVerts[i + 6]  = boxVerts[i + 9] =
             boxVerts[i + 12] = boxVerts[i + 15] = center[i];
         boxVerts[0] -= r;
         boxVerts[3] += r;
@@ -357,7 +356,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
         boxVerts[14] -= r;
         boxVerts[17] += r;
     }
-        
+
     public void updateBoxCoords(float[] pos, boolean[] fix, int[] low, int[] up)
     {
         int axisInd = -1;
@@ -375,10 +374,10 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
             if (coords == null)
                 for (int i = 0; i < 3; i++) {
                     boxVerts[i] = boxVerts[i + 3] = af[3][i];
-                    for (int j = 0; j < dims.length; j++) 
+                    for (int j = 0; j < dims.length; j++)
                         if (j == axisInd) {
                             boxVerts[i]     += low[j]      * af[j][i];
-                            boxVerts[i + 3] += (up[j] - 1) * af[j][i]; 
+                            boxVerts[i + 3] += (up[j] - 1) * af[j][i];
                         }
                         else {
                             boxVerts[i]     += position[j] * af[j][i];
@@ -398,13 +397,13 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                     break;
                 case 2:
                     for (int i = 0; i < nSegmentVerts; i++) {
-                        x[axisInd] = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
+                        x[axisInd] = Math.min(low[axisInd] + (i * d) / nSegments, up[axisInd] - 1);
                         System.arraycopy(computeAtPoint(x[0], x[1]), 0, boxVerts, 3 * i, 3);
                     }
                     break;
                 case 3:
                     for (int i = 0; i < nSegmentVerts; i++) {
-                        x[axisInd] = Math.min(low[0] + (i * d) / nSegments, up[0] - 1);
+                        x[axisInd] = Math.min(low[axisInd] + (i * d) / nSegments, up[axisInd] - 1);
                         System.arraycopy(computeAtPoint(x[0], x[1], x[2]), 0, boxVerts, 3 * i, 3);
                     }
                     break;
@@ -426,20 +425,20 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                             boxVerts[i + 3] += position[j] * af[j][i];
                             boxVerts[i + 6] += position[j] * af[j][i];
                             boxVerts[i + 9] += position[j] * af[j][i];
-                            
+
                         }
                         else {
                             if (k == 0) {
                                 boxVerts[i]     += low[j]      * af[j][i];
-                                boxVerts[i + 3] += (up[j] - 1) * af[j][i]; 
+                                boxVerts[i + 3] += (up[j] - 1) * af[j][i];
                                 boxVerts[i + 6] += low[j]      * af[j][i];
-                                boxVerts[i + 9] += (up[j] - 1) * af[j][i]; 
+                                boxVerts[i + 9] += (up[j] - 1) * af[j][i];
                             }
                             else {
                                 boxVerts[i]     += low[j]      * af[j][i];
                                 boxVerts[i + 3] += low[j]      * af[j][i];
-                                boxVerts[i + 6] += (up[j] - 1) * af[j][i]; 
-                                boxVerts[i + 9] += (up[j] - 1) * af[j][i]; 
+                                boxVerts[i + 6] += (up[j] - 1) * af[j][i];
+                                boxVerts[i + 9] += (up[j] - 1) * af[j][i];
                             }
                             k += 1;
                         }
@@ -596,7 +595,7 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
                 break;
         }
         box.setCoordinateIndices(0, cInd);
-        
+
         boxLineAttr.setLineAntialiasingEnable(true);
         boxLineAttr.setLineWidth(1.5f);
         boxApp.setLineAttributes(boxLineAttr);
@@ -616,5 +615,5 @@ public class CroppedRegularFieldOutline extends OpenBranchGroup
     {
         return center;
     }
-    
+
 }

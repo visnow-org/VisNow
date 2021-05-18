@@ -80,11 +80,9 @@ public class Viewer2D extends ModuleCore
             {
                 frame = new VisNowFrame();
                 frame.setTitle("Viewer2D");
-                frame.setLocation(100, 100);
                 internalFrame = new Display2DInternalFrame();
                 frame.add(internalFrame);
 
-                internalFrame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
                 internalFrame.setVisible(true);
 
                 ui = new GUI();
@@ -101,7 +99,7 @@ public class Viewer2D extends ModuleCore
 
                 setPanel(ui);
 
-                frame.setSize(internalFrame.getSize());
+                frame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
                 frame.setVisible(true);
             }
         });

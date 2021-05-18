@@ -46,6 +46,8 @@ import org.visnow.vn.gui.utils.TableColumnAdjuster;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.io.File;
+import java.util.ArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import javax.swing.AbstractListModel;
@@ -74,6 +76,20 @@ import org.visnow.vn.lib.utils.StringUtils;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayType;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import org.apache.commons.io.FilenameUtils;
+import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.vn.lib.basic.writers.CSVWriter.CSVWriterCore;
+import org.visnow.vn.lib.basic.writers.HDF5Writer.HDF5WriterCore;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.filechooser.VNFileChooser;
+import org.visnow.vn.system.utils.usermessage.Level;
+import org.visnow.vn.system.utils.usermessage.UserMessage;
 
 /**
  * Tabbed pane storing visual representation (as JTable) of selected components.
@@ -82,6 +98,8 @@ import java.util.Arrays;
  */
 public class TablePanel extends JTabbedPane
 {
+
+    private String lastPath;
 
     public void addTable(DataSet dataSet)
     {
@@ -164,6 +182,116 @@ public class TablePanel extends JTabbedPane
             table.setModel(tableModel);
             TableColumnAdjuster tca = new TableColumnAdjuster(table);
             tca.adjustColumns();
+        }
+    }
+
+    public void saveTables(Map<String, DataSet> series, String[] names, String format)
+    {
+        FileNameExtensionFilter filter = null;
+        if (format.equalsIgnoreCase("csv")) {
+            filter = new FileNameExtensionFilter("CSV files (*.csv)", "csv", "CSV");
+        } else if (format.equalsIgnoreCase("hdf5")) {
+            filter = new FileNameExtensionFilter("HDF5 files", "h5", "H5");
+        } else {
+            return;
+        }
+        JFileChooser fileChooser = new JFileChooser();
+        if (lastPath == null) {
+            fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(TablePanel.class)));
+        } else {
+            fileChooser.setCurrentDirectory(new File(lastPath));
+        }
+        fileChooser.addChoosableFileFilter(filter);
+        fileChooser.setLocation(0, 0);
+        fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        fileChooser.setFileFilter(filter);
+        fileChooser.setMultiSelectionEnabled(false);
+        int returnVal = fileChooser.showSaveDialog(this);
+        if (returnVal == JFileChooser.APPROVE_OPTION) {
+            String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), filter);
+            lastPath = path.substring(0, path.lastIndexOf(File.separator));
+            VisNow.get().getMainConfig().setLastDataPath(lastPath, TablePanel.class);
+            List<String> namesList = Arrays.asList(names);
+            Map<String, DataSet> outSeries = series.entrySet().stream().
+                filter(x -> namesList.contains(x.getValue().getName())).
+                collect(Collectors.toMap(x -> x.getKey(), x -> x.getValue()));
+            if (format.equalsIgnoreCase("csv")) {
+                saveTablesAsCVS(outSeries, path);
+            } else if (format.equalsIgnoreCase("hdf5")) {
+                saveTablesAsHDF5(outSeries, path);
+            }
+        }
+    }
+
+    private static String addSuffixToFileName(String path, String suffix)
+    {
+        String newPath = suffix.isEmpty() ? path : FilenameUtils.removeExtension(path) + "_" + suffix + "." + FilenameUtils.getExtension(path);
+        File f = new File(newPath);
+        int count = 1;
+        while (f.exists()) {
+            newPath = FilenameUtils.removeExtension(path) + (!suffix.isEmpty() ? "_" + suffix : "") + "(" + count + ")." + FilenameUtils.getExtension(path);
+            f = new File(newPath);
+            count++;
+        }
+        return newPath;
+    }
+
+    private static void saveTablesAsCVS(Map<String, DataSet> series, String path)
+    {
+        for (DataSet dataSet : series.values()) {
+            String outPath = addSuffixToFileName(path, series.size() > 1 ? dataSet.getName() : "");
+            DataArray da = DataArray.create(dataSet.getData(), dataSet.getVectorLength(), dataSet.getName());
+            int[] dimsi = dataSet.getDimentions();
+            long[] dims = new long[dimsi.length];
+            for (int i = 0; i < dims.length; i++) {
+                dims[i] = dimsi[i];
+            }
+            if (CSVWriterCore.writeCsvDataArray(da, dims, null, null, outPath, ",") == false) {
+                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing CSV file " + outPath, "Only 1D and 2D regular fields with scalar components are supported.", Level.ERROR));
+            } else {
+                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "CSV file " + outPath + " written sucessfully.", "", Level.INFO));
+            }
+        }
+    }
+
+    private static void saveTablesAsHDF5(Map<String, DataSet> series, String path)
+    {
+        int[] dims = null;
+        boolean differentDims = false;
+        for (DataSet dataSet : series.values()) {
+            if (dims == null) {
+                dims = dataSet.getDimentions();
+            } else {
+                if (!Arrays.equals(dims, dataSet.getDimentions())) {
+                    differentDims = true;
+                    break;
+                }
+            }
+        }
+        if (differentDims) {
+            for (DataSet dataSet : series.values()) {
+                String outPath = addSuffixToFileName(path, series.size() > 1 ? dataSet.getName() : "");
+                DataArray da = DataArray.create(dataSet.getData(), dataSet.getVectorLength(), dataSet.getName());
+                RegularField field = new RegularField(dataSet.getDimentions());
+                field.addComponent(da);
+                if (HDF5WriterCore.writeField(field, outPath, false) == false) {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing HDF5 file " + outPath, "", Level.ERROR));
+                } else {
+                    VisNow.get().userMessageSend(new UserMessage("VisNow", "", "HDF5 file " + outPath + " written sucessfully.", "", Level.INFO));
+                }
+            }
+        } else {
+            ArrayList<DataArray> components = new ArrayList<>(series.size());
+            for (DataSet dataSet : series.values()) {
+                components.add(DataArray.create(dataSet.getData(), dataSet.getVectorLength(), dataSet.getName()));
+            }
+            RegularField field = new RegularField(dims);
+            field.setComponents(components);
+            if (HDF5WriterCore.writeField(field, path, false) == false) {
+                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "Error writing HDF5 file " + path, "", Level.ERROR));
+            } else {
+                VisNow.get().userMessageSend(new UserMessage("VisNow", "", "HDF5 file " + path + " written sucessfully.", "", Level.INFO));
+            }
         }
     }
 

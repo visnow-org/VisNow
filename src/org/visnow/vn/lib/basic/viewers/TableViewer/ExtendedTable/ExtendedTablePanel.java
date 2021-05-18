@@ -309,6 +309,16 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         seriesTableContainer.addRemoveSeriesActionListener(removeSeriesAL);
     }
     
+    public void addSaveAsCSVSeriesListener(ActionListener saveSeriesAL)
+    {
+        seriesTableContainer.addSaveAsCSVSeriesActionListener(saveSeriesAL);
+    }
+    
+    public void addSaveAsHDF5SeriesListener(ActionListener saveSeriesAL)
+    {
+        seriesTableContainer.addSaveAsHDF5SeriesActionListener(saveSeriesAL);
+    }
+    
     public void addKeyPressedOnSeriesTableListener(KeyListener keyListener)
     {
         seriesTableContainer.getTable().addKeyListener(keyListener);
@@ -318,7 +328,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     {
         seriesTableContainer.addSeriesFormatChangedListener(seriesFormatChangedCEL);
     }
-
+    
     public void addRemoveTableListener(RemoveComponentActionListener removePlotAL)
     {
         removeTableActionListener = removePlotAL;
@@ -422,6 +432,13 @@ public class ExtendedTablePanel extends javax.swing.JPanel
 
         if(tablePanel != null) {
             tablePanel.updateTable(dataSet);
+        }   
+    }
+    
+    public void saveTables(Map<String, DataSet> series, String[] names, String format)
+    {
+        if(tablePanel != null) {
+            tablePanel.saveTables(series, names, format);
         }   
     }
 }
