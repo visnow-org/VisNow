@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,13 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI;
 
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -52,13 +51,13 @@ import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.vn.gui.swingwrappers.RadioButton;
 import org.visnow.vn.gui.widgets.FloatSlider;
 import org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider;
 import org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeModel;
+import static org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeModel.*;
 import static org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams.Type.*;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection;
 
@@ -70,8 +69,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
 {
     private IndexSliceParams params;
     private int axis = 0;
-    private int addHeight = 87;
-    
     private IndexSliceParams.Type type = UNDEFINED;
     /**
      * Creates new form IndexSliceGUI
@@ -79,12 +76,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
     public IndexSliceGUI()
     {
         initComponents();
-        iRangeSlider.setExtent(2);
-        jRangeSlider.setExtent(2);
-        kRangeSlider.setExtent(2);
-        iRangeSlider.setPolicy(SubRangeModel.STOP);
-        jRangeSlider.setPolicy(SubRangeModel.STOP);
-        kRangeSlider.setPolicy(SubRangeModel.STOP);
     }
 
     /**
@@ -94,7 +85,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
     {
         initComponents();
         this.type = type;
-        typePanel.setVisible(false);
     }
 
     /**
@@ -104,9 +94,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
     {
         initComponents();
         this.type = type;
-        typePanel.setVisible(false);
         hideGlyphButton.setVisible(showHideButton);
-        
+
     }
 
     /**
@@ -137,11 +126,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
         kRadioButton = new RadioButton();
         jLabel2 = new JLabel();
         jPanel1 = new JPanel();
-        typePanel = new JPanel();
-        pointButton = new JRadioButton();
-        lineButton = new JRadioButton();
-        wholeButton = new JRadioButton();
-        planeButton = new JRadioButton();
 
         setLayout(new GridBagLayout());
 
@@ -161,7 +145,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
         add(hideGlyphButton, gridBagConstraints);
 
         iPanel.setMinimumSize(new Dimension(172, 60));
-        iPanel.setOpaque(false);
         iPanel.setPreferredSize(new Dimension(250, 65));
         iPanel.setLayout(new GridBagLayout());
 
@@ -181,6 +164,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.1;
         iPanel.add(iSlider, gridBagConstraints);
 
+        iRangeSlider.setExtent(2);
+        iRangeSlider.setPolicy(STOP);
         iRangeSlider.addChangeListener(new ChangeListener()
         {
             public void stateChanged(ChangeEvent evt)
@@ -240,6 +225,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel.add(jSlider, gridBagConstraints);
 
+        jRangeSlider.setExtent(2);
+        jRangeSlider.setPolicy(STOP);
         jRangeSlider.addChangeListener(new ChangeListener()
         {
             public void stateChanged(ChangeEvent evt)
@@ -299,6 +286,8 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(0, 0, 0, 1);
         kPanel.add(kSlider, gridBagConstraints);
 
+        kRangeSlider.setExtent(2);
+        kRangeSlider.setPolicy(STOP);
         kRangeSlider.addChangeListener(new ChangeListener()
         {
             public void stateChanged(ChangeEvent evt)
@@ -349,58 +338,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
-
-        typePanel.setLayout(new GridLayout(2, 2));
-
-        buttonGroup2.add(pointButton);
-        pointButton.setText("point");
-        pointButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                pointButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(pointButton);
-
-        buttonGroup2.add(lineButton);
-        lineButton.setText("line");
-        lineButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                lineButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(lineButton);
-
-        buttonGroup2.add(wholeButton);
-        wholeButton.setText("whole");
-        wholeButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                wholeButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(wholeButton);
-
-        buttonGroup2.add(planeButton);
-        planeButton.setText("plane");
-        planeButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                planeButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(planeButton);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        add(typePanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void updateAxis()
@@ -414,7 +351,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
             params.fireStateChanged();
         }
     }
-    
+
     private void iSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_iSliderStateChanged
     {//GEN-HEADEREND:event_iSliderStateChanged
         if (params != null) {
@@ -505,18 +442,6 @@ public class IndexSliceGUI extends javax.swing.JPanel
         }
     }//GEN-LAST:event_kRangeSliderStateChanged
 
-    private void updateIndexType()
-    {
-        if (pointButton.isSelected())
-            setType(POINT);
-        if (lineButton.isSelected())
-            setType(LINE);
-        if (planeButton.isSelected())
-            setType(PLANE);
-        if (wholeButton.isSelected())
-            setType(WHOLE);
-    }
-    
     public void setType(IndexSliceParams.Type type)
     {
         this.type = type;
@@ -526,35 +451,15 @@ public class IndexSliceGUI extends javax.swing.JPanel
         params.setActive(true);
         params.fireStateChanged();
     }
-    
-    public void updateAxesButtons(SeedPointsSelection type) 
+
+    public void updateAxesButtons(SeedPointsSelection type)
     {
         RadioButton[] axisButtons = new RadioButton[]
                                     {iRadioButton, jRadioButton, kRadioButton};
-        for (int i = 0; i < 3; i++) 
-            axisButtons[i].setEnabled(type == SeedPointsSelection.LINE_SLICE || 
+        for (int i = 0; i < 3; i++)
+            axisButtons[i].setEnabled(type == SeedPointsSelection.LINE_SLICE ||
                                       type == SeedPointsSelection.PLANE_SLICE);
     }
-    
-    private void pointButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_pointButtonActionPerformed
-    {//GEN-HEADEREND:event_pointButtonActionPerformed
-        updateIndexType();
-    }//GEN-LAST:event_pointButtonActionPerformed
-
-    private void lineButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_lineButtonActionPerformed
-    {//GEN-HEADEREND:event_lineButtonActionPerformed
-        updateIndexType();
-    }//GEN-LAST:event_lineButtonActionPerformed
-
-    private void wholeButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_wholeButtonActionPerformed
-    {//GEN-HEADEREND:event_wholeButtonActionPerformed
-        updateIndexType();
-    }//GEN-LAST:event_wholeButtonActionPerformed
-
-    private void planeButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_planeButtonActionPerformed
-    {//GEN-HEADEREND:event_planeButtonActionPerformed
-        updateIndexType();
-    }//GEN-LAST:event_planeButtonActionPerformed
 
     public void updateFromParams()
     {
@@ -567,7 +472,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         if (type != UNDEFINED) {
             updateWidgets();
         }
-        iSlider.setMax(dims[0] - 1);    
+        iSlider.setMax(dims[0] - 1);
         iRangeSlider.setParams(0, low[0], up[0], dims[0]);
         iSlider.setVal(.5f * (dims[0] - 1));
         if (dims.length > 1) {
@@ -578,7 +483,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         }
         else {
             jPanel.setVisible(false);
-        }         
+        }
         if (dims.length > 2) {
             kSlider.setMax(dims[2] - 1);
             kRangeSlider.setParams(0, low[2], up[2],  dims[2]);
@@ -587,7 +492,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
         }
         else {
             kPanel.setVisible(false);
-        }                
+        }
         params.setGlyphVisible(true);
         updateAxis();
         updateWidgets();
@@ -604,7 +509,7 @@ public class IndexSliceGUI extends javax.swing.JPanel
 
     private void updateWidgets()
     {
-        FloatSlider[] sliders = new FloatSlider[] 
+        FloatSlider[] sliders = new FloatSlider[]
                                     {iSlider,      jSlider,      kSlider};
         ExtendedSubRangeSlider[] rangeSliders = new ExtendedSubRangeSlider[]
                                     {iRangeSlider, jRangeSlider, kRangeSlider};
@@ -612,21 +517,15 @@ public class IndexSliceGUI extends javax.swing.JPanel
                                     {iRadioButton, jRadioButton, kRadioButton};
         JPanel[] axisPanels = new JPanel[]
                                     {iPanel,       jPanel,       kPanel};
-        for (int i = 0; i < 3; i++) 
+        for (int i = 0; i < 3; i++)
             axisPanels[i].setVisible(i < params.getnDims());
-        for (int i = 0; i < params.getnDims(); i++) {   
+        for (int i = 0; i < params.getnDims(); i++) {
             sliders[i].setVisible(params.getFixed()[i]);
             rangeSliders[i].setVisible(!params.getFixed()[i]);
-            axisButtons[i].setEnabled(type == LINE || type == PLANE);
+            axisButtons[i].setEnabled(params.getType() == LINE || params.getType() == PLANE);
         }
-        int h = params.getnDims() * 61;
-        if (typePanel.isVisible())
-            h += typePanel.getHeight();
-        if (hideGlyphButton.isVisible())
-            h += hideGlyphButton.getHeight();
-        this.setSize(220, h);
     }
-    
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected ButtonGroup buttonGroup1;
     protected ButtonGroup buttonGroup2;
@@ -645,10 +544,5 @@ public class IndexSliceGUI extends javax.swing.JPanel
     protected RadioButton kRadioButton;
     protected ExtendedSubRangeSlider kRangeSlider;
     protected FloatSlider kSlider;
-    protected JRadioButton lineButton;
-    protected JRadioButton planeButton;
-    protected JRadioButton pointButton;
-    protected JPanel typePanel;
-    protected JRadioButton wholeButton;
     // End of variables declaration//GEN-END:variables
 }
