@@ -42,8 +42,6 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
-import java.util.ArrayList;
-import java.util.List;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;

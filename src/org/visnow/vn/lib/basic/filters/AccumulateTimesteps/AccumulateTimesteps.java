@@ -42,7 +42,6 @@
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
 import java.util.ArrayList;
-import javax.swing.event.ChangeEvent;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -142,21 +141,18 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
     {
         if (parameters.get(RESET)) {
             reset();
+            parameters.set(RESET, false);
             return;
         }
         if (getInputFirstValue("inField") == null)
             return;
         VNField input = ((VNField) getInputFirstValue("inField"));
         inField = input.getField();
-        if (parameters.get(RESET)) {
-            outField = null;
-            parameters.set(RESET, false);
-        }
         if (inField != null && outField!= null &&
-          (!inField.isDataCompatibleWith(outField) || !inField.isStructureCompatibleWith(outField)))
-            reset();
+          (!inField.isStructureCompatibleWith(outField)))
+            return;
         boolean timeDependentCoords =  inField.hasCoords() && inField.getCoords().getNSteps() > 1;
-        boolean timeDependentMask =    inField.hasMask() &&   inField.getMask().getNSteps() > 1;
+        boolean timeDependentMask   =  inField.hasMask() &&   inField.getMask().getNSteps() > 1;
         boolean newOutField = outField == null;
         if (outField == null) {
             setSchema(inField.getSchema(), inField.hasCoords(), timeDependentCoords, inField.hasMask(), timeDependentMask);
@@ -165,7 +161,11 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         }
         if (!parameters.get(ACCUMULATE_TIMESTEPS))
             return;
-        outField = mergeTimesteps(outField, inField, parameters.get(ITEMS), parameters.get(ACTIONS), parameters.get(TIME_INCREMENT));
+        if (outField == null)
+            outField = init(inField,  parameters.get(ITEMS), parameters.get(ACTIONS));
+        else
+            outField = mergeTimesteps(outField, inField,
+                                      parameters.get(ITEMS), parameters.get(ACTIONS), parameters.get(TIME_INCREMENT));
         if (outField == null) {
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);

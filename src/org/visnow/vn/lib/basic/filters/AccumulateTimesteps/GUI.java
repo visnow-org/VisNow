@@ -85,7 +85,7 @@ public class GUI extends javax.swing.JPanel
     }
 
     private void setUpComponentColumn(SteppedComboBox comboBox,
-                                     TableColumn componentColumn)
+                                      TableColumn componentColumn)
     {
         componentColumn.setCellEditor(new DefaultCellEditor(comboBox));
         DefaultTableCellRenderer renderer
