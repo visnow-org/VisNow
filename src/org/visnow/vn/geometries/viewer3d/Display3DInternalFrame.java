@@ -75,7 +75,6 @@ public class Display3DInternalFrame extends JInternalFrame
         initComponents();
         ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
         setBorder(null); 
-        setBounds(VisNow.getPreferredViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
 //        log.debug("adding displayPanel");
         getContentPane().add(displayPanel, java.awt.BorderLayout.CENTER);
         stereoItem.setEnabled(displayPanel.getStereoAvailable());

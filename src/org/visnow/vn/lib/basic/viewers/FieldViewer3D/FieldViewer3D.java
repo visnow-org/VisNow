@@ -58,7 +58,6 @@ import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickEvent;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.FieldPick.FieldPickListener;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.VolumeRenderer;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.Viewer1DInternalFrame;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.ConnectionDescriptor;
@@ -129,7 +128,7 @@ public class FieldViewer3D extends ModuleCore
             {
                 frame = new VisNowFrame();
                 frame.setTitle("VisNow - field viewer 3D");
-                frame.setLocation(100, 100);
+                frame.setBounds(100, 100, 1200, 800);
                 internalFrame = new FieldDisplay3DInternalFrame();
                 frame.add(internalFrame);
                 internalFrame.setDataProvider(dp);
