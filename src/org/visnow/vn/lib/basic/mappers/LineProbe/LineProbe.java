@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.LineProbe;
 
 import java.util.ArrayList;
@@ -226,7 +226,7 @@ public class LineProbe extends OutFieldVisualizationModule
             fromParams = true;
             switch (name) {
                 case ADD_SLICE_STRING:
-                    probeField = currentProbe.getSliceField();
+                    probeField = currentProbe.getSliceAreaField();
                     if (probeField == null)
                         return;
                     for (ProbeDisplay display : graphs.getDisplays())

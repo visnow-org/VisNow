@@ -215,7 +215,7 @@ public class GUI extends javax.swing.JPanel
 
         xDimSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Nx, i.e. dims[0]"));
         xDimSlider.setMax(50000);
-        xDimSlider.setMin(2);
+        xDimSlider.setMin(1);
         xDimSlider.setVal(40);
         xDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -233,7 +233,7 @@ public class GUI extends javax.swing.JPanel
 
         yDimSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Ny, i.e. dims[1]"));
         yDimSlider.setMax(50000);
-        yDimSlider.setMin(2);
+        yDimSlider.setMin(1);
         yDimSlider.setVal(70);
         yDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -250,7 +250,7 @@ public class GUI extends javax.swing.JPanel
 
         zDimSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Nz, i.e. dims[2]"));
         zDimSlider.setMax(50000);
-        zDimSlider.setMin(2);
+        zDimSlider.setMin(1);
         zDimSlider.setVal(35);
         zDimSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
