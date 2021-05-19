@@ -51,6 +51,7 @@ import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
+import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimesteps.State.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
@@ -67,19 +68,42 @@ import static org.visnow.vn.lib.utils.field.MergeTimesteps.Action.*;
  * Warsaw University, ICM
  */
 public class AccumulateTimesteps extends OutFieldVisualizationModule
-
 {
+    public enum State {NO_INPUT, WAITING, PAUSED, ACCUMULATING};
+
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    private GUI computeUI = null;
+    protected GUI computeUI = null;
     protected Field inField = null;
-    protected boolean separate = false;
+    protected State state = NO_INPUT;
 
     public AccumulateTimesteps()
     {
         parameters.addParameterChangelistener((name) -> {
-            if (name.equals(RESET_STRING) || name.equals(ACCUMULATE_TIMESTEPS_STRING))
-                startAction();
+            if (inField == null)
+                return;
+            switch (name) {
+                case RESET_STRING:
+                    if (parameters.get(RESET)) {
+                        reset();
+                        parameters.set(RESET, false);
+                    }
+                    break;
+                case ACCUMULATE_STRING:
+                    if (parameters.get(ACCUMULATE_INPUTS)) {
+                        if (state == WAITING)
+                            switchState(ACCUMULATING);
+                        parameters.set(ACCUMULATE_INPUTS, false);
+                    }
+                    break;
+                case PAUSE_STRING:
+                    if (parameters.get(PAUSE)) {
+                        if (state == ACCUMULATING)
+                            switchState(PAUSED);
+                        parameters.set(PAUSE, false);
+                    }
+                    break;
+            }
         });
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();
@@ -96,12 +120,31 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         return AccumulateTimestepsShared.createDefaultParameters();
     }
 
+    private void switchState(State newState)
+    {
+        if (newState == state)
+            return;
+        if (newState == WAITING && inField != null) {
+            setSchema(inField.getSchema(),
+                      inField.hasCoords(), inField.hasCoords() && inField.getCoords().getNSteps() > 1,
+                      inField.hasMask(), inField.hasMask() && inField.getMask().getNSteps() > 1);
+            if (computeUI != null)
+                computeUI.updateGUI(parameters, true);
+        }
+        else if (newState == ACCUMULATING && state != PAUSED && inField != null) {
+            outField = init(inField,  parameters.get(ITEMS), parameters.get(ACTIONS));
+            prepareOutputGeometry();
+        }
+        state = newState;
+    }
+
     private void reset()
     {
         outField = null;
         setOutputValue("regularOutField", null);
         setOutputValue("irregularOutField", null);
         outObj.clearAllGeometry();
+        switchState(WAITING);
     }
 
     public void setSchema(DataContainerSchema schema, boolean hasCoords, boolean hasTimeCoords, boolean hasMask, boolean hasTimeMask)
@@ -149,48 +192,39 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         VNField input = ((VNField) getInputFirstValue("inField"));
         inField = input.getField();
         if (inField != null && outField!= null &&
-          (!inField.isStructureCompatibleWith(outField)))
+          (!inField.isStructureCompatibleWith(outField))) {
+            reset();
             return;
-        boolean timeDependentCoords =  inField.hasCoords() && inField.getCoords().getNSteps() > 1;
-        boolean timeDependentMask   =  inField.hasMask() &&   inField.getMask().getNSteps() > 1;
-        boolean newOutField = outField == null;
-        if (outField == null) {
-            setSchema(inField.getSchema(), inField.hasCoords(), timeDependentCoords, inField.hasMask(), timeDependentMask);
-            if (computeUI != null)
-                computeUI.updateGUI(parameters, newOutField);
         }
-        if (!parameters.get(ACCUMULATE_TIMESTEPS))
-            return;
-        if (outField == null)
-            outField = init(inField,  parameters.get(ITEMS), parameters.get(ACTIONS));
-        else
+        if (state == NO_INPUT)
+            switchState(WAITING);
+        if (state == ACCUMULATING) {
             outField = mergeTimesteps(outField, inField,
                                       parameters.get(ITEMS), parameters.get(ACTIONS), parameters.get(TIME_INCREMENT));
-        if (outField == null) {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", null);
-            setOutputValue("outPointField", null);
-            return;
+            if (outField == null) {
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", null);
+                return;
+            }
+            switch (outField.getType()) {
+            case FIELD_REGULAR:
+                setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
+                setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", null);
+                break;
+            case FIELD_IRREGULAR:
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+                setOutputValue("outPointField", null);
+                break;
+            case FIELD_POINT:
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", new VNPointField((PointField) outField));
+                break;
+            }
+            show();
         }
-        switch (outField.getType()) {
-        case FIELD_REGULAR:
-            setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
-            setOutputValue("outIrregularField", null);
-            setOutputValue("outPointField", null);
-            break;
-        case FIELD_IRREGULAR:
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
-            setOutputValue("outPointField", null);
-            break;
-        case FIELD_POINT:
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", null);
-            setOutputValue("outPointField", new VNPointField((PointField) outField));
-            break;
-        }
-        if (newOutField)
-            prepareOutputGeometry();
-        show();
     }
 }

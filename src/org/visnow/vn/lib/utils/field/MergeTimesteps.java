@@ -281,27 +281,25 @@ public class MergeTimesteps
     {
         if (added.getNNodes() != accumulated.getNNodes())
             return accumulated;
-        for (int i = 0; i < actions.length; i++) {
-            if (added.getComponent(names[i]) != null &&
-                actions[i] != Action.IGNORE && actions[i] != Action.FIRST)
-            {
-                DataArray inDA = added.getComponent(names[i]);
-                DataArray outDA = accumulated.getComponent(inDA.getName());
-                if (outDA == null)
-                    accumulated.addComponent(inDA.cloneDeep());
-                else if (weaklyCompatible(outDA, inDA))
-                    outDA.setTimeData(mergeTimeData(outDA.getTimeData(), inDA.getTimeData(),
-                                                    actions[i], timeIncrement));
+        for (int i = 0; i < actions.length; i++)
+            if (actions[i] != Action.IGNORE && actions[i] != Action.FIRST) {
+                if (added.getComponent(names[i]) != null)
+                {
+                    DataArray inDA = added.getComponent(names[i]);
+                    DataArray outDA = accumulated.getComponent(inDA.getName());
+                    if (outDA == null)
+                        accumulated.addComponent(inDA.cloneDeep());
+                    else if (weaklyCompatible(outDA, inDA))
+                        outDA.setTimeData(mergeTimeData(outDA.getTimeData(), inDA.getTimeData(),
+                                                        actions[i], timeIncrement));
+                }
+                if (names[i].equalsIgnoreCase("coordinates") && added.getCoords() != null)
+                    accumulated.setCoords(mergeTimeData(accumulated.getCoords(), added.getCoords(),
+                                                        actions[i], timeIncrement));
+                if (names[i].equalsIgnoreCase("mask") && added.getMask() != null)
+                    accumulated.setMask(mergeTimeData(accumulated.getMask(), added.getMask(),
+                                                      actions[i], timeIncrement));
             }
-            if (names[i].equalsIgnoreCase("coordinates") && added.getCoords() != null &&
-                actions[i] != Action.FIRST && actions[i] != Action.IGNORE)
-                accumulated.setCoords(mergeTimeData(accumulated.getCoords(), added.getCoords(),
-                                                    actions[i], timeIncrement));
-            if (names[i].equalsIgnoreCase("mask") && added.getMask() != null &&
-                actions[i] != Action.FIRST && actions[i] != Action.IGNORE)
-                accumulated.setMask(mergeTimeData(accumulated.getMask(), added.getMask(),
-                                                  actions[i], timeIncrement));
-        }
         accumulated.setCurrentTime(accumulated.getEndTime());
         return accumulated;
     }

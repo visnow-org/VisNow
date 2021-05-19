@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,38 +38,57 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Set;
+import java.util.TreeSet;
 import org.visnow.jscic.dataarrays.DataArray;
 
 /**
  *
- * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM 
+ * @author Krzysztof Nowinski (know@icm.edu.pl, knowpl@gmail.com), University of Warsaw, ICM
  */
 
 public class MergeTimeSeries {
-    
+
+    /**
+     * Merges timelines of an array of data arrays into one sorted sequence
+     * @param args an array of data arrays
+     * @return A sorted array list of float time moments - a set-theoretic sum of timelines of all arguments
+     */
     public static ArrayList<Float> mergeTimeSteps(DataArray[] args)
     {
-        ArrayList<Float> tmp = new ArrayList<>();
+        Set<Float> tmp = new TreeSet<>();
         for (DataArray arg : args)
             tmp.addAll(arg.getTimeSeries());
-        Collections.sort(tmp);
-        float t0 = -Float.MIN_VALUE;
         ArrayList<Float> out = new ArrayList<>();
-        for (Float t : tmp)
-            if (t > t0) {
-                out.add(t);
-                t0 = t;
-            }
+        out.addAll(tmp);
+        Collections.sort(out);
         return out;
     }
-    
+
+    /**
+     * Merges timelines of a collection of data arrays into one sorted sequence
+     * @param args a collection of data arrays
+     * @return A sorted array list of float time moments - a set-theoretic sum of timelines of all arguments
+     */
+    public static ArrayList<Float> mergeTimeSteps(Collection<DataArray> args)
+    {
+        Set<Float> tmp = new TreeSet<>();
+        for (DataArray arg : args)
+            tmp.addAll(arg.getTimeSeries());
+        ArrayList<Float> out = new ArrayList<>();
+        out.addAll(tmp);
+        Collections.sort(out);
+        return out;
+    }
+
     private MergeTimeSeries()
     {
-        
+
     }
 }

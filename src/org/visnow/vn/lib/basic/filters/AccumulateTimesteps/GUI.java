@@ -105,47 +105,23 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         jPanel1 = new javax.swing.JPanel();
-        resetButton = new javax.swing.JButton();
-        accumulateToggle = new javax.swing.JToggleButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         actionTable = new javax.swing.JTable();
         timeIncrementSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jLabel1 = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        resetButton = new javax.swing.JButton();
+        accumulateButton = new javax.swing.JButton();
+        pauseButton = new javax.swing.JButton();
 
         setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 5;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
-
-        resetButton.setText("reset");
-        resetButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                resetButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 15);
-        add(resetButton, gridBagConstraints);
-
-        accumulateToggle.setText("accumulate");
-        accumulateToggle.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                accumulateToggleActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(accumulateToggle, gridBagConstraints);
 
         jScrollPane1.setMinimumSize(new java.awt.Dimension(100, 60));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(200, 150));
@@ -188,7 +164,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         add(jScrollPane1, gridBagConstraints);
 
@@ -212,7 +187,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(timeIncrementSlider, gridBagConstraints);
 
@@ -223,6 +197,42 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(7, 6, 0, 0);
         add(jLabel1, gridBagConstraints);
+
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        resetButton.setText("reset");
+        resetButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                resetButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel2.add(resetButton, gridBagConstraints);
+
+        accumulateButton.setText("accumulate");
+        accumulateButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                accumulateButtonActionPerformed(evt);
+            }
+        });
+        jPanel2.add(accumulateButton, new java.awt.GridBagConstraints());
+
+        pauseButton.setText("pause");
+        pauseButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                pauseButtonActionPerformed(evt);
+            }
+        });
+        jPanel2.add(pauseButton, new java.awt.GridBagConstraints());
+
+        add(jPanel2, new java.awt.GridBagConstraints());
     }// </editor-fold>//GEN-END:initComponents
 
     private void resetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
@@ -231,17 +241,28 @@ public class GUI extends javax.swing.JPanel
             parameterProxy.set(RESET, true);
     }//GEN-LAST:event_resetButtonActionPerformed
 
-    private void accumulateToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_accumulateToggleActionPerformed
-    {//GEN-HEADEREND:event_accumulateToggleActionPerformed
-        if (parameterProxy != null)
-            parameterProxy.set(ACCUMULATE_TIMESTEPS, accumulateToggle.isSelected());
-    }//GEN-LAST:event_accumulateToggleActionPerformed
-
     private void timeIncrementSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_timeIncrementSliderUserAction
     {//GEN-HEADEREND:event_timeIncrementSliderUserAction
         if (parameterProxy != null)
             parameterProxy.set(TIME_INCREMENT, timeIncrementSlider.getValue().floatValue());
     }//GEN-LAST:event_timeIncrementSliderUserAction
+
+    private void accumulateButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_accumulateButtonActionPerformed
+    {//GEN-HEADEREND:event_accumulateButtonActionPerformed
+        if (parameterProxy != null) {
+            Action[] actions = parameterProxy.get(ACTIONS);
+            for (int i = 0; i < actions.length; i++)
+                actions[i] = (Action)actionTable.getModel().getValueAt(i, 1);
+            parameterProxy.set(ACTIONS, actions);
+            parameterProxy.set(ACCUMULATE_INPUTS, true);
+        }
+    }//GEN-LAST:event_accumulateButtonActionPerformed
+
+    private void pauseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_pauseButtonActionPerformed
+    {//GEN-HEADEREND:event_pauseButtonActionPerformed
+        if (parameterProxy != null)
+            parameterProxy.set(PAUSE, true);
+    }//GEN-LAST:event_pauseButtonActionPerformed
 
     public void setParameterProxy(ParameterProxy parameterProxy)
     {
@@ -288,11 +309,13 @@ public class GUI extends javax.swing.JPanel
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JToggleButton accumulateToggle;
+    private javax.swing.JButton accumulateButton;
     private javax.swing.JTable actionTable;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JButton pauseButton;
     private javax.swing.JButton resetButton;
     private org.visnow.vn.gui.widgets.ExtendedSlider timeIncrementSlider;
     // End of variables declaration//GEN-END:variables
