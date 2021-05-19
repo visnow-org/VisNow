@@ -136,6 +136,8 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
             prepareOutputGeometry();
         }
         state = newState;
+        if (computeUI != null)
+            computeUI.setState(state);
     }
 
     private void reset()

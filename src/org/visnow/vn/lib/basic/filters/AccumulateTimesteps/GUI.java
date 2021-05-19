@@ -41,6 +41,7 @@
 
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
+import java.awt.Color;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JTable;
 import javax.swing.event.TableModelEvent;
@@ -50,6 +51,7 @@ import javax.swing.table.TableColumn;
 import javax.swing.table.TableModel;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.gui.widgets.SteppedComboBox;
+import org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimesteps.State;
 import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;
 import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimestepsShared.*;
 
@@ -113,6 +115,7 @@ public class GUI extends javax.swing.JPanel
         resetButton = new javax.swing.JButton();
         accumulateButton = new javax.swing.JButton();
         pauseButton = new javax.swing.JButton();
+        stateLabel = new javax.swing.JLabel();
 
         setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -233,6 +236,16 @@ public class GUI extends javax.swing.JPanel
         jPanel2.add(pauseButton, new java.awt.GridBagConstraints());
 
         add(jPanel2, new java.awt.GridBagConstraints());
+
+        stateLabel.setBackground(java.awt.Color.red);
+        stateLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        stateLabel.setText("no input data");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(5, 0, 5, 0);
+        add(stateLabel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void resetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
@@ -307,6 +320,27 @@ public class GUI extends javax.swing.JPanel
         actionTable.doLayout();
     }
 
+    public void setState(State state)
+    {
+        switch (state) {
+            case NO_INPUT:
+                stateLabel.setBackground(Color.red);
+                stateLabel.setText("no input");
+                break;
+            case WAITING:
+                stateLabel.setBackground(Color.yellow);
+                stateLabel.setText("setting params");
+                break;
+            case ACCUMULATING:
+                stateLabel.setBackground(Color.green);
+                stateLabel.setText("accumulating");
+                break;
+            case PAUSED:
+                stateLabel.setBackground(Color.cyan);
+                stateLabel.setText("pausing");
+                break;
+        }
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton accumulateButton;
@@ -317,6 +351,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JButton pauseButton;
     private javax.swing.JButton resetButton;
+    private javax.swing.JLabel stateLabel;
     private org.visnow.vn.gui.widgets.ExtendedSlider timeIncrementSlider;
     // End of variables declaration//GEN-END:variables
 
