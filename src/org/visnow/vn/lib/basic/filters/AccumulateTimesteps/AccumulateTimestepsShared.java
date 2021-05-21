@@ -59,6 +59,7 @@ public class AccumulateTimestepsShared
     public static final String TIME_INCREMENT_STRING = "time increment";
     public static final String ITEMS_STRING =          "items";
     public static final String ACTIONS_STRING =        "actions";
+    public static final String TO_CLIPBOARD_STRING =   "copy to clipboard";
 
     public static final ParameterName<Boolean>  RESET =             new ParameterName<>(RESET_STRING);
     public static final ParameterName<Boolean>  ACCUMULATE_INPUTS = new ParameterName<>(ACCUMULATE_STRING);
@@ -66,6 +67,7 @@ public class AccumulateTimestepsShared
     public static final ParameterName<Float>    TIME_INCREMENT =    new ParameterName<>(TIME_INCREMENT_STRING);
     public static final ParameterName<String[]> ITEMS =             new ParameterName<>(ITEMS_STRING);
     public static final ParameterName<Action[]> ACTIONS =           new ParameterName<>(ACTIONS_STRING);
+    public static final ParameterName<Boolean>  TO_CLIPBOARD =      new ParameterName<>(TO_CLIPBOARD_STRING);
 
     public static Parameter[] createDefaultParameters()
     {
@@ -77,6 +79,7 @@ public class AccumulateTimestepsShared
             new Parameter<>(TIME_INCREMENT, 1f),
             new Parameter<>(ITEMS, new String[0]),
             new Parameter<>(ACTIONS, new Action[0]),
+            new Parameter<>(TO_CLIPBOARD, false),
         };
     }
 

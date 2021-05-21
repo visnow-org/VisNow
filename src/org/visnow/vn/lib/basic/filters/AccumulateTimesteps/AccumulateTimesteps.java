@@ -59,6 +59,7 @@ import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimestepsShared.*;
+import org.visnow.vn.lib.basic.utilities.Clipboard.Clipboard;
 import static org.visnow.vn.lib.utils.field.MergeTimesteps.*;
 import static org.visnow.vn.lib.utils.field.MergeTimesteps.Action.*;
 
@@ -69,13 +70,14 @@ import static org.visnow.vn.lib.utils.field.MergeTimesteps.Action.*;
  */
 public class AccumulateTimesteps extends OutFieldVisualizationModule
 {
-    public enum State {NO_INPUT, WAITING, PAUSED, ACCUMULATING};
+    public enum State {NO_INPUT, WAITING, PAUSED, ACCUMULATING, BAD_INPUT};
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     protected GUI computeUI = null;
     protected Field inField = null;
     protected State state = NO_INPUT;
+    protected static int clipboardItem = 0;
 
     public AccumulateTimesteps()
     {
@@ -101,6 +103,13 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
                         if (state == ACCUMULATING)
                             switchState(PAUSED);
                         parameters.set(PAUSE, false);
+                    }
+                    break;
+                case TO_CLIPBOARD_STRING:
+                    if (parameters.get(TO_CLIPBOARD) && outField != null) {
+                        Clipboard.add("accumulated_field_" + clipboardItem, outField);
+                        clipboardItem += 1;
+                        parameters.set(TO_CLIPBOARD, false);
                     }
                     break;
             }
@@ -195,7 +204,7 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         inField = input.getField();
         if (inField != null && outField!= null &&
           (!inField.isStructureCompatibleWith(outField))) {
-            reset();
+            switchState(BAD_INPUT);
             return;
         }
         if (state == NO_INPUT)
