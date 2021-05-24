@@ -147,6 +147,7 @@ public class DirectionalLightEditor extends javax.swing.JPanel
 
         lightTypeButton.setBorder(null);
         lightTypeButton.setText("multistateButton1");
+        lightTypeButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
         lightTypeButton.setMaximumSize(new java.awt.Dimension(26, 26));
         lightTypeButton.setMinimumSize(new java.awt.Dimension(26, 26));
         lightTypeButton.setName("lightTypeButton"); // NOI18N
