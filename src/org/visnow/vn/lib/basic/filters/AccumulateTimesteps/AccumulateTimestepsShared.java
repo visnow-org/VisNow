@@ -42,8 +42,6 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
-import java.util.ArrayList;
-import java.util.List;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;
@@ -55,27 +53,33 @@ import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;
 public class AccumulateTimestepsShared
 {
 
-    public static final String ACCUMULATE_TIMESTEPS_STRING =     "accumulate";
-    public static final String TIME_INCREMENT_STRING =           "time increment";
-    public static final String ITEMS_STRING =                    "items";
-    public static final String ACTIONS_STRING =                  "actions";
-    public static final String RESET_STRING =                    "reset";
+    public static final String RESET_STRING =          "reset";
+    public static final String ACCUMULATE_STRING =     "accumulate";
+    public static final String PAUSE_STRING =          "pause";
+    public static final String TIME_INCREMENT_STRING = "time increment";
+    public static final String ITEMS_STRING =          "items";
+    public static final String ACTIONS_STRING =        "actions";
+    public static final String TO_CLIPBOARD_STRING =   "copy to clipboard";
 
-    public static final ParameterName<Boolean>  ACCUMULATE_TIMESTEPS =     new ParameterName<>(ACCUMULATE_TIMESTEPS_STRING);
-    public static final ParameterName<Float>    TIME_INCREMENT =           new ParameterName<>(TIME_INCREMENT_STRING);
-    public static final ParameterName<String[]> ITEMS =                    new ParameterName<>(ITEMS_STRING);
-    public static final ParameterName<Action[]> ACTIONS =                  new ParameterName<>(ACTIONS_STRING);
-    public static final ParameterName<Boolean>  RESET =                    new ParameterName<>(RESET_STRING);
+    public static final ParameterName<Boolean>  RESET =             new ParameterName<>(RESET_STRING);
+    public static final ParameterName<Boolean>  ACCUMULATE_INPUTS = new ParameterName<>(ACCUMULATE_STRING);
+    public static final ParameterName<Boolean>  PAUSE =             new ParameterName<>(PAUSE_STRING);
+    public static final ParameterName<Float>    TIME_INCREMENT =    new ParameterName<>(TIME_INCREMENT_STRING);
+    public static final ParameterName<String[]> ITEMS =             new ParameterName<>(ITEMS_STRING);
+    public static final ParameterName<Action[]> ACTIONS =           new ParameterName<>(ACTIONS_STRING);
+    public static final ParameterName<Boolean>  TO_CLIPBOARD =      new ParameterName<>(TO_CLIPBOARD_STRING);
 
     public static Parameter[] createDefaultParameters()
     {
         return new Parameter[]
         {
-            new Parameter<>(ACCUMULATE_TIMESTEPS, true),
+            new Parameter<>(RESET, false),
+            new Parameter<>(ACCUMULATE_INPUTS, false),
+            new Parameter<>(PAUSE, false),
             new Parameter<>(TIME_INCREMENT, 1f),
             new Parameter<>(ITEMS, new String[0]),
             new Parameter<>(ACTIONS, new Action[0]),
-            new Parameter<>(RESET, false)
+            new Parameter<>(TO_CLIPBOARD, false),
         };
     }
 

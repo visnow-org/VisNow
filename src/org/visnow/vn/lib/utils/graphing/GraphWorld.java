@@ -698,10 +698,12 @@ public class GraphWorld  extends Geometry2D {
                 Arrays.fill(drawnNodes, (byte) 0);
                 GeneralPath path = new GeneralPath();
                 for (CellSet cs : inIrregularField.getCellSets()) {
-                    if (cs.getBoundaryCellArray(CellType.SEGMENT) != null) {
+                    nodes = null;
+                    if (cs.getBoundaryCellArray(CellType.SEGMENT) != null)
                         nodes = cs.getBoundaryCellArray(CellType.SEGMENT).getNodes();
-                        if (nodes == null || nodes.length == 0)
-                            nodes = cs.getCellArray(CellType.SEGMENT).getNodes();
+                    else if (cs.getCellArray(CellType.SEGMENT) != null)
+                        nodes = cs.getCellArray(CellType.SEGMENT).getNodes();
+                    if (nodes != null && nodes.length > 0) {
                         int[] sorted = IndirectSort.indirectSort(nodes.length / 2,
                                 new IndirectComparator(){
                                     @Override

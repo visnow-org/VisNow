@@ -71,6 +71,8 @@ public class ExtendedTable implements DataSeriesChangedListener
 
         tableGUI.addSeriesListener(this);
         tableGUI.addRemoveSeriesListener(new RemoveSeriesListener());
+        tableGUI.addSaveAsCSVSeriesListener(new SaveAsCSVSeriesListener());
+        tableGUI.addSaveAsHDF5SeriesListener(new SaveAsHDF5SeriesListener());
         tableGUI.addSeriesFormatChangedListener(new SeriesFormatChangedListener());
         tableGUI.addKeyPressedOnSeriesTableListener(new KeyListenerAdapter()
         {
@@ -129,12 +131,19 @@ public class ExtendedTable implements DataSeriesChangedListener
     private void removeSeries()
     {
         String[] names = tableGUI.getRemovedSeriesNames();
-        if (names != null) {
+        if (names != null && names.length > 0) {
             data.removeDatasetsFromDisplayedSeries(names);
             tableGUI.update(data.getDisplayedSeries());
         }
     }
     
+    private void saveSeries(String format)
+    {
+        String[] names = tableGUI.getRemovedSeriesNames();
+        if (names != null && names.length > 0) {
+            tableGUI.saveTables(data.getDisplayedSeries(), names, format);
+        }
+    }
     
     private void updateSeriesFormat(FormatEditor fEditor)
     {
@@ -142,7 +151,7 @@ public class ExtendedTable implements DataSeriesChangedListener
         data.getDisplayedSeries().get(tableGUI.getSelectedSeriesName()).setFormat(f);
         tableGUI.updateTable(data.getDisplayedSeries().get(tableGUI.getSelectedSeriesName()));
     }
-
+    
     @Override
     public void addSeriesToDisplay(String[] names)
     {
@@ -170,6 +179,29 @@ public class ExtendedTable implements DataSeriesChangedListener
         }
 
     }
+    
+    class SaveAsCSVSeriesListener implements ActionListener
+    {
+
+        @Override
+        public void actionPerformed(ActionEvent e)
+        {
+            saveSeries("csv");
+        }
+
+    }
+
+    class SaveAsHDF5SeriesListener implements ActionListener
+    {
+
+        @Override
+        public void actionPerformed(ActionEvent e)
+        {
+            saveSeries("hdf5");
+        }
+
+    }
+
     
     class SeriesFormatChangedListener implements CellEditorListener
     {

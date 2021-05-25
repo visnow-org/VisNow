@@ -838,7 +838,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
             Viewer3D v = currentApplication.getViewer3D();
             if (v == null) return "";
             else {
-                Rectangle bounds = v.getInternalFrame().getBounds();
+                Rectangle bounds = v.getFrame().getBounds();
                 return bounds.x + "," + bounds.y + "," + bounds.width + "," + bounds.height;
             }
         }

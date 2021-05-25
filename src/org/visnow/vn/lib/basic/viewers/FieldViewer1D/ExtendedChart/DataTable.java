@@ -99,7 +99,7 @@ public class DataTable extends JPanel
 
         table.setDefaultRenderer(BasicStroke.class,
                                  new StrokeRenderer(true));
-        
+
         table.setDefaultEditor(BasicStroke.class,
                                new StrokeEditor());
 
@@ -191,7 +191,7 @@ public class DataTable extends JPanel
                 tableModel.data[i] = Arrays.copyOf(data[i], data[i].length);
             }
         }
-
+        table.clearSelection();
         table.setModel(tableModel);
     }
 
@@ -316,23 +316,31 @@ public class DataTable extends JPanel
         @Override
         public void mousePressed(MouseEvent e)
         {
+            if (e.getButton() == java.awt.event.MouseEvent.BUTTON3 && table.getSelectedRow() == -1) {
+                int r = table.rowAtPoint(e.getPoint());
+                if (r >= 0 && r < table.getRowCount()) {
+                    table.setRowSelectionInterval(r, r);
+                } 
+            }
             maybeShowPopup(e);
         }
-
+        
         @Override
         public void mouseReleased(MouseEvent e)
         {
-            if (table.getSelectedRow() != -1) {
-                maybeShowPopup(e);
-            }
+            mousePressed(e);
         }
+
 
         private void maybeShowPopup(MouseEvent e)
         {
-            if (e.isPopupTrigger()) {
-                int x = e.getX();
-                int y = e.getY();
-                popup.show(e.getComponent(), x, y);
+            if (e.isPopupTrigger() && table.getSelectedRow() != -1) {
+                int r = table.rowAtPoint(e.getPoint());
+                if (r >= 0 && r < table.getRowCount()) {
+                    int x = e.getX();
+                    int y = e.getY();
+                    popup.show(e.getComponent(), x, y);
+                }
             }
         }
     }

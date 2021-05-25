@@ -234,9 +234,7 @@ public class MergeTimesteps
     {
         if (accumulated == null || accumulated.isEmpty())
             return added;
-        if (added == null || added.isEmpty())
-            return accumulated;
-        if (added.getType() != accumulated.getType())
+        if (added == null || added.isEmpty() || added.getType() != accumulated.getType())
             return accumulated;
         TimeData tmp = accumulated.cloneShallow();
         float currentT;
@@ -260,43 +258,48 @@ public class MergeTimesteps
                 tmp.setValue(added.getValue(currentT).clone(), currentT);
             }
             break;
-        case FIRST     :
-            if (accumulated.isEmpty())
-                accumulated = added.cloneShallow();
-            break;
-        case IGNORE:
-            break;
         }
         return tmp;
     }
 
+    public static Field init(Field in, String[] names, Action[] actions)
+    {
+        Field accumulated = in.cloneShallow();
+        accumulated.getComponents().clear();
+        for (int i = 0; i < actions.length; i++) {
+            if (names[i].equalsIgnoreCase("coordinates"))
+                accumulated.setCoords(in.getCoords().cloneDeep());
+            else if (names[i].equalsIgnoreCase("mask") && actions[i] != Action.IGNORE)
+                accumulated.setMask(in.getMask());
+            else if (actions[i] != Action.IGNORE)
+                accumulated.addComponent(in.getComponent(names[i]).cloneDeep());
+        }
+        return accumulated;
+    }
+
     public static Field mergeTimesteps(Field accumulated, Field added, String[] names, Action[] actions, float timeIncrement)
     {
-        if (accumulated == null) {
-            accumulated = added.cloneDeep();
-            if (accumulated.getCoords() == null)
-                accumulated.addCoords(((RegularField)accumulated).getCoordsFromAffine());
-            return accumulated;
-        }
         if (added.getNNodes() != accumulated.getNNodes())
             return accumulated;
-        for (int i = 0; i < actions.length; i++) {
-            if (added.getComponent(names[i]) != null) {
-                DataArray inDA = added.getComponent(names[i]);
-                DataArray outDA = accumulated.getComponent(inDA.getName());
-                if (outDA == null)
-                    accumulated.addComponent(inDA.cloneDeep());
-                else if (weaklyCompatible(outDA, inDA))
-                    outDA.setTimeData(mergeTimeData(outDA.getTimeData(), inDA.getTimeData(),
-                                                    actions[i], timeIncrement));
+        for (int i = 0; i < actions.length; i++)
+            if (actions[i] != Action.IGNORE && actions[i] != Action.FIRST) {
+                if (added.getComponent(names[i]) != null)
+                {
+                    DataArray inDA = added.getComponent(names[i]);
+                    DataArray outDA = accumulated.getComponent(inDA.getName());
+                    if (outDA == null)
+                        accumulated.addComponent(inDA.cloneDeep());
+                    else if (weaklyCompatible(outDA, inDA))
+                        outDA.setTimeData(mergeTimeData(outDA.getTimeData(), inDA.getTimeData(),
+                                                        actions[i], timeIncrement));
+                }
+                if (names[i].equalsIgnoreCase("coordinates") && added.getCoords() != null)
+                    accumulated.setCoords(mergeTimeData(accumulated.getCoords(), added.getCoords(),
+                                                        actions[i], timeIncrement));
+                if (names[i].equalsIgnoreCase("mask") && added.getMask() != null)
+                    accumulated.setMask(mergeTimeData(accumulated.getMask(), added.getMask(),
+                                                      actions[i], timeIncrement));
             }
-            if (names[i].equalsIgnoreCase("coordinates"))
-                accumulated.setCoords(mergeTimeData(accumulated.getCoords(), added.getCoords(),
-                                                 actions[i], timeIncrement));
-            if (names[i].equalsIgnoreCase("mask"))
-                accumulated.setMask(mergeTimeData(accumulated.getMask(), added.getMask(),
-                                               actions[i], timeIncrement));
-        }
         accumulated.setCurrentTime(accumulated.getEndTime());
         return accumulated;
     }

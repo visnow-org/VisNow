@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
 import javax.swing.Icon;
@@ -88,7 +88,8 @@ public class DirectionalLightEditor extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         directionEditToggle = new javax.swing.JToggleButton();
@@ -100,7 +101,7 @@ public class DirectionalLightEditor extends javax.swing.JPanel
         setPreferredSize(new java.awt.Dimension(220, 24));
         setLayout(new java.awt.GridBagLayout());
 
-        directionEditToggle.setFont(new java.awt.Font("Dialog", 0, 12));
+        directionEditToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         directionEditToggle.setText("direction");
         directionEditToggle.setBorder(null);
         directionEditToggle.setMargin(new java.awt.Insets(3, 1, 3, 1));
@@ -109,14 +110,16 @@ public class DirectionalLightEditor extends javax.swing.JPanel
         directionEditToggle.setName("directionEditToggle"); // NOI18N
         directionEditToggle.setOpaque(false);
         directionEditToggle.setPreferredSize(new java.awt.Dimension(56, 22));
-        directionEditToggle.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        directionEditToggle.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 directionEditToggleActionPerformed(evt);
             }
         });
         add(directionEditToggle, new java.awt.GridBagConstraints());
 
-        jButton1.setFont(new java.awt.Font("Dialog", 0, 12));
+        jButton1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jButton1.setText("*");
         jButton1.setBorder(null);
         jButton1.setMargin(new java.awt.Insets(2, 6, 2, 2));
@@ -142,13 +145,17 @@ public class DirectionalLightEditor extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
         add(lightColorEditor, gridBagConstraints);
 
+        lightTypeButton.setBorder(null);
         lightTypeButton.setText("multistateButton1");
+        lightTypeButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
         lightTypeButton.setMaximumSize(new java.awt.Dimension(26, 26));
         lightTypeButton.setMinimumSize(new java.awt.Dimension(26, 26));
         lightTypeButton.setName("lightTypeButton"); // NOI18N
         lightTypeButton.setPreferredSize(new java.awt.Dimension(26, 26));
-        lightTypeButton.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        lightTypeButton.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 lightTypeButtonStateChanged(evt);
             }
         });
