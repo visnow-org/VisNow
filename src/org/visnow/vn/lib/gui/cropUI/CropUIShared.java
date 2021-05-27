@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.cropUI;
 
 import java.util.ArrayList;
@@ -57,9 +57,9 @@ public class CropUIShared
     //Parameter names + specification. SPECIFICATION CONSTRAINTS ARE NOT TESTED IN LOGIC!
     //
     //Specification:
-    //low.length == high.length == 3, 
+    //low.length == high.length == 3,
     //0 <= LOW[i] < HIGH[i] < META_FIELD_DIMENSION_LENGTHS[i]
-    //(when i < META_FIELD_DIMENSION_LENGTHS.length)    
+    //(when i < META_FIELD_DIMENSION_LENGTHS.length)
     public static final ParameterName<int[]> LOW = new ParameterName(NAMESPACE + "Low values");
     public static final ParameterName<int[]> HIGH = new ParameterName(NAMESPACE + "High values");
 
@@ -81,7 +81,7 @@ public class CropUIShared
 
     private static void validateLowHigh(int[] low, int[] high, int[] dimensionLengths)
     {
-        for (int i = 0; i < low.length; i++) {
+        for (int i = 0; i < dimensionLengths.length; i++) {
             low[i] = Math.min(Math.max(low[i], 0), dimensionLengths[i] - 2);
             high[i] = Math.min(Math.max(high[i], low[i] + 1), dimensionLengths[i] - 1);
         }
@@ -110,7 +110,7 @@ public class CropUIShared
         int[] dimensionLengths = p.get(META_FIELD_DIMENSION_LENGTHS);
 
         int[] high = new int[3];
-        for (int i = 0; i < high.length; i++)
+        for (int i = 0; i < dimensionLengths.length; i++)
             high[i] = dimensionLengths[i] - 1;
 
         p.set(LOW, new int[]{0, 0, 0},
@@ -126,7 +126,7 @@ public class CropUIShared
         int[] low = p.get(LOW);
         int[] high = p.get(HIGH);
 
-        for (int i = 0; i < low.length; i++) {
+        for (int i = 0; i < dimensionLengths.length; i++) {
             float scale = (float) dimensionLengths[i] / oldDimensionLengths[i];
             low[i] *= scale;
             high[i] *= scale;

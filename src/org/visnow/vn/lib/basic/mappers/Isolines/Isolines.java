@@ -41,34 +41,41 @@
 
 package org.visnow.vn.lib.basic.mappers.Isolines;
 
-import org.visnow.vn.lib.utils.isolines.IrregularFieldIsolines;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
-import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import org.jogamp.java3d.LineAttributes;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.utils.RegularFieldNeighbors;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
-import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2D;
-import org.visnow.jscic.utils.RegularFieldNeighbors;
+import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
+import static org.visnow.vn.lib.basic.mappers.Isolines.IsolinesShared.*;
+import org.visnow.vn.lib.gui.ComponentBasedUI.array.ComponentValuesArray;
+import org.visnow.vn.lib.gui.cropUI.CropUIShared;
+import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.field.MergeIrregularField;
+import static org.visnow.vn.lib.utils.field.MergeTimesteps.mergedTimeSteps;
 import org.visnow.vn.lib.utils.field.SliceRegularField;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
 import org.visnow.vn.lib.utils.isolines.RegularFieldIsolines;
+import org.visnow.vn.lib.utils.isolines.IrregularFieldIsolines;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
@@ -89,20 +96,33 @@ public class Isolines extends OutFieldVisualizationModule
     protected Field inField = null;
     protected Isolines2D out2D;
     protected int component = -1;
-    private boolean fromIn = false;
-    protected IsolinesParams params;
     protected int[] size;
 
     public Isolines()
     {
-        parameters = params = new IsolinesParams();
-        params.addChangeListener((ChangeEvent evt) -> {
-            if (inField != null && !fromIn)
-                startAction();
+        parameters.addParameterChangelistener((String name) -> {
+            if (inField == null || !parameters.isParameterActive())
+                return;
+            startAction();
+        });
+        parameters.get(THRESHOLDS).addChangeListener((e) -> {
+            if (inField == null || !parameters.isParameterActive())
+                return;
+            float[] oldRange = parameters.get(META_TIME_RANGE);
+            DataArray da = inField.getComponent(parameters.get(THRESHOLDS).getComponentName());
+            if (da == null)
+                return;
+            float[] newRange = new float[] {da.getStartTime(), da.getEndTime()};
+            if (newRange[0] != oldRange[0] || newRange[1] != oldRange[1]) {
+                parameters.set(META_TIME_RANGE, newRange);
+                if (computeUI != null)
+                    computeUI.updateTimeSlider(newRange, (newRange[0] + newRange[1]) / 2, true);
+            }
+            startAction();
         });
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new IsolinesGUI();
-            computeUI.setParams(params);
+            computeUI.setParameterProxy(parameters);
             ui.addComputeGUI(computeUI);
             setPanel(ui);
         });
@@ -118,9 +138,16 @@ public class Isolines extends OutFieldVisualizationModule
         out2D = null;
     }
 
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        List<Parameter> defaultParameters = createDefaultParametersAsList();
+        defaultParameters.addAll(CropUIShared.createDefaultParametersAsList());
+        return defaultParameters.toArray(new Parameter[defaultParameters.size()]);
+    }
+
     public class Isolines2D extends GeometryObject2D implements Cloneable
     {
-
         private ArrayList<float[]>[] data = null;
         private float[][] coords = null;
         private Color[] colors = null;
@@ -266,12 +293,15 @@ public class Isolines extends OutFieldVisualizationModule
 
     public DataArray thrQuality()
     {
+        RegularField regularInField = (RegularField)inField;
+        ComponentValuesArray thrs = parameters.get(THRESHOLDS);
+        DataArray isoData = inField.getComponent(thrs.getComponentName());
         int THR_QUALITY_PRECISION = 1024;
         float[] quality = new float[THR_QUALITY_PRECISION];
         int[] length = new int[THR_QUALITY_PRECISION];
-        int[] dims = ((RegularField)inField).getDims();
-        float[] vals = inField.getComponent(params.getComponent()).getVectorNorms().getData();
-        float[] thresholds = params.getThresholds();
+        int[] dims = regularInField.getDims();
+        float[] vals = isoData.getVectorNorms().getData();
+        float[] thresholds = thrs.getValues();
         if (thresholds == null || outIrregularField == null || outIrregularField.getNNodes() < 1)
             return null;
         float[] thrQuality = new float[(int)outIrregularField.getNNodes()];
@@ -281,8 +311,8 @@ public class Isolines extends OutFieldVisualizationModule
             if (up  < thresholds[i]) up  = thresholds[i];
         }
         if (low == up) {
-            low = (float)inField.getComponent(params.getComponent()).getMinValue();
-            up  = (float)inField.getComponent(params.getComponent()).getMaxValue();
+            low = (float)isoData.getMinValue();
+            up  = (float)isoData.getMaxValue();
         }
         if (low == up)
             return null;
@@ -314,46 +344,58 @@ public class Isolines extends OutFieldVisualizationModule
         outIrregularField = null;
         outObj.clearAllGeometry();
         outGroup = null;
-        if (inField != null) {
-            DataArray da = inField.getComponent(params.getComponent());
+        ComponentValuesArray thrs = parameters.get(THRESHOLDS);
+        if (inField != null && inField.getComponent(thrs.getComponentName()) != null) {
+            String cName = thrs.getComponentName();
+            DataArray da = inField.getComponent(cName);
+            boolean onBoundary = parameters.get(BOUNDARY_ISOLINES);
+            float[] thresholds = thrs.getValues();
+            float time = parameters.get(TIME);
             if (da.getPreferredMaxValue() > da.getPreferredMinValue() + 1e-6f) {
                 if (inField instanceof RegularField) {
                     if (((RegularField)inField).getDimNum() == 2)
-                        outIrregularField = RegularFieldIsolines.create((RegularField)inField, params);
-                    else if (params.drawOnBoundary()) {
+                        outIrregularField = RegularFieldIsolines.create((RegularField)inField, da, time, thresholds);
+                    else if (onBoundary) {
                         RegularField in = (RegularField)inField;
                         int[] dims = in.getDims();
-                        outIrregularField =               RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, 0, false), params);
+                        RegularField slice =              SliceRegularField.sliceField(in, 0, 0, false);
+                        outIrregularField =               RegularFieldIsolines.create(slice, slice.getComponent(cName), time, thresholds);
+                        slice =                           SliceRegularField.sliceField(in, 0, dims[0] - 1, false);
                         outIrregularField =
                                 MergeIrregularField.merge(outIrregularField,
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 0, dims[0] - 1, false), params),
+                                                          RegularFieldIsolines.create(slice, slice.getComponent(cName), time, thresholds),
                                                           1, false);
+                        slice =                           SliceRegularField.sliceField(in, 1, 0, false);
                         outIrregularField =
                                 MergeIrregularField.merge(outIrregularField,
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, 0, false), params),
+                                                          RegularFieldIsolines.create(slice, slice.getComponent(cName), time, thresholds),
                                                           2, false);
+                        slice =                           SliceRegularField.sliceField(in, 1, dims[1] - 1, false);
                         outIrregularField =
                                 MergeIrregularField.merge(outIrregularField,
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 1, dims[1] - 1, false), params),
+                                                          RegularFieldIsolines.create(slice, slice.getComponent(cName), time, thresholds),
                                                           3, false);
+                        slice =                           SliceRegularField.sliceField(in, 2, 0, false);
                         outIrregularField =
                                 MergeIrregularField.merge(outIrregularField,
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, 0, false), params),
+                                                          RegularFieldIsolines.create(slice, slice.getComponent(cName), time, thresholds),
                                                           4, false);
+                        slice =                           SliceRegularField.sliceField(in, 2, dims[2] - 1, false);
                         outIrregularField =
                                 MergeIrregularField.merge(outIrregularField,
-                                                          RegularFieldIsolines.create(SliceRegularField.sliceField(in, 2, dims[2] - 1, false), params),
+                                                          RegularFieldIsolines.create(slice, slice.getComponent(cName), time, thresholds),
                                                           5, false);
                     }
                     else
                         outIrregularField = null;
                 }
-                else {
-                    outIrregularField = IrregularFieldIsolines.create((IrregularField)inField, params);
-                }
+                else
+                    outIrregularField = IrregularFieldIsolines.create((IrregularField)inField,
+                                                                       da, thresholds,
+                                                                       parameters.get(TIME), parameters.get(SELECTED_CELL_SETS), onBoundary);
             }
             if (outIrregularField != null && outIrregularField.getNNodes() > 2) {
-                if (params.isEstimateQuality() && inField instanceof RegularField && ((RegularField)inField).getDimNum() == 2)
+                if (parameters.get(COMPUTE_UNCERTAINTY) && inField instanceof RegularField && ((RegularField)inField).getDimNum() == 2)
                     outIrregularField.addComponent(thrQuality());
                 outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
@@ -364,7 +406,7 @@ public class Isolines extends OutFieldVisualizationModule
                 irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().addRenderEventListener(renderEventListener);
                 irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
                 irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().addRenderEventListener(renderEventListener);
-                irregularFieldGeometry.getColormapLegend(0).setThrTable(params.getThresholds(), inField.getComponent(params.getComponent()).getName());
+                irregularFieldGeometry.getColormapLegend(0).setThrTable(parameters.get(THRESHOLDS).getPhysicalValues(), da.getName());
                 GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
                 irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
                 irregularFieldGeometry.getGeometryObj2DStruct().addChild(isolinesStruct);
@@ -386,31 +428,107 @@ public class Isolines extends OutFieldVisualizationModule
         }
     };
 
+    private void validateParamsAndSetSmart(boolean resetFully, boolean differentRegularDims)
+    {
+        parameters.setParameterActive(false);
+
+        if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE)
+            parameters.set(RUNNING_MESSAGE, NO_RUN);
+
+        parameters.set(META_REGULAR_DIMS, inField instanceof RegularField ?
+                                          ((RegularField)inField).getDimNum() : -1);
+        parameters.get(THRESHOLDS).setContainerSchema(inField.getSchema());
+        float[] mergedTimeSteps =
+                mergedTimeSteps(inField, new String[] {"coords",
+                                                       "mask",
+                                                       parameters.get(THRESHOLDS).getComponentName()});
+        parameters.set(META_TIME_RANGE, new float[]{mergedTimeSteps[0],
+                                                    mergedTimeSteps[mergedTimeSteps.length -1]});
+        //validate/smart thresholds
+
+        boolean isRegular = inField instanceof RegularField;
+
+        if (isRegular) {
+            //validate/smart crop
+            int[] previousDims = parameters.get(CropUIShared.META_FIELD_DIMENSION_LENGTHS);
+            int[] dims = ((RegularField) inField).getDims();
+            if (dims.length == 2) {
+                parameters.set(CropUIShared.META_FIELD_DIMENSION_LENGTHS, dims);
+                if (resetFully)
+                    CropUIShared.resetLowHighRange(parameters);
+                else if (differentRegularDims) {
+                    CropUIShared.rescaleAll(parameters, previousDims);
+                }
+
+                //validate/smart downsize
+                if (resetFully || differentRegularDims) {
+                    int[] low = parameters.get(CropUIShared.LOW);
+                    int[] high = parameters.get(CropUIShared.HIGH);
+                    int[] croppedDims = new int[low.length];
+                    for (int i = 0; i < croppedDims.length; i++)
+                        croppedDims[i] = high[i] - low[i] + 1;
+                }
+            }
+        }
+        if (inField instanceof IrregularField) {
+            IrregularField irrIn = (IrregularField) inField;
+            String[] cellSetNames = new String[irrIn.getNCellSets()];
+            boolean[] selCellSets = new boolean[irrIn.getNCellSets()];
+            int[] indices = new int[irrIn.getNCellSets()];
+            for (int i = 0; i < cellSetNames.length; i++) {
+                cellSetNames[i] = irrIn.getCellSet(i).getName();
+                indices[i] = i;
+                selCellSets[i] = true;
+            }
+            parameters.set(META_CELL_SET_NAMES, cellSetNames);
+            parameters.set(SELECTED_CELL_SETS, selCellSets);
+        }
+
+        parameters.setParameterActive(true);
+    }
+
+    @Override
+    protected void notifySwingGUIs(ParameterProxy clonedParameterProxy, boolean resetFully, boolean setRunButtonPending)
+    {
+        computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
+    }
+
     @Override
     public void onActive()
     {
+        if (getInputFirstValue("inField") != null) {
+            //1. get new field
+            Field newInField = ((VNField) getInputFirstValue("inField")).getField();
+            //1a. set distinction flags
+            boolean isNewField = !isFromVNA() && newInField != inField;
+            if (isNewField) {
+                boolean isNonCompatibleField = !isFromVNA() &&
+                        (inField == null ||
+                        inField instanceof IrregularField && newInField instanceof RegularField ||
+                        inField instanceof RegularField && newInField instanceof IrregularField);
+                boolean isNewIrregularField = !isFromVNA() &&
+                        inField instanceof IrregularField && newInField instanceof IrregularField && newInField != inField;
+                boolean isDifferentRegularDims = !isFromVNA() &&
+                        inField != null && inField instanceof RegularField && newInField instanceof RegularField &&
+                        !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
+                inField = newInField;
+                Parameters p;
+                synchronized (parameters) {
+                    validateParamsAndSetSmart(isNonCompatibleField || isNewIrregularField, isDifferentRegularDims);
+                    //2b. clone param (local read-only copy)
+                    p = parameters.getReadOnlyClone();
+                }
+                notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
+            }
+
+                update();
+        }
         if (getInputFirstValue("inField") == null ||
                 ((VNField) getInputFirstValue("inField")).getField() == null) {
             inField = null;
             outField = null;
             return;
         }
-        if (((VNField) getInputFirstValue("inField")).getField() != inField) {
-            params.setActive(false);
-            fromIn = true;
-            outObj.clearAllGeometry();
-            outGroup = null;
-            inField = ((VNField) getInputFirstValue("inField")).getField();
-            if (!inField.hasNumericComponent()) {
-                inField = null;
-                outField = null;
-                return;
-            }
-            computeUI.setInField((VNField) getInputFirstValue("inField"));
-            params.setActive(true);
-            fromIn = false;
-        }
-
-        update();
     }
+
 }
