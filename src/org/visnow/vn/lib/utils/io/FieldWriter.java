@@ -150,17 +150,17 @@ public abstract class FieldWriter
 
     protected void writeExtents()
     {
-        float[][] userExtents = inField.getPreferredPhysicalExtents();
-        String[] cu = new String[] {"", "", ""};
-        if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 3)
-            cu = inField.getCoordsUnits();
-        else if (inField.getCoordsUnits() != null && inField.getCoordsUnits().length == 1) {
-            String u = inField.getCoordsUnits()[0];
-            cu = new String[] {u, u, u };
-        }
-        headerWriter.printf(Locale.US, "user extent x %10.4e %10.4e %s%n", userExtents[0][0], userExtents[1][0], cu[0]);
-        headerWriter.printf(Locale.US, "user extent y %10.4e %10.4e %s%n", userExtents[0][1], userExtents[1][1], cu[1]);
-        headerWriter.printf(Locale.US, "user extent z %10.4e %10.4e %s%n", userExtents[0][2], userExtents[1][2], cu[2]);
+        String[] labels = inField.getAxesNames();
+        int maxLabelLength = 0;
+        for (int i = 0; i < labels.length; i++)
+            if (maxLabelLength < labels[i].length())
+                maxLabelLength = labels[i].length();
+        for (int i = 0; i < 3; i++)
+            headerWriter.printf(Locale.US, "preferred %" + maxLabelLength + "s %10.4e %10.4e%n",
+                                labels[i], inField.getPreferredExtents()[0][i],inField.getPreferredExtents()[1][i]);
+        for (int i = 0; i < 3; i++)
+            headerWriter.printf(Locale.US, "physical  %" + maxLabelLength + "s %10.4e %10.4e%n",
+                                labels[i], inField.getPreferredPhysicalExtents()[0][i],inField.getPreferredPhysicalExtents()[1][i]);
     }
 
     protected void printDataFileHeader()

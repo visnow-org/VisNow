@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
@@ -57,7 +57,7 @@ public enum FieldDescriptionKeywords
     TIME_UNIT        (new String[] {"time"}),
     MASK             (new String[] {"mask", "valid"}),
     COORDS           (new String[] {"coord", "crd"}),
-    COORD_UNIT       (new String[] {"unit", "coord unit", "crdd unit"}),
+    COORD_UNIT       (new String[] {"unit", "coord unit", "crd unit"}),
     COMPONENT        (new String[] {"comp", "cmp"}),
     USER_DATA        (new String[] {"us"}),
     ORIGIN           (new String[] {"o"}),
