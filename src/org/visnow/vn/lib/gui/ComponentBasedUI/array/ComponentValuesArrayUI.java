@@ -73,8 +73,8 @@ public class ComponentValuesArrayUI extends ComponentFeatureUI
         this.param = param;
         super.setComponentFeature(param);
         param.setUI(this);
-        valuesArrayEditor.setMinMax(param.getComponentMin(), param.getComponentMax(),
-                                    param.getComponentPhysMin(), param.getComponentPhysMax());
+        valuesArrayEditor.setMinMax(param.getComponentPhysMin(),
+                                    param.getComponentPhysMax());
         userUpdate = true;
     }
 
@@ -98,7 +98,7 @@ public class ComponentValuesArrayUI extends ComponentFeatureUI
 
     public void setMinMax(float min, float max)
     {
-        valuesArrayEditor.setMinMax(min, max, min, max);
+        valuesArrayEditor.setMinMax(min, max);
     }
 
     public void setStartSingle(boolean single)

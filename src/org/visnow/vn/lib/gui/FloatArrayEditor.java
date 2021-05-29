@@ -63,7 +63,6 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
     private static final Logger LOGGER = Logger.getLogger(FloatArrayEditor.class);
 
     private float vMin = 0, vMax = 255;
-    private float physMin = 0, physMax = 255;
     private float[] thresholds = new float[]{};
     private boolean startSingle = true;
     private int decimals = 2;
@@ -91,11 +90,6 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
         addLogRangeButton.setEnabled(enabled);
         eqSpacedLogRangeToggle.setEnabled(enabled);
         intervalCombo.setEnabled(enabled);
-        jLabel2.setEnabled(enabled);
-        jLabel3.setEnabled(enabled);
-        jLabel4.setEnabled(enabled);
-        jLabel6.setEnabled(enabled);
-        jLabel7.setEnabled(enabled);
         logValSlider.setEnabled(enabled);
         maxLinField.setEnabled(enabled);
         maxLogRangeField.setEnabled(enabled);
@@ -549,16 +543,12 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
             if (removedIndex == removedIndices.length || i < removedIndices[removedIndex])
                 newThresholds[j++] = thresholds[i];
             else removedIndex++;
-
         thresholds = newThresholds;
-        setThresholds();
-
         if (thresholds.length == 0) {
             float v = (Float) thresholdSlider.getValue();
             thresholds = new float[]{v};
-            setThresholds();
         }
-
+        setThresholds();
     }//GEN-LAST:event_thresholdRemovableListUserChangeAction
 
     private void mergeRange(float[] range)
@@ -589,40 +579,34 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
         fireStateChanged();
     }
 
-    public void setMinMax(float vMin, float vMax, float physMin, float physMax)
+    public void setMinMax(float vMin, float vMax)
     {
-        setMinMax(vMin, vMax, physMin, physMax, null);
+        setMinMax(vMin, vMax, null);
     }
 
-    public void setMinMax(float vMin, float vMax, float physMin, float physMax, Float value, boolean preserveInterval)
+    public void setMinMax(float vMin, float vMax, Float value, boolean preserveInterval)
     {
         if (vMax < vMin + .00001f)
             vMax = vMin + .00001f;
-        if (physMax < physMin + .00001f)
-            physMax = physMin + .00001f;
         decimals = (int) (-log10(vMax - vMin));
         if (decimals < 0)
             decimals = 0;
         decimals += 2;
         String format = "%." + decimals + "f";
-        this.vMin = vMin;
-        this.vMax = vMax;
-        rmin = this.physMin = physMin;
-        rmax = this.physMax = physMax;
-        thresholdSlider.setAllMinMax(physMin, physMax, physMin, physMax);
+        rmin = this.vMin = vMin;
+        rmax = this.vMax = vMax;
+        thresholdSlider.setAllMinMax(vMin, vMax, vMin, vMax);
         if (!preserveInterval)
             intervalCombo.setRangeLength(rmax - rmin, maxRangeCount);
-        minLinField.setText(String.format(format, physMin));
-        maxLinField.setText(String.format(format, physMax));
-        float lMax = max(abs(physMin), abs(physMax));
-        minLogRangeField.setText(String.format(format, physMin));
+        minLinField.setText(String.format(format, vMin));
+        maxLinField.setText(String.format(format, vMax));
+        float lMax = max(abs(vMin), abs(vMax));
+        minLogRangeField.setText(String.format(format, vMin));
         maxLogRangeField.setText(String.format(format, lMax));
         if (value != null)
             thresholdSlider.setValue(value);
         else if (startSingle) {
-            thresholds = new float[]{
-                (physMin + physMax) / 2
-            };
+            thresholds = new float[]{(vMin + vMax) / 2};
             thresholdSlider.setValue(thresholds[0]);
         } else {
             try {
@@ -634,9 +618,9 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
     }
 
 
-    public void setMinMax(float vMin, float vMax, float physMin, float physMax, Float value)
+    public void setMinMax(float vMin, float vMax, Float value)
     {
-        setMinMax(vMin, vMax, physMin, physMax, value, false);
+        setMinMax(vMin, vMax, value, false);
     }
 
     public void setMaxRangeCount(int count)
@@ -652,12 +636,7 @@ public class FloatArrayEditor extends FixedGridBagLayoutPanel
 
     public float[] getThresholds()
     {
-        if (thresholds == null)
-            return null;
-        float[] thr = new float[thresholds.length];
-        for (int i = 0; i < thr.length; i++)
-            thr[i] = vMin + (thresholds[i] - physMin) * (vMax - vMin) / (physMax - physMin);
-        return thr;
+        return thresholds;
     }
 
     public boolean isAdjusting()
