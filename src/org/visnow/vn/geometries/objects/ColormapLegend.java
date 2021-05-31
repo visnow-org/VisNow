@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.awt.*;
@@ -81,17 +81,17 @@ public class ColormapLegend extends Geometry2D
     protected String position;
     /**
      * An array of explicitly set values for range values (used in custom
-     * isolines values and isosurface values). If thrTable is not null and 
+     * isolines values and isosurface values). If thrTable is not null and
      * coloring component is equal to the thrComponent, legend is displayed
-     * as series of short lines corresponding to selected threshold. 
+     * as series of short lines corresponding to selected threshold.
      * Otherwise, a colored rectangle is displayed
      */
     protected float[] thrTable;
-    protected float[] remappedThr = null;
+//    protected float[] remappedThr = null;
     protected String thrComponent = "";
-    
+
     protected boolean discreteData = false;
-    
+
     protected FontMetrics fm;
 
     public ColormapLegend()
@@ -111,7 +111,7 @@ public class ColormapLegend extends Geometry2D
         this.thrComponent = thrComponent;
     }
 
-    protected void drawHorizontalLegendTicks(int x, int y, int l, int w) 
+    protected void drawHorizontalLegendTicks(int x, int y, int l, int w)
     {
         gr.setColor(params.getColor());
         gr.setStroke(new BasicStroke(1));
@@ -123,14 +123,14 @@ public class ColormapLegend extends Geometry2D
             ticks.lineTo(x + l, y);
             ticks.lineTo(x, y);
         }
-        for (float t = range.getLow(); t <= up; t += range.getStep()) { 
+        for (float t = range.getLow(); t <= up; t += range.getStep()) {
             int i = x + (int) (l * (t - low) / (up - low));
             ticks.moveTo(i, y);
             ticks.lineTo(i, y + w - 1);
         }
         gr.draw(ticks);
     }
-    
+
     protected void drawHorizontalLegendRectangle(int x, int y, int l, int w)
     {
         int[] colorMapLookup;
@@ -153,7 +153,7 @@ public class ColormapLegend extends Geometry2D
             }
             gr.setColor(params.getColor());
             gr.setStroke(new BasicStroke(1));
-        } 
+        }
         else {
             BufferedImage img = new BufferedImage(256, 2, BufferedImage.TYPE_INT_ARGB);
             int[] pix = new int[512];
@@ -164,8 +164,8 @@ public class ColormapLegend extends Geometry2D
             drawHorizontalLegendTicks(x, y, l, w);
         }
     }
-    
-    protected void drawVerticalLegendTicks(int x, int y, int l, int w) 
+
+    protected void drawVerticalLegendTicks(int x, int y, int l, int w)
     {
         gr.setColor(params.getColor());
         gr.setStroke(new BasicStroke(1));
@@ -177,7 +177,7 @@ public class ColormapLegend extends Geometry2D
             ticks.lineTo(x + w - 1, y);
             ticks.lineTo(x, y);
         }
-        for (float t = range.getLow(); t <= up; t += range.getStep()) { 
+        for (float t = range.getLow(); t <= up; t += range.getStep()) {
             int i = y + l - (int) (l * (t - low) / (up - low));
             ticks.moveTo(x, i);
             ticks.lineTo(x + w - 1, i);
@@ -194,8 +194,10 @@ public class ColormapLegend extends Geometry2D
             colorMapLookup = colormap.getRGBColorTable();
         if (discreteData) {
             gr.setStroke(new BasicStroke(2));
-            for (int i = 0; i < remappedThr.length; i++) {
-                float v = remappedThr[i];
+//            for (int i = 0; i < remappedThr.length; i++) {
+//                float v = remappedThr[i];
+            for (int i = 0; i < thrTable.length; i++) {
+                float v = thrTable[i];
                 int k = (int) (255 * (v - clow) / (cup - clow));
                 if (k < 0)
                     k = 0;
@@ -205,7 +207,7 @@ public class ColormapLegend extends Geometry2D
                 int j = y + l - (int) (l * (v - low) / (up - low));
                 gr.drawLine(x, j, x + w, j);
             }
-        } 
+        }
         else {
             BufferedImage img = new BufferedImage(2, 256, BufferedImage.TYPE_INT_ARGB);
             int[] pix = new int[512];
@@ -232,9 +234,9 @@ public class ColormapLegend extends Geometry2D
         for (float t = range.getLow(); t <= up; t += range.getStep())
             gr.drawString(intf.format(t), x, y + l - (int) (l * (t - low) / (up - low)));
     }
-    
-    
-    
+
+
+
     private float[] remapThresholds(float[] thr, double min, double max, double phMin, double phMax)
     {
         float[]remapped = new float[thr.length];
@@ -243,16 +245,16 @@ public class ColormapLegend extends Geometry2D
             remapped[i] = (float)(d * (thr[i] - min) + phMin);
         return remapped;
     }
-    
+
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
-        if (!params.isEnabled()) 
+        if (!params.isEnabled())
             return;
         this.windowWidth = windowWidth;
         this.windowHeight = windowHeight;
         DataArraySchema daSchema = params.getColormap().getDataComponentSchema();
-        
+
         discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
                        thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
         int l = 100, w = 20;
@@ -280,13 +282,19 @@ public class ColormapLegend extends Geometry2D
         } else {
             low = clow;
             up = cup;
-            remappedThr = remapThresholds(thrTable, daSchema.getPreferredMinValue(),     daSchema.getPreferredMaxValue(), 
-                                                    daSchema.getPreferredPhysMinValue(), daSchema.getPreferredPhysMaxValue());
+//            remappedThr = remapThresholds(thrTable, daSchema.getPreferredMinValue(),     daSchema.getPreferredMaxValue(),
+//                                                    daSchema.getPreferredPhysMinValue(), daSchema.getPreferredPhysMaxValue());
+//            for (int i = 0; i < thrTable.length; i++) {
+//                if (up < remappedThr[i])
+//                    up = remappedThr[i];
+//                if (low > remappedThr[i])
+//                    low = remappedThr[i];
+//            }
             for (int i = 0; i < thrTable.length; i++) {
-                if (up < remappedThr[i])
-                    up = remappedThr[i];
-                if (low > remappedThr[i])
-                    low = remappedThr[i];
+                if (up < thrTable[i])
+                    up = thrTable[i];
+                if (low > thrTable[i])
+                    low = thrTable[i];
             }
         }
         if (low == up || clow == cup)
@@ -345,7 +353,7 @@ public class ColormapLegend extends Geometry2D
             return;
 
         // title
-        fm = gr.getFontMetrics(titleFont); 
+        fm = gr.getFontMetrics(titleFont);
         int xOff = 0, yOff = 0;
         switch (params.getPosition()) {
         case SOUTH:
@@ -381,9 +389,9 @@ public class ColormapLegend extends Geometry2D
             gr.setFont(titleFont);
             gr.drawString(title, x, y - (int)(1.05 * titleFontSize));
             break;
-        case EAST: 
+        case EAST:
             int maxLabelWidth = 0;
-            for (float t = range.getLow(); t <= up; t += range.getStep()) { 
+            for (float t = range.getLow(); t <= up; t += range.getStep()) {
                 String s = (intf.format(t));
                 if (fm.stringWidth(s) > maxLabelWidth)
                     maxLabelWidth = fm.stringWidth(s);

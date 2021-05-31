@@ -269,7 +269,6 @@ public class Isolines extends OutFieldVisualizationModule
         }
     }
 
-
     private void setRange(float a, float b, float[] q, int[] l, float min, float scale, float weight)
     {
         int low, up;
@@ -337,7 +336,6 @@ public class Isolines extends OutFieldVisualizationModule
             thrQuality[i] = quality[(int)(.5f + d * (isoVals[i] - low))];
         return DataArray.create(thrQuality, 1, "relative_threshold_quality");
     }
-
 
     public void update()
     {
