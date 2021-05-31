@@ -54,7 +54,6 @@ import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel;
 import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.vn.system.main.VisNow;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -84,13 +83,11 @@ public class MultiViewer3D extends ModuleCore
             {
                 frame = new VisNowFrame();
                 frame.setTitle("VisNow OrthoViewer3D");
-                frame.setLocation(100, 100);
                 internalFrame = new MultiviewInternalFrame();
                 frame.add(internalFrame);
  
                 ui = new GUI();
                 ui.setViewerModule(MultiViewer3D.this);
-                internalFrame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
                 //            displayPanel = internalFrame.getDisplayPanel();
                 //            controlsPanel = new Display3DControlsPanel(displayPanel);
                 //            ui.setControlsPanel(controlsPanel);
@@ -98,7 +95,7 @@ public class MultiViewer3D extends ModuleCore
                 //            displayPanel.setControlsPanel(controlsPanel);
                 internalFrame.setVisible(true);
                 
-                frame.setSize(internalFrame.getSize());
+                frame.setBounds(100, 100, 1200, 800);
                 frame.setVisible(true);
             }
         });

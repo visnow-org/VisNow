@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.slicing;
 
 import java.util.Arrays;
@@ -69,7 +69,7 @@ import org.visnow.vn.lib.utils.probeInterfaces.Probe;
  * for Mathematical and Computational Modelling)
  */
 public class BasicPlanarSlice  extends Probe {
-    
+
     protected boolean fastMode = false;
     protected Field inField = null;
     protected RegularField regularInField = null;
@@ -81,31 +81,31 @@ public class BasicPlanarSlice  extends Probe {
     protected boolean regularInFieldHasCoords = true;
     protected IrregularField sliceAreaField = null;
     protected float time = 0;
-    
+
     protected FloatLargeArray coords;
-    
+
     protected InteractiveGlyph       glyph       = new InteractiveGlyph(PLANE, false);
     protected InteractiveGlyphParams glyphParams = glyph.getParams();
     protected InteractiveGlyphGUI    glyphGUI    = glyph.getComputeUI();
     protected GlyphGeometryParams    glyphGeometryParams;
-    
-    protected float[]                center = {0,0,0}; 
+
+    protected float[]                center = {0,0,0};
     protected float[]                coeffs = {0,0,0};
     protected float[]                u = {0,0,0};
     protected float[]                v = {0,0,0};
-    
+
     protected IrregularField  sliceField;
-    
+
     protected float[] centerShiftBounds = new float[] {-1, 1};
-    
+
     protected PresentationParams presentationParams = new PresentationParams();
     protected IrregularFieldGeometry sliceGeometry;
-    
+
     protected OpenBranchGroup probeGroup = new OpenBranchGroup();
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
-    
+
     protected RenderingParams renderingParams;
-    
+
     public BasicPlanarSlice(PresentationParams presentationParams)
     {
         glyph.addParameterChangelistener(new ParameterChangeListener()
@@ -123,7 +123,7 @@ public class BasicPlanarSlice  extends Probe {
         glyph.setName("probeGlyph");
         glyph.addGeometry(probeParentGroup);
     }
-    
+
     public BasicPlanarSlice(PresentationParams presentationParams, boolean fastMode)
     {
         this(presentationParams);
@@ -148,15 +148,15 @@ public class BasicPlanarSlice  extends Probe {
         }
         return new float[][] {{umin, umax}, {vmin, vmax}, null};
     }
-        
+
     protected final void updateSlice()
     {
         glyphGeometryParams = glyphParams.getGeometryParams();
         boolean positionChanged = false;
-        for (int i = 0; i < 3; i++) 
+        for (int i = 0; i < 3; i++)
             if (center[i] != glyphGeometryParams.getCenter()[i] ||
                 coeffs[i] != glyphGeometryParams.getW()[i] ||
-                u[i] != glyphGeometryParams.getU()[i] || 
+                u[i] != glyphGeometryParams.getU()[i] ||
                 v[i] != glyphGeometryParams.getV()[i]) {
                  positionChanged = true;
                  break;
@@ -165,13 +165,13 @@ public class BasicPlanarSlice  extends Probe {
         System.arraycopy(glyphGeometryParams.getW(),      0, coeffs, 0, 3);
         System.arraycopy(glyphGeometryParams.getU(),      0, u,      0, 3);
         System.arraycopy(glyphGeometryParams.getV(),      0, v,      0, 3);
-        if (inField instanceof IrregularField) 
-            sliceField = IrregularFieldSplitter.sliceField(irregularInField, 
-                                                           dirComponent(coords.getData(), center, coeffs), 
+        if (inField instanceof IrregularField)
+            sliceField = IrregularFieldSplitter.sliceField(irregularInField,
+                                                           dirComponent(coords.getData(), center, coeffs),
                                                            1, 0, coeffs);
-        else  
-            sliceField = RegularFieldSplitter.sliceField(regularInField,  
-                                                         dirComponent(coords.getData(), center, coeffs), 
+        else
+            sliceField = RegularFieldSplitter.sliceField(regularInField,
+                                                         dirComponent(coords.getData(), center, coeffs),
                                                          1, 0, coeffs);
         if (sliceField == null)
             return;
@@ -201,7 +201,7 @@ public class BasicPlanarSlice  extends Probe {
          updateCurrentProbeGeometry();
          glyph.show();
     }
-    
+
     private class ComputeGeometryData implements Runnable {
 
         int nThreads = 1;
@@ -219,33 +219,33 @@ public class BasicPlanarSlice  extends Probe {
             float[] d = new float[7];
             int off0 = 3 * dims[0];
             int off1 = 3 * dims[1] * dims[0];
-            for (int i = (iThread  * (dims[2] - 1)) / nThreads, p = i * (dims[1] - 1) * (dims[0] - 1); 
-                     i < ((iThread + 1) * (dims[2] - 1)) / nThreads; 
-                     i++) 
-                for (int j = 0; j < dims[1] - 1; j++) 
+            for (int i = (iThread  * (dims[2] - 1)) / nThreads, p = i * (dims[1] - 1) * (dims[0] - 1);
+                     i < ((iThread + 1) * (dims[2] - 1)) / nThreads;
+                     i++)
+                for (int j = 0; j < dims[1] - 1; j++)
                     for (int k = 0; k < dims[0] - 1; k++, p++) {
                         int l = 3 * ((i * dims[1] + j) * dims[0] + k);
                         Arrays.fill(d, 0);
                         try {
                             for (int m = 0; m < 3; m++) {
                             float v = coords.getFloat(l +                   m);
-                            d[0]  += (coords.getFloat(l +               3 + m) - v) * 
+                            d[0]  += (coords.getFloat(l +               3 + m) - v) *
                                      (coords.getFloat(l +               3 + m) - v);
-                            d[1]  += (coords.getFloat(l +        off0 +     m) - v) * 
+                            d[1]  += (coords.getFloat(l +        off0 +     m) - v) *
                                      (coords.getFloat(l +        off0 +     m) - v);
-                            d[2]  += (coords.getFloat(l +        off0 + 3 + m) - v) * 
+                            d[2]  += (coords.getFloat(l +        off0 + 3 + m) - v) *
                                      (coords.getFloat(l +        off0 + 3 + m) - v);
-                            d[3]  += (coords.getFloat(l + off1 +            m) - v) * 
+                            d[3]  += (coords.getFloat(l + off1 +            m) - v) *
                                      (coords.getFloat(l + off1 +            m) - v);
-                            d[4]  += (coords.getFloat(l + off1 +        3 + m) - v) * 
+                            d[4]  += (coords.getFloat(l + off1 +        3 + m) - v) *
                                      (coords.getFloat(l + off1 +        3 + m) - v);
-                            d[5]  += (coords.getFloat(l + off1 + off0 +     m) - v) * 
+                            d[5]  += (coords.getFloat(l + off1 + off0 +     m) - v) *
                                      (coords.getFloat(l + off1 + off0 +     m) - v);
-                            d[6]  += (coords.getFloat(l + off1 + off0 + 3 + m) - v) * 
+                            d[6]  += (coords.getFloat(l + off1 + off0 + 3 + m) - v) *
                                      (coords.getFloat(l + off1 + off0 + 3 + m) - v);
-                            } 
+                            }
                             float r = 0;
-                            for (int m = 0; m < d.length; m++) 
+                            for (int m = 0; m < d.length; m++)
                                 if (r < d[m])
                                     r = d[m];
                             cellRadii[p] = (float) sqrt(r);
@@ -254,18 +254,18 @@ public class BasicPlanarSlice  extends Probe {
                     }
         }
     }
-    
+
 /**
  * computes array of diameters of cells
  * Slicer uses these diameters to test if a cell can be nontrivially sliced
- */    
+ */
     public void computeCellGeometryData() {
         dims = regularInField.getDims();
         if (!regularInFieldHasCoords)
             return;
         coords = regularInField.getCoords(0);
         nCells = 1;
-        for (int i = 0; i < dims.length; i++) 
+        for (int i = 0; i < dims.length; i++)
             nCells *= dims[i] - 1;
         cellRadii = new float[nCells];
         int nThreads = org.visnow.vn.system.main.VisNow.availableProcessors();
@@ -280,30 +280,8 @@ public class BasicPlanarSlice  extends Probe {
             } catch (InterruptedException e) {
             }
     }
-    
-    protected float[] dirComponent(float[] coords, float[] center, float[] direction)
-    {
-        float[] var = new float[coords.length / 3];
-        for (int i = 0; i < var.length; i++) {
-            float v = 0;
-            for (int j = 0; j < 3; j++) 
-                v += direction[j] * (coords[3 * i + j] - center[j]);
-            var[i] = v;
-        }
-        return var;
-    }
-    
-    protected IrregularField clipOneDir(IrregularField sliceField, float[] center, float[] axis, float thr, boolean above, float[] normal)
-    {
-        if (sliceField == null)
-            return null;
-        for (CellSet cellSet : sliceField.getCellSets())
-            cellSet.generateDisplayData(sliceField.getCurrentCoords());
-        FloatLargeArray isoComp = new FloatLargeArray(dirComponent(sliceField.getCurrentCoords().getData(), center, axis));
-        return IrregularFieldSplitter.splitField(sliceField, isoComp, 1,  thr, above, normal);
-    }
-    
-    protected IrregularField clip(IrregularField sliceField) 
+
+    protected IrregularField clip(IrregularField sliceField)
     {
         if (sliceField == null)
             return null;
@@ -312,7 +290,7 @@ public class BasicPlanarSlice  extends Probe {
         tmp =                clipOneDir(tmp,        center, v, glyphGeometryParams.getvRange()[1], false, coeffs);
         return               clipOneDir(tmp,        center, v, glyphGeometryParams.getvRange()[0], true,  coeffs);
     }
-    
+
     @Override
     public void setInData(Field inField, DataMappingParams dataMappingParams)
     {
@@ -340,23 +318,23 @@ public class BasicPlanarSlice  extends Probe {
         }
         glyph.setField(inField);
         glyph.getParams().setAxis(0);
-        for (int i = 0; i < 3; i++) 
+        for (int i = 0; i < 3; i++)
             center[i] = coeffs[i] = u[i] = v[i] = 0;
         updateSlice();
     }
-    
+
     @Override
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
     }
-    
+
     public void setTime(float time)
     {
         this.time = time;
         sliceAreaField.setCurrentTime(time);
         sliceGeometry.updateColors();
     }
-    
+
     private void updateCurrentProbeGeometry()
     {
         if (sliceAreaField == null)
@@ -381,7 +359,7 @@ public class BasicPlanarSlice  extends Probe {
     {
         return sliceAreaField;
     }
-    
+
     public float[] getCoeffs()
     {
         return glyphGeometryParams.getW();
@@ -392,7 +370,7 @@ public class BasicPlanarSlice  extends Probe {
     {
         return glyphGeometryParams.getCenter();
     }
-    
+
     @Override
     public float[] getPlaneX()
     {
@@ -404,19 +382,19 @@ public class BasicPlanarSlice  extends Probe {
     {
         return glyphGeometryParams.getV();
     }
-    
+
     @Override
     public float getRX()
     {
         return  .5f * (glyphGeometryParams.getuRange()[1] - glyphGeometryParams.getuRange()[0]);
     }
-    
+
     @Override
     public float getRY()
     {
         return .5f * (glyphGeometryParams.getvRange()[1] - glyphGeometryParams.getvRange()[0]);
     }
-    
+
     public float[] getCenterShiftBounds()
     {
         return centerShiftBounds;
@@ -437,5 +415,5 @@ public class BasicPlanarSlice  extends Probe {
     {
         return probeParentGroup;
     }
-    
+
 }

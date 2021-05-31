@@ -144,8 +144,8 @@ public class WriteContainer
     {
         try {
             int maxCmpNameLen = 0;
-            int maxUnitLen = 0;
-            int maxVectorDesLen = 0;
+            int maxUnitLen = 1;
+            int maxVectorDesLen = 1;
             for (DataArray da: container.getComponents())
                 if (da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING) {
                     if (da.getName().length() > maxCmpNameLen)
@@ -167,7 +167,6 @@ public class WriteContainer
                     if (vDesLen > maxVectorDesLen)
                         maxVectorDesLen = vDesLen;
             }
-            maxUnitLen += 1;
             for (int i = 0; i < container.getNComponents(); i++) {
                 DataArray da = container.getComponent(i);
                 if (da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getType() == DataArrayType.FIELD_DATA_UNKNOWN)
@@ -185,12 +184,12 @@ public class WriteContainer
                         headerWriter.printf(Locale.US, "%" + maxVectorDesLen  + "s,", "vector " + da.getVectorLength());
                 }
                 else
-                    headerWriter.printf(Locale.US, " %" + (maxVectorDesLen + 1) + "s", " ");
-                if (maxUnitLen > 0) { // nontrivial units present
+                    headerWriter.printf(Locale.US, " %" + (maxVectorDesLen) + "s", "");
+                if (maxUnitLen > 1) { // nontrivial units present
                     if (da.getUnit() != null && !da.getUnit().isEmpty() && !da.getUnit().equals("1"))
                         headerWriter.printf(Locale.US, " unit %" + maxUnitLen + "s, ", da.getUnit());
                     else
-                        headerWriter.printf(Locale.US, "%" + (maxUnitLen + 7) + "s ", " ");
+                        headerWriter.printf(Locale.US, "%" + (maxUnitLen + 7) + "s ", "");
                 }
                 double v = Math.abs(da.getPreferredMinValue());
                 String fMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
@@ -372,12 +371,12 @@ public class WriteContainer
                         da.getType() == DataArrayType.FIELD_DATA_UNKNOWN ||
                         !da.isTimestep(t))
                         continue;
-                    newSeries.addItem(da.getName().replace(' ', '_').replace('.', '_'));
+                    newSeries.addItem(prefix + da.getName().replace(' ', '_').replace('.', '_'));
                     strlens.add((int)da.getMaxValue() + 2);
                     dataArrs.add(da.getRawArray(t));
                     dataTypes.add(da.getType());
                     dataVlens.add(da.getVectorLength());
-                    contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
+                    contentWriter.print(da.getName().replace(' ', '_').replace('.', '_') + "\t");
                 }
                 if (currentSeries == null)
                     currentSeries = newSeries;
