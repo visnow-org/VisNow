@@ -303,8 +303,8 @@ public class PointFieldRenderingParams
         for (int i = 0, k = 0; i < sizes.length; i++)
             if (sizes[i] > 0) {
                 subsetSizes[k] = sizes[i];
-                if (i < sNames.length)
-                    subsetNames[k] = sNames[i];
+                if (k < sNames.length)
+                    subsetNames[k] = sNames[k];
                 else
                     subsetNames[k] = "subset" + i;
                 reverseIndices[i] = k;
