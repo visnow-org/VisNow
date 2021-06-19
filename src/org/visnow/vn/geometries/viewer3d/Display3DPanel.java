@@ -276,6 +276,8 @@ public class Display3DPanel
     protected ArrayList<Title> titles = null;
     protected RenderingParams objectDisplayParams = new RenderingParams(this);
 
+    protected boolean standardCenterPosition = true;
+
     protected GeometryObject rootObject = new GeometryObject("root_object")
     {
         @Override
@@ -298,17 +300,17 @@ public class Display3DPanel
                     rootDim = rootExtents[1][i] - rootExtents[0][i];
                 }
             }
-            if (rootDim == 0) {
+            if (rootDim == 0)
                 rootDim = 1;
+            if (standardCenterPosition) {
+                sceneCenter = new Vector3d(-(rootExtents[1][0] + rootExtents[0][0]) / 2.0,
+                                           -(rootExtents[1][1] + rootExtents[0][1]) / 2.0,
+                                           -(rootExtents[1][2] + rootExtents[0][2]) / 2.0);
+
+                Transform3D tr = new Transform3D();
+                tr.setTranslation(sceneCenter);
+                objTranslate.setTransform(tr);
             }
-            sceneCenter = new Vector3d(-(rootExtents[1][0] + rootExtents[0][0]) / 2.0,
-                                       -(rootExtents[1][1] + rootExtents[0][1]) / 2.0,
-                                       -(rootExtents[1][2] + rootExtents[0][2]) / 2.0);
-
-            Transform3D tr = new Transform3D();
-            tr.setTranslation(sceneCenter);
-            objTranslate.setTransform(tr);
-
             Display3DPanel.this.setScale(1.2 / rootDim);
             controlsPanel.setExtents(rootExtents);
         }
@@ -513,6 +515,7 @@ public class Display3DPanel
                         sceneCenter = new Vector3d(-(rootExtents[1][0] + rootExtents[0][0]) / 2.0,
                                                    -(rootExtents[1][1] + rootExtents[0][1]) / 2.0,
                                                    -(rootExtents[1][2] + rootExtents[0][2]) / 2.0);
+                        standardCenterPosition = true;
                     }
                     reset();
                 }
@@ -734,6 +737,7 @@ public class Display3DPanel
                     Transform3D tr = new Transform3D();
                     tr.setTranslation(sceneCenter);
                     objTranslate.setTransform(tr);
+                    standardCenterPosition = false;
                 }
             }
         });
