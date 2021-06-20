@@ -150,6 +150,16 @@ public abstract class FieldWriter
 
     protected void writeExtents()
     {
+        float[][] ext     = inField.getExtents();
+        float[][] prefExt = inField.getPreferredExtents();
+        float[][] physExt = inField.getPhysicalExtents();
+        boolean trivialExtents = true;
+        for (int i = 0; i < ext.length; i++)
+            for (int j = 0; j < ext[0].length; j++)
+                if (ext[i][j] != prefExt[i][j] || ext[i][j] != physExt[i][j])
+                    trivialExtents = false;
+        if (trivialExtents)
+            return;
         String[] labels = inField.getAxesNames();
         int maxLabelLength = 0;
         for (int i = 0; i < labels.length; i++)
