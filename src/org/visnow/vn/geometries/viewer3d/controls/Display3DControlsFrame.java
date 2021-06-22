@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.controls;
 
 import javax.swing.ImageIcon;
@@ -80,11 +80,11 @@ public class Display3DControlsFrame extends javax.swing.JFrame
         setTitle("Viewer3D controls");
         setAlwaysOnTop(true);
         setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());
-        setMaximumSize(new java.awt.Dimension(260, 540));
-        setMinimumSize(new java.awt.Dimension(260, 540));
+        setLocationByPlatform(true);
+        setMaximumSize(new java.awt.Dimension(260, 600));
+        setMinimumSize(new java.awt.Dimension(260, 600));
         setName("Viewer3D controls"); // NOI18N
-        setPreferredSize(new java.awt.Dimension(260, 540));
-        setResizable(false);
+        setPreferredSize(new java.awt.Dimension(260, 600));
         addWindowListener(new java.awt.event.WindowAdapter()
         {
             public void windowClosing(java.awt.event.WindowEvent evt)

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,10 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d;
 
 import java.awt.Color;
+import java.awt.Frame;
 import java.io.File;
 import javax.swing.JColorChooser;
 import javax.swing.JFileChooser;
@@ -62,6 +63,7 @@ public class Display3DInternalFrame extends JInternalFrame
     private static final org.apache.log4j.Logger log = org.apache.log4j.Logger.getLogger(Display3DInternalFrame.class);
     protected Display3DPanel displayPanel = new Display3DPanel();
     protected JFileChooser chooser = new JFileChooser();
+    protected CheatSheet cheatSheet;
 
     /**
      * Creates new form Display3DFrame
@@ -74,11 +76,12 @@ public class Display3DInternalFrame extends JInternalFrame
 //        log.debug("init frame");
         initComponents();
         ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
-        setBorder(null); 
+        setBorder(null);
 //        log.debug("adding displayPanel");
         getContentPane().add(displayPanel, java.awt.BorderLayout.CENTER);
         stereoItem.setEnabled(displayPanel.getStereoAvailable());
-        
+        cheatSheet = displayPanel.getCheatSheet();
+
     }
 
     /**
@@ -106,6 +109,8 @@ public class Display3DInternalFrame extends JInternalFrame
         viewLockInfo = new javax.swing.JMenu();
         lockMenuItem = new javax.swing.JMenuItem();
         unlockMenuItem = new javax.swing.JMenuItem();
+        helpMenu = new javax.swing.JMenu();
+        mouseActionsHelp = new javax.swing.JMenuItem();
 
         setFrameIcon(null);
 
@@ -206,6 +211,21 @@ public class Display3DInternalFrame extends JInternalFrame
 
         jMenuBar1.add(viewLockInfo);
 
+        helpMenu.setText("help");
+
+        mouseActionsHelp.setMnemonic('?');
+        mouseActionsHelp.setText("mouse actions");
+        mouseActionsHelp.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                mouseActionsHelpActionPerformed(evt);
+            }
+        });
+        helpMenu.add(mouseActionsHelp);
+
+        jMenuBar1.add(helpMenu);
+
         setJMenuBar(jMenuBar1);
 
         pack();
@@ -270,6 +290,13 @@ public class Display3DInternalFrame extends JInternalFrame
         displayPanel.setLockView(locked);
     }//GEN-LAST:event_unlockMenuItemActionPerformed
 
+    private void mouseActionsHelpActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_mouseActionsHelpActionPerformed
+    {//GEN-HEADEREND:event_mouseActionsHelpActionPerformed
+        cheatSheet.setBounds(getX() + getWidth(), getY(), 900, 800);
+        cheatSheet.setVisible(true);
+        cheatSheet.setExtendedState(Frame.NORMAL);
+    }//GEN-LAST:event_mouseActionsHelpActionPerformed
+
     boolean locked = false;
 
     public void setLockInfo(boolean locked)
@@ -301,11 +328,13 @@ public class Display3DInternalFrame extends JInternalFrame
     private javax.swing.JMenuItem bgrItem;
     private javax.swing.JMenuItem cameraItem;
     private javax.swing.JMenuItem ctrlsItem;
+    private javax.swing.JMenu helpMenu;
     private javax.swing.JMenu jMenu1;
     private javax.swing.JMenu jMenu2;
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JMenuItem lightItem;
     private javax.swing.JMenuItem lockMenuItem;
+    private javax.swing.JMenuItem mouseActionsHelp;
     private javax.swing.JMenuItem objItem;
     private javax.swing.JMenuItem resetItem;
     private javax.swing.JMenuItem saveAsItem;

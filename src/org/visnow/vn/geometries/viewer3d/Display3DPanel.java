@@ -273,6 +273,8 @@ public class Display3DPanel
     private JFrame transientControlsFrame = null;
     protected Display3DControlsPanel controlsPanel = null;
 
+    protected CheatSheet cheatSheet = new CheatSheet();
+
     protected ArrayList<Title> titles = null;
     protected RenderingParams objectDisplayParams = new RenderingParams(this);
 
@@ -511,13 +513,10 @@ public class Display3DPanel
                     }
                 }
                 if (evt.getButton() == MouseEvent.BUTTON2) {
-                    if (evt.getModifiers() == 10) {      // ctrl-alt-click
-                        sceneCenter = new Vector3d(-(rootExtents[1][0] + rootExtents[0][0]) / 2.0,
-                                                   -(rootExtents[1][1] + rootExtents[0][1]) / 2.0,
-                                                   -(rootExtents[1][2] + rootExtents[0][2]) / 2.0);
-                        standardCenterPosition = true;
-                    }
-                    reset();
+                    if (evt.getModifiers() == 10)
+                        fullReset();
+                    else
+                        reset();
                 }
             }
 
@@ -1064,6 +1063,17 @@ public class Display3DPanel
         case 'm':
             moveCurrentObject();
             break;
+        case KeyEvent.VK_BACK_SPACE:
+            if ((evt.getModifiersEx() & MouseEvent.ALT_DOWN_MASK) != 0)
+                fullReset();
+            else
+                reset();
+            break;
+        case '?':
+            cheatSheet.setBounds(getX() + getWidth(), getY(), 900, 800);
+            cheatSheet.setVisible(true);
+            cheatSheet.setExtendedState(Frame.NORMAL);
+            break;
         default:
             break;
         }
@@ -1199,7 +1209,10 @@ public class Display3DPanel
         } else {
             switch (evt.getKeyCode()) {
             case KeyEvent.VK_NUMPAD5:
-                reset();
+                if ((evt.getModifiersEx() & MouseEvent.ALT_DOWN_MASK) != 0)
+                    fullReset();
+                else
+                    reset();
                 break;
             case KeyEvent.VK_DOWN:
             case KeyEvent.VK_KP_DOWN:
@@ -1449,6 +1462,28 @@ public class Display3DPanel
         mouseScale = 1.;
         objRotate.setTransform(new Transform3D());
         Transform3D tr = new Transform3D();
+        tr.setTranslation(sceneCenter);
+        objTranslate.setTransform(tr);
+        tempTransform = new Transform3D(new Matrix3d(1., 0., 0.,
+                                                     0., 1., 0.,
+                                                     0., 0., 1.),
+                                        //sceneCenter,
+                                        new Vector3d(0.0, 0.0, 0.0),
+                                        externScale * mouseScale);
+        objScale.setTransform(tempTransform);
+        universe.getViewingPlatform().getViewPlatformTransform().setTransform(initialCameraTransform);
+    }
+
+    public void fullReset()
+    {
+        if (lockView) {
+            return;
+        }
+        mouseScale = 1.;
+        objRotate.setTransform(new Transform3D());
+        Transform3D tr = new Transform3D();
+        standardCenterPosition = true;
+        updateExtents();
         tr.setTranslation(sceneCenter);
         objTranslate.setTransform(tr);
         tempTransform = new Transform3D(new Matrix3d(1., 0., 0.,
@@ -1814,12 +1849,13 @@ public class Display3DPanel
     public boolean removeChild(GeometryObject child)
     {
         synchronized (this) {
-
             boolean success = rootObject.removeChild(child);
             if (success) {
                 child.setCurrentViewer(null);
                 child.setParentGeom(null);
             }
+//            if (rootObject.getChildren().isEmpty())
+//                standardCenterPosition = true;
             return success;
         }
     }
@@ -1839,7 +1875,7 @@ public class Display3DPanel
             child.setParentGeom(null);
         }
         rootObject.clearAllGeometry();
-
+        standardCenterPosition = true;
         addChild(pickObject.getOutObject());
     }
 
@@ -2573,6 +2609,11 @@ public class Display3DPanel
     public Display3DControlsPanel getControlsPanel()
     {
         return controlsPanel;
+    }
+
+    public CheatSheet getCheatSheet()
+    {
+        return cheatSheet;
     }
 
     @Override
