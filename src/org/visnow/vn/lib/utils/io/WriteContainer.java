@@ -171,37 +171,50 @@ public class WriteContainer
                 DataArray da = container.getComponent(i);
                 if (da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getType() == DataArrayType.FIELD_DATA_UNKNOWN)
                     continue;
-                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s,",
+                headerWriter.printf(Locale.US, "component %" + maxCmpNameLen + "s %7s",
                                     da.getName().replace(' ', '_').replace('.', '_'), (da.getType().toString()));
                 if (da.getVectorLength() > 1) {
                     if (da.getMatrixDims()[0] != da.getVectorLength()) {
-                        headerWriter.print(" array " + da.getMatrixDims()[0]);
+                        headerWriter.print(", array " + da.getMatrixDims()[0]);
                         if (da.isSymmetric())
-                            headerWriter.printf(Locale.US, " %" + (maxVectorDesLen - 9) + "s,", "sym");
+                            headerWriter.printf(Locale.US, " %" + (maxVectorDesLen - 9) + "s", "sym");
                         else
-                            headerWriter.printf(Locale.US, " " + da.getMatrixDims()[1] + " %" + (maxVectorDesLen - 7) + "s,", "");
+                            headerWriter.printf(Locale.US, " " + da.getMatrixDims()[1] + " %" + (maxVectorDesLen - 7) + "s", "");
                     } else
-                        headerWriter.printf(Locale.US, "%" + maxVectorDesLen  + "s,", "vector " + da.getVectorLength());
+                        headerWriter.printf(Locale.US, ",%" + maxVectorDesLen  + "s", "vector " + da.getVectorLength());
                 }
                 else
                     headerWriter.printf(Locale.US, " %" + (maxVectorDesLen) + "s", "");
                 if (maxUnitLen > 1) { // nontrivial units present
                     if (da.getUnit() != null && !da.getUnit().isEmpty() && !da.getUnit().equals("1"))
-                        headerWriter.printf(Locale.US, " unit %" + maxUnitLen + "s, ", da.getUnit());
+                        headerWriter.printf(Locale.US, ", unit %" + maxUnitLen + "s ", da.getUnit());
                     else
                         headerWriter.printf(Locale.US, "%" + (maxUnitLen + 7) + "s ", "");
                 }
-                double v = Math.abs(da.getPreferredMinValue());
-                String fMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
-                v = Math.abs(da.getPreferredMaxValue());
-                String fMax = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
-                v = Math.abs(da.getPreferredPhysMinValue());
-                String fpMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
-                v = Math.abs(da.getPreferredPhysMaxValue());
-                String fpMax = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
-                headerWriter.printf(Locale.US, "min " + fMin + ", max " + fMax + ", phys_min " + fpMin + ", phys_max " + fpMax,
-                                     da.getPreferredMinValue(),     da.getPreferredMaxValue(),
-                                     da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
+                boolean canSkipExtents;
+                if (!da.getType().isNumericType())
+                    canSkipExtents = true;
+                else if (da.getVectorLength() != 1)
+                    canSkipExtents = da.getPreferredMinValue() == da.getPreferredPhysMinValue() &&
+                                     da.getPreferredMaxValue() == da.getPreferredPhysMaxValue();
+                else
+                    canSkipExtents = da.getMinValue() == da.getPreferredMinValue() &&
+                                     da.getMinValue() == da.getPreferredPhysMinValue() &&
+                                     da.getMaxValue() == da.getPreferredMaxValue() &&
+                                     da.getMaxValue() == da.getPreferredPhysMaxValue();
+               if (!canSkipExtents) {
+                    double v = Math.abs(da.getPreferredMinValue());
+                    String fMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
+                    v = Math.abs(da.getPreferredMaxValue());
+                    String fMax = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
+                    v = Math.abs(da.getPreferredPhysMinValue());
+                    String fpMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
+                    v = Math.abs(da.getPreferredPhysMaxValue());
+                    String fpMax = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
+                    headerWriter.printf(Locale.US, ", min " + fMin + ", max " + fMax + ", phys_min " + fpMin + ", phys_max " + fpMax,
+                                         da.getPreferredMinValue(),     da.getPreferredMaxValue(),
+                                         da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
+                }
                 if (da.getUserData() != null) {
                     headerWriter.print(", user:");
                     String[] udata = da.getUserData();
