@@ -112,7 +112,7 @@ public class ExtendedChart implements DataSeriesChangedListener
         data.initSeriesStrokeMap(FieldViewer1DCore.PLOT_STROKES[0]);
         data.setStats(FieldViewer1DCore.computeStats(data.getDataSet()));
         chartGUI.initGUIComponents(data.getSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels());
-        chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
+        chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
         chartGUI.showChart();
     }
 
@@ -132,7 +132,7 @@ public class ExtendedChart implements DataSeriesChangedListener
                 }
             }
             if (seriesAdded) {
-                chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
+                chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
             }
         }
     }
@@ -146,7 +146,7 @@ public class ExtendedChart implements DataSeriesChangedListener
             String key = data.getDisplayedSeriesName(idx);
             data.addColorToMap(key, c);
             data.addStrokeToMap(key, s);
-            chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
+            chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
         }
     }
 
@@ -156,7 +156,7 @@ public class ExtendedChart implements DataSeriesChangedListener
         if (names != null) {
             data.removeSeriesToDisplay(names);
             chartGUI.paintPlot(data.getSeriesColorMap(), data.getSeriesStrokeMap());
-            chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
+            chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
         }
     }
 
@@ -165,7 +165,7 @@ public class ExtendedChart implements DataSeriesChangedListener
         Color c = chartGUI.getSeriesColor(cEditor);
         chartGUI.setSeriesColor(chartGUI.getSelectedRow(), c);
         data.addColorToMap(chartGUI.getSelectedSeriesName(), c);
-        chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
+        chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
     }
 
     private void updateSeriesStroke(StrokeEditor sEditor)
@@ -173,7 +173,7 @@ public class ExtendedChart implements DataSeriesChangedListener
         Stroke s = chartGUI.getSeriesStroke(sEditor);
         chartGUI.setSeriesStroke(chartGUI.getSelectedRow(), s);
         data.addStrokeToMap(chartGUI.getSelectedSeriesName(), s);
-        chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
+        chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
     }
 
     @Override
