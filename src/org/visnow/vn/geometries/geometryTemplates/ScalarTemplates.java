@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.geometryTemplates;
 
+import java.util.Arrays;
 import static org.apache.commons.math3.util.FastMath.*;
 
 /**
@@ -53,138 +54,66 @@ public class ScalarTemplates
     //add new glyphs here
     public static class DiamondTemplate extends Glyph
     {
-
-        /**
-         * Creates a new instance of DiamondTemplate
-         */
         public DiamondTemplate(Integer lod)
         {
+            name = "diamond";
+            type = LINE_STRIPS;
+            refinable = false;
             nstrips = 1;
             nverts = 6;
             ninds = 13;
-
             strips = new int[]{13};
-
-            float[] v = {1, 0, 0,
-                         -1, 0, 0,
-                         0, 1, 0,
-                         0, -1, 0,
-                         0, 0, 1,
-                         0, 0, -1};
-            verts = v;
-            normals = new float[18];
-            int[] pInd = {0, 2, 1, 3, 0, 4, 2, 5, 3, 4, 1, 5, 0};
-            pntsIndex = pInd;
+            verts = new float[] {1, 0, 0, -1,  0,  0,
+                                 0, 1, 0,  0, -1,  0,
+                                 0, 0, 1,  0,  0, -1};
+            pntsIndex = new int[] {0, 2, 1, 3, 0, 4, 2, 5, 3, 4, 1, 5, 0};
             clrsIndex = new int[ninds];
             for (int i = 0; i < clrsIndex.length; i++)
                 clrsIndex[i] = 0;
-        }
-
-        public String getName()
-        {
-            return "diamond";
-        }
-
-        public int getType()
-        {
-            return LINE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return false;
         }
     }
 
     public static class BoxTemplate extends Glyph
     {
-
-        /**
-         * Creates a new instance of DiamondTemplate
-         */
         public BoxTemplate(Integer lod)
         {
+            name = "box";
+            type = LINE_STRIPS;
+            refinable = false;
             nstrips = 12;
             nverts = 8;
             ninds = 24;
-
-            strips = new int[]{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
-
-            float[] v = {-1, -1, -1,
-                         1, -1, -1,
-                         -1, 1, -1,
-                         1, 1, -1,
-                         -1, -1, 1,
-                         1, -1, 1,
-                         -1, 1, 1,
-                         1, 1, 1};
-            verts = v;
-            normals = new float[24];
+            strips = new int[] {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+            verts = new float[] {-1, -1, -1, 1, -1, -1, -1, 1, -1, 1, 1, -1,
+                                 -1, -1,  1, 1, -1,  1, -1, 1,  1, 1, 1,  1};
             int[] pInd = {0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7};
             pntsIndex = pInd;
             clrsIndex = new int[ninds];
             for (int i = 0; i < clrsIndex.length; i++)
                 clrsIndex[i] = 0;
         }
-
-        public String getName()
-        {
-            return "box";
-        }
-
-        public int getType()
-        {
-            return LINE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return false;
-        }
     }
 
     public static class SnowFlakeTemplate extends Glyph
     {
-
-        /**
-         * Creates a new instance of DiamondTemplate
-         */
         public SnowFlakeTemplate(Integer lod)
         {
+            name = "snowflake";
+            type = LINE_STRIPS;
+            refinable = false;
             nstrips = 3;
             nverts = 6;
             ninds = 6;
-
             strips = new int[]{2, 2, 2};
 
-            float[] v = {1, 0, 0,
-                         -1, 0, 0,
-                         .5f, .81f, 0,
-                         -.5f, -.81f, 0,
-                         -.5f, .81f, 0,
-                         .5f, -.81f, 0};
-            verts = v;
-            normals = new float[18];
+            verts = new float[] {1,   0,     0, -1,   0,     0,
+                                  .5f, .81f, 0, -.5f, -.81f, 0,
+                                 -.5f, .81f, 0,  .5f, -.81f, 0};
             int[] pInd = {0, 1, 2, 3, 4, 5};
             pntsIndex = pInd;
             clrsIndex = new int[ninds];
             for (int i = 0; i < clrsIndex.length; i++)
                 clrsIndex[i] = 0;
-        }
-
-        public String getName()
-        {
-            return "snowflake";
-        }
-
-        public int getType()
-        {
-            return LINE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return false;
         }
     }
 
@@ -196,6 +125,9 @@ public class ScalarTemplates
          */
         public RaindropTemplate(Integer lod)
         {
+            name = "raindrop";
+            type = TRIANGLE_STRIPS;
+            refinable = true;
             nstrips = 1;
             nverts = 10;
             ninds = 10;
@@ -212,31 +144,15 @@ public class ScalarTemplates
             pntsIndex = new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
             clrsIndex = new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
         }
-
-        public String getName()
-        {
-            return "raindrop";
-        }
-
-        public int getType()
-        {
-            return TRIANGLE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return false;
-        }
     }
 
     public static class SphereTemplate extends Glyph
     {
-
-        /**
-         * Creates a new instance of SphereTemplate
-         */
         public SphereTemplate(Integer lod)
         {
+            name = "sphere";
+            type = TRIANGLE_STRIPS;
+            refinable = true;
             nstrips = 4 * (lod - 1);
             nverts = 4 * lod * lod;
             ninds = 8 * (lod - 1) * lod;
@@ -297,14 +213,14 @@ public class ScalarTemplates
             }
 
             for (i = 0; i < k; i++) {
-                verts[3 * (i + k)] = verts[3 * i];
-                verts[3 * (i + k) + 1] = -verts[3 * i + 2];
-                verts[3 * (i + k) + 2] = verts[3 * i + 1];
-                verts[3 * (i + 2 * k)] = verts[3 * i];
+                verts[3 * (i + k)] =          verts[3 * i];
+                verts[3 * (i + k) + 1] =     -verts[3 * i + 2];
+                verts[3 * (i + k) + 2] =      verts[3 * i + 1];
+                verts[3 * (i + 2 * k)] =      verts[3 * i];
                 verts[3 * (i + 2 * k) + 1] = -verts[3 * i + 1];
                 verts[3 * (i + 2 * k) + 2] = -verts[3 * i + 2];
-                verts[3 * (i + 3 * k)] = verts[3 * i];
-                verts[3 * (i + 3 * k) + 1] = verts[3 * i + 2];
+                verts[3 * (i + 3 * k)] =      verts[3 * i];
+                verts[3 * (i + 3 * k) + 1] =  verts[3 * i + 2];
                 verts[3 * (i + 3 * k) + 2] = -verts[3 * i + 1];
             }
             for (i = 0; i < 3 * nverts; i++)
@@ -334,22 +250,91 @@ public class ScalarTemplates
         {
             this(3);
         }
+    }
 
-        public String getName()
+    public static class StarTemplate extends Glyph
+    {
+        static float[] p0 = new float[]{0, 0, 1};
+        static float[] p1 = new float[]{1, 0, 0};
+        static float[] p2 = new float[]{0, 1, 0};
+
+        static float[] q0 = new float[]{0, 1, 0};
+        static float[] q1 = new float[]{0, 0, 1};
+        static float[] q2 = new float[]{-1, 0, 0};
+        /**
+         * Creates a new instance of StarTemplate
+         * @param lod level of detail
+         */
+        public StarTemplate(Integer lod)
         {
-            return "sphere";
+            name = "star";
+            type = LINE_STRIPS;
+            refinable = true;
+            nstrips = 2 * lod * lod;
+            nverts  =  ninds  = 4 * lod * lod;
+            strips  = new int[nstrips];
+            verts =     new float[3*nverts];
+            pntsIndex = new int[ninds];
+            clrsIndex = new int[ninds];
+
+            int k = 0;
+            for (int i = 0; i < lod; i++) {
+                for (int j = 0; j < lod - i; j++) {
+                    float t0 = (float) i / (lod - 1);
+                    float t2 = lod - i - 1 > 0 ?
+                               (1.f - t0) * (float) j / (lod - i - 1):
+                                0.f;
+                    float t1 = 1.f - t0 - t2;
+                    float r = 0.f;
+                    for (int l = 0; l < 3; l++) {
+                        verts[3 * k + l] = t0 * p0[l] + t1 * p1[l] + t2 * p2[l];
+                        r += verts[3 * k + l] * verts[3 * k + l];
+                    }
+                    r = (float) sqrt(r);
+                    for (int l = 0; l < 3; l++)
+                        verts[3 * k + l] /= r;
+                    k += 1;
+                }
+                for (int j = 0; j < i; j++) {
+                    float t0 = (float) (lod - 1 - i) / (lod - 1);
+                    float t2 = (1.f - t0) * (float) (j + 1) / i;
+                    float t1 = 1.f - t0 - t2;
+                    float r = 0.f;
+                    for (int l = 0; l < 3; l++) {
+                        verts[3 * k + l] = t0 * q0[l] + t1 * q1[l] + t2 * q2[l];
+                        r += verts[3 * k + l] * verts[3 * k + l];
+                    }
+                    r = (float) sqrt(r);
+                    for (int l = 0; l < 3; l++)
+                        verts[3 * k + l] /= r;
+                    k += 1;
+                }
+            }
+
+            for (int i = 0; i < k; i++) {
+                verts[3 * (i + k)] =          verts[3 * i];
+                verts[3 * (i + k) + 1] =     -verts[3 * i + 2];
+                verts[3 * (i + k) + 2] =      verts[3 * i + 1];
+            }
+            for (int i = 0; i < 2 * k; i++) {
+                verts[3 * (i + 2 * k)] =     -verts[3 * i];
+                verts[3 * (i + 2 * k) + 1] = -verts[3 * i + 1];
+                verts[3 * (i + 2 * k) + 2] = -verts[3 * i + 2];
+            }
+            Arrays.fill(strips, 2);
+            Arrays.fill(clrsIndex, 0);
+            for (int i = 0; i < nstrips; i++)
+                strips[i] = 2;
+            for (int i = 0; i < 2 * k; i++) {
+                pntsIndex[2 * i] = i;
+                pntsIndex[2 * i + 1] = i + 2 * k;
+            }
         }
 
-        public int getType()
+        public StarTemplate()
         {
-            return TRIANGLE_STRIPS;
+            this(3);
         }
-
-        public boolean isRefinable()
-        {
-            return true;
-        }
-
     }
 
 }

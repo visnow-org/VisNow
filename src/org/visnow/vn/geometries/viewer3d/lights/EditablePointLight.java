@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.lights;
 
 import org.jogamp.java3d.Bounds;
@@ -46,6 +46,7 @@ import org.jogamp.java3d.Light;
 import org.jogamp.java3d.PointLight;
 import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Point3f;
+import org.visnow.vn.geometries.viewer3d.lights.LightIndicator;
 
 /**
  *
@@ -76,18 +77,21 @@ public class EditablePointLight extends EditableLight
         light.setCapability(PointLight.ALLOW_ATTENUATION_WRITE);
         light.setCapability(PointLight.ALLOW_POSITION_WRITE);
         light.setInfluencingBounds(bounds);
+        glyph = new LightIndicator(this);
     }
 
     public void setEnabled(boolean enabled)
     {
         this.enabled = enabled;
         light.setEnable(enabled);
+        glyph.updateLight();
     }
 
     public void setLightColor(Color3f lightCol)
     {
         lightColor = lightCol;
         light.setColor(lightColor);
+        glyph.updateLight();
     }
 
     public void setAttenuation(float constant, float linear, float quadratic)

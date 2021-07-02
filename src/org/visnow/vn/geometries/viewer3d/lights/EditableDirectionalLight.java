@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.lights;
 
 import org.jogamp.java3d.Bounds;
@@ -46,6 +46,7 @@ import org.jogamp.java3d.DirectionalLight;
 import org.jogamp.java3d.Light;
 import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Vector3f;
+import org.visnow.vn.geometries.viewer3d.lights.LightIndicator;
 
 /**
  *
@@ -72,6 +73,7 @@ public class EditableDirectionalLight extends EditableLight
         backLight.setCapability(Light.ALLOW_STATE_WRITE);
         backLight.setCapability(Light.ALLOW_COLOR_WRITE);
         backLight.setCapability(DirectionalLight.ALLOW_DIRECTION_WRITE);
+        glyph = new LightIndicator(this);
         setLightColor(lightCol);
         setLightDirection(lightDir);
         light.setInfluencingBounds(bounds);
@@ -85,6 +87,7 @@ public class EditableDirectionalLight extends EditableLight
         this.biDirectional = biDirectional;
         if (enabled)
             backLight.setEnable(biDirectional);
+        glyph.updateLight();
     }
 
     public final void setEnabled(boolean enabled)
@@ -92,7 +95,7 @@ public class EditableDirectionalLight extends EditableLight
         this.enabled = enabled;
         light.setEnable(enabled);
         backLight.setEnable(biDirectional && enabled);
-
+        glyph.updateLight();
     }
 
     public final void setLightColor(Color3f lightCol)
@@ -100,6 +103,7 @@ public class EditableDirectionalLight extends EditableLight
         lightColor = lightCol;
         light.setColor(lightColor);
         backLight.setColor(lightColor);
+        glyph.updateLight();
     }
 
     public final void setLightDirection(Vector3f lightDir)
@@ -109,6 +113,7 @@ public class EditableDirectionalLight extends EditableLight
         backDirection.scale(-1);
         light.setDirection(lightDirection);
         backLight.setDirection(backDirection);
+        glyph.updateLight();
     }
 
     public DirectionalLight getBackLight()

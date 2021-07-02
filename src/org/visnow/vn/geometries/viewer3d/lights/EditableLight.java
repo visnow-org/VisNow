@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,10 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.lights;
 
 import org.jogamp.vecmath.Color3f;
+import org.visnow.vn.geometries.viewer3d.lights.LightIndicator;
 
 /**
  *
@@ -59,6 +60,7 @@ public class EditableLight
     protected Color3f lightColor = new Color3f(0.5f, 0.5f, 0.5f);
     protected boolean enabled = true;
     protected int type;
+    protected LightIndicator glyph;
 
     public boolean isEnabled()
     {
@@ -73,6 +75,16 @@ public class EditableLight
     public String getLightName()
     {
         return lightName;
+    }
+
+    public int getType()
+    {
+        return type;
+    }
+
+    public LightIndicator getGlyph()
+    {
+        return glyph;
     }
 
 }

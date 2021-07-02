@@ -56,6 +56,7 @@ import javax.swing.DefaultListModel;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JInternalFrame;
+import javax.swing.JTabbedPane;
 import javax.swing.JTree;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -74,7 +75,6 @@ import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.MovieFrame;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.visnow.vn.geometries.viewer3d.UnitVect;
 
 /**
  *
@@ -169,6 +169,15 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         } else {
             j3dTree.setModel(new J3DTreeModel(display3DPanel, j3dTree));
         }
+        editorsPane.addChangeListener((ChangeEvent changeEvent) -> {
+            JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
+            int index = sourceTabbedPane.getSelectedIndex();
+            if (display3DPanel != null) {
+                boolean showLights = "lights".equals(sourceTabbedPane.getTitleAt(index));
+                display3DPanel.setLightsVisible(showLights);
+                display3DPanel.setShowLights(showLights);
+            }
+        });
     }
 
     /**
@@ -202,7 +211,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         lockViewButton = new javax.swing.JToggleButton();
         fullScreenToggle = new javax.swing.JToggleButton();
         pick3DBox = new javax.swing.JCheckBox();
-        jButton1 = new javax.swing.JButton();
+        fullResetButton = new javax.swing.JButton();
         jPanel9 = new javax.swing.JPanel();
         fovSlider = new javax.swing.JSlider();
         fogRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
@@ -283,13 +292,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         editorsPane.setMinimumSize(new java.awt.Dimension(220, 520));
         editorsPane.setName("editorsPane"); // NOI18N
         editorsPane.setPreferredSize(new java.awt.Dimension(240, 520));
-        editorsPane.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                editorsPaneStateChanged(evt);
-            }
-        });
 
         appearanceControlPanel.setName("appearanceControlPanel"); // NOI18N
         appearanceControlPanel.setLayout(new java.awt.GridBagLayout());
@@ -544,21 +546,21 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel7.add(pick3DBox, gridBagConstraints);
 
-        jButton1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        jButton1.setText("full reset");
-        jButton1.setName("jButton1"); // NOI18N
-        jButton1.addActionListener(new java.awt.event.ActionListener()
+        fullResetButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
+        fullResetButton.setText("full reset");
+        fullResetButton.setName("fullResetButton"); // NOI18N
+        fullResetButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                jButton1ActionPerformed(evt);
+                fullResetButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel7.add(jButton1, gridBagConstraints);
+        jPanel7.add(fullResetButton, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -901,7 +903,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         jPanel13.setName("jPanel13"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
@@ -1765,12 +1767,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         updateBackground();
     }//GEN-LAST:event_backgroundColorEditor2StateChanged
 
-    private void editorsPaneStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_editorsPaneStateChanged
-    {//GEN-HEADEREND:event_editorsPaneStateChanged
-        if (!lightEditorPanel.isVisible())
-            releaseLightEdit();
-    }//GEN-LAST:event_editorsPaneStateChanged
-
     private void resetRotationButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetRotationButtonActionPerformed
     {//GEN-HEADEREND:event_resetRotationButtonActionPerformed
         xyRotSlider.setValX(0.);
@@ -1870,11 +1866,11 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             display3DPanel.createTrajectorie(isTrajectoryClosedCheckbox.isSelected(), knotsNumberSlider.getVal());
     }//GEN-LAST:event_createCameraTrajectorieButtonActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton1ActionPerformed
-    {//GEN-HEADEREND:event_jButton1ActionPerformed
+    private void fullResetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_fullResetButtonActionPerformed
+    {//GEN-HEADEREND:event_fullResetButtonActionPerformed
         if (display3DPanel != null)
             display3DPanel.fullReset();
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_fullResetButtonActionPerformed
 
     /**
      * updates the display of the key frames list
@@ -1977,6 +1973,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JTabbedPane editorsPane;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider fogRangeSlider;
     private javax.swing.JSlider fovSlider;
+    private javax.swing.JButton fullResetButton;
     private javax.swing.JToggleButton fullScreenToggle;
     private javax.swing.JButton grabFrameButton;
     private javax.swing.JLabel heightLabel;
@@ -1985,7 +1982,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JCheckBox isTrajectoryClosedCheckbox;
     private javax.swing.JPanel j3dDebugPanel;
     private javax.swing.JTree j3dTree;
-    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
