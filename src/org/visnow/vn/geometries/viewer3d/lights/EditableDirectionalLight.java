@@ -56,13 +56,13 @@ import org.visnow.vn.geometries.viewer3d.lights.LightIndicator;
 public class EditableDirectionalLight extends EditableLight
 {
 
-    protected Vector3f lightDirection = new Vector3f(1.f, 0.8f, -.5f);
-    protected Vector3f backDirection = new Vector3f(-1.f, -0.8f, .5f);
-    protected DirectionalLight light = new DirectionalLight(lightColor, lightDirection);
+    protected Vector3f lightDirection =    new Vector3f(0, 0, -1);
+    protected Vector3f backDirection =     new Vector3f(0, 0, 1);
+    protected DirectionalLight light =     new DirectionalLight(lightColor, lightDirection);
     protected DirectionalLight backLight = new DirectionalLight(lightColor, backDirection);
     protected boolean biDirectional = false;
 
-    public EditableDirectionalLight(Color3f lightCol, Vector3f lightDir, Bounds bounds,
+    public EditableDirectionalLight(Color3f lightCol, Bounds bounds,
                                     String name, boolean enabled, boolean biDirectional)
     {
         type = DIRECTIONAL;
@@ -75,7 +75,6 @@ public class EditableDirectionalLight extends EditableLight
         backLight.setCapability(DirectionalLight.ALLOW_DIRECTION_WRITE);
         glyph = new LightIndicator(this);
         setLightColor(lightCol);
-        setLightDirection(lightDir);
         light.setInfluencingBounds(bounds);
         backLight.setInfluencingBounds(bounds);
         setEnabled(enabled);
@@ -87,7 +86,7 @@ public class EditableDirectionalLight extends EditableLight
         this.biDirectional = biDirectional;
         if (enabled)
             backLight.setEnable(biDirectional);
-        glyph.updateLight();
+        glyph.setLight();
     }
 
     public final void setEnabled(boolean enabled)
@@ -113,7 +112,6 @@ public class EditableDirectionalLight extends EditableLight
         backDirection.scale(-1);
         light.setDirection(lightDirection);
         backLight.setDirection(backDirection);
-        glyph.updateLight();
     }
 
     public DirectionalLight getBackLight()

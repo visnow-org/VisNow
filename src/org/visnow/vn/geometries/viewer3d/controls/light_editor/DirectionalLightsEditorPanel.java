@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
@@ -81,7 +81,7 @@ public class DirectionalLightsEditorPanel extends javax.swing.JPanel
         for (int i = 0; i < editors.length; i++)
             if (i != iEd)
                 editors[i].unsetDirectionEdit();
-        if (edit) 
+        if (edit)
             panel.moveDirectionalLight(iEd);
         else
             panel.moveScene();

@@ -41,20 +41,21 @@
 
 package org.visnow.vn.geometries.viewer3d.lights;
 
-import java.util.Arrays;
 import org.jogamp.java3d.ColoringAttributes;
 import org.jogamp.java3d.GeometryArray;
-import org.jogamp.java3d.IndexedGeometryStripArray;
 import org.jogamp.java3d.IndexedTriangleStripArray;
+import org.jogamp.java3d.Material;
+import org.jogamp.java3d.PolygonAttributes;
 import org.jogamp.vecmath.Color3f;
-import org.jogamp.vecmath.Point3f;
-import org.jogamp.vecmath.Vector3f;
 import org.visnow.vn.geometries.geometryTemplates.Glyph;
 import org.visnow.vn.geometries.geometryTemplates.ScalarGlyphTemplates;
 import org.visnow.vn.geometries.geometryTemplates.VectorGlyphTemplates;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
+import org.visnow.vn.geometries.objects.generics.OpenColoringAttributes;
 import org.visnow.vn.geometries.objects.generics.OpenLineAttributes;
+import org.visnow.vn.geometries.objects.generics.OpenMaterial;
+import org.visnow.vn.geometries.objects.generics.OpenPolygonAttributes;
 import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 
 /**
@@ -64,20 +65,11 @@ import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 public class LightIndicator extends OpenBranchGroup
 {
 
-    protected float[] baseCoords = new float[] {0,0,0};
-    protected float[] baseU = new float[] {1,0,0};
-    protected float[] baseV = new float[] {0,1,0};
-    protected float[] baseW = new float[] {0,0,1};
-    protected float scale = 1;
+    protected EditableLight light;
 
-    protected float[] verts = null;
-    protected float[] normals = null;
     protected IndexedTriangleStripArray triangleStrips;
 
-    protected EditableLight light;
-    protected Glyph gt = null;
-
-    protected IndexedGeometryStripArray surf = null;
+    protected OpenAppearance appearance = new OpenAppearance();
     protected OpenBranchGroup glyph = new OpenBranchGroup();
 
     protected OpenShape3D surfaces = new OpenShape3D();
@@ -92,25 +84,7 @@ public class LightIndicator extends OpenBranchGroup
         super(light.getLightName());
         this.light = light;
         setLight();
-    }
-
-    private void updateVerts()
-    {
-        float[] tVerts = gt.getVerts();
-        float[] tNormals = gt.getNormals();
-        verts = new float[tVerts.length];
-        normals = new float[tVerts.length];
-        for (int i = 0; i < tVerts.length; i += 3)
-            for (int j = 0; j < 3; j++) {
-                verts[i + j]   = baseCoords[j] + tVerts[i]     * scale * baseU[j] +
-                                               tVerts[i + 1] * scale * baseV[j] +
-                                               tVerts[i + 2] * scale * baseW[j];
-                normals[i + j] =  tNormals[i]     * baseU[j] +
-                                  tNormals[i + 1] * baseV[j] +
-                                  tNormals[i + 2] * baseW[j];
-            }
-        triangleStrips.setCoordinates(0, verts);
-        triangleStrips.setNormals(0, normals);
+        glyph.addChild(surfaces);
     }
 
     private Color3f bright(Color3f lightColor)
@@ -128,114 +102,113 @@ public class LightIndicator extends OpenBranchGroup
         }
         return new Color3f(clr);
     }
-
+    
     public void setLight()
     {
+        surfaces.removeAllGeometries();
+        if (light.getType() != EditableLight.DIRECTIONAL && light.getType() != EditableLight.POINT)
+            return;
+        Glyph gt = light.getType() == EditableLight.DIRECTIONAL ?
+                   VectorGlyphTemplates.glyph("arrow 3d", 2) :
+                   ScalarGlyphTemplates.glyph("sphere", 3);
+        int nTVerts = gt.getNverts(), nVerts;
+        int nTInds =  gt.getNinds(), nInds;
+        float[] tVerts = gt.getVerts(), tNormals = gt.getNormals();
+        int[] tStrips =  gt.getStrips();
+        float[] verts,                   normals;
+        int[] strips;
         switch (light.getType()) {
-            case EditableLight.AMBIENT:
-                return;
             case EditableLight.DIRECTIONAL:
-                EditableDirectionalLight dirLight = (EditableDirectionalLight)light;
-                gt = VectorGlyphTemplates.glyph("arrow 3d", 0);
-                Vector3f dirV = new Vector3f();
-                dirLight.getLight().getDirection(dirV);
-                dirV.get(baseW);
-                updateReper();
-                for (int i = 0; i < baseCoords.length; i++) {
-                    baseCoords[i] = scale * baseW[i];
-                    baseW[i] *= -1;
+                if (((EditableDirectionalLight)light).isBiDirectional()) {
+                    nTVerts = gt.getNverts();
+                    nVerts = 2 * nTVerts;
+                    nInds  = 2 * nTInds;
+                    int off = 3 * nTVerts;
+                    verts =   new float[3 * nVerts];
+                    normals = new float[3 * nVerts];
+                    strips = new int[2 * tStrips.length];
+                    for (int i = 0; i < tStrips.length; i++)
+                        strips[i] = strips[i + tStrips.length] = tStrips[i];
+                    for (int i = 0; i < 3 * nTVerts; i += 3) {
+                        verts[i]    =  .05f * tVerts[i];
+                        verts[i + 1]=  .05f * tVerts[i + 1];
+                        verts[i + 2]=  1 -    tVerts[i + 2];
+                        normals[i] =      tNormals[i];
+                        normals[i + 1] =  tNormals[i + 1];
+                        normals[i + 2] = -tNormals[i + 2];
+                        verts[off + i]    =  .05f * tVerts[i];
+                        verts[off + i + 1]=  .05f * tVerts[i + 1];
+                        verts[off + i + 2]=         tVerts[i + 2] - 1;
+                        normals[off + i] =      tNormals[i];
+                        normals[off + i + 1] =  tNormals[i + 1];
+                        normals[off + i + 2] =  tNormals[i + 2];
+                    }
+                }
+                else
+                {
+                    nVerts = nTVerts;
+                    nInds  = nTInds;
+                    strips = tStrips;
+                    verts =   new float[3 * nVerts];
+                    normals = new float[3 * nVerts];
+                    for (int i = 0; i < 3 * nVerts; i += 3) {
+                            verts[i]    =  .05f * tVerts[i];
+                            verts[i + 1]=  .05f * tVerts[i + 1];
+                            verts[i + 2]=  1 -    tVerts[i + 2];
+                            normals[i] =      tNormals[i];
+                            normals[i + 1] =  tNormals[i + 1];
+                            normals[i + 2] = -tNormals[i + 2];
+                    }
                 }
                 break;
             case EditableLight.POINT:
-                EditablePointLight ptLight = (EditablePointLight)light;
-                scale = .01f;
-                gt = ScalarGlyphTemplates.glyph("sphere", 2);
-                Point3f pos = new Point3f();
-                ptLight.getLight().getPosition(pos);
-                pos.get(baseCoords);
+                nVerts = nTVerts;nInds  = nTInds;
+                strips = tStrips;
+                verts = new float[3 * nVerts];
+                normals = new float[3 * nVerts];
+                for (int i = 0; i < 3 * nVerts; i += 3)
+                    for (int j = 0; j < 3; j++) {
+                        verts[i + j]   =  .02f * tVerts[i + j];
+                        normals[i + j] =  tNormals[i + j];
+                    }
                 break;
+            default:
+                return;
         }
-        int[] strips = gt.getStrips();
-        int[] pIndex = gt.getPntsIndex();
-        triangleStrips = new IndexedTriangleStripArray(gt.getNverts(), GeometryArray.COORDINATES | GeometryArray.NORMALS, gt.getNinds(), strips);
-        triangleStrips.setCoordinateIndices(0, pIndex);
-        updateVerts();
+        triangleStrips = new IndexedTriangleStripArray(nVerts,
+                                                       GeometryArray.COORDINATES | GeometryArray.NORMALS,
+                                                       nInds, strips);
+        triangleStrips.setCoordinateIndices(0, gt.getPntsIndex());
+        triangleStrips.setCoordinates(0, verts);
+        triangleStrips.setNormals(0, normals);
         surfaces.addGeometry(triangleStrips);
-        OpenAppearance app = new OpenAppearance();
-        ColoringAttributes cAttr = new ColoringAttributes();
-        cAttr.setColor(new Color3f(bright(light.getLightColor())));
-        app.setColoringAttributes(cAttr);
-        surfaces.setAppearance(app);
-        glyph.addChild(surfaces);
+        appearance.setUserData(this);
+        Color3f color = light.getLightColor();
+        OpenColoringAttributes colorAttributes =
+                new OpenColoringAttributes(color);
+        appearance.setColoringAttributes(colorAttributes);
+        OpenPolygonAttributes polygonAttributes =
+                new OpenPolygonAttributes(PolygonAttributes.POLYGON_FILL,
+                                          PolygonAttributes.CULL_NONE, 0, true, 0);
+        appearance.setPolygonAttributes(polygonAttributes);
+        OpenMaterial material =
+                new OpenMaterial(color, color, color, color, .1f, Material.AMBIENT_AND_DIFFUSE);
+        appearance.setMaterial(material);
+        surfaces.setAppearance(appearance);
     }
 
     public void updateLight()
     {
-        this.removeAllChildren();
-        if (!light.isEnabled())
-            return;
-        switch (light.getType()) {
-            case EditableLight.AMBIENT:
-                return;
-            case EditableLight.DIRECTIONAL:
-                EditableDirectionalLight dirLight = (EditableDirectionalLight)light;
-                Vector3f dirV = new Vector3f();
-                dirLight.getLight().getDirection(dirV);
-                dirV.get(baseW);
-                break;
-            case EditableLight.POINT:
-                EditablePointLight ptLight = (EditablePointLight)light;
-                Point3f pos = new Point3f();
-                ptLight.getLight().getPosition(pos);
-                pos.get(baseCoords);
-                break;
-        }
-        updateVerts();
-        OpenAppearance app = new OpenAppearance();
-        ColoringAttributes cAttr = new ColoringAttributes();
-        cAttr.setColor(new Color3f(bright(light.getLightColor())));
-        app.setColoringAttributes(cAttr);
-        surfaces.setAppearance(app);
-        addChild(glyph);
+        Color3f color = light.getLightColor();
+        OpenColoringAttributes colorAttributes =
+                new OpenColoringAttributes(color);
+        appearance.setColoringAttributes(colorAttributes);
     }
 
     public void setVisible(boolean visible)
     {
-        if (visible)
-            updateLight();
-        else
-            this.removeAllChildren();
-    }
-
-    private void updateReper()
-    {
-        float wNorm = 0;
-        for (int i = 0; i < baseW.length; i++)
-            wNorm += baseW[i] * baseW[i];
-        wNorm = (float)(1 / Math.sqrt(wNorm));
-        int k = 0;
-        float wMin = 0;
-        for (int i = 0; i < baseW.length; i++) {
-            baseW[i] *= -wNorm;
-            if (Math.abs(baseW[i]) > Math.abs(wMin)) {
-                wMin = baseW[i];
-                k = i;
-            }
-        }
-        k = (k + 1) % 3;
-        Arrays.fill(baseV, 0);
-        baseV[k] = 1;
-        wMin = baseU[k];
-        float vNorm = 0;
-        for (int i = 0; i < baseW.length; i++) {
-            baseV[i] -= wMin * baseW[i];
-            vNorm += baseV[i] * baseV[i];
-        }
-        vNorm = (float)(1 / Math.sqrt(vNorm));
-        for (int i = 0; i < baseU.length; i++)
-            baseV[i] *= vNorm;
-        baseU[0] = baseW[1] * baseV[2] - baseW[2] * baseV[1];
-        baseU[1] = baseW[2] * baseV[0] - baseW[0] * baseV[2];
-        baseU[2] = baseW[0] * baseV[1] - baseW[1] * baseV[0];
+        removeAllChildren();
+        if (visible && light.isEnabled())
+           addChild(glyph);
     }
 }

@@ -169,8 +169,10 @@ public class DirectionalLightEditor extends javax.swing.JPanel
 
     private void lightTypeButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lightTypeButtonStateChanged
     {//GEN-HEADEREND:event_lightTypeButtonStateChanged
-        if (light != null)
+        if (light != null) {
             light.setState(lightTypeButton.getState());
+            light.getGlyph().updateLight();
+        }
     }//GEN-LAST:event_lightTypeButtonStateChanged
 
     public void setiEditor(int iEditor)

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.viewers.MultiViewer3D;
 
 import org.jogamp.java3d.utils.behaviors.mouse.MouseRotate;
-import org.jogamp.java3d.utils.behaviors.mouse.MouseTranslate;
 import java.awt.Color;
 import java.util.SortedSet;
 import java.util.Vector;
@@ -52,6 +51,7 @@ import org.jogamp.java3d.BranchGroup;
 import org.jogamp.java3d.LinearFog;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.java3d.TransformGroup;
+import org.jogamp.vecmath.AxisAngle4f;
 import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Matrix3d;
 import org.jogamp.vecmath.Matrix3f;
@@ -125,28 +125,37 @@ class ModelScene
 
         ambientLight = new EditableAmbientLight(new Color3f(.25f, .25f, .25f), bounds, "ambient light", true);
         objRoot.addChild(ambientLight.getLight());
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.4f, 0.4f, 0.4f),
-                                                           new Vector3f(.1f, .08f, -.5f), bounds, "light 1", true, true));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.2f, 0.15f, 0.1f),
-                                                           new Vector3f(-1.f, -0.4f, -.5f), bounds, "light 2", true, false));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.1f, 0.1f, 0.15f),
-                                                           new Vector3f(0.f, 0.6f, -1.f), bounds, "light 3", true, false));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.1f, 0.1f, 0.15f),
-                                                           new Vector3f(0.f, -0.6f, -1.f),
-                                                           bounds, "light 3", false, false));
-        for (int i = 0; i < directionalLights.size(); i++) {
-            TransformGroup lightTransform = new TransformGroup();
+        Color3f[] directionalLightColors = new Color3f[] {new Color3f(0.4f, 0.4f, 0.4f),
+                                                          new Color3f(0.2f, 0.15f, 0.1f),
+                                                          new Color3f(0.1f, 0.1f, 0.15f),
+                                                          new Color3f(0.1f, 0.1f, 0.15f)};
+        Vector3f stdLightDirection =       new Vector3f(0, 0, -1);
+
+        Vector3f[] lightDirections =       new Vector3f[]{new Vector3f(.1f, .08f, -.5f),
+                                                          new Vector3f(-1.f, -0.4f, -.5f),
+                                                          new Vector3f(0.f, 0.6f, -1.f),
+                                                          new Vector3f(0.f, -0.6f, -1.f)};
+        for (int i = 0; i < directionalLightColors.length; i++) {
+            directionalLights.add(new EditableDirectionalLight(directionalLightColors[i],
+                                                               bounds, "directional light " + i, true, false));
+            float angle = (float)lightDirections[i].angle(stdLightDirection);
+            Vector3f axis = new Vector3f();
+            axis.cross(lightDirections[i],stdLightDirection);
+            AxisAngle4f rotationAngle = new AxisAngle4f(axis.x, axis.y, axis.z, angle);
+            Transform3D transform = new Transform3D();
+            transform.setRotation(rotationAngle);
+            TransformGroup lightTransform = new TransformGroup(transform);
+            lightTransform.setName("directional light" + i + "Transform");
             lightTransform.setCapability(TransformGroup.ALLOW_TRANSFORM_WRITE);
-            lightTransform.setName("light" + i + "Transform");
             directionalLightTransforms.add(lightTransform);
             OpenBranchGroup lightGroup = new OpenBranchGroup();
             EditableDirectionalLight light = directionalLights.get(i);
             lightGroup.addChild(light.getLight());
             lightGroup.addChild(light.getBackLight());
+            lightGroup.addChild(light.getGlyph());
             lightTransform.addChild(lightGroup);
             objMain.addChild(lightTransform);
         }
-
         MouseRotate mouseRotate = new MouseRotate(objRotate);
         mouseRotate.setFactor(.01, .01);
         mouseRotate.setSchedulingBounds(bounds);

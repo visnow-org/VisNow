@@ -41,19 +41,11 @@
 
 package org.visnow.vn.geometries.viewer3d;
 
-import org.jogamp.java3d.utils.behaviors.mouse.MouseRotate;
-import org.jogamp.java3d.utils.behaviors.mouse.MouseTranslate;
-import org.jogamp.java3d.utils.behaviors.mouse.MouseZoom;
-import org.jogamp.java3d.utils.scenegraph.io.SceneGraphFileReader;
-import org.jogamp.java3d.utils.scenegraph.io.SceneGraphFileWriter;
-import org.jogamp.java3d.utils.scenegraph.io.UnsupportedUniverseException;
+import org.jogamp.java3d.utils.behaviors.mouse.*;
+import org.jogamp.java3d.utils.scenegraph.io.*;
 import org.jogamp.java3d.utils.universe.SimpleUniverse;
 import java.awt.*;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
+import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -85,11 +77,8 @@ import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsFrame;
 import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickObject;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickTypeListener;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.*;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.render.*;
 import org.visnow.vn.geometries.viewer3d.lights.*;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 import org.visnow.vn.lib.utils.ImageUtils;
@@ -103,8 +92,6 @@ import org.visnow.vn.geometries.viewer3d.MoviesManager.CameraWindowCloseListener
 import org.visnow.vn.geometries.viewer3d.MoviesManager.MovieFrame;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.MoviesManager;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.TransformCameraGroup;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickType;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 
@@ -574,23 +561,28 @@ public final class Display3DPanel
         modelClip.setCapability(ModelClip.ALLOW_PLANE_WRITE);
         modelClip.setInfluencingBounds(bounds);
         objScene.addChild(modelClip);
+        Color3f[] directionalLightColors = new Color3f[] {new Color3f(0.4f, 0.4f, 0.4f),
+                                                          new Color3f(0.2f, 0.15f, 0.1f),
+                                                          new Color3f(0.1f, 0.1f, 0.15f),
+                                                          new Color3f(0.1f, 0.1f, 0.15f)};
+        Vector3f stdLightDirection =       new Vector3f(0, 0, -1);
 
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.4f, 0.4f, 0.4f),
-                                                           new Vector3f(.1f, .08f, -.5f),
-                                                           bounds, "light 1", true, true));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.2f, 0.15f, 0.1f),
-                                                           new Vector3f(-1.f, -0.4f, -.5f),
-                                                           bounds, "light 2", true, false));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.1f, 0.1f, 0.15f),
-                                                           new Vector3f(0.f, 0.6f, -1.f),
-                                                           bounds, "light 3", true, false));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.1f, 0.1f, 0.15f),
-                                                           new Vector3f(0.f, -0.6f, -1.f),
-                                                           bounds, "light 3", false, false));
-        for (int i = 0; i < directionalLights.size(); i++) {
-            TransformGroup lightTransform = new TransformGroup();
+        Vector3f[] lightDirections =       new Vector3f[]{new Vector3f(.1f, .08f, -.5f),
+                                                          new Vector3f(-1.f, -0.4f, -.5f),
+                                                          new Vector3f(0.f, 0.6f, -1.f),
+                                                          new Vector3f(0.f, -0.6f, -1.f)};
+        for (int i = 0; i < directionalLightColors.length; i++) {
+            directionalLights.add(new EditableDirectionalLight(directionalLightColors[i],
+                                                               bounds, "directional light " + i, true, false));
+            float angle = (float)lightDirections[i].angle(stdLightDirection);
+            Vector3f axis = new Vector3f();
+            axis.cross(lightDirections[i],stdLightDirection);
+            AxisAngle4f rotationAngle = new AxisAngle4f(axis.x, axis.y, axis.z, angle);
+            Transform3D transform = new Transform3D();
+            transform.setRotation(rotationAngle);
+            TransformGroup lightTransform = new TransformGroup(transform);
+            lightTransform.setName("directional light" + i + "Transform");
             lightTransform.setCapability(TransformGroup.ALLOW_TRANSFORM_WRITE);
-            lightTransform.setName("light" + i + "Transform");
             directionalLightTransforms.add(lightTransform);
             OpenBranchGroup lightGroup = new OpenBranchGroup();
             EditableDirectionalLight light = directionalLights.get(i);
@@ -642,7 +634,6 @@ public final class Display3DPanel
         OpenBranchGroup reperLightGroup = new OpenBranchGroup();
         reperLightGroup.addChild(new AmbientLight(new Color3f(.6f, .6f, .6f)));
         reperLightGroup.addChild(new EditableDirectionalLight(new Color3f(0.4f, 0.4f, 0.4f),
-                                                              new Vector3f(.1f, .08f, -1f),
                                                               bounds, "light 1", true, true).getLight());
         reperGroup.addChild(reperLightGroup);
         universe.addBranchGraph(reperGroup);
