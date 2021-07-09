@@ -197,6 +197,17 @@ public class ChartData
     {
         return stats;
     }
+    
+    public float[][] getDisplayedStats()
+    {
+        int displayedSeriesCount = dataSetToDisplay.getSeriesCount();
+        float[][] statsToDiplay = new float[dataSetToDisplay.getSeriesCount()][];
+        for (int i = 0; i < displayedSeriesCount; i++) {
+            String name = (String) dataSetToDisplay.getSeriesKey(i);
+            statsToDiplay[i] = stats[dataSet.getSeriesIndex(name)]; 
+        }        
+        return statsToDiplay;
+    }
 
     public void setStats(float[][] stats)
     {
