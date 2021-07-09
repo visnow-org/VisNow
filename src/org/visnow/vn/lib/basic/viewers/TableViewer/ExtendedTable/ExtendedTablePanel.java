@@ -156,9 +156,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
                         seriesChangedAction(compNames);
                     }
                     return true;
-                } catch (UnsupportedFlavorException ex) {
-                    Logger.getLogger(ComponentsTable.class.getName()).log(Level.SEVERE, null, ex);
-                } catch (IOException ex) {
+                } catch (UnsupportedFlavorException | IOException ex) {
                     Logger.getLogger(ComponentsTable.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 return false;
@@ -408,7 +406,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         }
     }
 
-    public void update(Map<String, DataSet> series)
+    public void update(Map<String, DataSet> series, boolean oneDTab)
     {
 
         Object[][] data = new Object[series.size()][6];
@@ -416,22 +414,29 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         if(tablePanel == null) {
             tablePanel = new TablePanel();
         }
+        String lastSelection = tablePanel.getSelectedTabName();
         tablePanel.removeAllTables();
         for (int i = 0; i < series.size(); i++) {
             DataSet dataSet = values.next();
             double[] stats = dataSet.getStats();
             data[i] = new Object[]{dataSet.getName(), dataSet.getFormat(), stats[0], stats[1], stats[2], stats[3]};
-            tablePanel.addTable(dataSet);
-        }   
+            tablePanel.addTable(dataSet, oneDTab);
+        }
+        if(lastSelection != null && !lastSelection.isEmpty()) {
+            tablePanel.setSelectedTabByName(lastSelection);
+        }
+        else {
+            tablePanel.setSelectedIndex(0);
+        }
         seriesTableContainer.updateDataTable(data);
         seriesTableContainer.repaint();
     }
     
-    public void updateTable(DataSet dataSet)
+    public void updateTable(DataSet dataSet, boolean oneDTab)
     {
 
         if(tablePanel != null) {
-            tablePanel.updateTable(dataSet);
+            tablePanel.updateTable(dataSet, oneDTab);
         }   
     }
     
