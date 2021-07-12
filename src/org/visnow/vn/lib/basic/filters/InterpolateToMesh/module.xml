@@ -3,16 +3,10 @@
     <inputs>
         <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
-                <param name="REGULAR" value="true"/>
-                <param name="NDIMS" value="3"/>
-            </acceptor>
-            <acceptor>
                 <param name="TRUENSPACE" value="2"/>
-                <param name="REGULAR" value="true"/>
-                <param name="NDIMS" value="2"/>
             </acceptor>
             <acceptor>
-                <param name="IRREGULAR" value="true"/>
+                <param name="TRUENSPACE" value="3"/>
             </acceptor>
         </input>
         <input name="inMesh" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
@@ -23,8 +17,10 @@
         </output>
         <output name="outIrregularField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
+        <output name="outPointField" type="org.visnow.vn.lib.types.VNPointField">
+        </output>
         <geometryOutput/>
-    </outputs>    
+    </outputs>
     <parameters>
     </parameters>
 </module>

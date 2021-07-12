@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field;
 
 import static org.apache.commons.math3.util.FastMath.*;
@@ -54,35 +54,36 @@ import org.visnow.jlargearrays.LargeArray;
 
 public class FieldInterpolateToMesh
 {
-    protected Field inField = null;
-    protected RegularField inRegularField = null;
-    protected Field inMesh = null;
-    protected Field outField = null;
-    protected int trueDim;
-    protected int nThreads = 1;
-    protected int nMeshNodes = 0;
-    protected float[] meshCoords;
-    protected LogicLargeArray valid = null;
-    protected int[] vLens;
-    protected String[] names;
-    protected DataArray[] inData;
-    protected LargeArray[] outData;
-
-    public FieldInterpolateToMesh(Field inField, Field inMesh)
+    private FieldInterpolateToMesh()
     {
-        this.inField = inField;
-        this.inMesh = inMesh;
     }
 
-    private class PartialInterpolation implements Runnable
+    private static class PartialInterpolation implements Runnable
     {
 
-        private int iThread;
-        private SimplexPosition interp = new SimplexPosition(new int[4], new float[4], null);
+        private final Field inField;
+        private final int trueDim;
+        private final int nThreads;
+        private final int nMeshNodes;
+        private final float[] meshCoords;
+        private final LogicLargeArray valid;
+        private final DataArray[] inData;
+        private final LargeArray[] outData;
 
-        public PartialInterpolation(int iThread)
+        private final int iThread;
+        public PartialInterpolation(Field inField, int nThreads, int iThread,
+                                    DataArray[] inData, LargeArray[] outData, LogicLargeArray valid,
+                                    int nMeshNodes, float[] meshCoords)
         {
+            this.inField = inField;
+            trueDim = inField.getTrueNSpace();
+            this.nThreads = nThreads;
             this.iThread = iThread;
+            this.inData = inData;
+            this.outData = outData;
+            this.valid = valid;
+            this.nMeshNodes = nMeshNodes;
+            this.meshCoords = meshCoords;
         }
 
         @Override
@@ -95,11 +96,12 @@ public class FieldInterpolateToMesh
             for (int n = kstart; n < kend; n++) {
                 try {
                     System.arraycopy(meshCoords, 3 * n, fs, 0, fs.length);
-                    if (inField.getFieldCoords(fs, interp)) {
+                    SimplexPosition interp = inField.getFieldCoords(fs);
+                    if (interp != null) {
                         float[] coeffs = interp.getCoords();
                         int[] verts = interp.getVertices();
                         for (int k = 0; k < inData.length; k++) {
-                            float[] out = new float[vLens[k]];
+                            float[] out = new float[inData[k].getVectorLength()];
                             for (int i = 0; i < out.length; i++)
                                 out[i] = 0;
                             for (int i = 0; i < verts.length; i++) {
@@ -124,7 +126,7 @@ public class FieldInterpolateToMesh
         }
     }
 
-    private void interpolateIrregularFieldToMesh()
+    private static void interpolateIrregularFieldToMesh(Field inField, Field inMesh, Field outField)
     {
         if (inField.getGeoTree() == null) {
             System.out.println("creating cell tree");
@@ -136,55 +138,50 @@ public class FieldInterpolateToMesh
         for (int i = 0; i < inField.getNComponents(); i++)
             if (inField.getComponent(i).isNumeric())
                 nNumericData += 1;
-        inData = new DataArray[nNumericData];
-        outData = new LargeArray[nNumericData];
-        vLens = new int[nNumericData];
-        names = new String[nNumericData];
+        DataArray[] inData = new DataArray[nNumericData];
+        LargeArray[] outData = new LargeArray[nNumericData];
         for (int i = 0, j = 0; i < inField.getNComponents(); i++)
             if (inField.getComponent(i).isNumeric()) {
                 inData[j] = inField.getComponent(i);
-                vLens[j] = inField.getComponent(i).getVectorLength();
-                names[j] = inField.getComponent(i).getName();
-                outData[j] = new FloatLargeArray(vLens[j] * nMeshNodes);
+                outData[j] = new FloatLargeArray(inData[j].getVectorLength() * inMesh.getNNodes());
                 j += 1;
             }
+        float[] meshCoords = inMesh.hasCoords() ?
+                             inMesh.getCurrentCoords().getData() :
+             ((RegularField) inMesh).getCoordsFromAffine().getData();
+        LogicLargeArray valid = new LogicLargeArray((int) outField.getNNodes());
+        new PartialInterpolation(inField, 1, 0, inData, outData, valid, (int)inMesh.getNNodes(), meshCoords).run();
 //        nThreads = org.visnow.vn.system.main.VisNow.availableProcessors();
-        nThreads = 1;
-        Thread[] workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            workThreads[iThread] = new Thread(new PartialInterpolation(iThread));
-            workThreads[iThread].start();
-        }
-        for (Thread workThread : workThreads)
-            try {
-                workThread.join();
-            } catch (InterruptedException e) {
-            }
+//        Thread[] workThreads = new Thread[nThreads];
+//        for (int iThread = 0; iThread < nThreads; iThread++) {
+//            workThreads[iThread] = new Thread(new PartialInterpolation(iThread));
+//            workThreads[iThread].start();
+//        }
+//        for (Thread workThread : workThreads)
+//            try {
+//                workThread.join();
+//            } catch (InterruptedException e) {
+//            }
         outField.setCurrentMask(valid);
         for (int i = 0; i < outData.length; i++)
-            outField.addComponent(DataArray.create(outData[i], vLens[i], names[i]));
+            outField.addComponent(DataArray.create(outData[i], inData[i].getVectorLength(), inData[i].getName()));
+
     }
-    
-    public Field interpolate()
+
+    public static final Field interpolateToMesh(Field inField, Field inMesh)
     {
-        trueDim = inField.getTrueNSpace();
+        int trueDim = inField.getTrueNSpace();
         if (trueDim < 2)
             return null;
-        nMeshNodes = (int) inMesh.getNNodes();
-        outField = inMesh.cloneShallow();
-        if (inMesh.hasCoords())
-            meshCoords = inMesh.getCurrentCoords().getData();
-        else if (inMesh instanceof RegularField)
-            meshCoords = ((RegularField) inMesh).getCoordsFromAffine().getData();
-        else
-            return null;
-        valid = new LogicLargeArray((int) outField.getNNodes());
+        Field outField = inMesh.cloneShallow();
         if (inField.hasCoords()) {
-            interpolateIrregularFieldToMesh();
+            interpolateIrregularFieldToMesh(inField, inMesh, outField);
         } else {
-            inRegularField = (RegularField) inField;
+            RegularField inRegularField = (RegularField) inField;
             org.visnow.vn.lib.utils.InterpolateToMesh.updateOutField(inRegularField, outField);
         }
         return outField;
+
     }
+
 }
