@@ -554,6 +554,8 @@ public final class Display3DPanel
 
         ambientLight = new EditableAmbientLight(new Color3f(.25f, .25f, .25f), bounds, "ambient light", true);
         windowRootObject.addChild(ambientLight.getLight());
+        LightsInitializers.directionalLights(bounds, windowRootObject, directionalLights, directionalLightTransforms);
+        LightsInitializers.pointLights(bounds, windowRootObject, pointLights, pointLightTransforms);
 
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_READ);
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_WRITE);
@@ -562,8 +564,6 @@ public final class Display3DPanel
         modelClip.setInfluencingBounds(bounds);
         objScene.addChild(modelClip);
 
-        LightsInitializers.directionalLights(bounds, windowRootObject, directionalLights, directionalLightTransforms);
-        LightsInitializers.pointLights(bounds, windowRootObject, pointLights, pointLightTransforms);
         alternateTransformObj.addChild(alternateRootObj);
         alternateTransormBranch.addChild(alternateTransformObj);
         windowRootObject.addChild(alternateTransormBranch);

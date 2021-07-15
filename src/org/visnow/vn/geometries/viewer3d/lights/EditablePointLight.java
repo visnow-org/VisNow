@@ -84,7 +84,7 @@ public class EditablePointLight extends EditableLight
     {
         this.enabled = enabled;
         light.setEnable(enabled);
-        glyph.updateLight();
+        glyph.updateEnabled();
     }
 
     public void setLightColor(Color3f lightCol)

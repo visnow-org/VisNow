@@ -94,7 +94,7 @@ public class EditableDirectionalLight extends EditableLight
         this.enabled = enabled;
         light.setEnable(enabled);
         backLight.setEnable(biDirectional && enabled);
-        glyph.updateLight();
+        glyph.updateEnabled();
     }
 
     public final void setLightColor(Color3f lightCol)

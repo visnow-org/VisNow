@@ -92,6 +92,7 @@ public class LightsInitializers
             EditableDirectionalLight light = directionalLights.get(i);
             lightGroup.addChild(light.getLight());
             lightGroup.addChild(light.getBackLight());
+            light.getGlyph().setVisible(false);
             lightGroup.addChild(light.getGlyph());
             lightTransform.addChild(lightGroup);
             windowRootObject.addChild(lightTransform);
@@ -120,6 +121,7 @@ public class LightsInitializers
             OpenBranchGroup lightGroup = new OpenBranchGroup();
             EditablePointLight light = pointLights.get(i);
             lightGroup.addChild(light.getLight());
+            light.getGlyph().setVisible(false);
             lightGroup.addChild(light.getGlyph());
             lightTransform.addChild(lightGroup);
             windowRootObject.addChild(lightTransform);
