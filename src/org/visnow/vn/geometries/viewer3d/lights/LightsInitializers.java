@@ -44,8 +44,8 @@ package org.visnow.vn.geometries.viewer3d.lights;
 
 import java.util.ArrayList;
 import org.jogamp.java3d.BoundingSphere;
+import org.jogamp.java3d.Canvas3D;
 import org.jogamp.java3d.Transform3D;
-import org.jogamp.java3d.TransformGroup;
 import org.jogamp.vecmath.AxisAngle4f;
 import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Vector3f;
@@ -57,74 +57,60 @@ import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
  */
 public class LightsInitializers
 {
+    private static final boolean[] DIR_LIGHT_ACTIVE = {true, true, true, false};
+    private static final boolean[] LIGHT_BIDIRECTIONAL = {true, false, false, false};
+    private static final Color3f[] DIRECTIONAL_LIGHTS_COLORS = new Color3f[]
+            {new Color3f(0.4f, 0.4f, 0.4f),
+             new Color3f(0.2f, 0.15f, 0.1f),
+             new Color3f(0.1f, 0.1f, 0.15f),
+             new Color3f(0.1f, 0.1f, 0.15f)};
+    private static final Vector3f INIT_LIGHT_DIRECTION = new Vector3f(0, 0, -1);
+    private static final Vector3f[] LIGHT_DIRECTIONS = new Vector3f[]
+            {new Vector3f(.1f, .08f, -.5f),
+             new Vector3f(-1.f, -0.4f, -.5f),
+             new Vector3f(0.f, 0.6f, -1.f),
+             new Vector3f(0.f, -0.6f, -1.f)};
+    private static final Color3f[] POINT_LIGHT_COLORS = new Color3f[]
+            {new Color3f(0.4f, 0.4f, 0.4f),
+             new Color3f(0.4f, 0.4f, 0.4f),
+             new Color3f(0.4f, 0.4f, 0.4f)};
 
-    public static void directionalLights(BoundingSphere bounds,
-                                         OpenBranchGroup windowRootObject,
-                                         ArrayList<EditableDirectionalLight> directionalLights,
-                                         ArrayList<TransformGroup> directionalLightTransforms)
+    public static void createDirectionalLights(BoundingSphere bounds,
+                                               OpenBranchGroup windowRootObject,
+                                               ArrayList<DirectionalLightObject> directionalLightObjects)
     {
-        directionalLights.clear();
-        directionalLightTransforms.clear();
-        Color3f[] directionalLightColors = new Color3f[] {new Color3f(0.4f, 0.4f, 0.4f),
-                                                          new Color3f(0.2f, 0.15f, 0.1f),
-                                                          new Color3f(0.1f, 0.1f, 0.15f),
-                                                          new Color3f(0.1f, 0.1f, 0.15f)};
-        Vector3f stdLightDirection =       new Vector3f(0, 0, -1);
-
-        Vector3f[] lightDirections =       new Vector3f[]{new Vector3f(.1f, .08f, -.5f),
-                                                          new Vector3f(-1.f, -0.4f, -.5f),
-                                                          new Vector3f(0.f, 0.6f, -1.f),
-                                                          new Vector3f(0.f, -0.6f, -1.f)};
-        for (int i = 0; i < directionalLightColors.length; i++) {
-            directionalLights.add(new EditableDirectionalLight(directionalLightColors[i],
-                                                               bounds, "directional light " + i, true, false));
-            float angle = (float)lightDirections[i].angle(stdLightDirection);
+        directionalLightObjects.clear();
+        for (int i = 0; i < DIRECTIONAL_LIGHTS_COLORS.length; i++) {
+            float angle = (float)LIGHT_DIRECTIONS[i].angle(INIT_LIGHT_DIRECTION);
             Vector3f axis = new Vector3f();
-            axis.cross(lightDirections[i],stdLightDirection);
+            axis.cross(LIGHT_DIRECTIONS[i],INIT_LIGHT_DIRECTION);
             AxisAngle4f rotationAngle = new AxisAngle4f(axis.x, axis.y, axis.z, angle);
             Transform3D transform = new Transform3D();
             transform.setRotation(rotationAngle);
-            TransformGroup lightTransform = new TransformGroup(transform);
-            lightTransform.setName("directional light" + i + "Transform");
-            lightTransform.setCapability(TransformGroup.ALLOW_TRANSFORM_WRITE);
-            directionalLightTransforms.add(lightTransform);
-            OpenBranchGroup lightGroup = new OpenBranchGroup();
-            EditableDirectionalLight light = directionalLights.get(i);
-            lightGroup.addChild(light.getLight());
-            lightGroup.addChild(light.getBackLight());
-            light.getGlyph().setVisible(false);
-            lightGroup.addChild(light.getGlyph());
-            lightTransform.addChild(lightGroup);
-            windowRootObject.addChild(lightTransform);
+            DirectionalLightObject lightObject = new DirectionalLightObject(
+                                                     new EditableDirectionalLight(DIRECTIONAL_LIGHTS_COLORS[i],
+                                                                                  bounds,
+                                                                                  "directional light " + i, DIR_LIGHT_ACTIVE[i], LIGHT_BIDIRECTIONAL[i]),
+                                                     transform);
+            lightObject.getLight().setGlyph(lightObject.getGlyph());
+            directionalLightObjects.add(lightObject);
+            windowRootObject.addChild(lightObject);
         }
     }
 
 
-    public static void pointLights(BoundingSphere bounds,
-                                   OpenBranchGroup windowRootObject,
-                                   ArrayList<EditablePointLight> pointLights,
-                                   ArrayList<TransformGroup> pointLightTransforms)
+    public static void createPointLights(BoundingSphere bounds,
+                                         OpenBranchGroup rootObject,
+                                         ArrayList<PointLightObject> pointLightObjects,
+                                         Canvas3D canvas)
     {
-        pointLights.clear();
-        pointLightTransforms.clear();
-        pointLights.add(new EditablePointLight(new Color3f(0.4f, 0.4f, 0.4f),
-                                               bounds, null, null, "light 1", false));
-        pointLights.add(new EditablePointLight(new Color3f(0.4f, 0.4f, 0.4f),
-                                               bounds, null, null, "light 1", false));
-        pointLights.add(new EditablePointLight(new Color3f(0.4f, 0.4f, 0.4f),
-                                               bounds, null, null, "light 1", false));
-        for (int i = 0; i < pointLights.size(); i++) {
-            TransformGroup lightTransform = new TransformGroup();
-            lightTransform.setCapability(TransformGroup.ALLOW_TRANSFORM_WRITE);
-            lightTransform.setName("light" + i + "Transform");
-            pointLightTransforms.add(lightTransform);
-            OpenBranchGroup lightGroup = new OpenBranchGroup();
-            EditablePointLight light = pointLights.get(i);
-            lightGroup.addChild(light.getLight());
-            light.getGlyph().setVisible(false);
-            lightGroup.addChild(light.getGlyph());
-            lightTransform.addChild(lightGroup);
-            windowRootObject.addChild(lightTransform);
+        pointLightObjects.clear();
+        for (int i = 0; i < POINT_LIGHT_COLORS.length; i++) {
+            PointLightObject lightObject = new PointLightObject(
+                                                     new EditablePointLight(POINT_LIGHT_COLORS[i], bounds,
+                                                                            null, null, "point light " + i, false));
+            pointLightObjects.add(lightObject);
+            rootObject.addChild(lightObject);
         }
     }
 

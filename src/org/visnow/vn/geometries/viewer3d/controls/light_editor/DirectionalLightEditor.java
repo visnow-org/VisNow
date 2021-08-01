@@ -44,9 +44,8 @@ package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Color3f;
-import org.visnow.vn.geometries.viewer3d.lights.EditableDirectionalLight;
+import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;
 import org.visnow.vn.gui.icons.IconsContainer;
 
 /**
@@ -57,7 +56,7 @@ public class DirectionalLightEditor extends javax.swing.JPanel
 {
 
     private int iEditor;
-    private EditableDirectionalLight light = null;
+    private DirectionalLightObject lightObject = null;
     private DirectionalLightsEditorPanel parentPanel = null;
 
     /**
@@ -66,13 +65,9 @@ public class DirectionalLightEditor extends javax.swing.JPanel
     public DirectionalLightEditor()
     {
         initComponents();
-        lightColorEditor.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent e)
-            {
-                if (light != null)
-                    light.setLightColor(new Color3f(lightColorEditor.getColorComponents()));
-            }
+        lightColorEditor.addChangeListener((ChangeEvent e) -> {
+            if (lightObject != null)
+                lightObject.setLightColor(new Color3f(lightColorEditor.getColorComponents()));
         });
         lightTypeButton.setIcons(
             new Icon[]{new ImageIcon(IconsContainer.getBallBlack()),
@@ -169,10 +164,8 @@ public class DirectionalLightEditor extends javax.swing.JPanel
 
     private void lightTypeButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lightTypeButtonStateChanged
     {//GEN-HEADEREND:event_lightTypeButtonStateChanged
-        if (light != null) {
-            light.setState(lightTypeButton.getState());
-            light.getGlyph().updateLight();
-        }
+        if (lightObject != null)
+            lightObject.setState(lightTypeButton.getState());
     }//GEN-LAST:event_lightTypeButtonStateChanged
 
     public void setiEditor(int iEditor)
@@ -180,11 +173,11 @@ public class DirectionalLightEditor extends javax.swing.JPanel
         this.iEditor = iEditor;
     }
 
-    public void setLight(EditableDirectionalLight light)
+    public void setLight(DirectionalLightObject lightObject)
     {
-        this.light = light;
-        lightColorEditor.setLight(light);
-        lightTypeButton.setState(light.getState());
+        this.lightObject = lightObject;
+        lightColorEditor.setLight(lightObject.getLight());
+        lightTypeButton.setState(lightObject.getLight().getState());
     }
 
     public void setParentPanel(DirectionalLightsEditorPanel parentPanel)

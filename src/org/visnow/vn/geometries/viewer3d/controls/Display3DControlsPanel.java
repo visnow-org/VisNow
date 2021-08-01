@@ -175,7 +175,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             if (display3DPanel != null) {
                 boolean showLights = "lights".equals(sourceTabbedPane.getTitleAt(index));
                 display3DPanel.setLightsVisible(showLights);
-                display3DPanel.setShowLights(showLights);
+                if (!showLights)
+                    display3DPanel.transformPointLight(-1);
             }
         });
     }

@@ -74,6 +74,11 @@ public class LightIndicator extends OpenBranchGroup
 
     protected boolean visible = false;
 
+    protected float[] tVerts;
+    protected float[] verts;
+    protected float scale = 1;
+    protected float[] scaledVerts;
+
     public LightIndicator()
     {
     }
@@ -116,9 +121,8 @@ public class LightIndicator extends OpenBranchGroup
         int nInds;
         int[] tStrips    = gt.getStrips();
         int[] tInds      = gt.getPntsIndex();
-        float[] tVerts   = gt.getVerts();
+        tVerts   = gt.getVerts();
         float[] tNormals = gt.getNormals();
-        float[] verts;
         float[] normals;
         int[] strips;
         int[] indices    = tInds;
@@ -158,6 +162,7 @@ public class LightIndicator extends OpenBranchGroup
                         verts[i + off]    =  -verts[i];
                         normals[i + off] = -normals[i];
                     }
+                scaledVerts = verts;
                 break;
             case EditableLight.POINT:
                 nVerts = nTVerts;nInds  = nTInds;
@@ -169,6 +174,8 @@ public class LightIndicator extends OpenBranchGroup
                         verts[i + j]   =  .02f * tVerts[i + j];
                         normals[i + j] =  tNormals[i + j];
                     }
+                scaledVerts = new float[3 * nVerts];
+                System.arraycopy(verts, 0, scaledVerts, 0, 3 * nVerts);
                 break;
             default:
                 return;
@@ -176,8 +183,10 @@ public class LightIndicator extends OpenBranchGroup
         triangleStrips = new IndexedTriangleStripArray(nVerts,
                                                        GeometryArray.COORDINATES | GeometryArray.NORMALS,
                                                        nInds, strips);
+        triangleStrips.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+        triangleStrips.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
         triangleStrips.setCoordinateIndices(0, indices);
-        triangleStrips.setCoordinates(0, verts);
+        triangleStrips.setCoordinates(0, scaledVerts);
         triangleStrips.setNormals(0, normals);
         surfaces.addGeometry(triangleStrips);
         appearance.setUserData(this);
@@ -225,4 +234,16 @@ public class LightIndicator extends OpenBranchGroup
         else
            removeAllChildren();
     }
+
+    public void updateScale(float scale)
+    {
+        if (light.getType() != EditableLight.POINT)
+            return;
+        this.scale = scale;
+        for (int i = 0; i < verts.length; i++)
+            scaledVerts[i] = scale * verts[i];
+        triangleStrips.setCoordinates(0, scaledVerts);
+
+    }
+
 }

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
@@ -70,7 +70,7 @@ public class PointLightsEditorPanel extends javax.swing.JPanel
     {
         this.panel = panel;
         for (int i = 0; i < editors.length; i++)
-            editors[i].setLight(panel.getPointLight(i));
+            editors[i].setLight(panel.getPointLightObject(i));
     }
 
     public void changePositionEdit(int iEd, boolean edit)
@@ -79,9 +79,9 @@ public class PointLightsEditorPanel extends javax.swing.JPanel
             if (i != iEd)
                 editors[i].unsetPositionEdit();
         if (edit)
-            panel.movePointLight(iEd);
+            panel.transformPointLight(iEd);
         else
-            panel.moveScene();
+            panel.transformPointLight(-1);
     }
 
     public void releasePositionEdit()

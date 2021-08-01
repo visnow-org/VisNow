@@ -46,7 +46,6 @@ import org.jogamp.java3d.Light;
 import org.jogamp.java3d.PointLight;
 import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Point3f;
-import org.visnow.vn.geometries.viewer3d.lights.LightIndicator;
 
 /**
  *
@@ -56,19 +55,28 @@ import org.visnow.vn.geometries.viewer3d.lights.LightIndicator;
 public class EditablePointLight extends EditableLight
 {
 
-    protected Point3f position = new Point3f(0, 0, 0);
-    protected Point3f attenuation = new Point3f(1, 1, 0);
-    protected PointLight light = new PointLight(false, lightColor, position, attenuation);
+    protected final Color3f stdLightCol;
+    protected final Point3f stdAttenuation;
+    protected Point3f position;
+    protected Point3f attenuation;
+    protected PointLight light;
+    protected float radius = 1;
 
     public EditablePointLight(Color3f lightCol, Bounds bounds, Point3f pos, Point3f att,
                               String name, boolean enbld)
     {
+        stdLightCol = lightCol;
         type = POINT;
         lightName = name;
         if (pos != null)
             position = pos;
+        else
+            position = new Point3f(0, 0, 0);
         if (att != null)
-            attenuation = att;
+            stdAttenuation = new Point3f(att.x, att.y, att.z);
+        else
+            stdAttenuation = new Point3f(1, 1, 0);
+        attenuation = new Point3f(stdAttenuation.x, stdAttenuation.y / radius, stdAttenuation.z / (radius * radius));
         enabled = enbld;
         lightColor = lightCol;
         light = new PointLight(enabled, lightColor, position, attenuation);
@@ -77,26 +85,23 @@ public class EditablePointLight extends EditableLight
         light.setCapability(PointLight.ALLOW_ATTENUATION_WRITE);
         light.setCapability(PointLight.ALLOW_POSITION_WRITE);
         light.setInfluencingBounds(bounds);
-        glyph = new LightIndicator(this);
     }
 
     public void setEnabled(boolean enabled)
     {
         this.enabled = enabled;
         light.setEnable(enabled);
-        glyph.updateEnabled();
     }
 
     public void setLightColor(Color3f lightCol)
     {
         lightColor = lightCol;
         light.setColor(lightColor);
-        glyph.updateLight();
     }
 
     public void setAttenuation(float constant, float linear, float quadratic)
     {
-        attenuation = new Point3f(constant, linear, quadratic);
+        attenuation = new Point3f(constant, linear / radius, quadratic / (radius * radius));
         light.setAttenuation(attenuation);
     }
 
@@ -112,6 +117,21 @@ public class EditablePointLight extends EditableLight
     public PointLight getLight()
     {
         return light;
+    }
+
+    public void setRadius(float newRadius)
+    {
+        float dr = radius / newRadius;
+        attenuation = new Point3f( attenuation.x, attenuation.y * dr, attenuation.z * dr * dr);
+        light.setAttenuation(attenuation);
+    }
+
+    public void reset()
+    {
+        attenuation = new Point3f(stdAttenuation.x, stdAttenuation.y / radius, stdAttenuation.z / (radius * radius));
+        light.setAttenuation(attenuation);
+        light.setColor(new Color3f(stdLightCol));
+        light.setPosition(0, 0, 0);
     }
 
 }

@@ -221,10 +221,8 @@ public final class Display3DPanel
                                                                  new Vector4d(0, 0, -1, 1), new Vector4d(0, 0, 1, -1)},
                                                   new boolean[]{false, false, false, false, false, false});
     protected EditableAmbientLight ambientLight = null;
-    protected ArrayList<EditableDirectionalLight> directionalLights = new ArrayList<>();
-    protected ArrayList<TransformGroup> directionalLightTransforms = new ArrayList<>();
-    protected ArrayList<EditablePointLight> pointLights = new ArrayList<>();
-    protected ArrayList<TransformGroup> pointLightTransforms = new ArrayList<>();
+    protected ArrayList<DirectionalLightObject> directionalLights = new ArrayList<>();
+    protected ArrayList<PointLightObject>       pointLights =       new ArrayList<>();
     protected Background bg = new Background();
     protected J3DGraphics2D vGraphics = null;
     //
@@ -304,6 +302,8 @@ public final class Display3DPanel
                 objTranslate.setTransform(tr);
             }
             Display3DPanel.this.setScale(1.2 / rootDim);
+            for (PointLightObject pointLight : pointLights)
+                pointLight.updateScale(rootDim, sceneCenter);
             controlsPanel.setExtents(rootExtents);
         }
     };
@@ -554,8 +554,8 @@ public final class Display3DPanel
 
         ambientLight = new EditableAmbientLight(new Color3f(.25f, .25f, .25f), bounds, "ambient light", true);
         windowRootObject.addChild(ambientLight.getLight());
-        LightsInitializers.directionalLights(bounds, windowRootObject, directionalLights, directionalLightTransforms);
-        LightsInitializers.pointLights(bounds, windowRootObject, pointLights, pointLightTransforms);
+        LightsInitializers.createDirectionalLights(bounds, windowRootObject, directionalLights);
+        LightsInitializers.createPointLights(bounds, rootObject.getGeometryObj(), pointLights, canvas.getCanvas3D());
 
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_READ);
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_WRITE);
@@ -565,8 +565,8 @@ public final class Display3DPanel
         objScene.addChild(modelClip);
 
         alternateTransformObj.addChild(alternateRootObj);
-        alternateTransormBranch.addChild(alternateTransformObj);
-        windowRootObject.addChild(alternateTransormBranch);
+        alternateTransformBranch.addChild(alternateTransformObj);
+        windowRootObject.addChild(alternateTransformBranch);
 
         universe.getViewingPlatform().setNominalViewingTransform();
         universe.addBranchGraph(windowRootObject);
@@ -623,7 +623,7 @@ public final class Display3DPanel
                 }
             }
         });
-        setShowLights(false);
+        setLightsVisible(false);
     }
 
 
@@ -841,11 +841,11 @@ public final class Display3DPanel
     public void removeKeyFrames(String[] names){
         ArrayList<MovieFrame> keyFrames;
         MovieFrame keyFrame;
-        for (String name : names) {
+        for (String frameName : names) {
             keyFrames = moviesManager.getKeyFrames();
             for (int i = 0; i<keyFrames.size();i++) {
                 keyFrame = keyFrames.get(i);
-                if(name.equals(keyFrame.toString())){
+                if(frameName.equals(keyFrame.toString())){
                     removeChild(keyFrame.getOutObject());
                     moviesManager.removeKeyFrame(i);
                     break;
@@ -1532,7 +1532,7 @@ public final class Display3DPanel
             SceneGraphFileWriter scnWriter = new SceneGraphFileWriter(new File(sceneFile), universe, true, "", null);
             scnWriter.close();
         } catch (IOException | UnsupportedUniverseException e) {
-            e.printStackTrace();
+            LOGGER.error("unsupported write operation");
         }
     }
 
@@ -1542,7 +1542,8 @@ public final class Display3DPanel
             SceneGraphFileReader scnReader = new SceneGraphFileReader(new File(sceneFile));
             universe = scnReader.readUniverse(true);
             scnReader.close();
-        } catch (Exception e) {
+        } catch (IOException e) {
+            LOGGER.error("unsupported read operation");
         }
     }
 
@@ -1576,7 +1577,7 @@ public final class Display3DPanel
         try {
             BufferedImage img = new BufferedImage(im.getWidth(), im.getHeight(), BufferedImage.TYPE_INT_RGB);
             img.createGraphics().drawImage(im, null, null);
-            switch (ext) {
+            switch (ext.toLowerCase()) {
                 case "jpg":
                 case "jpeg":
                     ImageUtils.writeImageJPEG(img, file, 1.0f);
@@ -1621,14 +1622,10 @@ public final class Display3DPanel
     public void setLightsVisible(boolean lightsVisible)
     {
         this.lightsVisible = lightsVisible;
-    }
-
-    public void setShowLights(boolean on)
-    {
-        for (EditableDirectionalLight light : directionalLights)
-            light.getGlyph().setVisible(on && lightsVisible);
-        for (EditablePointLight light : pointLights)
-            light.getGlyph().setVisible(on && lightsVisible);
+        for (DirectionalLightObject directionalLightObject : directionalLights)
+            directionalLightObject.getGlyph().setVisible(lightsVisible);
+        for (PointLightObject pointLightObject : pointLights)
+            pointLightObject.setVisible(lightsVisible);
     }
 
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
@@ -1725,7 +1722,6 @@ public final class Display3DPanel
     {
         synchronized (this) {
             boolean wasRendererRunning = canvas.getCanvas3D().isRendererRunning();
-//            try {
             if (rootObject.getChildren().contains(child))
                 return;
             if (wasRendererRunning)
@@ -1742,11 +1738,6 @@ public final class Display3DPanel
 //                    Thread.sleep(1);
                 canvas.startRenderer();
             }
-//            } catch (InterruptedException e) {
-//                if (wasRendererRunning) {
-//                    canvas.startRenderer();
-//                }
-//            }
         }
     }
 
@@ -2041,7 +2032,7 @@ public final class Display3DPanel
         } catch (java.util.ConcurrentModificationException e) {
             try {
                 Thread.sleep(50);
-            } catch (Exception x) {
+            } catch (InterruptedException x) {
             }
         }
     }
@@ -2134,89 +2125,74 @@ public final class Display3DPanel
      */
     protected boolean transformingCurrentObject = false;
     /**
+     * An indicator for mouse transformation modes -
+     * if non-negative, the mouse transforms only the light with the corresponding index
+     */
+    protected int transformedPointLightIndex = -1;
+
+    /**
      * simple switch of mouse behavior to transform a selected object caused
      * the transformations to be executed in local coordinates with an unnatural
      * effect of mouse motions.
      * To overcome this, a special alternate branch is added to vWorld for tempoarry attaching
      * the current object
      */
-    protected OpenBranchGroup alternateTransormBranch = new OpenBranchGroup();
+    protected OpenBranchGroup alternateTransformBranch = new OpenBranchGroup();
     protected OpenTransformGroup alternateTransformObj = new OpenTransformGroup();
     protected OpenBranchGroup alternateRootObj = new OpenBranchGroup();
 
-    private OpenTransformGroup tg = null;
-    private OpenBranchGroup pg = null, ppg = null;
+    private OpenTransformGroup currentTransformGroup = null;
+    private OpenBranchGroup currentTransformObject = null, currentParentGroup = null;
     private Matrix4f invLTW = new Matrix4f();
 
     protected void moveCurrentObject()
     {
-        Transform3D tr = null;
+        Transform3D tr;
         updateCurrentModule();
         if (currentObject == null)
             return;
         transformingCurrentObject = !transformingCurrentObject;
         if (transformingCurrentObject) {
-            System.out.printf("start: %6.3f %6.3f  %n", externScale, mouseScale);
             if (parentFrame != null && parentFrame instanceof Display3DInternalFrame)
                 ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming object");
-            tg = currentObject.getTransformObj();
-            pg = (OpenBranchGroup) tg.getParent();
-            ppg = (OpenBranchGroup) pg.getParent();
-            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas.getCanvas3D());
+            currentTransformGroup = currentObject.getTransformObj();
+            currentTransformObject = (OpenBranchGroup) currentTransformGroup.getParent();
+            currentParentGroup = (OpenBranchGroup) currentTransformObject.getParent();
+            LocalToWindow ltw = new LocalToWindow(currentTransformGroup.getChild(0), canvas.getCanvas3D());
             //ltw.update();
             tr = ltw.getLocalToVworld();
             float[] t = new float[16];
             tr.get(t);
-            for (int i = 0; i < t.length; i += 4)
-                System.out.printf("%6.3f %6.3f %6.3f %6.3f %n", t[i], t[i + 1], t[i + 2], t[i + 3]);
             Matrix4f cltwMatrix = new Matrix4f();
             tr.get(cltwMatrix);
             invLTW.invert(cltwMatrix);
-            float[] row = new float[4];
-            System.out.println("inv");
-            for (int i = 0; i < 4; i++) {
-                invLTW.getRow(i, row);
-                System.out.printf("%6.3f %6.3f %6.3f %6.3f %n", row[0], row[1], row[2], row[3]);
-            }
-            ppg.removeChild(pg);
-            tg.setTransform(tr);
-            alternateRootObj.addChild(pg);
+            currentParentGroup.removeChild(currentTransformObject);
+            currentTransformGroup.setTransform(tr);
+            alternateRootObj.addChild(currentTransformObject);
             setTransformedNode(TRANSFORMED_OBJECT);
-            mouseRotate.setTransformGroup(tg);
-            mouseTranslate.setTransformGroup(tg);
-            mouseZoom.setTransformGroup(tg);
+            mouseRotate.setTransformGroup(currentTransformGroup);
+            mouseTranslate.setTransformGroup(currentTransformGroup);
+            mouseZoom.setTransformGroup(currentTransformGroup);
         } else {
-            if (tg == null)
+            if (currentTransformGroup == null)
                 return;
-            System.out.printf("  end: %6.3f %6.3f  %n", externScale, mouseScale);
-            LocalToWindow ltw = new LocalToWindow(tg.getChild(0), canvas.getCanvas3D());
+            LocalToWindow ltw = new LocalToWindow(currentTransformGroup.getChild(0), canvas.getCanvas3D());
             //ltw.update();
             tr = ltw.getLocalToVworld();
             Matrix4f trMatrix = new Matrix4f();
             tr.get(trMatrix);
-            float[] t = new float[16];
-            tr.get(t);
-            for (int i = 0; i < t.length; i += 4)
-                System.out.printf("%6.3f %6.3f %6.3f %6.3f %n", t[i], t[i + 1], t[i + 2], t[i + 3]);
             Matrix4f objMatrix = new Matrix4f();
             objMatrix.mul(invLTW, trMatrix);
-            alternateRootObj.removeChild(pg);
+            alternateRootObj.removeChild(currentTransformObject);
             tr.set(objMatrix);
-            tr.get(t);
-            for (int i = 0; i < t.length; i += 4)
-                System.out.printf("%6.3f %6.3f %6.3f %6.3f %n", t[i], t[i + 1], t[i + 2], t[i + 3]);
-            tg.setTransform(tr);
-            ppg.addChild(pg);
+            currentTransformGroup.setTransform(tr);
+            currentParentGroup.addChild(currentTransformObject);
             moveScene();
         }
     }
 
-    public ArrayList<EditableDirectionalLight> getDirectionalLights()
-    {
-        return directionalLights;
-    }
 
-    public EditableDirectionalLight getDirectionalLight(int n)
+    public DirectionalLightObject getDirectionalLightObject(int n)
     {
         if (n < 0 || n >= directionalLights.size()) {
             return null;
@@ -2224,12 +2200,28 @@ public final class Display3DPanel
         return directionalLights.get(n);
     }
 
-    public EditablePointLight getPointLight(int n)
+    public PointLightObject getPointLightObject(int n)
     {
         if (n < 0 || n >= pointLights.size()) {
             return null;
         }
         return pointLights.get(n);
+    }
+
+    public EditableDirectionalLight getDirectionalLight(int n)
+    {
+        if (n < 0 || n >= directionalLights.size()) {
+            return null;
+        }
+        return directionalLights.get(n).getLight();
+    }
+
+    public EditablePointLight getPointLight(int n)
+    {
+        if (n < 0 || n >= pointLights.size()) {
+            return null;
+        }
+        return pointLights.get(n).getLight();
     }
 
     public void moveDirectionalLight(int l)
@@ -2238,7 +2230,7 @@ public final class Display3DPanel
             ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming light");
         }
         setTransformedNode(TRANSFORMED_LIGHT);
-        mouseRotate.setTransformGroup(directionalLightTransforms.get(l));
+        mouseRotate.setTransformGroup(directionalLights.get(l).getTransformGroup());
     }
 
     public void modifyDirectionalLight(int k, Color3f color, boolean on, boolean biDirectional)
@@ -2246,7 +2238,7 @@ public final class Display3DPanel
         if (k < 0 || k >= directionalLights.size()) {
             return;
         }
-        EditableDirectionalLight l = directionalLights.get(k);
+        DirectionalLightObject l = directionalLights.get(k);
         l.setEnabled(on);
         l.setBiDirectional(biDirectional);
         l.setLightColor(color);
@@ -2257,27 +2249,53 @@ public final class Display3DPanel
         return ambientLight;
     }
 
-    public ArrayList<EditablePointLight> getPointLights()
+    public ArrayList<PointLightObject> getPointLights()
     {
         return pointLights;
     }
 
-    public void movePointLight(int l)
+    public void transformPointLight(int newIndex)
     {
-        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame) {
-            ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming light");
+        if (newIndex != transformedPointLightIndex &&
+            transformedPointLightIndex >= 0 && transformedPointLightIndex < pointLights.size()) {
+            PointLightObject currentLigthObject = pointLights.get(transformedPointLightIndex);
+            currentTransformGroup  = currentLigthObject.getLightTransformGroup();
+            Transform3D lightTransform = new Transform3D();
+            currentTransformGroup.getTransform(lightTransform);
+            Transform3D trans = LocalToWindow.getTransform(rootObject.getGeometryObj());
+            trans.invert();
+            lightTransform.mul(trans,lightTransform);
+            alternateRootObj.removeChild(currentLigthObject);
+            currentTransformGroup.setTransform(lightTransform);
+            rootObject.getGeometryObj().addChild(currentLigthObject);
+            moveScene();
         }
-        setTransformedNode(TRANSFORMED_LIGHT);
-        mouseTranslate.setTransformGroup(pointLightTransforms.get(l));
-        mouseZoom.setTransformGroup(pointLightTransforms.get(l));
+        transformedPointLightIndex = newIndex;
+        if (transformedPointLightIndex >= 0 && transformedPointLightIndex < pointLights.size()) {
+            PointLightObject currentLigthObject = pointLights.get(transformedPointLightIndex);
+            currentLigthObject.updateScale(rootDim, sceneCenter);
+            currentTransformGroup  = currentLigthObject.getLightTransformGroup();
+            Transform3D lightTransform = new Transform3D();
+            currentTransformGroup.getTransform(lightTransform);
+            Transform3D trans = LocalToWindow.getTransform(rootObject.getGeometryObj());
+            lightTransform.mul(trans,lightTransform);
+            rootObject.getGeometryObj().removeChild(currentLigthObject);
+            currentTransformGroup.setTransform(lightTransform);
+            alternateRootObj.addChild(currentLigthObject);
+            setTransformedNode(TRANSFORMED_LIGHT);
+            mouseTranslate.setTransformGroup(currentTransformGroup);
+            mouseZoom.setTransformGroup(currentTransformGroup);
+        }
     }
+
+    private Transform3D pointLightTransform;
 
     public void resetPointLightPosition(int l)
     {
-        if (l < 0 || l >= pointLightTransforms.size()) {
+        if (l < 0 || l >= pointLights.size()) {
             return;
         }
-        pointLightTransforms.get(l).setTransform(new Transform3D());
+        pointLights.get(l).getLightTransformGroup().setTransform(new Transform3D());
     }
 
     public void modifyPointLight(int k, PointLightParams par, boolean on)
@@ -2285,7 +2303,7 @@ public final class Display3DPanel
         if (k < 0 || k >= pointLights.size()) {
             return;
         }
-        EditablePointLight l = pointLights.get(k);
+        EditablePointLight l = pointLights.get(k).getLight();
         l.setEnabled(on);
         Color c = par.getColor();
         l.setLightColor(new Color3f(c.getRed() / 512.f, c.getGreen() / 512.f, c.getGreen() / 512.f));
@@ -2410,7 +2428,7 @@ public final class Display3DPanel
             rootObject.clearAllGeometry();
             Thread.sleep(200);
             canvas = null;
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
         }
     }
 
@@ -2419,19 +2437,23 @@ public final class Display3DPanel
         this.transientControlsFrame = transientControlsFrame;
         this.transientControlsFrame.addWindowListener(new WindowListener()
         {
+            @Override
             public void windowOpened(WindowEvent e) {}
+            @Override
             public void windowIconified(WindowEvent e) {}
+            @Override
             public void windowDeiconified(WindowEvent e) {}
+            @Override
             public void windowDeactivated(WindowEvent e) {}
             @Override
             public void windowClosing(WindowEvent e) {
-                setShowLights(false);
+                transformPointLight(-1);
+                setLightsVisible(false);
             }
+            @Override
             public void windowClosed(WindowEvent e) {}
             @Override
-            public void windowActivated(WindowEvent e) {
-                setShowLights(lightsVisible);
-            }
+            public void windowActivated(WindowEvent e) {}
         });
     }
 
@@ -2720,17 +2742,14 @@ public final class Display3DPanel
 
     protected void fireLightDirectionChanged()
     {
-        LightDirectionEvent e = new LightDirectionEvent(this, directionalLights.get(0).getLight());
+        LightDirectionEvent e = new LightDirectionEvent(this, directionalLights.get(0).getLight().getLight());
         for (LightDirectionListener l : lightDirectionListeners) {
             l.lightChanged(e);
         }
     }
 
-
-
     /**
      * Forwards this request to a PickObject object.
-     * <p/>
      * @param listener a listener to be added
      */
     @Override
@@ -2772,6 +2791,7 @@ public final class Display3DPanel
      *
      * @param listener The listener to remove.
      */
+    @Override
     public synchronized void removeMouseRestingListener(MouseRestingListener listener)
     {
         if (listener != null) {
@@ -2819,6 +2839,7 @@ public final class Display3DPanel
      *
      * @param listener The listener to remove.
      */
+    @Override
     public synchronized void removeResizeListener(ResizeListener listener)
     {
         if (listener != null) {

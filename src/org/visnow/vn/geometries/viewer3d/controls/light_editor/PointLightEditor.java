@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,10 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
-import org.visnow.vn.geometries.viewer3d.lights.EditablePointLight;
+import org.visnow.vn.geometries.viewer3d.lights.PointLightObject;
 
 /**
  *
@@ -51,7 +51,7 @@ public class PointLightEditor extends javax.swing.JPanel
 {
 
     private int iEditor;
-    private EditablePointLight light = null;
+    private PointLightObject lightObject = null;
     private PointLightsEditorPanel parentPanel = null;
 
     /**
@@ -70,11 +70,12 @@ public class PointLightEditor extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         positionEditToggle = new javax.swing.JToggleButton();
-        jButton1 = new javax.swing.JButton();
+        resetButton = new javax.swing.JButton();
         lightColorEditor = new org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightColorEditor();
         switchBox = new javax.swing.JCheckBox();
 
@@ -82,7 +83,7 @@ public class PointLightEditor extends javax.swing.JPanel
         setPreferredSize(new java.awt.Dimension(220, 22));
         setLayout(new java.awt.GridBagLayout());
 
-        positionEditToggle.setFont(new java.awt.Font("Dialog", 0, 12));
+        positionEditToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         positionEditToggle.setText("position");
         positionEditToggle.setBorder(null);
         positionEditToggle.setMargin(new java.awt.Insets(3, 1, 3, 1));
@@ -90,39 +91,48 @@ public class PointLightEditor extends javax.swing.JPanel
         positionEditToggle.setMinimumSize(new java.awt.Dimension(56, 21));
         positionEditToggle.setName("positionEditToggle"); // NOI18N
         positionEditToggle.setPreferredSize(new java.awt.Dimension(56, 21));
-        positionEditToggle.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        positionEditToggle.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 positionEditToggleActionPerformed(evt);
             }
         });
         add(positionEditToggle, new java.awt.GridBagConstraints());
 
-        jButton1.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        jButton1.setText("*");
-        jButton1.setBorder(null);
-        jButton1.setMargin(new java.awt.Insets(2, 6, 2, 2));
-        jButton1.setMaximumSize(new java.awt.Dimension(21, 21));
-        jButton1.setMinimumSize(new java.awt.Dimension(21, 21));
-        jButton1.setName("jButton1"); // NOI18N
-        jButton1.setPreferredSize(new java.awt.Dimension(21, 21));
+        resetButton.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
+        resetButton.setText("*");
+        resetButton.setBorder(null);
+        resetButton.setMargin(new java.awt.Insets(2, 6, 2, 2));
+        resetButton.setMaximumSize(new java.awt.Dimension(21, 21));
+        resetButton.setMinimumSize(new java.awt.Dimension(21, 21));
+        resetButton.setName("resetButton"); // NOI18N
+        resetButton.setPreferredSize(new java.awt.Dimension(21, 21));
+        resetButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                resetButtonActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.insets = new java.awt.Insets(3, 0, 3, 5);
-        add(jButton1, gridBagConstraints);
+        add(resetButton, gridBagConstraints);
 
         lightColorEditor.setName("lightColorEditor"); // NOI18N
 
         javax.swing.GroupLayout lightColorEditorLayout = new javax.swing.GroupLayout(lightColorEditor);
         lightColorEditor.setLayout(lightColorEditorLayout);
         lightColorEditorLayout.setHorizontalGroup(
-                lightColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 106, Short.MAX_VALUE)
-                );
+            lightColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 106, Short.MAX_VALUE)
+        );
         lightColorEditorLayout.setVerticalGroup(
-                lightColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 21, Short.MAX_VALUE)
-                );
+            lightColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 21, Short.MAX_VALUE)
+        );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -136,8 +146,10 @@ public class PointLightEditor extends javax.swing.JPanel
         switchBox.setMinimumSize(new java.awt.Dimension(26, 26));
         switchBox.setName("switchBox"); // NOI18N
         switchBox.setPreferredSize(new java.awt.Dimension(26, 26));
-        switchBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        switchBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 switchBoxActionPerformed(evt);
             }
         });
@@ -155,18 +167,26 @@ public class PointLightEditor extends javax.swing.JPanel
 
     private void switchBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_switchBoxActionPerformed
     {//GEN-HEADEREND:event_switchBoxActionPerformed
-        light.setEnabled(switchBox.isSelected());
+        lightObject.setEnabled(switchBox.isSelected());
     }//GEN-LAST:event_switchBoxActionPerformed
+
+    private void resetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
+    {//GEN-HEADEREND:event_resetButtonActionPerformed
+        positionEditToggle.setSelected(false);if (parentPanel != null)
+            parentPanel.changePositionEdit(iEditor, positionEditToggle.isSelected());
+        lightObject.reset();
+        lightColorEditor.setLight(lightObject.getLight());
+    }//GEN-LAST:event_resetButtonActionPerformed
 
     public void setiEditor(int iEditor)
     {
         this.iEditor = iEditor;
     }
 
-    public void setLight(EditablePointLight light)
+    public void setLight(PointLightObject lightObject)
     {
-        this.light = light;
-        lightColorEditor.setLight(light);
+        this.lightObject = lightObject;
+        lightColorEditor.setLight(lightObject.getLight());
     }
 
     public void setParentPanel(PointLightsEditorPanel parentPanel)
@@ -180,9 +200,9 @@ public class PointLightEditor extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    protected javax.swing.JButton jButton1;
     protected org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightColorEditor lightColorEditor;
     protected javax.swing.JToggleButton positionEditToggle;
+    protected javax.swing.JButton resetButton;
     protected javax.swing.JCheckBox switchBox;
     // End of variables declaration//GEN-END:variables
 }

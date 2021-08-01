@@ -73,7 +73,7 @@ public class DirectionalLightsEditorPanel extends javax.swing.JPanel
     {
         this.panel = panel;
         for (int i = 0; i < editors.length; i++)
-            editors[i].setLight(panel.getDirectionalLight(i));
+            editors[i].setLight(panel.getDirectionalLightObject(i));
     }
 
     public void changeDirectionEdit(int iEd, boolean edit)

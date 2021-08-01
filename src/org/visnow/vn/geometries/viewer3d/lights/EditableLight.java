@@ -60,7 +60,6 @@ public class EditableLight
     protected Color3f lightColor = new Color3f(0.5f, 0.5f, 0.5f);
     protected boolean enabled = true;
     protected int type;
-    protected LightIndicator glyph;
 
     public boolean isEnabled()
     {
@@ -81,10 +80,4 @@ public class EditableLight
     {
         return type;
     }
-
-    public LightIndicator getGlyph()
-    {
-        return glyph;
-    }
-
 }

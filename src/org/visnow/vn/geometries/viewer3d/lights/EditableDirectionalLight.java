@@ -60,6 +60,7 @@ public class EditableDirectionalLight extends EditableLight
     protected Vector3f backDirection =     new Vector3f(0, 0, 1);
     protected DirectionalLight light =     new DirectionalLight(lightColor, lightDirection);
     protected DirectionalLight backLight = new DirectionalLight(lightColor, backDirection);
+    private LightIndicator glyph;
     protected boolean biDirectional = false;
 
     public EditableDirectionalLight(Color3f lightCol, Bounds bounds,
@@ -73,7 +74,6 @@ public class EditableDirectionalLight extends EditableLight
         backLight.setCapability(Light.ALLOW_STATE_WRITE);
         backLight.setCapability(Light.ALLOW_COLOR_WRITE);
         backLight.setCapability(DirectionalLight.ALLOW_DIRECTION_WRITE);
-        glyph = new LightIndicator(this);
         setLightColor(lightCol);
         light.setInfluencingBounds(bounds);
         backLight.setInfluencingBounds(bounds);
@@ -86,7 +86,6 @@ public class EditableDirectionalLight extends EditableLight
         this.biDirectional = biDirectional;
         if (enabled)
             backLight.setEnable(biDirectional);
-        glyph.setLight();
     }
 
     public final void setEnabled(boolean enabled)
@@ -94,7 +93,6 @@ public class EditableDirectionalLight extends EditableLight
         this.enabled = enabled;
         light.setEnable(enabled);
         backLight.setEnable(biDirectional && enabled);
-        glyph.updateEnabled();
     }
 
     public final void setLightColor(Color3f lightCol)
@@ -102,7 +100,6 @@ public class EditableDirectionalLight extends EditableLight
         lightColor = lightCol;
         light.setColor(lightColor);
         backLight.setColor(lightColor);
-        glyph.updateLight();
     }
 
     public final void setLightDirection(Vector3f lightDir)
@@ -142,6 +139,27 @@ public class EditableDirectionalLight extends EditableLight
     {
         setEnabled(state > 0);
         setBiDirectional(state == 2);
+        glyph.updateLight();
+    }
+
+    /**
+     * Get the value of glyph
+     *
+     * @return the value of glyph
+     */
+    public LightIndicator getGlyph()
+    {
+        return glyph;
+    }
+
+    /**
+     * Set the value of glyph
+     *
+     * @param glyph new value of glyph
+     */
+    public void setGlyph(LightIndicator glyph)
+    {
+        this.glyph = glyph;
     }
 
 }

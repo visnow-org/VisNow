@@ -59,8 +59,8 @@ import org.jogamp.vecmath.Vector3d;
 import org.jogamp.vecmath.Vector3f;
 import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
+import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;
 import org.visnow.vn.geometries.viewer3d.lights.EditableAmbientLight;
-import org.visnow.vn.geometries.viewer3d.lights.EditableDirectionalLight;
 import org.visnow.vn.geometries.viewer3d.lights.LightsInitializers;
 
 /**
@@ -80,8 +80,7 @@ class ModelScene
     protected OpenBranchGroup objRoot = new OpenBranchGroup();
     protected OpenBranchGroup objMain = new OpenBranchGroup();
     protected EditableAmbientLight ambientLight = null;
-    protected ArrayList<EditableDirectionalLight> directionalLights = new ArrayList<>();
-    protected ArrayList<TransformGroup> directionalLightTransforms = new ArrayList<>();
+    protected ArrayList<DirectionalLightObject> directionalLights = new ArrayList<>();
     protected float[][] rootExtents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
     protected double externScale = 1;
     protected double mouseScale = 1;
@@ -125,7 +124,7 @@ class ModelScene
 
         ambientLight = new EditableAmbientLight(new Color3f(.25f, .25f, .25f), bounds, "ambient light", true);
         objRoot.addChild(ambientLight.getLight());
-        LightsInitializers.directionalLights(bounds, objMain, directionalLights, directionalLightTransforms);
+        LightsInitializers.createDirectionalLights(bounds, objMain, directionalLights);
         MouseRotate mouseRotate = new MouseRotate(objRotate);
         mouseRotate.setFactor(.01, .01);
         mouseRotate.setSchedulingBounds(bounds);
