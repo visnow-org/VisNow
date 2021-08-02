@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.parameters;
 
 import static com.pixelmed.dicom.DicomDirectoryRecordType.image;
@@ -295,7 +295,7 @@ public class DataMappingParams
             SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
                         cellDataSchema != null && !cellDataSchema.isEmpty());
-            });         
+            });
         return true;
     }
 
@@ -368,7 +368,7 @@ public class DataMappingParams
                 }
             setActive(true);
         }
-        
+
     }
 
     public String[] valuesToStringArray()
@@ -460,7 +460,7 @@ public class DataMappingParams
         }
         if (gui != null)
             SwingInstancer.swingRunLater(() -> {
-                gui.updateDataValuesFromParams(); 
+                gui.updateDataValuesFromParams();
                 active = true;
             });
         fireStateChanged(RenderEvent.GEOMETRY);
@@ -485,7 +485,7 @@ public class DataMappingParams
         transparencyParams.copyValuesFrom(src.transparencyParams);
         colorMapModification = src.colorMapModification;
         colorMode = src.colorMode;
-        if (gui != null) 
+        if (gui != null)
             SwingInstancer.swingRunLater(() -> {
                 gui.updateDataValuesFromParams();
             });
@@ -640,21 +640,19 @@ public class DataMappingParams
     public void setTextureImageFlipX(boolean textureImageFlipX)
     {
         this.textureImageFlipX = textureImageFlipX;
+        textureImage = ImageUtils.flipImageHorizontal(textureImage);
         updateTextureImage();
     }
 
     public void setTextureImageFlipY(boolean textureImageFlipY)
     {
         this.textureImageFlipY = textureImageFlipY;
+        textureImage = ImageUtils.flipImageVertical(textureImage);
         updateTextureImage();
     }
 
     private void updateTextureImage()
     {
-        if (textureImageFlipX)
-            textureImage = ImageUtils.flipImageHorizontal(textureImage);
-        if (textureImageFlipY)
-            textureImage = ImageUtils.flipImageVertical(textureImage);
         TextureLoader tl = new TextureLoader(textureImage);
         texture = (Texture2D) (tl.getTexture());
         texture.setMinFilter(Texture.NICEST);
