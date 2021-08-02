@@ -186,6 +186,7 @@ public final class Display3DPanel
     protected double mouseScale = 1.;
     protected double externScale = 1.;
     protected double mouseWheelSensitivity = 1.02;
+    protected double mouseZoomFactor = mouseZoom.getFactor();
     //
     protected Vector3d sceneCenter = new Vector3d(0., 0., 0.);
 
@@ -555,7 +556,7 @@ public final class Display3DPanel
         ambientLight = new EditableAmbientLight(new Color3f(.25f, .25f, .25f), bounds, "ambient light", true);
         windowRootObject.addChild(ambientLight.getLight());
         LightsInitializers.createDirectionalLights(bounds, windowRootObject, directionalLights);
-        LightsInitializers.createPointLights(bounds, rootObject.getGeometryObj(), pointLights, canvas.getCanvas3D());
+        LightsInitializers.createPointLights(bounds, rootObject.getGeometryObj(), rootDim, sceneCenter, pointLights, canvas.getCanvas3D());
 
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_READ);
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_WRITE);
@@ -2268,6 +2269,7 @@ public final class Display3DPanel
             alternateRootObj.removeChild(currentLigthObject);
             currentTransformGroup.setTransform(lightTransform);
             rootObject.getGeometryObj().addChild(currentLigthObject);
+            mouseZoom.setFactor(mouseZoomFactor);
             moveScene();
         }
         transformedPointLightIndex = newIndex;
@@ -2285,10 +2287,9 @@ public final class Display3DPanel
             setTransformedNode(TRANSFORMED_LIGHT);
             mouseTranslate.setTransformGroup(currentTransformGroup);
             mouseZoom.setTransformGroup(currentTransformGroup);
+            mouseZoom.setFactor(.05 * mouseZoomFactor);
         }
     }
-
-    private Transform3D pointLightTransform;
 
     public void resetPointLightPosition(int l)
     {
@@ -2453,7 +2454,11 @@ public final class Display3DPanel
             @Override
             public void windowClosed(WindowEvent e) {}
             @Override
-            public void windowActivated(WindowEvent e) {}
+            public void windowActivated(WindowEvent e)
+            {
+                if (controlsPanel != null)
+                    setLightsVisible(controlsPanel.isLightsPanelVisible());
+            }
         });
     }
 

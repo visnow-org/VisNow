@@ -104,6 +104,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     LightColorEditor ambientLightColorEditor = new LightColorEditor();
     private JInternalFrame viewFrame = null;
     private JFrame fullScreenFrame = null;
+    private boolean showLights = false;
 
     /**
      * Creates new form Display3DControlsPanel
@@ -173,7 +174,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
             int index = sourceTabbedPane.getSelectedIndex();
             if (display3DPanel != null) {
-                boolean showLights = "lights".equals(sourceTabbedPane.getTitleAt(index));
+                showLights = "lights".equals(sourceTabbedPane.getTitleAt(index));
                 display3DPanel.setLightsVisible(showLights);
                 if (!showLights)
                     display3DPanel.transformPointLight(-1);
@@ -1940,6 +1941,11 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     public void setLockViewButtonState(boolean selected)
     {
         this.lockViewButton.setSelected(selected);
+    }
+
+    public boolean isLightsPanelVisible()
+    {
+        return showLights;
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

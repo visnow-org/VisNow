@@ -41,7 +41,6 @@
  */
 //</editor-fold>
 package org.visnow.vn.geometries.viewer3d.lights;
-import org.apache.commons.math3.geometry.euclidean.threed.Vector3D;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Vector3d;

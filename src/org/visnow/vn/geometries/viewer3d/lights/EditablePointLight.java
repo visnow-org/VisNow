@@ -121,9 +121,9 @@ public class EditablePointLight extends EditableLight
 
     public void setRadius(float newRadius)
     {
-        float dr = radius / newRadius;
-        attenuation = new Point3f( attenuation.x, attenuation.y * dr, attenuation.z * dr * dr);
-        light.setAttenuation(attenuation);
+//        float dr = radius / newRadius;
+//        attenuation = new Point3f( attenuation.x, attenuation.y * dr, attenuation.z * dr * dr);
+//        light.setAttenuation(attenuation);
     }
 
     public void reset()

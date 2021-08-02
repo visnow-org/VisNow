@@ -48,6 +48,7 @@ import org.jogamp.java3d.Canvas3D;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.vecmath.AxisAngle4f;
 import org.jogamp.vecmath.Color3f;
+import org.jogamp.vecmath.Vector3d;
 import org.jogamp.vecmath.Vector3f;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 
@@ -101,6 +102,7 @@ public class LightsInitializers
 
     public static void createPointLights(BoundingSphere bounds,
                                          OpenBranchGroup rootObject,
+                                         float radius, Vector3d sceneCenter,
                                          ArrayList<PointLightObject> pointLightObjects,
                                          Canvas3D canvas)
     {
@@ -111,6 +113,8 @@ public class LightsInitializers
                                                                             null, null, "point light " + i, false));
             pointLightObjects.add(lightObject);
             rootObject.addChild(lightObject);
+            lightObject.updateScale(radius, sceneCenter);
+            lightObject.reset();
         }
     }
 
