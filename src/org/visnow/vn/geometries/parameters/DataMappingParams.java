@@ -828,10 +828,6 @@ public class DataMappingParams
         texture.setMagFilter(Texture.NICEST);
         if (colorMode == UVTEXTURED)
             fireStateChanged(RenderEvent.TEXTURE);
-        if (colorMode == COLORMAPPED2D)
-            fireStateChanged(RenderEvent.COLORS);
-        if (colorMode == UVTEXTURED)
-            fireStateChanged(RenderEvent.TEXTURE);
     }
 
     public int getColorMap2DIndex()
