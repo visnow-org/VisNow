@@ -61,9 +61,9 @@ public class LightsInitializers
     private static final boolean[] DIR_LIGHT_ACTIVE = {true, true, true, false};
     private static final boolean[] LIGHT_BIDIRECTIONAL = {true, false, false, false};
     private static final Color3f[] DIRECTIONAL_LIGHTS_COLORS = new Color3f[]
-            {new Color3f(0.4f, 0.4f, 0.4f),
-             new Color3f(0.2f, 0.15f, 0.1f),
-             new Color3f(0.1f, 0.1f, 0.15f),
+            {new Color3f(0.7f, 0.7f, 0.7f),
+             new Color3f(0.3f, 0.25f, 0.2f),
+             new Color3f(0.23f, 0.2f, 0.25f),
              new Color3f(0.1f, 0.1f, 0.15f)};
     private static final Vector3f INIT_LIGHT_DIRECTION = new Vector3f(0, 0, -1);
     private static final Vector3f[] LIGHT_DIRECTIONS = new Vector3f[]
@@ -72,9 +72,9 @@ public class LightsInitializers
              new Vector3f(0.f, 0.6f, -1.f),
              new Vector3f(0.f, -0.6f, -1.f)};
     private static final Color3f[] POINT_LIGHT_COLORS = new Color3f[]
-            {new Color3f(0.4f, 0.4f, 0.4f),
-             new Color3f(0.4f, 0.4f, 0.4f),
-             new Color3f(0.4f, 0.4f, 0.4f)};
+            {new Color3f(0.5f, 0.5f, 0.5f),
+             new Color3f(0.5f, 0.5f, 0.5f),
+             new Color3f(0.5f, 0.5f, 0.5f)};
 
     public static void createDirectionalLights(BoundingSphere bounds,
                                                OpenBranchGroup windowRootObject,

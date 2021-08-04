@@ -98,8 +98,10 @@ public class EditableDirectionalLight extends EditableLight
     public final void setLightColor(Color3f lightCol)
     {
         lightColor = lightCol;
-        light.setColor(lightColor);
-        backLight.setColor(lightColor);
+        Color3f lc = new Color3f(lightColor);
+        lc.scale(.5f);
+        light.setColor(lc);
+        backLight.setColor(lc);
     }
 
     public final void setLightDirection(Vector3f lightDir)

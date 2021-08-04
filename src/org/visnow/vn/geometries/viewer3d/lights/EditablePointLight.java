@@ -96,7 +96,9 @@ public class EditablePointLight extends EditableLight
     public void setLightColor(Color3f lightCol)
     {
         lightColor = lightCol;
-        light.setColor(lightColor);
+        Color3f lc = new Color3f(lightColor);
+        lc.scale(.5f);
+        light.setColor(lc);
     }
 
     public void setAttenuation(float constant, float linear, float quadratic)
@@ -128,7 +130,8 @@ public class EditablePointLight extends EditableLight
 
     public void reset()
     {
-        attenuation = new Point3f(stdAttenuation.x, stdAttenuation.y / radius, stdAttenuation.z / (radius * radius));
+//        attenuation = new Point3f(stdAttenuation.x, stdAttenuation.y / radius, stdAttenuation.z / (radius * radius));
+        attenuation = stdAttenuation;
         light.setAttenuation(attenuation);
         light.setColor(new Color3f(stdLightCol));
         light.setPosition(0, 0, 0);

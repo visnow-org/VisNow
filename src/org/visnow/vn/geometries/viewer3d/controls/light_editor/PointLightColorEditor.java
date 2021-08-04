@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,15 +38,15 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import javax.imageio.ImageIO;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.vn.geometries.viewer3d.lights.EditablePointLight;
@@ -111,7 +111,7 @@ public class PointLightColorEditor extends JPanel
         initComponents();
         try {
             img = ImageIO.read(getClass().getResource("/org/visnow/vn/gui/icons/lightChooser.png"));
-        } catch (Exception e) {
+        } catch (IOException e) {
         }
         panel.addMouseListener(new java.awt.event.MouseAdapter()
         {

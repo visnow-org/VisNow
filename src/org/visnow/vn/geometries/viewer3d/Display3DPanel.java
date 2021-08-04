@@ -553,7 +553,7 @@ public final class Display3DPanel
         objRotate.addChild(objScale);
         windowRootObject.addChild(objRotate);
 
-        ambientLight = new EditableAmbientLight(new Color3f(.25f, .25f, .25f), bounds, "ambient light", true);
+        ambientLight = new EditableAmbientLight(new Color3f(.6f, .6f, .6f), bounds, "ambient light", true);
         windowRootObject.addChild(ambientLight.getLight());
         LightsInitializers.createDirectionalLights(bounds, windowRootObject, directionalLights);
         LightsInitializers.createPointLights(bounds, rootObject.getGeometryObj(), rootDim, sceneCenter, pointLights, canvas.getCanvas3D());

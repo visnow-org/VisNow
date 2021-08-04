@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.lights;
 
 import org.jogamp.java3d.AmbientLight;
@@ -77,7 +77,9 @@ public class EditableAmbientLight extends EditableLight
     public void setLightColor(Color3f lightCol)
     {
         lightColor = lightCol;
-        light.setColor(lightColor);
+        Color3f lc = new Color3f(lightColor);
+        lc.scale(.5f);
+        light.setColor(lc);
     }
 
     public AmbientLight getLight()
