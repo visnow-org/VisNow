@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d;
 
 import org.jogamp.java3d.Canvas3D;
 import org.visnow.vn.geometries.events.ColorListener;
+import org.visnow.vn.geometries.events.ExtentsListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
 import org.visnow.vn.geometries.events.ProjectionListener;
 import org.visnow.vn.geometries.events.ResizeListener;
@@ -65,28 +66,32 @@ public interface RenderingWindowInterface
 
     void addProjectionListener(ProjectionListener listener);
 
+    void addExtentsListener(ExtentsListener listener);
+
     void addPick3DListener(Pick3DListener listener);
-    
+
     void addLightDirectionListener(LightDirectionListener l);
-    
+
     void addMouseRestingListener(MouseRestingListener listener);
-    
+
     void addResizeListener(ResizeListener listener);
 
     void removeBgrColorListener(ColorListener l);
-    
+
     void removeLightDirectionListener(LightDirectionListener l);
 
     void removeFrameRenderedListener(FrameRenderedListener l);
 
     void removeProjectionListener(ProjectionListener listener);
 
+    void removeExtentsListener(ExtentsListener listener);
+
     void removePick3DListener(Pick3DListener listener);
-    
+
     void removeMouseRestingListener(MouseRestingListener listener);
-    
+
     void removeResizeListener(ResizeListener listener);
-    
+
     Canvas3D getCanvas();
 
     int getWidth();

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 import org.visnow.jscic.Field;
@@ -50,6 +49,8 @@ import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
+import org.visnow.vn.geometries.events.ExtentsEvent;
+import org.visnow.vn.geometries.events.ExtentsListener;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNGeometryObject;
@@ -71,6 +72,16 @@ public class Axes3D extends VisualizationModule
     private Axes3DObject axes3DObject = new Axes3DObject();
     private boolean fromInput = false;
 
+
+    protected ExtentsListener extentsListener = new ExtentsListener()
+    {
+        @Override
+        public void extentsChanged(ExtentsEvent e)
+        {
+            axes3DObject.update(inField, params);
+        }
+    };
+
     /**
      * Creates a new instance of CreateGrid
      */
@@ -80,37 +91,25 @@ public class Axes3D extends VisualizationModule
         parameters = params;
         params.getFontParams().setPosition(FontParams.Position.N);
         params.getFontParams().setShift(0);
-        params.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (!fromInput && inField != null) {
-                    params.setActiveValue(false);
-                    axes3DObject.update(inField, params);
-                    params.setActiveValue(true);
-                }
+        params.addChangeListener((ChangeEvent evt) -> {
+            if (!fromInput && inField != null) {
+                params.setActiveValue(false);
+                axes3DObject.update(inField, params);
+                params.setActiveValue(true);
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                ui = new Axes3DGUI();
-                ui.setParams(params);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new Axes3DGUI();
+            ui.setParams(params);
+            setPanel(ui);
         });
     }
-    
+
     @Override
     public ColorListener getBackgroundColorListener() {
-        return new ColorListener()
-            {
-                @Override
-                public void colorChoosen(ColorEvent e) {
-                    params.getFontParams().setBgColor(e.getSelectedColor());
-                }
-            };
+        return (ColorEvent e) -> {
+            params.getFontParams().setBgColor(e.getSelectedColor());
+        };
     }
 
     @Override
@@ -121,14 +120,9 @@ public class Axes3D extends VisualizationModule
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }
 
-    public static OutputEgg[] getOutputEggs()
+    public ExtentsListener getExtentsListener()
     {
-        if (outputEggs == null) {
-            outputEggs = new OutputEgg[]{
-                geometryOutput
-            };
-        }
-        return outputEggs;
+        return extentsListener;
     }
 
     @Override

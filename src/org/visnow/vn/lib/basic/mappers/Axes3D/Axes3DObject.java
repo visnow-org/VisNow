@@ -71,6 +71,9 @@ import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.utils.usermessage.Level;
 import org.visnow.vn.system.utils.usermessage.UserMessage;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.vn.geometries.events.ExtentsEvent;
+import org.visnow.vn.geometries.events.ExtentsListener;
+import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.textUtils.Texts2D;
 
 /**
@@ -117,6 +120,7 @@ public class Axes3DObject extends DataMappedGeometryObject
     private Texts2D yAxisLabel = null;
     private Texts2D zAxisLabel = null;
 
+
     public Axes3DObject()
     {
         name = "axes " + id;
@@ -127,26 +131,38 @@ public class Axes3DObject extends DataMappedGeometryObject
      */
     public void update(Field field, Axes3DParams params)
     {
-        if (params == null || field == null) {
+        if (params == null) {
             drawX = drawY = drawZ = false;
             return;
         }
-        this.field = field;
         this.params = params;
         fontParams = params.getFontParams();
         axDesc = params.getAxDescs();
         valueFormat = params.getAxFormats();
         axPos = params.getAxPos();
         grid = params.getGridLines().clone();
-        ext = field.getPreferredExtents();
-        this.setExtents(field.getPreferredExtents());
         showBox = params.isBox();
         showAxes = params.isAxes();
         showUnits = params.isShowUnits();
-        float[][] physExts = ext;
-        if (field.getPreferredPhysicalExtents() != null) {
-            physExts = field.getPreferredPhysicalExtents();
+        if (field != null) {
+            this.field = field;
+            ext = field.getPreferredExtents();
+            this.setExtents(field.getPreferredExtents());
         }
+        else if (this.parent != null && parent instanceof GeometryObject) {
+            this.field = null;
+            ext = ((GeometryObject)parent).getExtents();
+            for (int i = 0; i < 3; i++)
+                if (ext[0][i] == Float.MAX_VALUE ||
+                    ext[0][i] == -Float.MAX_VALUE ||
+                    ext[1][i] == Float.MAX_VALUE ||
+                    ext[1][i] == -Float.MAX_VALUE)
+                    return;
+            this.setExtents(ext);
+        }
+        else
+            return;
+        float[][] physExts = ext;
         float r = 0;
         x0 = ext[0][0];
         x1 = ext[1][0];
@@ -154,35 +170,30 @@ public class Axes3DObject extends DataMappedGeometryObject
         y1 = ext[1][1];
         z0 = ext[0][2];
         z1 = ext[1][2];
-        sx = (physExts[1][0] - physExts[0][0]) / (x1 - x0);
-        sy = (physExts[1][1] - physExts[0][1]) / (y1 - y0);
-        sz = (physExts[1][2] - physExts[0][2]) / (z1 - z0);
-        if (r < x1 - x0) {
+        if (field != null && field.getPreferredPhysicalExtents() != null) {
+            physExts = field.getPreferredPhysicalExtents();
+            sx = (physExts[1][0] - physExts[0][0]) / (x1 - x0);
+            sy = (physExts[1][1] - physExts[0][1]) / (y1 - y0);
+            sz = (physExts[1][2] - physExts[0][2]) / (z1 - z0);
+        }
+        else
+            sx = sy = sz = 1;
+        if (r < x1 - x0)
             r = x1 - x0;
-        }
-        if (r < y1 - y0) {
+        if (r < y1 - y0)
             r = y1 - y0;
-        }
-        if (r < z1 - z0) {
+        if (r < z1 - z0)
             r = z1 - z0;
-        }
         r *= 2;
         drawn = 3;
         drawX = x1 - x0 > .01f * r;
         drawY = y1 - y0 > .01f * r;
         drawZ = z1 - z0 > .01f * r;
-        if (!drawX) {
-            drawn -= 1;
-        }
-        if (!drawY) {
-            drawn -= 1;
-        }
-        if (!drawZ) {
-            drawn -= 1;
-        }
-        if (drawn < 1) {
+        if (!drawX) drawn -= 1;
+        if (!drawY) drawn -= 1;
+        if (!drawZ) drawn -= 1;
+        if (drawn < 1)
             return;
-        }
         if (drawX) {
             nx = (int) (params.getXLabelDensity() * (x1 - x0) / r);
             if (nx < 2) nx = 2;
@@ -225,15 +236,14 @@ public class Axes3DObject extends DataMappedGeometryObject
 
     public void createAxes()
     {
-        if (getCurrentViewer() == null)
+        if (getCurrentViewer() == null )
             return;
         if (localToWindow == null)
             localToWindow = getCurrentViewer().getLocToWin();
-        if (localToWindow == null ||
-            fontParams == null || field  == null || params  == null)
+        if (localToWindow == null || fontParams == null || params  == null ||
+            rx == null || ry == null || rz == null)
             return;
         String[] ad = new String[3];
-        int i, j, k, m;
         float gx, gy, gz;
         float[] t = new float[18];
         fontParams.createFontMetrics(localToWindow,
@@ -347,7 +357,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             }
         }
 
-        if(showUnits && axDesc.length == 3) {
+        if(showUnits && axDesc.length == 3 && field != null) {
             for (int l = 0; l < 3; l++) {
                 String u = field.getCoordsUnit(l);
                 if(u != null && !u.isEmpty() && !"1".equals(u))
@@ -475,9 +485,9 @@ public class Axes3DObject extends DataMappedGeometryObject
         double[] t2 = new double[12 * nGrid];
         float[] col2 = new float[12 * nGrid];
         LineArray l2 = new LineArray(4 * nGrid, LineArray.COORDINATES | LineArray.COLOR_3);
-        k = m = 0;
+        int k = 0;
         if (drawX) {
-            for (i = 0; i < nx; i++, m++) {
+            for (int i = 0; i < nx; i++) {
                 int s = 3;
                 if (i % 5 == 0) {
                     s = 2;
@@ -492,7 +502,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                 t2[3 * k + 2] = t2[3 * k + 5] = t[2];
                 t2[3 * k + 8] = t[2] - gz / s;
                 t2[3 * k + 11] = t[2] + gz / s;
-                for (j = 0; j < 4; j++) {
+                for (int j = 0; j < 4; j++) {
                     col2[3 * k + 3 * j] = val1;
                     col2[3 * k + 3 * j + 1] = val0;
                     col2[3 * k + 3 * j + 2] = val0;
@@ -501,7 +511,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             }
         }
         if (drawY) {
-            for (i = 0; i < ny; i++, m++) {
+            for (int i = 0; i < ny; i++) {
                 int s = 3;
                 if (i % 5 == 0) {
                     s = 2;
@@ -516,7 +526,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                 t2[3 * k + 8] = t2[3 * k + 11] = t[8];
                 t2[3 * k + 2] = t[8] - gz / s;
                 t2[3 * k + 5] = t[8] + gz / s;
-                for (j = 0; j < 4; j++) {
+                for (int j = 0; j < 4; j++) {
                     col2[3 * k + 3 * j] = val0;
                     col2[3 * k + 3 * j + 1] = val1;
                     col2[3 * k + 3 * j + 2] = val0;
@@ -525,7 +535,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             }
         }
         if (drawZ) {
-            for (i = 0; i < nz; i++, m++) {
+            for (int i = 0; i < nz; i++) {
                 int s = 3;
                 if (i % 5 == 0) {
                     s = 2;
@@ -540,7 +550,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                 t2[3 * k + 4] = t[13] + gy / s;
                 t2[3 * k + 7] = t2[3 * k + 10] = t[13];
                 t2[3 * k + 2] = t2[3 * k + 5] = t2[3 * k + 8] = t2[3 * k + 11] = z0 + i * gz;
-                for (j = 0; j < 4; j++) {
+                for (int j = 0; j < 4; j++) {
                     col2[3 * k + 3 * j] = val0;
                     col2[3 * k + 3 * j + 1] = val0;
                     col2[3 * k + 3 * j + 2] = val1;
@@ -601,15 +611,15 @@ public class Axes3DObject extends DataMappedGeometryObject
             }
             float[] t3 = new float[12 * nGrid];
             float[] col3 = new float[12 * nGrid];
-            k = m = 0;
+            k = 0;
             if (grid[0]) {
-                for (i = 1; i < nx; i++, m++) {
+                for (int i = 1; i < nx; i++) {
                     t3[3 * k]      = t3[3 * k + 3] = t3[3 * k + 6] = t3[3 * k + 9] = x0 + i * gx;
                     t3[3 * k + 1]  = t3[3 * k + 4] = t3[3 * k + 7] = y0;
                     t3[3 * k + 10] = y1;
                     t3[3 * k + 2]  = t3[3 * k + 8] = t3[3 * k + 11] = z0;
                     t3[3 * k + 5]  = z1;
-                    for (j = 0; j < 4; j++) {
+                    for (int j = 0; j < 4; j++) {
                         col3[3 * k + 3 * j] = val1;
                         col3[3 * k + 3 * j + 1] = val0;
                         col3[3 * k + 3 * j + 2] = val0;
@@ -618,13 +628,13 @@ public class Axes3DObject extends DataMappedGeometryObject
                 }
             }
             if (grid[1]) {
-                for (i = 1; i < ny; i++, m++) {
+                for (int i = 1; i < ny; i++) {
                     t3[3 * k] = t3[3 * k + 3] = t3[3 * k + 6] = x0;
                     t3[3 * k + 9] = x1;
                     t3[3 * k + 1] = t3[3 * k + 4] = t3[3 * k + 7] = t3[3 * k + 10] = y0 + i * gy;
                     t3[3 * k + 2] = t3[3 * k + 8] = t3[3 * k + 11] = z0;
                     t3[3 * k + 5] = z1;
-                    for (j = 0; j < 4; j++) {
+                    for (int j = 0; j < 4; j++) {
                         col3[3 * k + 3 * j] = val0;
                         col3[3 * k + 3 * j + 1] = val1;
                         col3[3 * k + 3 * j + 2] = val0;
@@ -633,13 +643,13 @@ public class Axes3DObject extends DataMappedGeometryObject
                 }
             }
             if (grid[2]) {
-                for (i = 1; i < nz; i++, m++) {
+                for (int i = 1; i < nz; i++) {
                     t3[3 * k] = t3[3 * k + 3] = t3[3 * k + 6] = x0;
                     t3[3 * k + 9] = x1;
                     t3[3 * k + 1] = t3[3 * k + 7] = t3[3 * k + 10] = y0;
                     t3[3 * k + 4] = y1;
                     t3[3 * k + 2] = t3[3 * k + 5] = t3[3 * k + 8] = t3[3 * k + 11] = z0 + i * gz;
-                    for (j = 0; j < 4; j++) {
+                    for (int j = 0; j < 4; j++) {
                         col3[3 * k + 3 * j] = val0;
                         col3[3 * k + 3 * j + 1] = val0;
                         col3[3 * k + 3 * j + 2] = val1;
@@ -684,7 +694,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                                                             new float[]{x1 + .3f * gx, t[1], t[2]},
                                                             Billboard.ROTATE_ABOUT_POINT, bSphere));
                 try {
-                    for (i = 1, m = 0; i < nx; i++, m++) {
+                    for (int i = 1, m = 0; i < nx; i++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[0], rx.getLow() + i * sx), fontParams, red, 1,
                                                                     new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz},
                                                                     Billboard.ROTATE_ABOUT_POINT, bSphere));
@@ -694,7 +704,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                                                                  "Specified format is incorrect: " + valueFormat[0] +
                                                                  "<br>" + "Dropped to default one: " + defValueFormats[1],
                                                                  Level.WARNING));
-                    for (i = 1, m = 0; i < nx; i++, m++) {
+                    for (int i = 1, m = 0; i < nx; i++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[0], rx.getLow() + i * sx), fontParams, red, 1,
                                                                     new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz},
                                                                     Billboard.ROTATE_ABOUT_POINT, bSphere));
@@ -706,7 +716,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                                                                    new float[]{t[6], y1 + .3f * gy, t[8]},
                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
                 try {
-                    for (i = 1; i < ny; i++, m++) {
+                    for (int i = 1; i < ny; i++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[1], ry.getLow() + i * sy), fontParams, green, 1,
                                                                     new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz},
                                                                     Billboard.ROTATE_ABOUT_POINT, bSphere));
@@ -716,7 +726,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                                                                  "Specified format is incorrect: " + valueFormat[1] +
                                                                  "<br>" + "Dropped to default one: " + defValueFormats[1],
                                                                  Level.WARNING));
-                    for (i = 1; i < ny; i++, m++) {
+                    for (int i = 1; i < ny; i++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[1], ry.getLow() + i * sy), fontParams, green, 1,
                                                                     new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz},
                                                                     Billboard.ROTATE_ABOUT_POINT, bSphere));
@@ -728,7 +738,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                                                                    new float[]{t[12], t[13], z1 + .3f * gz},
                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
                 try {
-                    for (i = 1; i < nz; i++, m++) {
+                    for (int i = 1; i < nz; i++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[2], rz.getLow() + i * sz), fontParams, blue, 1,
                                                                     new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz},
                                                                     Billboard.ROTATE_ABOUT_POINT, bSphere));
@@ -738,7 +748,7 @@ public class Axes3DObject extends DataMappedGeometryObject
                                                                  "Specified format is incorrect: " + valueFormat[2] +
                                                                  "<br>" + "Dropped to default one: " + defValueFormats[1],
                                                                  Level.WARNING));
-                    for (i = 1; i < nz; i++, m++) {
+                    for (int i = 1; i < nz; i++) {
                         axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[2], rz.getLow() + i * sz), fontParams, blue, 1,
                                                                     new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz},
                                                                     Billboard.ROTATE_ABOUT_POINT, bSphere));
@@ -750,7 +760,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             if (drawX) {
                 float[] xValueLabelCoords = new float[3 * nx - 3];
                 String[][] xValueLabelTexts = new String[nx - 1][1];
-                for (i = 1; i < nx; i++, m++) {
+                for (int i = 1; i < nx; i++) {
                     xValueLabelCoords[3 * i - 3] = x0 + i * gx;
                     xValueLabelCoords[3 * i - 2] = t[1];
                     xValueLabelCoords[3 * i - 1] = t[2];
@@ -768,7 +778,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             if (drawY) {
                 float[] yValueLabelCoords = new float[3 * ny - 3];
                 String[][] yValueLabelTexts = new String[ny - 1][1];
-                for (i = 1; i < ny; i++, m++) {
+                for (int i = 1; i < ny; i++) {
                     yValueLabelCoords[3 * i - 3] = t[6];
                     yValueLabelCoords[3 * i - 2] = y0 + i * gy;
                     yValueLabelCoords[3 * i - 1] = t[8];
@@ -786,7 +796,7 @@ public class Axes3DObject extends DataMappedGeometryObject
             if (drawZ) {
                 float[] zValueLabelCoords = new float[3 * nz - 3];
                 String[][] zValueLabelTexts = new String[nz - 1][1];
-                for (i = 1; i < nz; i++, m++) {
+                for (int i = 1; i < nz; i++) {
                     zValueLabelCoords[3 * i - 3] = t[12];
                     zValueLabelCoords[3 * i - 2] = t[13];
                     zValueLabelCoords[3 * i - 1] = z0 + i * gz;
@@ -838,4 +848,9 @@ public class Axes3DObject extends DataMappedGeometryObject
         createAxes();
     }
 
+    @Override
+    public boolean isExtentEssential()
+    {
+        return false;
+    }
 }

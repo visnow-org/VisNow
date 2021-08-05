@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.templates.visualization.modules;
 
 import java.awt.Color;
@@ -49,6 +49,7 @@ import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.main.ModuleSaturation;
 import org.visnow.vn.geometries.events.ColorListener;
+import org.visnow.vn.geometries.events.ExtentsListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
 import org.visnow.vn.geometries.events.ProjectionListener;
 import org.visnow.vn.geometries.events.ResizeListener;
@@ -75,9 +76,9 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     public static final int VERTICAL = 0;
     public static final int HORIZONTAL = 1;
     public static final int MICRO = 2;
-    
+
     public static OutputEgg geometryOutput = new OutputEgg("outObj", VNGeometryObject.class, 1);
-    
+
     protected PresentationParams presentationParams = new PresentationParams();
     protected DataMappingParams dataMappingParams = presentationParams.getDataMappingParams();
     protected RenderingParams renderingParams = presentationParams.getRenderingParams();
@@ -206,7 +207,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     {
         return lightDirectionListener;
     }
-    
+
     @Override
     public ColorListener getBackgroundColorListener()
     {
@@ -230,13 +231,19 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     {
         return null;
     }
-    
+
     @Override
     public ResizeListener getResizeListener()
     {
         return null;
     }
-    
+
+    @Override
+    public ExtentsListener getExtentsListener()
+    {
+        return null;
+    }
+
     public GeometryObject getOutObject()
     {
         return outObj;
@@ -272,18 +279,18 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     {
         presentationParams = p;
     }
-    
+
     /**
      * Presentation parameters getter.
      * Needed in user-defined (alternative to VisNow default) Presentation GUI.
-     * 
+     *
      * @return PresentationParams object
      */
     public PresentationParams getPresentationParams()
     {
         return presentationParams;
     }
-    
+
     @Override
     public void onLocalSaturationChange(ModuleSaturation mSaturation)
     {

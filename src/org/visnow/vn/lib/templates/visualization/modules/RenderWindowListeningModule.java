@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,10 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.templates.visualization.modules;
 
 import org.visnow.vn.geometries.events.ColorListener;
+import org.visnow.vn.geometries.events.ExtentsListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
 import org.visnow.vn.geometries.events.ProjectionListener;
 import org.visnow.vn.geometries.events.ResizeListener;
@@ -58,15 +59,17 @@ public interface RenderWindowListeningModule
     public ColorListener getBackgroundColorListener();
 
     public ProjectionListener getProjectionListener();
-    
+
     public LightDirectionListener getLightDirectionListener();
 
     public Pick3DListener getPick3DListener();
 
     public FrameRenderedListener getFrameRenderedListener();
-    
+
     public MouseRestingListener getMouseRestingListener();
-    
+
     public ResizeListener getResizeListener();
+
+    public ExtentsListener getExtentsListener();
 
 }

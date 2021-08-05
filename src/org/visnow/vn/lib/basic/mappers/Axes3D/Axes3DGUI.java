@@ -52,7 +52,6 @@ import org.visnow.vn.lib.utils.StringUtils;
 public class Axes3DGUI extends javax.swing.JPanel
 {
 
-    private Field inField = null;
     private Axes3DParams params = new Axes3DParams();
 
     /**

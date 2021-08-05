@@ -2,7 +2,7 @@
 
 <module name="axes 3D" class="Axes3D">
     <inputs>
-        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="TRIGGERING">
             <!--<acceptor>
                 <param name="REGULAR" value="true"/>
             </acceptor>
@@ -13,7 +13,7 @@
     </inputs>
     <outputs>
         <geometryOutput/>
-    </outputs>    
+    </outputs>
     <parameters>
     </parameters>
     <description value="creates labelled coordinate axes and box "/>

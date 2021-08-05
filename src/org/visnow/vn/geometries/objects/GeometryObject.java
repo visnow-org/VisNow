@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.awt.Color;
@@ -133,7 +133,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected float[][] extents =
         {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
-    protected float[][] maxExtents = 
+    protected float[][] maxExtents =
         {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
     protected Texture2D texture = null;
@@ -143,7 +143,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected LocalToWindow localToWindow = null;
     protected TransformListener currentTransformListener;
     protected LightDirectionListener lightDirectionListener;
-    
+
     protected ColorListener backgroundColorListener = new ColorListener()
         {
             @Override
@@ -528,22 +528,28 @@ public class GeometryObject implements GeometryParent, Comparable
     }
 
     @Override
-    public void updateExtents()
+    public boolean updateExtents()
     {
+        boolean changed = false;
         for (int i = 0; i < 3; i++) {
             extents[0][i] = ownExtents[0][i];
             extents[1][i] = ownExtents[1][i];
         }
-        for (GeometryObject obj : geomChildren) {
-            float[][] ext = obj.getExtents();
-            for (int i = 0; i < 3; i++) {
-                if (ext[0][i] < extents[0][i])
-                    extents[0][i] = ext[0][i];
-                if (ext[1][i] > extents[1][i])
-                    extents[1][i] = ext[1][i];
+        for (GeometryObject obj : geomChildren)
+            if (obj.isExtentEssential()) //axes objects are derived from other objects and do not change cumulative extents
+            {
+                float[][] ext = obj.getExtents();
+                for (int i = 0; i < 3; i++) {
+                    if (ext[0][i] < extents[0][i]) {
+                        extents[0][i] = ext[0][i];
+                        changed = true;
+                    }
+                    if (ext[1][i] > extents[1][i]) {
+                        extents[1][i] = ext[1][i];
+                        changed = true;
+                    }
+                }
             }
-        }
-
         if (currentTransform != null) {
             Transform3D tr = currentTransform.getTransform();
             Point3f pt = new Point3f(extents[0]);
@@ -556,6 +562,7 @@ public class GeometryObject implements GeometryParent, Comparable
         }
         if (parent != null)
             parent.updateExtents();
+        return changed;
 
     }
 
@@ -570,54 +577,17 @@ public class GeometryObject implements GeometryParent, Comparable
         updateExtents();
     }
 
-//    private void printGeomDebugInfo(Node node, int level, int k)
-//    {
-//        for (int l = 0; l < level; l++) 
-//            System.out.print("  ");
-//        System.out.print("child " + k + ": ");
-//        if (node instanceof Group) {
-//            Group g = (Group) node;
-//            System.out.println("" + g.getName() + ": " + g);
-//            int n = g.numChildren();
-//            for (int i = 0; i < n; i++)
-//                printGeomDebugInfo(g.getChild(i), level + 1, i);
-//        } else if (node instanceof OpenShape3D) 
-//            System.out.println("shape: " + node.getName());
-//        else 
-//            System.out.println("other: " + node.getName());
-//    }
-//    
-//    private void printGeomDebugInfo(Node node, int level)
-//    {
-//        for (int l = 0; l < level; l++) 
-//            System.out.print("  ");
-//        if (node instanceof Group) {
-//            Group g = (Group) node;
-//            System.out.println("" + g.getName() + ": " + g);
-//            int n = g.numChildren();
-//            for (int i = 0; i < n; i++)
-//                printGeomDebugInfo(g.getChild(i), level + 1, i);
-//        } else if (node instanceof OpenShape3D) 
-//            System.out.println("shape: " + node.getName());
-//        else 
-//            System.out.println("other: " + node.getName());
-//    }
-//
-//    private void printGeomDebugInfo(Node node)
-//    {
-//        printGeomDebugInfo(node, 0);
-//    }
 
     @Override
     public void printDebugInfo()
     {
         printDebugInfo(0);
     }
-    
+
     public void printDebugInfo(int level)
     {
         System.out.println("");
-        for (int i = 0; i < level; i++) 
+        for (int i = 0; i < level; i++)
             System.out.print("  ");
         System.out.println((name + ": " + this).
                 replaceFirst("org.visnow.vn.geometries.", ""));
@@ -672,6 +642,7 @@ public class GeometryObject implements GeometryParent, Comparable
                 renderingWindow.addFrameRenderedListener(creator.getFrameRenderedListener());
                 renderingWindow.addMouseRestingListener(creator.getMouseRestingListener());
                 renderingWindow.addResizeListener(creator.getResizeListener());
+                renderingWindow.addExtentsListener(creator.getExtentsListener());
             }
         } catch (Exception e) {
         }
@@ -891,15 +862,15 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         return myViewer;
     }
-    
+
     public void setLocalToWindow(LocalToWindow localToWindow)
     {
         this.localToWindow = localToWindow;
     }
-    
+
     public void updateGeometry()
     {
-        
+
     }
 
     @Override
@@ -913,5 +884,10 @@ public class GeometryObject implements GeometryParent, Comparable
     public OpenAppearance getAppearance()
     {
         return appearance;
+    }
+
+    public boolean isExtentEssential()
+    {
+        return true;
     }
 }
