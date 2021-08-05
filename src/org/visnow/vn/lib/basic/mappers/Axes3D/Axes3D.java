@@ -92,11 +92,9 @@ public class Axes3D extends VisualizationModule
         params.getFontParams().setPosition(FontParams.Position.N);
         params.getFontParams().setShift(0);
         params.addChangeListener((ChangeEvent evt) -> {
-            if (!fromInput && inField != null) {
                 params.setActiveValue(false);
                 axes3DObject.update(inField, params);
                 params.setActiveValue(true);
-            }
         });
         SwingInstancer.swingRunAndWait(() -> {
             ui = new Axes3DGUI();

@@ -71,8 +71,6 @@ import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.utils.usermessage.Level;
 import org.visnow.vn.system.utils.usermessage.UserMessage;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.visnow.vn.geometries.events.ExtentsEvent;
-import org.visnow.vn.geometries.events.ExtentsListener;
 import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.textUtils.Texts2D;
 
