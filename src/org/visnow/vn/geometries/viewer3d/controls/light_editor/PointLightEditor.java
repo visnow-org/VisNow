@@ -118,7 +118,7 @@ public class PointLightEditor extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.insets = new java.awt.Insets(3, 0, 3, 5);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         add(resetButton, gridBagConstraints);
 
         lightColorEditor.setName("lightColorEditor"); // NOI18N
@@ -127,7 +127,7 @@ public class PointLightEditor extends javax.swing.JPanel
         lightColorEditor.setLayout(lightColorEditorLayout);
         lightColorEditorLayout.setHorizontalGroup(
             lightColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 106, Short.MAX_VALUE)
+            .addGap(0, 111, Short.MAX_VALUE)
         );
         lightColorEditorLayout.setVerticalGroup(
             lightColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -172,10 +172,11 @@ public class PointLightEditor extends javax.swing.JPanel
 
     private void resetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
     {//GEN-HEADEREND:event_resetButtonActionPerformed
-        positionEditToggle.setSelected(false);if (parentPanel != null)
+        positionEditToggle.setSelected(false);
+        if (parentPanel != null)
             parentPanel.changePositionEdit(iEditor, positionEditToggle.isSelected());
         lightObject.reset();
-        lightColorEditor.setLight(lightObject.getLight());
+        lightColorEditor.updateLight();
     }//GEN-LAST:event_resetButtonActionPerformed
 
     public void setiEditor(int iEditor)

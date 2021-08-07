@@ -43,6 +43,7 @@ package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -97,9 +98,10 @@ public class PointLightColorEditor extends JPanel
                     b = 255;
                 gr.setColor(new Color(r, g, b));
                 gr.fillArc(w / 2 - i / 2, h / 2 - i / 2, i, i, 0, 360);
-                gr.setColor(new Color(51, 51, 51));
-                gr.drawString("close", w - 45, h - 5);
             }
+            gr.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
+            gr.setColor(new Color(50, 255, 0));
+            gr.drawString("close", w - 65, h - 5);
         }
     };
 
@@ -167,6 +169,11 @@ public class PointLightColorEditor extends JPanel
     public void setLight(EditablePointLight light)
     {
         this.light = light;
+        updateLight();
+    }
+
+    public void updateLight()
+    {
         float[] t = new float[3];
         light.getLightColor().get(t);
         basicColor = new Color(t[0], t[1], t[2]);

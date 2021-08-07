@@ -119,13 +119,12 @@ public class PointLightObject extends OpenBranchGroup
     public void updateScale(float radius, Vector3d sceneCenter)
     {
         this.sceneCenter = new Vector3d(-sceneCenter.getX(), -sceneCenter.getY(), -sceneCenter.getZ());
-        light.setRadius(radius);
         glyph.updateScale(radius);
     }
 
     public void reset()
     {
-        light.setLightColor(new Color3f(.4f, .4f, .4f));
+        light.reset();
         glyph.updateLight();
         Transform3D tr = new Transform3D();
         tr.setTranslation(sceneCenter);

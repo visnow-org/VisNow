@@ -72,9 +72,9 @@ public class LightsInitializers
              new Vector3f(0.f, 0.6f, -1.f),
              new Vector3f(0.f, -0.6f, -1.f)};
     private static final Color3f[] POINT_LIGHT_COLORS = new Color3f[]
-            {new Color3f(0.5f, 0.5f, 0.5f),
-             new Color3f(0.5f, 0.5f, 0.5f),
-             new Color3f(0.5f, 0.5f, 0.5f)};
+            {new Color3f(0.3f, 0.3f, 0.3f),
+             new Color3f(0.3f, 0.3f, 0.3f),
+             new Color3f(0.3f, 0.3f, 0.3f)};
 
     public static void createDirectionalLights(BoundingSphere bounds,
                                                OpenBranchGroup windowRootObject,
