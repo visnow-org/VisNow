@@ -44,26 +44,22 @@ package org.visnow.vn.geometries.viewer3d.lights;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Vector3d;
-import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
 
 /**
  *
  * @author know
  */
-public class PointLightObject extends OpenBranchGroup
+public class PointLightObject extends LightObject
 {
     private final OpenTransformGroup lightTransformGroup = new OpenTransformGroup();
-    private final OpenBranchGroup lightGroup = new OpenBranchGroup();
-    private final EditablePointLight light;
-    protected boolean enabled = true;
     private final LightIndicator glyph;
     private Vector3d sceneCenter = new Vector3d(0, 0, 0);
 
     public PointLightObject(EditablePointLight light)
     {
-        this.light = light;
-        this.glyph = new LightIndicator(light);
+        super(light);
+        this.glyph = new LightIndicator((EditablePointLight)light);
         glyph.setVisible(false);
         lightGroup.addChild(light.getLight());
         lightGroup.addChild(glyph);
@@ -78,7 +74,7 @@ public class PointLightObject extends OpenBranchGroup
 
     public EditablePointLight getLight()
     {
-        return light;
+        return (EditablePointLight)light;
     }
 
     public void setEnabled(boolean enabled)
@@ -124,7 +120,7 @@ public class PointLightObject extends OpenBranchGroup
 
     public void reset()
     {
-        light.reset();
+        ((EditablePointLight)light).reset();
         glyph.updateLight();
         Transform3D tr = new Transform3D();
         tr.setTranslation(sceneCenter);

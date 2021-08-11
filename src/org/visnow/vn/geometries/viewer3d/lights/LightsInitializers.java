@@ -113,6 +113,7 @@ public class LightsInitializers
                                                                             null, null, "point light " + i, false));
             pointLightObjects.add(lightObject);
             rootObject.addChild(lightObject);
+            lightObject.reset();
             lightObject.updateScale(radius, sceneCenter);
             lightObject.reset();
         }

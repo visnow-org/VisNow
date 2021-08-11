@@ -41,8 +41,8 @@
 
 package org.visnow.vn.geometries.viewer3d.lights;
 
+import org.jogamp.java3d.Light;
 import org.jogamp.vecmath.Color3f;
-import org.visnow.vn.geometries.viewer3d.lights.LightIndicator;
 
 /**
  *
@@ -56,14 +56,26 @@ public class EditableLight
     public static final int AMBIENT = 0;
     public static final int DIRECTIONAL = 1;
     public static final int POINT = 2;
+    protected Light light;
     protected String lightName = "light";
     protected Color3f lightColor = new Color3f(0.5f, 0.5f, 0.5f);
     protected boolean enabled = true;
     protected int type;
 
+    public void setEnabled(boolean enabled)
+    {
+        this.enabled = enabled;
+    }
+
     public boolean isEnabled()
     {
         return enabled;
+    }
+
+    public void setLightColor(Color3f lightCol)
+    {
+        this.lightColor = lightCol;
+        light.setColor(lightColor);
     }
 
     public Color3f getLightColor()

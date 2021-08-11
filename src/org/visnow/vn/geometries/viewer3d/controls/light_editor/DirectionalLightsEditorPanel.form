@@ -24,7 +24,7 @@
 
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout"/>
   <SubComponents>
-    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor" name="directionalLightEditor1">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor" name="directionalLightEditor1">
       <Properties>
         <Property name="name" type="java.lang.String" value="directionalLightEditor1" noResource="true"/>
       </Properties>
@@ -34,7 +34,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor" name="directionalLightEditor2">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor" name="directionalLightEditor2">
       <Properties>
         <Property name="name" type="java.lang.String" value="directionalLightEditor2" noResource="true"/>
       </Properties>
@@ -44,7 +44,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor" name="directionalLightEditor3">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor" name="directionalLightEditor3">
       <Properties>
         <Property name="name" type="java.lang.String" value="directionalLightEditor3" noResource="true"/>
       </Properties>
@@ -54,7 +54,7 @@
         </Constraint>
       </Constraints>
     </Component>
-    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor" name="directionalLightEditor4">
+    <Component class="org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor" name="directionalLightEditor4">
       <Properties>
         <Property name="name" type="java.lang.String" value="directionalLightEditor4" noResource="true"/>
       </Properties>

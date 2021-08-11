@@ -43,26 +43,21 @@
 package org.visnow.vn.geometries.viewer3d.lights;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.vecmath.Color3f;
-import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
 
 /**
  *
  * @author know
  */
-public class DirectionalLightObject extends OpenBranchGroup
+public class DirectionalLightObject extends LightObject
 {
-    private final OpenTransformGroup lightTransform = new OpenTransformGroup();
-    private final OpenBranchGroup lightGroup = new OpenBranchGroup();
-    private final OpenBranchGroup transGroup = new OpenBranchGroup();
-    private final EditableDirectionalLight light;
     protected boolean enabled = true;
     private final LightIndicator glyph;
 
     public DirectionalLightObject(EditableDirectionalLight light, Transform3D transform)
     {
-        this.light = light;
-        this.glyph = new LightIndicator(light);
+        super(light);
+        this.glyph = new LightIndicator((EditableDirectionalLight)light);
         lightGroup.addChild(light.getLight());
         glyph.setVisible(false);
         lightGroup.addChild(glyph);
@@ -74,7 +69,7 @@ public class DirectionalLightObject extends OpenBranchGroup
 
     public final void setBiDirectional(boolean biDirectional)
     {
-        light.setBiDirectional(biDirectional);
+        ((EditableDirectionalLight)light).setBiDirectional(biDirectional);
         glyph.setLight();
     }
 
@@ -85,7 +80,7 @@ public class DirectionalLightObject extends OpenBranchGroup
 
     public EditableDirectionalLight getLight()
     {
-        return light;
+        return (EditableDirectionalLight)light;
     }
 
     public void setEnabled(boolean enabled)
@@ -115,7 +110,7 @@ public class DirectionalLightObject extends OpenBranchGroup
     {
         setEnabled(state > 0);
         setBiDirectional(state == 2);
-        light.setState(state);
+        ((EditableDirectionalLight)light).setState(state);
         glyph.updateLight();
     }
 

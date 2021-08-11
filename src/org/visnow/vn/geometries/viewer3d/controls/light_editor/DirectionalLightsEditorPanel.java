@@ -51,7 +51,7 @@ public class DirectionalLightsEditorPanel extends javax.swing.JPanel
 {
 
     private Display3DPanel panel = null;
-    private DirectionalLightEditor[] editors;
+    private LightEditor[] editors;
 
     /**
      * Creates new form DirectionalLightsEditorPanel
@@ -59,13 +59,13 @@ public class DirectionalLightsEditorPanel extends javax.swing.JPanel
     public DirectionalLightsEditorPanel()
     {
         initComponents();
-        editors = new DirectionalLightEditor[]{directionalLightEditor1,
+        editors = new LightEditor[]{directionalLightEditor1,
                                                directionalLightEditor2,
                                                directionalLightEditor3,
                                                directionalLightEditor4};
         for (int i = 0; i < editors.length; i++) {
-            editors[i].setiEditor(i);
-            editors[i].setParentPanel(this);
+//            editors[i].setiEditor(i);
+//            editors[i].setParentPanel(this);
         }
     }
 
@@ -78,9 +78,9 @@ public class DirectionalLightsEditorPanel extends javax.swing.JPanel
 
     public void changeDirectionEdit(int iEd, boolean edit)
     {
-        for (int i = 0; i < editors.length; i++)
-            if (i != iEd)
-                editors[i].unsetDirectionEdit();
+//        for (int i = 0; i < editors.length; i++)
+//            if (i != iEd)
+//                editors[i].unsetDirectionEdit();
         if (edit)
             panel.moveDirectionalLight(iEd);
         else
@@ -89,8 +89,8 @@ public class DirectionalLightsEditorPanel extends javax.swing.JPanel
 
     public void releaseDirectionEdit()
     {
-        for (int i = 0; i < editors.length; i++)
-            editors[i].unsetDirectionEdit();
+//        for (int i = 0; i < editors.length; i++)
+//            editors[i].unsetDirectionEdit();
         panel.moveScene();
     }
 
@@ -105,10 +105,10 @@ public class DirectionalLightsEditorPanel extends javax.swing.JPanel
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        directionalLightEditor1 = new org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor();
-        directionalLightEditor2 = new org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor();
-        directionalLightEditor3 = new org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor();
-        directionalLightEditor4 = new org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor();
+        directionalLightEditor1 = new org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor();
+        directionalLightEditor2 = new org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor();
+        directionalLightEditor3 = new org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor();
+        directionalLightEditor4 = new org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor();
 
         setMinimumSize(new java.awt.Dimension(180, 111));
         setPreferredSize(new java.awt.Dimension(220, 111));
@@ -147,9 +147,9 @@ public class DirectionalLightsEditorPanel extends javax.swing.JPanel
     }// </editor-fold>//GEN-END:initComponents
      // Variables declaration - do not modify//GEN-BEGIN:variables
 
-    protected org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor directionalLightEditor1;
-    protected org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor directionalLightEditor2;
-    protected org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor directionalLightEditor3;
-    protected org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightEditor directionalLightEditor4;
+    protected org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor directionalLightEditor1;
+    protected org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor directionalLightEditor2;
+    protected org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor directionalLightEditor3;
+    protected org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditor directionalLightEditor4;
     // End of variables declaration//GEN-END:variables
 }

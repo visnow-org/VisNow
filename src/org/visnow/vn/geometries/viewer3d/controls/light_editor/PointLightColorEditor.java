@@ -51,6 +51,7 @@ import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.vn.geometries.viewer3d.lights.EditablePointLight;
+import org.visnow.vn.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -142,7 +143,7 @@ public class PointLightColorEditor extends JPanel
             }
         });
         jPanel3.add(ePanel, BorderLayout.CENTER);
-        jPanel1.add(panel, BorderLayout.CENTER);
+        jPanel4.add(panel, BorderLayout.CENTER);
     }
 
     @Override
@@ -174,11 +175,11 @@ public class PointLightColorEditor extends JPanel
 
     public void updateLight()
     {
+        VisNowCallTrace.trace();
         float[] t = new float[3];
         light.getLightColor().get(t);
         basicColor = new Color(t[0], t[1], t[2]);
         constant = light.getAttenuation()[0];
-        constSlider.setValue((int) (10 * constant));
         linear = light.getAttenuation()[1];
         linSlider.setValue((int) (10 * linear));
         quadratic = light.getAttenuation()[2];
@@ -201,13 +202,12 @@ public class PointLightColorEditor extends JPanel
         colorDialog = new javax.swing.JFrame();
         jPanel2 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
-        constSlider = new javax.swing.JSlider();
         linSlider = new javax.swing.JSlider();
         quadSlider = new javax.swing.JSlider();
         jPanel3 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
+        jPanel4 = new javax.swing.JPanel();
 
         colorDialog.setBackground(new java.awt.Color(134, 147, 156));
         colorDialog.setBounds(new java.awt.Rectangle(200, 200, 254, 154));
@@ -235,24 +235,6 @@ public class PointLightColorEditor extends JPanel
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 3, 0);
         jPanel2.add(jPanel1, gridBagConstraints);
-
-        constSlider.setMajorTickSpacing(20);
-        constSlider.setMinorTickSpacing(2);
-        constSlider.setPaintTicks(true);
-        constSlider.setName("constSlider"); // NOI18N
-        constSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                constSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 0);
-        jPanel2.add(constSlider, gridBagConstraints);
 
         linSlider.setMajorTickSpacing(20);
         linSlider.setMinorTickSpacing(2);
@@ -303,16 +285,6 @@ public class PointLightColorEditor extends JPanel
         gridBagConstraints.weighty = 1.0;
         jPanel2.add(jPanel3, gridBagConstraints);
 
-        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel1.setText("constant");
-        jLabel1.setName("jLabel1"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel2.add(jLabel1, gridBagConstraints);
-
         jLabel2.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         jLabel2.setText("linear");
@@ -343,6 +315,9 @@ public class PointLightColorEditor extends JPanel
             }
         });
         setLayout(new java.awt.BorderLayout());
+
+        jPanel4.setName("jPanel4"); // NOI18N
+        add(jPanel4, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     private void formMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_formMouseClicked
@@ -350,15 +325,6 @@ public class PointLightColorEditor extends JPanel
         colorDialog.setBounds(new java.awt.Rectangle(evt.getXOnScreen(), evt.getYOnScreen(), 254, 325));
         colorDialog.setVisible(true);
     }//GEN-LAST:event_formMouseClicked
-
-    private void constSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_constSliderStateChanged
-    {//GEN-HEADEREND:event_constSliderStateChanged
-        constant = constSlider.getValue() / 20.f;
-        light.setAttenuation(constant, linear, quadratic);
-        repaint();
-        ePanel.repaint();
-        repaint();
-    }//GEN-LAST:event_constSliderStateChanged
 
     private void linSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_linSliderStateChanged
     {//GEN-HEADEREND:event_linSliderStateChanged
@@ -380,13 +346,12 @@ public class PointLightColorEditor extends JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JFrame colorDialog;
-    protected javax.swing.JSlider constSlider;
-    protected javax.swing.JLabel jLabel1;
     protected javax.swing.JLabel jLabel2;
     protected javax.swing.JLabel jLabel3;
     protected javax.swing.JPanel jPanel1;
     protected javax.swing.JPanel jPanel2;
     protected javax.swing.JPanel jPanel3;
+    protected javax.swing.JPanel jPanel4;
     protected javax.swing.JSlider linSlider;
     protected javax.swing.JSlider quadSlider;
     // End of variables declaration//GEN-END:variables

@@ -65,21 +65,24 @@ public class EditablePointLight extends EditableLight
     public EditablePointLight(Color3f lightColor, Bounds bounds, Point3f position, Point3f attenuation,
                               String name, boolean enabled)
     {
-        stdLightCol = lightColor;
         type = POINT;
         lightName = name;
+        if (lightColor != null)
+            stdLightCol = lightColor;
+        else
+            stdLightCol = DEFAULT_LIGHT_COLOR;
+        this.lightColor = stdLightCol;
         if (position != null)
             this.position = position;
         else
-            position = new Point3f(0, 0, 0);
+            this.position = new Point3f(0, 0, 0);
         if (attenuation != null)
             stdAttenuation = attenuation;
         else
             stdAttenuation = DEFAULT_ATTENUATION;
         this.attenuation = new Point3f(stdAttenuation);
         this.enabled = enabled;
-        this.lightColor = lightColor;
-        light = new PointLight(enabled, lightColor, position, attenuation);
+        light = new PointLight(enabled, this.lightColor, this.position, this.attenuation);
         light.setCapability(Light.ALLOW_STATE_WRITE);
         light.setCapability(Light.ALLOW_COLOR_WRITE);
         light.setCapability(PointLight.ALLOW_ATTENUATION_WRITE);
