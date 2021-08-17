@@ -553,10 +553,27 @@ public final class Display3DPanel
         objRotate.addChild(objScale);
         windowRootObject.addChild(objRotate);
 
+        controlsFrame = new Display3DControlsFrame(this);
+        controlsPanel = controlsFrame.getControlPanel();
+
         ambientLight = new EditableAmbientLight(new Color3f(.6f, .6f, .6f), bounds, "ambient light", true);
         windowRootObject.addChild(ambientLight.getLight());
         LightsInitializers.createDirectionalLights(bounds, windowRootObject, directionalLights);
         LightsInitializers.createPointLights(bounds, rootObject.getGeometryObj(), rootDim, sceneCenter, pointLights, canvas.getCanvas3D());
+
+        LightObject[] allLights = new LightObject[1 + directionalLights.size() + pointLights.size()];
+        int k = 0;
+        allLights[0] = new AmbientLightObject(ambientLight);
+        k += 1;
+        for (DirectionalLightObject directionalLight : directionalLights) {
+            allLights[k] = directionalLight;
+            k += 1;
+        }
+        for (PointLightObject pointLight : pointLights) {
+            allLights[k] = pointLight;
+            k += 1;
+        }
+
 
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_READ);
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_WRITE);
@@ -574,8 +591,6 @@ public final class Display3DPanel
 
         view.getPhysicalBody().getLeftEyePosition(defaultLeftEye);
         view.getPhysicalBody().getRightEyePosition(defaultRightEye);
-        controlsFrame = new Display3DControlsFrame(this);
-        controlsPanel = controlsFrame.getControlPanel();
         universe.getViewingPlatform().getViewPlatformTransform().getTransform(initialCameraTransform);
 
         objReper.addChild(reper.getGeometryObj());
@@ -1755,6 +1770,11 @@ public final class Display3DPanel
 //                standardCenterPosition = true;
             return success;
         }
+    }
+
+    public BoundingSphere getBoundingSphere()
+    {
+        return bounds;
     }
 
     @Override

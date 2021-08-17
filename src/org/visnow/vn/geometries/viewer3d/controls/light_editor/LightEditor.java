@@ -42,10 +42,11 @@
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JToggleButton;
-import org.jogamp.vecmath.Color3f;
+import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;
 import org.visnow.vn.geometries.viewer3d.lights.LightObject;
 import org.visnow.vn.gui.icons.IconsContainer;
 import org.visnow.vn.gui.widgets.MultistateButton;
@@ -58,6 +59,7 @@ public class LightEditor extends javax.swing.JPanel
 {
 
     private LightObject lightObject = null;
+    private LightEditorPanel parentPanel = null;
 
     /**
      * Creates new form DirectionalLightEditor
@@ -68,7 +70,19 @@ public class LightEditor extends javax.swing.JPanel
         lightTypeButton.setIcons(
             new Icon[]{new ImageIcon(IconsContainer.getBallBlack()),
                        new ImageIcon(IconsContainer.getBallBlue1())});
+    }
 
+    /**
+     * Creates new form DirectionalLightEditor
+     */
+    public LightEditor(LightObject lightObject, LightEditorPanel parentPanel)
+    {
+        initComponents();
+        lightTypeButton.setIcons(
+            new Icon[]{new ImageIcon(IconsContainer.getBallBlack()),
+                       new ImageIcon(IconsContainer.getBallBlue1())});
+        setLightObject(lightObject);
+        this.parentPanel = parentPanel;
     }
 
     /**
@@ -86,6 +100,7 @@ public class LightEditor extends javax.swing.JPanel
         resetButton = new javax.swing.JButton();
         lightTypeButton = new org.visnow.vn.gui.widgets.MultistateButton();
         editButton = new javax.swing.JToggleButton();
+        colorPanel = new javax.swing.JPanel();
 
         setMinimumSize(new java.awt.Dimension(180, 24));
         setPreferredSize(new java.awt.Dimension(220, 24));
@@ -95,12 +110,19 @@ public class LightEditor extends javax.swing.JPanel
         resetButton.setText("reset");
         resetButton.setBorder(null);
         resetButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        resetButton.setMaximumSize(new java.awt.Dimension(60, 21));
-        resetButton.setMinimumSize(new java.awt.Dimension(61, 21));
+        resetButton.setMaximumSize(new java.awt.Dimension(60, 26));
+        resetButton.setMinimumSize(new java.awt.Dimension(61, 26));
         resetButton.setName("resetButton"); // NOI18N
-        resetButton.setPreferredSize(new java.awt.Dimension(61, 21));
+        resetButton.setPreferredSize(new java.awt.Dimension(61, 26));
+        resetButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                resetButtonActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridx = 3;
         gridBagConstraints.gridy = 0;
         add(resetButton, gridBagConstraints);
 
@@ -120,10 +142,14 @@ public class LightEditor extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(lightTypeButton, gridBagConstraints);
 
         editButton.setText("Edit");
+        editButton.setMaximumSize(new java.awt.Dimension(70, 26));
+        editButton.setMinimumSize(new java.awt.Dimension(70, 26));
         editButton.setName("editButton"); // NOI18N
+        editButton.setPreferredSize(new java.awt.Dimension(70, 26));
         editButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -132,14 +158,52 @@ public class LightEditor extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_END;
-        gridBagConstraints.weightx = 1.0;
         add(editButton, gridBagConstraints);
+
+        colorPanel.setBackground(new java.awt.Color(204, 204, 204));
+        colorPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        colorPanel.setMinimumSize(new java.awt.Dimension(26, 26));
+        colorPanel.setName("colorPanel"); // NOI18N
+        colorPanel.setPreferredSize(new java.awt.Dimension(100, 26));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        add(colorPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    public MultistateButton getLightTypeButton()
+    public boolean isSelected()
     {
-        return lightTypeButton;
+        return editButton.isSelected();
+    }
+
+    private void lightTypeButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lightTypeButtonStateChanged
+    {//GEN-HEADEREND:event_lightTypeButtonStateChanged
+        int state = lightTypeButton.getState();
+        if (lightObject != null)
+            lightObject.setState(state);
+        editButton.setEnabled(state != 0);
+        resetButton.setEnabled(state != 0);
+    }//GEN-LAST:event_lightTypeButtonStateChanged
+
+    private void editButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_editButtonActionPerformed
+    {//GEN-HEADEREND:event_editButtonActionPerformed
+        parentPanel.setEdit(this);
+    }//GEN-LAST:event_editButtonActionPerformed
+
+    private void resetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
+    {//GEN-HEADEREND:event_resetButtonActionPerformed
+        if (lightObject != null)
+            lightObject.reset();
+    }//GEN-LAST:event_resetButtonActionPerformed
+
+    public void setParentPanel(LightEditorPanel parentPanel)
+    {
+        this.parentPanel = parentPanel;
     }
 
     public LightObject getLightObject()
@@ -147,32 +211,67 @@ public class LightEditor extends javax.swing.JPanel
         return lightObject;
     }
 
-    public JToggleButton getEditButton()
-    {
-        return editButton;
-    }
-
-    private void lightTypeButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_lightTypeButtonStateChanged
-    {//GEN-HEADEREND:event_lightTypeButtonStateChanged
-        if (lightObject != null)
-            lightObject.setState(lightTypeButton.getState());
-    }//GEN-LAST:event_lightTypeButtonStateChanged
-
-    private void editButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_editButtonActionPerformed
-    {//GEN-HEADEREND:event_editButtonActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_editButtonActionPerformed
-
-    public void setLight(LightObject lightObject)
+    public void setLightObject(LightObject lightObject)
     {
         this.lightObject = lightObject;
-        Color3f lightCol = lightObject.getLightColor();
-        Color lightColor = new Color(lightCol.x,lightCol.x,lightCol.x);
-        setBackground(lightColor);
+        colorPanel.setBackground(BrightColor.bright(lightObject.getLightColor()));
+        if (lightObject instanceof DirectionalLightObject)
+            lightTypeButton.setIcons(
+                new Icon[]{new ImageIcon(IconsContainer.getBallBlack()),
+                           new ImageIcon(IconsContainer.getBallBlue1()),
+                           new ImageIcon(IconsContainer.getBallBlue2())});
         lightTypeButton.setState(lightObject.getState());
     }
 
+    public void updateColor(Color color)
+    {
+        colorPanel.setBackground(color);
+    }
+
+    public void updateColor()
+    {
+        colorPanel.setBackground(BrightColor.bright(lightObject.getLightColor()));
+    }
+
+    /**
+     * Utility field holding list of ChangeListeners.
+     */
+    private transient ArrayList<LightEditStateListener> changeListenerList = new ArrayList<>();
+
+    /**
+     * Registers LightEditStateListener to receive events.
+     *
+     * @param listener The listener to register.
+     */
+    public synchronized void addChangeListener(LightEditStateListener listener)
+    {
+        changeListenerList.add(listener);
+    }
+
+    /**
+     * Removes LightEditStateListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeChangeListener(LightEditStateListener listener)
+    {
+        changeListenerList.remove(listener);
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     */
+    private void fireStateChanged()
+    {
+    }
+
+    public void cleanEdit()
+    {
+        editButton.setSelected(false);
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    protected javax.swing.JPanel colorPanel;
     protected javax.swing.JToggleButton editButton;
     protected org.visnow.vn.gui.widgets.MultistateButton lightTypeButton;
     protected javax.swing.JButton resetButton;

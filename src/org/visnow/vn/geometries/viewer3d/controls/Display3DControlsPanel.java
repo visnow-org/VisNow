@@ -41,9 +41,9 @@
 
 package org.visnow.vn.geometries.viewer3d.controls;
 
+import java.awt.BorderLayout;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
-import java.awt.GridBagConstraints;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -59,22 +59,18 @@ import javax.swing.JInternalFrame;
 import javax.swing.JTabbedPane;
 import javax.swing.JTree;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import javax.swing.event.TreeModelEvent;
 import javax.swing.event.TreeModelListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreePath;
-import org.jogamp.vecmath.Color3f;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
-import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightColorEditor;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
-import org.visnow.vn.geometries.viewer3d.lights.EditableAmbientLight;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.MovieFrame;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditorPanel;
 
 /**
  *
@@ -88,20 +84,19 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private static final int BGR_IMAGE = 2;
     private static final long serialVersionUID = 4600073246148982408L;
     private Display3DPanel display3DPanel = null;
-    private JFileChooser saveChooser = new JFileChooser();
-    private JFileChooser bgrImageFileChooser = new JFileChooser();
+    private final JFileChooser saveChooser = new JFileChooser();
+    private final JFileChooser bgrImageFileChooser = new JFileChooser();
     //   private JFileChooser sceneChooser                           = new JFileChooser();
     private boolean active = true;
-    private FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files", "jpg", "jpeg", "gif", "png", "JPG", "JPEG", "GIF", "PNG");
-    private FileNameExtensionFilter jpegImagesFilter = new FileNameExtensionFilter("JPEG images (*.jpg, *.jpeg)", "jpg", "jpeg", "JPG", "JPEG");
-    private FileNameExtensionFilter gifImagesFilter = new FileNameExtensionFilter("GIF images (*.gif)", "gif", "GIF");
-    private FileNameExtensionFilter pngImagesFilter = new FileNameExtensionFilter("PNG images (*.png)", "png", "PNG");
-    private FileNameExtensionFilter tiffImagesFilter = new FileNameExtensionFilter("TIFF images (*.tif, *.tiff)", "tif", "TIF", "tiff", "TIFF");
-    private FileNameExtensionFilter bmpImagesFilter = new FileNameExtensionFilter("BMP images (*.bmp)", "bmp", "BMP");
-    private FileNameExtensionFilter pcxImagesFilter = new FileNameExtensionFilter("PCX images (*.pcx)", "pcx", "PCX");
+    private final FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files", "jpg", "jpeg", "gif", "png", "JPG", "JPEG", "GIF", "PNG");
+    private final FileNameExtensionFilter jpegImagesFilter = new FileNameExtensionFilter("JPEG images (*.jpg, *.jpeg)", "jpg", "jpeg", "JPG", "JPEG");
+    private final FileNameExtensionFilter gifImagesFilter = new FileNameExtensionFilter("GIF images (*.gif)", "gif", "GIF");
+    private final FileNameExtensionFilter pngImagesFilter = new FileNameExtensionFilter("PNG images (*.png)", "png", "PNG");
+    private final FileNameExtensionFilter tiffImagesFilter = new FileNameExtensionFilter("TIFF images (*.tif, *.tiff)", "tif", "TIF", "tiff", "TIFF");
+    private final FileNameExtensionFilter bmpImagesFilter = new FileNameExtensionFilter("BMP images (*.bmp)", "bmp", "BMP");
+    private final FileNameExtensionFilter pcxImagesFilter = new FileNameExtensionFilter("PCX images (*.pcx)", "pcx", "PCX");
 
-    private EditableAmbientLight ambientLight = null;
-    LightColorEditor ambientLightColorEditor = new LightColorEditor();
+    private LightEditorPanel lightsEditorPanel;
     private JInternalFrame viewFrame = null;
     private JFrame fullScreenFrame = null;
     private boolean showLights = false;
@@ -118,28 +113,9 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     {
         initComponents();
         this.display3DPanel = panel;
+        lightsEditorPanel = new LightEditorPanel(display3DPanel);
+        lightEditorPanel.add(lightsEditorPanel, BorderLayout.CENTER);
         titleEditor.setPanel(panel);
-        ambientLightColorEditor.setName("ambientLightColorEditor"); // NOI18N
-        GridBagConstraints gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel3.add(ambientLightColorEditor, gridBagConstraints);
-        ambientLight = panel.getAmbientLight();
-        ambientLightColorEditor.setLight(ambientLight);
-        ambientLightColorEditor.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                ambientLight.setLightColor(new Color3f(ambientLightColorEditor.getColorComponents()));
-            }
-        });
-        ambientToggle.setSelected(ambientLight.isEnabled());
-        movieCreationPanel.setPanel(panel);
-        directionalLightsEditorPanel.setPanel(panel);
-        pointLightsEditorPanel.setPanel(panel);
         stereoToggle.setEnabled(panel.getStereoAvailable());
         stereoSeparationSlider.setVisible(panel.getStereoAvailable());
         dispToggle.setEnabled(true);
@@ -234,12 +210,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         titleAnnoPanel = new javax.swing.JPanel();
         titleEditor = new org.visnow.vn.geometries.viewer3d.controls.TitleEditorPanel();
         lightEditorPanel = new javax.swing.JPanel();
-        jPanel3 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        ambientToggle = new javax.swing.JCheckBox();
-        jPanel13 = new javax.swing.JPanel();
-        directionalLightsEditorPanel = new org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel();
-        pointLightsEditorPanel = new org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel();
         clipEditorPanel = new javax.swing.JPanel();
         clipPlanesUI = new org.visnow.vn.geometries.viewer3d.controls.clip_editor.ClipPlanesUI();
         animationPanel = new javax.swing.JPanel();
@@ -866,71 +836,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         editorsPane.addTab("title", titleAnnoPanel);
 
         lightEditorPanel.setName("lightEditorPanel"); // NOI18N
-        lightEditorPanel.setLayout(new java.awt.GridBagLayout());
-
-        jPanel3.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        jPanel3.setName("jPanel3"); // NOI18N
-        jPanel3.setLayout(new java.awt.GridBagLayout());
-
-        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        jLabel1.setText("ambient light");
-        jLabel1.setAutoscrolls(true);
-        jLabel1.setName("jLabel1"); // NOI18N
-        jLabel1.setOpaque(true);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.insets = new java.awt.Insets(0, 2, 0, 8);
-        jPanel3.add(jLabel1, gridBagConstraints);
-
-        ambientToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        ambientToggle.setSelected(true);
-        ambientToggle.setText("on");
-        ambientToggle.setName("ambientToggle"); // NOI18N
-        ambientToggle.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                ambientToggleActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 0;
-        jPanel3.add(ambientToggle, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
-        lightEditorPanel.add(jPanel3, gridBagConstraints);
-
-        jPanel13.setName("jPanel13"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        lightEditorPanel.add(jPanel13, gridBagConstraints);
-
-        directionalLightsEditorPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "directional lights", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12))); // NOI18N
-        directionalLightsEditorPanel.setMinimumSize(new java.awt.Dimension(180, 125));
-        directionalLightsEditorPanel.setName("directionalLightsEditorPanel"); // NOI18N
-        directionalLightsEditorPanel.setPreferredSize(new java.awt.Dimension(220, 132));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        lightEditorPanel.add(directionalLightsEditorPanel, gridBagConstraints);
-
-        pointLightsEditorPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "point lights", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12))); // NOI18N
-        pointLightsEditorPanel.setMinimumSize(new java.awt.Dimension(180, 100));
-        pointLightsEditorPanel.setName("pointLightsEditorPanel"); // NOI18N
-        pointLightsEditorPanel.setPreferredSize(new java.awt.Dimension(220, 105));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        lightEditorPanel.add(pointLightsEditorPanel, gridBagConstraints);
-
+        lightEditorPanel.setLayout(new java.awt.BorderLayout());
         editorsPane.addTab("lights", lightEditorPanel);
 
         clipEditorPanel.setName("clipEditorPanel"); // NOI18N
@@ -1546,11 +1452,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             display3DPanel.setReperSize(axesSizeSlider.getValue());
     }//GEN-LAST:event_axesSizeSliderStateChanged
 
-    private void ambientToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_ambientToggleActionPerformed
-    {//GEN-HEADEREND:event_ambientToggleActionPerformed
-        ambientLight.setEnabled(ambientToggle.isSelected());
-    }//GEN-LAST:event_ambientToggleActionPerformed
-
     private void animateToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_animateToggleActionPerformed
     {//GEN-HEADEREND:event_animateToggleActionPerformed
         if (animateToggle.isSelected())
@@ -1727,11 +1628,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         }
     }
 
-    public void releaseLightEdit()
-    {
-        pointLightsEditorPanel.releasePositionEdit();
-        directionalLightsEditorPanel.releaseDirectionEdit();
-    }
 
     private void backgroundColorEditor1StateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_backgroundColorEditor1StateChanged
     {//GEN-HEADEREND:event_backgroundColorEditor1StateChanged
@@ -1948,9 +1844,13 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         return showLights;
     }
 
+    public LightEditorPanel getLightsEditorPanel()
+    {
+        return lightsEditorPanel;
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton allReset;
-    private javax.swing.JCheckBox ambientToggle;
     private javax.swing.JSlider animScaleSlider;
     private javax.swing.JToggleButton animateToggle;
     private javax.swing.JPanel animationPanel;
@@ -1975,7 +1875,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JButton createCameraButton;
     private javax.swing.JButton createCameraTrajectorieButton;
     private javax.swing.JCheckBox depthCueBox;
-    private org.visnow.vn.geometries.viewer3d.controls.light_editor.DirectionalLightsEditorPanel directionalLightsEditorPanel;
     private javax.swing.JToggleButton dispToggle;
     private javax.swing.JTabbedPane editorsPane;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider fogRangeSlider;
@@ -1989,15 +1888,12 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JCheckBox isTrajectoryClosedCheckbox;
     private javax.swing.JPanel j3dDebugPanel;
     private javax.swing.JTree j3dTree;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel12;
-    private javax.swing.JPanel jPanel13;
     private javax.swing.JPanel jPanel15;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
@@ -2018,7 +1914,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JComboBox orientGlyphType;
     private javax.swing.JPanel orientationGlyphControls;
     private javax.swing.JCheckBox pick3DBox;
-    private org.visnow.vn.geometries.viewer3d.controls.light_editor.PointLightsEditorPanel pointLightsEditorPanel;
     private javax.swing.JButton removeSelectedFramesButton;
     private javax.swing.JButton resetButton;
     private javax.swing.JButton resetRotationButton;
@@ -2040,6 +1935,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JButton zTransReset;
     private javax.swing.JSlider zTransSlider;
     // End of variables declaration//GEN-END:variables
+
     private class J3DTreeModel implements TreeModel
     {
 
@@ -2052,14 +1948,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             this.panel = panel;
             this.parentTree = tree;
             this.root = panel.getWindowRootObject();
-            panel.addFrameRenderedListener(new FrameRenderedListener()
-            {
-
-                @Override
-                public void frameRendered(FrameRenderedEvent e)
-                {
-                    J3DTreeModel.this.fireTreeModelChanged();
-                }
+            panel.addFrameRenderedListener((FrameRenderedEvent e) -> {
+                J3DTreeModel.this.fireTreeModelChanged();
             });
         }
 

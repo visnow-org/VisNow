@@ -50,21 +50,21 @@ import org.jogamp.vecmath.Color3f;
  * <p>
  * University of Warsaw, ICM
  */
-public class EditableLight
+abstract public class EditableLight
 {
+    public static enum LightType {AMBIENT, DIRECTIONAL, POINT};
+    protected static final Color3f DEFAULT_LIGHT_COLOR =  new Color3f(1, 1, 1);
 
-    public static final int AMBIENT = 0;
-    public static final int DIRECTIONAL = 1;
-    public static final int POINT = 2;
     protected Light light;
     protected String lightName = "light";
-    protected Color3f lightColor = new Color3f(0.5f, 0.5f, 0.5f);
+    protected Color3f lightColor = new Color3f(DEFAULT_LIGHT_COLOR);
     protected boolean enabled = true;
-    protected int type;
+    protected LightType type;
 
-    public void setEnabled(boolean enabled)
+    public final void setEnabled(boolean enabled)
     {
         this.enabled = enabled;
+        light.setEnable(enabled);
     }
 
     public boolean isEnabled()
@@ -74,7 +74,8 @@ public class EditableLight
 
     public void setLightColor(Color3f lightCol)
     {
-        this.lightColor = lightCol;
+        lightCol.scale(.4f);
+        lightColor = new Color3f(lightCol);
         light.setColor(lightColor);
     }
 
@@ -88,8 +89,11 @@ public class EditableLight
         return lightName;
     }
 
-    public int getType()
+    public LightType getType()
     {
         return type;
     }
+
+    abstract public void reset();
+
 }

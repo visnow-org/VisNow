@@ -41,7 +41,6 @@
  */
 //</editor-fold>
 package org.visnow.vn.geometries.viewer3d.lights;
-import org.jogamp.vecmath.Color3f;
 
 /**
  *
@@ -59,5 +58,10 @@ public class AmbientLightObject extends LightObject
     public EditableAmbientLight getLight()
     {
         return (EditableAmbientLight)light;
+    }
+
+    public void reset()
+    {
+        light.reset();
     }
 }

@@ -41,28 +41,42 @@
 
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
-import java.awt.Color;
-import org.visnow.vn.geometries.viewer3d.lights.EditableLight;
-import org.visnow.vn.gui.widgets.ColorEditor;
+import javax.swing.event.ChangeEvent;
 
 /**
  *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public class LightColorEditor extends ColorEditor
+public class LightEditStateEvent extends ChangeEvent
 {
-    public void setLight(EditableLight light)
+
+    private final Boolean edit;
+    private final int state;
+
+    /**
+     * Creates a new instance of DynamicsModificationEvent
+     */
+    public LightEditStateEvent(Object source, boolean edit, int state)
     {
-        float[] t = new float[3];
-        light.getLightColor().get(t);
-        float u = t[0];
-        if (u < t[1])
-            u = t[1];
-        if (u < t[2])
-            u = t[2];
-        basicColor = new Color(t[0] / u, t[1] / u, t[2] / u);
-        brightness = (int) (100 * u * u);
-        color = new Color(t[0], t[1], t[2]);
-        repaint();
+        super(source);
+        this.edit  = edit;
+        this.state = state;
     }
+
+    @Override
+    public String toString()
+    {
+        return "LightEditStateEvent " + edit + " " + state;
+    }
+
+    public Boolean getEdit()
+    {
+        return edit;
+    }
+
+    public int getState()
+    {
+        return state;
+    }
+
 }

@@ -51,7 +51,6 @@ import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
  */
 public class DirectionalLightObject extends LightObject
 {
-    protected boolean enabled = true;
     private final LightIndicator glyph;
 
     public DirectionalLightObject(EditableDirectionalLight light, Transform3D transform)
@@ -119,4 +118,8 @@ public class DirectionalLightObject extends LightObject
         glyph.setVisible(visible);
     }
 
+    public void reset()
+    {
+        light.reset();
+    }
 }

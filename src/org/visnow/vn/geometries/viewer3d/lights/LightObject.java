@@ -50,7 +50,7 @@ import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
  *
  * @author know
  */
-public class LightObject extends OpenBranchGroup
+abstract public class LightObject extends OpenBranchGroup
 {
     protected final OpenTransformGroup lightTransform = new OpenTransformGroup();
     protected final OpenBranchGroup lightGroup = new OpenBranchGroup();
@@ -101,5 +101,7 @@ public class LightObject extends OpenBranchGroup
         if (light instanceof EditableDirectionalLight)
             ((EditableDirectionalLight)light).setBiDirectional(state == 2);
     }
+
+    abstract public void reset();
 
 }

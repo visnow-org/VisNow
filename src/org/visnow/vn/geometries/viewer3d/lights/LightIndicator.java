@@ -110,9 +110,10 @@ public class LightIndicator extends OpenBranchGroup
     public void setLight()
     {
         surfaces.removeAllGeometries();
-        if (light.getType() != EditableLight.DIRECTIONAL && light.getType() != EditableLight.POINT)
+        if (light.getType() != EditableLight.LightType.DIRECTIONAL &&
+            light.getType() != EditableLight.LightType.POINT)
             return;
-        Glyph gt = light.getType() == EditableLight.DIRECTIONAL ?
+        Glyph gt = light.getType() == EditableLight.LightType.DIRECTIONAL ?
                    VectorGlyphTemplates.glyph("arrow 3d", 2) :
                    ScalarGlyphTemplates.glyph("sphere", 3);
         int nTVerts = gt.getNverts();
@@ -128,7 +129,7 @@ public class LightIndicator extends OpenBranchGroup
         int[] indices    = tInds;
         int off = 3 * nTVerts;
         switch (light.getType()) {
-            case EditableLight.DIRECTIONAL:
+            case DIRECTIONAL:
                 if (((EditableDirectionalLight)light).isBiDirectional()) {
                     nTVerts = gt.getNverts();
                     nVerts = 2 * nTVerts;
@@ -164,7 +165,7 @@ public class LightIndicator extends OpenBranchGroup
                     }
                 scaledVerts = verts;
                 break;
-            case EditableLight.POINT:
+            case POINT:
                 nVerts = nTVerts;nInds  = nTInds;
                 strips = tStrips;
                 verts = new float[3 * nVerts];
@@ -237,7 +238,7 @@ public class LightIndicator extends OpenBranchGroup
 
     public void updateScale(float scale)
     {
-        if (light.getType() != EditableLight.POINT)
+        if (light.getType() != EditableLight.LightType.POINT)
             return;
         this.scale = scale;
         for (int i = 0; i < verts.length; i++)
