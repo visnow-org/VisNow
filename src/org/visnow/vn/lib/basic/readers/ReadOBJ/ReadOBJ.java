@@ -64,11 +64,14 @@ import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import static org.visnow.vn.lib.basic.readers.ReadOBJ.ReadOBJShared.READOBJ_PATH;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
+import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.system.Pair;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -80,6 +83,7 @@ public class ReadOBJ extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI computeUI;
+    private GeometryObject outScene;
 
     /**
      * Creates a new instance of Convolution
@@ -126,8 +130,15 @@ public class ReadOBJ extends OutFieldVisualizationModule
     {
 
         Parameters p = parameters.getReadOnlyClone();
-        outIrregularField = createOBJGeometry(p.get(READOBJ_PATH));
-
+        Pair geom = createOBJGeometry(p.get(READOBJ_PATH));
+        if(geom != null) {
+            outIrregularField = (IrregularField)geom.getE();
+            outScene = (GeometryObject)geom.getF();
+        }
+        else {
+            outIrregularField = null;
+            outScene = null;
+        }
         if (outIrregularField != null)
             setOutputValue("outField", new VNIrregularField(outIrregularField));
         else
@@ -135,11 +146,17 @@ public class ReadOBJ extends OutFieldVisualizationModule
         outField = outIrregularField;
         prepareOutputGeometry();
         irregularFieldGeometry.getFieldDisplayParams().getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
+        
+        if (outScene != null)
+            setOutputValue("outScene", new VNGeometryObject(outScene));
+        else
+            setOutputValue("outScene", null);
+                
         show();
 
     }
 
-    public IrregularField createOBJGeometry(String path)
+    public Pair<IrregularField, GeometryObject> createOBJGeometry(String path)
     {
         if (path == null) {
             LOGGER.info("path == null");
@@ -206,8 +223,12 @@ public class ReadOBJ extends OutFieldVisualizationModule
         for (int i = 0; i < n; i++)
             temp1[i] = i;
         outFld.addComponent(DataArray.create(temp1, 1, "obj"));
+        
+        GeometryObject scene = new GeometryObject("Scene");
+        scene.addNode(s.getSceneGroup());
+        
         VisNow.get().userMessageSend(this, "File successfully loaded", "", org.visnow.vn.system.utils.usermessage.Level.INFO);
-        return outFld;
+        return new Pair(outFld, scene);
     }
 
     @Override

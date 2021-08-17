@@ -8,6 +8,7 @@
         </schema>
         </output>
         <geometryOutput/>
+        <output name="outScene" type="org.visnow.vn.lib.types.VNGeometryObject"/>
     </outputs>
     <description value="Reads Wavefront OBJ files."/>
 </module>
