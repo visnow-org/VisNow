@@ -50,8 +50,8 @@ import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.Icon;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
@@ -73,11 +73,13 @@ public class TableViewerInternalFrame extends JInternalFrame
 
     private final JMenuBar menuBar;
     private final JMenuItem addTableMenuItem;
+    private final JCheckBoxMenuItem oneDTabMenuItem;
     private final JButton addTableButton;
     private final JScrollPane scrollPane;
     private final JPanel mainPanel;
+    private final boolean oneDTab;
 
-    public TableViewerInternalFrame(JFrame parent)
+    public TableViewerInternalFrame(JFrame parent, boolean oneDTab)
     {
         setLayout(new GridBagLayout());
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -85,11 +87,14 @@ public class TableViewerInternalFrame extends JInternalFrame
         setPreferredSize(new Dimension(810, 400));
         ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
         setBorder(null);
-
+        
+        this.oneDTab = oneDTab;
         menuBar = new JMenuBar();
-        JMenu menu = new JMenu("File");
+        JMenu menu = new JMenu("Options");
 
         addTableMenuItem = new JMenuItem("Add Table");
+        
+        oneDTabMenuItem = new JCheckBoxMenuItem("1D Tab", oneDTab);
 
         JMenuItem menuItem3 = new JMenuItem("Exit");
         menuItem3.addActionListener(new ActionListener()
@@ -107,6 +112,7 @@ public class TableViewerInternalFrame extends JInternalFrame
         });
 
         menu.add(addTableMenuItem);
+        menu.add(oneDTabMenuItem);
         menu.addSeparator();
         menu.add(menuItem3);
         menuBar.add(menu);
@@ -135,6 +141,11 @@ public class TableViewerInternalFrame extends JInternalFrame
         add(addTableButton, gridBC);
     }
 
+    public boolean getOneDTab()
+    {
+        return oneDTab;
+    }
+    
     public int getComponentIndex(Component comp)
     {
         for (int i = 0; i < mainPanel.getComponentCount(); i++) {
@@ -180,6 +191,11 @@ public class TableViewerInternalFrame extends JInternalFrame
     {
         addTableMenuItem.addActionListener(addTableAL);
         addTableButton.addActionListener(addTableAL);
+    }
+    
+    public void addOneDTabActionListener(ActionListener oneDTabAL)
+    {
+        oneDTabMenuItem.addActionListener(oneDTabAL);
     }
 
 }
