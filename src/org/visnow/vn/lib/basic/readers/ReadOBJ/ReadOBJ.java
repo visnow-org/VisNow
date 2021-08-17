@@ -52,8 +52,7 @@ import org.jogamp.java3d.IndexedTriangleArray;
 import org.jogamp.java3d.Shape3D;
 import javax.swing.SwingUtilities;
 import org.jogamp.java3d.BranchGroup;
-import org.jogamp.java3d.Geometry;
-import org.jogamp.java3d.Node;
+import static org.jogamp.java3d.GeometryArray.TEXTURE_COORDINATE_2;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
@@ -175,22 +174,8 @@ public class ReadOBJ extends OutFieldVisualizationModule
 
         BranchGroup sceneGroup = s.getSceneGroup();
         int nNodes = 0;
-        for (int i = 0; i < sceneGroup.numChildren(); i++) {
-            GeometryInfo geomInfo;
-            try {
-                geomInfo = new GeometryInfo((GeometryArray) ((Shape3D) s.getSceneGroup().getChild(i)).getGeometry());
-            } catch (Exception ex) {
-                LOGGER.info("Incorrect parsing format of obj");
-                VisNow.get().userMessageSend(this, "Incorrect parsing format of obj", "Change format of: " + path + " ", org.visnow.vn.system.utils.usermessage.Level.ERROR);
-                return null;
-            }
-            geomInfo.convertToIndexedTriangles();
-            nNodes += ((IndexedTriangleArray) geomInfo.getIndexedGeometryArray()).getVertexCount();
-        }
-        IrregularField outFld = new IrregularField(nNodes);
-        float[] coords = new float[3 * nNodes];
-
-        int offset = 0;
+        int nIndices = 0;
+        boolean hasUV = false;
         for (int i = 0; i < sceneGroup.numChildren(); i++) {
             GeometryInfo geomInfo;
             try {
@@ -202,29 +187,60 @@ public class ReadOBJ extends OutFieldVisualizationModule
             }
             geomInfo.convertToIndexedTriangles();
             IndexedTriangleArray ita = (IndexedTriangleArray) geomInfo.getIndexedGeometryArray();
+            hasUV = hasUV || ((ita.getVertexFormat() | TEXTURE_COORDINATE_2) != 0);
+            nIndices += ita.getIndexCount();
+            nNodes += ita.getVertexCount();
+        }
+        IrregularField outFld = new IrregularField(nNodes);
+        float[] coords = new float[3 * nNodes];
+        int[] indices =  new int[nIndices];
+        float[] u = hasUV ? new float[nNodes] : null;
+        float[] v = hasUV ? new float[nNodes] : null;
+
+        int offset = 0;
+        int indOffset = 0;
+        for (int i = 0; i < sceneGroup.numChildren(); i++) {
+            GeometryInfo geomInfo = new GeometryInfo((GeometryArray) ((Shape3D) s.getSceneGroup().getChild(i)).getGeometry());
+            geomInfo.convertToIndexedTriangles();
+            IndexedTriangleArray ita = (IndexedTriangleArray) geomInfo.getIndexedGeometryArray();
+            boolean hasLocalUV = (ita.getVertexFormat() | TEXTURE_COORDINATE_2) != 0;
             int n = ita.getVertexCount();
             int count = ita.getIndexCount();
             int[] cells = new int[count];
             float[] coord = new float[n * 3];
-            byte[] orientations = new byte[count / 3];
-            for (int j = 0; j < orientations.length; j++)
-                orientations[j] = 1;
             ita.getCoordinates(0, coord);
+            ita.getCoordinateIndices(0, cells);
             System.arraycopy(coord, 0, coords, 3 * offset, coord.length);
             ita.getCoordinateIndices(0, cells);
             for (int j = 0; j < cells.length; j++)
-                cells[j] += offset;
-            CellArray ca = new CellArray(CellType.TRIANGLE, cells, orientations, null);
-            CellSet cs = new CellSet("cells " + i);
-            cs.setCellArray(ca);
-            outFld.addCellSet(cs);
+                indices[indOffset + j] += cells[j] + offset;
+            if (hasLocalUV) {
+                float[] uvLocal = new float[2 * n];
+                ita.getTextureCoordinates(0, 0, uvLocal);
+                for (int j = 0; j < n; j++) {
+                    u[offset + j] = uvLocal[2 * j];
+                    v[offset + j] = uvLocal[2 * j + 1];
+                }
+            }
             offset += n;
+            indOffset += count;
         }
         outFld.setCurrentCoords(new FloatLargeArray(coords));
+        byte[] orientations = new byte[nIndices / 3];
+        for (int j = 0; j < orientations.length; j++)
+            orientations[j] = 1;
+        CellArray ca = new CellArray(CellType.TRIANGLE, indices, orientations, null);
+        CellSet cs = new CellSet("cells ");
+        cs.setCellArray(ca);
+        outFld.addCellSet(cs);
         float[] temp1 = new float[nNodes];
         for (int i = 0; i < nNodes; i++)
             temp1[i] = i;
         outFld.addComponent(DataArray.create(temp1, 1, "obj"));
+        if (hasUV) {
+            outFld.addComponent(DataArray.create(u, 1, "u"));
+            outFld.addComponent(DataArray.create(v, 1, "v"));
+        }
         VisNow.get().userMessageSend(this, "File successfully loaded", "", org.visnow.vn.system.utils.usermessage.Level.INFO);
         return outFld;
     }
