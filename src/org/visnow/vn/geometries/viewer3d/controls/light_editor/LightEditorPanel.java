@@ -76,6 +76,8 @@ public class LightEditorPanel extends javax.swing.JPanel
     private LightObject selectedLightObject = null;
     private LightEditor selectedEditor = null;
     private final Vector <LightEditor> editors = new Vector<>();
+    private final Vector <LightObject> directionalLightObjects = new Vector<>();
+    private final Vector <LightObject> pointLightObjects = new Vector<>();
     private LightTypeEditorPanel directionalLightsEditorPanel = new LightTypeEditorPanel(DIRECTIONAL);
     private LightTypeEditorPanel pointLightsEditorPanel = new LightTypeEditorPanel(POINT);
 
@@ -96,10 +98,11 @@ public class LightEditorPanel extends javax.swing.JPanel
         pointLightsEditorPanel.setBounds(bounds);
         lightTypeEditorsPanel.add(directionalLightsEditorPanel);
         lightTypeEditorsPanel.add(pointLightsEditorPanel);
-
         LightEditor ambientLightEditor = new LightEditor(new AmbientLightObject(new EditableAmbientLight(bounds, "ambient light")), this);
         editors.add(ambientLightEditor);
         ambientEditorPanel.add(ambientLightEditor);
+        directionalLightsEditorPanel.addLightObject();
+
     }
 
     /**
@@ -196,6 +199,11 @@ public class LightEditorPanel extends javax.swing.JPanel
     public void addEditor(LightEditor editor)
     {
         editors.add(editor);
+        LightObject lightObj = editor.getLightObject();
+        if (lightObj.getLight().getType() == DIRECTIONAL)
+            directionalLightObjects.add(lightObj);
+        else if (lightObj.getLight().getType() == POINT)
+            pointLightObjects.add(lightObj);
     }
 
     public void setEdit(LightEditor activeEditor)
@@ -213,6 +221,17 @@ public class LightEditorPanel extends javax.swing.JPanel
         else
             selectedLightObject = null;
     }
+
+    public Vector<LightObject> getDirectionalLightObjects()
+    {
+        return directionalLightObjects;
+    }
+
+    public Vector<LightObject> getPointLightObjects()
+    {
+        return pointLightObjects;
+    }
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private JPanel ambientEditorPanel;

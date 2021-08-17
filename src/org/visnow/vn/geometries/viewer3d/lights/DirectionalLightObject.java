@@ -63,6 +63,7 @@ public class DirectionalLightObject extends LightObject
         lightTransform.setTransform(transform);
         lightTransform.addChild(lightGroup);
         transGroup.addChild(lightTransform);
+        light.setGlyph(glyph);
         addChild(transGroup);
     }
 

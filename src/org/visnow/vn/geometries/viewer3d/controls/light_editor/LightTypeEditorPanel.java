@@ -162,15 +162,21 @@ public class LightTypeEditorPanel extends javax.swing.JPanel
 
     private void addLightButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_addLightButtonActionPerformed
     {//GEN-HEADEREND:event_addLightButtonActionPerformed
+        addLightObject();
+    }//GEN-LAST:event_addLightButtonActionPerformed
+
+    public void addLightObject()
+    {
         switch (type) {
             case DIRECTIONAL:
-                addLightObject(new DirectionalLightObject(new EditableDirectionalLight(bounds, "directional light " + editors.size()), new Transform3D()));
+                addLightObject(new DirectionalLightObject(new EditableDirectionalLight(bounds, "directional light " + editors.size()),
+                                                          new Transform3D()));
                 break;
             case POINT:
                 addLightObject(new PointLightObject(new EditablePointLight(bounds, "point light " + editors.size())));
                 break;
         }
-    }//GEN-LAST:event_addLightButtonActionPerformed
+    }
 
     public void addLightObject(LightObject newLight)
     {

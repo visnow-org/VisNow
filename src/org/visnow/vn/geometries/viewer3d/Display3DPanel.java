@@ -561,20 +561,6 @@ public final class Display3DPanel
         LightsInitializers.createDirectionalLights(bounds, windowRootObject, directionalLights);
         LightsInitializers.createPointLights(bounds, rootObject.getGeometryObj(), rootDim, sceneCenter, pointLights, canvas.getCanvas3D());
 
-        LightObject[] allLights = new LightObject[1 + directionalLights.size() + pointLights.size()];
-        int k = 0;
-        allLights[0] = new AmbientLightObject(ambientLight);
-        k += 1;
-        for (DirectionalLightObject directionalLight : directionalLights) {
-            allLights[k] = directionalLight;
-            k += 1;
-        }
-        for (PointLightObject pointLight : pointLights) {
-            allLights[k] = pointLight;
-            k += 1;
-        }
-
-
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_READ);
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_WRITE);
         modelClip.setCapability(ModelClip.ALLOW_PLANE_READ);
