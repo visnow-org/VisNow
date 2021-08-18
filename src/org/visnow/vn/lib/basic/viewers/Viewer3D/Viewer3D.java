@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.viewers.Viewer3D;
 
 import java.awt.Frame;
@@ -84,18 +84,18 @@ public class Viewer3D extends ModuleCore
             ui = new GUI();
             ui.setViewerModule(Viewer3D.this);
             setPanel(ui);
-            
+
             frame = new VisNowFrame();
             frame.setTitle("Viewer3D");
             internalFrame = new Display3DInternalFrame();
             frame.add(internalFrame);
             displayPanel = internalFrame.getDisplayPanel();
-            controlsPanel = new Display3DControlsPanel(displayPanel);
+            controlsPanel = displayPanel.getControlsPanel();
             ui.setControlsPanel(controlsPanel);
             displayPanel.setControlsFrame(null);
             displayPanel.setControlsPanel(controlsPanel);
             internalFrame.setVisible(true);
-            
+
             frame.setBounds(VisNow.getPreferredViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
             frame.setVisible(true);
         });
@@ -186,14 +186,14 @@ public class Viewer3D extends ModuleCore
             internalFrame.getDisplayPanel().forceRender();
         //window.repaint();
         internalFrame.getDisplayPanel().kick();
-        
+
     }
 
     public Display3DInternalFrame getInternalFrame()
     {
         return internalFrame;
     }
-    
+
     public VisNowFrame getFrame()
     {
         return frame;

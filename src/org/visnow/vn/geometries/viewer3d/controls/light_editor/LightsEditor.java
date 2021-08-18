@@ -68,14 +68,15 @@ import org.visnow.vn.gui.widgets.SinglePanelColorEditor;
  *
  * @author know
  */
-public class LightEditorPanel extends javax.swing.JPanel
+public class LightsEditor extends javax.swing.JPanel
 {
     private final Display3DPanel displayPanel;
     private BoundingSphere bounds = null;
 
     private LightObject selectedLightObject = null;
-    private LightEditor selectedEditor = null;
-    private final Vector <LightEditor> editors = new Vector<>();
+    private SingleLightEditor selectedEditor = null;
+    private final AmbientLightObject ambientLightObject;
+    private final Vector <SingleLightEditor> editors = new Vector<>();
     private final Vector <LightObject> directionalLightObjects = new Vector<>();
     private final Vector <LightObject> pointLightObjects = new Vector<>();
     private LightTypeEditorPanel directionalLightsEditorPanel = new LightTypeEditorPanel(DIRECTIONAL);
@@ -84,12 +85,14 @@ public class LightEditorPanel extends javax.swing.JPanel
     /**
      * Creates new form LightEditorPanel
      */
-    public LightEditorPanel(Display3DPanel displayPanel)
+    public LightsEditor(Display3DPanel displayPanel)
     {
         initComponents();
         this.displayPanel = displayPanel;
         if (displayPanel != null)
             bounds = displayPanel.getBoundingSphere();
+        ambientLightObject =
+                new AmbientLightObject(new EditableAmbientLight(bounds, "ambient light"));
         directionalLightsEditorPanel.setBorder(BorderFactory.createTitledBorder("Directional lights"));
         pointLightsEditorPanel.setBorder(BorderFactory.createTitledBorder("Point lights"));
         directionalLightsEditorPanel.setParentPanel(this);
@@ -98,7 +101,7 @@ public class LightEditorPanel extends javax.swing.JPanel
         pointLightsEditorPanel.setBounds(bounds);
         lightTypeEditorsPanel.add(directionalLightsEditorPanel);
         lightTypeEditorsPanel.add(pointLightsEditorPanel);
-        LightEditor ambientLightEditor = new LightEditor(new AmbientLightObject(new EditableAmbientLight(bounds, "ambient light")), this);
+        SingleLightEditor ambientLightEditor = new SingleLightEditor(ambientLightObject, this);
         editors.add(ambientLightEditor);
         ambientEditorPanel.add(ambientLightEditor);
         directionalLightsEditorPanel.addLightObject();
@@ -153,6 +156,8 @@ public class LightEditorPanel extends javax.swing.JPanel
 
         colorEditPanel.setLayout(new BorderLayout());
 
+        lightColorEditor.setMinimumSize(new Dimension(200, 110));
+        lightColorEditor.setPreferredSize(new Dimension(255, 130));
         lightColorEditor.addChangeListener(new ChangeListener()
         {
             public void stateChanged(ChangeEvent evt)
@@ -196,7 +201,7 @@ public class LightEditorPanel extends javax.swing.JPanel
             selectedEditor.updateColor();
     }//GEN-LAST:event_lightColorEditorStateChanged
 
-    public void addEditor(LightEditor editor)
+    public void addEditor(SingleLightEditor editor)
     {
         editors.add(editor);
         LightObject lightObj = editor.getLightObject();
@@ -206,9 +211,9 @@ public class LightEditorPanel extends javax.swing.JPanel
             pointLightObjects.add(lightObj);
     }
 
-    public void setEdit(LightEditor activeEditor)
+    public void setEdit(SingleLightEditor activeEditor)
     {
-        for (LightEditor editor : editors)
+        for (SingleLightEditor editor : editors)
             if (editor != activeEditor)
                 editor.cleanEdit();
         selectedEditor = activeEditor;
@@ -220,6 +225,11 @@ public class LightEditorPanel extends javax.swing.JPanel
         }
         else
             selectedLightObject = null;
+    }
+
+    public AmbientLightObject getAmbientLightObject()
+    {
+        return ambientLightObject;
     }
 
     public Vector<LightObject> getDirectionalLightObjects()
@@ -246,7 +256,7 @@ public class LightEditorPanel extends javax.swing.JPanel
     public static void main(String[] args)
     {
         JFrame f = new JFrame();
-        LightEditorPanel panel = new LightEditorPanel(null);
+        LightsEditor panel = new LightsEditor(null);
         f.add(panel);
         f.pack();
         f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

@@ -70,7 +70,7 @@ import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.MovieFrame;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightEditorPanel;
+import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
 
 /**
  *
@@ -96,7 +96,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private final FileNameExtensionFilter bmpImagesFilter = new FileNameExtensionFilter("BMP images (*.bmp)", "bmp", "BMP");
     private final FileNameExtensionFilter pcxImagesFilter = new FileNameExtensionFilter("PCX images (*.pcx)", "pcx", "PCX");
 
-    private LightEditorPanel lightsEditorPanel;
+    private LightsEditor lightsEditorPanel;
     private JInternalFrame viewFrame = null;
     private JFrame fullScreenFrame = null;
     private boolean showLights = false;
@@ -113,7 +113,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     {
         initComponents();
         this.display3DPanel = panel;
-        lightsEditorPanel = new LightEditorPanel(display3DPanel);
+        lightsEditorPanel = new LightsEditor(display3DPanel);
         lightEditorPanel.add(lightsEditorPanel, BorderLayout.CENTER);
         titleEditor.setPanel(panel);
         stereoToggle.setEnabled(panel.getStereoAvailable());
@@ -1489,6 +1489,11 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         return movieCreationPanel;
     }
 
+    public LightsEditor getLightsEditor()
+    {
+        return lightsEditorPanel;
+    }
+
     public boolean animate()
     {
         return animateToggle.isSelected();
@@ -1844,7 +1849,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         return showLights;
     }
 
-    public LightEditorPanel getLightsEditorPanel()
+    public LightsEditor getLightsEditorPanel()
     {
         return lightsEditorPanel;
     }

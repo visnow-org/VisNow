@@ -45,26 +45,24 @@ import java.awt.Color;
 import java.util.ArrayList;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import javax.swing.JToggleButton;
 import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;
 import org.visnow.vn.geometries.viewer3d.lights.LightObject;
 import org.visnow.vn.gui.icons.IconsContainer;
-import org.visnow.vn.gui.widgets.MultistateButton;
 
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class LightEditor extends javax.swing.JPanel
+public class SingleLightEditor extends javax.swing.JPanel
 {
 
     private LightObject lightObject = null;
-    private LightEditorPanel parentPanel = null;
+    private LightsEditor parentPanel = null;
 
     /**
      * Creates new form DirectionalLightEditor
      */
-    public LightEditor()
+    public SingleLightEditor()
     {
         initComponents();
         lightTypeButton.setIcons(
@@ -75,7 +73,7 @@ public class LightEditor extends javax.swing.JPanel
     /**
      * Creates new form DirectionalLightEditor
      */
-    public LightEditor(LightObject lightObject, LightEditorPanel parentPanel)
+    public SingleLightEditor(LightObject lightObject, LightsEditor parentPanel)
     {
         initComponents();
         lightTypeButton.setIcons(
@@ -165,14 +163,15 @@ public class LightEditor extends javax.swing.JPanel
 
         colorPanel.setBackground(new java.awt.Color(204, 204, 204));
         colorPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        colorPanel.setMinimumSize(new java.awt.Dimension(26, 26));
+        colorPanel.setMinimumSize(new java.awt.Dimension(26, 18));
         colorPanel.setName("colorPanel"); // NOI18N
-        colorPanel.setPreferredSize(new java.awt.Dimension(100, 26));
+        colorPanel.setPreferredSize(new java.awt.Dimension(100, 18));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(8, 8, 8, 8);
         add(colorPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -199,9 +198,10 @@ public class LightEditor extends javax.swing.JPanel
     {//GEN-HEADEREND:event_resetButtonActionPerformed
         if (lightObject != null)
             lightObject.reset();
+        updateColor();
     }//GEN-LAST:event_resetButtonActionPerformed
 
-    public void setParentPanel(LightEditorPanel parentPanel)
+    public void setParentPanel(LightsEditor parentPanel)
     {
         this.parentPanel = parentPanel;
     }

@@ -72,9 +72,9 @@ import org.visnow.vn.geometries.viewer3d.lights.PointLightObject;
 public class LightTypeEditorPanel extends javax.swing.JPanel
 {
 
-    private LightEditorPanel parentPanel;
+    private LightsEditor parentPanel;
     private final EditableLight.LightType type;
-    private final Vector<LightEditor>editors = new Vector<>();
+    private final Vector<SingleLightEditor>editors = new Vector<>();
     private BoundingSphere bounds = null;
     /**
      * Creates new form LightTypeEditorPanel
@@ -123,7 +123,7 @@ public class LightTypeEditorPanel extends javax.swing.JPanel
         editorsPanel.setBorder(BorderFactory.createEtchedBorder());
         editorsPanel.setMinimumSize(new Dimension(100, 24));
         editorsPanel.setOpaque(false);
-        editorsPanel.setPreferredSize(new Dimension(261, 24));
+        editorsPanel.setPreferredSize(new Dimension(200, 24));
         editorsPanel.setLayout(new GridLayout(0, 1));
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.fill = GridBagConstraints.BOTH;
@@ -131,21 +131,21 @@ public class LightTypeEditorPanel extends javax.swing.JPanel
         jPanel1.add(editorsPanel, gridBagConstraints);
 
         fillPanel.setMinimumSize(new Dimension(1, 1));
-        fillPanel.setPreferredSize(new Dimension(264, 1));
+        fillPanel.setPreferredSize(new Dimension(200, 10));
 
         GroupLayout fillPanelLayout = new GroupLayout(fillPanel);
         fillPanel.setLayout(fillPanelLayout);
         fillPanelLayout.setHorizontalGroup(fillPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 264, Short.MAX_VALUE)
+            .addGap(0, 238, Short.MAX_VALUE)
         );
         fillPanelLayout.setVerticalGroup(fillPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 88, Short.MAX_VALUE)
+            .addGap(0, 127, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = GridBagConstraints.VERTICAL;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         jPanel1.add(fillPanel, gridBagConstraints);
@@ -155,7 +155,7 @@ public class LightTypeEditorPanel extends javax.swing.JPanel
         add(jScrollPane1, BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    public void setParentPanel(LightEditorPanel parentPanel)
+    public void setParentPanel(LightsEditor parentPanel)
     {
         this.parentPanel = parentPanel;
     }
@@ -181,7 +181,7 @@ public class LightTypeEditorPanel extends javax.swing.JPanel
     public void addLightObject(LightObject newLight)
     {
         newLight.setEnabled(true);
-        LightEditor editor = new LightEditor(newLight, parentPanel);
+        SingleLightEditor editor = new SingleLightEditor(newLight, parentPanel);
         int w = editorsPanel.getWidth();
         editor.setLightObject(newLight);
         editors.add(editor);

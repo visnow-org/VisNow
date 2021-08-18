@@ -66,13 +66,11 @@ import org.apache.log4j.Logger;
 import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.geometries.events.*;
-import org.visnow.vn.geometries.geometryTemplates.MedicalReper;
-import org.visnow.vn.geometries.geometryTemplates.Reper;
+import org.visnow.vn.geometries.geometryTemplates.*;
 import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.objects.GeometryParent;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
-import org.visnow.vn.geometries.parameters.PointLightParams;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsFrame;
@@ -87,11 +85,8 @@ import org.visnow.vn.lib.utils.events.MouseRestingListener;
 import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.vn.geometries.utils.ColorMapper;
-import org.visnow.vn.geometries.viewer3d.MoviesManager.Camera;
-import org.visnow.vn.geometries.viewer3d.MoviesManager.CameraWindowCloseListener;
-import org.visnow.vn.geometries.viewer3d.MoviesManager.MovieFrame;
-import org.visnow.vn.geometries.viewer3d.MoviesManager.MoviesManager;
-import org.visnow.vn.geometries.viewer3d.MoviesManager.TransformCameraGroup;
+import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
+import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 
@@ -221,6 +216,7 @@ public final class Display3DPanel
                                                                  new Vector4d(0, -1, 0, 1), new Vector4d(0, 1, 0, -1),
                                                                  new Vector4d(0, 0, -1, 1), new Vector4d(0, 0, 1, -1)},
                                                   new boolean[]{false, false, false, false, false, false});
+    protected LightsEditor lightsEditor;
     protected EditableAmbientLight ambientLight = null;
     protected ArrayList<DirectionalLightObject> directionalLights = new ArrayList<>();
     protected ArrayList<PointLightObject>       pointLights =       new ArrayList<>();
@@ -555,8 +551,9 @@ public final class Display3DPanel
 
         controlsFrame = new Display3DControlsFrame(this);
         controlsPanel = controlsFrame.getControlPanel();
+        lightsEditor = controlsPanel.getLightsEditor();
 
-        ambientLight = new EditableAmbientLight(new Color3f(.6f, .6f, .6f), bounds, "ambient light", true);
+        ambientLight = lightsEditor.getAmbientLightObject().getLight();
         windowRootObject.addChild(ambientLight.getLight());
         LightsInitializers.createDirectionalLights(bounds, windowRootObject, directionalLights);
         LightsInitializers.createPointLights(bounds, rootObject.getGeometryObj(), rootDim, sceneCenter, pointLights, canvas.getCanvas3D());
@@ -2239,27 +2236,27 @@ public final class Display3DPanel
         setTransformedNode(TRANSFORMED_LIGHT);
         mouseRotate.setTransformGroup(directionalLights.get(l).getTransformGroup());
     }
-
-    public void modifyDirectionalLight(int k, Color3f color, boolean on, boolean biDirectional)
-    {
-        if (k < 0 || k >= directionalLights.size()) {
-            return;
-        }
-        DirectionalLightObject l = directionalLights.get(k);
-        l.setEnabled(on);
-        l.setBiDirectional(biDirectional);
-        l.setLightColor(color);
-    }
-
-    public EditableAmbientLight getAmbientLight()
-    {
-        return ambientLight;
-    }
-
-    public ArrayList<PointLightObject> getPointLights()
-    {
-        return pointLights;
-    }
+//
+//    public void modifyDirectionalLight(int k, Color3f color, boolean on, boolean biDirectional)
+//    {
+//        if (k < 0 || k >= directionalLights.size()) {
+//            return;
+//        }
+//        DirectionalLightObject l = directionalLights.get(k);
+//        l.setEnabled(on);
+//        l.setBiDirectional(biDirectional);
+//        l.setLightColor(color);
+//    }
+//
+//    public EditableAmbientLight getAmbientLight()
+//    {
+//        return ambientLight;
+//    }
+//
+//    public ArrayList<PointLightObject> getPointLights()
+//    {
+//        return pointLights;
+//    }
 
     public void transformPointLight(int newIndex)
     {
@@ -2304,18 +2301,18 @@ public final class Display3DPanel
         }
         pointLights.get(l).getLightTransformGroup().setTransform(new Transform3D());
     }
-
-    public void modifyPointLight(int k, PointLightParams par, boolean on)
-    {
-        if (k < 0 || k >= pointLights.size()) {
-            return;
-        }
-        EditablePointLight l = pointLights.get(k).getLight();
-        l.setEnabled(on);
-        Color c = par.getColor();
-        l.setLightColor(new Color3f(c.getRed() / 512.f, c.getGreen() / 512.f, c.getGreen() / 512.f));
-        l.setAttenuation(par.getConstantAttenuation(), par.getLinearAttenuation(), par.getQuadraticAttenuation());
-    }
+//
+//    public void modifyPointLight(int k, PointLightParams par, boolean on)
+//    {
+//        if (k < 0 || k >= pointLights.size()) {
+//            return;
+//        }
+//        EditablePointLight l = pointLights.get(k).getLight();
+//        l.setEnabled(on);
+//        Color c = par.getColor();
+//        l.setLightColor(new Color3f(c.getRed() / 512.f, c.getGreen() / 512.f, c.getGreen() / 512.f));
+//        l.setAttenuation(par.getConstantAttenuation(), par.getLinearAttenuation(), par.getQuadraticAttenuation());
+//    }
 
     private void initializeOnceCrosshairCursor()
     {

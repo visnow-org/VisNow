@@ -76,14 +76,6 @@ public class EditableAmbientLight extends EditableLight
         this(new Color3f(new Color3f(DEFAULT_LIGHT_COLOR)), bounds, name, true);
     }
 
-    public final void setLightColor(Color3f lightCol)
-    {
-        lightColor = lightCol;
-        Color3f lc = new Color3f(lightColor);
-        lc.scale(.5f);
-        light.setColor(lc);
-    }
-
     public AmbientLight getLight()
     {
         return (AmbientLight)light;
