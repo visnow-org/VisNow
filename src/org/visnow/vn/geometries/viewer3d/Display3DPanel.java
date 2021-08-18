@@ -87,6 +87,7 @@ import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
 import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
+import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 
@@ -218,8 +219,8 @@ public final class Display3DPanel
                                                   new boolean[]{false, false, false, false, false, false});
     protected LightsEditor lightsEditor;
     protected EditableAmbientLight ambientLight = null;
-    protected ArrayList<DirectionalLightObject> directionalLights = new ArrayList<>();
-    protected ArrayList<PointLightObject>       pointLights =       new ArrayList<>();
+    protected ArrayList<DirectionalLightObject> directionalLights;
+    protected ArrayList<PointLightObject>       pointLights;
     protected Background bg = new Background();
     protected J3DGraphics2D vGraphics = null;
     //
@@ -555,8 +556,8 @@ public final class Display3DPanel
 
         ambientLight = lightsEditor.getAmbientLightObject().getLight();
         windowRootObject.addChild(ambientLight.getLight());
-        LightsInitializers.createDirectionalLights(bounds, windowRootObject, directionalLights);
-        LightsInitializers.createPointLights(bounds, rootObject.getGeometryObj(), rootDim, sceneCenter, pointLights, canvas.getCanvas3D());
+        directionalLights = lightsEditor.getDirectionalLightObjects();
+        pointLights = lightsEditor.getPointLightObjects();
 
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_READ);
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_WRITE);
@@ -2195,21 +2196,19 @@ public final class Display3DPanel
         }
     }
 
-
-    public DirectionalLightObject getDirectionalLightObject(int n)
+    public void addLightObject(LightObject obj)
     {
-        if (n < 0 || n >= directionalLights.size()) {
-            return null;
+        if (obj.getLight().getType() == DIRECTIONAL) {
+            directionalLights.add((DirectionalLightObject)obj);
+            windowRootObject.addChild(obj);
         }
-        return directionalLights.get(n);
-    }
-
-    public PointLightObject getPointLightObject(int n)
-    {
-        if (n < 0 || n >= pointLights.size()) {
-            return null;
+        if (obj.getLight().getType() == POINT) {
+            PointLightObject pointLight = (PointLightObject)obj;
+            pointLights.add(pointLight);
+            rootObject.addNode(pointLight);
+            pointLight.updateScale(rootDim, sceneCenter);
+            pointLight.reset();
         }
-        return pointLights.get(n);
     }
 
     public EditableDirectionalLight getDirectionalLight(int n)

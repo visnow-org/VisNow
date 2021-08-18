@@ -42,7 +42,7 @@
 //</editor-fold>
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
-import java.util.Vector;
+import java.util.ArrayList;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -59,9 +59,11 @@ import org.jogamp.java3d.BoundingSphere;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.geometries.viewer3d.lights.AmbientLightObject;
+import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;
 import org.visnow.vn.geometries.viewer3d.lights.EditableAmbientLight;
 import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
 import org.visnow.vn.geometries.viewer3d.lights.LightObject;
+import org.visnow.vn.geometries.viewer3d.lights.PointLightObject;
 import org.visnow.vn.gui.widgets.SinglePanelColorEditor;
 
 /**
@@ -76,9 +78,9 @@ public class LightsEditor extends javax.swing.JPanel
     private LightObject selectedLightObject = null;
     private SingleLightEditor selectedEditor = null;
     private final AmbientLightObject ambientLightObject;
-    private final Vector <SingleLightEditor> editors = new Vector<>();
-    private final Vector <LightObject> directionalLightObjects = new Vector<>();
-    private final Vector <LightObject> pointLightObjects = new Vector<>();
+    private final ArrayList <SingleLightEditor> editors = new ArrayList<>();
+    private final ArrayList <DirectionalLightObject> directionalLightObjects = new ArrayList<>();
+    private final ArrayList <PointLightObject> pointLightObjects = new ArrayList<>();
     private LightTypeEditorPanel directionalLightsEditorPanel = new LightTypeEditorPanel(DIRECTIONAL);
     private LightTypeEditorPanel pointLightsEditorPanel = new LightTypeEditorPanel(POINT);
 
@@ -104,8 +106,6 @@ public class LightsEditor extends javax.swing.JPanel
         SingleLightEditor ambientLightEditor = new SingleLightEditor(ambientLightObject, this);
         editors.add(ambientLightEditor);
         ambientEditorPanel.add(ambientLightEditor);
-        directionalLightsEditorPanel.addLightObject();
-
     }
 
     /**
@@ -121,10 +121,10 @@ public class LightsEditor extends javax.swing.JPanel
 
         ambientEditorPanel = new JPanel();
         currentEditorPanel = new JPanel();
-        attenuationPanel = new JPanel();
-        attenuationEditor = new AttenuationEditor();
         colorEditPanel = new JPanel();
         lightColorEditor = new SinglePanelColorEditor();
+        attenuationPanel = new JPanel();
+        attenuationEditor = new AttenuationEditor();
         lightTypeEditorsPanel = new JPanel();
 
         setLayout(new GridBagLayout());
@@ -142,21 +142,9 @@ public class LightsEditor extends javax.swing.JPanel
 
         currentEditorPanel.setLayout(new GridBagLayout());
 
-        attenuationPanel.setMinimumSize(new Dimension(100, 60));
-        attenuationPanel.setPreferredSize(new Dimension(200, 65));
-        attenuationPanel.setLayout(new BorderLayout());
-        attenuationPanel.add(attenuationEditor, BorderLayout.CENTER);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        currentEditorPanel.add(attenuationPanel, gridBagConstraints);
-
         colorEditPanel.setLayout(new BorderLayout());
 
-        lightColorEditor.setMinimumSize(new Dimension(200, 110));
+        lightColorEditor.setMinimumSize(new Dimension(200, 100));
         lightColorEditor.setPreferredSize(new Dimension(255, 130));
         lightColorEditor.addChangeListener(new ChangeListener()
         {
@@ -172,6 +160,18 @@ public class LightsEditor extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         currentEditorPanel.add(colorEditPanel, gridBagConstraints);
+
+        attenuationPanel.setMinimumSize(new Dimension(100, 60));
+        attenuationPanel.setPreferredSize(new Dimension(200, 65));
+        attenuationPanel.setLayout(new BorderLayout());
+        attenuationPanel.add(attenuationEditor, BorderLayout.CENTER);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        currentEditorPanel.add(attenuationPanel, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -206,9 +206,11 @@ public class LightsEditor extends javax.swing.JPanel
         editors.add(editor);
         LightObject lightObj = editor.getLightObject();
         if (lightObj.getLight().getType() == DIRECTIONAL)
-            directionalLightObjects.add(lightObj);
+            directionalLightObjects.add((DirectionalLightObject)lightObj);
         else if (lightObj.getLight().getType() == POINT)
-            pointLightObjects.add(lightObj);
+            pointLightObjects.add((PointLightObject)lightObj);
+        if (displayPanel != null)
+            displayPanel.addLightObject(lightObj);
     }
 
     public void setEdit(SingleLightEditor activeEditor)
@@ -218,13 +220,23 @@ public class LightsEditor extends javax.swing.JPanel
                 editor.cleanEdit();
         selectedEditor = activeEditor;
         if (selectedEditor == null)
-            return;
-        if (selectedEditor.isSelected()) {
+            selectedLightObject = null;
+        else if (selectedEditor.isSelected()) {
             selectedLightObject = selectedEditor.getLightObject();
-            attenuationEditor.setVisible(selectedLightObject.getLight().getType() == POINT);
+            float[] c = new float[3];
+            selectedLightObject.getLightColor().get(c);
+            Color col = new Color(c[0], c[1], c[2]);
+            lightColorEditor.setColor(col);
+            if (selectedLightObject.getLight().getType() == POINT) {
+                attenuationEditor.setBasicColor(col);
+                attenuationEditor.setVisible(true);
+            }
+            else
+                attenuationEditor.setVisible(false);
         }
         else
             selectedLightObject = null;
+        lightColorEditor.setVisible(selectedLightObject != null);
     }
 
     public AmbientLightObject getAmbientLightObject()
@@ -232,12 +244,12 @@ public class LightsEditor extends javax.swing.JPanel
         return ambientLightObject;
     }
 
-    public Vector<LightObject> getDirectionalLightObjects()
+    public ArrayList<DirectionalLightObject> getDirectionalLightObjects()
     {
         return directionalLightObjects;
     }
 
-    public Vector<LightObject> getPointLightObjects()
+    public ArrayList<PointLightObject> getPointLightObjects()
     {
         return pointLightObjects;
     }

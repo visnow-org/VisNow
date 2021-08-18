@@ -43,7 +43,7 @@
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
 
-import java.util.Vector;
+import java.util.ArrayList;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
@@ -57,9 +57,7 @@ import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JScrollPane;
 import org.jogamp.java3d.BoundingSphere;
-import org.jogamp.java3d.Transform3D;
-import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;
-import org.visnow.vn.geometries.viewer3d.lights.EditableDirectionalLight;
+import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightsFactory;
 import org.visnow.vn.geometries.viewer3d.lights.EditableLight;
 import org.visnow.vn.geometries.viewer3d.lights.EditablePointLight;
 import org.visnow.vn.geometries.viewer3d.lights.LightObject;
@@ -74,7 +72,7 @@ public class LightTypeEditorPanel extends javax.swing.JPanel
 
     private LightsEditor parentPanel;
     private final EditableLight.LightType type;
-    private final Vector<SingleLightEditor>editors = new Vector<>();
+    private final ArrayList<SingleLightEditor>editors = new ArrayList<>();
     private BoundingSphere bounds = null;
     /**
      * Creates new form LightTypeEditorPanel
@@ -168,13 +166,12 @@ public class LightTypeEditorPanel extends javax.swing.JPanel
     public void addLightObject()
     {
         switch (type) {
-            case DIRECTIONAL:
-                addLightObject(new DirectionalLightObject(new EditableDirectionalLight(bounds, "directional light " + editors.size()),
-                                                          new Transform3D()));
-                break;
-            case POINT:
-                addLightObject(new PointLightObject(new EditablePointLight(bounds, "point light " + editors.size())));
-                break;
+        case DIRECTIONAL:
+            addLightObject(DirectionalLightsFactory.createLight(editors.size(), bounds));
+            break;
+        case POINT:
+            addLightObject(new PointLightObject(new EditablePointLight(bounds, "point light " + editors.size())));
+            break;
         }
     }
 
