@@ -3,11 +3,13 @@
 <module name="table viewer" class="TableViewer">
     <description value="view 1D and 2D data in a table form"/>
     <inputs>
-        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING" maxConnections="-1">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING" maxConnections="-1">
             <acceptor>
+                <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="1"/>
             </acceptor>
             <acceptor>
+                <param name="REGULAR" value="true"/>
                 <param name="NDIMS" value="2"/>
             </acceptor>
         </input>
