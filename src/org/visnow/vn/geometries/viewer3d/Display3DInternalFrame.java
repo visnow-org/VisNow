@@ -78,6 +78,7 @@ public class Display3DInternalFrame extends JInternalFrame
         getContentPane().add(displayPanel, java.awt.BorderLayout.CENTER);
         stereoItem.setEnabled(displayPanel.getStereoAvailable());
         cheatSheet = displayPanel.getCheatSheet();
+        displayPanel.setParentFrame(this);
     }
 
     /**

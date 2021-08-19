@@ -237,6 +237,8 @@ public class LightsEditor extends javax.swing.JPanel
         else
             selectedLightObject = null;
         lightColorEditor.setVisible(selectedLightObject != null);
+        if (displayPanel != null)
+            displayPanel.transformLight(selectedLightObject);
     }
 
     public AmbientLightObject getAmbientLightObject()

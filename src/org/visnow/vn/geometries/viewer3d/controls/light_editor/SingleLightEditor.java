@@ -233,38 +233,6 @@ public class SingleLightEditor extends javax.swing.JPanel
         colorPanel.setBackground(BrightColor.bright(lightObject.getLightColor()));
     }
 
-    /**
-     * Utility field holding list of ChangeListeners.
-     */
-    private transient ArrayList<LightEditStateListener> changeListenerList = new ArrayList<>();
-
-    /**
-     * Registers LightEditStateListener to receive events.
-     *
-     * @param listener The listener to register.
-     */
-    public synchronized void addChangeListener(LightEditStateListener listener)
-    {
-        changeListenerList.add(listener);
-    }
-
-    /**
-     * Removes LightEditStateListener from the list of listeners.
-     *
-     * @param listener The listener to remove.
-     */
-    public synchronized void removeChangeListener(LightEditStateListener listener)
-    {
-        changeListenerList.remove(listener);
-    }
-
-    /**
-     * Notifies all registered listeners about the event.
-     */
-    private void fireStateChanged()
-    {
-    }
-
     public void cleanEdit()
     {
         editButton.setSelected(false);
