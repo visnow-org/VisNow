@@ -46,12 +46,14 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import javax.swing.BorderFactory;
 import javax.swing.GroupLayout;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.jogamp.vecmath.Point3f;
+import org.visnow.vn.geometries.viewer3d.lights.EditablePointLight;
 
 /**
  *
@@ -59,6 +61,7 @@ import javax.swing.event.ChangeListener;
  */
 public class AttenuationEditor extends javax.swing.JPanel
 {
+    private EditablePointLight light;
     private float attenuation = 1;
     private Color basicColor = new Color(.5f,.5f,.5f);
 
@@ -106,17 +109,17 @@ public class AttenuationEditor extends javax.swing.JPanel
             }
         };
         attenuationSlider = new JSlider();
-        jLabel1 = new JLabel();
 
+        setBorder(BorderFactory.createTitledBorder("Attenuation (light range)"));
         setLayout(new GridBagLayout());
 
         GroupLayout displayPanelLayout = new GroupLayout(displayPanel);
         displayPanel.setLayout(displayPanelLayout);
         displayPanelLayout.setHorizontalGroup(displayPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 237, Short.MAX_VALUE)
         );
         displayPanelLayout.setVerticalGroup(displayPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 43, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -141,20 +144,24 @@ public class AttenuationEditor extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(attenuationSlider, gridBagConstraints);
-
-        jLabel1.setText("attenuation");
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        add(jLabel1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void attenuationSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_attenuationSliderStateChanged
     {//GEN-HEADEREND:event_attenuationSliderStateChanged
         setAttenuation(5 - attenuationSlider.getValue() / 20.f);
+        light.setAttenuation(1, attenuation, attenuation);
     }//GEN-LAST:event_attenuationSliderStateChanged
 
-    public void setAttenuation(float attenuation)
+    public void setLight(EditablePointLight light)
+    {
+        this.light = light;
+        Point3f att = new Point3f();
+        light.getLight().getAttenuation(att);
+        setAttenuation(att.getY());
+        setBasicColor(BrightColor.bright(light.getLightColor()));
+    }
+
+    private void setAttenuation(float attenuation)
     {
         this.attenuation = attenuation;
         displayPanel.repaint();
@@ -162,22 +169,12 @@ public class AttenuationEditor extends javax.swing.JPanel
 
     public void setBasicColor(Color color)
     {
-        float[] rgb = new float[3];
-        color.getRGBColorComponents(rgb);
-        float s = 0;
-        for (float f : rgb)
-            if (f > s)
-                s = f;
-        if (s == 0)
-            basicColor = Color.WHITE;
-        else
-            basicColor = new Color(rgb[0] / s, rgb[1] / s, rgb[2] / s);
+        basicColor = color;
         displayPanel.repaint();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private JSlider attenuationSlider;
     private JPanel displayPanel;
-    private JLabel jLabel1;
     // End of variables declaration//GEN-END:variables
 }

@@ -2133,9 +2133,6 @@ public final class Display3DPanel
      * An indicator for mouse transformation modes -
      * if non-null, the mouse transforms only the light with the corresponding index
      */
-    protected PointLightObject transformedPointLightObject = null;
-    protected DirectionalLightObject transformedDirectionalLightObject = null;
-
     /**
      * simple switch of mouse behavior to transform a selected object caused
      * the transformations to be executed in local coordinates with an unnatural
@@ -2212,19 +2209,25 @@ public final class Display3DPanel
             pointLight.updateScale(rootDim, sceneCenter);
             pointLight.reset();
         }
+        repaint();
     }
 
-    public void stopDirectionalLightTransform()
+    protected PointLightObject transformedPointLightObject = null;
+    protected DirectionalLightObject transformedDirectionalLightObject = null;
+
+    private void stopDirectionalLightTransform()
     {
         if (parentFrame != null && parentFrame instanceof Display3DInternalFrame)
             ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming scene");
         setTransformedNode(TRANSFORMED_OBJECT);
         mouseRotate.setTransformGroup(objRotate);
+        transformedDirectionalLightObject = null;
     }
 
-    public void stopPointLightTransform()
+    private void stopPointLightTransform()
     {
-        System.out.println("stopPointLightTransform");
+        if (transformedPointLightObject == null)
+            return;
         Transform3D lightTransform = new Transform3D();
         currentTransformGroup.getTransform(lightTransform);
         Transform3D trans = LocalToWindow.getTransform(rootObject.getGeometryObj());
@@ -2238,8 +2241,15 @@ public final class Display3DPanel
         transformedPointLightObject = null;
     }
 
+    public void stopLightTransform()
+    {
+        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame)
+            ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming object");
+        stopDirectionalLightTransform();
+        stopPointLightTransform();
+    }
+
     public void transformLight(LightObject transformedLightObj) {
-        System.out.println("transformLight");
         if (transformedDirectionalLightObject != null)
             stopDirectionalLightTransform();
         if (transformedPointLightObject != null)
@@ -2252,48 +2262,32 @@ public final class Display3DPanel
             transformPointLight((PointLightObject)transformedLightObj);
     }
 
-    public void transformDirectionalLight(DirectionalLightObject transformedLightObj)
+    private void transformDirectionalLight(DirectionalLightObject transformedLightObj)
     {
-        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame) {
+        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame)
             ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming directional light");
-        }
         setTransformedNode(TRANSFORMED_LIGHT);
         mouseRotate.setTransformGroup(transformedLightObj.getTransformGroup());
         transformedDirectionalLightObject = transformedLightObj;
     }
 
-    public void transformPointLight(PointLightObject transformedLightObj)
+    private void transformPointLight(PointLightObject transformedLightObj)
     {
-        System.out.println("transformPointLight "+transformedLightObj);
-        if (transformedLightObj != transformedPointLightObject &&
-            transformedPointLightObject != null) {
-            PointLightObject currentLigthObject = transformedLightObj;
-            currentTransformGroup  = currentLigthObject.getLightTransformGroup();
-            Transform3D lightTransform = new Transform3D();
-            currentTransformGroup.getTransform(lightTransform);
-            Transform3D trans = LocalToWindow.getTransform(rootObject.getGeometryObj());
-            trans.invert();
-            lightTransform.mul(trans,lightTransform);
-            alternateRootObj.removeChild(currentLigthObject);
-            currentTransformGroup.setTransform(lightTransform);
-            currentParentGroup.addChild(currentLigthObject);
-            mouseZoom.setFactor(mouseZoomFactor);
-            moveScene();
-        }
+        if (parentFrame != null && parentFrame instanceof Display3DInternalFrame)
+            ((Display3DInternalFrame) parentFrame).getTransformMenu().setText("transforming point light");
         transformedPointLightObject = transformedLightObj;
         if (transformedPointLightObject != null) {
-            PointLightObject currentLigthObject = transformedPointLightObject;
-            currentLigthObject.updateScale(rootDim, sceneCenter);
-            currentTransformGroup  = currentLigthObject.getLightTransformGroup();
-            rootObject.getGeometryObj().removeChild(currentLigthObject);
+            transformedPointLightObject.updateScale(rootDim, sceneCenter);
+            currentTransformGroup  = transformedPointLightObject.getLightTransformGroup();
+            currentParentGroup = (OpenBranchGroup)transformedPointLightObject.getParent();
+            rootObject.getGeometryObj().removeChild(transformedPointLightObject);
             Transform3D lightTransform = new Transform3D();
             currentTransformGroup.getTransform(lightTransform);
             Transform3D trans = LocalToWindow.getTransform(rootObject.getGeometryObj());
             lightTransform.mul(trans,lightTransform);
-            currentParentGroup = (OpenBranchGroup)currentLigthObject.getParent();
-            currentParentGroup.removeChild(currentLigthObject);
+            currentParentGroup.removeChild(transformedPointLightObject);
             currentTransformGroup.setTransform(lightTransform);
-            alternateRootObj.addChild(currentLigthObject);
+            alternateRootObj.addChild(transformedPointLightObject);
             setTransformedNode(TRANSFORMED_LIGHT);
             mouseTranslate.setTransformGroup(currentTransformGroup);
             mouseZoom.setTransformGroup(currentTransformGroup);

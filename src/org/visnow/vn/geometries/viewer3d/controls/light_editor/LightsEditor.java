@@ -62,6 +62,7 @@ import org.visnow.vn.geometries.viewer3d.lights.AmbientLightObject;
 import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;
 import org.visnow.vn.geometries.viewer3d.lights.EditableAmbientLight;
 import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
+import org.visnow.vn.geometries.viewer3d.lights.EditablePointLight;
 import org.visnow.vn.geometries.viewer3d.lights.LightObject;
 import org.visnow.vn.geometries.viewer3d.lights.PointLightObject;
 import org.visnow.vn.gui.widgets.SinglePanelColorEditor;
@@ -81,8 +82,8 @@ public class LightsEditor extends javax.swing.JPanel
     private final ArrayList <SingleLightEditor> editors = new ArrayList<>();
     private final ArrayList <DirectionalLightObject> directionalLightObjects = new ArrayList<>();
     private final ArrayList <PointLightObject> pointLightObjects = new ArrayList<>();
-    private LightTypeEditorPanel directionalLightsEditorPanel = new LightTypeEditorPanel(DIRECTIONAL);
-    private LightTypeEditorPanel pointLightsEditorPanel = new LightTypeEditorPanel(POINT);
+    private final LightTypeEditorPanel directionalLightsEditorPanel = new LightTypeEditorPanel(DIRECTIONAL, this);
+    private final LightTypeEditorPanel pointLightsEditorPanel = new LightTypeEditorPanel(POINT, this);
 
     /**
      * Creates new form LightEditorPanel
@@ -97,8 +98,6 @@ public class LightsEditor extends javax.swing.JPanel
                 new AmbientLightObject(new EditableAmbientLight(bounds, "ambient light"));
         directionalLightsEditorPanel.setBorder(BorderFactory.createTitledBorder("Directional lights"));
         pointLightsEditorPanel.setBorder(BorderFactory.createTitledBorder("Point lights"));
-        directionalLightsEditorPanel.setParentPanel(this);
-        pointLightsEditorPanel.setParentPanel(this);
         directionalLightsEditorPanel.setBounds(bounds);
         pointLightsEditorPanel.setBounds(bounds);
         lightTypeEditorsPanel.add(directionalLightsEditorPanel);
@@ -216,29 +215,30 @@ public class LightsEditor extends javax.swing.JPanel
     public void setEdit(SingleLightEditor activeEditor)
     {
         for (SingleLightEditor editor : editors)
-            if (editor != activeEditor)
+            if (editor != activeEditor) {
                 editor.cleanEdit();
+            }
+        if (displayPanel != null) {
+            displayPanel.stopLightTransform();
+        }
         selectedEditor = activeEditor;
-        if (selectedEditor == null)
-            selectedLightObject = null;
-        else if (selectedEditor.isSelected()) {
+        selectedLightObject = null;
+        if (activeEditor.isSelected()) {
             selectedLightObject = selectedEditor.getLightObject();
             float[] c = new float[3];
             selectedLightObject.getLightColor().get(c);
             Color col = new Color(c[0], c[1], c[2]);
             lightColorEditor.setColor(col);
             if (selectedLightObject.getLight().getType() == POINT) {
-                attenuationEditor.setBasicColor(col);
-                attenuationEditor.setVisible(true);
+                attenuationEditor.setLight((EditablePointLight)selectedLightObject.getLight());
             }
             else
                 attenuationEditor.setVisible(false);
+            if (displayPanel != null)
+                displayPanel.transformLight(selectedLightObject);
         }
         else
-            selectedLightObject = null;
-        lightColorEditor.setVisible(selectedLightObject != null);
-        if (displayPanel != null)
-            displayPanel.transformLight(selectedLightObject);
+            lightColorEditor.setVisible(selectedLightObject != null);
     }
 
     public AmbientLightObject getAmbientLightObject()

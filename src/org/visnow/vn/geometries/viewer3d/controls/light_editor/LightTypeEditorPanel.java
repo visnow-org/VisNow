@@ -70,17 +70,18 @@ import org.visnow.vn.geometries.viewer3d.lights.PointLightObject;
 public class LightTypeEditorPanel extends javax.swing.JPanel
 {
 
-    private LightsEditor parentPanel;
+    private final LightsEditor parentPanel;
     private final EditableLight.LightType type;
     private final ArrayList<SingleLightEditor>editors = new ArrayList<>();
     private BoundingSphere bounds = null;
     /**
      * Creates new form LightTypeEditorPanel
      */
-    public LightTypeEditorPanel(EditableLight.LightType type)
+    public LightTypeEditorPanel(EditableLight.LightType type, LightsEditor parentPanel)
     {
         initComponents();
         this.type = type;
+        this.parentPanel = parentPanel;
     }
 
     /**
@@ -152,11 +153,6 @@ public class LightTypeEditorPanel extends javax.swing.JPanel
 
         add(jScrollPane1, BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
-
-    public void setParentPanel(LightsEditor parentPanel)
-    {
-        this.parentPanel = parentPanel;
-    }
 
     private void addLightButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_addLightButtonActionPerformed
     {//GEN-HEADEREND:event_addLightButtonActionPerformed
