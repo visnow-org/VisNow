@@ -43,6 +43,7 @@
 package org.visnow.vn.geometries.viewer3d.lights;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.vecmath.Color3f;
+import org.jogamp.vecmath.Point3f;
 import org.jogamp.vecmath.Vector3d;
 import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
 
@@ -55,6 +56,8 @@ public class PointLightObject extends LightObject
     private final OpenTransformGroup lightTransformGroup = new OpenTransformGroup();
     private final LightIndicator glyph;
     private Vector3d sceneCenter = new Vector3d(0, 0, 0);
+    private float radius = 1;
+    private float attenuationCoefficient = 1;
 
     public PointLightObject(EditablePointLight light)
     {
@@ -114,8 +117,23 @@ public class PointLightObject extends LightObject
 
     public void updateScale(float radius, Vector3d sceneCenter)
     {
+        this.radius = radius;
         this.sceneCenter = new Vector3d(-sceneCenter.getX(), -sceneCenter.getY(), -sceneCenter.getZ());
         glyph.updateScale(radius);
+        float u = attenuationCoefficient / radius;
+        ((EditablePointLight)light).setAttenuation(new Point3f(1, u, u * u));
+    }
+
+    public float getAttenuationCoefficient()
+    {
+        return attenuationCoefficient;
+    }
+
+    public void setAttenuationCoefficient(float attenuationCoefficient)
+    {
+        this.attenuationCoefficient = attenuationCoefficient;
+        float u = attenuationCoefficient / radius;
+        ((EditablePointLight)light).setAttenuation(new Point3f(1, u, u * u));
     }
 
     public void reset()

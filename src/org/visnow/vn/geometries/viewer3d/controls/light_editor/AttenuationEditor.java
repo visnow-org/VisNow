@@ -54,6 +54,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Point3f;
 import org.visnow.vn.geometries.viewer3d.lights.EditablePointLight;
+import org.visnow.vn.geometries.viewer3d.lights.PointLightObject;
 
 /**
  *
@@ -61,6 +62,7 @@ import org.visnow.vn.geometries.viewer3d.lights.EditablePointLight;
  */
 public class AttenuationEditor extends javax.swing.JPanel
 {
+    private PointLightObject lightObject;
     private EditablePointLight light;
     private float attenuation = 1;
     private Color basicColor = new Color(.5f,.5f,.5f);
@@ -149,15 +151,14 @@ public class AttenuationEditor extends javax.swing.JPanel
     private void attenuationSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_attenuationSliderStateChanged
     {//GEN-HEADEREND:event_attenuationSliderStateChanged
         setAttenuation(5 - attenuationSlider.getValue() / 20.f);
-        light.setAttenuation(1, attenuation, attenuation);
+        lightObject.setAttenuationCoefficient(attenuation);
     }//GEN-LAST:event_attenuationSliderStateChanged
 
-    public void setLight(EditablePointLight light)
+    public void setLight(PointLightObject lightObject)
     {
-        this.light = light;
-        Point3f att = new Point3f();
-        light.getLight().getAttenuation(att);
-        setAttenuation(att.getY());
+        this.lightObject = lightObject;
+        light = lightObject.getLight();
+        setAttenuation(lightObject.getAttenuationCoefficient());
         setBasicColor(BrightColor.bright(light.getLightColor()));
     }
 

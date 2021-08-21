@@ -215,12 +215,10 @@ public class LightsEditor extends javax.swing.JPanel
     public void setEdit(SingleLightEditor activeEditor)
     {
         for (SingleLightEditor editor : editors)
-            if (editor != activeEditor) {
+            if (editor != activeEditor)
                 editor.cleanEdit();
-            }
-        if (displayPanel != null) {
+        if (displayPanel != null)
             displayPanel.stopLightTransform();
-        }
         selectedEditor = activeEditor;
         selectedLightObject = null;
         if (activeEditor.isSelected()) {
@@ -230,15 +228,25 @@ public class LightsEditor extends javax.swing.JPanel
             Color col = new Color(c[0], c[1], c[2]);
             lightColorEditor.setColor(col);
             if (selectedLightObject.getLight().getType() == POINT) {
-                attenuationEditor.setLight((EditablePointLight)selectedLightObject.getLight());
+                attenuationEditor.setLight((PointLightObject)selectedLightObject);
+                attenuationEditor.setVisible(true);
             }
             else
                 attenuationEditor.setVisible(false);
             if (displayPanel != null)
                 displayPanel.transformLight(selectedLightObject);
         }
+        lightColorEditor.setVisible(selectedLightObject != null);
+    }
+
+    public void changeEditorDisplay(boolean state)
+    {
+        if (displayPanel == null)
+            return;
+        if (state && selectedLightObject != null)
+            displayPanel.transformLight(selectedLightObject);
         else
-            lightColorEditor.setVisible(selectedLightObject != null);
+            displayPanel.stopLightTransform();
     }
 
     public AmbientLightObject getAmbientLightObject()
@@ -256,6 +264,10 @@ public class LightsEditor extends javax.swing.JPanel
         return pointLightObjects;
     }
 
+    public void addBaseDirectionalLight()
+    {
+        directionalLightsEditorPanel.addLightObject();
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private JPanel ambientEditorPanel;

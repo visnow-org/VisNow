@@ -110,7 +110,7 @@ public class LightsInitializers
         for (int i = 0; i < POINT_LIGHT_COLORS.length; i++) {
             PointLightObject lightObject = new PointLightObject(
                                                      new EditablePointLight(POINT_LIGHT_COLORS[i], bounds,
-                                                                            null, null, "point light " + i, false));
+                                                                            null, "point light " + i, false));
             pointLightObjects.add(lightObject);
             rootObject.addChild(lightObject);
             lightObject.reset();

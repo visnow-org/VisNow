@@ -54,13 +54,11 @@ import org.jogamp.vecmath.Point3f;
  */
 public class EditablePointLight extends EditableLight
 {
-    protected static final  Point3f DEFAULT_ATTENUATION = new Point3f(1, 1, 1);
+    protected static final Point3f DEFAULT_ATTENUATION = new Point3f(1, 1, 1);
     protected final Color3f stdLightCol;
-    protected final Point3f stdAttenuation;
     protected Point3f position;
-    protected Point3f attenuation;
 
-    public EditablePointLight(Color3f lightColor, Bounds bounds, Point3f position, Point3f attenuation,
+    public EditablePointLight(Color3f lightColor, Bounds bounds, Point3f position,
                               String name, boolean enabled)
     {
         type = LightType.POINT;
@@ -71,13 +69,8 @@ public class EditablePointLight extends EditableLight
             this.position = position;
         else
             this.position = new Point3f(0, 0, 0);
-        if (attenuation != null)
-            stdAttenuation = attenuation;
-        else
-            stdAttenuation = DEFAULT_ATTENUATION;
-        this.attenuation = new Point3f(stdAttenuation);
         this.enabled = enabled;
-        light = new PointLight(enabled, this.lightColor, this.position, this.attenuation);
+        light = new PointLight(enabled, this.lightColor, this.position, DEFAULT_ATTENUATION);
         light.setCapability(Light.ALLOW_STATE_WRITE);
         light.setCapability(Light.ALLOW_COLOR_WRITE);
         light.setCapability(PointLight.ALLOW_ATTENUATION_WRITE);
@@ -87,12 +80,11 @@ public class EditablePointLight extends EditableLight
 
     public EditablePointLight(Bounds bounds, String name)
     {
-        this(DEFAULT_LIGHT_COLOR, bounds, new Point3f(), new Point3f(1, 1, 1), name, true);
+        this(DEFAULT_LIGHT_COLOR, bounds, new Point3f(), name, true);
     }
 
-    public void setAttenuation(float constant, float linear, float quadratic)
+    public void setAttenuation(Point3f attenuation)
     {
-        attenuation = new Point3f(constant, linear, quadratic);
         ((PointLight)light).setAttenuation(attenuation);
     }
 
@@ -104,8 +96,7 @@ public class EditablePointLight extends EditableLight
     @Override
     public void reset()
     {
-        attenuation = new Point3f(stdAttenuation);
-        ((PointLight)light).setAttenuation(attenuation);
+        ((PointLight)light).setAttenuation(DEFAULT_ATTENUATION);
         setLightColor(new Color3f(stdLightCol));
         ((PointLight)light).setPosition(0, 0, 0);
     }

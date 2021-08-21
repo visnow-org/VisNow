@@ -186,6 +186,7 @@ public final class Display3DPanel
     //
     protected Vector3d sceneCenter = new Vector3d(0., 0., 0.);
 
+
     /**
      * Temporary transform used locally in many methods
      */
@@ -558,6 +559,7 @@ public final class Display3DPanel
         windowRootObject.addChild(ambientLight.getLight());
         directionalLights = lightsEditor.getDirectionalLightObjects();
         pointLights = lightsEditor.getPointLightObjects();
+        lightsEditor.addBaseDirectionalLight();
 
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_READ);
         modelClip.setCapability(ModelClip.ALLOW_ENABLE_WRITE);
@@ -2439,14 +2441,17 @@ public final class Display3DPanel
             public void windowClosing(WindowEvent e) {
                 transformPointLight(null);
                 setLightsVisible(false);
+                controlsPanel.getLightsEditor().changeEditorDisplay(false);
             }
             @Override
             public void windowClosed(WindowEvent e) {}
             @Override
             public void windowActivated(WindowEvent e)
             {
-                if (controlsPanel != null)
+                if (controlsPanel != null) {
                     setLightsVisible(controlsPanel.isLightsPanelVisible());
+                    controlsPanel.getLightsEditor().changeEditorDisplay(controlsPanel.isLightsPanelVisible());
+                }
             }
         });
     }
