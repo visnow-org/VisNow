@@ -41,6 +41,8 @@
 
 package org.visnow.vn.lib.basic.viewers.Viewer3D;
 
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowListener;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel;
@@ -159,12 +161,28 @@ public class GUI extends javax.swing.JPanel
         this.controlsPanel = panel;
         detachedFrame = new JFrame();
         detachedFrame.setIconImage(new ImageIcon(getClass().getResource(VisNow.getIconPath())).getImage());
-        detachedFrame.addWindowListener(new java.awt.event.WindowAdapter()
+        detachedFrame.addWindowListener(new WindowListener()
         {
             @Override
-            public void windowClosing(java.awt.event.WindowEvent evt)
+            public void windowOpened(WindowEvent e) {}
+            @Override
+            public void windowIconified(WindowEvent e) {}
+            @Override
+            public void windowDeiconified(WindowEvent e) {}
+            @Override
+            public void windowDeactivated(WindowEvent e) {}
+            @Override
+            public void windowClosing(WindowEvent e) {
+                controlsPanel.getLightsEditor().changeEditorDisplay(false);
+            }
+            @Override
+            public void windowClosed(WindowEvent e) {}
+            @Override
+            public void windowActivated(WindowEvent e)
             {
-//                controlsPanel.releaseLightEdit();
+                if (controlsPanel != null) {
+                    controlsPanel.getLightsEditor().changeEditorDisplay(controlsPanel.isLightsPanelVisible());
+                }
             }
         });
         detachedFrame.setBounds(300, 50, 272, 457);

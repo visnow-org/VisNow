@@ -149,11 +149,12 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         editorsPane.addChangeListener((ChangeEvent changeEvent) -> {
             JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
             int index = sourceTabbedPane.getSelectedIndex();
+            boolean enable = "lights".equals(sourceTabbedPane.getTitleAt(index));
             if (display3DPanel != null) {
-                showLights = "lights".equals(sourceTabbedPane.getTitleAt(index));
+                showLights = enable;
                 display3DPanel.setLightsVisible(showLights);
             }
-            lightsEditorPanel.changeEditorDisplay("lights".equals(sourceTabbedPane.getTitleAt(index)));
+            lightsEditorPanel.changeEditorDisplay(enable);
         });
     }
 
