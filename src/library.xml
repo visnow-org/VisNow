@@ -83,11 +83,13 @@
         <core package="org.visnow.vn.lib.basic.filters.InterpolationToRegularField"/>
         <core package="org.visnow.vn.lib.basic.filters.MulticomponentHistogram"/>
         <core package="org.visnow.vn.lib.basic.filters.FFT"/>
+        <core package="org.visnow.vn.lib.basic.filters.Threshold"/>
         <core package="org.visnow.vn.lib.basic.filters.Convolution"/>
         <core package="org.visnow.vn.lib.basic.filters.CellToNode"/>
         <core package="org.visnow.vn.lib.basic.filters.Canny"/>
         <core package="org.visnow.vn.lib.basic.filters.InterpolateToMesh"/>
         <core package="org.visnow.vn.lib.basic.filters.FindStetisticsData"/>
+        <core package="org.visnow.vn.lib.basic.filters.AreaStatistics"/>
     </folder>
     <folder name="smoothing and denoising" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_smoothing.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.SplineInterpolation"/>
