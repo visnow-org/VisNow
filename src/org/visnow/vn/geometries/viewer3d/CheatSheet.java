@@ -66,111 +66,100 @@ public class CheatSheet extends javax.swing.JFrame
         mouseActions.setText(
             "<html> <table> "  +
             "<tr valign=>" +
-            "<td <p><b>Linux/Windows mouse actions</b></p>" +
+            "<td><p><b>Linux/Windows mouse actions</b></p>" +
             "</td>" +
-            "<td <p><b>Apple Mac mouse actions</b></p>" +
+            "<td><p><b>Apple Mac mouse actions</b></p>" +
             "</td>" +
-            "<td <p><b>Action</b></p>" +
+            "<td><p><b>Action</b></p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>left mouse button click</p>" +
+            "<td><p>LMB double click</p>" +
             "</td>" +
-            "<td <p>left mouse button click</p>" +
+            "<td><p>double click</p>" +
             "</td>" +
-            "<td <p>brings forward this window (depending on the operating system settings)</p>" +
-            "</td>" +
-            "</tr>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td <p>LMB double click</p>" +
-            "</td>" +
-            "<td <p>LMB double click</p>" +
-            "</td>" +
-            "<td <p>resets scene rotation so that the x axis is horizontal, the y axis is" +
+            "<td><p>resets scene rotation so that the x axis is horizontal, the y axis is" +
             "	vertical,  the current center is at the center of the window and" +
             "	the scale is normalized</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>ctrl-LMB click</p>" +
+            "<td><p>Ctrl+LMB click</p>" +
             "</td>" +
-            "<td <p>ctrl-LMB click</p>" +
+            "<td><p>&#8963;+click</p>" +
             "</td>" +
-            "<td <p>brings forward GUI of the module that created the clicked object</p>" +
+            "<td><p>brings forward GUI of the module that created the clicked object</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>ctrl-shift-LMB click</p>" +
+            "<td><p>Ctrl+Shift+LMB click</p>" +
             "</td>" +
-            "<td <p>ctrl-shift-LMB click</p>" +
+            "<td><p>&#8963;+&#8679;+click</p>" +
             "</td>" +
-            "<td <p>if the3D annotation module is active and some object has been clicked  a" +
+            "<td><p>if the3D annotation module is active and some object has been clicked  a" +
             "	new editable label is created at the clicked point</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>ctrl-alt-LMB click</p>" +
+            "<td><p>Ctrl+Alt+LMB click</p>" +
             "</td>" +
-            "<td <p><br/>" +
+            "<td><p>&#8963;+&#8997;+click<br/>" +
             "	</p>" +
             "</td>" +
-            "<td <p>if some object has been clicked the rotation and scaling center is" +
+            "<td><p>if some object has been clicked the rotation and scaling center is" +
             "	set to the clicked point</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>LMB drag</p>" +
+            "<td><p>LMB drag</p>" +
             "</td>" +
-            "<td <p>LMB drag</p>" +
+            "<td><p>drag</p>" +
             "</td>" +
-            "<td <p>rotates the scene (virtual ball) around the current center</p>" +
-            "</td>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td <p>right mouse button click</p>" +
-            "</td>" +
-            "<td <p>right mouse button click</p>" +
-            "</td>" +
-            "<td <p>displays the 3D window controls</p>" +
+            "<td><p>rotates the scene (virtual ball) around the current center</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>RMB drag</p>" +
+            "<td><p>RMB click</p>" +
             "</td>" +
-            "<td <p>RMB drag</p>" +
+            "<td><p>secondary click</p>" +
             "</td>" +
-            "<td <p>translates the scene (the scene center is also translated)</p>" +
+            "<td><p>displays the 3D window controls</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>middle mouse button click</p>" +
+            "<td><p>RMB drag</p>" +
             "</td>" +
-            "<td <p><br/>" +
-            "	</p>" +
+            "<td><p>secondary drag</p>" +
             "</td>" +
-            "<td <p>resets scene rotation so that the x axis is horizontal, the y axis is" +
+            "<td><p>translates the scene (the scene center is also translated)</p>" +
+            "</td>" +
+            "</tr>" +
+            "<tr valign=>" +
+            "<td><p>MMB click</p>" +
+            "</td>" +
+            "<td><p><br/></p>" +
+            "</td>" +
+            "<td><p>resets scene rotation so that the x axis is horizontal, the y axis is" +
             "	vertical,  the current center is at the center of the window and" +
             "	the scale is normalized</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>ctrl-alt-MMB click</p>" +
+            "<td><p>Ctrl+Alt+MMB click</p>" +
             "</td>" +
-            "<td <p><br/>" +
-            "	</p>" +
+            "<td><p><br/></p>" +
             "</td>" +
-            "<td <p>sets the center pooint to the geometric center of the scene and then" +
+            "<td><p>sets the center pooint to the geometric center of the scene and then" +
             "	resets the scene as on the MMB click</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>MMB drag</p>" +
+            "<td><p>MMB drag</p>" +
             "</td>" +
-            "<td <p><br/>" +
+            "<td><p><br/>" +
             "	</p>" +
             "</td>" +
-            "<td <p>translates the scene in the z direction; the results are practically" +
+            "<td><p>translates the scene in the z direction; the results are practically" +
             "	invisible (except from clipping and depth cueing) when the" +
             "	parallel projection is selected and are similar to scene scaling" +
             "	in the case of perspective projection</p>" +
@@ -188,192 +177,191 @@ public class CheatSheet extends javax.swing.JFrame
             "<p>Rotate now the scene with the LMB drag and observe the selected ray as " +
             "	a blue line with two green glyphs at the ends."  +
             "       Locate the desired 3D point somewhere at this line "  +
-            "       and ctrl-shift-LMB click to annotate or ctrl-alt-LMB click" +
+            "       and Ctrl+Shift+LMB click to annotate or Ctrl+Alt+LMB click" +
             "	to set new scene center. (The window content will then snap to the starting position." +
             "	</p></html>");
         keyboardShortcuts.setText(
             "<html> <table> "  +
             "<tr valign=>" +
-            "<td <p><b>Linux/Windows keyboard shortcuts</b></p>" +
+            "<td><p><b>Linux/Windows keyboard shortcuts</b></p>" +
             "</td>" +
-            "<td <p><b>Apple Mac keyboard shortcuts</b></p>" +
+            "<td><p><b>macOS keyboard shortcuts</b></p>" +
             "</td>" +
-            "<td <p><b>Action</b></p>" +
+            "<td><p><b>Action</b></p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>' ' (space bar)</p>" +
+            "<td><p>Space</p>" +
             "</td>" +
-            "<td <p>' ' (space bar)</p>" +
+            "<td><p>Space</p>" +
             "</td>" +
-            "<td <p>displays the 3D window controls</p>" +
+            "<td><p>displays the 3D window controls</p>" +
             "</td>" +
-            "</tr>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>'c'</p>" +
+            "<td><p>c</p>" +
             "</td>" +
-            "<td <p>'c'</p>" +
+            "<td><p>c</p>" +
             "</td>" +
-            "<td <p>mouse and mouse wheel will control " +
+            "<td><p>mouse and mouse wheel will control " +
             "camera position and rotation</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>'o'</p>" +
+            "<td><p>o</p>" +
             "</td>" +
-            "<td <p>'o'</p>" +
+            "<td><p>o</p>" +
             "</td>" +
-            "<td <p>mouse and mouse wheel will control " +
+            "<td><p>mouse and mouse wheel will control " +
             "scene (objects) position and rotation</p>"  +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>'s'</p>" +
+            "<td><p>s</p>" +
             "</td>" +
-            "<td <p>'s'</p>" +
+            "<td><p>s</p>" +
             "</td>" +
-            "<td <p>toggles on/off stereo rendering (when available)</p>" +
-            "</td>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td <p>'f'</p>" +
-            "</td>" +
-            "<td <p>'f'</p>" +
-            "</td>" +
-            "<td <p>toggles full screen display on/off</p>" +
+            "<td><p>toggles on/off stereo rendering (when available)</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>'.'</p>" +
+            "<td><p>f</p>" +
             "</td>" +
-            "<td <p>'.'</p>" +
+            "<td><p>f</p>" +
             "</td>" +
-            "<td <p>toggles on/off the click-drag-click 3D point selection mode</p>" +
+            "<td><p>toggles full screen display on/off</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>'m'</p>" +
+            "<td><p>.</p>" +
             "</td>" +
-            "<td <p>'m'</p>" +
+            "<td><p>.</p>" +
             "</td>" +
-            "<td <p>when an object is selected by ctrl-LMB click toggles scene  " +
+            "<td><p>toggles on/off the click-drag-click 3D point selection mode</p>" +
+            "</td>" +
+            "</tr>" +
+            "<tr valign=>" +
+            "<td><p>m</p>" +
+            "</td>" +
+            "<td><p>m</p>" +
+            "</td>" +
+            "<td><p>when an object is selected by Ctrl+LMB click toggles scene  " +
             "transform mode to the selected object transform mode</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>'ctrl-i'</p>" +
+            "<td><p>Ctrl+i</p>" +
             "</td>" +
-            "<td <p>'ctrl-i'</p>" +
+            "<td><p>&#8963;+i</p>" +
             "</td>" +
-            "<td <p>toggles on/of rendering information display </p>" +
-            "</td>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td <p>'ctrl-f'</p>" +
-            "</td>" +
-            "<td <p>'ctrl-f'</p>" +
-            "</td>" +
-            "<td <p>toggles on/of FPS display </p>" +
+            "<td><p>toggles on/of rendering information display </p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>backspace</p>" +
+            "<td><p>Ctrl+f</p>" +
             "</td>" +
-            "<td <p>backspace</p>" +
+            "<td><p>&#8963;+f</p>" +
             "</td>" +
-            "<td <p>resets scene rotation so that the x axis is horizontal, the y axis is" +
+            "<td><p>toggles on/of FPS display </p>" +
+            "</td>" +
+            "</tr>" +
+            "<tr valign=>" +
+            "<td><p>Backspace</p>" +
+            "</td>" +
+            "<td><p>&#9003;</p>" +
+            "</td>" +
+            "<td><p>resets scene rotation so that the x axis is horizontal, the y axis is" +
             "vertical, the current center is at the center of the window and" +
             "the scale is normalized<</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>alt-backspace</p>" +
+            "<td><p>Alt+Backspace</p>" +
             "</td>" +
-            "<td <p>alt-backspace<</p>" +
+            "<td><p>&#8997;+&#9003;<</p>" +
             "</td>" +
-            "<td <p>sets the center pooint to the geometric center of the scene and then " +
+            "<td><p>sets the center pooint to the geometric center of the scene and then " +
             "resets the scene as on the MMB click; " +
             "use when some weird object positioning occured</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>'?'</p>" +
+            "<td><p>?</p>" +
             "</td>" +
-            "<td <p>'?'</p>" +
+            "<td><p>?</p>" +
             "</td>" +
-            "<td <p>displays this help (cheat sheet) page</p>" +
+            "<td><p>displays this help (cheat sheet) page</p>" +
             "</td>" +
             "<tr valign=>" +
-            "<td <p>cursor keys</p><p>Num keypad 2,4,6,8</p>" +
+            "<td><p>cursor keys</p><p>or Num2/4/6/8</p>" +
             "</td>" +
-            "<td <p>cursor keys</p><p>Num keypad 2,4,6,8</p>" +
+            "<td><p>cursor keys</p>" +
             "</td>" +
-            "<td <p>rotate the scene in the numpad emulated cursor direction by 1&deg; increments</p>" +
+            "<td><p>rotate the scene in the numpad emulated cursor direction by 1&deg; increments</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>shift-cursor keys</p><p>shift-Num 2,4,6,8</p>" +
+            "<td><p>Shift+cursor keys</p><p>or Shift+Num2/4/6/8</p>" +
             "</td>" +
-            "<td <p>shift-cursor keys</p><p>shift-Num 2,4,6,8</p>" +
+            "<td><p>&#8679;+cursor keys</p>" +
             "</td>" +
-            "<td <p>rotate the scene in the numpad emulated cursor direction by 30&deg; increments</p>" +
-            "</td>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td <p>ctrl-cursor keys</p><p>ctrl-Num 2,4,6,8</p>" +
-            "</td>" +
-            "<td <p>ctrl-cursor keys</p><p>ctrl-Num 2,4,6,8</p>" +
-            "</td>" +
-            "<td <p>rotate the scene in the numpad emulated cursor direction by 90&deg; increments</p>" +
+            "<td><p>rotate the scene in the numpad emulated cursor direction by 30&deg; increments</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>PgUp/PgDown</p><p>Num 3,9</p>" +
+            "<td><p>Ctrl+cursor keys</p><p>or Ctrl+Num2/4/6/8</p>" +
             "</td>" +
-            "<td <p>PgUp/PgDown</p><p>Num 3,9</p>" +
+            "<td><p>&nbsp;</p>" +
             "</td>" +
-            "<td <p>rotate the scene around Z axis by 1&deg; increments</p>" +
-            "</td>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td <p>shift-PgUp/PgDown</p><p>shift-Num 3,9</p>" +
-            "</td>" +
-            "<td <p>shift-PgUp/PgDown</p><p>shift-Num 3,9</p>" +
-            "</td>" +
-            "<td <p>rotate the scene around Z axis by 30&deg; increments</p>" +
+            "<td><p>rotate the scene in the numpad emulated cursor direction by 90&deg; increments</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>ctrl-PgUp/PgDown</p><p>ctrl-Num 3,9</p>" +
+            "<td><p>PgUp/PgDown</p><p>Num3/9</p>" +
             "</td>" +
-            "<td <p>ctrl-PgUp/PgDown</p><p>ctrl-Num 3,9</p>" +
+            "<td><p>fn+up/down</p></p>" +
             "</td>" +
-            "<td <p>rotate the scene around Z axis by 90&deg; increments</p>" +
-            "</td>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td <p>Home/End</p><p>Num 1,7</p>" +
-            "</td>" +
-            "<td <p>Home/End</p><p>Num 1,7</p>" +
-            "</td>" +
-            "<td <p>rscale the scene up/down</p>" +
+            "<td><p>rotate the scene around Z axis by 1&deg; increments</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>Num keypad 5</p>" +
+            "<td><p>Shift+PgUp/PgDown</p><p>or Shift+Num3/9</p>" +
             "</td>" +
-            "<td <p>Num keypad 5</p>" +
+            "<td><p>&#8679;+fn+up/down</p>" +
             "</td>" +
-            "<td <p>resets the scene (as backspace key)</p>" +
+            "<td><p>rotate the scene around Z axis by 30&deg; increments</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td <p>alt-Num keypad 5</p>" +
+            "<td><p>Ctrl+PgUp/PgDown</p><p> or Ctrl+Num3/9</p>" +
             "</td>" +
-            "<td <p>alt-Num keypad 5</p>" +
+            "<td><p>&#8963;+fn+up/down</p>" +
             "</td>" +
-            "<td <p>fullyresets the scene (as alt-backspace key)</p>" +
+            "<td><p>rotate the scene around Z axis by 90&deg; increments</p>" +
+            "</td>" +
+            "</tr>" +
+            "<tr valign=>" +
+            "<td><p>Home/End</p><p>Num1/7</p>" +
+            "</td>" +
+            "<td><p>fn+left/right</p>" +
+            "</td>" +
+            "<td><p>rescale the scene up/down</p>" +
+            "</td>" +
+            "</tr>" +
+            "<tr valign=>" +
+            "<td><p>Num keypad 5</p>" +
+            "</td>" +
+            "<td><p>&nbsp;</p>" +
+            "</td>" +
+            "<td><p>resets the scene (as backspace key)</p>" +
+            "</td>" +
+            "</tr>" +
+            "<tr valign=>" +
+            "<td><p>Alt+Num5</p>" +
+            "</td>" +
+            "<td><p>&nbsp;</p>" +
+            "</td>" +
+            "<td><p>fullyresets the scene (same as Alt+Backspace key)</p>" +
             "</td>" +
             "</tr>" +
             "</table>");
@@ -469,4 +457,35 @@ public class CheatSheet extends javax.swing.JFrame
     private JLabel keyboardShortcuts;
     private JLabel mouseActions;
     // End of variables declaration//GEN-END:variables
+
+//HTML codes for macOS keyboard symbols
+//HTML Entity     GLYPH  NAME
+//&#63743;              Apple
+//&#8984;         ⌘      Command, Cmd, Clover, (formerly) Apple
+//&#8963;         ⌃      Control, Ctl, Ctrl
+//&#8997;         ⌥      Option, Opt, (Windows) Alt
+//&#8679;         ⇧      Shift
+//&#8682;         ⇪      Caps lock
+//&#9167;         ⏏      Eject
+//&#8617;         ↩      Return, Carriage Return
+//&#8629; &crarr; ↵      Return, Carriage Return
+//&#9166;         ⏎      Return, Carriage Return
+//&#8996;         ⌤      Enter
+//&#9003;         ⌫      Delete, Backspace
+//&#8998;         ⌦      Forward Delete
+//&#9099;         ⎋      Escape, Esc
+//&#8594; &rarr;  →      Right arrow
+//&#8592; &larr;  ←      Left arrow
+//&#8593; &uarr;  ↑      Up arrow
+//&#8595; &darr;  ↓      Down arrow
+//&#8670;         ⇞      Page Up, PgUp
+//&#8671;         ⇟      Page Down, PgDn
+//&#8598;         ↖      Home
+//&#8600;         ↘      End
+//&#8999;         ⌧      Clear
+//&#8677;         ⇥      Tab, Tab Right, Horizontal Tab
+//&#8676;         ⇤      Shift Tab, Tab Left, Back-tab
+//&#9250;         ␢      Space, Blank
+//&#9251;         ␣      Space, Blank
+
 }
