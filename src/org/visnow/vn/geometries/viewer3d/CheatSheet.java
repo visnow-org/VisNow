@@ -66,15 +66,15 @@ public class CheatSheet extends javax.swing.JFrame
         mouseActions.setText(
             "<html> <table> "  +
             "<tr valign=>" +
-            "<td><p><b>Linux/Windows mouse actions</b></p>" +
+            "<td><p><b>Linux/Windows</b></p>" +
             "</td>" +
-            "<td><p><b>Apple Mac mouse actions</b></p>" +
+            "<td><p><b>&#63743; macOS</b></p>" +
             "</td>" +
             "<td><p><b>Action</b></p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>LMB double click</p>" +
+            "<td><p>LMB double click / MMB click</p>" +
             "</td>" +
             "<td><p>double click</p>" +
             "</td>" +
@@ -135,29 +135,26 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>MMB click</p>" +
+            "<td><p>Ctrl+Alt+MMB click</p>" +
             "</td>" +
-            "<td><p><br/></p>" +
+            "<td><p>use keyboard &#8997;+&#9003;</p>" +
             "</td>" +
-            "<td><p>resets scene rotation so that the x axis is horizontal, the y axis is" +
-            "	vertical,  the current center is at the center of the window and" +
-            "	the scale is normalized</p>" +
+            "<td><p>sets the center point to the geometric center of the scene and then" +
+            "	resets the scene as on the MMB click</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>Ctrl+Alt+MMB click</p>" +
+            "<td><p>mouse wheel</p>" +
             "</td>" +
-            "<td><p><br/></p>" +
+            "<td><p>scroll</p>" +
             "</td>" +
-            "<td><p>sets the center pooint to the geometric center of the scene and then" +
-            "	resets the scene as on the MMB click</p>" +
+            "<td><p>zoom in/out the scene</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
             "<td><p>MMB drag</p>" +
             "</td>" +
-            "<td><p><br/>" +
-            "	</p>" +
+            "<td><p><br/></p>" +
             "</td>" +
             "<td><p>translates the scene in the z direction; the results are practically" +
             "	invisible (except from clipping and depth cueing) when the" +
@@ -167,7 +164,7 @@ public class CheatSheet extends javax.swing.JFrame
             "</tr>" +
             "</table>" +
             "<p></p>" +
-            "<p><b>Click-drag-click point selection</b></p>" +
+            "<p><b>Click-drag-click - a 3D space point selection</b></p>" +
             "<p>A 3D point can be picked for annotation or scene centering purpose at any place " +
             "	(inside or outside of displayed objects) using the \"click-drag-click\" trick.</p>" +
             "<p>To activate this mode, type '.' (period) in the 3D window or select the \"pick 3D active\" " +
@@ -183,9 +180,9 @@ public class CheatSheet extends javax.swing.JFrame
         keyboardShortcuts.setText(
             "<html> <table> "  +
             "<tr valign=>" +
-            "<td><p><b>Linux/Windows keyboard shortcuts</b></p>" +
+            "<td><p><b>Linux/Windows</b></p>" +
             "</td>" +
-            "<td><p><b>macOS keyboard shortcuts</b></p>" +
+            "<td><p><b>&#63743; macOS</b></p>" +
             "</td>" +
             "<td><p><b>Action</b></p>" +
             "</td>" +
@@ -266,7 +263,7 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>Backspace</p>" +
+            "<td><p>Backspace</p><p>or Num5</p>" +
             "</td>" +
             "<td><p>&#9003;</p>" +
             "</td>" +
@@ -276,9 +273,9 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>Alt+Backspace</p>" +
+            "<td><p>Alt+Backspace</p><p>or Alt+Num5</p>" +
             "</td>" +
-            "<td><p>&#8997;+&#9003;<</p>" +
+            "<td><p>&#8997;+&#9003;</p>" +
             "</td>" +
             "<td><p>sets the center pooint to the geometric center of the scene and then " +
             "resets the scene as on the MMB click; " +
@@ -345,23 +342,7 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "<td><p>fn+left/right</p>" +
             "</td>" +
-            "<td><p>rescale the scene up/down</p>" +
-            "</td>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td><p>Num keypad 5</p>" +
-            "</td>" +
-            "<td><p>&nbsp;</p>" +
-            "</td>" +
-            "<td><p>resets the scene (as backspace key)</p>" +
-            "</td>" +
-            "</tr>" +
-            "<tr valign=>" +
-            "<td><p>Alt+Num5</p>" +
-            "</td>" +
-            "<td><p>&nbsp;</p>" +
-            "</td>" +
-            "<td><p>fullyresets the scene (same as Alt+Backspace key)</p>" +
+            "<td><p>zoom in/out the scene</p>" +
             "</td>" +
             "</tr>" +
             "</table>");
