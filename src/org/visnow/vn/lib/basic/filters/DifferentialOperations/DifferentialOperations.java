@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.DifferentialOperations;
 
 import java.util.Arrays;
@@ -125,7 +125,6 @@ public class DifferentialOperations extends OutFieldVisualizationModule
             new Parameter<>(RUNNING_MESSAGE, NO_RUN)
         };
     }
-
 
     private void validateParamsAndSetSmart(boolean resetParameters)
     {

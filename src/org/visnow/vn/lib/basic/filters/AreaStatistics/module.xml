@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="area statistics" class="AreaStatistics">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        </input>
+        <input name="map" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="LARGE" value="true"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <output name="statisticsField" type="org.visnow.vn.lib.types.VNPointField">
+        </output>
+        <geometryOutput/>
+    </outputs>
+
+    <description value="For a given map (a regular field with a byte MAP component) computes statistics of the inField components over the map areas"/>
+</module>

@@ -1,0 +1,327 @@
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved.
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+
+package org.visnow.vn.lib.basic.filters.AreaStatistics;
+
+import java.awt.BorderLayout;
+import java.awt.event.MouseEvent;
+import java.util.Arrays;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.WindowConstants;
+import javax.swing.event.TableModelEvent;
+import javax.swing.event.TableModelListener;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
+import org.visnow.vn.engine.core.ParameterProxy;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.gui.widgets.RunButton.RunState;
+import static org.visnow.vn.lib.basic.filters.AreaStatistics.AreaStatisticsShared.*;
+import static org.visnow.vn.lib.basic.filters.AreaStatistics.AreaStatisticsShared.Statistics.*;
+import org.visnow.vn.system.swing.FixedGridBagLayoutPanel;
+
+/**
+ *
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
+ */
+public final class GUI extends FixedGridBagLayoutPanel
+{
+    protected Parameters parameters = null;
+    protected boolean tableActive = false;  // this flag is necessary to distinguish user action on jTable from setter actions.
+
+
+    protected final static Statistics[] STATS_COLUMN_ORDER =
+         {null, BASE_STATS, BOX_PLOT_DATA, HISTOGRAM};
+    protected final static String[] STATS_TOOLTIPS = {
+        null, "base statistics (min, max, avf, sigma", "box plot data (min, max, median, quartiles)", "histogram"};
+    protected final static int[] STATS_COLUMN_WIDTHS = new int[]{110, 30, 30, 30};
+    protected DefaultTableModel statsTableModel =
+            new DefaultTableModel(new Object[][]{{null, null, null, null}},
+                                  new String[]{"name", "base", "box", "histo"})
+    {
+        Class[] types = new Class[]{
+            java.lang.String.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class
+        };
+        boolean[] canEdit = new boolean[] {false, true, true, true};
+        @Override
+        public Class getColumnClass(int columnIndex)
+        {
+            return types[columnIndex];
+        }
+        @Override
+        public boolean isCellEditable(int rowIndex, int columnIndex)
+        {
+            return canEdit[columnIndex];
+        }
+    };
+    protected javax.swing.JTable scalarComponentTable;
+    protected JTableHeader createScalarTableHeader() {
+        return new JTableHeader(scalarComponentTable.getColumnModel()) {
+            @Override
+            public String getToolTipText(MouseEvent e) {
+                java.awt.Point p = e.getPoint();
+                int index = columnModel.getColumnIndexAtX(p.x);
+                int realIndex = columnModel.getColumn(index).getModelIndex();
+                return STATS_TOOLTIPS[realIndex];
+            }
+        };
+    };
+    protected TableModelListener statsTableListener = new TableModelListener()
+    {
+        @Override
+        public void tableChanged(TableModelEvent e)
+        {
+            if (scalarComponentTable.getModel().getRowCount() == parameters.get(META_COMPONENT_NAMES).length) {
+                boolean[][] statistics = new boolean[parameters.get(META_COMPONENT_NAMES).length][3];
+                for (int row = 0; row < statistics.length; row++)
+                    for (int column = 1; column < STATS_COLUMN_ORDER.length; column++)
+                        statistics[row][column - 1] = (Boolean) scalarComponentTable.getModel().getValueAt(row, column);
+                if (tableActive) runButton.setPendingIfNoAuto();
+                parameters.set(STATISTICS, statistics);
+            }
+        }
+    };
+
+    /**
+     * Creates new form GUI
+     */
+    public GUI()
+    {
+        initComponents();
+        scalarComponentTable = new javax.swing.JTable();
+        scalarComponentTable.setModel(statsTableModel);
+        for (int i = 0; i < STATS_COLUMN_WIDTHS.length; i++)
+            scalarComponentTable.getColumnModel().getColumn(i).setPreferredWidth(STATS_COLUMN_WIDTHS[i]);
+        scalarComponentTable.getTableHeader().setReorderingAllowed(false);
+        scalarComponentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
+        ((DefaultTableModel)scalarComponentTable.getModel()).addTableModelListener(statsTableListener);
+        JPanel scalarComponentTablePanel = new JPanel();
+        scalarComponentTablePanel.setLayout(new BorderLayout());
+        scalarComponentTablePanel.add(scalarComponentTable, BorderLayout.CENTER);
+        scalarComponentTablePanel.add(createScalarTableHeader() , BorderLayout.NORTH);
+        jScrollPane1.getViewport().add(scalarComponentTablePanel);
+
+
+        runButton.setPendingIfNoAuto();
+    }
+
+    /**
+     * This method is called from within the constructor to
+     * initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is
+     * always regenerated by the Form Editor.
+     */
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents()
+    {
+        java.awt.GridBagConstraints gridBagConstraints;
+
+        buttonGroup1 = new javax.swing.ButtonGroup();
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jScrollPane1 = new javax.swing.JScrollPane();
+        nBinsSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        currentTimeOnlyButton = new javax.swing.JRadioButton();
+        allTimeStepsButton = new javax.swing.JRadioButton();
+
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
+        {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+                runButtonUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        add(runButton, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
+
+        jScrollPane1.setMinimumSize(new java.awt.Dimension(150, 100));
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(200, 200));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        add(jScrollPane1, gridBagConstraints);
+
+        nBinsSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
+        nBinsSlider.setGlobalMax(1000);
+        nBinsSlider.setGlobalMin(10);
+        nBinsSlider.setMax(1000);
+        nBinsSlider.setMin(10);
+        nBinsSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        nBinsSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Number of histogram bins"));
+        nBinsSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
+        {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+                nBinsSliderUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(nBinsSlider, gridBagConstraints);
+
+        buttonGroup1.add(currentTimeOnlyButton);
+        currentTimeOnlyButton.setText("compute for current time only");
+        currentTimeOnlyButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                currentTimeOnlyButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
+        add(currentTimeOnlyButton, gridBagConstraints);
+
+        buttonGroup1.add(allTimeStepsButton);
+        allTimeStepsButton.setText("compute for all time steps");
+        allTimeStepsButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                allTimeStepsButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 0);
+        add(allTimeStepsButton, gridBagConstraints);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
+    {//GEN-HEADEREND:event_runButtonUserChangeAction
+        parameters.set(RUNNING_MESSAGE, (RunState) evt.getEventData());
+    }//GEN-LAST:event_runButtonUserChangeAction
+
+    private void currentTimeOnlyButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_currentTimeOnlyButtonActionPerformed
+    {//GEN-HEADEREND:event_currentTimeOnlyButtonActionPerformed
+        parameters.set(COMPUTE_FULLY, allTimeStepsButton.isSelected());
+    }//GEN-LAST:event_currentTimeOnlyButtonActionPerformed
+
+    private void allTimeStepsButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_allTimeStepsButtonActionPerformed
+    {//GEN-HEADEREND:event_allTimeStepsButtonActionPerformed
+        parameters.set(COMPUTE_FULLY, allTimeStepsButton.isSelected());
+    }//GEN-LAST:event_allTimeStepsButtonActionPerformed
+
+    private void nBinsSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_nBinsSliderUserChangeAction
+    {//GEN-HEADEREND:event_nBinsSliderUserChangeAction
+        parameters.set(HISTOGRAM_BINS, nBinsSlider.getValue().intValue());
+    }//GEN-LAST:event_nBinsSliderUserChangeAction
+
+    /**
+     * @param p cloned parameters
+     */
+    void updateGUI(final ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
+    {
+
+        tableActive = false;
+
+        DefaultTableModel scalarComponentTableModel =
+                (DefaultTableModel) scalarComponentTable.getModel();
+        scalarComponentTableModel.setRowCount(0);
+
+        Object[] row = new Object[STATS_COLUMN_ORDER.length];
+
+        for (int i = 0; i < p.get(META_COMPONENT_NAMES).length; i++) {
+            Arrays.fill(row, Boolean.TRUE);
+            row[0] = p.get(META_COMPONENT_NAMES)[i];
+            scalarComponentTableModel.addRow(row);
+        }
+
+        runButton.setVisible(p.get(META_COMPONENT_NAMES).length != 0);
+        tableActive = true;
+
+        runButton.updateAutoState(p.get(RUNNING_MESSAGE));
+        runButton.updatePendingState(setRunButtonPending);
+    }
+
+    public void setParameters(Parameters parameters)
+    {
+        this.parameters = parameters;
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JRadioButton allTimeStepsButton;
+    private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JRadioButton currentTimeOnlyButton;
+    private javax.swing.Box.Filler filler1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private org.visnow.vn.gui.widgets.ExtendedSlider nBinsSlider;
+    private org.visnow.vn.gui.widgets.RunButton runButton;
+    // End of variables declaration//GEN-END:variables
+
+    public static void main(String[] args)
+    {
+        JFrame f = new JFrame();
+        f.add(new GUI());
+        f.pack();
+        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        f.setLocationRelativeTo(null);
+        f.setVisible(true);
+    }
+}
