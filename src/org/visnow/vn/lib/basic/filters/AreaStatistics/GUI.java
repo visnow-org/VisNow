@@ -92,9 +92,9 @@ public final class GUI extends FixedGridBagLayoutPanel
             return canEdit[columnIndex];
         }
     };
-    protected javax.swing.JTable scalarComponentTable;
+    protected javax.swing.JTable operationsTable;
     protected JTableHeader createScalarTableHeader() {
-        return new JTableHeader(scalarComponentTable.getColumnModel()) {
+        return new JTableHeader(operationsTable.getColumnModel()) {
             @Override
             public String getToolTipText(MouseEvent e) {
                 java.awt.Point p = e.getPoint();
@@ -109,11 +109,11 @@ public final class GUI extends FixedGridBagLayoutPanel
         @Override
         public void tableChanged(TableModelEvent e)
         {
-            if (scalarComponentTable.getModel().getRowCount() == parameters.get(META_COMPONENT_NAMES).length) {
+            if (operationsTable.getModel().getRowCount() == parameters.get(META_COMPONENT_NAMES).length) {
                 boolean[][] statistics = new boolean[parameters.get(META_COMPONENT_NAMES).length][3];
                 for (int row = 0; row < statistics.length; row++)
                     for (int column = 1; column < STATS_COLUMN_ORDER.length; column++)
-                        statistics[row][column - 1] = (Boolean) scalarComponentTable.getModel().getValueAt(row, column);
+                        statistics[row][column - 1] = (Boolean) operationsTable.getModel().getValueAt(row, column);
                 if (tableActive) runButton.setPendingIfNoAuto();
                 parameters.set(STATISTICS, statistics);
             }
@@ -126,16 +126,16 @@ public final class GUI extends FixedGridBagLayoutPanel
     public GUI()
     {
         initComponents();
-        scalarComponentTable = new javax.swing.JTable();
-        scalarComponentTable.setModel(statsTableModel);
+        operationsTable = new javax.swing.JTable();
+        operationsTable.setModel(statsTableModel);
         for (int i = 0; i < STATS_COLUMN_WIDTHS.length; i++)
-            scalarComponentTable.getColumnModel().getColumn(i).setPreferredWidth(STATS_COLUMN_WIDTHS[i]);
-        scalarComponentTable.getTableHeader().setReorderingAllowed(false);
-        scalarComponentTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
-        ((DefaultTableModel)scalarComponentTable.getModel()).addTableModelListener(statsTableListener);
+            operationsTable.getColumnModel().getColumn(i).setPreferredWidth(STATS_COLUMN_WIDTHS[i]);
+        operationsTable.getTableHeader().setReorderingAllowed(false);
+        operationsTable.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
+        ((DefaultTableModel)operationsTable.getModel()).addTableModelListener(statsTableListener);
         JPanel scalarComponentTablePanel = new JPanel();
         scalarComponentTablePanel.setLayout(new BorderLayout());
-        scalarComponentTablePanel.add(scalarComponentTable, BorderLayout.CENTER);
+        scalarComponentTablePanel.add(operationsTable, BorderLayout.CENTER);
         scalarComponentTablePanel.add(createScalarTableHeader() , BorderLayout.NORTH);
         jScrollPane1.getViewport().add(scalarComponentTablePanel);
 
@@ -282,7 +282,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         tableActive = false;
 
         DefaultTableModel scalarComponentTableModel =
-                (DefaultTableModel) scalarComponentTable.getModel();
+                (DefaultTableModel) operationsTable.getModel();
         scalarComponentTableModel.setRowCount(0);
 
         Object[] row = new Object[STATS_COLUMN_ORDER.length];

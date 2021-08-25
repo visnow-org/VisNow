@@ -191,6 +191,23 @@ public class AreaStatistics extends OutFieldVisualizationModule
         return mapData.getInt(l);
     }
 
+    private void thresholdLoc(int nBins, int[] hist, float coeff, float[] thrV)
+    {
+        for (int i = 0; i < nOutData; i++) {
+            long cumul = 0;
+            float medv = coeff * counts[i];
+            for (int j = 0; j < nBins; j++) {
+                long lastc = cumul;
+                cumul += hist[i * nBins + j];
+                if (cumul > medv) {
+                    thrV[i] = j - 1 + (medv - lastc) / (cumul - lastc);
+                    return;
+                }
+            }
+            thrV[i] = nBins;
+        }
+    }
+
     private void computeComponent(DataArray component, boolean[] operations)
     {
         float[] minV = new float[nOutData];
@@ -234,23 +251,28 @@ public class AreaStatistics extends OutFieldVisualizationModule
                     hist[ar * nBins + k] += 1;
             }
         }
-        if (avg != null)
-            for (int i = 0; i < nOutData; i++) {
-                avg[i] /= counts[i];
-                stdDev[i] = (float)(Math.sqrt(stdDev[i] / counts[i] - avg[i] * avg[i]));
-            }
+
         String name = component.getName();
         outField.addComponent(DataArray.create(minV, 1, name + "_min"));
         outField.addComponent(DataArray.create(maxV, 1, name + "_max"));
         if (avg != null) {
+            for (int i = 0; i < nOutData; i++) {
+                avg[i] /= counts[i];
+                stdDev[i] = (float)(Math.sqrt(stdDev[i] / counts[i] - avg[i] * avg[i]));
+            }
             outField.addComponent(DataArray.create(avg,    1, name + "_avg"));
             outField.addComponent(DataArray.create(stdDev, 1, name + "_stdDev"));
         }
         if (operations[2])
             outField.addComponent(DataArray.create(hist, nBins, name + "_histogram"));
-
-
-        
+        if (operations[1]) {
+            thresholdLoc(nBins, hist, .25f, q1);
+            thresholdLoc(nBins, hist, .5f, med);
+            thresholdLoc(nBins, hist, .75f, q3);
+            outField.addComponent(DataArray.create(q1,    1, name + "_q1"));
+            outField.addComponent(DataArray.create(med,   1, name + "_med"));
+            outField.addComponent(DataArray.create(med,   1, name + "_q3"));
+        }
     }
 
     @Override
@@ -333,6 +355,13 @@ public class AreaStatistics extends OutFieldVisualizationModule
 
             outField.setCoords(new FloatLargeArray(outCoords), 0);
             outField.addComponent(DataArray.create(counts, 1, "counts"));
+            for (int i = 0; i < parameters.get(META_COMPONENT_NAMES).length; i++) {
+                String name =    parameters.get(META_COMPONENT_NAMES)[i];
+                boolean[] operations = parameters.get(STATISTICS)[i];
+                for (DataArray component : inField.getComponents())
+                    if (component.getName().equals(name))
+                        computeComponent(component, operations);
+            }
 
             setOutputValue("statisticsField", new VNPointField((PointField)outField));
             prepareOutputGeometry();
