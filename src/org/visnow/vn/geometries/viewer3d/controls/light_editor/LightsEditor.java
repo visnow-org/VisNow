@@ -105,6 +105,8 @@ public class LightsEditor extends javax.swing.JPanel
         SingleLightEditor ambientLightEditor = new SingleLightEditor(ambientLightObject, this);
         editors.add(ambientLightEditor);
         ambientEditorPanel.add(ambientLightEditor);
+        lightColorEditor.setVisible(false);
+        attenuationEditor.setVisible(false);
     }
 
     /**
@@ -227,6 +229,7 @@ public class LightsEditor extends javax.swing.JPanel
             selectedLightObject.getLightColor().get(c);
             Color col = new Color(c[0], c[1], c[2]);
             lightColorEditor.setColor(col);
+            lightColorEditor.setVisible(true);
             if (selectedLightObject.getLight().getType() == POINT) {
                 attenuationEditor.setLight((PointLightObject)selectedLightObject);
                 attenuationEditor.setVisible(true);
@@ -236,7 +239,10 @@ public class LightsEditor extends javax.swing.JPanel
             if (displayPanel != null)
                 displayPanel.transformLight(selectedLightObject);
         }
-        lightColorEditor.setVisible(selectedLightObject != null);
+        else {
+            lightColorEditor.setVisible(false);
+            attenuationEditor.setVisible(false);
+        }
     }
 
     public void changeEditorDisplay(boolean state)

@@ -122,5 +122,6 @@ public class DirectionalLightObject extends LightObject
     public void reset()
     {
         light.reset();
+        glyph.updateLight();
     }
 }

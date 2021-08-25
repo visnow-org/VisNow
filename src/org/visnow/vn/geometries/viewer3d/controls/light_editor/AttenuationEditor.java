@@ -151,7 +151,8 @@ public class AttenuationEditor extends javax.swing.JPanel
     private void attenuationSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_attenuationSliderStateChanged
     {//GEN-HEADEREND:event_attenuationSliderStateChanged
         setAttenuation(5 - attenuationSlider.getValue() / 20.f);
-        lightObject.setAttenuationCoefficient(attenuation);
+        if (lightObject != null)
+            lightObject.setAttenuationCoefficient(attenuation);
     }//GEN-LAST:event_attenuationSliderStateChanged
 
     public void setLight(PointLightObject lightObject)

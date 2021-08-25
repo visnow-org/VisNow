@@ -2201,17 +2201,16 @@ public final class Display3DPanel
     public void addLightObject(LightObject obj)
     {
         if (obj.getLight().getType() == DIRECTIONAL) {
-            directionalLights.add((DirectionalLightObject)obj);
             windowRootObject.addChild(obj);
+            directionalLights.add((DirectionalLightObject)obj);
         }
         if (obj.getLight().getType() == POINT) {
             PointLightObject pointLight = (PointLightObject)obj;
-            pointLights.add(pointLight);
             rootObject.addNode(pointLight);
             pointLight.updateScale(rootDim, sceneCenter);
             pointLight.reset();
+            pointLights.add(pointLight);
         }
-        repaint();
     }
 
     protected PointLightObject transformedPointLightObject = null;
