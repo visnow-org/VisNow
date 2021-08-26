@@ -38,22 +38,25 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.readers.ReadPAC;
 
 import javax.swing.SwingUtilities;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.engine.core.ProgressAgent;
 import static org.visnow.vn.lib.basic.readers.ReadPAC.ReadPACShared.*;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.ReadWritePAC;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
+import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.lib.utils.text.GlyphsObject;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.utils.usermessage.Level;
 
@@ -69,16 +72,35 @@ public class ReadPAC extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI computeUI;
-  
+    private org.visnow.vn.lib.basic.mappers.TextGlyphs.GUI glyphsUI;
+    private org.visnow.vn.lib.basic.mappers.TextGlyphs.Params params;
+    private Field inField = null;
+    private boolean fromIn = false;
+    private GlyphsObject glyphObj = new GlyphsObject();
+
     public ReadPAC()
     {
+
+        params = new org.visnow.vn.lib.basic.mappers.TextGlyphs.Params();
+        params.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent evt)
+            {
+                if (inField != null && !fromIn)
+                    glyphObj.update(inField, params);
+            }
+        });
 
         parameters.addParameterChangelistener((String name) -> {
             startIfNotInQueue();
         });
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();
+            glyphsUI = new org.visnow.vn.lib.basic.mappers.TextGlyphs.GUI();
+            glyphsUI.setParams(params);
             ui.addComputeGUI(computeUI);
+            ui.insertAdditionalGUI(glyphsUI, "Text glyphs");
             setPanel(ui);
             computeUI.setParameters(parameters);
         });
@@ -107,22 +129,40 @@ public class ReadPAC extends OutFieldVisualizationModule
         }
         notifyGUIs(p, false, false);
         progressAgent.setProgress(0.0);
+        ui.hidePresentation();
         if (p.get(FILENAME).isEmpty()) {
             outField = null;
             progressAgent.setProgress(1.0);
-            show();
+            inField = null;
             setOutputValue("outField", null);
+            progressAgent.setProgress(1.0);
         } else {
             outIrregularField = createPACGeometry(p.get(FILENAME), progressAgent);
-            if (outIrregularField != null)
+            if (outIrregularField != null) {
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
-            else
+            }
+            else {
                 setOutputValue("outField", null);
+                progressAgent.setProgress(1.0);
+                return;
+            }
             outField = outIrregularField;
             progressAgent.setProgress(0.9);
-            prepareOutputGeometry();
+            params.setActive(false);
+            fromIn = true;
+            if (outField != inField) {
+                inField = outField;
+                params.getDownsizeParams().setFieldData(inField.getNNodes(), null);
+                params.getValidComponentRange().setContainer(inField);
+                glyphsUI.setInData(inField, dataMappingParams);
+                params.setChange(org.visnow.vn.lib.basic.mappers.TextGlyphs.Params.COUNT_CHANGED);
+            } else {
+                params.setChange(org.visnow.vn.lib.basic.mappers.TextGlyphs.Params.GLYPHS_CHANGED);
+            }
+            params.setActive(true);
+            fromIn = false;
+            glyphObj.update(inField, params);
             progressAgent.setProgress(1.0);
-            show();
         }
     }
 
@@ -132,12 +172,11 @@ public class ReadPAC extends OutFieldVisualizationModule
             LOGGER.info("path == null");
             return null;
         }
-        
+
         IrregularField out = ReadWritePAC.readPAC(path);
-        if(out != null) {
+        if (out != null) {
             VisNow.get().userMessageSend(this, "File successfully loaded", "", Level.INFO);
-        }
-        else {
+        } else {
             VisNow.get().userMessageSend(this, "Error reading PAC file", "Cannot read file " + path, Level.ERROR);
         }
         return out;
@@ -146,7 +185,7 @@ public class ReadPAC extends OutFieldVisualizationModule
     @Override
     public void onInitFinishedLocal()
     {
-        if (isForceFlag())
+        if (isForceFlag()) {
             SwingUtilities.invokeLater(new Runnable()
             {
                 @Override
@@ -155,6 +194,10 @@ public class ReadPAC extends OutFieldVisualizationModule
                     computeUI.activateOpenDialog();
                 }
             });
+        }
+        outObj = glyphObj;
+        outObj.setCreator(this);
+        setOutputValue("outObj", new VNGeometryObject(outObj));
     }
 
     @Override
