@@ -78,6 +78,8 @@ public class AreaStatistics extends OutFieldVisualizationModule
     protected FloatLargeArray inCoords = null;
     protected DataArray mapComponent = null;
     protected LargeArray mapData = null;
+    protected String[] mapLabels = null;
+    protected int[] areaDictionary;
 
     protected int trueDim;
     protected int[] dims;
@@ -188,7 +190,10 @@ public class AreaStatistics extends OutFieldVisualizationModule
                 return -1;
             l = l * dims[i] + k;
         }
-        return mapData.getInt(l);
+        int m = mapData.getInt(l);
+        if (m < 0)
+            return -1;
+        return areaDictionary[m];
     }
 
     private void thresholdLoc(int nBins, int[] hist, float coeff, float[] thrV)
@@ -301,14 +306,46 @@ public class AreaStatistics extends OutFieldVisualizationModule
         invAffine = inMap.getInvAffine();
         orig = inMap.getAffine()[3];
 
-        for (DataArray component : inMap.getComponents())
+        int tmpNOutData = 0;
+
+        for (DataArray component : inMap.getComponents()) {
             if ((component.getType() == DataArrayType.FIELD_DATA_BYTE ||
                  component.getType() == DataArrayType.FIELD_DATA_SHORT) &&
                  component.getUserData() != null && component.getUserData().length > 1 &&
                  component.getUserData(0).toLowerCase().startsWith("map")){
-            mapComponent = component;
-            mapData = mapComponent.getRawArray();
-            break;
+                mapComponent = component;
+                tmpNOutData = (int)mapComponent.getMaxValue() + 1;
+                mapData = mapComponent.getRawArray();
+                String[] mapUData = component.getUserData();
+                String[] tmpMapLabels = new String[tmpNOutData];
+                for (int i = 0; i < tmpNOutData; i++)
+                    tmpMapLabels[i] = "";
+                for (int i = 1; i < mapUData.length; i++) {
+                    String[] valLabel = mapUData[i].split(": *");
+                    if (valLabel.length >= 2)
+                        try {
+                            int l = Integer.parseInt(valLabel[0]);
+                            tmpMapLabels[l] = valLabel[1].trim();
+                        } catch (Exception e) {     // catches number format exception and l index exception
+                        }
+                }
+                nOutData = 0;
+                for (int i = 0; i < tmpNOutData; i++)
+                    if (!tmpMapLabels[i].isEmpty())
+                        nOutData += 1;              // only areas with nonempty labels are accepted
+                if (nOutData < 1)
+                    continue;
+                mapLabels = new String[nOutData];
+                areaDictionary = new int[tmpNOutData];
+                Arrays.fill(areaDictionary, -1);
+                for (int i = 0, l = 0; i < tmpNOutData; i++)
+                    if (!tmpMapLabels[i].isEmpty()){
+                        areaDictionary[i] = l;
+                        mapLabels[l] = tmpMapLabels[i];
+                        l += 1;
+                    }
+                break;
+            }
         }
         if (mapComponent == null)
             return;
@@ -325,7 +362,6 @@ public class AreaStatistics extends OutFieldVisualizationModule
         if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
             runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
 
-            nOutData = (int)mapComponent.getMaxValue() + 1;
             outField = new PointField(nOutData);
 
             counts = new long[nOutData];
@@ -354,10 +390,13 @@ public class AreaStatistics extends OutFieldVisualizationModule
                     outCoords[3 * i + j] = (float)(crds[3 * i + j] / counts[i]);
 
             outField.setCoords(new FloatLargeArray(outCoords), 0);
+            outField.addComponent(DataArray.create(mapLabels, 1, "labels"));
             outField.addComponent(DataArray.create(counts, 1, "counts"));
             for (int i = 0; i < parameters.get(META_COMPONENT_NAMES).length; i++) {
                 String name =    parameters.get(META_COMPONENT_NAMES)[i];
                 boolean[] operations = parameters.get(STATISTICS)[i];
+                if (!(operations[0] || operations[1] || operations[2]))
+                    continue;
                 for (DataArray component : inField.getComponents())
                     if (component.getName().equals(name))
                         computeComponent(component, operations);

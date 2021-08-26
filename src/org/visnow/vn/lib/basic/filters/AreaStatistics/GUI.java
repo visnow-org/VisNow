@@ -110,12 +110,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         public void tableChanged(TableModelEvent e)
         {
             if (operationsTable.getModel().getRowCount() == parameters.get(META_COMPONENT_NAMES).length) {
-                boolean[][] statistics = new boolean[parameters.get(META_COMPONENT_NAMES).length][3];
-                for (int row = 0; row < statistics.length; row++)
-                    for (int column = 1; column < STATS_COLUMN_ORDER.length; column++)
-                        statistics[row][column - 1] = (Boolean) operationsTable.getModel().getValueAt(row, column);
                 if (tableActive) runButton.setPendingIfNoAuto();
-                parameters.set(STATISTICS, statistics);
             }
         }
     };
@@ -255,6 +250,13 @@ public final class GUI extends FixedGridBagLayoutPanel
 
     private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
+        if (operationsTable.getModel().getRowCount() == parameters.get(META_COMPONENT_NAMES).length) {
+            boolean[][] statistics = new boolean[parameters.get(META_COMPONENT_NAMES).length][3];
+            for (int row = 0; row < statistics.length; row++)
+                for (int column = 1; column < STATS_COLUMN_ORDER.length; column++)
+                    statistics[row][column - 1] = (Boolean) operationsTable.getModel().getValueAt(row, column);
+            parameters.set(STATISTICS, statistics);
+        }
         parameters.set(RUNNING_MESSAGE, (RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
