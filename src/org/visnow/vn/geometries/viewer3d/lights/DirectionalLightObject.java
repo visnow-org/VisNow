@@ -52,15 +52,17 @@ import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
 public class DirectionalLightObject extends LightObject
 {
     private final LightIndicator glyph;
+    private final Transform3D defTransform;
 
     public DirectionalLightObject(EditableDirectionalLight light, Transform3D transform)
     {
         super(light);
+        defTransform = new Transform3D(transform);
         this.glyph = new LightIndicator((EditableDirectionalLight)light);
         lightGroup.addChild(light.getLight());
         glyph.setVisible(false);
         lightGroup.addChild(glyph);
-        lightTransform.setTransform(transform);
+        lightTransform.setTransform(new Transform3D(defTransform));
         lightTransform.addChild(lightGroup);
         transGroup.addChild(lightTransform);
         light.setGlyph(glyph);
@@ -122,6 +124,7 @@ public class DirectionalLightObject extends LightObject
     public void reset()
     {
         light.reset();
+        lightTransform.setTransform(new Transform3D(defTransform));
         glyph.updateLight();
     }
 }
