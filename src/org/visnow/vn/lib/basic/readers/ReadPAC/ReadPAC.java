@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -80,7 +80,6 @@ public class ReadPAC extends OutFieldVisualizationModule
 
     public ReadPAC()
     {
-
         params = new org.visnow.vn.lib.basic.mappers.TextGlyphs.Params();
         params.addChangeListener(new ChangeListener()
         {
@@ -104,6 +103,7 @@ public class ReadPAC extends OutFieldVisualizationModule
             setPanel(ui);
             computeUI.setParameters(parameters);
         });
+
     }
 
     @Override
@@ -161,7 +161,10 @@ public class ReadPAC extends OutFieldVisualizationModule
             }
             params.setActive(true);
             fromIn = false;
+            prepareOutputGeometry();
             glyphObj.update(inField, params);
+            outObj.addChild(glyphObj);
+            show();
             progressAgent.setProgress(1.0);
         }
     }
@@ -195,7 +198,6 @@ public class ReadPAC extends OutFieldVisualizationModule
                 }
             });
         }
-        outObj = glyphObj;
         outObj.setCreator(this);
         setOutputValue("outObj", new VNGeometryObject(outObj));
     }

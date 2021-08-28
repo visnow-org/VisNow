@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.text;
 
 import org.jogamp.java3d.*;
@@ -90,7 +90,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     {
         name = "text glyphs";
     }
-    
+
     public void clear()
     {
         if (textGlyphs != null)
@@ -103,7 +103,7 @@ public class GlyphsObject extends DataMappedGeometryObject
     {
         this.nodeSelector = nodeSelector;
     }
-    
+
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
@@ -154,19 +154,19 @@ public class GlyphsObject extends DataMappedGeometryObject
         NodeSelector nodeSelector = new NodeSelector();
         DataArray thresholdDataArray = inField.getComponent(params.getValidComponentRange().getComponentName());
         if (thresholdDataArray != null && inField.hasMask())
-            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(), 
-                                                     thresholdDataArray, 
-                                                     params.getValidComponentRange().getLow(), 
+            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(),
+                                                     thresholdDataArray,
+                                                     params.getValidComponentRange().getLow(),
                                                      params.getValidComponentRange().getUp(),
                                                      params.isInsideRange());
         else if (thresholdDataArray != null)
-            nodeSelector = new ThresholdSelector(thresholdDataArray, 
-                                                 params.getValidComponentRange().getLow(), 
+            nodeSelector = new ThresholdSelector(thresholdDataArray,
+                                                 params.getValidComponentRange().getLow(),
                                                  params.getValidComponentRange().getUp(),
                                                  params.isInsideRange());
         else if (inField.hasMask())
             nodeSelector = new MaskSelector(inField.getCurrentMask());
-        
+
         int maxNGlyphs = 1;
         if (inField instanceof RegularField) {
             int[] low = params.getLowCrop();
@@ -176,18 +176,18 @@ public class GlyphsObject extends DataMappedGeometryObject
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
             maxNGlyphs = (int)params.getDownsizeParams().getPreferredSize();
-        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().isRandom(), maxNGlyphs, 
-                                        nodeSelector, params.getLowCrop(), params.getUpCrop(), 
+        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().isRandom(), maxNGlyphs,
+                                        nodeSelector, params.getLowCrop(), params.getUpCrop(),
                                         params.getDown(), true);
         nGlyphs = glyphIn.length;
     }
 
     public void prepareGlyphs()
     {
+        if (getCurrentViewer() == null || fontParams == null || inField == null)
+            return;
         if (localToWindow == null)
             localToWindow = getCurrentViewer().getLocToWin();
-        if (getCurrentViewer() == null || localToWindow == null || fontParams == null || inField == null)
-            return;
         fontParams.createFontMetrics(localToWindow,
                                      getCurrentViewer().getWidth(),
                                      getCurrentViewer().getHeight());
@@ -212,7 +212,7 @@ public class GlyphsObject extends DataMappedGeometryObject
             ObjectLargeArray objData = ((ObjectDataArray)glyphDataArray).getRawArray();
             for (int i = 0; i < texts.length; i++) {
                 texts[i] = new String[vlen];
-                for (int j = 0; j < vlen; j++) 
+                for (int j = 0; j < vlen; j++)
                     texts[i][j] = objData.get(glyphIn[i]).toString();
             }
             break;
@@ -287,7 +287,7 @@ public class GlyphsObject extends DataMappedGeometryObject
         if (fontParams.isThreeDimensional()) {
             textGlyphs = null;
             String[] txts = new String[texts.length];
-            for (int i = 0; i < txts.length; i++) 
+            for (int i = 0; i < txts.length; i++)
                 if (texts[i] != null && texts[i].length > 0)
                     txts[i] = texts[i][0];
                 else
@@ -333,7 +333,7 @@ public class GlyphsObject extends DataMappedGeometryObject
             }
             return;
         }
-        if (params.getChange() == Params.THRESHOLD_CHANGED) 
+        if (params.getChange() == Params.THRESHOLD_CHANGED)
             prepareGlyphCount();
         if (params.getChange() >= Params.GLYPHS_CHANGED) {
             updateCoords();
@@ -348,4 +348,6 @@ public class GlyphsObject extends DataMappedGeometryObject
         super.setCurrentViewer(panel);
         prepareGlyphs();
     }
+
+
 }
