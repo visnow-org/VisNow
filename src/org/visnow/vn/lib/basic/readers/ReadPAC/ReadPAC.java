@@ -99,7 +99,7 @@ public class ReadPAC extends OutFieldVisualizationModule
             glyphsUI = new org.visnow.vn.lib.basic.mappers.TextGlyphs.GUI();
             glyphsUI.setParams(params);
             ui.addComputeGUI(computeUI);
-            ui.insertAdditionalGUI(glyphsUI, "Presentation");
+            ui.insertAdditionalGUI(glyphsUI, "Text glyphs");
             setPanel(ui);
             computeUI.setParameters(parameters);
         });
