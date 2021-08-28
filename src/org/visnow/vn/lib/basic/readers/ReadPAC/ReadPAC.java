@@ -99,7 +99,7 @@ public class ReadPAC extends OutFieldVisualizationModule
             glyphsUI = new org.visnow.vn.lib.basic.mappers.TextGlyphs.GUI();
             glyphsUI.setParams(params);
             ui.addComputeGUI(computeUI);
-            ui.insertAdditionalGUI(glyphsUI, "Text glyphs");
+            ui.insertAdditionalGUI(glyphsUI, "Presentation");
             setPanel(ui);
             computeUI.setParameters(parameters);
         });
@@ -155,6 +155,12 @@ public class ReadPAC extends OutFieldVisualizationModule
                 params.getDownsizeParams().setFieldData(inField.getNNodes(), null);
                 params.getValidComponentRange().setContainer(inField);
                 glyphsUI.setInData(inField, dataMappingParams);
+                if(inField.getComponent("names") != null){
+                    params.setParameterActive(false);
+                    params.setComponent("names");
+                    glyphsUI.updateParams();
+                    params.setParameterActive(true);
+                }
                 params.setChange(org.visnow.vn.lib.basic.mappers.TextGlyphs.Params.COUNT_CHANGED);
             } else {
                 params.setChange(org.visnow.vn.lib.basic.mappers.TextGlyphs.Params.GLYPHS_CHANGED);
