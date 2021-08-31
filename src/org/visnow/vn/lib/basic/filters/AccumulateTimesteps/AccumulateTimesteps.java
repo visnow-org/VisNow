@@ -42,6 +42,7 @@
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -51,6 +52,7 @@ import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimesteps.State.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
@@ -77,6 +79,7 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
     protected GUI computeUI = null;
     protected Field inField = null;
     protected State state = NO_INPUT;
+    protected boolean newField = true;
     protected static int clipboardItem = 0;
 
     public AccumulateTimesteps()
@@ -132,7 +135,7 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
 
     private void switchState(State newState)
     {
-        if (newState == state)
+        if (newState == state && (state != WAITING || !newField))
             return;
         if (newState == WAITING && inField != null) {
             setSchema(inField.getSchema(),
@@ -160,16 +163,18 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
     public void setSchema(DataContainerSchema schema, boolean hasCoords, boolean hasTimeCoords, boolean hasMask, boolean hasTimeMask)
     {
         ArrayList<DataArraySchema> compSchemas = schema.getComponentSchemas();
-        int nAdded = hasCoords ? 1 : 0;
+        int nItems = compSchemas.size();
+        if (hasCoords)
+            nItems += 1;
         if (hasMask)
-            nAdded += 1;
-        int n = compSchemas.size() + nAdded;
-        String[] itemNames = new String[n];
-        Action[] itemActions = new Action[n];
+            nItems += 1;
+        String[] itemNames = new String[nItems];
+        Action[] itemActions = new Action[nItems];
         int l = 0;
         for (int i = 0; i < compSchemas.size(); i++, l++) {
             itemNames[l] = compSchemas.get(i).getName();
-            if (compSchemas.get(i).getTimeDataSchema().getStartTime() == compSchemas.get(i).getTimeDataSchema().getEndTime())
+            if (compSchemas.get(i).getTimeDataSchema().getStartTime() ==
+                compSchemas.get(i).getTimeDataSchema().getEndTime())
                 itemActions[l] = ACCUMULATE;
             else
                 itemActions[l] = MERGE;
@@ -186,6 +191,9 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         }
         parameters.set(ITEMS, itemNames);
         parameters.set(ACTIONS, itemActions);
+            Parameters p = parameters.getReadOnlyClone();
+            notifyGUIs(p, false, false);
+
     }
 
 
@@ -194,12 +202,17 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
     {
         if (getInputFirstValue("inField") == null)
             return;
+        Field lastIn = inField;
         VNField input = ((VNField) getInputFirstValue("inField"));
         inField = input.getField();
         if (inField == null)
             return;
+        newField = inField != lastIn;
         switch (state) {
             case NO_INPUT:
+                switchState(WAITING);
+                return;
+            case WAITING:
                 switchState(WAITING);
                 return;
             case PAUSED:
