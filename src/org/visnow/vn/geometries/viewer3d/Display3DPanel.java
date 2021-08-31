@@ -2211,6 +2211,7 @@ public final class Display3DPanel
             pointLight.reset();
             pointLights.add(pointLight);
         }
+        refresh();
     }
 
     protected PointLightObject transformedPointLightObject = null;

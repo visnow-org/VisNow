@@ -64,62 +64,6 @@ public class Display3DControlsFrame extends javax.swing.JFrame
         initComponents();
         controlPanel = new org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel(panel);
         getContentPane().add(controlPanel, java.awt.BorderLayout.CENTER);
-        this.addWindowListener(new WindowAdapter() {
-            // Invoked when a window has been opened.
-            public void windowOpened(WindowEvent e) {
-                System.out.println("Window Opened Event");
-            }
-
-            // Invoked when a window is in the process of being closed.
-            // The close operation can be overridden at this point.
-            public void windowClosing(WindowEvent e) {
-                System.out.println("Window Closing Event");
-            }
-
-            // Invoked when a window has been closed.
-            public void windowClosed(WindowEvent e) {
-                System.out.println("Window Close Event");
-            }
-
-            // Invoked when a window is iconified.
-            public void windowIconified(WindowEvent e) {
-                System.out.println("Window Iconified Event");
-            }
-
-            // Invoked when a window is de-iconified.
-            public void windowDeiconified(WindowEvent e) {
-                System.out.println("Window Deiconified Event");
-            }
-
-            // Invoked when a window is activated.
-            public void windowActivated(WindowEvent e) {
-                System.out.println("Window Activated Event");
-            }
-
-            // Invoked when a window is de-activated.
-            public void windowDeactivated(WindowEvent e) {
-                System.out.println("Window Deactivated Event");
-            }
-
-            // Invoked when a window state is changed.
-            public void windowStateChanged(WindowEvent e) {
-                System.out.println("Window State Changed Event");
-            }
-
-            // Invoked when the Window is set to be the focused Window, which means
-            // that the Window, or one of its sub components, will receive keyboard
-            // events.
-            public void windowGainedFocus(WindowEvent e) {
-                System.out.println("Window Gained Focus Event");
-            }
-
-            // Invoked when the Window is no longer the focused Window, which means
-            // that keyboard events will no longer be delivered to the Window or any of
-            // its sub components.
-            public void windowLostFocus(WindowEvent e) {
-                System.out.println("Window Lost Focus Event");
-            }
-        });
     }
 
     /**
