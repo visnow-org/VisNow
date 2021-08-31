@@ -1380,6 +1380,10 @@ public final class Display3DPanel
                                         externScale * mouseScale);
         objScale.setTransform(tempTransform);
         universe.getViewingPlatform().getViewPlatformTransform().setTransform(initialCameraTransform);
+        for (DirectionalLightObject directionalLight : directionalLights)
+            directionalLight.reset();
+        for (PointLightObject pointLight : pointLights)
+            pointLight.reset();
     }
 
     public void setDisplayMode(boolean mode)
@@ -1752,8 +1756,6 @@ public final class Display3DPanel
                 child.setCurrentViewer(null);
                 child.setParentGeom(null);
             }
-//            if (rootObject.getChildren().isEmpty())
-//                standardCenterPosition = true;
             return success;
         }
     }
@@ -2608,6 +2610,8 @@ public final class Display3DPanel
     public void kick()
     {
         objReper.refreshTransform();
+        if (rootObject.getChildren().size() == 1)
+            fullReset();
     }
 
     public Map<String, String> getRenderingProperties() {
