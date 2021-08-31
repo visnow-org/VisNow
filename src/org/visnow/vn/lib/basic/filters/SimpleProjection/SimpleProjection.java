@@ -116,7 +116,7 @@ public class SimpleProjection extends OutFieldVisualizationModule {
             parameters.set(AXIS_L0, Axis.I);
             parameters.set(AXIS_L1, Axis.J);
             parameters.set(LEVELS, 1);
-            parameters.set(META_NUMBER_OF_DIMENSIONS, 3);
+            parameters.set(META_NUMBER_OF_DIMENSIONS, inField.getDimNum());
         } else {
             int dimNum = inField.getDimNum();
             if (dimNum == 2) {
