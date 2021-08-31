@@ -41,7 +41,6 @@
 
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
-import java.awt.Color;
 import javax.swing.DefaultCellEditor;
 import javax.swing.ImageIcon;
 import javax.swing.JTable;
@@ -56,7 +55,6 @@ import org.visnow.vn.gui.widgets.SteppedComboBox;
 import org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimesteps.State;
 import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;
 import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimestepsShared.*;
-import org.visnow.vn.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
  *
@@ -209,6 +207,7 @@ public class GUI extends javax.swing.JPanel
 
         jPanel2.setLayout(new java.awt.GridBagLayout());
 
+        resetButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         resetButton.setText("reset");
         resetButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -218,11 +217,12 @@ public class GUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel2.add(resetButton, gridBagConstraints);
 
+        accumulateButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         accumulateButton.setText("accumulate");
         accumulateButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -232,10 +232,12 @@ public class GUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel2.add(accumulateButton, gridBagConstraints);
 
+        pauseButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         pauseButton.setText("pause");
         pauseButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -245,19 +247,25 @@ public class GUI extends javax.swing.JPanel
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         jPanel2.add(pauseButton, gridBagConstraints);
 
-        stateLabel.setBackground(java.awt.Color.red);
+        stateLabel.setBackground(java.awt.Color.lightGray);
+        stateLabel.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         stateLabel.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         stateLabel.setIcon(new ImageIcon(IconsContainer.getBallRed()));
-        stateLabel.setMaximumSize(new java.awt.Dimension(31, 31));
-        stateLabel.setMinimumSize(new java.awt.Dimension(31, 31));
-        stateLabel.setPreferredSize(new java.awt.Dimension(31, 31));
+        stateLabel.setText("<html>Waiting: <p>set actions for components <p>and click <b>accumulate</b></html>");
+        stateLabel.setMaximumSize(new java.awt.Dimension(300, 90));
+        stateLabel.setMinimumSize(new java.awt.Dimension(150, 50));
+        stateLabel.setPreferredSize(new java.awt.Dimension(200, 55));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 2);
         jPanel2.add(stateLabel, gridBagConstraints);
 
@@ -364,48 +372,48 @@ public class GUI extends javax.swing.JPanel
         switch (state) {
             case NO_INPUT:
                 stateLabel.setIcon(new ImageIcon(IconsContainer.getBallRed()));
+                stateLabel.setText("<html>No valid input field<p>");
                 actionTable.setEnabled(false);
                 resetButton.setEnabled(false);
                 accumulateButton.setEnabled(false);
                 pauseButton.setEnabled(false);
                 clipboardButton.setEnabled(false);
-                stateLabel.setToolTipText("No input or null input field");
                 break;
             case WAITING:
                 stateLabel.setIcon(new ImageIcon(IconsContainer.getBallYellow()));
+                stateLabel.setText("<html>Waiting: <p>set actions for components <p>and click <b>accumulate</b></html>");
                 actionTable.setEnabled(true);
                 resetButton.setEnabled(false);
                 accumulateButton.setEnabled(true);
                 pauseButton.setEnabled(false);
                 clipboardButton.setEnabled(false);
-                stateLabel.setToolTipText("<html>Setting params. <p>Click accumulate to start</html>");
                 break;
             case ACCUMULATING:
                 stateLabel.setIcon(new ImageIcon(IconsContainer.getBallGreen()));
+                stateLabel.setText("<html>Accumulating:<p>Click <b>pause</b> to suspend<p>click <b>reset</b> to clear output and restart</html>");
                 actionTable.setEnabled(false);
                 resetButton.setEnabled(true);
                 accumulateButton.setEnabled(false);
                 pauseButton.setEnabled(true);
                 clipboardButton.setEnabled(true);
-                stateLabel.setToolTipText("<html>Accumulating. <p>Click pause to suspend. <p>Click reset to clear output and restart.</html>");
                 break;
             case PAUSED:
                 stateLabel.setIcon(new ImageIcon(IconsContainer.getBallLight()));
+                stateLabel.setText("<html>Pausing: <p>Click <b>accumulate</b> to continue <p>Click <b>reset</b> to clear output and restart</html>");
                 actionTable.setEnabled(false);
                 resetButton.setEnabled(true);
                 accumulateButton.setEnabled(true);
                 pauseButton.setEnabled(false);
                 clipboardButton.setEnabled(true);
-                stateLabel.setToolTipText("<html>Pausing. <p>Click accumulate to continue. <p>Click reset to clear output and restart./html>");
                 break;
             case BAD_INPUT:
                 stateLabel.setIcon(new ImageIcon(IconsContainer.getBallOrange()));
+                stateLabel.setToolTipText("<html>Incompatible input:<p>Click <b>accumulate</b> to skip and continue<p>click <b>reset</b> to clear output and restart./html>");
                 actionTable.setEnabled(false);
                 resetButton.setEnabled(true);
                 accumulateButton.setEnabled(true);
                 pauseButton.setEnabled(false);
                 clipboardButton.setEnabled(true);
-                stateLabel.setToolTipText("<html>Incompatible input.<p>Click accumulate to skip and continue<p>Click reset to clear output and restart./html>");
                 break;
         }
     }
