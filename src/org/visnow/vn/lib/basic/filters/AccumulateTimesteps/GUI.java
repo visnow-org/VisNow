@@ -379,6 +379,15 @@ public class GUI extends javax.swing.JPanel
                 pauseButton.setEnabled(false);
                 clipboardButton.setEnabled(false);
                 break;
+            case EMPTY_SELECTION:
+                stateLabel.setIcon(new ImageIcon(IconsContainer.getBallRed()));
+                stateLabel.setText("<html>Empty selection:<p>at least one component must be <p>not <b>ignored</b></html>");
+                actionTable.setEnabled(true);
+                resetButton.setEnabled(false);
+                accumulateButton.setEnabled(true);
+                pauseButton.setEnabled(false);
+                clipboardButton.setEnabled(false);
+                break;
             case WAITING:
                 stateLabel.setIcon(new ImageIcon(IconsContainer.getBallYellow()));
                 stateLabel.setText("<html>Waiting: <p>set actions for components <p>and click <b>accumulate</b></html>");

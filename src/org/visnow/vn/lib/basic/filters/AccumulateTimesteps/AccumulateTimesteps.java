@@ -72,7 +72,7 @@ import static org.visnow.vn.lib.utils.field.MergeTimesteps.Action.*;
  */
 public class AccumulateTimesteps extends OutFieldVisualizationModule
 {
-    public enum State {NO_INPUT, WAITING, PAUSED, ACCUMULATING, BAD_INPUT};
+    public enum State {NO_INPUT, WAITING, PAUSED, ACCUMULATING, BAD_INPUT, EMPTY_SELECTION};
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
@@ -97,7 +97,14 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
                     break;
                 case ACCUMULATE_STRING:
                     if (parameters.get(ACCUMULATE_INPUTS)) {
-                        if (state == WAITING || state == PAUSED || state == BAD_INPUT)
+                        boolean validSelection = false;
+                        for (Action action : parameters.get(ACTIONS))
+                            if (action != IGNORE)
+                                validSelection = true;
+                        if (!validSelection)
+                            switchState(EMPTY_SELECTION);
+                        else if (state == WAITING   || state == PAUSED ||
+                                 state == BAD_INPUT || state == EMPTY_SELECTION)
                             switchState(ACCUMULATING);
                         parameters.set(ACCUMULATE_INPUTS, false);
                     }
