@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField;
 
 import org.visnow.vn.engine.core.Parameters;
@@ -47,7 +46,6 @@ import org.visnow.vn.engine.core.ParameterType;
 import org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField.Geometries.AffineOrthogonal;
 
 /* Default geometry */
-
 /**
  *
  * @author Szymon Jaranowski (s.jaranowski@icm.edu.pl), Warsaw University, ICM
@@ -79,7 +77,13 @@ public final class Params extends Parameters
 
     public void setDims(int[] dataDimensions)
     {
-        this.setValue("dims", dataDimensions);
+        if (dataDimensions != null) {
+            int[] dims = new int[dataDimensions.length];
+            for (int i = 0; i < dataDimensions.length; i++) {
+                dims[i] = Math.max(1, dataDimensions[i]);
+            }
+            this.setValue("dims", dims);
+        }
     }
 
     public int[] getDims()

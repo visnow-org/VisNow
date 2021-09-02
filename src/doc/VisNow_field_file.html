@@ -1,0 +1,1893 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 6.4.6.2 (Linux)"/>
+	<meta name="created" content="2021-03-23T17:53:18.185759217"/>
+	<meta name="changed" content="2021-03-31T11:48:05.993516410"/>
+	<style type="text/css">
+		@page { size: 8.27in 11.69in; margin: 0.79in }
+		p { margin-bottom: 0.1in; line-height: 115%; background: transparent }
+		p.western { font-family: "Liberation Sans", sans-serif }
+		td p { background: transparent }
+		h2 { margin-top: 0.14in; margin-bottom: 0.08in; color: #000000; line-height: 100%; background: transparent; page-break-after: avoid }
+		h2.western { font-family: "Liberation Sans", sans-serif; font-size: 18pt; font-weight: bold }
+		h2.cjk { font-family: "WenQuanYi Zen Hei"; font-size: 18pt; font-weight: normal }
+		h2.ctl { font-family: "Lohit Devanagari"; font-size: 18pt; font-weight: bold }
+		h3 { margin-top: 0.1in; margin-bottom: 0.08in; color: #000000; line-height: 100%; background: transparent; page-break-after: avoid }
+		h3.western { font-family: "Liberation Sans", sans-serif; font-size: 16pt; font-weight: bold }
+		h3.cjk { font-family: "WenQuanYi Zen Hei"; font-size: 14pt; font-weight: normal }
+		h3.ctl { font-family: "Lohit Devanagari"; font-size: 14pt; font-weight: bold }
+		h1 { margin-bottom: 0.08in; background: transparent; page-break-after: avoid }
+		h1.western { font-family: "Liberation Sans", sans-serif; font-size: 18pt; font-weight: bold }
+		h1.cjk { font-family: "Noto Sans CJK SC"; font-size: 18pt; font-weight: bold }
+		h1.ctl { font-family: "Lohit Devanagari"; font-size: 18pt; font-weight: bold }
+		h4 { margin-top: 0.08in; margin-bottom: 0.08in; color: #000000; line-height: 100%; background: transparent; page-break-after: avoid }
+		h4.western { font-family: "Liberation Sans", sans-serif; font-size: 13pt; font-weight: bold }
+		h4.cjk { font-family: "WenQuanYi Zen Hei"; font-size: 12pt; font-weight: normal }
+		h4.ctl { font-family: "Lohit Devanagari"; font-size: 12pt; font-weight: bold }
+		tt.western { font-family: "Liberation Mono", monospace }
+		tt.cjk { font-family: "WenQuanYi Zen Hei", monospace; font-weight: normal }
+		tt.ctl { font-family: "Lohit Devanagari", monospace }
+		code.western { font-family: "Liberation Mono", monospace }
+		code.cjk { font-family: "WenQuanYi Zen Hei", monospace }
+		code.ctl { font-family: "Lohit Devanagari", monospace }
+		a:link { color: #000080; so-language: zxx; text-decoration: underline }
+		a:visited { color: #800000; so-language: zxx; text-decoration: underline }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><p align="center" style="margin-top: 0.17in; margin-bottom: 0.08in; line-height: 100%; page-break-after: avoid">
+<font size="6" style="font-size: 28pt"><b>VisNow native data format</b></font></p>
+<p class="western" style="margin-bottom: 0in; line-height: 100%; page-break-before: always">
+<br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; line-height: 100%"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; line-height: 100%"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; line-height: 100%"><br/>
+
+</p>
+<h1 class="western"><font size="5" style="font-size: 20pt">VisNow
+field file format .vnf</font></h1>
+<h1 class="western"></h1>
+<p class="western">A VisNow field file is a <i>metafile </i><span style="font-style: normal">containing
+general information about the structure and geometry of the field, a
+list of the data components of this field and a description of
+location, type and content of mone or more data files.</span></p>
+<h3 class="western"><font face="Liberation Sans, sans-serif"><b>Conventions</b>:
+</font>
+</h3>
+<ul>
+	<li><p class="western"><font face="Liberation Sans, sans-serif">.</font><font face="Liberation Sans, sans-serif">vnf</font><font face="Liberation Sans, sans-serif">
+	</font><font face="Liberation Sans, sans-serif">f</font><font face="Liberation Sans, sans-serif">ield
+	file</font><font face="Liberation Sans, sans-serif">s</font><font face="Liberation Sans, sans-serif">
+	</font><font face="Liberation Sans, sans-serif">are</font><font face="Liberation Sans, sans-serif">
+	line-oriented</font></p>
+	<li><p class="western"><font face="Liberation Sans, sans-serif">Lines
+	consist of <i><b>items</b></i> <span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">separated
+	by commas;</span></span></span> <span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">an
+	</span></span></span><i><b>item</b></i> <span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">is
+	a </span></span></span><i><b>name</b></i> <span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">(a
+	control word) followed by a (possibly empty) set of values separated
+	by spaces; the values can be separated from the name by space(s) ,
+	equal sign </span></span></span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">or
+	colon</span></span></span></font></p>
+	<li><p class="western"><font face="Liberation Sans, sans-serif">In
+	the description, [.....] indicate optional data, &lt;...|...&gt;
+	indicate alternatives. </font>
+	</p>
+	<li><p class="western"><font face="Liberation Sans, sans-serif">Control
+	words can be abbreviated, minimal abbreviation is indicated in <b>bold</b>.
+	</font>
+	</p>
+	<li><p class="western"><font face="Liberation Sans, sans-serif">Only
+	string values (axes, units, component names, user data, file names)
+	are case-sensitive.</font></p>
+	<li><p class="western"><font face="Liberation Sans, sans-serif">If a
+	string contains one of the following characters: </font>
+	</p>
+	<p class="western"><font face="Liberation Mono, monospace">','</font><font face="Liberation Sans, sans-serif">(comma),
+	</font><font face="Liberation Mono, monospace">‘ ‘</font><font face="Liberation Sans, sans-serif">
+	(blank), </font><font face="Liberation Mono, monospace">‘:’</font><font face="Liberation Sans, sans-serif">
+	(colon), </font><font face="Liberation Mono, monospace">'='</font><font face="Liberation Sans, sans-serif">
+	(equal sign</font><font face="Liberation Sans, sans-serif">), </font>
+	</p>
+	<p class="western"><font face="Liberation Sans, sans-serif">or </font><font face="Liberation Mono, monospace">“__”</font><font face="Liberation Sans, sans-serif">
+	</font><font face="Liberation Sans, sans-serif">(</font><font face="Liberation Sans, sans-serif">double
+	underscore),  it must be enclosed in </font><font face="Liberation Mono, monospace">“”</font><font face="Liberation Sans, sans-serif">
+	(quotation marks); backslash and quotation mark cannot be used in
+	strings.</font></p>
+	<li><p class="western"><font face="Liberation Sans, sans-serif"><b>#
+	 </b>begins a comment (all characters up to the end of the line are
+	ignored</font></p>
+</ul>
+<h1 class="western">VisNow file content</h1>
+<ol>
+	<li><p class="western">Header line identifying the type of the field
+		</p>
+	<li><p class="western">General field description line</p>
+	<li><p class="western">(in the case of a regular field with regular
+	geometry only): affine geometry section</p>
+	<li><p class="western">(optional) geometry axes and extents data</p>
+	<li><p class="western">node data components section</p>
+	<li><p class="western">(in the case of irregular fields): cell sets
+	description section 
+	</p>
+	<li><p class="western">data file description section(s)</p>
+</ol>
+<h1 class="western" style="page-break-before: always">Regular field
+.vnf file</h1>
+<h3 class="western">Header line (obligatory, literal)</h3>
+<p class="western"><tt class="western"><font color="#8d281e"><font size="2" style="font-size: 11pt"><b>#VisNow
+regular field</b></font></font></tt></p>
+<h3 class="western">General field description line 
+</h3>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in">
+			<ul><li><p class="western" style="margin-bottom: 0in; page-break-before: always">
+				<tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>[field</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+				name,] </font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>dim</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">ensions</font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+				</font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>dim0
+				</i></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">[</font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>dim1</i></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+				[</font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>dim2</i></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">]]
+				</font></font></font><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">[,</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>coord</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">inates]
+				[,</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>mask</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">]</font></font></font></tt></p>
+				<li><p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">[&lt;affine
+				field description | extents description&gt;]</font></font></font></tt></p>
+				<li><p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">dim0,dim1
+				and dim2 are field dimensions (integers)</font></font></p>
+				<li><p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>coord</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">inates
+				</font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">indicates
+				that 3D node coordinates will be read from a file </font></font></font>
+				</p>
+				<li><p class="western" style="margin-bottom: 0in"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">If
+				neither </font></font></font><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>coord</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">inates</font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+				nor the affine/rectangular description section is present, node
+				indices will be used as coordinates </font></font></font>
+				</p>
+				<li><p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>mask</b></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>
+				</b></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">indicates
+				that a boolean mask array will be read</span></font></font></font></p>
+			</ul>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<tt class="western"><font color="#8d281e"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>d</b></font></font></font></tt><tt class="western"><font color="#8d281e"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>im
+			65 101 25</b></font></font></font></tt><tt class="western"><font color="#8d281e"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>7</b></font></font></font></tt></p>
+			<p class="western"><br/>
+<br/>
+
+			</p>
+			<p class="western"><br/>
+<br/>
+
+			</p>
+			<p class="western"><br/>
+<br/>
+
+			</p>
+			<p class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>field
+			ct, dim 512 512 150, mask</b></font></font></font></p>
+			<p class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>dim
+			512 512 150, coords, mask</b></font></font></font></p>
+		</td>
+	</tr>
+</table>
+<h3 class="western"></h3>
+<h3 class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>Affine
+geometry section</b></font></font></font></h3>
+<h3 class="western"><font size="4" style="font-size: 14pt">(optional,
+when no explicit coordinates are read in)</font></h3>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			<font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>Affine
+			geometry description </b></font></font>
+			</h2>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>orig</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">in
+			</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>x0
+			x1 x2 </i></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">#coordinates
+			of the node with zero indices </font></font></font>
+			</p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>v0</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			</font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>x0
+			x1 x2</i></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			  # first </font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">unit
+			</font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">cell
+			vector</font></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">[</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>v1</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			</font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>x0
+			x1 x2</i></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal">]</span></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			# second </font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">unit
+			</font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">cell
+			vector</font></font></font></p>
+			<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">[</span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>v2</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">
+			</span></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">x0
+			x1 x2</span></i></font></font></font><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">]
+			</span></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">#
+			third </span></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">unit</span></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">
+			cell vector</span></font></font></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in">
+			<font size="2" style="font-size: 11pt"><b><font face="Liberation Mono, monospace">o</font><font face="Liberation Mono, monospace">rig
+			-32 -25 -128</font></b></font></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>v0
+			    1   0    0</b></font></font></font></tt></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>v1
+			    0   0.5  0</b></font></font></font></tt></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>v2
+			    0   0    </b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>1</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			</b></font></font></font></tt>
+			</p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><font face="Liberation Sans, sans-serif">Rectangular
+			grid filling a box</font> </font></font>
+			</p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">[-32:32]x[-25:25]x[-128:128]</font></font></font></tt></font></p>
+			<p class="western"><br/>
+
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			<font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>Affine
+			geometry alternate description</b></font></font></h2>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>orig</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">in
+			</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>x0
+			x1 x2 </i></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">#coordinates
+			of the node with zero indices </font></font></font>
+			</p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>r</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>0</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			</font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>x0
+			x1 x2</i></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			# first </font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">box</font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			vector</font></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">[</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">r</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>1</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			</font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>x0
+			x1 x2</i></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal">]</span></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			# </font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">box</font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+			vector</font></font></font></p>
+			<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">[</span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>r2</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">
+			</span></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">x0
+			x1 x2</span></i></font></font></font><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">]
+			</span></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">#
+			third </span></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">box</span></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">
+			vector</span></font></font></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in">
+			<font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>orig
+			-32 -25 -128</b></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>r</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>0
+			   </b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>64</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			  0    0</b></font></font></font></tt></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>r</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>1
+			    0  </b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>50</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			   0</b></font></font></font></tt></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>r2
+			    0   0  </b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>256</b></font></font></font></tt></p>
+			<p class="western" style="margin-bottom: 0in"><font size="2" style="font-size: 11pt"><font face="Liberation Sans, sans-serif">Rectangular
+			grid filling </font><font face="Liberation Sans, sans-serif">the
+			same</font><font face="Liberation Sans, sans-serif"> box</font><font face="Liberation Mono, monospace">
+			</font></font>
+			</p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">[-32:32]x[-25:25]x[-128:128]</font></font></font></tt></p>
+			<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">Note
+			that the </font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>v</b></font></font></font></tt><tt class="western"><font color="#000000"><sub><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>i</b></font></font></sub></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>
+			</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">and
+			</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>r</b></font></font></font></tt><tt class="western"><font color="#000000"><sub><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>i
+			</b></font></font></sub></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">vectors
+			differ by the factor </font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>(dim</b></font></font></font></tt><tt class="western"><font color="#000000"><sub><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>i
+			</b></font></font></sub></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>-
+			1)</b></font></font></font></tt></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			<font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>Affine
+			geometry alternate description</b></font></font></h2>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>x</b></font></font></font></tt><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt">
+			</font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><i>x_min
+			x_max</i></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt">
+			#data box x range</font></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt">[</font></font></font><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>y</b></font></font></font></tt><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt">
+			</font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><i>y_min
+			y_max</i></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-style: normal">]</span></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt">
+			#data box y range</font></font></font></p>
+			<p class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>[</b></font></font></font><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>z</b></font></font></font></tt><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">z_min
+			z_max</span></i></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>]
+			</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">#data
+			box z range </span></font></font></font>
+			</p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in">
+			<tt class="western"><font color="#000000"><font size="2" style="font-size: 11pt"><b>x
+			 -32  32</b></font></font></tt></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font size="2" style="font-size: 11pt"><b>y
+			 -</b></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>25
+			 25</b></font></font></font></tt></p>
+			<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><font size="2" style="font-size: 11pt"><b>z
+			-12</b></font></font></tt><tt class="western"><font color="#000000"><font size="2" style="font-size: 11pt"><b>8</b></font></font></tt><tt class="western"><font color="#000000"><font size="2" style="font-size: 11pt"><b>
+			12</b></font></font></tt><tt class="western"><font color="#000000"><font size="2" style="font-size: 11pt"><b>8</b></font></font></tt></p>
+			<p class="western" style="margin-bottom: 0in"><font size="2" style="font-size: 11pt"><font face="Liberation Sans, sans-serif">Rectangular
+			grid filling </font><font face="Liberation Sans, sans-serif">the
+			same</font><font face="Liberation Sans, sans-serif"> box</font><font face="Liberation Mono, monospace">
+			</font></font>
+			</p>
+			<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">[-32:32]x[-25:25]x[-128:128]</span></font></font></font></tt></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			<font size="3" style="font-size: 12pt"><font face="Liberation Sans, sans-serif"><b>Note:
+			if </b></font><font color="#000000"><font face="Liberation Sans, sans-serif"><b>neither</b></font></font><font face="Liberation Sans, sans-serif"><b>
+			explicit coordinates </b></font><font color="#000000"><font face="Liberation Sans, sans-serif"><b>nor</b></font></font><font face="Liberation Sans, sans-serif"><b>
+			affine description is provided, node indices are set as
+			coordinates</b></font></font></h2>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<font face="Liberation Sans, sans-serif">The field specified by
+			</font><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b><span style="background: transparent">d</span></b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b><span style="background: transparent">im
+			65 101 25</span></b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b><span style="background: transparent">7
+			</span></b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal"><span style="background: transparent">
+			</span></span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal"><span style="background: transparent">with
+			no geometry specified will fill the box [0:60]x[0:100]x[0:256]</span></span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b><span style="background: transparent">
+			</span></b></font></font></font></tt>
+			</p>
+		</td>
+	</tr>
+</table>
+<h3 class="western"></h3>
+<h3 class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>G</b></font></font></font>eometry
+axes and extents data</h3>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			<font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>Axes
+			names and units (optional)</b></font></font></h2>
+			<p class="western"><font size="2" style="font-size: 11pt"><font face="Liberation Sans, sans-serif"><b>axes
+			</b></font><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">name0
+			name1 name2 </span></i></font></font>
+			</p>
+			<p class="western"><font size="2" style="font-size: 11pt"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">(by
+			default, axes are named </span></span></font><font face="Liberation Sans, sans-serif"><i><b>x,
+			y, z</b></i></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">)</span></span></font></font></p>
+			<p class="western"><font size="2" style="font-size: 11pt"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>units:</b></span></font><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">
+			name unit [,name unit]…</span></i></font></font></p>
+			<p class="western"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><span style="font-weight: normal">name
+			can be axis name, </span></span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><b>geom</b></span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><b>|dist|len</b></span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><span style="font-weight: normal">
+			or </span></span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><b>time;
+			geom</b></span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><b>|dist|len</b></span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><b>
+			</b></span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><span style="font-weight: normal">
+			means that all coordinates will be labelled with the same unit</span></span></font></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<br/>
+<br/>
+
+			</p>
+			<p class="western"><font size="3" style="font-size: 12pt"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>a</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>xes
+			</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>r
+			phi psi</b></font></font></font></tt></font></p>
+			<p class="western"><font size="3" style="font-size: 12pt"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>units:
+			r km, phi deg,psi deg,time h</b></font></font></font></tt></font></p>
+			<p class="western"><font size="3" style="font-size: 12pt"><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>units:
+			dist km</b></font></font></font></tt></font></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			<font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>Preferred
+			extents (optional)</b></font></font></h2>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>preferred
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name0
+			min0 max0</span></i></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>preferred
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name1
+			min1 max1</span></i></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>preferred
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name2
+			min2 max2</span></i></font></font></p>
+			<p class="western" style="font-weight: normal"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">I</font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">f
+			omitted, real geometric extents of the field will be used.</font></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in">
+			<br/>
+
+			</p>
+			<p class="western" style="margin-bottom: 0in"><a name="__DdeLink__686_618373105"></a>
+			<font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>preferred
+			x  -40  40</b></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>preferred
+			</b></font><font size="2" style="font-size: 11pt"><b>y</b></font><font size="2" style="font-size: 11pt"><b>
+			 -25  25</b></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>preferred
+			</b></font><font size="2" style="font-size: 11pt"><b>z</b></font><font size="2" style="font-size: 11pt"><b>
+			-130 130</b></font></font></p>
+			<p class="western" style="font-weight: normal"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">Applied
+			to the geometry described above it will increase slightly the
+			virtual box normalizing the view of the field and providing
+			dimensions for the axes3d module.</font></font></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			<font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>P</b></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>hysical
+			e</b></font></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>xtents
+			(optional)</b></font></font></h2>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>physical
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name0
+			min0 max0</span></i></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>physical
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name1
+			min1 max1</span></i></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>physical
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name2
+			min2 max2</span></i></font></font></p>
+			<p class="western"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">If
+			omitted, </span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">preferred</span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">
+			extents of the field will be used </span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">(see
+			above)</span></font></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in">
+			<br/>
+
+			</p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">Applied
+			to the </span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">labels
+			in the </span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">axes3d
+			module. </span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">As
+			an example, a graph </span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">of
+			a function of two angle arguments with</span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">
+			the geometric dimensions [0:1]x[0:1]x[0:.5]</span></font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">can
+			be labelled as</font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font size="3" style="font-size: 12pt"><b><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt">a</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt">xes
+			</font></font></font></tt></b><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">phi
+			psi </span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">E</span></font></font></font></tt></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font size="3" style="font-size: 12pt"><b><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt">units:</font></font></font></tt></b><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">
+			</span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">phi
+			deg, psi deg, </span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">E
+			J</span></font></font></font></tt></font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><b>physical</b></span><b>
+			</b>phi 0 180</font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><b>physical</b></span><b>
+			</b>psi 0 360</font></font></p>
+			<p class="western" style="font-weight: normal"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><span style="font-style: normal"><b>physical</b></span><b>
+			</b>E  -5  40</font></font></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in; page-break-before: always">
+			<font face="Liberation Serif, serif"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>User
+			</b></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>e</b></font></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>xtents
+			(optional)</b></font></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><br/>
+
+			</p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>user
+			[extent]</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name0
+			min0 max0</span></i></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>user
+			[extent]</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name1
+			min1 max1</span></i></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>user
+			[extent</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>
+			</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><b>]</b></i></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">name2
+			min2 max2</span></i></font></font></p>
+			<p class="western"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">S</span></font></font><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">ets
+			both preferred and physical extents to the same value</span></font></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in">
+			<br/>
+
+			</p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>user</b></font></font><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			x  -40  40</b></font></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>user</b></font></font><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			</b></font></font><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>y</b></font></font><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			 -25  25</b></font></font></p>
+			<p class="western"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>user</b></font></font><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			</b></font></font><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>z</b></font></font><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>
+			-130 130</b></font></font></p>
+		</td>
+	</tr>
+</table>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<h3 class="western" style="page-break-before: always"><b>Data
+components description section</b></h3>
+<h4 class="western">Component description line</h4>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><b>comp</b></font></tt><tt class="western"><font color="#000000">onent
+</font></tt><font color="#000000"><i>name </i></font>
+</p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><b>bool</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">ean</span></font></tt><tt class="western"><font color="#000000"><b>|byte|short|int</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">eger</span></font></tt><tt class="western"><font color="#000000"><b>|float|real|double|string</b></font></tt><tt class="western"><font color="#000000"><b>|complex|object</b></font></tt><tt class="western"><font color="#000000">
+</font></tt>
+</p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000">[,
+</font></tt><tt class="western"><font color="#000000"><b>vec</b></font></tt><tt class="western"><font color="#000000"><b>t</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">or</span></font></tt><tt class="western"><font color="#000000"><b>|veclen|vlen</b></font></tt><tt class="western"><font color="#000000">
+</font></tt><tt class="western"><font color="#000000"><i>veclen</i></font></tt><tt class="western"><font color="#000000">,]|[,
+</font></tt><tt class="western"><font color="#000000"><b>arr</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">ay</span></font></tt><tt class="western"><font color="#000000">
+</font></tt><tt class="western"><font color="#000000"><i>d0 </i></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal">[</span></font></span></tt><tt class="western"><font color="#000000"><i>d1</i></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal">]</span></font></span></tt><tt class="western"><font color="#000000">[,
+</font></tt><tt class="western"><font color="#000000"><b>sym</b></font></tt><tt class="western"><font color="#000000">metric]]</font></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000">[,
+</font></tt><tt class="western"><font color="#000000"><b>unit</b></font></tt><tt class="western"><font color="#000000">
+</font></tt><font color="#000000"><i>unit</i></font><tt class="western"><font color="#000000">][,
+</font></tt><tt class="western"><font color="#000000"><b>min</b></font></tt><tt class="western"><font color="#000000">
+</font></tt><tt class="western"><font color="#000000"><i>min</i></font></tt><tt class="western"><font color="#000000">,
+</font></tt><tt class="western"><font color="#000000"><b>max</b></font></tt><tt class="western"><font color="#000000">
+</font></tt><tt class="western"><font color="#000000"><i>max</i></font></tt><tt class="western"><font color="#000000">]</font></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000">[,
+</font></tt><tt class="western"><font color="#000000"><b>phys_min</b></font></tt><tt class="western"><font color="#000000">
+</font></tt><tt class="western"><font color="#000000"><i>phys_</i></font></tt><tt class="western"><font color="#000000"><i>min</i></font></tt><tt class="western"><font color="#000000">,
+</font></tt><tt class="western"><font color="#000000"><b>phys_max</b></font></tt><tt class="western"><font color="#000000">
+</font></tt><tt class="western"><font color="#000000"><i>phys_</i></font></tt><tt class="western"><font color="#000000"><i>max</i></font></tt><tt class="western"><font color="#000000">]</font></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000">[,
+</font></tt><tt class="western"><font color="#000000"><b>user </b></font></tt><font color="#000000"><i>user
+data</i></font><font color="#000000">]</font></p>
+<p class="western" style="margin-bottom: 0in"><br/>
+
+</p>
+<ul>
+	<li><p class="western" style="margin-bottom: 0in">The name string
+	can not contain space, period or comma; 
+	</p>
+	<li><p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><b>byte</b></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">
+	</span></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">data
+	are interpreted as </span></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><b>unsigned</b></i></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+	bytes in the 0...255</span></font></font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">
+	range;</span></font></tt></p>
+	<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><span style="font-weight: normal">all
+	other numeric data types are signed;</span></font></tt><tt class="western"><font color="#000000"><b>float</b></font></tt><font color="#000000">
+	and </font><tt class="western"><font color="#000000"><b>real</b></font></tt><font color="#000000">
+	are synonyms; </font>
+	</p>
+	<li><p class="western" style="margin-bottom: 0in"><font color="#000000"><i>veclen</i></font><font color="#000000">
+	is the </font><font color="#000000"><font face="Liberation Sans, sans-serif">dimension</font></font><font color="#000000">
+	of </font><font color="#000000">vector </font><font color="#000000">data
+	at each node, default 1; </font>
+	</p>
+	<li><p class="western" style="margin-bottom: 0in"><font color="#000000">if
+	</font><code class="western"><font color="#000000"><b>arr</b></font></code><font color="#000000">
+	field is present, data at each node will be interpreted as a matrix
+	of given dimensions (veclen will be d0 * d1  or d*(d+1)/2 if
+	</font><tt class="western"><font color="#000000"><b>sym</b></font></tt><tt class="western"><font color="#000000">metric</font></tt><font color="#000000">
+	is present);</font></p>
+	<li><p class="western" style="margin-bottom: 0in"><font color="#000000">if
+	</font><tt class="western"><font color="#000000"><b>sym</b></font></tt><tt class="western"><font color="#000000">metric</font></tt><font color="#000000">
+	is present, data at each node will be interpreted as the upper
+	triangle of a symmetric d0xd0 matrix stored in row order </font>
+	</p>
+	<li><p class="western" style="margin-bottom: 0in"><i>unit</i> is a
+	string determining physical units units for this component, e.g.
+	m/sec, Mpa, etc.; it could be used for graph or colormap legends and
+	<font face="Liberation Sans, sans-serif">can be processed within the
+	component calculations</font></p>
+	<li><p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><i>min</i></font><font face="Liberation Sans, sans-serif">
+	and </font><font face="Liberation Sans, sans-serif"><i>max</i></font><font face="Liberation Sans, sans-serif">
+	</font><font face="Liberation Sans, sans-serif">can be used to
+	determine default values range used in colormapping, labeling etc.</font><font face="Liberation Sans, sans-serif">
+	</font>
+	</p>
+	<li><p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000"><i>phys_</i></font></tt><i>min</i>
+	and <tt class="western"><font color="#000000"><i>phys_</i></font></tt><i>max</i>
+	can be used <font face="Liberation Sans, sans-serif">when the data
+	range is mapped to another physical units or when the data wer
+	compressed e.g. to byte or short range</font></p>
+	<li><p class="western" style="margin-bottom: 0in"><font color="#000000"><i>user
+	data</i></font><font color="#000000"> is a sequence of
+	s</font><font color="#000000"><font face="Liberation Sans, sans-serif">emicolon</font></font><font color="#000000">-separated
+	strings that can be used as a comment or for any user defined
+	purposes</font></p>
+</ul>
+<h4 class="western">Examples:</h4>
+<p class="western"><tt class="western"><font color="#000000">component
+red byte</font></tt></p>
+<p class="western"><tt class="western"><font color="#000000">component
+velocity float, vector 3, unit m/sec</font></tt></p>
+<p class="western"><tt class="western"><font color="#000000">component
+pressure float, unit PSI</font></tt></p>
+<p class="western"><tt class="western"><font color="#000000">component
+temperature byte, unit C, min </font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace">0</font></font></tt><tt class="western"><font color="#000000">,
+max </font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace">255,
+phys_min -5, phys_max 20 </font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">#temperature
+in Celsius degrees (lossy) compressed to bytes</font></font></tt></p>
+<p class="western"><tt class="western"><font color="#000000">component
+temperature </font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace">float</font></font></tt><tt class="western"><font color="#000000">,
+unit C, min </font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace">268.16</font></font></tt><tt class="western"><font color="#000000">,
+max </font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace">293.16,
+phys_min -5, phys_max 20 </font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">#implicit
+conversion from degrees Kelvin to Celsius</font></font></tt></p>
+<p class="western"><tt class="western"><font color="#000000">comp
+Hessian double, arr 3, symmetric, user “symmetric matrix of the
+second derivative of pressure”</font></tt></p>
+<h1 class="western" style="page-break-before: always"><font face="Liberation Sans, sans-serif"><font size="5" style="font-size: 18pt"><b>Point</b></font></font>
+field .vnf file</h1>
+<h3 class="western">Header line (obligatory, literal)</h3>
+<p class="western"><tt class="western"><font color="#8d281e"><font size="2" style="font-size: 11pt"><b>#VisNow
+</b></font></font></tt><tt class="western"><font color="#8d281e"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>point</b></font></font></font></tt><tt class="western"><font color="#8d281e"><font size="2" style="font-size: 11pt"><b>
+field</b></font></font></tt></p>
+<h3 class="western"><tt class="western"><font color="#000000">General
+field description line </font></tt>
+</h3>
+<p class="western"><br/>
+<br/>
+
+</p>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in">
+			<ul><li><p class="western" style="margin-bottom: 0in; page-break-before: always">
+				<tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>[field</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>|name</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+				name,] </font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>nnodes</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>|nodes|el</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">ements</span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>
+				</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">n</span></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">n</span></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">odes</span></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">
+				[,</font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>mask</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt">]</font></font></font></tt></p>
+				<li><p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>nnodes</i>
+				is the number of nodes (points) in the field</font></font></p>
+				<li><p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>mask</b></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>
+				</b></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">indicates
+				that a boolean mask array will be read</span></font></font></font></p>
+			</ul>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<tt class="western"><font color="#8d281e"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>nnodes
+			1234567</b></font></font></font></tt></p>
+			<p class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>field
+			“</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>pt
+			cloud”</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>,
+			</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>nnodes
+			1000</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>,
+			mask</b></font></font></font></p>
+			<p class="western" style="font-weight: normal"><br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<h3 class="western"><a name="__DdeLink__993_3256449827"></a><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>G</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">eometry
+axes and extents data</font></font></tt></h3>
+<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">(optional)
+as in the regular field file</font></font></tt></p>
+<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>Data
+components description section</b></font></font></font></tt></p>
+<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-weight: normal">as
+in the regular field file</span></font></font></font></tt></p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<h1 class="western" style="page-break-before: always">Irregular field
+.vnf file</h1>
+<h3 class="western">Header line (obligatory, literal)</h3>
+<p class="western"><tt class="western"><font color="#8d281e"><font size="2" style="font-size: 11pt"><b>#VisNow
+</b></font></font></tt><tt class="western"><font color="#8d281e"><font size="2" style="font-size: 11pt"><b>ir</b></font></font></tt><tt class="western"><font color="#8d281e"><font size="2" style="font-size: 11pt"><b>regular
+field</b></font></font></tt></p>
+<h3 class="western">General field description line 
+</h3>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in">
+			<ul><li><p class="western" style="margin-bottom: 0in; page-break-before: always">
+				<tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>[field</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>|name</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>
+				name,] </b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>nnodes</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>|nodes|el</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">ements</span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>
+				</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">n</span></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">n</span></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i><span style="font-weight: normal">odes</span></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>
+				[,mask]</b></font></font></font></tt></p>
+				<li><p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><i>nnodes</i>
+				is the number of nodes (points) in the field</font></font></p>
+				<li><p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>mask</b></font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><b>
+				</b></font></font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="2" style="font-size: 11pt"><span style="font-weight: normal">indicates
+				that a boolean mask array will be read</span></font></font></font></p>
+			</ul>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<tt class="western"><font color="#8d281e"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>nnodes
+			1234567</b></font></font></font></tt></p>
+			<p class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>field
+			“</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>engine</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>”</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>,
+			</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>nnodes
+			10</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>00</b></font></font></font><font color="#000000"><font face="Liberation Mono, monospace"><font size="2" style="font-size: 11pt"><b>00</b></font></font></font></p>
+			<p class="western" style="font-weight: normal"><br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<h3 class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>G</b></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">eometry
+axes and extents data</font></font></tt></h3>
+<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">(optional)
+as in the regular field file</font></font></tt></p>
+<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>Data
+components description section</b></font></font></font></tt></p>
+<p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-weight: normal">as
+in the regular field file</span></font></font></font></tt></p>
+<h3 class="western">Cell sets description</h3>
+<p class="western">Since an irregular field can be built from more
+than one cell set, the following schem can be repeated:</p>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in">
+			<ul><li><p><font face="Liberation Sans, sans-serif"><b>CellSet</b></font><font face="Liberation Sans, sans-serif">
+				</font><font face="Liberation Sans, sans-serif"><i>name</i></font><font face="Liberation Sans, sans-serif">[,
+				</font><font face="Liberation Sans, sans-serif"><b>nData</b></font><font face="Liberation Sans, sans-serif">
+				</font><font face="Liberation Sans, sans-serif"><i>ndata</i></font><font face="Liberation Sans, sans-serif">]</font></p>
+				<li><p><i><font face="Liberation Sans, sans-serif">name </font></i><font face="Liberation Sans, sans-serif"><span style="font-style: normal">is
+				any valid name not used before (as axes name or component name)</span></font></p>
+				<li><p><i><font face="Liberation Sans, sans-serif">ndata </font></i><font face="Liberation Sans, sans-serif"><span style="font-style: normal">is
+				the number of cell data items in this cell set </span></font>
+				</p>
+				<li><p><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>note:
+				</b></span></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">cell
+				data are indirectly addressed (there are data indices arrays
+				present at each cell array, thus ndata can be smaller than the
+				number of cells in the cell set</span></span></font></p>
+			</ul>
+			<p><br/>
+
+			</p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Mono, monospace"><b>CellSet
+			3d_cells, nData 100</b></font></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in">
+			<ul><li><p><font face="Liberation Sans, sans-serif"><b>p</b></font><font face="Liberation Sans, sans-serif"><b>oint</b></font><font face="Liberation Sans, sans-serif">s|</font><font face="Liberation Sans, sans-serif"><b>pt</b></font><font face="Liberation Sans, sans-serif">
+				</font><font face="Liberation Sans, sans-serif"><i>nPoints</i></font></p>
+				<li><p><font face="Liberation Sans, sans-serif"><b>lin</b><span style="font-weight: normal">e</span>s|<b>seg</b><span style="font-weight: normal">ment</span>s
+				<i>nLines</i><i>   </i>         </font>
+				</p>
+				<li><p><font face="Liberation Sans, sans-serif"><b>tri</b>angles
+				<i>nTriangles</i></font></p>
+				<li><p><font face="Liberation Sans, sans-serif"><b>quad</b>rangles
+				<i>nQuadrangles</i>   </font>
+				</p>
+				<li><p><font face="Liberation Sans, sans-serif"><b>tetra</b></font><font face="Liberation Sans, sans-serif">hedron</font><font face="Liberation Sans, sans-serif">|</font><font face="Liberation Sans, sans-serif"><b>tetrahedra</b></font><font face="Liberation Sans, sans-serif">
+				 </font><font face="Liberation Sans, sans-serif"><i>nTetrahedra</i></font></p>
+				<li><p><font face="Liberation Sans, sans-serif"><b>pyr</b></font><font face="Liberation Sans, sans-serif">amid</font><font face="Liberation Sans, sans-serif">s</font><font face="Liberation Sans, sans-serif"><i>
+				nPyramids</i></font></p>
+				<li><p><font face="Liberation Sans, sans-serif"><b>prism</b>s  
+				<i>nPrisms</i></font></p>
+				<li><p><font face="Liberation Sans, sans-serif"><b>hex</b>ahedron|<b>hexahedra</b>
+				 <i>nHex</i></font></p>
+				<li><p><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>note:
+				</b></span></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">if
+				there are no cells of </span></span></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">a</span></span></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">
+				given type the corresponding line should be omitted</span></span></font></p>
+			</ul>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Mono, monospace"><b>tetrahedra
+			1200</b></font></p>
+			<p><font face="Liberation Mono, monospace"><b>prisms 600</b></font></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in">
+			<ul><li><p><font face="Liberation Sans, sans-serif">(optional) a
+				sequence of cell components descriptions (as explained in the
+				regular field file description)</font></p>
+			</ul>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Mono, monospace"><b>cmp
+			p float</b></font></p>
+			<p><font face="Liberation Mono, monospace"><b>cmp v float, veclen
+			3</b></font></p>
+			<p><br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western"><br/>
+<br/>
+
+</p>
+<h3 class="western" style="page-break-before: always">File
+description section</h3>
+<p class="western">VisNow can read both ASCII/UTF-8 and binary files.</p>
+<p class="western">The first line of a file description contains
+overall description of the file.</p>
+<p class="western">For the reading purpose the files are divided into
+sections, each section defined either as a <b>skip section</b> <span style="font-weight: normal">or
+a</span><b> data section </b><span style="font-weight: normal">containing
+a contiguous block of field data.</span></p>
+<p class="western">The following lines contain the information about
+subsequent file sections (parsing rules and the list of data
+contained in the file section).</p>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 14pt"><b>ASCII
+			file description line:</b></font></font></p>
+			<p><br/>
+
+			</p>
+			<p class="western" style="font-variant: normal; font-style: normal">
+			<font size="3" style="font-size: 13pt"><b>ASCII column file:</b></font></p>
+			<p class="western"><tt class="western"><font color="#000000"><b>file</b></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif">
+			</font></font><font color="#000000"><font face="Liberation Sans, sans-serif"><i>name</i></font></font><tt class="western"><font color="#000000">
+			</font></tt><tt class="western"><font color="#000000"><b>a</b></font></tt><tt class="western"><font color="#000000">scii
+			</font></tt><tt class="western"><font color="#000000"><b>col</b></font></tt><tt class="western"><font color="#000000">umn
+			</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">[,</span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><b>sep</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">arator</span></font></font></span></tt><tt class="western"><font color="#000000">
+			</font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">separator_string</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">]</span></span></font></font></span></tt><tt class="western"><font color="#000000">[,</font></tt><tt class="western"><font color="#000000"><b>dec</b></font></tt><tt class="western"><font color="#000000">imal
+			</font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><i>decimal
+			separator</i></font></font><tt class="western"><font color="#000000">]</font></tt></p>
+			<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>ASCII
+			</b></span></font></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>continuous</b></span></font></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>
+			file:</b></span></font></font></font></span></tt></p>
+			<p class="western"><tt class="western"><font color="#000000"><b>file</b></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif">
+			</font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i>name</i></font></font></tt><tt class="western"><font color="#000000">
+			</font></tt><tt class="western"><font color="#000000"><b>a</b></font></tt><tt class="western"><font color="#000000">scii
+			</font></tt><tt class="western"><font color="#000000"><b>c</b></font></tt><tt class="western"><font color="#000000"><b>o</b></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><b>n</b></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-weight: normal">t</span></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace">inuous</font></font></tt><tt class="western"><font color="#000000">
+			</font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">[,</span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><b>sep</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">arator</span></font></font></span></tt><tt class="western"><font color="#000000">
+			</font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">separator_string</span></i></font></font></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">]</span></span></font></font></span></tt><tt class="western"><font color="#000000">[,</font></tt><tt class="western"><font color="#000000"><b>dec</b></font></tt><tt class="western"><font color="#000000">imal
+			</font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><i>decimal
+			separator</i></font></font></tt><tt class="western"><font color="#000000">]</font></tt></p>
+			<ul>
+				<li><p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><i><b>name
+				</b></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><span style="font-weight: normal">is
+				the file path relative to the .vnf file directory</span></span></font></font></font></tt></p>
+				<li><p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><i><b>separator_string
+				</b></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><i><b>i</b></i></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><span style="font-weight: normal">s
+				a regular expression </span></span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><span style="font-weight: normal">used
+				to detect field separators (by default fields are separated by a
+				non-empty sequence of blanks (spaces and/or tabs) with optional
+				comma character ‘,’)</span></span></font></font></font></tt></p>
+				<li><p class="western"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><span style="font-weight: normal">VisMow
+				uses US locale, in the case of specific decimal separator e.g.
+				comma, it must not occur in field separators and must be
+				specified e.g. as </span></span></font></font></font></tt><tt class="western"><font color="#000000"><font face="Liberation Mono, monospace"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><b>dec
+				,</b></span></font></font></font></tt></p>
+			</ul>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<br/>
+<br/>
+
+			</p>
+			<p class="western"><br/>
+<br/>
+
+			</p>
+			<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>file
+			../data/test.txt </b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>ascii
+			</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>col</b></span></font></span></tt></p>
+			<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">Typical
+			description of an ASCII file in tabular format</span></span></font></font></span></tt></p>
+			<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>file
+			</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><b>dta</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>.txt
+			</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>a
+			</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>col,
+			</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>sep
+			;</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>
+			</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>dec
+			,</b></span></font></span></tt></p>
+			<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">An
+			ASCII file written in German/Polish locale</span></span></font></font></span></tt></p>
+			<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>file
+			dta.txt ascii cont</b></span></font></span></tt></p>
+			<p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">For
+			example, a 2D file written a row a line</span></span></font></font></span></tt></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h3 class="western">
+			<font size="4" style="font-size: 14pt">Binary file description
+			line:</font></h3>
+			<p class="western"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 14pt"><b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt">file</font></font></font></tt><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt">
+			</font></font></font></b><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><i><span style="font-weight: normal">name</span></i></font></font></font><b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt">
+			b</font></font></font></tt></b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-weight: normal">inary</span></font></font></font></tt><b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt">
+			[l</font></font></font></tt></b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-weight: normal">ittle|</span></font></font></font></tt><b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt">b</font></font></font></tt></b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-weight: normal">ig</span></font></font></font></tt><b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt">]</font></font></font></tt></b></font></font></p>
+			<ul>
+				<li><p class="western"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 14pt"><b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><i>name
+				</i></font></font></font></tt></b><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><span style="font-weight: normal">is
+				the file path relative to the .vnf file directory</span></span></font></font></font></tt></font></font></p>
+				<li><p class="western"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 14pt"><tt class="western"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-style: normal"><span style="font-weight: normal">big/little
+				is the file endiannes (default is big endian)</span></span></font></font></font></tt></font></font></p>
+			</ul>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Mono, monospace"><b>File
+			data/data5.</b></font><font face="Liberation Mono, monospace"><b>dta</b></font><font face="Liberation Mono, monospace"><b>
+			bin l</b></font></p>
+			<p style="font-weight: normal"><font face="Liberation Sans, sans-serif">binary
+			data from an Intel system</font></p>
+		</td>
+	</tr>
+</table>
+<p class="western"><br/>
+<br/>
+
+</p>
+<h2 class="western" style="page-break-before: always">File content
+description</h2>
+<p class="western" style="margin-bottom: 0in">VisNow reads files
+dividing them into <b>sections</b><span style="font-weight: normal">.
+A section can be interpreted either as irrelevant </span><b>skip
+section </b><span style="font-weight: normal">or as </span><b>data
+section</b><span style="font-weight: normal"> </span><span style="font-weight: normal">or
+</span><span style="font-weight: normal"> </span><b>timestep section
+</b><span style="font-weight: normal">containing data.</span></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal">Since
+detailed form of a data file description depends on the file type
+(ASCI column/continuous and binary) the cooresponding form of file
+content specifications will be described separately.</p>
+<h3 class="western">ASCII file content description 
+</h3>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h3 class="western">
+			Skip section line 
+			</h3>
+			<p><font face="Liberation Mono, monospace"><font size="3" style="font-size: 12pt"><b>skip
+			</b><span style="font-weight: normal">n</span></font></font></p>
+			<p style="font-weight: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt">skip
+			n lines from the current position</font></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><br/>
+
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Sans, sans-serif"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>skip
+			to</b></span></font></span></tt><tt class="western"><font color="#000000">
+			</font></tt><tt class="western"><font color="#000000"><i><span style="font-weight: normal">regexp</span></i></font></tt></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><b>skip
+			including</b></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">
+			</font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><i><span style="font-weight: normal">regexp</span></i></font></span></tt></font></p>
+			<ul>
+				<li><p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">skip
+				to</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">
+				</font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">regexp</span></i></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">
+				</font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">skip</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">s</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">
+				all the data until a line matching the regular expression </span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">regex</span></i></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">p</span></i></font></font></span></tt></p>
+				<li><p class="western"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">skip
+				including </span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><i><span style="font-weight: normal">regexp</span></i></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">
+				</font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">skip</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">s</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">
+				all the data up to and including the first line matching the
+				regular expression </span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">regexp</span></i></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">.</span></span></font></font></span></tt></p>
+			</ul>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p style="font-weight: normal">
+			<font face="Liberation Sans, sans-serif">Suppose the beginning of
+			the file looks like:</font></p>
+			<p style="font-weight: normal"><br/>
+
+			</p>
+			<p style="font-weight: normal"><font face="Liberation Mono, monospace">table
+			title</font></p>
+			<p style="font-weight: normal"><font face="Liberation Mono, monospace">node
+			coordinates     value</font></p>
+			<p style="font-weight: normal"><font face="Liberation Mono, monospace">1
+			   1.25 3.75 2.5   .432</font></p>
+			<p style="font-weight: normal">………………</p>
+			<p><font face="Liberation Mono, monospace"><b>skip to 1</b></font></p>
+			<p style="font-style: normal; font-weight: normal"><font face="Liberation Sans, sans-serif">and
+			</font>
+			</p>
+			<p><font face="Liberation Mono, monospace"><b>skip including node</b></font></p>
+			<p style="font-weight: normal"><font face="Liberation Sans, sans-serif">will
+			both cause to start reading data from the line</font></p>
+			<p style="font-weight: normal"><font face="Liberation Mono, monospace">1
+			   1.25 3.75 2.5   .432</font></p>
+		</td>
+	</tr>
+</table>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western" style="page-break-before: always"><br/>
+<br/>
+
+</p>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h3 class="western">
+			<font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>Data</b></font></font></font><font face="Liberation Sans, sans-serif">
+			section </font><font face="Liberation Sans, sans-serif">line </font>
+			</h3>
+			<p class="western" style="font-variant: normal; font-style: normal">
+			<font face="Liberation Mono, monospace"><font size="3" style="font-size: 13pt"><b>ASCII
+			column file:</b></font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal"><a name="__DdeLink__2693_2643206706"></a>
+			<font size="3" style="font-size: 13pt"><font face="Liberation Mono, monospace">[</font><font face="Liberation Sans, sans-serif"><i>tile
+			description</i></font><font face="Liberation Mono, monospace"><i>,</i></font><font face="Liberation Mono, monospace">]</font><font face="Liberation Mono, monospace">item[</font><font face="Liberation Mono, monospace">,
+			</font><font face="Liberation Sans, sans-serif"><i>item</i></font><font face="Liberation Mono, monospace">…</font><font face="Liberation Mono, monospace">]</font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal">
+			<font size="3" style="font-size: 13pt"><font face="Liberation Mono, monospace">T</font><font face="Liberation Mono, monospace">he
+			</font><font face="Liberation Sans, sans-serif"><i>tile
+			description</i></font><font face="Liberation Sans, sans-serif">
+			</font><font face="Liberation Sans, sans-serif">will be discussed
+			separately.</font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal">
+			<font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt">Each
+			<i>item </i>can be </font></font>
+			</p>
+			<ul>
+				<li><p class="western" style="margin-bottom: 0in"><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">empty:</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">
+				skip </span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">one
+				</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">input
+				item</span></span></font></font></span></p>
+				<li><p class="western" style="margin-bottom: 0in"><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>&gt;</b></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><i><span style="font-weight: normal">n
+				</span></i></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">skip</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><i><span style="font-weight: normal">
+				n </span></i></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">input
+				items</span></span></font></font></span></p>
+				<li><p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal">
+				<font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt">a
+				name of a data item (a component or <font face="Liberation Mono, monospace"><b>coords</b></font>
+				or<font face="Liberation Mono, monospace"><b> mask</b></font><font face="Liberation Mono, monospace">)
+				</font>optionally followed by<font face="Liberation Mono, monospace">
+				</font><font face="Liberation Mono, monospace"><b>.</b></font><font face="Liberation Mono, monospace"><i><b>k</b></i></font></font></font></p>
+				<li><p class="western" style="margin-bottom: 0in; font-variant: normal; font-weight: normal">
+				<font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><i><font face="Liberation Mono, monospace"><b>data.k
+				</b></font></i><span style="font-style: normal">denotes k-th
+				component/coordinate of a vector component </span><i><b>data </b></i><span style="font-style: normal">(the
+				</span><span style="font-style: normal"><b>coords</b></span><span style="font-style: normal">
+				data are vectors of length 3.</span></font></font></p>
+			</ul>
+			<p class="western" style="font-variant: normal; font-weight: normal">
+			<br/>
+
+			</p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">Suppose
+			</span><span style="font-weight: normal">the </span><i><span style="font-weight: normal">.vnf</span></i><span style="font-style: normal"><span style="font-weight: normal">
+			file contains the data description section </span></span></font>
+			</p>
+			<p style="font-style: normal; font-weight: normal"><font face="Liberation Mono, monospace">component
+			val1 float, vector 2</font></p>
+			<p style="font-style: normal; font-weight: normal"><font face="Liberation Mono, monospace">component
+			val2 float</font></p>
+			<p style="font-style: normal; font-weight: normal"><br/>
+
+			</p>
+			<p style="font-weight: normal"><font face="Liberation Sans, sans-serif">and
+			the beginning of the data file <i><b>dat.txt</b></i> looks like:</font></p>
+			<p style="font-weight: normal"><font face="Liberation Mono, monospace">table
+			title</font></p>
+			<p><font face="Liberation Mono, monospace"><span style="font-weight: normal">node
+			coordinates   val</span></font><font face="Liberation Mono, monospace"><span style="font-weight: normal">1
+			   val2</span></font></p>
+			<p style="font-weight: normal"><font face="Liberation Mono, monospace">1
+			   1.25 3.75 2.5 1.5 2.7 .432 </font>
+			</p>
+			<p style="font-weight: normal">………………</p>
+			<p><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">The
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">data</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			section </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">line</span></font></p>
+			<p><font face="Liberation Mono, monospace"><b>, coords, val1, val2
+			</b></font>
+			</p>
+			<p><font face="Liberation Mono, monospace"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">will
+			skip the first item in each line </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">and
+			then</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			read in x,y,z coordinates, val1 2-vector and val2 scalar </span></font></font>
+			</p>
+			<p><font face="Liberation Mono, monospace"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">The
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">data</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			section </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">line</span></font></font></p>
+			<p><font face="Liberation Mono, monospace"><b>, coords,</b></font><font face="Liberation Mono, monospace"><b>&gt;2</b></font><font face="Liberation Mono, monospace"><b>,val2
+			</b></font>
+			</p>
+			<p><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">will
+			skip the first item in each line </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">and
+			then</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			read in x,y,z coordinates, </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">skip
+			2 numbers</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			and </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">read
+			in the </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">val2
+			scalar </span></font>
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="font-variant: normal; font-style: normal">
+			<font face="Liberation Mono, monospace"><font size="3" style="font-size: 13pt"><b>ASCII
+			continuous file:</b></font></font></p>
+			<p class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal"><b>[</b></span></font><font face="Liberation Mono, monospace"><span style="font-style: normal"><b>stride</b></span></font><font face="Liberation Mono, monospace"><span style="font-style: normal">
+			</span></font><font face="Liberation Mono, monospace"><i>n</i></font><font face="Liberation Mono, monospace"><span style="font-style: normal">,</span></font><font face="Liberation Mono, monospace"><span style="font-style: normal">]</span></font><span style="font-variant: normal"><font face="Liberation Mono, monospace"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">[</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><i><span style="font-weight: normal">tile
+			description</span></i></font></font></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><font size="3" style="font-size: 13pt"><i><span style="font-weight: normal">,</span></i></font></font></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">]</span></span></font></font></span><font face="Liberation Mono, monospace"><span style="font-style: normal">item</span></font><font face="Liberation Mono, monospace">[</font><font face="Liberation Mono, monospace">,
+			</font><font face="Liberation Mono, monospace"><i>item</i></font><font face="Liberation Mono, monospace">…</font><font face="Liberation Mono, monospace">]</font></p>
+			<p class="western" style="font-style: normal"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">The
+			number n following the </span><b>stride </b><span style="font-weight: normal">keyword
+			is the number of data items in a single data record read in for
+			each node or cell. </span><span style="font-weight: normal">If
+			</span><b>stride</b><span style="font-weight: normal"> is omitted,
+			the summary number of data input items (the sum of the vector
+			lengths of all data elements plus the number of skipped elements)
+			will be used as the data record length.</span></font></p>
+			<p class="western" style="font-style: normal; font-weight: normal">
+			<font face="Liberation Sans, sans-serif">All remaining items are
+			interpreted as in the case of an ASCII column file section line
+			described above</font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p style="margin-bottom: 0.04in">
+			<font face="Liberation Sans, sans-serif"><span style="font-weight: normal">Suppose
+			</span><span style="font-weight: normal">the </span><i><span style="font-weight: normal">.vnf</span></i><span style="font-style: normal"><span style="font-weight: normal">
+			file contains the data description section </span></span></font>
+			</p>
+			<p style="margin-bottom: 0.04in; font-weight: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal">component
+			val1 float, vector </span><span style="font-style: normal">2</span><span style="font-style: normal">
+			</span></font>
+			</p>
+			<p style="margin-bottom: 0.04in; font-style: normal; font-weight: normal">
+			<font face="Liberation Mono, monospace">component val2 float</font></p>
+			<p style="margin-bottom: 0.04in"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">and
+			</span><span style="font-weight: normal">the beginning of the </span><span style="font-weight: normal">data
+			</span><span style="font-weight: normal">file </span><i><b>dat.txt</b></i><span style="font-weight: normal">
+			</span><span style="font-weight: normal">looks like:</span></font></p>
+			<p style="margin-bottom: 0.04in"><font face="Liberation Sans, sans-serif">1.0
+			1.0 1.41 1.0 2.0 2.24 1.0 3.0 3.16</font></p>
+			<p style="margin-bottom: 0.04in"><font face="Liberation Sans, sans-serif">2.0
+			1.0 2.24 2.0 2.0 2.83 2.0 3.0 3.61</font></p>
+			<p style="margin-bottom: 0.04in"><font face="Liberation Sans, sans-serif">3.0
+			1.0 3.16 3.0 2.0 3.61 3.0 3.0 4.24</font></p>
+			<p style="margin-bottom: 0.04in; font-weight: normal"><font face="Liberation Sans, sans-serif">The
+			file description section</font></p>
+			<p style="margin-bottom: 0.04in"><font face="Liberation Mono, monospace"><b>file
+			dat.txt ascii cont </b></font>
+			</p>
+			<p style="margin-bottom: 0.04in"><font face="Liberation Mono, monospace"><b>stride
+			3</b></font><font face="Liberation Mono, monospace"><b>, val1,
+			val2 </b></font>
+			</p>
+			<p style="margin-bottom: 0.04in; font-weight: normal"><font face="Liberation Sans, sans-serif">will
+			read the data in portions of three items interpreting first two
+			numbers as elements of the val1 vector and the third one as the
+			val2 value at the subsequent nodes</font></p>
+			<p style="font-weight: normal"><br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<p class="western" style="margin-bottom: 0in">Note: In the case of
+irregular field cell set data the <i><b>data</b></i><span style="font-style: normal"><span style="font-weight: normal">
+string has the form</span></span></p>
+<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><i><b>name</b></i><span style="font-style: normal"><b>:</span><i>type</i><span style="font-style: normal">:</span><i>table
+</i></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">where
+</span></span></font><i><b>name</b></i><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">
+is the cell set name, type is cell type (</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">point</span></font></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">...</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">hex</span></font></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">ahedra)
+and </span></span></font><i><b>table</b></i><span style="font-style: normal"><span style="font-weight: normal">
+</span></span><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">is
+</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">nodes|orient</span></font></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">ation</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">|ind</span></font></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">ices
+e.g.</span></span></font></font></p>
+<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">c</span></font><span style="font-style: normal">ell_set_1:tetra:nodes</span></b></font></p>
+<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">or
+</span></span></font><i><b>name</b></i><span style="font-style: normal"><b>:</span><i>component,</i></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">where
+</span></span></font><i><b>name</b></i><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">
+is the cell set name and </span></span></font><i><b>component </b></i><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">is
+the cell set data component name, </span></span></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">e.g.
+</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">c</span></font><span style="font-style: normal">ell_set_1:</span><span style="font-style: normal">density</span></b></font></p>
+<h3 class="western" style="page-break-before: always"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>Binary</b></font></font></font>
+file content description 
+</h3>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h3 class="western">
+			Skip section line 
+			</h3>
+			<p><font face="Liberation Mono, monospace"><font size="3" style="font-size: 12pt"><b>skip
+			</b><span style="font-weight: normal">n</span></font></font></p>
+			<p><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-weight: normal">skip
+			n </span></font></font><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-weight: normal">bytes</span></font></font><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 12pt"><span style="font-weight: normal">
+			from the current position</span></font></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<p class="western"><br/>
+<br/>
+
+</p>
+<table width="642" cellpadding="4" cellspacing="0">
+	<col width="313"/>
+
+	<col width="313"/>
+
+	<tr valign="top">
+		<td width="313" style="border: none; padding: 0in"><h3 class="western">
+			<font color="#000000"><font face="Liberation Sans, sans-serif"><font size="4" style="font-size: 16pt"><b>Data</b></font></font></font><font face="Liberation Sans, sans-serif">
+			section </font><font face="Liberation Sans, sans-serif">line </font>
+			</h3>
+			<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal"><a name="__DdeLink__2693_26432067061"></a>
+			<font size="3" style="font-size: 13pt"><font face="Liberation Mono, monospace"><b>[</b></font><font face="Liberation Mono, monospace"><b>stride</b></font><font face="Liberation Mono, monospace">
+			</font><font face="Liberation Mono, monospace"><i>n</i></font><font face="Liberation Mono, monospace">,</font><font face="Liberation Mono, monospace">]</font><font face="Liberation Mono, monospace">[</font><font face="Liberation Sans, sans-serif"><i>tile
+			</i></font><font face="Liberation Sans, sans-serif"><i>description,</i></font><font face="Liberation Sans, sans-serif">
+			]</font><font face="Liberation Sans, sans-serif"> </font><font face="Liberation Mono, monospace">
+			</font><font face="Liberation Mono, monospace">item[</font><font face="Liberation Mono, monospace">,
+			</font><font face="Liberation Sans, sans-serif"><i>item</i></font><font face="Liberation Mono, monospace">…</font><font face="Liberation Mono, monospace">]</font></font></p>
+			<p class="western" style="margin-bottom: 0in"><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">T</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">he
+			number n following the </span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>stride
+			</b></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">keyword
+			is the number of </span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">bytes</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">
+			in a single data record read in for each node or cell. </span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">If
+			</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>stride</b></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">
+			is omitted, the summary </span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">length</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">
+			of data input items plus the number of skipped </span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">bytes</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">
+			will be used as the data record length.</span></span></font></font></span></p>
+			<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal">
+			<font size="3" style="font-size: 13pt"><font face="Liberation Mono, monospace">T</font><font face="Liberation Mono, monospace">he
+			</font><font face="Liberation Sans, sans-serif"><i>tile
+			description</i></font><font face="Liberation Sans, sans-serif">
+			</font><font face="Liberation Sans, sans-serif">will be discussed
+			separately.</font></font></p>
+			<p class="western" style="margin-bottom: 0in"><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">Each
+			</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><i><span style="font-weight: normal">item
+			</span></i></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">can
+			be </span></span></font></font></span>
+			</p>
+			<ul>
+				<li><p class="western" style="margin-bottom: 0in"><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>&gt;</b></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><i><span style="font-weight: normal">n
+				</span></i></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">skip</span></span></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><i><span style="font-weight: normal">
+				n </span></i></font></font></span><span style="font-variant: normal"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><span style="font-weight: normal">bytes</span></span></font></font></span></p>
+				<li><p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal">
+				<font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt">a
+				name of a data item (a component or <font face="Liberation Mono, monospace"><b>coords</b></font>
+				or<font face="Liberation Mono, monospace"><b> mask</b></font><font face="Liberation Mono, monospace">)
+				</font>optionally followed by<font face="Liberation Mono, monospace">
+				</font><font face="Liberation Mono, monospace"><b>.</b></font><font face="Liberation Mono, monospace"><i><b>k</b></i></font></font></font></p>
+				<li><p class="western" style="margin-bottom: 0in; font-variant: normal; font-weight: normal">
+				<font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><i><font face="Liberation Mono, monospace"><b>data.k
+				</b></font></i><span style="font-style: normal">denotes k-th
+				component/coordinate of a vector component </span><i><b>data </b></i><span style="font-style: normal">(the
+				</span><span style="font-style: normal"><b>coords</b></span><span style="font-style: normal">
+				data are vectors of length 3.</span></font></font></p>
+			</ul>
+			<p class="western" style="font-variant: normal; font-weight: normal">
+			<br/>
+
+			</p>
+		</td>
+		<td width="313" style="border: none; padding: 0in"><p><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">Suppose
+			</span><span style="font-weight: normal">the </span><i><span style="font-weight: normal">.vnf</span></i><span style="font-style: normal"><span style="font-weight: normal">
+			file contains the data description section </span></span></font>
+			</p>
+			<p style="font-style: normal; font-weight: normal"><font face="Liberation Mono, monospace">component
+			val1 float, vector 2</font></p>
+			<p style="font-style: normal; font-weight: normal"><font face="Liberation Mono, monospace">component
+			val2 float</font></p>
+			<p style="font-style: normal; font-weight: normal"><br/>
+
+			</p>
+			<p><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">and
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">the
+			beginning of the </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">binary
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">data
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">file
+			</span></font><font face="Liberation Sans, sans-serif"><i><b>input.dat</b></i></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">looks
+			like:</span></font></p>
+			<p><font face="Liberation Mono, monospace"><span style="font-weight: normal">5</span></font><font face="Liberation Mono, monospace"><span style="font-weight: normal">0
+			header bytes</span></font></p>
+			<p style="font-weight: normal"><font face="Liberation Mono, monospace">1
+			1.25 3.75 2.5 1.5 2.7 .432 (<font face="Liberation Sans, sans-serif">ints
+			and floats</font>)</font></p>
+			<p style="font-weight: normal">………………</p>
+			<p><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">t</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">he
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">data</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			section </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">line</span></font></p>
+			<p><font face="Liberation Mono, monospace"><b>&gt;4, coords, val1,
+			val2 </b></font>
+			</p>
+			<p style="font-weight: normal"><font face="Liberation Mono, monospace"><font face="Liberation Sans, sans-serif">will
+			skip the first </font><font face="Liberation Sans, sans-serif">four
+			bytes (int)</font><font face="Liberation Sans, sans-serif"> </font><font face="Liberation Sans, sans-serif">and
+			then</font><font face="Liberation Sans, sans-serif"> read in x,y,z
+			coordinates, val1 2-vector and val2 scalar </font><font face="Liberation Sans, sans-serif">in
+			each record</font></font></p>
+			<p style="font-weight: normal"><br/>
+
+			</p>
+			<p style="font-weight: normal"><font face="Liberation Sans, sans-serif">For
+			a binary file starting with </font>
+			</p>
+			<p style="font-weight: normal"><br/>
+
+			</p>
+			<p><font face="Liberation Mono, monospace"><span style="font-weight: normal">1
+			1.25 3.75 2.5 </span><span style="font-weight: normal">1.5 2.7
+			</span><span style="font-weight: normal">.432 </span><span style="font-weight: normal">12.3
+			2</span><span style="font-weight: normal"> 1</span><span style="font-weight: normal">2.5</span><span style="font-weight: normal">5
+			7.5 2.5 </span><span style="font-weight: normal">1.5 2.7 </span><span style="font-weight: normal">.</span><span style="font-weight: normal">123</span><span style="font-weight: normal">
+			</span><span style="font-weight: normal">4.56 </span></font>
+			</p>
+			<p style="font-weight: normal"><br/>
+
+			</p>
+			<p><font face="Liberation Mono, monospace"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">t</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">he
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">data</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			section </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">line</span></font></font></p>
+			<p><font face="Liberation Mono, monospace"><b>stride 32, &gt;4</b></font><font face="Liberation Mono, monospace"><b>,
+			coords,</b></font><font face="Liberation Mono, monospace"><b>&gt;</b></font><font face="Liberation Mono, monospace"><b>8</b></font><font face="Liberation Mono, monospace"><b>,val2
+			</b></font>
+			</p>
+			<p><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">will
+			skip the first </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">4-byte
+			int</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			in each </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">32-byte
+			record,</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			then</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			read in x,y,z coordinates, </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">skip
+			2 </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">4-byte
+			numbers,</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">read
+			in the </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">val2
+			scalar </span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">and
+			skip 32 remaining bytes</span></font></p>
+		</td>
+	</tr>
+</table>
+<p class="western" style="margin-bottom: 0in">Note: In the case of
+irregular field cell set data the <i><b>data</b></i><span style="font-style: normal"><span style="font-weight: normal">
+string has the form</span></span></p>
+<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><i><b>name</b></i><span style="font-style: normal"><b>:</span><i>type</i><span style="font-style: normal">:</span><i>table
+</i></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">where
+</span></span></font><i><b>name</b></i><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">
+is the cell set name, type is cell type (</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">point</span></font></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">...</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">hex</span></font></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">ahedra)
+and </span></span></font><i><b>table</b></i><span style="font-style: normal"><span style="font-weight: normal">
+</span></span><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">is
+</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">nodes|orient</span></font></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">ation</span></span></font><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">|ind</span></font></b><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">ices
+e.g.</span></span></font></font></p>
+<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><b><font face="Liberation Sans, sans-serif"><span style="font-style: normal">c</span></font><span style="font-style: normal">ell_set_1:tetra:nodes</span></b></font></p>
+<p class="western" style="margin-bottom: 0in"><font face="Liberation Mono, monospace"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">or
+name:component,where name is the cell set name and component is the
+cell set data component name, </span></span></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">e.g.
+</span></span></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">cell_set_1:</span></span></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">density</span></span></font></font></p>
+<p class="western" style="page-break-before: always"><br/>
+<br/>
+
+</p>
+<h3 class="western"><font face="Liberation Sans, sans-serif"><b>T</b></font><b>imestep
+section description </b><b>(valid both for ASCI and binary files)</b></h3>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in">
+			<font face="Liberation Sans, sans-serif"><font face="Liberation Mono, monospace"><b>timestep</b></font>
+			t</font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Sans, sans-serif">skip section | component
+			section</font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Sans, sans-serif">[skip section | component
+			section]</font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Sans, sans-serif"><i>..…</i></font></p>
+			<p class="western" style="margin-bottom: 0in; font-style: normal"><font face="Liberation Mono, monospace"><b>end</b></font></p>
+			<p class="western"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">All
+			data read in will be stored as time</span></span></font><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">
+			t</span></i></font><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">
+			data</span></span></font><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">
+			</span></i></font>
+			</p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Sans, sans-serif">file
+			&quot;meteo.vnd&quot; binary</font></p>
+			<p><font face="Liberation Sans, sans-serif">timestep 0.0</font></p>
+			<p><font face="Liberation Sans, sans-serif">coords</font></p>
+			<p><font face="Liberation Sans, sans-serif">bulk_cloud_fraction</font></p>
+			<p><font face="Liberation Sans, sans-serif">height</font></p>
+			<p><font face="Liberation Sans, sans-serif">end</font></p>
+			<p><font face="Liberation Sans, sans-serif">timestep 1.0</font></p>
+			<p><font face="Liberation Sans, sans-serif">bulk_cloud_fraction</font></p>
+			<p><font face="Liberation Sans, sans-serif">temperature</font></p>
+			<p><font face="Liberation Sans, sans-serif">wind</font></p>
+			<p><font face="Liberation Sans, sans-serif">end</font></p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="margin-bottom: 0in">
+			<font face="Liberation Sans, sans-serif"><font face="Liberation Mono, monospace"><b>timestep</b></font>
+			<i>t dt</i></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">skip/component
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">section</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">s</span></font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Sans, sans-serif"><i>..…</i></font></p>
+			<p class="western" style="margin-bottom: 0in; font-style: normal"><font face="Liberation Mono, monospace"><b>repeat
+			</b><i><span style="font-weight: normal">n</span></i></font></p>
+			<p class="western" style="margin-bottom: 0in; font-style: normal; font-weight: normal">
+			<font face="Liberation Sans, sans-serif">is equivalent to:</font></p>
+			<p class="western" style="margin-bottom: 0in; font-style: normal; font-weight: normal">
+			<br/>
+
+			</p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font face="Liberation Mono, monospace"><b>timestep</b></font>
+			<i>t </i></font>
+			</p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">skip/component
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">section</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">s</span></font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Sans, sans-serif"><i>..…</i></font></p>
+			<p class="western" style="margin-bottom: 0in; font-style: normal"><font face="Liberation Mono, monospace"><b>end</b></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font face="Liberation Mono, monospace"><b>timestep</b></font>
+			<i>t</i><i>+dt</i></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">skip/component
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">section</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">s</span></font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Sans, sans-serif"><i>..…</i></font></p>
+			<p class="western" style="margin-bottom: 0in; font-style: normal"><font face="Liberation Mono, monospace"><b>end</b></font></p>
+			<p class="western" style="margin-bottom: 0in; font-style: normal">……</p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font face="Liberation Mono, monospace"><b>timestep</b></font>
+			<i>t</i><i>+(n-1)*dt</i></font></p>
+			<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif"><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">skip/component
+			</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">section</span></font><font face="Liberation Sans, sans-serif"><span style="font-weight: normal">s</span></font></font></p>
+			<p class="western" style="margin-bottom: 0in; font-weight: normal">
+			<font face="Liberation Sans, sans-serif"><i>..…</i></font></p>
+			<p class="western" style="font-style: normal"><font face="Liberation Mono, monospace"><b>end</b></font></p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><font face="Liberation Sans, sans-serif">file
+			&quot;meteo.vnd&quot; binary</font></p>
+			<p><font face="Liberation Sans, sans-serif">timestep 0.0</font></p>
+			<p><font face="Liberation Sans, sans-serif">coords</font></p>
+			<p><font face="Liberation Sans, sans-serif">bulk_cloud_fraction</font></p>
+			<p><font face="Liberation Sans, sans-serif">height</font></p>
+			<p><font face="Liberation Sans, sans-serif">end</font></p>
+			<p><font face="Liberation Sans, sans-serif">timestep 1.0 1.0</font></p>
+			<p><font face="Liberation Sans, sans-serif">bulk_cloud_fraction</font></p>
+			<p><font face="Liberation Sans, sans-serif">temperature</font></p>
+			<p><font face="Liberation Sans, sans-serif">wind</font></p>
+			<p><font face="Liberation Sans, sans-serif">repeat 20</font></p>
+		</td>
+	</tr>
+</table>
+<p class="western"><br/>
+<br/>
+
+</p>
+<p class="western" style="font-variant: normal; font-style: normal; font-weight: normal">
+<br/>
+<br/>
+
+</p>
+<h2 class="western" style="page-break-before: always"><tt class="western">Tiled
+reading</tt></h2>
+<p class="western" style="margin-bottom: 0in; line-height: 100%"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in">It is possible to read
+in files that contain <b>tiles, </b><span style="font-weight: normal">that
+is sections (boxes) of data not equal to the full field extents.
+Examples of such tilings include:</span></p>
+<ul>
+	<li><p class="western" style="margin-bottom: 0in; font-weight: normal">
+	fields that are composed by subareas coming from different nodes of
+	a parallel simulation, e.g. a 1024x1024x1024 field composed of 8
+	subboxes: [0:511]x[0:511]x[0:511], [0:511]x[0:511]x[512:1023], ... ,
+	[512:1023]x[512:1023]x[512:1023]</p>
+	<li><p class="western" style="margin-bottom: 0in; font-weight: normal">
+	fields containing only a subbox of the data contained in a file,
+	e.g. a 1201x1201 field containing the center of a large area of the
+	3601x3601 data from a NASA hipsometry file. In this case the tile
+	will actually contain the file area and will be specified as a tile
+	[-1200,2400]x[-1200,2400].</p>
+</ul>
+<p class="western" style="margin-bottom: 0in; font-weight: normal">Note
+that:</p>
+<ul>
+	<li><p class="western" style="margin-bottom: 0in; font-weight: normal">
+	tile ranges are inclusive, that is, e.g. a tile
+	[0:511]x[0:511]x[0:511] has 512x512x512 elements</p>
+	<li><p class="western" style="margin-bottom: 0in; font-weight: normal">
+	tiles may overlap (in the area of overlap the data from the last
+	file read in will be used)</p>
+	<li><p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">tiles
+	need not fill the entire field area – zero values will be used for
+	the nodes that were not covered by any tile</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">
+	</font></span></tt>
+	</p>
+</ul>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">We
+use </span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>tile
+</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">keyword
+followed by tile description. The tile description contains one, two
+or three tile dimension descriptions (depending on the field
+dimensionality). Each tile dimension description has a form
+</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><i><span style="font-weight: normal">low:up[:down]</span></i></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><span style="font-weight: normal">,
+where low is the lowest index of the tile and up is the highest index
+of the tile.</span></span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in"><br/>
+
+</p>
+<h4 class="western" style="margin-top: 0in; margin-bottom: 0in"><span style="font-variant: normal"><span style="font-style: normal"><b>Tile</b></span></span><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>d
+field</b></span></font></font></font></span><span style="font-variant: normal"><span style="font-style: normal"><b>
+example:</b></span></span></h4>
+<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal">
+<br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in">A simple example of a
+field composed of 4 quadrants:</p>
+<p class="western" style="margin-bottom: 0in"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in"><img src="VisNow_field_file_html_e98b0300eff4fdfe.gif" name="Shape1" alt="Shape1" align="left"/>
+<tt class="western"><font color="#000000">#VisNow
+regular field</font></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000">dim
+64 100</font></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000">component
+temperature float</font></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
+../data/test00.bin bin</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">tile
+0:31</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000">
+</font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">0:49,
+temperature</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
+../data/test01.bin bin</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">tile
+32:63 0:49, temperature</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
+../data/test10.bin bin</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">tile
+0:31 50:100, temperature</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">file
+../data/test11.bin bin</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">tile
+32:63 50:100, temperature</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in">In this case, <font face="Liberation Sans, sans-serif">four
+tiles of</font> dimensions 32x50 
+</p>
+<p class="western" style="margin-bottom: 0in"><font face="Liberation Sans, sans-serif">cover
+an area 64x100.</font></p>
+<h4 class="western" style="margin-top: 0in; margin-bottom: 0in; page-break-before: always">
+<img src="VisNow_field_file_html_7986f9198157aa7d.gif" name="Shape2" alt="Shape2" align="left"/>
+<span style="font-variant: normal"><span style="font-style: normal"><b>Timestep/</b></span></span><span style="font-variant: normal"><span style="font-style: normal"><b>cropped
+</b></span></span><span style="font-variant: normal"><span style="font-style: normal"><b>tile
+example:</b></span></span></h4>
+<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal">
+<br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000">#VisNow
+regular field</font></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><font color="#000000">dim
+</font></tt><tt class="western"><font color="#000000"><span style="font-weight: normal">432
+600</span></font></tt></p>
+<p class="western" style="margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">component
+</span></span></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">pressure_</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">MSL</span></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><span style="font-style: normal"><span style="font-weight: normal">
+float</span></span></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal">
+<font face="Liberation Mono, monospace">file 2011Dec02_00/16222
+binary</font></p>
+<p class="western" style="margin-bottom: 0in; font-variant: normal; font-style: normal; font-weight: normal">
+<font face="Liberation Mono, monospace">timestep 25</font></p>
+<p class="western" style="margin-bottom: 0in"><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">tile
+-8:439 -8:607, pressure_</span></span></font></span><span style="font-variant: normal"><font face="Liberation Mono, monospace"><span style="font-style: normal"><span style="font-weight: normal">MSL</span></span></font></span></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">end</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">In
+this case the tile is larger (448x616) </span></font></font></span></tt>
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">than
+the field and margins </span></font></font></span></tt>
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">of
+the width 8 will be discarded.</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<h4 class="western" style="margin-top: 0in; margin-bottom: 0in"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>Tile</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>d
+and </b></span></font></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>cropped</b></span></font></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>
+field </b></span></font></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>example:</b></span></font></font></span></tt></h4>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">#VisNow
+regular field</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">field
+&quot;Tatra </span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">2</span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">
+sec res&quot;, dims 1400 600</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">origin
+-60  0    0</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000">
+   </tt><tt class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal">v0
+.002 0    0</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000">
+   </tt><tt class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal">v1
+0   -.003 0 </span></font></font></span></tt>
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000">
+   </tt><tt class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal">v2
+0    0    0</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">component
+hgt   short</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">file
+tatra_west.vnd binary</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">tile
+-1000:800 -1000:800, hgt</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">file
+tatra_east.vnd binary</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">tile
+800:2600 -1000:800, hgt</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">Two
+tiles of original dimensions 1801x1801 are read in and placed
+side-by-side with one overlapping column forming a 3601x1801 area
+</span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">[-1000...2600]x[-1000...800].</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><img src="VisNow_field_file_html_d051ed2a0449f6c7.gif" align="left"/>
+<tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">The
+rectangle [0...1399]x[0...599] of dimensions 1400x600 is then
+selected as the output field.</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal; page-break-before: always">
+<br/>
+
+</p>
+<h4 class="western" style="margin-top: 0in; margin-bottom: 0in; font-weight: normal">
+<tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>Tile</b></span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>d,
+</b></span></font></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>cropped</b></span></font></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><font size="3" style="font-size: 13pt"><span style="font-style: normal"><b>
+and downsized field </b></span></font></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal"><b>example:</b></span></font></font></span></tt></h4>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><br/>
+
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">#VisNow
+regular field</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">field
+&quot;Tatra 4 sec res&quot;, dims 700 300</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">origin
+-60  0    0</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000">
+   </tt><tt class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal">v0
+.002 0    0</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000">
+   </tt><tt class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal">v1
+0   -.003 0 </span></font></font></span></tt>
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000">
+   </tt><tt class="western"><font face="Liberation Mono, monospace"><span style="font-style: normal">v2
+0    0    0</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">component
+hgt   short</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">file
+tatra_west.vnd binary</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">tile
+-1000:800:2 -1000:800:2, hgt</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">file
+tatra_east.vnd binary</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Mono, monospace"><span style="font-style: normal">tile
+800:2600:2 -1000:800:2, hgt</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">Two
+tiles of original dimensions 1801x1801 are read in and placed
+side-by-side with one overlapping column forming a 3601x1801 area
+</span></font></font></span></tt><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">[-1000...2600]x[-1000...800].</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">The
+rectangle [0...1399]x[0...599] of dimensions 1400x600 is selected and
+downsized by the factor 2 to the final 700x300 resolution. </span></font></font></span></tt>
+</p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><tt class="western"><span style="font-variant: normal"><font color="#000000"><font face="Liberation Sans, sans-serif"><span style="font-style: normal">Note
+that the tile boundaries are taken in the full resolution coordinate
+system.</span></font></font></span></tt></p>
+<p class="western" style="margin-bottom: 0in; font-weight: normal"><img src="VisNow_field_file_html_33860feee7c8bc12.gif" name="Shape4" alt="Shape4" align="left"/>
+<br/>
+
+</p>
+<table width="100%" cellpadding="4" cellspacing="0" style="page-break-before: always">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p><br/>
+
+			</p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><br/>
+
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			</h2>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<br/>
+
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h3 class="western" style="font-weight: normal; page-break-before: always">
+			</h3>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="font-weight: normal">
+			<br/>
+
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="page-break-before: always">
+			<br/>
+
+			</p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<p class="western" style="margin-bottom: 0in; line-height: 100%"><br/>
+
+</p>
+<table width="100%" cellpadding="4" cellspacing="0" style="page-break-before: always">
+	<col width="128*"/>
+
+	<col width="128*"/>
+
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p><br/>
+
+			</p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p><br/>
+
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h2 class="western" style="page-break-before: always">
+			</h2>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<br/>
+
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><h3 class="western" style="font-weight: normal; page-break-before: always">
+			</h3>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="font-weight: normal">
+			<br/>
+
+			</p>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td width="50%" style="border: none; padding: 0in"><p class="western" style="page-break-before: always">
+			<br/>
+
+			</p>
+		</td>
+		<td width="50%" style="border: none; padding: 0in"><p class="western">
+			<br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<p class="western" style="margin-bottom: 0in; line-height: 100%; page-break-before: always">
+<br/>
+
+</p>
+</body>
+</html>

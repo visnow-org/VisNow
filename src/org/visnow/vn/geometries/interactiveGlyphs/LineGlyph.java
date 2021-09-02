@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.interactiveGlyphs;
 
+import org.jogamp.java3d.GeometryArray;
+import org.jogamp.java3d.IndexedLineArray;
 import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.LINE;
 import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 
@@ -52,47 +54,61 @@ import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams.
  */
 public class LineGlyph extends Glyph
 {
-    
+    protected float[] lineColors = { 0, .5f, .5f};
+
     public LineGlyph(InteractiveGlyphParams params)
     {
-        super(params);
-        type = LINE;
-        setName("line glyph");
-        visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                         U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
-                         SCALE_VIS   | AXES_VIS;
-        params.setVisibleWidgets(visibleWidgets);
-        reper = new Reper3D(params);
-        addChild(reper);
+        this(params, false);
     }
-    
+
     public LineGlyph(InteractiveGlyphParams params, boolean useRadius)
     {
         super(params, useRadius);
         type = LINE;
         setName("line glyph");
         visibleWidgets = useRadius ? U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
-                                     SCALE_VIS   | AXES_VIS  | RADIUS_VIS 
+                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS |
+                                     SCALE_VIS   | AXES_VIS  | RADIUS_VIS
                                    : U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS | 
+                                     U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS |
+                                     W_RANGE_VIS |
                                      SCALE_VIS   | AXES_VIS;
         params.setVisibleWidgets(visibleWidgets);
+        glyphVerts = new float[] {0, 0, -1,  0, 0, 1};
+        lines = new IndexedLineArray(2,  GeometryArray.COORDINATES | GeometryArray.COLOR_3, 2);
+        lines.setCoordinateIndices(0, new int[] { 0,  1});
+        lines.setColorIndices(0, new int[]      { 0,  0});
+        lines.setCapability(GeometryArray.ALLOW_COORDINATE_READ);
+        lines.setCapability(GeometryArray.ALLOW_COORDINATE_WRITE);
+        lines.setCapability(GeometryArray.ALLOW_COLOR_READ);
+        lines.setCapability(GeometryArray.ALLOW_COLOR_WRITE);
+        lines.setCoordinates(0, glyphVerts);
+        lines.setColors(0, lineColors);
+        lineShape.addGeometry(lines);
+        glyphGroup.addChild(lineShape);
         reper = new Reper3D(params);
         addChild(reper);
     }
-    
+
     @Override
     public void updateColors()
     {
         reper.updateColors(currentColors);
     }
-    
+
     @Override
     public void update()
     {
+        for (int i = 0; i < 3; i++) {
+            float c = params.center[i];
+            float w0 = params.wRange[0] * params.w[i];
+            float w1 = params.wRange[1] * params.w[i];
+            glyphVerts[     i] = c + w0;
+            glyphVerts[ 3 + i] = c + w1;
+        }
+        lines.setCoordinates(0, glyphVerts);
         float s = params.getScale();
         reper.update(new float[]{.3f * s, .3f * s, s});
     }
-    
+
 }

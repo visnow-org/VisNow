@@ -42,13 +42,13 @@
 //</editor-fold>
 package org.visnow.vn.lib.basic.viewers.TableViewer.ExtendedTable;
 
-import org.visnow.vn.gui.utils.DataSeriesChangedListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.util.Map;
 import javax.swing.event.CellEditorListener;
 import javax.swing.event.ChangeEvent;
+import org.visnow.vn.gui.utils.DataSeriesChangedListener;
 import org.visnow.vn.lib.basic.viewers.TableViewer.DataSet;
 import org.visnow.vn.gui.utils.KeyListenerAdapter;
 
@@ -63,14 +63,18 @@ public class ExtendedTable implements DataSeriesChangedListener
 
     private final TableData data;
     private final ExtendedTablePanel tableGUI;
+    private boolean oneDTab;
 
-    public ExtendedTable(TableData data, ExtendedTablePanel tableGUI)
+    public ExtendedTable(TableData data, ExtendedTablePanel tableGUI, boolean oneDTab)
     {
         this.data = data;
         this.tableGUI = tableGUI;
-
+        this.oneDTab = oneDTab;
+        
         tableGUI.addSeriesListener(this);
         tableGUI.addRemoveSeriesListener(new RemoveSeriesListener());
+        tableGUI.addSaveAsCSVSeriesListener(new SaveAsCSVSeriesListener());
+        tableGUI.addSaveAsHDF5SeriesListener(new SaveAsHDF5SeriesListener());
         tableGUI.addSeriesFormatChangedListener(new SeriesFormatChangedListener());
         tableGUI.addKeyPressedOnSeriesTableListener(new KeyListenerAdapter()
         {
@@ -89,6 +93,13 @@ public class ExtendedTable implements DataSeriesChangedListener
     {
         return tableGUI;
     }
+    
+    public void setOneDTab(boolean oneDTab) {
+        if(this.oneDTab != oneDTab) {
+            this.oneDTab = oneDTab;
+            update();
+        }
+    }
 
     public void setSeries(Map<String, DataSet> series)
     {
@@ -99,7 +110,7 @@ public class ExtendedTable implements DataSeriesChangedListener
     {
         data.updateDisplayedSeries();
         tableGUI.initGUIComponents(data.getSeriesNames());
-        tableGUI.update(data.getDisplayedSeries());
+        tableGUI.update(data.getDisplayedSeries(), oneDTab);
         tableGUI.showTable();
     }
 
@@ -114,7 +125,7 @@ public class ExtendedTable implements DataSeriesChangedListener
                 }
             }
             if (seriesAdded) {
-                tableGUI.update(data.getDisplayedSeries());
+                tableGUI.update(data.getDisplayedSeries(), oneDTab);
             }
         }
     }
@@ -122,27 +133,34 @@ public class ExtendedTable implements DataSeriesChangedListener
     private void addSeries()
     {
         if (data.getSeriesCount() > 0 && data.addDatasetToDisplayedSeries(tableGUI.getSelectedComponentName())) {
-            tableGUI.update(data.getDisplayedSeries());
+            tableGUI.update(data.getDisplayedSeries(), oneDTab);
         }
     }
 
     private void removeSeries()
     {
         String[] names = tableGUI.getRemovedSeriesNames();
-        if (names != null) {
+        if (names != null && names.length > 0) {
             data.removeDatasetsFromDisplayedSeries(names);
-            tableGUI.update(data.getDisplayedSeries());
+            tableGUI.update(data.getDisplayedSeries(), oneDTab);
         }
     }
     
+    private void saveSeries(String format)
+    {
+        String[] names = tableGUI.getRemovedSeriesNames();
+        if (names != null && names.length > 0) {
+            tableGUI.saveTables(data.getDisplayedSeries(), names, format);
+        }
+    }
     
     private void updateSeriesFormat(FormatEditor fEditor)
     {
         String f = tableGUI.getSeriesFormat(fEditor);
         data.getDisplayedSeries().get(tableGUI.getSelectedSeriesName()).setFormat(f);
-        tableGUI.updateTable(data.getDisplayedSeries().get(tableGUI.getSelectedSeriesName()));
+        tableGUI.updateTable(data.getDisplayedSeries().get(tableGUI.getSelectedSeriesName()), oneDTab);
     }
-
+    
     @Override
     public void addSeriesToDisplay(String[] names)
     {
@@ -170,6 +188,29 @@ public class ExtendedTable implements DataSeriesChangedListener
         }
 
     }
+    
+    class SaveAsCSVSeriesListener implements ActionListener
+    {
+
+        @Override
+        public void actionPerformed(ActionEvent e)
+        {
+            saveSeries("csv");
+        }
+
+    }
+
+    class SaveAsHDF5SeriesListener implements ActionListener
+    {
+
+        @Override
+        public void actionPerformed(ActionEvent e)
+        {
+            saveSeries("hdf5");
+        }
+
+    }
+
     
     class SeriesFormatChangedListener implements CellEditorListener
     {

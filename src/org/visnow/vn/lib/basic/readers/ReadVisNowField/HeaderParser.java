@@ -46,13 +46,12 @@ import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
 import java.util.Vector;
-import org.apache.log4j.Logger;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
+import static org.visnow.jscic.utils.FloatingPointUtils.*;
 import static org.visnow.jscic.dataarrays.DataArrayType.*;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
-import org.visnow.jscic.dataarrays.DataArraySchema.DataOutsideRangeAction;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
@@ -62,7 +61,6 @@ import org.visnow.vn.lib.utils.io.VNIOException;
  */
 abstract public class HeaderParser
 {
-    private static final Logger LOGGER = Logger.getLogger(HeaderParser.class);
     public static enum ParseResult {EMPTY, ACCEPTED, BREAK, UNKNOWN, EOF, ERROR};
     public static final DataArrayType[] ALLOWED_TYPES =  new DataArrayType[]{
             FIELD_DATA_LOGIC,
@@ -74,11 +72,15 @@ abstract public class HeaderParser
             FIELD_DATA_DOUBLE,
             FIELD_DATA_COMPLEX,
             FIELD_DATA_STRING};
+
+
     protected String[] entries;
     protected String line;
+    protected Vector<String[]> res = new Vector<>();
     String[] stringsInLine;
     protected LineNumberReader r;
     protected Field field;
+    protected Vector<String> tNames = new Vector<>();
     protected String[] names;
     protected DataArrayType[] types;
     protected int[] vlens;
@@ -88,6 +90,11 @@ abstract public class HeaderParser
     protected boolean errorFlag = false;
     private boolean rangesSet = false;
     protected FieldIOSchema parsedSchema;
+    protected String[] axesNames = {"x", "y", "z"};
+    protected float[][] preferredExtents = {{MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT},
+                                            {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
+    protected float[][] physicalExtents  = {{MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT},
+                                            {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
 
     public HeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
@@ -95,7 +102,6 @@ abstract public class HeaderParser
         this.headerFile = headerFile;
         this.fileName = fileName;
     }
-
 
     protected String nextLine()
             throws VNIOException
@@ -120,17 +126,17 @@ abstract public class HeaderParser
         if (lineIn.isEmpty() || lineIn.startsWith("#"))
             return ParseResult.EMPTY;
         for (String s : endStrings)
-            if (lineIn.startsWith(s))
+            if (lineIn.toLowerCase().startsWith(s))
                 return ParseResult.BREAK;
         Vector<String> substrings = new Vector<String>();
         lineIn = findSubstrings(lineIn.trim(), substrings).replaceFirst("#.*", "");
         stringsInLine = new String[substrings.size()];
         for (int i = 0; i < substrings.size(); i++)
             stringsInLine[i] = substrings.get(i);
-        String ll = lineIn.replaceFirst("\"", "");
+        String ll = lineIn.replaceFirst("\"", "").replaceAll("\\s", "_").toLowerCase();
         for (String s : acceptStrings)
-            if (DataArraySchema.correctDataArrayName(ll).toLowerCase().startsWith(s.toLowerCase())) {
-                splitLine(ll, substrings, result);
+            if (ll.startsWith(s.toLowerCase())) {
+                splitLine(lineIn.replaceFirst("\"", ""), substrings, result);
                 return ParseResult.ACCEPTED;
             }
         return ParseResult.UNKNOWN;
@@ -196,57 +202,121 @@ abstract public class HeaderParser
         return -1;
     }
 
-    public class FieldUnits
+    protected void parseAxesDescription(Field field)
+            throws VNIOException
     {
-        public final String[] geomUnits;
-        public final String timeUnit;
-
-        public FieldUnits(String[] geomUnits, String timeUnit) {
-            this.geomUnits = geomUnits;
-            this.timeUnit = timeUnit;
+        if (processLine(line, new String[]{"axes"},
+                              new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
+        String[] tokens = line.split("\\s+");
+        for (int i = 1; i < Math.min(4, tokens.length); i++)
+            axesNames[i - 1] = tokens[i];
+                field.setAxesNames(axesNames);
+                line = nextLine();
+            }
+        if (processLine(line, new String[]{"unit"},
+                              new String[]{"c", "f", "v", "o", axesNames[0], axesNames[1], axesNames[2]}, res) == ParseResult.ACCEPTED) {
+            Vector<String> substrings = new Vector<>();
+            Vector<String[]> result = new Vector<>();
+            splitLine(line, substrings, result);
+            String[] res0 = result.get(0);
+            String[] res0s = new String[res0.length - 1];
+            for (int i = 0; i < res0.length - 1; i++)
+                res0s[i] = res0[i + 1];
+            result.set(0, res0s);
+            String timeUnit = "";
+            String geomUnit = "";
+            String xUnit = "", yUnit = "", zUnit = "";
+            for (String[] str : result)
+                if (str.length > 1) {
+                    if (str[0].startsWith("time"))
+                        timeUnit = str[1];
+                    else if (str[0].startsWith(axesNames[0]))
+                        xUnit = str[1];
+                    else if (str[0].startsWith(axesNames[1]))
+                        yUnit = str[1];
+                    else if (str[0].startsWith(axesNames[2]))
+                        zUnit = str[1];
+                    else if (str[0].startsWith("geom") ||
+                             str[0].startsWith("coords") ||
+                             str[0].startsWith("len") ||
+                             str[0].startsWith("dist"))
+                        geomUnit = str[1];
+                }
+            field.setTimeUnit(timeUnit);
+            if (geomUnit.isEmpty())
+                field.setCoordsUnits(new String[]{xUnit, yUnit, zUnit});
+            else
+                field.setCoordsUnit(geomUnit);
+            line = nextLine();
         }
     }
 
-    protected FieldUnits parseUnitsEntry(String line)
+    protected void parseExtentEntry(Field field)
             throws VNIOException
     {
-        if (!line.startsWith("unit"))
-            return null;
-        Vector<String> substrings = new Vector<>();
-        Vector<String[]> result = new Vector<>();
-        splitLine(line, substrings, result);
-        String[] res0 = result.get(0);
-        String[] res0s = new String[res0.length - 1];
-        for (int i = 0; i < res0.length - 1; i++)
-            res0s[i] = res0[i + 1];
-        result.set(0, res0s);
-        String timeUnit = "";
-        String geomUnit = "";
-        String xUnit = "", yUnit = "", zUnit = "";
-        for (String[] res : result)
-            if (res.length > 1) {
-                if (res[0].startsWith("time"))
-                    timeUnit = res[1];
-                else if (res[0].startsWith("x"))
-                    xUnit = res[1];
-                else if (res[0].startsWith("y"))
-                    yUnit = res[1];
-                else if (res[0].startsWith("z"))
-                    zUnit = res[1];
-                else if (res[0].startsWith("geom") || res[0].startsWith("coords") || res[0].startsWith("len") || res[0].startsWith("dist"))
-                    geomUnit = res[1];
+        String errorString = "extent specification line:<p>preferred|physical axis_name low up<p>alternatively<p>user extent axis_name low up";
+        Vector<String[]> res = new Vector<>();
+        int preferredExtentsRead = 0, physicalExtentsRead = 0;
+        user_extent_loop:
+        while (true) {
+            ParseResult result = processLine(line, new String[]{"pref", "phys", "user"},
+                                                   new String[]{"c", "f", "v", "r", "o", "t"}, res);
+            switch (result) {
+                case ACCEPTED:
+                    String[] tokens = line.trim().split("\\s+");
+                    if (tokens.length < 4)
+                        throw new VNIOException(errorString, fileName, r.getLineNumber());
+                    float[][] xt = tokens[0].toLowerCase().startsWith("pref") ? preferredExtents :
+                                  (tokens[0].toLowerCase().startsWith("user")||
+                                   tokens[0].toLowerCase().startsWith("phys")) ? physicalExtents :
+                                   null;
+                    if (xt == null)
+                        throw new VNIOException(errorString, fileName, r.getLineNumber());
+                    int off = 1;
+                    if (tokens[0].toLowerCase().startsWith("user") &&
+                        tokens[1].toLowerCase().startsWith("ext"))
+                        off = 2;
+                    for (int i = 0; i < axesNames.length; i++)
+                        if (tokens[off].equalsIgnoreCase(axesNames[i])) {
+                            try {
+                                float low = Float.parseFloat(tokens[off + 1]);
+                                float up  = Float.parseFloat(tokens[off + 2]);
+                                xt[0][i] = low;
+                                xt[1][i] = up;
+                                if (xt == preferredExtents)
+                                    preferredExtentsRead += 1;
+                                if (xt == physicalExtents)
+                                    physicalExtentsRead += 1;
+                            } catch (Exception e) {
+                                throw new VNIOException(errorString + "low and up must be valid floats", fileName, r.getLineNumber());
+                            }
+                        }
+                    break;
+                case EOF:
+                    throw new VNIOException("no data section ", fileName, r.getLineNumber());
+                case ERROR:
+                    throw new VNIOException("invalid line ", fileName, r.getLineNumber());
+                case BREAK:
+                    break user_extent_loop;
+                default:
+                    break;
+                }
+                line = nextLine();
             }
-        if (!geomUnit.isEmpty())
-            return new FieldUnits(new String[]{geomUnit, geomUnit, geomUnit}, timeUnit);
-        else
-            return new FieldUnits(new String[]{xUnit, yUnit, zUnit}, timeUnit);
+        if (preferredExtentsRead == 3 && physicalExtentsRead == 3)
+            field.setPreferredExtents(preferredExtents, physicalExtents);
+        else if (preferredExtentsRead == 3)
+            field.setPreferredExtents(preferredExtents, preferredExtents);
+        else if (physicalExtentsRead == 3)
+            field.setPreferredExtents(field.getExtents(), physicalExtents);
     }
 
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, int lineNumber)
             throws VNIOException
     {
         Vector<String[]> res = new Vector<>();
-        ParseResult result = processLine(line, new String[]{"comp", "cmp"}, new String[]{"file", "cell"}, res);
+        ParseResult result = processLine(line, new String[]{"comp", "cmp"},
+                                               new String[]{"file", "cell"}, res);
         if (result == ParseResult.ERROR)
             throw new VNIOException("invalid keyword", fileName, r.getLineNumber());
         if (result != ParseResult.ACCEPTED)
@@ -275,7 +345,6 @@ abstract public class HeaderParser
         boolean isPreferredMin = false, isPreferredMax = false;
         double preferredMin = 0, preferredMax = 1;
         String[] userData = null;
-        DataOutsideRangeAction dataOutsideRange = DataOutsideRangeAction.LEAVE;
         for (int i = 1; i < res.size(); i++) {
             String[] strings = res.get(i);
             dims[0] = -1;
@@ -375,6 +444,51 @@ abstract public class HeaderParser
         return DataArray.create(schema);
     }
 
+    protected void createReservedNames()
+    {
+        String[] specialNames = new String[]{",", ">", "skip", "stride", "tile", "timestep", "repeat"};
+        names = new String[tNames.size() + specialNames.length];
+        for (int i = 0; i < tNames.size(); i++)
+            names[i] = tNames.get(i);
+        System.arraycopy(specialNames, 0, names, tNames.size(), specialNames.length);
+    }
+
+    protected void parseDataItems(Field field) throws VNIOException
+    {
+
+        Vector<DataArrayType> tTypes = new Vector<>();
+        Vector<Integer> tVlens = new Vector<>();
+        DataArray currentComponent;
+        component_loop:
+        while ((currentComponent = parseComponentEntry(line, field.getNNodes(),
+                                                       fileName, r.getLineNumber())) != null) {
+            for (int i = 0; i < tNames.size(); i++)
+                if (currentComponent.getName().equalsIgnoreCase(tNames.get(i)))
+                    throw new VNIOException("duplicate component name " + currentComponent.getName(), fileName, r.getLineNumber());
+            tNames.add(currentComponent.getName());
+            tTypes.add(currentComponent.getType());
+            tVlens.add(currentComponent.getVectorLength());
+            field.addComponent(currentComponent);
+            line = nextLine();
+        }
+
+        tNames.add("coord");
+        tTypes.add(DataArrayType.FIELD_DATA_FLOAT);
+        tVlens.add(3);
+
+        tNames.add("mask");
+        tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
+        tVlens.add(1);
+
+        createReservedNames();
+        types = new DataArrayType[tTypes.size()];
+        for (int i = 0; i < types.length; i++)
+            types[i] = tTypes.get(i);
+        vlens = new int[tVlens.size()];
+        for (int i = 0; i < vlens.length; i++)
+            vlens[i] = tVlens.get(i);
+    }
+
     protected SkipSchema parseSkipSection(String[] items)
     {
         try {
@@ -454,7 +568,6 @@ abstract public class HeaderParser
             throws VNIOException
     {
         int stride = -1;
-        int[][] tile = null;
         int cOffset = 0;
         Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
 
@@ -472,8 +585,6 @@ abstract public class HeaderParser
         FileSectionSchema secSchema = new FileSectionSchema(fileName, r.getLineNumber(), stride, compSchemas,
                                                             compSchemas.isEmpty() ? null : vlens,
                                                             fileType.isBinary());
-        if (tile != null)
-            secSchema.setTile(tile);
         return secSchema;
     }
 
@@ -530,7 +641,7 @@ abstract public class HeaderParser
                         if (!f.canRead())  {
                             throw new VNIOException("can not read file: ", fileName, r.getLineNumber());
                         }
-                    } catch (Exception e) {
+                    } catch (VNIOException e) {
                         throw new VNIOException("file error ", fileName, r.getLineNumber());
                     }
                     break;
@@ -622,13 +733,23 @@ abstract public class HeaderParser
     protected int parseComponentSchema(DataContainer field, String[] strings, FileType fileType, Vector<DataElementIOSchema> compSchemas, int cOffset)
             throws VNIOException
     {
+        if (strings == null ||
+            strings.length < 1 ||
+            strings.length == 1 && (strings[0] == null || strings[0].isEmpty()))
+            return cOffset + 1;
+        if (strings[0].startsWith(">"))
+            try {
+                return cOffset + Integer.parseInt(strings[0].substring(1));
+            } catch (NumberFormatException e) {
+                throw new VNIOException("invalid skip item", fileName, r.getLineNumber());
+            }
         int crd = 0, cmp = -1, offUnitMult = 1;
         String[] keyData = strings[0].split("\\.");
         int nData = field.getNComponents();
         if (keyData.length == 1) {
             for (int j = 0; j < names.length; j++)
-                if (DataArraySchema.correctDataArrayName(keyData[0]).equalsIgnoreCase(names[j]) ||
-                                                         j >= nData && keyData[0].startsWith(names[j])) {
+                if (keyData[0].replaceAll("\\W", "_").equalsIgnoreCase(names[j]) ||
+                    j >= nData && keyData[0].startsWith(names[j])) {
                     cmp = j;
                     if (cmp < field.getNComponents() && field.getComponent(cmp).getType() == FIELD_DATA_COMPLEX)
                         offUnitMult = 2;
@@ -651,7 +772,7 @@ abstract public class HeaderParser
                 }
         }
         if (cmp == -1)
-            throw new VNIOException("invalid component name", fileName, r.getLineNumber());
+            throw new VNIOException("invalid data item name", fileName, r.getLineNumber());
 
         int[] offsets = {-1, -1};
         cOffset = parseOffset(strings, fileType, cOffset, offsets);

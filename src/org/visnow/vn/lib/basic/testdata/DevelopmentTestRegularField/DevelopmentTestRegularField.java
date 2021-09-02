@@ -535,14 +535,14 @@ public final class DevelopmentTestRegularField extends OutFieldVisualizationModu
      * @return Field constructed.
      * @throws java.lang.ClassNotFoundException
      */
-    public static final Field create(Params params) throws ClassNotFoundException
+    public static final RegularField create(Params params) throws ClassNotFoundException
     {
         final int[] dims = params.getDims();
 
         final String[] componentNames = params.getComponentsClassNames();
         final String geometryName = params.getGeometryClassName();
 
-        Field returnField = new RegularField(dims);
+        RegularField returnField = new RegularField(dims);
 
         for (String componentName : componentNames) {
             LOGGER.info("Creating component " + componentName + "...");

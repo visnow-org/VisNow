@@ -42,24 +42,16 @@
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
-import org.apache.log4j.Logger;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.RegularFieldIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FilePartSchema;
 import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
 import java.util.Vector;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.utils.MatrixMath;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 /**
  *
@@ -67,10 +59,9 @@ import org.visnow.vn.lib.utils.io.VNIOException;
  */
 public class RegularFieldHeaderParser extends HeaderParser
 {
-    private static final Logger LOGGER = Logger.getLogger(RegularFieldHeaderParser.class);
 
     private RegularField regularField;
-    private boolean extentsRead = false, affineRead = false, userExtentsRead = false;
+    private boolean extentsRead = false, affineRead = false;
     public RegularFieldHeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
         super(r, headerFile, fileName);
@@ -85,7 +76,6 @@ public class RegularFieldHeaderParser extends HeaderParser
         int[] dims = null;
         float[][] affine = new float[][]{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0}};
         float[][] extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
-        String[] axesNames = new String[]{"x", "y", "z"};
         String[] affineEntries = new String[]{"v0", "v1", "v2", "orig"};
         String[] affineExtentEntries = new String[]{"r0", "r1", "r2", "orig"};
         String[] userData = null;
@@ -154,18 +144,10 @@ public class RegularFieldHeaderParser extends HeaderParser
                 throw new VNIOException("field dimensions must be specified in the first non-comment line ", fileName, r.getLineNumber());
             schema = new RegularFieldIOSchema(regularField, headerFile, fileName);
             line = nextLine();
-            if (processLine(line, new String[]{"unit"}, new String[]{"c", "f", "v", "o", "x", "y", "z"}, res) == ParseResult.ACCEPTED) {
-                FieldUnits units = parseUnitsEntry(line);
-                regularField.setTimeUnit(units.timeUnit);
-                String[] geomUnits = units.geomUnits;
-                if (geomUnits[0].equals(geomUnits[1]) && geomUnits[0].equals(geomUnits[2]))
-                    regularField.setCoordsUnit(geomUnits[0]);
-                regularField.setCoordsUnits(units.geomUnits);
-                line = nextLine();
-            }
+            parseAxesDescription(regularField);
             extent_loop:
             while (true) {
-                result = processLine(line, axesNames, new String[]{"c", "f", "v", "r", "o", "t", "u"}, res);
+                result = processLine(line, axesNames, new String[]{"c", "f", "v", "r", "o", "t", "u", "p"}, res);
                 switch (result) {
                     case ACCEPTED:
                         try {
@@ -193,7 +175,7 @@ public class RegularFieldHeaderParser extends HeaderParser
             }
             affine_loop:
             while (true) {
-                result = processLine(line, new String[]{"o", "v", "r"}, new String[]{"c", "f", "t", "u"}, res);
+                result = processLine(line, new String[]{"o", "v", "r"}, new String[]{"c", "f", "t", "u", "p"}, res);
                 switch (result) {
                     case ACCEPTED:
                         try {
@@ -220,78 +202,15 @@ public class RegularFieldHeaderParser extends HeaderParser
                 }
                 line = nextLine();
             }
-            float[][] user_extents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
-            user_extent_loop:
-            while (true) {
-                result = processLine(line, new String[] {"user"}, new String[]{"c", "f", "v", "r", "o", "t"}, res);
-                switch (result) {
-                    case ACCEPTED:
-                        try {
-                            for (int i = 0; i < 3; i++)
-                                if (res.get(0).length >= 5 && res.get(0)[2].startsWith(axesNames[i])) {
-                                    user_extents[0][i] = Float.parseFloat(res.get(0)[3]);
-                                    user_extents[1][i] = Float.parseFloat(res.get(0)[4]);
-                                    userExtentsRead = true;
-                                    break;
-                                }
-                        } catch (NumberFormatException e) {
-                            throw new VNIOException("invalid extents line ", fileName, r.getLineNumber());
-                        }
-                        break;
-                    case EOF:
-                        throw new VNIOException("no data section ", fileName, r.getLineNumber());
-                    case ERROR:
-                        throw new VNIOException("bad keyword in user extents section ", fileName, r.getLineNumber());
-                    case BREAK:
-                        break user_extent_loop;
-                    default:
-                        break;
-                }
-                line = nextLine();
-            }
-            if (extentsRead)
+            if (extentsRead && !affineRead)
                 regularField.setAffine(MatrixMath.computeAffineFromExtents(regularField.getDims(), extents));
             else if (affineRead)
                 regularField.setAffine(affine);
-            if (userExtentsRead)
-                regularField.setPreferredExtents(regularField.getPreferredExtents(), user_extents);
-            Vector<String> tNames = new Vector<>();
-            Vector<DataArrayType> tTypes = new Vector<>();
-            Vector<Integer> tVlens = new Vector<>();
-            DataArray currentComponent;
-            component_loop:
-            while ((currentComponent = parseComponentEntry(line, regularField.getNNodes(),
-                    fileName, r.getLineNumber())) != null) {
-                for (String tName : tNames)
-                    if (currentComponent.getName().equalsIgnoreCase(tName))
-                        throw new VNIOException("duplicate component name " + currentComponent.getName(), fileName, r.getLineNumber());
-                tNames.add(currentComponent.getName());
-                tTypes.add(currentComponent.getType());
-                tVlens.add(currentComponent.getVectorLength());
-                regularField.addComponent(currentComponent);
-                line = nextLine();
-            }
-
-            tNames.add("coord");
-            tTypes.add(DataArrayType.FIELD_DATA_FLOAT);
-            tVlens.add(3);
-
-            tNames.add("mask");
-            tTypes.add(DataArrayType.FIELD_DATA_LOGIC);
-            tVlens.add(1);
-
-            names = new String[tNames.size() + 6];
-            String[] specialNames = new String[]{"skip", "stride", "sep", "tile", "timestep", "repeat"};
-            for (int i = 0; i < tNames.size(); i++)
-                names[i] = tNames.get(i);
-            System.arraycopy(specialNames, 0, names, tNames.size(), 6);
-            types = new DataArrayType[tTypes.size()];
-            for (int i = 0; i < types.length; i++)
-                types[i] = tTypes.get(i);
-            vlens = new int[tVlens.size()];
-            for (int i = 0; i < vlens.length; i++)
-                vlens[i] = tVlens.get(i);
-
+            extents = regularField.getExtents();
+            regularField.setPreferredExtents(extents, extents );
+            field = regularField;
+            parseExtentEntry(regularField);
+            parseDataItems(regularField);
             DataFileSchema dataFileSchema;
             schema.generateDataInputStatus();
             parsedSchema = schema;

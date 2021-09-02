@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,25 +38,28 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.probeInterfaces;
 
 import java.util.ArrayList;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
+import org.visnow.vn.lib.utils.field.subset.subvolume.IrregularFieldSplitter;
 
 public abstract class Probe {
 
     abstract public void setInData(Field inField, DataMappingParams dataMappingParams);
-    
+
     abstract public void setDataMappingParams(DataMappingParams dataMappingParams);
-    
+
     abstract public OpenBranchGroup getGlyphGeometry();
 
     abstract public JPanel getGlyphGUI();
@@ -65,21 +68,21 @@ public abstract class Probe {
     {
         return null;
     }
-    
+
     public IrregularField getSliceAreaField()
     {
         return null;
     }
-    
+
     abstract public void hide();
-    
+
     abstract public void show();
-    
+
     public float[] getPlaneCenter()
     {
         return null;
     }
-    
+
     public float[] getPlaneX()
     {
         return null;
@@ -89,25 +92,52 @@ public abstract class Probe {
     {
         return null;
     }
-    
+
     public float getRX()
     {
         return Float.MAX_VALUE;
     }
-    
+
     public float getRY()
     {
         return Float.MAX_VALUE;
     }
-    
+
+    public float getRZ()
+    {
+        return Float.MAX_VALUE;
+    }
+
     public RegularField getRegularSliceField()
     {
         return null;
     }
-    
+
     public RegularField getRegularSliceAreaField()
     {
         return null;
+    }
+
+    public static final float[] dirComponent(float[] coords, float[] center, float[] direction)
+    {
+        float[] var = new float[coords.length / 3];
+        for (int i = 0; i < var.length; i++) {
+            float v = 0;
+            for (int j = 0; j < 3; j++)
+                v += direction[j] * (coords[3 * i + j] - center[j]);
+            var[i] = v;
+        }
+        return var;
+    }
+
+    public static final IrregularField clipOneDir(IrregularField sliceField, float[] center, float[] axis, float thr, boolean above, float[] normal)
+    {
+        if (sliceField == null)
+            return null;
+        for (CellSet cellSet : sliceField.getCellSets())
+            cellSet.generateDisplayData(sliceField.getCurrentCoords());
+        FloatLargeArray isoComp = new FloatLargeArray(dirComponent(sliceField.getCurrentCoords().getData(), center, axis));
+        return IrregularFieldSplitter.splitField(sliceField, isoComp, 1,  thr, above, normal);
     }
 
     /**
@@ -140,7 +170,7 @@ public abstract class Probe {
     {
         changeListenerList.clear();
     }
-    
+
     /**
      * Notifies all registered listeners about the event (calls
      * <code>stateChanged()</code> on each listener in
@@ -151,7 +181,7 @@ public abstract class Probe {
         if (adjusting)
             return;
         ChangeEvent e = new ChangeEvent(this);
-        for (int i = 0; i < changeListenerList.size(); i++) 
+        for (int i = 0; i < changeListenerList.size(); i++)
             changeListenerList.get(i).stateChanged(e);
     }
 }

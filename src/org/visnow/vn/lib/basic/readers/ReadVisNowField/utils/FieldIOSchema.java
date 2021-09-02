@@ -107,17 +107,16 @@ public class FieldIOSchema
 
     public void checkMissingData() throws VNIOException
     {
-        String explanation = "<html>data items missing from data files:<p>";
-        StringBuilder missB = new StringBuilder(explanation);
+        StringBuilder missingDataStringBuilder = new StringBuilder();
+        missingDataStringBuilder.append("Data item values not found in data files:<p>");
         boolean somethingMissing = false;
         for (String s : dataInputStatus.keySet())
             if (!dataInputStatus.get(s)) {
-                missB.append(s + "<p>");
+                missingDataStringBuilder.append(s + "<p>");
                 somethingMissing = true;
             }
-        String out = missB.toString();
         if (somethingMissing)
-            throw new VNIOException(out + "</html>", headerFile.getPath(), 1);
+            throw new VNIOException(missingDataStringBuilder.toString(), headerFile.getPath(), 1);
     }
 
     /**
