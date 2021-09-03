@@ -950,35 +950,39 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
 
     public void apply()
     {
-        VisNow.get().getMainConfig().setStartupViewer2D(startupViewer2DCB.isSelected());
-        VisNow.get().getMainConfig().setStartupViewer3D(startupViewer3DCB.isSelected());
-        VisNow.get().getMainConfig().setStartupFieldViewer3D(startupFieldViewer3DCB.isSelected());
-        VisNow.get().getMainConfig().setAutoconnectViewer(autoconnectViewerCB.isSelected());
-        VisNow.get().getMainConfig().setStartupOrthoViewer3D(startupOrthoViewer3DCB.isSelected());
-        VisNow.get().getMainConfig().setAutoconnectOrthoViewer3D(autoconnectOrthoViewer3DCB.isSelected());
-        VisNow.get().getMainConfig().setDefaultApplicationsPath(defAppDirTF.getText());
-        VisNow.get().getMainConfig().setUsableApplicationsPathType((String) useAppDirCB.getSelectedItem());
-        VisNow.get().getMainConfig().setDefaultDataPath(defDatDirTF.getText());
-        VisNow.get().getMainConfig().setUsableDataPathType((String) useDatDirCB.getSelectedItem());
-        VisNow.get().getMainConfig().setColorAdjustingLimit(1 << 4 * performanceSlider.getValue() + 13);
-        VisNow.get().getMainConfig().setGraphicsPerformanceLimit(1 << 20 + graphicsCapabilitySlider.getValue());
-        VisNow.get().getMainConfig().setInfAction(infCombo.getSelectedIndex());
-        VisNow.get().getMainConfig().setNaNAction(nanCombo.getSelectedIndex());
-        VisNow.get().getMainConfig().setDefaultLengthUnit((String) lengthUnitCombo.getSelectedItem());
-        VisNow.get().getMainConfig().setDefaultTimeUnit((String) timeUnitCombo.getSelectedItem());
-        VisNow.get().getMainConfig().setDefaultVelocityUnit((String) velocityUnitCombo.getSelectedItem());
-        VisNow.get().getMainConfig().setNAvailableThreads(allThreadsRB.isSelected()
-                ? Runtime.getRuntime().availableProcessors()
-                : (Integer) threadsSP.getValue());
-        VisNow.get().getMainConfig().setPerformance(performanceSlider.getValue());
-        VisNow.get().getMainConfig().setDefaultColorMap(colorMapCombo.getSelectedIndex());
-        VisNow.get().getMainConfig().setRenderingSurfaceOffset(Integer.parseInt(surfaceOffsetTF.getText()));
-
-        if (mainWindowAutoButton.isSelected()) VisNow.get().getMainConfig().setMainWindowBounds("");
-        else if (mainWindowCurrentButton.isSelected()) VisNow.get().getMainConfig().setMainWindowBounds(getMainWindowBounds());
-        if (viewer3DWindowAutoButton.isSelected()) VisNow.get().getMainConfig().setViewer3DWindowBounds("");
-        else if (viewer3DWindowCurrentButton.isSelected() && getViewer3DBounds() != null) VisNow.get().getMainConfig().setViewer3DWindowBounds(getViewer3DBounds());
-        VisNow.get().getMainConfig().setOutlineDefault(outlineBox.isSelected());
-        VisNow.get().getMainConfig().saveConfig();
+        MainConfig config = VisNow.get().getMainConfig();
+        config.setStartupViewer2D(startupViewer2DCB.isSelected());
+        config.setStartupViewer3D(startupViewer3DCB.isSelected());
+        config.setStartupFieldViewer3D(startupFieldViewer3DCB.isSelected());
+        config.setAutoconnectViewer(autoconnectViewerCB.isSelected());
+        config.setStartupOrthoViewer3D(startupOrthoViewer3DCB.isSelected());
+        config.setAutoconnectOrthoViewer3D(autoconnectOrthoViewer3DCB.isSelected());
+        config.setDefaultApplicationsPath(defAppDirTF.getText());
+        config.setUsableApplicationsPathType((String) useAppDirCB.getSelectedItem());
+        config.setDefaultDataPath(defDatDirTF.getText());
+        config.setUsableDataPathType((String) useDatDirCB.getSelectedItem());
+        config.setColorAdjustingLimit(1 << 4 * performanceSlider.getValue() + 13);
+        config.setGraphicsPerformanceLimit(1 << 20 + graphicsCapabilitySlider.getValue());
+        config.setInfAction(infCombo.getSelectedIndex());
+        config.setNaNAction(nanCombo.getSelectedIndex());
+        config.setDefaultLengthUnit((String) lengthUnitCombo.getSelectedItem());
+        config.setDefaultTimeUnit((String) timeUnitCombo.getSelectedItem());
+        config.setDefaultVelocityUnit((String) velocityUnitCombo.getSelectedItem());
+        config.setNAvailableThreads(allThreadsRB.isSelected() ?
+                                    Runtime.getRuntime().availableProcessors() :
+                                    (Integer) threadsSP.getValue());
+        config.setPerformance(performanceSlider.getValue());
+        config.setDefaultColorMap(colorMapCombo.getSelectedIndex());
+        config.setRenderingSurfaceOffset(Integer.parseInt(surfaceOffsetTF.getText()));
+        if (mainWindowAutoButton.isSelected())
+            config.setMainWindowBounds("");
+        else if (mainWindowCurrentButton.isSelected())
+            config.setMainWindowBounds(getMainWindowBounds());
+        if (viewer3DWindowAutoButton.isSelected())
+            config.setViewer3DWindowBounds("");
+        else if (viewer3DWindowCurrentButton.isSelected() && getViewer3DBounds() != null)
+            config.setViewer3DWindowBounds(getViewer3DBounds());
+        config.setOutlineDefault(outlineBox.isSelected());
+        config.saveConfig();
     }
 }

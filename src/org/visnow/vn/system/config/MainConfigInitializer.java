@@ -201,7 +201,7 @@ public class MainConfigInitializer
         props.setProperty("visnow.paths.data.use", "last"); //last/default/home
 
         props.setProperty("visnow.continuousColorAdjustingLimit", "64000");
-        props.setProperty("visnow.continuousColorAdjustingLimit", "16000000");
+        props.setProperty("visnow..graphicsPerformanceLimit", "16000000");
         props.setProperty("visnow.rendering.surfaceOffset", "200");
 
         try {
