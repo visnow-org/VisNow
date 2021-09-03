@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.utils.transform;
 
 /*
@@ -48,6 +48,7 @@ package org.visnow.vn.geometries.utils.transform;
  */
 import java.awt.Dimension;
 import java.awt.Point;
+import java.util.Vector;
 import org.jogamp.java3d.Canvas3D;
 import org.jogamp.java3d.Node;
 import org.jogamp.java3d.RestrictedAccessException;
@@ -58,6 +59,7 @@ import org.jogamp.vecmath.Point3d;
 import org.jogamp.vecmath.Vector3d;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.jogamp.java3d.TransformGroup;
 import org.visnow.vn.geometries.viewer3d.WrappedCanvas3D;
 
 /**
@@ -131,7 +133,7 @@ public class LocalToWindow
      * once.
      */
     public final void update()
-    {        
+    {
         if(canvas.isOffScreen()) {
             doUpdate();
         } else {
@@ -147,7 +149,7 @@ public class LocalToWindow
     private final void doUpdate() {
         if(canvas == null || node == null)
             return;
-        
+
         try {
             node.getLocalToVworld(localToVworld);
         } catch (RestrictedAccessException e) {
@@ -175,10 +177,10 @@ public class LocalToWindow
         double physicalScreenHeight
                 = canvas.getScreen3D().getPhysicalScreenHeight();
         metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
-        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;   
+        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
     }
-    
-    
+
+
     /**
      * Set the node and canvas and call update()
      */
@@ -367,5 +369,23 @@ public class LocalToWindow
     public Transform3D getLocalToVworld()
     {
         return localToVworld;
+    }
+
+    public static Transform3D getTransform(Node src, Node trg)
+    {
+        Transform3D stw = new Transform3D();
+        src.getLocalToVworld(stw);
+        Transform3D wtt = new Transform3D();
+        trg.getLocalToVworld(wtt);
+        wtt.invert();
+        stw.mul(wtt);
+        return stw;
+    }
+
+    public static Transform3D getTransform(Node src)
+    {
+        Transform3D stw = new Transform3D();
+        src.getLocalToVworld(stw);
+        return stw;
     }
 }

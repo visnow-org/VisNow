@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.awt.Color;
@@ -133,7 +133,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected float[][] extents =
         {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
-    protected float[][] maxExtents = 
+    protected float[][] maxExtents =
         {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
     protected Texture2D texture = null;
@@ -143,7 +143,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected LocalToWindow localToWindow = null;
     protected TransformListener currentTransformListener;
     protected LightDirectionListener lightDirectionListener;
-    
+
     protected ColorListener backgroundColorListener = new ColorListener()
         {
             @Override
@@ -205,6 +205,11 @@ public class GeometryObject implements GeometryParent, Comparable
     public GeometryObject()
     {
         this("object");
+    }
+
+    public String toString()
+    {
+        return name;
     }
 
     public ArrayList<PickListener> getPickListenerList()
@@ -572,7 +577,7 @@ public class GeometryObject implements GeometryParent, Comparable
 
 //    private void printGeomDebugInfo(Node node, int level, int k)
 //    {
-//        for (int l = 0; l < level; l++) 
+//        for (int l = 0; l < level; l++)
 //            System.out.print("  ");
 //        System.out.print("child " + k + ": ");
 //        if (node instanceof Group) {
@@ -581,15 +586,15 @@ public class GeometryObject implements GeometryParent, Comparable
 //            int n = g.numChildren();
 //            for (int i = 0; i < n; i++)
 //                printGeomDebugInfo(g.getChild(i), level + 1, i);
-//        } else if (node instanceof OpenShape3D) 
+//        } else if (node instanceof OpenShape3D)
 //            System.out.println("shape: " + node.getName());
-//        else 
+//        else
 //            System.out.println("other: " + node.getName());
 //    }
-//    
+//
 //    private void printGeomDebugInfo(Node node, int level)
 //    {
-//        for (int l = 0; l < level; l++) 
+//        for (int l = 0; l < level; l++)
 //            System.out.print("  ");
 //        if (node instanceof Group) {
 //            Group g = (Group) node;
@@ -597,9 +602,9 @@ public class GeometryObject implements GeometryParent, Comparable
 //            int n = g.numChildren();
 //            for (int i = 0; i < n; i++)
 //                printGeomDebugInfo(g.getChild(i), level + 1, i);
-//        } else if (node instanceof OpenShape3D) 
+//        } else if (node instanceof OpenShape3D)
 //            System.out.println("shape: " + node.getName());
-//        else 
+//        else
 //            System.out.println("other: " + node.getName());
 //    }
 //
@@ -613,11 +618,11 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         printDebugInfo(0);
     }
-    
+
     public void printDebugInfo(int level)
     {
         System.out.println("");
-        for (int i = 0; i < level; i++) 
+        for (int i = 0; i < level; i++)
             System.out.print("  ");
         System.out.println((name + ": " + this).
                 replaceFirst("org.visnow.vn.geometries.", ""));
@@ -891,15 +896,15 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         return myViewer;
     }
-    
+
     public void setLocalToWindow(LocalToWindow localToWindow)
     {
         this.localToWindow = localToWindow;
     }
-    
+
     public void updateGeometry()
     {
-        
+
     }
 
     @Override

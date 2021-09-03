@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,13 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.viewers.MultiViewer3D;
 
 import org.jogamp.java3d.utils.behaviors.mouse.MouseRotate;
-import org.jogamp.java3d.utils.behaviors.mouse.MouseTranslate;
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.SortedSet;
-import java.util.Vector;
 import org.jogamp.java3d.Background;
 import org.jogamp.java3d.BoundingSphere;
 import org.jogamp.java3d.BranchGroup;
@@ -60,8 +59,9 @@ import org.jogamp.vecmath.Vector3d;
 import org.jogamp.vecmath.Vector3f;
 import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
+import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;
 import org.visnow.vn.geometries.viewer3d.lights.EditableAmbientLight;
-import org.visnow.vn.geometries.viewer3d.lights.EditableDirectionalLight;
+import org.visnow.vn.geometries.viewer3d.lights.LightsInitializers;
 
 /**
  *
@@ -77,11 +77,10 @@ class ModelScene
     protected TransformGroup objProjectionSwitch = new TransformGroup();
     protected TransformGroup objTranslate = new TransformGroup();
     protected BoundingSphere bounds = new BoundingSphere(new Point3d(0., 0., 0.), 1000.0);
-    protected BranchGroup objRoot = new BranchGroup();
-    protected BranchGroup objMain = new BranchGroup();
+    protected OpenBranchGroup objRoot = new OpenBranchGroup();
+    protected OpenBranchGroup objMain = new OpenBranchGroup();
     protected EditableAmbientLight ambientLight = null;
-    protected Vector<EditableDirectionalLight> directionalLights = new Vector<EditableDirectionalLight>();
-    protected Vector<TransformGroup> directionalLightTransforms = new Vector<TransformGroup>();
+    protected ArrayList<DirectionalLightObject> directionalLights = new ArrayList<>();
     protected float[][] rootExtents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
     protected double externScale = 1;
     protected double mouseScale = 1;
@@ -125,28 +124,7 @@ class ModelScene
 
         ambientLight = new EditableAmbientLight(new Color3f(.25f, .25f, .25f), bounds, "ambient light", true);
         objRoot.addChild(ambientLight.getLight());
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.4f, 0.4f, 0.4f),
-                                                           new Vector3f(.1f, .08f, -.5f), bounds, "light 1", true, true));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.2f, 0.15f, 0.1f),
-                                                           new Vector3f(-1.f, -0.4f, -.5f), bounds, "light 2", true, false));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.1f, 0.1f, 0.15f),
-                                                           new Vector3f(0.f, 0.6f, -1.f), bounds, "light 3", true, false));
-        directionalLights.add(new EditableDirectionalLight(new Color3f(0.1f, 0.1f, 0.15f),
-                                                           new Vector3f(0.f, -0.6f, -1.f),
-                                                           bounds, "light 3", false, false));
-        for (int i = 0; i < directionalLights.size(); i++) {
-            TransformGroup lightTransform = new TransformGroup();
-            lightTransform.setCapability(TransformGroup.ALLOW_TRANSFORM_WRITE);
-            lightTransform.setName("light" + i + "Transform");
-            directionalLightTransforms.add(lightTransform);
-            OpenBranchGroup lightGroup = new OpenBranchGroup();
-            EditableDirectionalLight light = directionalLights.get(i);
-            lightGroup.addChild(light.getLight());
-            lightGroup.addChild(light.getBackLight());
-            lightTransform.addChild(lightGroup);
-            objMain.addChild(lightTransform);
-        }
-
+        LightsInitializers.createDirectionalLights(bounds, objMain, directionalLights);
         MouseRotate mouseRotate = new MouseRotate(objRotate);
         mouseRotate.setFactor(.01, .01);
         mouseRotate.setSchedulingBounds(bounds);

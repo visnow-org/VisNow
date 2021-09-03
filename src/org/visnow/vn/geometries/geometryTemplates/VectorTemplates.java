@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.geometryTemplates;
 
 import static org.apache.commons.math3.util.FastMath.*;
@@ -46,6 +46,8 @@ import static org.apache.commons.math3.util.FastMath.*;
 /**
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * All constructors of member classes have the lod (level of detail) parameter
+ *
  */
 public class VectorTemplates
 {
@@ -53,9 +55,11 @@ public class VectorTemplates
     //add new glyphs here
     public static class SegmentTemplate extends Glyph
     {
-
         public SegmentTemplate(Integer lod)
         {
+            name = "segment";
+            type = LINE_STRIPS;
+            refinable = false;
             nstrips = 1;
             nverts = 2;
             ninds = 2;
@@ -66,35 +70,18 @@ public class VectorTemplates
             pntsIndex = new int[]{0, 1};
             clrsIndex = new int[]{0, 0};
         }
-
-        public String getName()
-        {
-            return "segment";
-        }
-
-        public int getType()
-        {
-            return LINE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return false;
-        }
     }
 
     public static class SymmetricSegmentTemplate extends Glyph
     {
-
-        /**
-         * Creates a new instance of DiamondTemplate
-         */
         public SymmetricSegmentTemplate(Integer lod)
         {
+            name = "symmetric segment";
+            type = LINE_STRIPS;
+            refinable = false;
             nstrips = 1;
             nverts = 2;
             ninds = 2;
-
             strips = new int[]{2};
             verts = new float[]{0, 0, -1, 0, 0, 1};
             normals = new float[6];
@@ -102,30 +89,15 @@ public class VectorTemplates
             clrsIndex = new int[]{0, 0};
         }
 
-        public String getName()
-        {
-            return "symmetric segment";
-        }
-
-        public int getType()
-        {
-            return LINE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return false;
-        }
     }
 
     public static class SimpleArrowTemplate extends Glyph
     {
-
-        /**
-         * Creates a new instance of DiamondTemplate
-         */
         public SimpleArrowTemplate(Integer lod)
         {
+            name = "simple arrow";
+            type = LINE_STRIPS;
+            refinable = false;
             nstrips = 2;
             nverts = 5;
             ninds = 6;
@@ -137,31 +109,15 @@ public class VectorTemplates
             pntsIndex = new int[]{0, 1, 2, 3, 1, 4};
             clrsIndex = new int[]{0, 0, 0, 0, 0, 0};
         }
-
-        public String getName()
-        {
-            return "simple arrow";
-        }
-
-        public int getType()
-        {
-            return LINE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return false;
-        }
     }
 
     public static class CircleTemplate extends Glyph
     {
-
-        /**
-         * Creates a new instance of DiamondTemplate
-         */
         public CircleTemplate(Integer lod)
         {
+            name = "circle";
+            type = LINE_STRIPS;
+            refinable = true;
             nstrips = 1;
             nverts = 4 * lod + 1;
             ninds = 4 * lod + 1;
@@ -190,21 +146,6 @@ public class VectorTemplates
         {
             this(5);
         }
-
-        public String getName()
-        {
-            return "circle";
-        }
-
-        public int getType()
-        {
-            return LINE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return true;
-        }
     }
 
     public static class TubeTemplate extends Glyph
@@ -212,6 +153,9 @@ public class VectorTemplates
 
         public TubeTemplate(Integer lod)
         {
+            name = "tube";
+            type = TRIANGLE_STRIPS;
+            refinable = true;
             int n = 4 * lod + 5;
             nstrips = 1;
             nverts = 2 * n + 2;
@@ -246,21 +190,6 @@ public class VectorTemplates
         {
             this(10);
         }
-
-        public String getName()
-        {
-            return "tube";
-        }
-
-        public int getType()
-        {
-            return TRIANGLE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return true;
-        }
     }
 
     public static class ConeTemplate extends Glyph
@@ -271,6 +200,9 @@ public class VectorTemplates
          */
         public ConeTemplate(Integer lod)
         {
+            name = "cone";
+            type = TRIANGLE_FANS;
+            refinable = true;
             nstrips = 1;
             nverts = 4 * lod + 2;
             ninds = 4 * lod + 2;
@@ -305,32 +237,15 @@ public class VectorTemplates
         {
             this(10);
         }
-
-        public String getName()
-        {
-            return "cone";
-        }
-
-        public int getType()
-        {
-            return TRIANGLE_FANS;
-        }
-
-        public boolean isRefinable()
-        {
-            return true;
-        }
-
     }
 
     public static class Arrow3dTemplate extends Glyph
     {
-
-        /**
-         * Creates a new instance of SphereTemplate
-         */
         public Arrow3dTemplate(Integer lod)
         {
+            name = "arrow 3d";
+            type = TRIANGLE_STRIPS;
+            refinable = true;
             int n = 4 * lod + 5;
             nstrips = 2;
             nverts = 4 * n + 4;
@@ -348,19 +263,19 @@ public class VectorTemplates
             }
             for (int i = 0; i < n + 1; i++) {
                 double phi = -2. * (PI * i) / n;
-                verts[6 * i] = verts[6 * i + 3] = (float) (.06 * cos(phi));
+                verts[6 * i] =     verts[6 * i + 3] = (float) (.06 * cos(phi));
                 verts[6 * i + 1] = verts[6 * i + 4] = (float) (.06 * sin(phi));
                 verts[6 * i + 2] = 0;
                 verts[6 * i + 5] = .8f;
-                normals[6 * i] = normals[6 * i + 3] = -(float) (cos(phi));
+                normals[6 * i] =     normals[6 * i + 3] = -(float) (cos(phi));
                 normals[6 * i + 1] = normals[6 * i + 4] = -(float) (sin(phi));
                 normals[6 * i + 2] = normals[6 * i + 5] = 0;
-                verts[m + 6 * i] = (float) (.15 * cos(phi));
+                verts[m + 6 * i] =     (float) (.15 * cos(phi));
                 verts[m + 6 * i + 1] = (float) (.15 * sin(phi));
                 verts[m + 6 * i + 2] = .6f;
                 verts[m + 6 * i + 3] = verts[m + 6 * i + 4] = 0;
                 verts[m + 6 * i + 5] = 1f;
-                normals[m + 6 * i] = normals[m + 6 * i + 3] = -(float) (cos(phi));
+                normals[m + 6 * i] =     normals[m + 6 * i + 3] = -(float) (cos(phi));
                 normals[m + 6 * i + 1] = normals[m + 6 * i + 4] = -(float) (sin(phi));
                 normals[m + 6 * i + 2] = normals[m + 6 * i + 5] = 0;
             }
@@ -374,22 +289,6 @@ public class VectorTemplates
         {
             this(10);
         }
-
-        public String getName()
-        {
-            return "arrow 3d";
-        }
-
-        public int getType()
-        {
-            return TRIANGLE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return true;
-        }
-
     }
 
     public static class ArrowTemplate extends Glyph
@@ -400,6 +299,9 @@ public class VectorTemplates
          */
         public ArrowTemplate(Integer lod)
         {
+            name = "arrow";
+            type = LINE_STRIPS;
+            refinable = false;
             nstrips = 1;
             nverts = 6;
             ninds = 8;
@@ -418,22 +320,5 @@ public class VectorTemplates
             for (int i = 0; i < clrsIndex.length; i++)
                 clrsIndex[i] = 0;
         }
-
-        public String getName()
-        {
-            return "arrow";
-        }
-
-        public int getType()
-        {
-            return LINE_STRIPS;
-        }
-
-        public boolean isRefinable()
-        {
-            return false;
-        }
-
     }
-
 }

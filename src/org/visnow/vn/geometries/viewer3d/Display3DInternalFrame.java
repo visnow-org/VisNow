@@ -61,7 +61,6 @@ import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 public class Display3DInternalFrame extends JInternalFrame
 {
 
-    private static final org.apache.log4j.Logger log = org.apache.log4j.Logger.getLogger(Display3DInternalFrame.class);
     protected Display3DPanel displayPanel = new Display3DPanel();
     protected JFileChooser chooser = new JFileChooser();
     protected CheatSheet cheatSheet;
@@ -74,15 +73,13 @@ public class Display3DInternalFrame extends JInternalFrame
         chooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getWorkeffectPath()));
         chooser.setAcceptAllFileFilterUsed(false);
         JPopupMenu.setDefaultLightWeightPopupEnabled(false);
-//        log.debug("init frame");
         initComponents();
         ((javax.swing.plaf.basic.BasicInternalFrameUI) getUI()).setNorthPane(null); // remove titlebar
         setBorder(null);
-//        log.debug("adding displayPanel");
         getContentPane().add(displayPanel, java.awt.BorderLayout.CENTER);
         stereoItem.setEnabled(displayPanel.getStereoAvailable());
         cheatSheet = displayPanel.getCheatSheet();
-
+        displayPanel.setParentFrame(this);
     }
 
     /**
@@ -303,11 +300,9 @@ public class Display3DInternalFrame extends JInternalFrame
         if (locked) {
             viewLockInfo.setText("VIEW LOCKED");
             viewLockInfo.setForeground(new java.awt.Color(255, 0, 0));
-            viewLockInfo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         } else {
             viewLockInfo.setText("view unlocked");
             viewLockInfo.setForeground(new java.awt.Color(0, 0, 0));
-            viewLockInfo.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         }
 
     }

@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,32 +39,69 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
-package org.visnow.vn.geometries.viewer3d.controls.light_editor;
+//</editor-fold>
+package org.visnow.vn.geometries.viewer3d.lights;
 
-import java.awt.Color;
-import org.visnow.vn.geometries.viewer3d.lights.EditableLight;
-import org.visnow.vn.gui.widgets.ColorEditor;
+import org.jogamp.vecmath.Color3f;
+import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
+import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
 
 /**
  *
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ * @author know
  */
-public class LightColorEditor extends ColorEditor
+abstract public class LightObject extends OpenBranchGroup
 {
+    protected final OpenTransformGroup lightTransform = new OpenTransformGroup();
+    protected final OpenBranchGroup lightGroup = new OpenBranchGroup();
+    protected final OpenBranchGroup transGroup = new OpenBranchGroup();
+    protected EditableLight light;
+    protected boolean enabled = true;
 
-    public void setLight(EditableLight light)
+    public LightObject(EditableLight light)
     {
-        float[] t = new float[3];
-        light.getLightColor().get(t);
-        float u = t[0];
-        if (u < t[1])
-            u = t[1];
-        if (u < t[2])
-            u = t[2];
-        basicColor = new Color(t[0] / u, t[1] / u, t[2] / u);
-        brightness = (int) (100 * u * u);
-        color = new Color(t[0], t[1], t[2]);
-        repaint();
+        this.light = light;
     }
+
+    public EditableLight getLight()
+    {
+        return light;
+    }
+
+    public void setEnabled(boolean enabled)
+    {
+        this.enabled = enabled;
+        light.setEnabled(enabled);
+    }
+
+    public Color3f getLightColor()
+    {
+        return light.getLightColor();
+    }
+
+    public void setLightColor(Color3f lightCol)
+    {
+        light.setLightColor(lightCol);
+    }
+
+    public int getState()
+    {
+        if (!light.isEnabled())
+            return 0;
+        else if (light instanceof EditableDirectionalLight &&
+                 ((EditableDirectionalLight)light).isBiDirectional())
+            return 2;
+        else
+            return 1;
+    }
+
+    public void setState(int state)
+    {
+        light.setEnabled(state > 0);
+        if (light instanceof EditableDirectionalLight)
+            ((EditableDirectionalLight)light).setBiDirectional(state == 2);
+    }
+
+    abstract public void reset();
+
 }

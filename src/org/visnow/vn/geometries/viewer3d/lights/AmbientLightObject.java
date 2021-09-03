@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,43 +39,29 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
-package org.visnow.vn.geometries.viewer3d;
+//</editor-fold>
+package org.visnow.vn.geometries.viewer3d.lights;
 
 /**
  *
- * @author Norbert
+ * @author know
  */
-
-
-public class UnitVect
+public class AmbientLightObject extends LightObject
 {
-    public float x;
-    public float y;
-    public float z;
-    
-    
-    public UnitVect()
+
+    public AmbientLightObject(EditableAmbientLight light)
     {
-        x=0; y=0; z=0;
+        super(light);
     }
-    
-    public void setVals(float x, float y, float z)
-    {
-        double l = Math.sqrt(x*x+y*y+z*z);
-        if(l == 0){
-            this.x = 1; this.y = 0; this.z = 0;
-        }
-        else{
-            this.x = (float)(x/l);
-            this.y = (float)(y/l);
-            this.z = (float)(z/l);
-        }
-    }
-    
-    
+
     @Override
-    public String toString(){
-        return "X: "+x+", Y:"+y+", Z: "+z;
+    public EditableAmbientLight getLight()
+    {
+        return (EditableAmbientLight)light;
+    }
+
+    public void reset()
+    {
+        light.reset();
     }
 }
