@@ -89,6 +89,9 @@ public class SimpleProjection2D
         if (inField.getDims().length != 2) {
             return outField;
         }
+        
+        if(axis < 0 || axis > 1)
+            return null;        
 
         int[] inDims = inField.getDims();
         int[] outDims = new int[1];
@@ -168,6 +171,8 @@ public class SimpleProjection2D
             return null;
         if (outDims == null || outDims.length != 1)
             return null;
+        if(axis < 0 || axis > 1)
+            return null;        
 
         byte[] out = new byte[outDims[0] * veclen];
         byte[] tmp = new byte[inDims[axis] * veclen];
@@ -274,6 +279,8 @@ public class SimpleProjection2D
             return null;
         if (outDims == null || outDims.length != 1)
             return null;
+        if(axis < 0 || axis > 1)
+            return null;        
 
         short[] out = new short[outDims[0] * veclen];
         short[] tmp = new short[inDims[axis] * veclen];
@@ -350,7 +357,9 @@ public class SimpleProjection2D
             return null;
         if (outDims == null || outDims.length != 1)
             return null;
-
+        if(axis < 0 || axis > 1)
+            return null;
+        
         int[] out = new int[outDims[0] * veclen];
         int[] tmp = new int[inDims[axis] * veclen];
         int off;
@@ -425,6 +434,8 @@ public class SimpleProjection2D
         if (inDims == null || inDims.length != 2)
             return null;
         if (outDims == null || outDims.length != 1)
+            return null;
+        if(axis < 0 || axis > 1)
             return null;
 
         float[] out = new float[outDims[0] * veclen];
@@ -502,7 +513,9 @@ public class SimpleProjection2D
             return null;
         if (outDims == null || outDims.length != 1)
             return null;
-
+        if(axis < 0 || axis > 1)
+            return null;
+        
         double[] out = new double[outDims[0] * veclen];
         double[] tmp = new double[inDims[axis] * veclen];
         int off;
@@ -706,43 +719,43 @@ public class SimpleProjection2D
         return min;
     }
 
-    private static int sum(byte[] in)
+    private static long sum(byte[] in)
     {
         if (in == null || in.length < 1)
             return 0;
 
-        int sum = 0;
+        long sum = 0;
         for (int i = 1; i < in.length; i++) {
-            sum += (int) (in[i] & 0xff);
+            sum += (in[i] & 0xff);
         }
         return sum;
     }
 
-    private static int sum(int[] in)
+    private static long sum(int[] in)
     {
         if (in == null || in.length < 1)
             return 0;
 
-        int sum = 0;
-        for (int i = 1; i < in.length; i++) {
-            sum += in[i];
-        }
-        return sum;
-    }
-
-    private static short sum(short[] in)
-    {
-        if (in == null || in.length < 1)
-            return 0;
-
-        short sum = 0;
+        long sum = 0;
         for (int i = 1; i < in.length; i++) {
             sum += in[i];
         }
         return sum;
     }
 
-    private static float sum(float[] in)
+    private static long sum(short[] in)
+    {
+        if (in == null || in.length < 1)
+            return 0;
+
+        long sum = 0;
+        for (int i = 1; i < in.length; i++) {
+            sum += in[i];
+        }
+        return sum;
+    }
+
+    private static double sum(float[] in)
     {
         if (in == null || in.length < 1)
             return 0;
@@ -771,8 +784,8 @@ public class SimpleProjection2D
         if (in == null || in.length < 1)
             return 0;
 
-        int sum = sum(in);
-        int mean = (int) round((float) sum / (float) in.length);
+        long sum = sum(in);
+        int mean = (int) round((double) sum / (double) in.length);
         return (byte) mean;
     }
 
@@ -781,8 +794,8 @@ public class SimpleProjection2D
         if (in == null || in.length < 1)
             return 0;
 
-        int sum = sum(in);
-        return (int) round((float) sum / (float) in.length);
+        long sum = sum(in);
+        return (int) round((double) sum / (double) in.length);
     }
 
     private static short mean(short[] in)
@@ -790,8 +803,8 @@ public class SimpleProjection2D
         if (in == null || in.length < 1)
             return 0;
 
-        short sum = sum(in);
-        return (short) round((float) sum / (float) in.length);
+        long sum = sum(in);
+        return (short) round((double) sum / (double) in.length);
     }
 
     private static float mean(float[] in)
@@ -799,8 +812,8 @@ public class SimpleProjection2D
         if (in == null || in.length < 1)
             return 0;
 
-        float sum = sum(in);
-        return (sum / (float) in.length);
+        double sum = sum(in);
+        return (float) (sum / (double) in.length);
     }
 
     private static double mean(double[] in)

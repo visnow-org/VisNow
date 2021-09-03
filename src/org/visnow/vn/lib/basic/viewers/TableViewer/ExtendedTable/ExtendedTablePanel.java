@@ -70,12 +70,13 @@ import org.visnow.vn.system.swing.UIManagerKey;
 
 /**
  * Panel holding the list of selected components and their visualization (as JTable).
- * 
+ *
  * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
- * @author norkap 
+ * @author norkap
  */
 public class ExtendedTablePanel extends javax.swing.JPanel
 {
+
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ExtendedTablePanel.class);
     private TablePanel tablePanel = null;
     private final ComponentsTable seriesTableContainer;
@@ -88,30 +89,33 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     public ExtendedTablePanel()
     {
         initComponents();
-        
-        componentsList.setTransferHandler(new TransferHandler(){
-                @Override
-                public int getSourceActions(JComponent c) {
-                    return COPY;
-                }
-                
-                @Override
-                protected Transferable createTransferable(JComponent c) {
-                    JList list = (JList)c;
-                    List values = list.getSelectedValuesList();
 
-                    StringBuffer buff = new StringBuffer();
+        componentsList.setTransferHandler(new TransferHandler()
+        {
+            @Override
+            public int getSourceActions(JComponent c)
+            {
+                return COPY;
+            }
 
-                    for (int i = 0; i < values.size(); i++) {
-                        Object val = values.get(i);
-                        buff.append(val == null ? "" : val.toString());
-                        if (i != values.size() - 1) {
-                            buff.append("\n");
-                        }
+            @Override
+            protected Transferable createTransferable(JComponent c)
+            {
+                JList list = (JList) c;
+                List values = list.getSelectedValuesList();
+
+                StringBuffer buff = new StringBuffer();
+
+                for (int i = 0; i < values.size(); i++) {
+                    Object val = values.get(i);
+                    buff.append(val == null ? "" : val.toString());
+                    if (i != values.size() - 1) {
+                        buff.append("\n");
                     }
-                    return new StringSelection(buff.toString());
                 }
-            });
+                return new StringSelection(buff.toString());
+            }
+        });
         componentsList.setDragEnabled(true);
 
         seriesTableContainer = new ComponentsTable();
@@ -123,58 +127,56 @@ public class ExtendedTablePanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);
-        
-        seriesTableContainer.setTransferHandler(new TransferHandler(){
+
+        seriesTableContainer.setTransferHandler(new TransferHandler()
+        {
             @Override
-            public boolean canImport(TransferHandler.TransferSupport info){
+            public boolean canImport(TransferHandler.TransferSupport info)
+            {
                 // only import Strings                
                 return info.isDataFlavorSupported(DataFlavor.stringFlavor);
             }
-            
+
             @Override
-            public boolean importData(TransferHandler.TransferSupport info) {
-                 if (!info.isDrop()) {
+            public boolean importData(TransferHandler.TransferSupport info)
+            {
+                if (!info.isDrop()) {
                     return false;
                 }
-                
+
                 // Check for String flavor
                 if (!info.isDataFlavorSupported(DataFlavor.stringFlavor)) {
                     LOGGER.error("Table doesn't accept a drop of this type.");
                     return false;
                 }
-                
-                
+
                 try {
                     Transferable t = info.getTransferable();
                     String data = (String) t.getTransferData(DataFlavor.stringFlavor);
-                    
+
                     String[] compNames = data.split("\n");
                     for (String compName : compNames) {
                         compName = compName.trim();
                     }
-                    if(seriesToDisplayChangedListener!=null){
+                    if (seriesToDisplayChangedListener != null) {
                         seriesChangedAction(compNames);
                     }
                     return true;
-                } catch (UnsupportedFlavorException ex) {
-                    Logger.getLogger(ComponentsTable.class.getName()).log(Level.SEVERE, null, ex);
-                } catch (IOException ex) {
+                } catch (UnsupportedFlavorException | IOException ex) {
                     Logger.getLogger(ComponentsTable.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 return false;
             }
         });
-        
 
         componentsManagerContainer.add(seriesTableContainer, gridBagConstraints);
         componentsManagerContainer.revalidate();
         componentsManagerContainer.repaint();
-        
+
         Icon icon = UIIconLoader.getIcon(UIManagerKey.InternalFrame_paletteCloseIcon);
         closeTableButton.setIcon(icon);
     }
 
-   
     public void setTablePanel(TablePanel tablePanel)
     {
         this.tablePanel = tablePanel;
@@ -289,18 +291,18 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     }// </editor-fold>//GEN-END:initComponents
 
     private void closeTableButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeTableButtonActionPerformed
-        if(removeTableActionListener != null){
+        if (removeTableActionListener != null) {
             removeTableActionListener.removeComponent(this);
         }
     }//GEN-LAST:event_closeTableButtonActionPerformed
 
-       
     public void addSeriesListener(DataSeriesChangedListener seriesChangedListener)
     {
         seriesToDisplayChangedListener = seriesChangedListener;
     }
-    
-    private void seriesChangedAction(String[] names){
+
+    private void seriesChangedAction(String[] names)
+    {
         seriesToDisplayChangedListener.addSeriesToDisplay(names);
     }
 
@@ -308,17 +310,17 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     {
         seriesTableContainer.addRemoveSeriesActionListener(removeSeriesAL);
     }
-    
+
     public void addSaveAsCSVSeriesListener(ActionListener saveSeriesAL)
     {
         seriesTableContainer.addSaveAsCSVSeriesActionListener(saveSeriesAL);
     }
-    
+
     public void addSaveAsHDF5SeriesListener(ActionListener saveSeriesAL)
     {
         seriesTableContainer.addSaveAsHDF5SeriesActionListener(saveSeriesAL);
     }
-    
+
     public void addKeyPressedOnSeriesTableListener(KeyListener keyListener)
     {
         seriesTableContainer.getTable().addKeyListener(keyListener);
@@ -328,7 +330,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     {
         seriesTableContainer.addSeriesFormatChangedListener(seriesFormatChangedCEL);
     }
-    
+
     public void addRemoveTableListener(RemoveComponentActionListener removePlotAL)
     {
         removeTableActionListener = removePlotAL;
@@ -343,7 +345,7 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     {
         return seriesTableContainer.getRemovedSeriesNames();
     }
-    
+
     public int getSelectedRow()
     {
         return seriesTableContainer.getSelectedRow();
@@ -353,12 +355,12 @@ public class ExtendedTablePanel extends javax.swing.JPanel
     {
         return seriesTableContainer.getSelectedSeriesName();
     }
-    
+
     public String getSeriesFormat(FormatEditor fEditor)
     {
         return seriesTableContainer.getSeriesFormat(fEditor);
     }
-    
+
     public void showComponentsList(boolean show)
     {
         componentsListContainer.setVisible(show);
@@ -403,42 +405,50 @@ public class ExtendedTablePanel extends javax.swing.JPanel
                 listModel.addElement(list[i]);
             }
             componentsList.setModel(listModel);
-        }else{
+        } else {
             componentsList.setModel(listModel);
         }
     }
 
-    public void update(Map<String, DataSet> series)
+    public void update(Map<String, DataSet> series, boolean oneDTab)
     {
 
         Object[][] data = new Object[series.size()][6];
         Iterator<DataSet> values = series.values().iterator();
-        if(tablePanel == null) {
+        if (tablePanel == null) {
             tablePanel = new TablePanel();
         }
+        String lastSelection = tablePanel.getSelectedTabName();
         tablePanel.removeAllTables();
-        for (int i = 0; i < series.size(); i++) {
-            DataSet dataSet = values.next();
-            double[] stats = dataSet.getStats();
-            data[i] = new Object[]{dataSet.getName(), dataSet.getFormat(), stats[0], stats[1], stats[2], stats[3]};
-            tablePanel.addTable(dataSet);
-        }   
+        if (series.size() > 0) {
+            for (int i = 0; i < series.size(); i++) {
+                DataSet dataSet = values.next();
+                double[] stats = dataSet.getStats();
+                data[i] = new Object[]{dataSet.getName(), dataSet.getFormat(), stats[0], stats[1], stats[2], stats[3]};
+                tablePanel.addTable(dataSet, oneDTab);
+            }
+            if (lastSelection != null && !lastSelection.isEmpty()) {
+                tablePanel.setSelectedTabByName(lastSelection);
+            } else {
+                tablePanel.setSelectedIndex(0);
+            }
+        }
         seriesTableContainer.updateDataTable(data);
         seriesTableContainer.repaint();
     }
-    
-    public void updateTable(DataSet dataSet)
+
+    public void updateTable(DataSet dataSet, boolean oneDTab)
     {
 
-        if(tablePanel != null) {
-            tablePanel.updateTable(dataSet);
-        }   
+        if (tablePanel != null) {
+            tablePanel.updateTable(dataSet, oneDTab);
+        }
     }
-    
+
     public void saveTables(Map<String, DataSet> series, String[] names, String format)
     {
-        if(tablePanel != null) {
+        if (tablePanel != null) {
             tablePanel.saveTables(series, names, format);
-        }   
+        }
     }
 }

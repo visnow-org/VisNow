@@ -67,7 +67,7 @@ public class VisNowFieldWriter
 
     public static String createUnitString(Field field)
     {
-        String[] coordNames = {"x ", "y ", "z "};
+        String[] coordNames = field.getAxesNames();
         String[] coordUnits = field.getCoordsUnits();
         String timeUnit     = field.getTimeUnit();
         String xUnit = "";
@@ -95,7 +95,7 @@ public class VisNowFieldWriter
             if (isTimeUnit)
                 unitBuilder.append(", ");
             for (int i = 0; i < coordUnits.length; i++) {
-                unitBuilder.append(coordNames[i]).append(coordUnits[i]);
+                unitBuilder.append(coordNames[i]).append(" ").append(coordUnits[i]);
                 if (i < coordUnits.length - 1)
                     unitBuilder.append(", ");
             }

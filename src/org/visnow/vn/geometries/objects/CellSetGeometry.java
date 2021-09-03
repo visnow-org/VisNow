@@ -211,7 +211,7 @@ public class CellSetGeometry extends OpenBranchGroup
                 if (resetGeometry[currentColorMode][cMode])
                     updateGeometry();
                 else if (colorMode == DataMappingParams.UVTEXTURED)
-                    updateTextureCoords();
+                    updateTexture();
                 else
                     updateColors();
                 currentColorMode = cMode;

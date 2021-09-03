@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.controls;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.ImageIcon;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 
@@ -80,37 +82,16 @@ public class Display3DControlsFrame extends javax.swing.JFrame
         setTitle("Viewer3D controls");
         setAlwaysOnTop(true);
         setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());
-        setMaximumSize(new java.awt.Dimension(260, 540));
-        setMinimumSize(new java.awt.Dimension(260, 540));
+        setLocationByPlatform(true);
+        setMaximumSize(new java.awt.Dimension(260, 600));
+        setMinimumSize(new java.awt.Dimension(260, 600));
         setName("Viewer3D controls"); // NOI18N
-        setPreferredSize(new java.awt.Dimension(260, 540));
-        setResizable(false);
-        addWindowListener(new java.awt.event.WindowAdapter()
-        {
-            public void windowClosing(java.awt.event.WindowEvent evt)
-            {
-                formWindowClosing(evt);
-            }
-            public void windowClosed(java.awt.event.WindowEvent evt)
-            {
-                formWindowClosed(evt);
-            }
-        });
+        setPreferredSize(new java.awt.Dimension(260, 600));
         getContentPane().add(controlPanel, java.awt.BorderLayout.CENTER);
 
-        setSize(new java.awt.Dimension(274, 528));
+        setSize(new java.awt.Dimension(277, 565));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
-
-    private void formWindowClosing(java.awt.event.WindowEvent evt)//GEN-FIRST:event_formWindowClosing
-    {//GEN-HEADEREND:event_formWindowClosing
-        controlPanel.releaseLightEdit();// TODO add your handling code here:
-    }//GEN-LAST:event_formWindowClosing
-
-    private void formWindowClosed(java.awt.event.WindowEvent evt)//GEN-FIRST:event_formWindowClosed
-    {//GEN-HEADEREND:event_formWindowClosed
-        controlPanel.releaseLightEdit();// TODO add your handling code here:
-    }//GEN-LAST:event_formWindowClosed
 
     public Display3DControlsPanel getControlPanel()
     {

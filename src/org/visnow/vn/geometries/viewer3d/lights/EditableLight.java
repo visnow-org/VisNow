@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.lights;
 
+import org.jogamp.java3d.Light;
 import org.jogamp.vecmath.Color3f;
 
 /**
@@ -49,20 +50,33 @@ import org.jogamp.vecmath.Color3f;
  * <p>
  * University of Warsaw, ICM
  */
-public class EditableLight
+abstract public class EditableLight
 {
+    public static enum LightType {AMBIENT, DIRECTIONAL, POINT};
+    protected static final Color3f DEFAULT_LIGHT_COLOR =  new Color3f(1, 1, 1);
 
-    public static final int AMBIENT = 0;
-    public static final int DIRECTIONAL = 1;
-    public static final int POINT = 2;
+    protected Light light;
     protected String lightName = "light";
-    protected Color3f lightColor = new Color3f(0.5f, 0.5f, 0.5f);
+    protected Color3f lightColor = new Color3f(DEFAULT_LIGHT_COLOR);
     protected boolean enabled = true;
-    protected int type;
+    protected LightType type;
+
+    public final void setEnabled(boolean enabled)
+    {
+        this.enabled = enabled;
+        light.setEnable(enabled);
+    }
 
     public boolean isEnabled()
     {
         return enabled;
+    }
+
+    public void setLightColor(Color3f lightCol)
+    {
+        lightCol.scale(.4f);
+        lightColor = new Color3f(lightCol);
+        light.setColor(lightColor);
     }
 
     public Color3f getLightColor()
@@ -74,5 +88,12 @@ public class EditableLight
     {
         return lightName;
     }
+
+    public LightType getType()
+    {
+        return type;
+    }
+
+    abstract public void reset();
 
 }
