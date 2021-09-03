@@ -954,7 +954,7 @@ public class MainConfig
         props.setProperty("visnow.continuousColorAdjustingLimit", String.format("%d", limit));
     }
 
-    public void setGraphicsPerformanceLimitLimit(int limit)
+    public void setGraphicsPerformanceLimit(int limit)
     {
         props.setProperty("visnow.graphicsPerformanceLimit", String.format("%d", limit));
     }

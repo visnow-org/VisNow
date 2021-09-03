@@ -946,9 +946,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
     private javax.swing.JPanel viewerDefaultPanel;
     private javax.swing.JPanel windowSizePanel;
     // End of variables declaration//GEN-END:variables
+
+
     public void apply()
     {
-
         VisNow.get().getMainConfig().setStartupViewer2D(startupViewer2DCB.isSelected());
         VisNow.get().getMainConfig().setStartupViewer3D(startupViewer3DCB.isSelected());
         VisNow.get().getMainConfig().setStartupFieldViewer3D(startupFieldViewer3DCB.isSelected());
@@ -960,7 +961,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         VisNow.get().getMainConfig().setDefaultDataPath(defDatDirTF.getText());
         VisNow.get().getMainConfig().setUsableDataPathType((String) useDatDirCB.getSelectedItem());
         VisNow.get().getMainConfig().setColorAdjustingLimit(1 << 4 * performanceSlider.getValue() + 13);
-        VisNow.get().getMainConfig().setGraphicsPerformanceLimitLimit(1 << 20 + graphicsCapabilitySlider.getValue());
+        VisNow.get().getMainConfig().setGraphicsPerformanceLimit(1 << 20 + graphicsCapabilitySlider.getValue());
         VisNow.get().getMainConfig().setInfAction(infCombo.getSelectedIndex());
         VisNow.get().getMainConfig().setNaNAction(nanCombo.getSelectedIndex());
         VisNow.get().getMainConfig().setDefaultLengthUnit((String) lengthUnitCombo.getSelectedItem());
@@ -979,6 +980,5 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         else if (viewer3DWindowCurrentButton.isSelected() && getViewer3DBounds() != null) VisNow.get().getMainConfig().setViewer3DWindowBounds(getViewer3DBounds());
         VisNow.get().getMainConfig().setOutlineDefault(outlineBox.isSelected());
         VisNow.get().getMainConfig().saveConfig();
-
     }
 }

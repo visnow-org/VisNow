@@ -155,8 +155,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         fieldGeometry = null;
         if (outField == null)
             return;
-        int geometryLimit = Integer.parseInt(VisNow.get().getMainConfig().
-                            getProperty("visnow.graphicsPerformanceLimit"));
         boolean smallField = outField instanceof RegularField && FieldUtils.atLeastOneDimensionIsOne(((RegularField)outField).getLDims());
         boolean tooLargeField = (outField instanceof IrregularField ||
                                  outField instanceof RegularField && ((RegularField)outField).getDimNum() < 3) &&
