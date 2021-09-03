@@ -11,7 +11,7 @@
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="saveAsItem">
               <Properties>
-                <Property name="text" type="java.lang.String" value="save as..."/>
+                <Property name="text" type="java.lang.String" value="Save as..."/>
                 <Property name="toolTipText" type="java.lang.String" value=""/>
               </Properties>
               <Events>
@@ -20,7 +20,7 @@
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="ctrlsItem">
               <Properties>
-                <Property name="text" type="java.lang.String" value="open controls"/>
+                <Property name="text" type="java.lang.String" value="Open controls"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ctrlsItemActionPerformed"/>
@@ -35,7 +35,7 @@
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="resetItem">
               <Properties>
-                <Property name="text" type="java.lang.String" value="reset and normalize"/>
+                <Property name="text" type="java.lang.String" value="Reset and normalize"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="resetItemActionPerformed"/>
@@ -43,7 +43,7 @@
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="bgrItem">
               <Properties>
-                <Property name="text" type="java.lang.String" value="background color"/>
+                <Property name="text" type="java.lang.String" value="Background color"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bgrItemActionPerformed"/>
@@ -51,7 +51,7 @@
             </MenuItem>
             <MenuItem class="javax.swing.JCheckBoxMenuItem" name="stereoItem">
               <Properties>
-                <Property name="text" type="java.lang.String" value="stereo"/>
+                <Property name="text" type="java.lang.String" value="Stereo"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="stereoItemActionPerformed"/>
@@ -101,6 +101,31 @@
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="unlockMenuItemActionPerformed"/>
+              </Events>
+            </MenuItem>
+          </SubComponents>
+        </Menu>
+        <Menu class="javax.swing.JMenu" name="helpMenu">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Help"/>
+          </Properties>
+          <SubComponents>
+            <MenuItem class="javax.swing.JMenuItem" name="mouseActionsHelp">
+              <Properties>
+                <Property name="mnemonic" type="int" value="63"/>
+                <Property name="text" type="java.lang.String" value="Mouse/keyboard controls"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mouseActionsHelpActionPerformed"/>
+              </Events>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="moduleHelp">
+              <Properties>
+                <Property name="mnemonic" type="int" value="63"/>
+                <Property name="text" type="java.lang.String" value="Viewer3D help"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="moduleHelpActionPerformed"/>
               </Events>
             </MenuItem>
           </SubComponents>
