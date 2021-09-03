@@ -314,7 +314,7 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>PgUp/PgDown</p><p>Num3/9</p>" +
+            "<td><p>PgUp/PgDown</p><p>or Num3/9</p>" +
             "</td>" +
             "<td><p>fn+up/down</p></p>" +
             "</td>" +
@@ -338,7 +338,7 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>Home/End</p><p>Num1/7</p>" +
+            "<td><p>Home/End</p><p>or Num1/7</p>" +
             "</td>" +
             "<td><p>fn+left/right</p>" +
             "</td>" +
