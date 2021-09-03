@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.utils.io;
 
@@ -56,13 +56,13 @@ import org.visnow.jscic.RegularField;
 public class RegularFieldWriter extends FieldWriter
 {
 
-    private final RegularField regularField;
+    private final RegularField field;
     private static final Logger LOGGER = Logger.getLogger(RegularFieldWriter.class);
 
     /**
      * Creates a new instance of RegularFieldWriter.
      *
-     * @param regularField the field to be written
+     * @param field the field to be written
      * @param path       a string indicating the directory and the base file name for the .vnf file
      * @param binary     true if writing binary data files and ascii string components file, false if all data will be written to an ASCII file
      * @param overwrite  if true, then existing header and data files will be overwritten
@@ -70,10 +70,10 @@ public class RegularFieldWriter extends FieldWriter
      * @throws FileAlreadyExistsException if overwrite == false and output files already exist.
      * @throws FileSystemException        if cannot write to output files.
      */
-    public RegularFieldWriter(RegularField regularField, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
+    public RegularFieldWriter(RegularField field, String path, boolean binary, boolean overwrite) throws FileSystemException, IOException
     {
-        super(regularField, path, binary, overwrite);
-        this.regularField = regularField;
+        super(field, path, binary, overwrite);
+        this.field = field;
     }
 
 
@@ -82,18 +82,18 @@ public class RegularFieldWriter extends FieldWriter
         boolean status;
         try {
             headerWriter.println("#VisNow regular field");
-            if (regularField.getName() != null && !regularField.getName().trim().isEmpty())
-                headerWriter.print("field \"" + regularField.getName() + "\",");
+            if (field.getName() != null && !field.getName().trim().isEmpty())
+                headerWriter.print("field \"" + field.getName() + "\",");
             headerWriter.print(" dims ");
-            for (int i = 0; i < regularField.getDims().length; i++)
-                headerWriter.print(" " + regularField.getDims()[i]);
-            if (regularField.getCurrentCoords() != null)
+            for (int i = 0; i < field.getDims().length; i++)
+                headerWriter.print(" " + field.getDims()[i]);
+            if (field.getCurrentCoords() != null)
                 headerWriter.print(", coords");
-            if (regularField.hasMask())
+            if (field.hasMask())
                 headerWriter.print(", mask");
-            if (regularField.getUserData() != null) {
+            if (field.getUserData() != null) {
                 headerWriter.print(", user:");
-                String[] udata = regularField.getUserData();
+                String[] udata = field.getUserData();
                 for (int j = 0; j < udata.length; j++) {
                     if (j > 0)
                         headerWriter.print(";");
@@ -101,12 +101,13 @@ public class RegularFieldWriter extends FieldWriter
                 }
             }
             headerWriter.println();
-            String unitString = VisNowFieldWriter.createUnitString(regularField);
+            headerWriter.printf("axes %s %s %s%n", field.getAxesNames()[0], field.getAxesNames()[1], field.getAxesNames()[2]);
+            String unitString = VisNowFieldWriter.createUnitString(field);
             if (unitString != null)
                 headerWriter.println(unitString);
-            if (regularField.getCurrentCoords() == null) {
-                float[][] af = regularField.getAffine();
-                headerWriter.printf(Locale.US, "origin %10.4e %10.4e %10.4e %n", af[3][0], af[3][1], af[3][2]);
+            if (field.getCurrentCoords() == null) {
+                float[][] af = field.getAffine();
+                headerWriter.printf(Locale.US,      "origin %10.4e %10.4e %10.4e %n",    af[3][0], af[3][1], af[3][2]);
                 for (int i = 0; i < 3; i++)
                     headerWriter.printf(Locale.US, "    v%d %10.4e %10.4e %10.4e %n", i, af[i][0], af[i][1], af[i][2]);
             }

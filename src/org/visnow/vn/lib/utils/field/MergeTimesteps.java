@@ -265,12 +265,12 @@ public class MergeTimesteps
     public static Field init(Field in, String[] names, Action[] actions)
     {
         Field accumulated = in.cloneShallow();
-        accumulated.getComponents().clear();
+        accumulated.removeComponents();
         for (int i = 0; i < actions.length; i++) {
             if (names[i].equalsIgnoreCase("coordinates"))
                 accumulated.setCoords(in.getCoords().cloneDeep());
             else if (names[i].equalsIgnoreCase("mask") && actions[i] != Action.IGNORE)
-                accumulated.setMask(in.getMask());
+                accumulated.setMask(in.getMask().cloneDeep());
             else if (actions[i] != Action.IGNORE)
                 accumulated.addComponent(in.getComponent(names[i]).cloneDeep());
         }

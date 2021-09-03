@@ -54,8 +54,8 @@ public class SimpleProjectionShared
 { 
     static final String MAX  = "Maximum";
     static final String MIN  = "Minimum";
-    static final String MEAN = "Mean";
-    static final String NORMALIZED_MEAN = "Normalized mean";
+    static final String MEAN = "Average";
+    static final String NORMALIZED_MEAN = "Normalized average";
     
     static final String[] METHODS_NAMES = {
         MAX, MIN, MEAN, NORMALIZED_MEAN 

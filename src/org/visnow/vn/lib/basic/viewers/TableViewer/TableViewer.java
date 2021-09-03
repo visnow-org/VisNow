@@ -54,6 +54,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Vector;
+import javax.swing.AbstractButton;
 import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -93,10 +94,13 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
     private SimpleOneButtonGUI ui = null;
     private boolean seriesChanged = false;
     private Map<String, String> currentConnectedComponents;
+    private Map<String, String> previousConnectedComponents;
+    private final boolean ONE_D_TAB_DEFAULT = true;
 
     public TableViewer()
     {
         this.tables = new ArrayList<>();
+        this.previousConnectedComponents = new HashMap<>();
         this.currentConnectedComponents = new HashMap<>();
 
         parameters.addParameterChangelistener((String name) -> {
@@ -111,7 +115,7 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
         SwingInstancer.swingRunAndWait(() -> {
 
             frame = new VisNowFrame();
-            internalFrame = new TableViewerInternalFrame(frame);
+            internalFrame = new TableViewerInternalFrame(frame, ONE_D_TAB_DEFAULT);
             frame.add(internalFrame);
             frame.setTitle("VisNow Table Viewer");
 
@@ -119,10 +123,10 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
             tablePanel.addRemoveTableListener(getInstance());
             TableData data = new TableData();
 
-            ExtendedTable table = new ExtendedTable(data, tablePanel);
+            ExtendedTable table = new ExtendedTable(data, tablePanel, internalFrame.getOneDTab());
             tables.add(table);
-   
             internalFrame.addTableActionListener(new AddTableListener());
+            internalFrame.addOneDTabActionListener(new OneDTabListener());
             internalFrame.addTableToDisplay(tablePanel);
             internalFrame.pack();
             internalFrame.setVisible(true);
@@ -138,7 +142,7 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
                 }
             });
             setPanel(ui);
-            
+
             frame.pack();
             frame.setVisible(true);
 
@@ -183,6 +187,12 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
 
             if (it.hasNext()) {
 
+                previousConnectedComponents = new HashMap<>(currentConnectedComponents.size());
+                this.currentConnectedComponents.entrySet().forEach(entry -> {
+                    String key = entry.getKey();
+                    String val = entry.getValue();
+                    previousConnectedComponents.put(key, val);
+                });
                 currentConnectedComponents = new HashMap<>();
                 Map<String, DataSet> series = new LinkedHashMap<>();
                 Vector<Link> links = ((Input) it.next()).getLinks();
@@ -199,7 +209,9 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
                         }
                     }
                 }
-                parameters.set(SERIES, series);
+                if (!currentConnectedComponents.equals(previousConnectedComponents)) {
+                    parameters.set(SERIES, series);
+                }
             }
         }
     }
@@ -273,7 +285,7 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
         ExtendedTablePanel tablePanel = new ExtendedTablePanel();
         tablePanel.addRemoveTableListener(this);
         TableData data = new TableData();
-        ExtendedTable table = new ExtendedTable(data, tablePanel);
+        ExtendedTable table = new ExtendedTable(data, tablePanel, internalFrame.getOneDTab());
 
         Parameters p = parameters.getReadOnlyClone();
         table.setSeries(p.get(SERIES));
@@ -314,6 +326,21 @@ public class TableViewer extends ModuleCore implements RemoveComponentActionList
         public void actionPerformed(ActionEvent e)
         {
             addTable();
+        }
+
+    }
+
+    class OneDTabListener implements ActionListener
+    {
+
+        @Override
+        public void actionPerformed(ActionEvent e)
+        {
+            AbstractButton aButton = (AbstractButton) e.getSource();
+            boolean oneDTab = aButton.getModel().isSelected();
+            for (ExtendedTable table : tables) {
+                table.setOneDTab(oneDTab);
+            }
         }
 
     }

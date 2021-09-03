@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,14 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d;
 
-import org.jogamp.java3d.utils.behaviors.mouse.MouseBehaviorCallback;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.vecmath.Vector3d;
 import org.jogamp.vecmath.Vector3f;
 import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
+import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
 
 /**
  *
@@ -103,14 +103,6 @@ public class ObjReper
 
     }
 
-    /**
-     * @deprecated Should not be used. Instead manipulate using objRotate object!
-     */
-    @Override
-    public void setTransform(Transform3D t1)
-    {
-        super.setTransform(t1);
-    }
 
     /**
      * This method should prevent viewer from keeping huge reper in some situations, especially on
