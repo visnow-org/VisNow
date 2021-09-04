@@ -41,7 +41,7 @@
 
 package org.visnow.vn.lib.utils.field.subset.subvolume;
 
-import java.util.Vector;
+import java.util.ArrayList;
 import org.visnow.jlargearrays.ComplexDoubleLargeArray;
 import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
@@ -67,13 +67,13 @@ public class LinearInterpolation
         private final int n;
         private final int from;
         private final int to;
-        private final Vector<TimeData>inVals;
-        private final Vector<TimeData>outVals;
+        private final ArrayList<TimeData>inVals;
+        private final ArrayList<TimeData>outVals;
         private final int[] vLens;
         private final NewNode[] newNodes;
 
         public InterpolatePart(int iThread, int nThreads,
-                               Vector<TimeData> inVals, Vector<TimeData> outVals, int[] vLens,
+                               ArrayList<TimeData> inVals, ArrayList<TimeData> outVals, int[] vLens,
                                NewNode[] newNodes)
         {
             n = newNodes.length;
@@ -154,12 +154,12 @@ public class LinearInterpolation
         }
     }
 
-    public static Vector<TimeData> interpolateToNewNodesSet(int nNodes, Vector<TimeData>inVals, int[] vLens,
+    public static ArrayList<TimeData> interpolateToNewNodesSet(int nNodes, ArrayList<TimeData>inVals, int[] vLens,
                                                             NewNode[] newNodes,
                                                             boolean singleTimeMoment)
     {
         int nThreads = VisNow.availableProcessors();
-        Vector<TimeData> outVals = new Vector<>();
+        ArrayList<TimeData> outVals = new ArrayList<>();
         for (int i = 0; i < inVals.size(); i++) {
             TimeData inVal = inVals.get(i);
             TimeData outVal = new TimeData(inVal.getType());
@@ -195,8 +195,8 @@ public class LinearInterpolation
             nInterpolable += 1;
         if (inField.hasMask())
             nInterpolable += 1;
-        Vector<TimeData> interpolableData = new Vector<>();
-        Vector<DataArray> components = new Vector<>();
+        ArrayList<TimeData> interpolableData = new ArrayList<>();
+        ArrayList<DataArray> components = new ArrayList<>();
         int[] vLens = new int[nInterpolable];
         int m = 0;
         for (int i = 0; i < inField.getNComponents(); i++) {
@@ -215,19 +215,19 @@ public class LinearInterpolation
             interpolableData.add(inField.getMask());
             vLens[m] = 1;
         }
-        Vector<TimeData> interpolatedData =
+        ArrayList<TimeData> interpolatedData =
                 LinearInterpolation.interpolateToNewNodesSet(nOutNodes,interpolableData, vLens,
                                                              newNodes, singleTimeMoment);
 
         for (m = 0; m < inField.getNComponents(); m++) {
             DataArray cmp = components.get(m);
             outField.addComponent(
-                    DataArray.create(interpolatedData.get(m), vLens[m],
-                                     cmp.getName(), cmp.getUnit(), cmp.getUserData()).
-                                           preferredRanges(cmp.getPreferredMinValue(),
-                                                           cmp.getPreferredMaxValue(),
-                                                           cmp.getPreferredPhysMinValue(),
-                                                           cmp.getPreferredPhysMaxValue()));
+                    DataArray.create(interpolatedData.get(m), vLens[m], cmp.getName(),
+                                     cmp.getUnit(), cmp.getUserData()).
+                              preferredRanges(cmp.getPreferredMinValue(),
+                                              cmp.getPreferredMaxValue(),
+                                              cmp.getPreferredPhysMinValue(),
+                                              cmp.getPreferredPhysMaxValue()));
         }
         if (inField.hasCoords())
             outField.setCoords(interpolatedData.get(m));
@@ -235,7 +235,7 @@ public class LinearInterpolation
             float[][] affine = ((RegularField)inField).getAffine();
             int[] inDims = ((RegularField)inField).getDims();
             float[] crds = new float[3];
-            FloatLargeArray outCoords = new FloatLargeArray(3 * nOutNodes);
+            FloatLargeArray outCoords = new FloatLargeArray(3 * nOutNodes, false);
             for (int i = 0; i < nOutNodes; i++) {
                 NewNode p = newNodes[i];
                 int[] i0 = new int[inDims.length];

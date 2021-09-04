@@ -87,11 +87,8 @@ public class ColormapLegend extends Geometry2D
      * Otherwise, a colored rectangle is displayed
      */
     protected float[] thrTable;
-//    protected float[] remappedThr = null;
     protected String thrComponent = "";
-
     protected boolean discreteData = false;
-
     protected FontMetrics fm;
 
     public ColormapLegend()
@@ -194,8 +191,6 @@ public class ColormapLegend extends Geometry2D
             colorMapLookup = colormap.getRGBColorTable();
         if (discreteData) {
             gr.setStroke(new BasicStroke(2));
-//            for (int i = 0; i < remappedThr.length; i++) {
-//                float v = remappedThr[i];
             for (int i = 0; i < thrTable.length; i++) {
                 float v = thrTable[i];
                 int k = (int) (255 * (v - clow) / (cup - clow));
@@ -270,7 +265,6 @@ public class ColormapLegend extends Geometry2D
             title = params.getName() + " (" + params.getUnit() + ")";
         colormap = params.getColormap();
 
-        //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
         gr = (Graphics2D) g;
         if (colormap == null || params.getPosition() == NONE)
             return;
@@ -282,14 +276,6 @@ public class ColormapLegend extends Geometry2D
         } else {
             low = clow;
             up = cup;
-//            remappedThr = remapThresholds(thrTable, daSchema.getPreferredMinValue(),     daSchema.getPreferredMaxValue(),
-//                                                    daSchema.getPreferredPhysMinValue(), daSchema.getPreferredPhysMaxValue());
-//            for (int i = 0; i < thrTable.length; i++) {
-//                if (up < remappedThr[i])
-//                    up = remappedThr[i];
-//                if (low > remappedThr[i])
-//                    low = remappedThr[i];
-//            }
             for (int i = 0; i < thrTable.length; i++) {
                 if (up < thrTable[i])
                     up = thrTable[i];

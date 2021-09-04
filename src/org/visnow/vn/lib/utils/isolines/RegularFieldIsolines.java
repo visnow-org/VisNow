@@ -43,7 +43,7 @@ package org.visnow.vn.lib.utils.isolines;
 
 import org.visnow.vn.lib.basic.mappers.Isolines.*;
 import java.util.Arrays;
-import java.util.Vector;
+import java.util.ArrayList;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
@@ -75,11 +75,11 @@ public class RegularFieldIsolines
         final float[] thresholds;
         final float[] rowData;
         int nThresholds;
-        Vector<NewNode>[] newNodes;
+        ArrayList<NewNode>[] newNodes;
         int[][] topNodes = null;
         int[][] vertNodes = null;
         int[][] bottomNodes = null;
-        Vector<int[]>[] edges;
+        ArrayList<int[]>[] edges;
         int[] nNewNodes;
         int[] lastNodes;
 
@@ -92,13 +92,13 @@ public class RegularFieldIsolines
             this.thresholds = thresholds;
             rowData = new float[2 * dims[0]];
             nThresholds = thresholds.length;
-            newNodes = new Vector[nThresholds];
-            edges = new Vector[nThresholds];
+            newNodes = new ArrayList[nThresholds];
+            edges = new ArrayList[nThresholds];
             nNewNodes = new int[nThresholds];
             lastNodes = new int[nThresholds];
             for (int i = 0; i < thresholds.length; i++) {
-                newNodes[i] = new Vector<>();
-                edges[i] = new Vector<>();
+                newNodes[i] = new ArrayList<>();
+                edges[i] = new ArrayList<>();
                 nNewNodes[i] = 0;
                 lastNodes[i] = 0;
             }
@@ -278,8 +278,8 @@ public class RegularFieldIsolines
             nInterpolable += 1;
         if (inField.hasMask())
             nInterpolable += 1;
-        Vector<TimeData> interpolableData = new Vector<>();
-        Vector<DataArray> components = new Vector<>();
+        ArrayList<TimeData> interpolableData = new ArrayList<>();
+        ArrayList<DataArray> components = new ArrayList<>();
         int[] vLens = new int[nInterpolable];
         interpolableData.add(component.getTimeData());
         components.add(component);
@@ -304,7 +304,7 @@ public class RegularFieldIsolines
             vLens[m] = 1;
         }
 
-        Vector<TimeData> interpolatedData =
+        ArrayList<TimeData> interpolatedData =
                 LinearInterpolation.interpolateToNewNodesSet(nOutNodes, interpolableData, vLens,
                                                              outNodes, timeDependentIsoComponent);
 

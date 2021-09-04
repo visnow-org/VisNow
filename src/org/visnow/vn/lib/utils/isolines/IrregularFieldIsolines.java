@@ -41,7 +41,7 @@
 
 package org.visnow.vn.lib.utils.isolines;
 
-import java.util.Vector;
+import java.util.ArrayList;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
@@ -66,29 +66,19 @@ public class IrregularFieldIsolines
  * @param thresholds
  * @return
  */
-    private static Vector<NewNode>[] process(CellSet cellSet, DataArray inDA, float[] thresholds, float time, boolean useBoundaryCells)
+    private static ArrayList<NewNode>[] process(CellSet cellSet, DataArray inDA, float[] thresholds, float time, boolean useBoundaryCells)
     {
         if (cellSet == null || thresholds == null || thresholds.length < 1)
             return null;
-        Vector<NewNode>[] newNodes = new Vector[thresholds.length];
+        ArrayList<NewNode>[] newNodes = new ArrayList[thresholds.length];
         for (int i = 0; i < newNodes.length; i++)
-            newNodes[i] = new Vector<>();
+            newNodes[i] = new ArrayList<>();
 
         float[] fData;
         if (inDA.getVectorLength() == 1)
             fData = inDA.getRawArray(time).getFloatData();
-        else {
-            int vLen = inDA.getVectorLength();
-            float[] tmp = inDA.getRawArray(time).getFloatData();
-            fData = new float[(int)inDA.getNElements()];
-            for (int i = 0, j = 0; i < fData.length; i++) {
-                float f = 0;
-                for (int k = 0; k < vLen; k++, j++)
-                    f += tmp[j] * tmp[j];
-                fData[i] = (float)Math.sqrt(f);
-            }
-        }
-                        inDA.getVectorNorms().getData();
+        else
+            fData = inDA.getVectorNorms().getData();
         CellArray triangleCellArray = useBoundaryCells ?
                                       cellSet.getBoundaryCellArray(CellType.TRIANGLE) :
                 cellSet.getCellArray(CellType.TRIANGLE);
@@ -111,7 +101,7 @@ public class IrregularFieldIsolines
     }
 
     private static void processTriangle(float[] fData, float[] thresholds,
-                                        int p0, int p1, int p2, Vector<NewNode>[] newNodes)
+                                        int p0, int p1, int p2, ArrayList<NewNode>[] newNodes)
     {
         float v0 = fData[p0];
         float v1 = fData[p1];
@@ -160,24 +150,24 @@ public class IrregularFieldIsolines
     {
         int nIsolines = thresholds.length;
         boolean timeDependentIsoComponent = component.isTimeDependant();
-        Vector<NewNode>[] outNodes = new Vector[thresholds.length];
+        ArrayList<NewNode>[] outNodes = new ArrayList[thresholds.length];
         for (int i = 0; i < thresholds.length; i++)
-            outNodes[i] = new Vector<>();
+            outNodes[i] = new ArrayList<>();
         for (int i = 0; i < inField.getNCellSets(); i++)
             if (activeCellSets[i]) {
-                Vector<NewNode>[] cellSetIsolines = process(inField.getCellSet(i), component,
+                ArrayList<NewNode>[] cellSetIsolines = process(inField.getCellSet(i), component,
                                                             thresholds, time, drawOnBoundary);
                 for (int j = 0; j < cellSetIsolines.length; j++)
                     if (!cellSetIsolines[j].isEmpty())
                         outNodes[j].addAll(cellSetIsolines[j]);
              }
         int[][] globalNodes = new int[nIsolines][];
-        Vector<NewNode>[] globalNewNodes = new Vector[nIsolines];
+        ArrayList<NewNode>[] globalNewNodes = new ArrayList[nIsolines];
         int nOutNodes = 0;
         int outSegmentsLength = 0;
         for (int iIsoline = 0; iIsoline < nIsolines; iIsoline++) {
-            Vector<NewNode> isolineNodes = outNodes[iIsoline];
-            Vector<NewNode> cleanedNodes = new Vector<>();
+            ArrayList<NewNode> isolineNodes = outNodes[iIsoline];
+            ArrayList<NewNode> cleanedNodes = new ArrayList<>();
             if (isolineNodes == null || isolineNodes.isEmpty())
                 continue;
             int nIsolineNodes = isolineNodes.size();
@@ -236,8 +226,8 @@ public class IrregularFieldIsolines
         int nInterpolable = inField.getNComponents() + 1;
         if (inField.hasMask())
             nInterpolable += 1;
-        Vector<TimeData> interpolableData = new Vector<>();
-        Vector<DataArray> components = new Vector<>();
+        ArrayList<TimeData> interpolableData = new ArrayList<>();
+        ArrayList<DataArray> components = new ArrayList<>();
         int[] vLens = new int[nInterpolable];
         interpolableData.add(component.getTimeData());
         components.add(component);
@@ -260,7 +250,7 @@ public class IrregularFieldIsolines
             vLens[m] = 1;
         }
 
-        Vector<TimeData> interpolatedData =
+        ArrayList<TimeData> interpolatedData =
                 LinearInterpolation.interpolateToNewNodesSet(nOutNodes, interpolableData, vLens,
                                                              newNodes, timeDependentIsoComponent);
 
