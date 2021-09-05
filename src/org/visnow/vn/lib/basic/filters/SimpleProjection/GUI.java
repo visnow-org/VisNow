@@ -298,6 +298,8 @@ public class GUI extends javax.swing.JPanel
 
         iRB_L0.setEnabled(true);
         jRB_L0.setEnabled(true);
+        kRB_L0.setEnabled(false);
+        secondLevelCB.setEnabled(false);
         if (parameters.get(META_NUMBER_OF_DIMENSIONS) == 3) {
             kRB_L0.setEnabled(true);
             secondLevelCB.setEnabled(true);

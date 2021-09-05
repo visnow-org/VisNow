@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.application.frames.tabs;
 
 import java.awt.BorderLayout;
@@ -104,9 +104,9 @@ public class ModulesGUIPanel extends javax.swing.JPanel
             if (getFrames().getApplication().getEngine().getModule(name) != null) {
                 comboBox.setSelectedItem(name);
                 currentCore = getFrames().getApplication().getEngine().getModule(name).getCore();
-                if (lastCore != null && lastCore instanceof Viewer3D) {
-                    ((Viewer3D) lastCore).getDisplayPanel().getControlsPanel().releaseLightEdit();
-                }
+//                if (lastCore != null && lastCore instanceof Viewer3D) {
+//                    ((Viewer3D) lastCore).getDisplayPanel().getControlsPanel().releaseLightEdit();
+//                }
 
                 Component modulePanel = currentCore.getPanel();
 
@@ -117,7 +117,7 @@ public class ModulesGUIPanel extends javax.swing.JPanel
                     noScrollPanel.add(modulePanel, BorderLayout.CENTER);
                     noScrollPanel.repaint();
                     CardLayout cl = (CardLayout) (cardPanel.getLayout());
-                    cl.show(cardPanel, "noScrollCard"); 
+                    cl.show(cardPanel, "noScrollCard");
                 } else {
                     noFieldVisualisationModulePanel.removeAll();
                     noFieldVisualisationModulePanel.add(modulePanel, BorderLayout.CENTER);
@@ -195,9 +195,9 @@ public class ModulesGUIPanel extends javax.swing.JPanel
                 getFrames().getApplication().getReceiver().receive(
                         new SelectedModuleCommand(Command.UI_FRAME_SELECTED_MODULE, (String) comboBox.getSelectedItem()));
             }
-            if (lastCore != null && lastCore instanceof Viewer3D) {
-                ((Viewer3D) lastCore).getDisplayPanel().getControlsPanel().releaseLightEdit();
-            }
+//            if (lastCore != null && lastCore instanceof Viewer3D) {
+//                ((Viewer3D) lastCore).getDisplayPanel().getControlsPanel().releaseLightEdit();
+//            }
         }
     }//GEN-LAST:event_comboBoxActionPerformed
     // Variables declaration - do not modify//GEN-BEGIN:variables
