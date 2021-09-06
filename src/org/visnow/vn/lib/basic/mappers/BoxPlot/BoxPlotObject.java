@@ -53,7 +53,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import static java.lang.Math.log10;
 import java.text.DecimalFormat;
-import java.util.Vector;
+import java.util.ArrayList;
 import org.jogamp.java3d.*;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
@@ -74,13 +74,20 @@ import org.visnow.vn.lib.utils.statistics.SingleBoxplot;
 
 public class BoxPlotObject extends DataMappedGeometryObject
 {
-
-    protected Vector<SingleBoxplot> boxes = new Vector<>();
+    protected ArrayList<SingleBoxplot> boxes = new ArrayList<>();
     protected SingleBoxplot legendPlot = null;
     protected Parameters params;
     protected FontParams fontParams;
     protected Field inField = null;
-    protected DataArray glyphDataArray;
+    protected String[] glyphDataArrayNames;
+    protected DataArray minDataArray;
+    protected DataArray maxDataArray;
+    protected DataArray avgDataArray;
+    protected DataArray sigmaDataArray;
+    protected DataArray q1DataArray;
+    protected DataArray medDataArray;
+    protected DataArray q3DataArray;
+    protected DataArray countDataArray;
     protected NodeSelector nodeSelector = new NodeSelector();
     protected float[] baseCoords = null;
     protected int[] glyphIn = null;
@@ -89,14 +96,6 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected float[] data;
     protected int vlen = 1;
     protected boolean stats = false;
-    protected int minPos = -1;
-    protected int maxPos = -1;
-    protected int avgPos = -1;
-    protected int sigmaPos = -1;
-    protected int q1Pos = -1;
-    protected int medPos = -1;
-    protected int q3Pos = -1;
-    protected int countPos = -1;
 
     protected double maxRange    = -Double.MAX_VALUE;
     protected double maxSample   = -Double.MAX_VALUE;
@@ -177,8 +176,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
     private void prepareGlyphCount()
     {
         nGlyphs = 0;
-        glyphDataArray = inField.getComponent(params.get(COMPONENT).getComponentName());
-        if (glyphDataArray == null)
+        if (glyphDataArrayNames == null)
             return;
         NodeSelector nodeSelector = new NodeSelector();
         if (inField.hasMask())
@@ -215,9 +213,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
         boxes.clear();
         if (localToWindow == null)
             localToWindow = getCurrentViewer().getLocToWin();
-        if (getCurrentViewer() == null || localToWindow == null || inField == null)
-            return;
-        if (glyphDataArray == null || nGlyphs < 1)
+        if (getCurrentViewer() == null || localToWindow == null || inField == null || nGlyphs < 1)
             return;
         maxSample   = -Double.MAX_VALUE;
         maxGlyphVal = -Double.MAX_VALUE;
@@ -270,47 +266,32 @@ public class BoxPlotObject extends DataMappedGeometryObject
 
     public void update(Field inField, Parameters params)
     {
-        if (inField == null || params == null)
+        if (inField == null || params == null || params.get(COMPONENT) < 0)
             return;
         this.inField = inField;
         this.params = params;
-        String componentName = params.get(COMPONENT).getComponentName();
-        if (componentName == null)
-            return;
-        glyphDataArray = inField.getComponent(componentName);
+        glyphDataArrayNames = params.get(META_COMPONENTS)[params.get(COMPONENT)];
 
-        minPos = maxPos = -1;
-        avgPos = sigmaPos = -1;
-        q1Pos = medPos = q3Pos = -1;
-        countPos = -1;
-        String[] uData = glyphDataArray.getUserData();
-        for (int i = 1; i < uData.length; i++)
-            switch (uData[i]) {
-            case "min":
-                minPos   = i - 1;
+        switch (glyphDataArrayNames.length) {
+            case 7:
+                minDataArray =   inField.getComponent(glyphDataArrayNames[0]);
+                q1DataArray =    inField.getComponent(glyphDataArrayNames[1]);
+                medDataArray =   inField.getComponent(glyphDataArrayNames[2]);
+                q3DataArray =    inField.getComponent(glyphDataArrayNames[3]);
+                maxDataArray =   inField.getComponent(glyphDataArrayNames[4]);
+                countDataArray = inField.getComponent(glyphDataArrayNames[5]);
                 break;
-            case "max":
-                maxPos   = i - 1;
+            case 6:
+                minDataArray =   inField.getComponent(glyphDataArrayNames[0]);
+                avgDataArray =   inField.getComponent(glyphDataArrayNames[1]);
+                sigmaDataArray = inField.getComponent(glyphDataArrayNames[2]);
+                maxDataArray =   inField.getComponent(glyphDataArrayNames[3]);
+                countDataArray = inField.getComponent(glyphDataArrayNames[4]);
                 break;
-            case "avg":
-                avgPos   = i - 1;
-                break;
-            case "sigma":
-                sigmaPos = i - 1;
-                break;
-            case "q1":
-                q1Pos    = i - 1;
-                break;
-            case "med":
-                medPos   = i - 1;
-                break;
-            case "q3":
-                q3Pos    = i - 1;
-                break;
-            case "count":
-                countPos = i - 1;
-                break;
-            }
+            default:
+                return;
+        }
+
         prepareGlyphCount();
         if (nGlyphs < 1)
             return;

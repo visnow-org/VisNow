@@ -41,6 +41,7 @@
 
 package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
+import javax.swing.DefaultComboBoxModel;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
 
@@ -74,10 +75,8 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
-        dataComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        componentComboBox = new javax.swing.JComboBox<>();
         jPanel2 = new javax.swing.JPanel();
-        downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
         jPanel1 = new javax.swing.JPanel();
         scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         horizontalScaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
@@ -85,20 +84,24 @@ public class GUI extends javax.swing.JPanel
         zeroBaseButton = new javax.swing.JRadioButton();
         minBasedButton = new javax.swing.JRadioButton();
         logSampleBox = new javax.swing.JCheckBox();
+        downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Plot component and scale", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
         setLayout(new java.awt.GridBagLayout());
+
+        componentComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        componentComboBox.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
+                componentComboBoxItemStateChanged(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(dataComponentUI, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        add(componentComboBox, gridBagConstraints);
 
         jPanel2.setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -106,11 +109,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel2, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(downsizeUI, gridBagConstraints);
 
         jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         jPanel1.setLayout(new java.awt.GridLayout(2, 0));
@@ -207,6 +205,16 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         add(logSampleBox, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(downsizeUI, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
@@ -236,6 +244,11 @@ public class GUI extends javax.swing.JPanel
         parameters.set(WIDTH_BY_COUNT_LOG, logSampleBox.isSelected());
     }//GEN-LAST:event_logSampleBoxActionPerformed
 
+    private void componentComboBoxItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_componentComboBoxItemStateChanged
+    {//GEN-HEADEREND:event_componentComboBoxItemStateChanged
+        parameters.set(COMPONENT, componentComboBox.getSelectedIndex());
+    }//GEN-LAST:event_componentComboBoxItemStateChanged
+
     /**
      * Set the value of parameters
      *
@@ -244,8 +257,14 @@ public class GUI extends javax.swing.JPanel
     public void setParameters(Parameters parameters)
     {
         this.parameters = parameters;
-        dataComponentUI.setComponentFeature(parameters.get(COMPONENT));
         downsizeUI.setParams(parameters.get(DOWNSIZE));
+    }
+
+    public void updateComponentSelector(String[] names)
+    {
+        componentComboBox.setModel(new DefaultComboBoxModel<>(names));
+        if (names.length >= 1)
+            componentComboBox.setSelectedIndex(0);
     }
 
     public void setValGeomRatio(double valGeomRatio)
@@ -255,7 +274,7 @@ public class GUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
-    private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
+    private javax.swing.JComboBox<String> componentComboBox;
     private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
     private org.visnow.vn.gui.widgets.ExtendedSlider horizontalScaleSlider;

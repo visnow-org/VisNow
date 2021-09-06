@@ -42,21 +42,10 @@
 //</editor-fold>
 package org.visnow.vn.lib.utils.statistics;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.Vector;
-import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.jscic.DataContainer;
-import org.visnow.jscic.IrregularField;
-import org.visnow.jscic.PointField;
-import org.visnow.jscic.RegularField;
-import org.visnow.jscic.TimeData;
-import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.jscic.dataarrays.DataArrayType;
-import org.visnow.vn.lib.utils.MergeTimeSeries;
+import java.util.ArrayList;
 
 /**
  *
@@ -65,20 +54,19 @@ import org.visnow.vn.lib.utils.MergeTimeSeries;
 public class StatisticsDataCombiner
 {
 
-    private static class VectorComponentData
+    private static class ArrayListComponentData
     {
         final String name;
         final int vLen;
         final int[] components;
 
-        public VectorComponentData(String name, int vLen, int[] components)
+        public ArrayListComponentData(String name, int vLen, int[] components)
         {
             this.name = name;
             this.vLen = vLen;
             this.components = components;
         }
     }
-
 
     private static final String[][][] STAT_NAMES =
        {{{"minimum", "min"},
@@ -89,25 +77,38 @@ public class StatisticsDataCombiner
         {{"minimum", "min"},
          {"average","avg"},
          {"sigma", "std_dev", "stddev", "stdev"},
-         {"maximum", "max"}}};
-    private static final String[] CONSOLIDATED_STAT_NAMES =
-       {"minimum", "min","quartile1","q1","median", "med", "quartile3","q3", "maximum", "max",
-        "average","avg", "sigma", "std_dev", "stddev", "stdev"};
-
+         {"maximum", "max"}},
+        {{"histogram", "histo", "bin_count"}}};
     private static final String[] SAMPLE_SIZE_SYNONYMS =
-         {"sample_size", "sample_count", "sample", "count", "histogram"};
+         {"sample_size", "sample_count", "sample", "counts", "count", "histogram"};
+    private static final ArrayList<String> CONSOLIDATED_STAT_NAMES = new ArrayList<>();
+    static
+    {
+        for (String[][] snames: STAT_NAMES)
+            for (String[] synonyms : snames)
+                CONSOLIDATED_STAT_NAMES.addAll(Arrays.asList(synonyms));
+        CONSOLIDATED_STAT_NAMES.addAll(Arrays.asList(SAMPLE_SIZE_SYNONYMS));
+    }
 
-    private static String[][] initNames(Vector<String> inNames)
+    /**
+     * Finds in a vector of component names
+     * sets of names of the sort of (xxx_min, xxx_max, xxx_med, xxx_q1, xxx_q3)
+     * suggesting statistical data that can be visualized by a boxplot.
+     * @param inNames a vector of names of scalar components from a field
+     * @return an array of found component statistics sets
+     */
+
+    public static String[][] initNames(ArrayList<String> inNames)
     {
         Set<String>  prefixedNames = new HashSet<>();
         Set<String> postfixedNames = new HashSet<>();
         for (String name : inNames) {
             for (String synonym : CONSOLIDATED_STAT_NAMES) {
-                if (name.startsWith(synonym)) {
+                if (name.toLowerCase().startsWith(synonym)) {
                     prefixedNames.add(name.substring(synonym.length()));
                     break;
                 }
-                if (name.endsWith(synonym) && name.length() > synonym.length()) {
+                if (name.toLowerCase().endsWith(synonym) && name.length() > synonym.length()) {
                     postfixedNames.add(name.substring(0, name.length() - synonym.length()));
                     break;
                 }
@@ -147,7 +148,7 @@ public class StatisticsDataCombiner
         String sampleCountSynonym = null;
         for (String name : inNames)
             for (String synonym : SAMPLE_SIZE_SYNONYMS)
-                if (name.equals(synonym))
+                if (name.toLowerCase().equals(synonym))
                     sampleCountSynonym = name;
 
         for (int i = 0; i < preComponentNames.length; i++) {
@@ -160,8 +161,8 @@ public class StatisticsDataCombiner
                     varsLoop:
                     for (int iVar = 0; iVar < version.length; iVar++) {
                         String[] var = version[iVar];
-                        for (int j = 0; j < var.length; j++)
-                            if (name.equals(var[j] + preName)) {
+                        for (String var1 : var)
+                            if (name.equals(var1 + preName.toLowerCase())) {
                                 preComponentNames[i][iVersion][iVar] = name;
                                 preComponentNames[i][iVersion][preComponentNames[i][iVersion].length - 1] = preName;
                                 break;
@@ -183,8 +184,8 @@ public class StatisticsDataCombiner
                     varsLoop:
                     for (int iVar = 0; iVar < version.length; iVar++) {
                         String[] var = version[iVar];
-                        for (int j = 0; j < var.length; j++)
-                            if (name.equals(postName + var[j])) {
+                        for (String var1 : var)
+                            if (name.toLowerCase().equals(postName.toLowerCase() + var1)) {
                                 postComponentNames[i][iVersion][iVar] = name;
                                 postComponentNames[i][iVersion][postComponentNames[i][iVersion].length - 1] = postName;
                                 break;
@@ -196,7 +197,7 @@ public class StatisticsDataCombiner
             }
         }
 
-        Vector<String[]> selectedStats = new Vector<>();
+        ArrayList<String[]> selectedStats = new ArrayList<>();
         for (String[][] preComponentName : preComponentNames)
             for (String[] vars : preComponentName) {
                 int found = 0;
@@ -223,81 +224,4 @@ public class StatisticsDataCombiner
         return componentNames;
     }
 
-    private static void findStatisticsDataInContainer(DataContainer inData)
-    {
-        int nInData = inData.getNComponents();
-        if(nInData < 5)
-            return;
-        int nElements = (int)inData.getNElements();
-        Vector<String> inNames = new Vector<>();
-        for (DataArray da : inData.getComponents())
-            if (da.isNumeric() && da.getType() != DataArrayType.FIELD_DATA_COMPLEX && da.getVectorLength() == 1)
-                inNames.add(da.getName());
-
-        String[][] statCompNames = initNames(inNames);
-        if (statCompNames == null || statCompNames.length == 0)
-            return;
-        for (String[] statNames : statCompNames) {
-            int vLen = statNames.length - 1;
-            if (statNames[vLen - 1] == null || statNames[vLen - 1].isEmpty())
-                vLen -= 1;
-            DataArray[] mergedData = new DataArray[vLen];
-            for (int i = 0; i < mergedData.length; i++)
-                mergedData[i] = inData.getComponent(statNames[i]);
-            ArrayList<Float> timeline = MergeTimeSeries.mergeTimeSteps(mergedData);
-            TimeData out = new TimeData(DataArrayType.FIELD_DATA_FLOAT);
-            for (Float time : timeline) {
-                float[] stats = new float[vLen * nElements];
-                for (int i = 0; i < vLen; i++) {
-                    float[] data = inData.getComponent(statNames[i]).getRawArray(time).getFloatData();
-                    for (int j = 0; j < nElements; j++)
-                        stats[vLen * j + i] = data[j];
-                }
-                out.setValue(new FloatLargeArray(stats), time);
-            }
-            DataArray outDA = DataArray.create(out, vLen, statNames[statNames.length - 1] + "stats");
-            outDA.setUnit(inData.getComponent(statNames[0]).getUnit());
-            if (statNames.length == 6)
-                outDA.setUserData(statNames[vLen] == null || statNames[vLen].isEmpty() ?
-                                  new String[]{"statistics","min","avg","sigma","max"} :
-                                  new String[]{"statistics","min","avg","sigma","max","count"});
-            else
-                outDA.setUserData(statNames[vLen] == null || statNames[vLen].isEmpty() ?
-                                  new String[]{"statistics","min","q1","med","q3","max"} :
-                                  new String[]{"statistics","min","q1","med","q3","max","count"});
-            inData.addComponent(outDA);
-        }
-    }
-
-    public static RegularField findStatistics(RegularField inField)
-    {
-        RegularField outField = inField.cloneShallow();
-        findStatisticsDataInContainer(outField);
-        return outField;
-    }
-
-    public static IrregularField findStatistics(IrregularField inField)
-    {
-        IrregularField outField = inField.cloneShallow();
-        findStatisticsDataInContainer(outField);
-        return outField;
-    }
-
-    public static PointField findStatistics(PointField inField)
-    {
-        PointField outField = inField.cloneShallow();
-        findStatisticsDataInContainer(outField);
-        return outField;
-    }
-
-    public static void main(String[] args)
-    {
-        Vector<String> cNames = new Vector<>();
-        Collections.addAll(cNames, new String[] {"a",
-                                                 "a_count", "a_min", "a_q1", "a_median", "a_q3", "a_max",
-                                                 "min_b" ,"quartile1_b", "avg_b",  "sigma_b",  "max_b",
-                                                 "c", "c_q1",
-                                                 "min", "q1", "median", "q3", "max"});
-        initNames(cNames);
-    }
 }

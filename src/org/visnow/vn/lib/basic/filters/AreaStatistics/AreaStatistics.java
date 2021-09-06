@@ -91,9 +91,12 @@ public class AreaStatistics extends OutFieldVisualizationModule
 
     private int runQueue = 0;
 
+    private boolean fromGUI = false;
+
     public AreaStatistics()
     {
         parameters.addParameterChangelistener((String name) -> {
+            fromGUI = true;
             if (name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
                 runQueue++;
                 startAction();
@@ -201,29 +204,40 @@ public class AreaStatistics extends OutFieldVisualizationModule
         for (int i = 0; i < nOutData; i++) {
             long cumul = 0;
             float medv = coeff * counts[i];
+            thrV[i] = nBins;
             for (int j = 0; j < nBins; j++) {
                 long lastc = cumul;
                 cumul += hist[i * nBins + j];
                 if (cumul > medv) {
                     thrV[i] = j - 1 + (medv - lastc) / (cumul - lastc);
-                    return;
+                    break;
                 }
             }
-            thrV[i] = nBins;
         }
     }
+    private int nBins = 100;
+    private float[] minV;
+    private float[] maxV;
+    private float[] avg;
+    private float[] stdDev;
+    private float[] med;
+    private float[] q1;
+    private float[] q3;
+    private int[] hist;
 
-    private void computeComponent(DataArray component, boolean[] operations)
+    private void initOutputArrays(DataArray component, boolean[] operations)
     {
-        float[] minV = new float[nOutData];
-        float[] maxV = new float[nOutData];
-        float[] avg =     operations[0] ? new float[nOutData] : null;
-        float[] stdDev =  operations[0] ? new float[nOutData] : null;
-        float[] med =     operations[1] ? new float[nOutData] : null;
-        float[] q1 =      operations[1] ? new float[nOutData] : null;
-        float[] q3 =      operations[1] ? new float[nOutData] : null;
-        int nBins = parameters.get(HISTOGRAM_BINS);
-        int[] hist  =     operations[1] || operations[2] ? new int[nOutData * nBins] : null;
+        nBins = parameters.get(HISTOGRAM_BINS);
+        counts = new long[nOutData];
+        minV = new float[nOutData];
+        maxV = new float[nOutData];
+        avg =     operations[0] ? new float[nOutData] : null;
+        stdDev =  operations[0] ? new float[nOutData] : null;
+        med =     operations[1] ? new float[nOutData] : null;
+        q1 =      operations[1] ? new float[nOutData] : null;
+        q3 =      operations[1] ? new float[nOutData] : null;
+        hist  =     operations[1] || operations[2] ? new int[nOutData * nBins] : null;
+        Arrays.fill(counts, 0);
         Arrays.fill(minV,  Float.MAX_VALUE);
         Arrays.fill(maxV, -Float.MAX_VALUE);
         if (avg != null)
@@ -232,7 +246,13 @@ public class AreaStatistics extends OutFieldVisualizationModule
             Arrays.fill(stdDev, 0);
         if (hist != null)
             Arrays.fill(hist, 0);
+    }
+
+    private void computeComponent(DataArray component, boolean[] operations)
+    {
+        initOutputArrays(component, operations);
         float glMin = (float)component.getMinValue();
+        float glMax = (float)component.getMaxValue();
         float d =     (float)((nBins - 1) /
                               (component.getMaxValue() - component.getMinValue()));
         int vLen = component.getVectorLength();
@@ -243,6 +263,7 @@ public class AreaStatistics extends OutFieldVisualizationModule
             int ar = area(crd);
             if (ar < 0)
                 continue;
+            counts[ar] += 1;
             float val = in.getFloat(i);
             if (val < minV[ar]) minV[ar] = val;
             if (val > maxV[ar]) maxV[ar] = val;
@@ -274,6 +295,11 @@ public class AreaStatistics extends OutFieldVisualizationModule
             thresholdLoc(nBins, hist, .25f, q1);
             thresholdLoc(nBins, hist, .5f, med);
             thresholdLoc(nBins, hist, .75f, q3);
+            for (int i = 0; i < nOutData; i++) {
+                q1[i] =  glMin + q1[i] / d;
+                med[i] = glMin + med[i] / d;
+                q3[i] =  glMin + q3[i] / d;
+            }
             outField.addComponent(DataArray.create(q1,    1, name + "_q1"));
             outField.addComponent(DataArray.create(med,   1, name + "_med"));
             outField.addComponent(DataArray.create(med,   1, name + "_q3"));
@@ -284,82 +310,82 @@ public class AreaStatistics extends OutFieldVisualizationModule
     public void onActive()
     {
         boolean newInput = false;
-
-        if (getInputFirstValue("inField") == null || getInputFirstValue("map") == null)
-            return;
-        Field field = ((VNField) getInputFirstValue("inField")).getField();
-        if (field == null)
-            return;
-        if (inField != field) {
-            inField = field;
-            trueDim = inField.getTrueNSpace();
-            newInput = true;
-        }
-        RegularField map = ((VNRegularField) getInputFirstValue("map")).getField();
-        if (map == null || trueDim > map.getTrueNSpace() || map.hasCoords())
-            return;
-        if (inMap != map) {
-            inMap = map;
-            newInput = true;
-        }
-        dims = inMap.getDims();
-        invAffine = inMap.getInvAffine();
-        orig = inMap.getAffine()[3];
-
-        int tmpNOutData = 0;
-
-        for (DataArray component : inMap.getComponents()) {
-            if ((component.getType() == DataArrayType.FIELD_DATA_BYTE ||
-                 component.getType() == DataArrayType.FIELD_DATA_SHORT) &&
-                 component.getUserData() != null && component.getUserData().length > 1 &&
-                 component.getUserData(0).toLowerCase().startsWith("map")){
-                mapComponent = component;
-                tmpNOutData = (int)mapComponent.getMaxValue() + 1;
-                mapData = mapComponent.getRawArray();
-                String[] mapUData = component.getUserData();
-                String[] tmpMapLabels = new String[tmpNOutData];
-                for (int i = 0; i < tmpNOutData; i++)
-                    tmpMapLabels[i] = "";
-                for (int i = 1; i < mapUData.length; i++) {
-                    String[] valLabel = mapUData[i].split(": *");
-                    if (valLabel.length >= 2)
-                        try {
-                            int l = Integer.parseInt(valLabel[0]);
-                            tmpMapLabels[l] = valLabel[1].trim();
-                        } catch (Exception e) {     // catches number format exception and l index exception
-                        }
-                }
-                nOutData = 0;
-                for (int i = 0; i < tmpNOutData; i++)
-                    if (!tmpMapLabels[i].isEmpty())
-                        nOutData += 1;              // only areas with nonempty labels are accepted
-                if (nOutData < 1)
-                    continue;
-                mapLabels = new String[nOutData];
-                areaDictionary = new int[tmpNOutData];
-                Arrays.fill(areaDictionary, -1);
-                for (int i = 0, l = 0; i < tmpNOutData; i++)
-                    if (!tmpMapLabels[i].isEmpty()){
-                        areaDictionary[i] = l;
-                        mapLabels[l] = tmpMapLabels[i];
-                        l += 1;
-                    }
-                break;
+        if (!fromGUI) {
+            if (getInputFirstValue("inField") == null || getInputFirstValue("map") == null)
+                return;
+            Field field = ((VNField) getInputFirstValue("inField")).getField();
+            if (field == null)
+                return;
+            if (inField != field) {
+                inField = field;
+                trueDim = inField.getTrueNSpace();
+                newInput = true;
             }
+            RegularField map = ((VNRegularField) getInputFirstValue("map")).getField();
+            if (map == null || trueDim > map.getTrueNSpace() || map.hasCoords())
+                return;
+            if (inMap != map) {
+                inMap = map;
+                newInput = true;
+            }
+            dims = inMap.getDims();
+            invAffine = inMap.getInvAffine();
+            orig = inMap.getAffine()[3];
+
+            int tmpNOutData = 0;
+
+            for (DataArray component : inMap.getComponents()) {
+                if ((component.getType() == DataArrayType.FIELD_DATA_BYTE ||
+                     component.getType() == DataArrayType.FIELD_DATA_SHORT) &&
+                     component.getUserData() != null && component.getUserData().length > 1 &&
+                     component.getUserData(0).toLowerCase().startsWith("map")){
+                    mapComponent = component;
+                    tmpNOutData = (int)mapComponent.getMaxValue() + 1;
+                    mapData = mapComponent.getRawArray();
+                    String[] mapUData = component.getUserData();
+                    String[] tmpMapLabels = new String[tmpNOutData];
+                    for (int i = 0; i < tmpNOutData; i++)
+                        tmpMapLabels[i] = "";
+                    for (int i = 1; i < mapUData.length; i++) {
+                        String[] valLabel = mapUData[i].split(": *");
+                        if (valLabel.length >= 2)
+                            try {
+                                int l = Integer.parseInt(valLabel[0]);
+                                tmpMapLabels[l] = valLabel[1].trim();
+                            } catch (NumberFormatException e) {     // catches number format exception and l index exception
+                            }
+                    }
+                    nOutData = 0;
+                    for (int i = 0; i < tmpNOutData; i++)
+                        if (!tmpMapLabels[i].isEmpty())
+                            nOutData += 1;              // only areas with nonempty labels are accepted
+                    if (nOutData < 1)
+                        continue;
+                    mapLabels = new String[nOutData];
+                    areaDictionary = new int[tmpNOutData];
+                    Arrays.fill(areaDictionary, -1);
+                    for (int i = 0, l = 0; i < tmpNOutData; i++)
+                        if (!tmpMapLabels[i].isEmpty()){
+                            areaDictionary[i] = l;
+                            mapLabels[l] = tmpMapLabels[i];
+                            l += 1;
+                        }
+                    break;
+                }
+            }
+            if (mapComponent == null)
+                return;
+
+            Parameters p;
+
+            synchronized (parameters) {
+                validateParamsAndSetSmart(newInput);
+                p = parameters.getReadOnlyClone();
+            }
+
+            notifyGUIs(p, isFromVNA(), isFromVNA() || newInput);
         }
-        if (mapComponent == null)
-            return;
-
-        Parameters p;
-
-        synchronized (parameters) {
-            validateParamsAndSetSmart(newInput);
-            p = parameters.getReadOnlyClone();
-        }
-
-        notifyGUIs(p, isFromVNA(), isFromVNA() || newInput);
-
-        if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
+        if (runQueue > 0 || parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
             runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
 
             outField = new PointField(nOutData);

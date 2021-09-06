@@ -41,7 +41,7 @@
 
 package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
-import java.util.List;
+import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -49,11 +49,14 @@ import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
 
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.lib.utils.statistics.StatisticsDataCombiner;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -70,25 +73,21 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
     public static OutputEgg[] outputEggs = null;
     private GUI ui = null;
     private Field inField = null;
+    private String[][] plottableComponentNames;
     private BoxPlotObject boxPlotObj = new BoxPlotObject();
 
     public BoxPlot()
     {
         parameters.addParameterChangelistener((String name) -> {
             switch (name) {
-                case WIDTH_BY_COUNT_LOG_STRING:
-                    boxPlotObj.prepareGlyphs();
-                    break;
                 case SCALE_STRING:
                 case HSCALE_STRING:
+                case WIDTH_BY_COUNT_LOG_STRING:
                     outObj.getCurrentViewer().refresh();
                     break;
                 default:
                     boxPlotObj.update(inField, parameters);
             }
-        });
-        parameters.get(COMPONENT).addChangeListener((ChangeEvent e) -> {
-            boxPlotObj.update(inField, parameters);
         });
         parameters.get(DOWNSIZE).addChangeListener((ChangeEvent e) -> {
             boxPlotObj.update(inField, parameters);
@@ -122,7 +121,17 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
             parameters.setActive(false);
             if (((VNField) getInputFirstValue("inField")).getField() != inField) {
                 inField = ((VNField) getInputFirstValue("inField")).getField();
-                parameters.get(COMPONENT).setContainer(inField);
+                ArrayList<String> scalarNumericComponentNames = new ArrayList<>();
+                for (DataArray component : inField.getComponents())
+                    if (component.isNumeric() && component.getVectorLength() == 1 &&
+                        component.getType() != DataArrayType.FIELD_DATA_COMPLEX)
+                        scalarNumericComponentNames.add(component.getName());
+                plottableComponentNames = StatisticsDataCombiner.initNames(scalarNumericComponentNames);
+                String[] genericComponentNames = new String[plottableComponentNames.length];
+                for (int i = 0; i < genericComponentNames.length; i++)
+                    genericComponentNames[i] = plottableComponentNames[i][plottableComponentNames[i].length - 1];
+                ui.updateComponentSelector(genericComponentNames);
+
                 parameters.get(DOWNSIZE).setFieldData(inField.getNNodes(),
                                                       inField instanceof RegularField ?
                                                       ((RegularField)inField).getDims() : null);

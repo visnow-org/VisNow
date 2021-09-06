@@ -41,8 +41,6 @@
 
 package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
-import java.util.ArrayList;
-import java.util.List;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -55,16 +53,17 @@ import org.visnow.vn.lib.utils.statistics.StatsAcceptor;
  */
 public class BoxPlotShared
 {
-    public static final String COMPONENT_STRING =      "component";
-    public static final String DOWNSIZE_STRING =       "downsize";
-    public static final String SCALE_STRING =          "scale";
-    public static final String HSCALE_STRING =         "horizontal scale";
-    public static final String WIDTH_BY_COUNT_LOG_STRING = "width by count";
-    public static final String ZERO_BASED_STRING =     "zeroBased";
-    public static final String UPDATING_STRING =       "updating";
-    public static final String ADJUSTING_STRING =      "adjusting";
+    public static final String COMPONENT_STRING =          "component";
+    public static final String DOWNSIZE_STRING =           "downsize";
+    public static final String SCALE_STRING =              "scale";
+    public static final String HSCALE_STRING =             "horizontal scale";
+    public static final String WIDTH_BY_COUNT_LOG_STRING = "width by count log";
+    public static final String ZERO_BASED_STRING =         "zeroBased";
+    public static final String UPDATING_STRING =           "updating";
+    public static final String ADJUSTING_STRING =          "adjusting";
+    public static final String META_COMPONENTS_STRING =    "components";
 
-    public static final ParameterName<ComponentFeature> COMPONENT =   new ParameterName<>(COMPONENT_STRING);
+    public static final ParameterName<Integer> COMPONENT =            new ParameterName<>(COMPONENT_STRING);
     public static final ParameterName<DownsizeParams> DOWNSIZE =      new ParameterName<>(DOWNSIZE_STRING);
     public static final ParameterName<Float> SCALE =                  new ParameterName<>(SCALE_STRING);
     public static final ParameterName<Float> HSCALE =                 new ParameterName<>(HSCALE_STRING);
@@ -72,21 +71,22 @@ public class BoxPlotShared
     public static final ParameterName<Boolean> ZERO_BASED =           new ParameterName<>(ZERO_BASED_STRING);
     public static final ParameterName<Boolean> ADJUSTING =            new ParameterName<>(ADJUSTING_STRING);
     public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);
+    public static final ParameterName<String[][]> META_COMPONENTS =   new ParameterName<>(META_COMPONENTS_STRING);
 
 
     public static Parameter[] createDefaultParameters()
     {
         return new Parameter[]
         {
-            new Parameter<>(COMPONENT, new ComponentFeature(true, false, true, false, false, true).
-                                                                withSchemaAcceptor(StatsAcceptor.statsAcceptor)),
+            new Parameter<>(COMPONENT, -1),
             new Parameter<>(DOWNSIZE, new DownsizeParams(1, 1000, true)),
             new Parameter<>(SCALE, .1f),
             new Parameter<>(HSCALE_STRING, .005f),
             new Parameter<>(WIDTH_BY_COUNT_LOG, false),
             new Parameter<>(ZERO_BASED, true),
             new Parameter<>(ADJUSTING, false),
-            new Parameter<>(UPDATING, false)
+            new Parameter<>(UPDATING, false),
+            new Parameter<>(META_COMPONENTS, new String[][] {{}})
         };
     }
 }
