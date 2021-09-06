@@ -43,9 +43,7 @@ package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
-import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
-import org.visnow.vn.lib.utils.statistics.StatsAcceptor;
 
 /**
  *

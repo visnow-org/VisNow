@@ -130,8 +130,10 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
                 String[] genericComponentNames = new String[plottableComponentNames.length];
                 for (int i = 0; i < genericComponentNames.length; i++)
                     genericComponentNames[i] = plottableComponentNames[i][plottableComponentNames[i].length - 1];
+                parameters.set(META_COMPONENTS, plottableComponentNames);
+                if (genericComponentNames.length > 0)
+                    parameters.set(COMPONENT, 0);
                 ui.updateComponentSelector(genericComponentNames);
-
                 parameters.get(DOWNSIZE).setFieldData(inField.getNNodes(),
                                                       inField instanceof RegularField ?
                                                       ((RegularField)inField).getDims() : null);

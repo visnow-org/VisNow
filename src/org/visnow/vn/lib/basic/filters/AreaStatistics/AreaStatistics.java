@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
@@ -38,6 +39,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
+//</editor-fold>
 
 package org.visnow.vn.lib.basic.filters.AreaStatistics;
 
@@ -302,7 +304,7 @@ public class AreaStatistics extends OutFieldVisualizationModule
             }
             outField.addComponent(DataArray.create(q1,    1, name + "_q1"));
             outField.addComponent(DataArray.create(med,   1, name + "_med"));
-            outField.addComponent(DataArray.create(med,   1, name + "_q3"));
+            outField.addComponent(DataArray.create(q3,   1, name + "_q3"));
         }
     }
 

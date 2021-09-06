@@ -98,6 +98,13 @@ public class GUI extends javax.swing.JPanel
                 componentComboBoxItemStateChanged(evt);
             }
         });
+        componentComboBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                componentComboBoxActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
@@ -248,6 +255,11 @@ public class GUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_componentComboBoxItemStateChanged
         parameters.set(COMPONENT, componentComboBox.getSelectedIndex());
     }//GEN-LAST:event_componentComboBoxItemStateChanged
+
+    private void componentComboBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_componentComboBoxActionPerformed
+    {//GEN-HEADEREND:event_componentComboBoxActionPerformed
+        parameters.set(COMPONENT, componentComboBox.getSelectedIndex());
+    }//GEN-LAST:event_componentComboBoxActionPerformed
 
     /**
      * Set the value of parameters
