@@ -85,6 +85,20 @@ import org.visnow.vn.system.utils.usermessage.Level;
 
 public class RegularFieldIsosurface extends IsosurfaceEngine
 {
+    public interface SliceRemap
+    {
+
+        /**
+         * Currently used in the standard isosurface module to wobble slightly values of the isosurfaced component
+         * to avoid hard to resolve cases of isosurface passing exactly through a grid node;
+         * Used in the SurfaceCompute class to create the boundary surface of the area of fixed map value
+         * @param slice a slice of a regular field isosurfaced data component
+         * @param val value determining surface to be created
+         * @return modified slice
+         */
+        public float[] remap(float[] slice, float val);
+    }
+
     private static final int X_AXIS = 0, Y_AXIS = 1, Z_AXIS = 2;
     private static final int[][][][] ISOSURFACE_TRIANGLES = LookUpTables.getISOSURFACE_TRIANGLES();
     private static final int[][][][] ISOSURFACE_EDGES     = LookUpTables.getISOSURFACE_EDGES();
@@ -197,6 +211,9 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
  * @param rdims        dimension of reduced data
  * @param vecLen       vector length of isosurfaced data
  * @param inData       isosurfaced data
+ * @param valid        mask array: if a cell contains at least one node with
+ * false valid entry then this cell is ignored
+ * @param sliceRemap
  * @param threshold    isosurface threshold
  */
         public IsosurfacePart(int iThread, int nThreads,
@@ -287,13 +304,13 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             } catch (Exception e) {
                 System.out.println("???");
             }
-            float[] dataSlice = new float[reducedDims[0] * reducedDims[1]];
+            float[] tmpSlice  = new float[reducedDims[0] * reducedDims[1]];
             for (int yIndex = 0, k = 0; yIndex < reducedDims[1]; yIndex++)
                 for (int xIndex = 0, m = (int) ((yIndex * down[1] + low[1]) * lDims[0] + low[0]);
                          xIndex < reducedDims[0];
                          xIndex++, k++, m += down[0])
-                    dataSlice[k] = originalDataSlice[m];
-            sliceRemap.remap(dataSlice, threshold);
+                    tmpSlice[k] = originalDataSlice[m];
+            float[] dataSlice = sliceRemap.remap(tmpSlice, threshold);
             return dataSlice;
         }
 
@@ -304,7 +321,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 LargeArrayUtils.arraycopy(valid, ((long)low[2] + down[2] * slice) * lDims[0] * lDims[1],
                                           originalMaskSlice, 0, lDims[0] * lDims[1]);
             } catch (Exception e) {
-                System.out.println("???");
+                return null;
             }
             boolean[] maskSlice = new boolean[reducedDims[0] * reducedDims[1]];
             for (int yIndex = 0, k = 0; yIndex < reducedDims[1]; yIndex++)
@@ -670,6 +687,13 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         }
     }
 
+    /**
+     *
+     * @param sliceRemap a single function class;
+     * Currently used in the standard isosurface module to wobble slightly values of the isosurfaced component
+     * to avoid hard to resolve cases of isosurface passing exactly through a grid node;
+     * Used in the SurfaceCompute class to create the boundary surface of the area of fixed map value
+     */
     public void setSliceRemap(SliceRemap sliceRemap) {
         this.sliceRemap = sliceRemap;
     }
@@ -714,7 +738,8 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             comp < 0 ||
             comp >= inField.getNComponents() ||
             threshold < inField.getComponent(comp).getPreferredMinValue() ||
-            threshold > inField.getComponent(comp).getPreferredMaxValue())
+            threshold > inField.getComponent(comp).getPreferredMaxValue()||
+            down[0] * down[1] * down[2] == 0)
             return null;
         long[] lDims = inField.getLDims();
         int[] rdims  = new int[3];
@@ -744,7 +769,9 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         try {
             ConcurrencyUtils.waitForCompletion(futures);
         } catch (InterruptedException | ExecutionException ex) {
-            VisNow.get().userMessageSend(null, "Error while computing isosurface", "See log for details.", Level.ERROR);
+            VisNow.get().userMessageSend(null, "Error while computing isosurface",
+                                         "See log for details.", Level.ERROR);
+            return null;
         }
 
         long nOutNodes  = 0;
@@ -759,7 +786,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             return null;
 
         NewNode[] outNodes = new NewNode[(int)nOutNodes];
-        FloatLargeArray outNormals = new FloatLargeArray(3 * nOutNodes);
+        FloatLargeArray outNormals = new FloatLargeArray(3 * nOutNodes, false);
 
         int[] outTriangles = new int[3 * (int)nTriangles];
         int[] tmpEdges = new int[2 * (int)nTmpEdges];
@@ -812,7 +839,6 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
         }
         outField.addCellSet(cs);
 
-        isosurfaceSegments = null;
         FloatLargeArray uncertainty = null;
         if (params.isUncertainty())
             uncertainty = new FloatLargeArray(3 * nOutNodes);

@@ -75,13 +75,15 @@ public class SurfacesCompute
     private int[][] triangles = null;
     private int nThreads = 1;
 
-    class SliceRemap implements org.visnow.vn.lib.utils.isosurface.SliceRemap
+    class SliceRemap implements org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface.SliceRemap
     {
         @Override
-        public void remap(float[] slice, float val)
+        public float[] remap(float[] slice, float val)
         {
+            float[] remapped = new float[slice.length];
             for (int i = 0; i < slice.length; i++)
-                slice[i] = slice[i] == val ? 1 : -1;
+                remapped[i] = slice[i] == val ? 1 : -1;
+            return remapped;
         }
     }
 

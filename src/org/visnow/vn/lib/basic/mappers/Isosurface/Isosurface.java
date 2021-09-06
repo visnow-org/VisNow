@@ -82,16 +82,18 @@ import org.visnow.vn.lib.utils.field.SmoothTriangulation;
 public class Isosurface extends OutFieldVisualizationModule
 {
 
-    class SliceRemap implements org.visnow.vn.lib.utils.isosurface.SliceRemap
+    class SliceRemap implements org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface.SliceRemap
     {
         @Override
-        public void remap(float[] slice, float val)
+        public float[] remap(float[] slice, float val)
         {
+            float[] remapped = new float[slice.length];
             for (int i = 0; i < slice.length; i++) {
-                slice[i] -= val;
-                if (slice[i] == 0)
-                    slice[i] += .001f;
+                remapped[i] = slice[i] - val;
+                if (remapped[i] == 0)
+                    remapped[i] += .001f;
             }
+            return remapped;
         }
 
     }
