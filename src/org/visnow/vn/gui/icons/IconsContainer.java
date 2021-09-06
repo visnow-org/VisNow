@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.gui.icons;
 
 import java.awt.image.BufferedImage;
@@ -54,12 +54,12 @@ public class IconsContainer
 
     private static BufferedImage lightColorTable;
     private static BufferedImage indexL, indexR, indexLDisabled, indexRDisabled;
-    private static BufferedImage ballBlack, ballGray, ballBlue1, ballBlue2, ballLight, 
-                                 ballRed, ballGreen, ballYellow, ballMagenta;
+    private static BufferedImage ballBlack, ballGray, ballBlue1, ballBlue2, ballLight,
+                                 ballRed, ballGreen, ballYellow, ballMagenta, ballOrange;
     private static BufferedImage gouraud, flat, unshaded, background;
     private static BufferedImage front, back, all;
     private static BufferedImage ramp,reverseRamp,valley,peak,comb1,comb2,not0;
-    
+
     private static BufferedImage cnt, dashed, dotted, dashdotted, dotdashdot, dashdashdot;
 
     private static void input()
@@ -79,6 +79,7 @@ public class IconsContainer
             ballGreen = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b4s.png"));
             ballYellow = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b5s.png"));
             ballMagenta = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b6s.png"));
+            ballOrange = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b6s.png"));
             gouraud = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/gouraud.png"));
             flat = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/flat.png"));
             unshaded = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/unshaded.png"));
@@ -301,9 +302,20 @@ public class IconsContainer
         return ballMagenta;
     }
 
+    public static BufferedImage getBallOrange()
+    {
+        if (ballMagenta == null) {
+            try {
+                ballOrange = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b7s.png"));
+            } catch (IOException e) {
+            }
+        }
+        return ballOrange;
+    }
+
     public static BufferedImage getRamp()
     {
-        if (ramp == null) 
+        if (ramp == null)
             try {
                 ramp = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/trx.png"));
             } catch (IOException e) {
@@ -313,7 +325,7 @@ public class IconsContainer
 
     public static BufferedImage getReverseRamp()
     {
-        if (reverseRamp == null) 
+        if (reverseRamp == null)
             try {
                 reverseRamp = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/tr-x.png"));
             } catch (IOException e) {
@@ -323,7 +335,7 @@ public class IconsContainer
 
     public static BufferedImage getValley()
     {
-        if (valley == null) 
+        if (valley == null)
             try {
                 valley = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/trabsx.png"));
             } catch (IOException e) {
@@ -333,7 +345,7 @@ public class IconsContainer
 
     public static BufferedImage getPeak()
     {
-        if (peak == null) 
+        if (peak == null)
             try {
                 peak = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/trinvabsx.png"));
             } catch (IOException e) {
@@ -343,7 +355,7 @@ public class IconsContainer
 
     public static BufferedImage getComb1()
     {
-        if (comb1 == null) 
+        if (comb1 == null)
             try {
                 comb1  = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/comb1.png"));
             } catch (IOException e) {
@@ -353,7 +365,7 @@ public class IconsContainer
 
     public static BufferedImage getComb2()
     {
-        if (comb2 == null) 
+        if (comb2 == null)
             try {
                 comb2  = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/comb2.png"));
             } catch (IOException e) {
@@ -363,7 +375,7 @@ public class IconsContainer
 
     public static BufferedImage getNot0()
     {
-        if (not0 == null) 
+        if (not0 == null)
             try {
                 not0  = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/not0.png"));
             } catch (IOException e) {
@@ -372,7 +384,7 @@ public class IconsContainer
     }
 
     public static BufferedImage getFront() {
-        if (front == null) 
+        if (front == null)
             try {
                     front = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/front.jpg"));
                 } catch (Exception e) {
@@ -381,7 +393,7 @@ public class IconsContainer
     }
 
     public static BufferedImage getBack() {
-        if (back == null) 
+        if (back == null)
             try {
                      back = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/back.jpg"));
                 } catch (IOException e) {
@@ -390,7 +402,7 @@ public class IconsContainer
     }
 
     public static BufferedImage getAll() {
-        if (all == null) 
+        if (all == null)
             try {
                      all = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/all.jpg"));
                 } catch (IOException e) {
@@ -399,59 +411,59 @@ public class IconsContainer
     }
 
     public static BufferedImage getCnt() {
-        if (cnt == null) 
+        if (cnt == null)
             try {
                      cnt = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/cnt.png"));
                 } catch (IOException e) {
             }
         return cnt;
     }
-    
+
     public static BufferedImage getDashed() {
-        if (dashed == null) 
+        if (dashed == null)
             try {
                      dashed = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashed.png"));
                 } catch (IOException e) {
             }
         return dashed;
     }
-    
+
     public static BufferedImage getDotted() {
-        if (dotted == null) 
+        if (dotted == null)
             try {
                      dotted = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dotted.png"));
                 } catch (IOException e) {
             }
         return dotted;
     }
-    
+
     public static BufferedImage getDashDotted() {
-        if (dashdotted == null) 
+        if (dashdotted == null)
             try {
                      dashdotted = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashdotted.png"));
                 } catch (IOException e) {
             }
         return dashdotted;
     }
-    
+
     public static BufferedImage getDotDashDot() {
-        if (dotdashdot == null) 
+        if (dotdashdot == null)
             try {
                      dotdashdot = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dotdashdot.png"));
                 } catch (IOException e) {
             }
         return dotdashdot;
     }
-    
+
     public static BufferedImage getDashDashDot() {
-        if (dashdashdot == null) 
+        if (dashdashdot == null)
             try {
                      dashdashdot = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashdashdot.png"));
                 } catch (IOException e) {
             }
         return dashdashdot;
     }
-    
+
     private IconsContainer()
     {
     }

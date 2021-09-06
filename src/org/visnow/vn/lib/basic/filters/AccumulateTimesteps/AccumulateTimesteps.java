@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,24 +38,32 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.AccumulateTimesteps;
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import java.util.ArrayList;
+import java.util.Arrays;
+import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
+import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.Parameters;
+import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimesteps.State.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import static org.visnow.vn.lib.basic.filters.AccumulateTimesteps.AccumulateTimestepsShared.*;
+import org.visnow.vn.lib.basic.utilities.Clipboard.Clipboard;
 import static org.visnow.vn.lib.utils.field.MergeTimesteps.*;
+import static org.visnow.vn.lib.utils.field.MergeTimesteps.Action.*;
 
 /**
  *
@@ -63,37 +71,92 @@ import static org.visnow.vn.lib.utils.field.MergeTimesteps.*;
  * Warsaw University, ICM
  */
 public class AccumulateTimesteps extends OutFieldVisualizationModule
-
 {
+    public enum State {NO_INPUT, WAITING, PAUSED, ACCUMULATING, BAD_INPUT, EMPTY_SELECTION};
 
-    private GUI computeUI = null;
+    public static InputEgg[] inputEggs = null;
+    public static OutputEgg[] outputEggs = null;
+    protected GUI computeUI = null;
     protected Field inField = null;
-    protected Params params;
-    protected boolean fromGUI = false;
-    protected boolean separate = false;
+    protected State state = NO_INPUT;
+    protected boolean newField = true;
+    protected static int clipboardItem = 0;
 
     public AccumulateTimesteps()
     {
-        parameters = params = new Params();
-        params.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                fromGUI = true;
-                startAction();
+        parameters.addParameterChangelistener((name) -> {
+            if (inField == null)
+                return;
+            switch (name) {
+                case RESET_STRING:
+                    if (parameters.get(RESET)) {
+                        reset();
+                        switchState(WAITING);
+                        parameters.set(RESET, false);
+                    }
+                    break;
+                case ACCUMULATE_STRING:
+                    if (parameters.get(ACCUMULATE_INPUTS)) {
+                        boolean validSelection = false;
+                        for (Action action : parameters.get(ACTIONS))
+                            if (action != IGNORE)
+                                validSelection = true;
+                        if (!validSelection)
+                            switchState(EMPTY_SELECTION);
+                        else if (state == WAITING   || state == PAUSED ||
+                                 state == BAD_INPUT || state == EMPTY_SELECTION)
+                            switchState(ACCUMULATING);
+                        parameters.set(ACCUMULATE_INPUTS, false);
+                    }
+                    break;
+                case PAUSE_STRING:
+                    if (parameters.get(PAUSE)) {
+                        if (state == ACCUMULATING)
+                            switchState(PAUSED);
+                        parameters.set(PAUSE, false);
+                    }
+                    break;
+                case TO_CLIPBOARD_STRING:
+                    if (parameters.get(TO_CLIPBOARD) && outField != null) {
+                        Clipboard.add("accumulated_field_" + clipboardItem, outField);
+                        clipboardItem += 1;
+                        parameters.set(TO_CLIPBOARD, false);
+                    }
+                    break;
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                computeUI = new GUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+            computeUI.setParameterProxy(parameters);
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
-        computeUI.setParams(params);
-        ui.addComputeGUI(computeUI);
-        setPanel(ui);
         outObj.setName("accumulated");
+    }
+
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return AccumulateTimestepsShared.createDefaultParameters();
+    }
+
+    private void switchState(State newState)
+    {
+        if (newState == state && (state != WAITING || !newField))
+            return;
+        if (newState == WAITING && inField != null) {
+            setSchema(inField.getSchema(),
+                      inField.hasCoords(), inField.hasCoords() && inField.getCoords().getNSteps() > 1,
+                      inField.hasMask(), inField.hasMask() && inField.getMask().getNSteps() > 1);
+            reset();
+            if (computeUI != null)
+                computeUI.updateGUI(parameters, true);
+        }
+        else if (newState == ACCUMULATING && state != PAUSED && inField != null)
+            startAction();
+        state = newState;
+        if (computeUI != null)
+            computeUI.setState(state);
     }
 
     private void reset()
@@ -104,30 +167,75 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
         outObj.clearAllGeometry();
     }
 
-    public static InputEgg[] inputEggs = null;
-    public static OutputEgg[] outputEggs = null;
+    public void setSchema(DataContainerSchema schema, boolean hasCoords, boolean hasTimeCoords, boolean hasMask, boolean hasTimeMask)
+    {
+        ArrayList<DataArraySchema> compSchemas = schema.getComponentSchemas();
+        int nItems = compSchemas.size();
+        if (hasCoords)
+            nItems += 1;
+        if (hasMask)
+            nItems += 1;
+        String[] itemNames = new String[nItems];
+        Action[] itemActions = new Action[nItems];
+        int l = 0;
+        for (int i = 0; i < compSchemas.size(); i++, l++) {
+            itemNames[l] = compSchemas.get(i).getName();
+            if (compSchemas.get(i).getTimeDataSchema().getStartTime() ==
+                compSchemas.get(i).getTimeDataSchema().getEndTime())
+                itemActions[l] = ACCUMULATE;
+            else
+                itemActions[l] = MERGE;
+        }
+        if (hasCoords) {
+            itemNames[l] = "coordinates";
+            itemActions[l] = hasTimeCoords ? MERGE : ACCUMULATE;
+            l += 1;
+        }
+        if (hasMask) {
+            itemNames[l] = "mask";
+            itemActions[l] = hasTimeMask ? MERGE : ACCUMULATE;
+            l += 1;
+        }
+        parameters.set(ITEMS, itemNames);
+        parameters.set(ACTIONS, itemActions);
+            Parameters p = parameters.getReadOnlyClone();
+            notifyGUIs(p, false, false);
+
+    }
+
 
     @Override
     public void onActive()
     {
-        if (params.isResetting()) {
-            reset();
-            return;
-        }
-        if (!params.accumulating())
-            return;
-
         if (getInputFirstValue("inField") == null)
             return;
+        Field lastIn = inField;
         VNField input = ((VNField) getInputFirstValue("inField"));
-        Field newInField = input.getField();
-        boolean newOutField = outField == null;
-        {
-            inField = newInField;
-            outField = mergeTimesteps(outField, inField,
-                                      params.mergeCoords(),
-                                      params.mergeData(),
-                                      params.mergeMasks(), params.appendTime());
+        inField = input.getField();
+        if (inField == null)
+            return;
+        newField = inField != lastIn;
+        switch (state) {
+            case NO_INPUT:
+                switchState(WAITING);
+                return;
+            case WAITING:
+                switchState(WAITING);
+                return;
+            case PAUSED:
+            case BAD_INPUT:
+                return;
+            case ACCUMULATING:
+                if (outField == null)
+                    outField = init(inField, parameters.get(ITEMS), parameters.get(ACTIONS));
+                else if (inField.isStructureCompatibleWith(outField))
+                    outField = mergeTimesteps(outField, inField,
+                                              parameters.get(ITEMS), parameters.get(ACTIONS), parameters.get(TIME_INCREMENT));
+                else {
+                    switchState(BAD_INPUT);
+                    return;
+                }
+                break;
         }
         if (outField == null) {
             setOutputValue("outRegularField", null);
@@ -152,9 +260,6 @@ public class AccumulateTimesteps extends OutFieldVisualizationModule
             setOutputValue("outPointField", new VNPointField((PointField) outField));
             break;
         }
-        if (newOutField)
-            prepareOutputGeometry();
         show();
-        fromGUI = false;
     }
 }
