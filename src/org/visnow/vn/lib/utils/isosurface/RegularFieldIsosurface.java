@@ -293,17 +293,10 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
 
         private float[] getSlice(int slice)
         {
-            float[] originalDataSlice = null;
-            try {
-                if (vecLen == 1)
-                    originalDataSlice =
-                        SliceUtils.get2DFloatSlice(inData, lDims, Z_AXIS, low[2] + down[2] * slice, vecLen).getData();
-                else
-                    originalDataSlice =
-                        SliceUtils.get2DNormSlice( inData, lDims, Z_AXIS, low[2] + down[2] * slice, vecLen).getData();
-            } catch (Exception e) {
-                System.out.println("???");
-            }
+            float[] originalDataSlice =
+                    (vecLen == 1) ?
+                    SliceUtils.get2DFloatSlice(inData, lDims, Z_AXIS, low[2] + down[2] * slice, vecLen).getData():
+                    SliceUtils.get2DNormSlice( inData, lDims, Z_AXIS, low[2] + down[2] * slice, vecLen).getData();
             float[] tmpSlice  = new float[reducedDims[0] * reducedDims[1]];
             for (int yIndex = 0, k = 0; yIndex < reducedDims[1]; yIndex++)
                 for (int xIndex = 0, m = (int) ((yIndex * down[1] + low[1]) * lDims[0] + low[0]);

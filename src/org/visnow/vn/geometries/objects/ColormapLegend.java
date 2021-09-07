@@ -50,7 +50,6 @@ import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 
 /**
@@ -230,17 +229,6 @@ public class ColormapLegend extends Geometry2D
             gr.drawString(intf.format(t), x, y + l - (int) (l * (t - low) / (up - low)));
     }
 
-
-
-    private float[] remapThresholds(float[] thr, double min, double max, double phMin, double phMax)
-    {
-        float[]remapped = new float[thr.length];
-        double d = (phMax - phMin) / (max - min);
-        for (int i = 0; i < remapped.length; i++)
-            remapped[i] = (float)(d * (thr[i] - min) + phMin);
-        return remapped;
-    }
-
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
@@ -248,21 +236,17 @@ public class ColormapLegend extends Geometry2D
             return;
         this.windowWidth = windowWidth;
         this.windowHeight = windowHeight;
-        DataArraySchema daSchema = params.getColormap().getDataComponentSchema();
 
         discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
                        thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
         int l = 100, w = 20;
         int x = 10, y = 20;
-        int fontSize = 10;
-        int titleFontSize = 10;
+        int fontSize, titleFontSize;
 
         String title = params.getName();
         String unit = params.getUnit();
-        if (unit == null || unit.isEmpty() || unit.equalsIgnoreCase("SI") || unit.equalsIgnoreCase("1"))
-            title = params.getName();
-        else
-            title = params.getName() + " (" + params.getUnit() + ")";
+        if (unit != null && !unit.isEmpty() && !unit.equalsIgnoreCase("SI") && !unit.equalsIgnoreCase("1"))
+            title += " (" + params.getUnit() + ")";
         colormap = params.getColormap();
 
         gr = (Graphics2D) g;
