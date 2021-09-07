@@ -41,6 +41,7 @@
 
 package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
+import java.awt.Color;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
@@ -57,6 +58,7 @@ public class BoxPlotShared
     public static final String HSCALE_STRING =             "horizontal scale";
     public static final String WIDTH_BY_COUNT_LOG_STRING = "width by count log";
     public static final String ZERO_BASED_STRING =         "zeroBased";
+    public static final String COLOR_STRING =              "color";
     public static final String UPDATING_STRING =           "updating";
     public static final String ADJUSTING_STRING =          "adjusting";
     public static final String META_COMPONENTS_STRING =    "components";
@@ -67,6 +69,7 @@ public class BoxPlotShared
     public static final ParameterName<Float> HSCALE =                 new ParameterName<>(HSCALE_STRING);
     public static final ParameterName<Boolean> WIDTH_BY_COUNT_LOG =   new ParameterName<>(WIDTH_BY_COUNT_LOG_STRING);
     public static final ParameterName<Boolean> ZERO_BASED =           new ParameterName<>(ZERO_BASED_STRING);
+    public static final ParameterName<Color> BOX_COLOR =                  new ParameterName<>(COLOR_STRING);
     public static final ParameterName<Boolean> ADJUSTING =            new ParameterName<>(ADJUSTING_STRING);
     public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);
     public static final ParameterName<String[][]> META_COMPONENTS =   new ParameterName<>(META_COMPONENTS_STRING);
@@ -82,6 +85,7 @@ public class BoxPlotShared
             new Parameter<>(HSCALE_STRING, .005f),
             new Parameter<>(WIDTH_BY_COUNT_LOG, false),
             new Parameter<>(ZERO_BASED, true),
+            new Parameter<>(BOX_COLOR, Color.WHITE),
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(UPDATING, false),
             new Parameter<>(META_COMPONENTS, new String[][] {{}})

@@ -98,6 +98,8 @@ public class AreaStatistics extends OutFieldVisualizationModule
     public AreaStatistics()
     {
         parameters.addParameterChangelistener((String name) -> {
+            if (inField == null || inMap == null)
+                return;
             fromGUI = true;
             if (name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
                 runQueue++;
@@ -135,15 +137,13 @@ public class AreaStatistics extends OutFieldVisualizationModule
     {
         parameters.setParameterActive(false);
 
-        if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) parameters.set(RUNNING_MESSAGE, NO_RUN);
+        if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE)
+            parameters.set(RUNNING_MESSAGE, NO_RUN);
 
-        int nTimeDependentComponents = 0;
         int nNumericComponents = 0;
         for (DataArray da : inField.getComponents()) {
             if (!da.isNumeric()) continue;
             nNumericComponents += 1;
-            if (da.isTimeDependant())
-                nTimeDependentComponents += 1;
         }
         String[] newComponentNames = new String[nNumericComponents];
         int l = 0;
@@ -308,6 +308,54 @@ public class AreaStatistics extends OutFieldVisualizationModule
         }
     }
 
+    private boolean findMapComponent(RegularField inMap)
+    {
+        int tmpNOutData = 0;
+        mainLoop:
+        for (DataArray component : inMap.getComponents()) {
+            if ((component.getType() == DataArrayType.FIELD_DATA_BYTE ||
+                 component.getType() == DataArrayType.FIELD_DATA_SHORT) &&
+                 component.getUserData() != null && component.getUserData().length > 1 &&
+                 component.getUserData(0).toLowerCase().startsWith("map")){
+                mapComponent = component;
+                tmpNOutData = (int)mapComponent.getMaxValue() + 1;
+                mapData = mapComponent.getRawArray();
+                String[] mapUData = component.getUserData();
+                String[] tmpMapLabels = new String[tmpNOutData];
+                for (int i = 0; i < tmpNOutData; i++)
+                    tmpMapLabels[i] = "";
+                for (int i = 1; i < mapUData.length; i++) {
+                    String[] valLabel = mapUData[i].split(": *");
+                    if (valLabel.length >= 2)
+                        try {
+                            int l = Integer.parseInt(valLabel[0]);
+                            if (l >= 0 && l < tmpNOutData)
+                                tmpMapLabels[l] = valLabel[1].trim();
+                        } catch (NumberFormatException e) {
+                            continue mainLoop; // invalid map value format
+                        }
+                }
+                nOutData = 0;
+                for (int i = 0; i < tmpNOutData; i++)
+                    if (!tmpMapLabels[i].isEmpty())
+                        nOutData += 1;              // only areas with nonempty labels are accepted
+                if (nOutData < 1)
+                    continue;
+                mapLabels = new String[nOutData];
+                areaDictionary = new int[tmpNOutData];
+                Arrays.fill(areaDictionary, -1);
+                for (int i = 0, l = 0; i < tmpNOutData; i++)
+                    if (!tmpMapLabels[i].isEmpty()){
+                        areaDictionary[i] = l;
+                        mapLabels[l] = tmpMapLabels[i];
+                        l += 1;
+                    }
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public void onActive()
     {
@@ -328,55 +376,15 @@ public class AreaStatistics extends OutFieldVisualizationModule
                 return;
             if (inMap != map) {
                 inMap = map;
+                if (!findMapComponent(inMap)) {
+                    inMap = null;
+                    return;
+                }
                 newInput = true;
             }
             dims = inMap.getDims();
             invAffine = inMap.getInvAffine();
             orig = inMap.getAffine()[3];
-
-            int tmpNOutData = 0;
-
-            for (DataArray component : inMap.getComponents()) {
-                if ((component.getType() == DataArrayType.FIELD_DATA_BYTE ||
-                     component.getType() == DataArrayType.FIELD_DATA_SHORT) &&
-                     component.getUserData() != null && component.getUserData().length > 1 &&
-                     component.getUserData(0).toLowerCase().startsWith("map")){
-                    mapComponent = component;
-                    tmpNOutData = (int)mapComponent.getMaxValue() + 1;
-                    mapData = mapComponent.getRawArray();
-                    String[] mapUData = component.getUserData();
-                    String[] tmpMapLabels = new String[tmpNOutData];
-                    for (int i = 0; i < tmpNOutData; i++)
-                        tmpMapLabels[i] = "";
-                    for (int i = 1; i < mapUData.length; i++) {
-                        String[] valLabel = mapUData[i].split(": *");
-                        if (valLabel.length >= 2)
-                            try {
-                                int l = Integer.parseInt(valLabel[0]);
-                                tmpMapLabels[l] = valLabel[1].trim();
-                            } catch (NumberFormatException e) {     // catches number format exception and l index exception
-                            }
-                    }
-                    nOutData = 0;
-                    for (int i = 0; i < tmpNOutData; i++)
-                        if (!tmpMapLabels[i].isEmpty())
-                            nOutData += 1;              // only areas with nonempty labels are accepted
-                    if (nOutData < 1)
-                        continue;
-                    mapLabels = new String[nOutData];
-                    areaDictionary = new int[tmpNOutData];
-                    Arrays.fill(areaDictionary, -1);
-                    for (int i = 0, l = 0; i < tmpNOutData; i++)
-                        if (!tmpMapLabels[i].isEmpty()){
-                            areaDictionary[i] = l;
-                            mapLabels[l] = tmpMapLabels[i];
-                            l += 1;
-                        }
-                    break;
-                }
-            }
-            if (mapComponent == null)
-                return;
 
             Parameters p;
 

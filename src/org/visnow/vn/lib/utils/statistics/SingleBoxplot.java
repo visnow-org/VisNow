@@ -74,6 +74,9 @@ public class SingleBoxplot
      * @param gr graphics to draw the boxplot
      * @param x  window x coordinate of the plot
      * @param y  window y coordinate of the plot
+     * @param scale
+     * @param hscale
+     * @param color
      */
     public void draw2D(Graphics2D gr, int x, int y, float scale, float hscale)
     {

@@ -255,12 +255,12 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 glData[5] *= params.get(WIDTH_BY_COUNT_LOG) ?
                              Math.log10(1 + countDataArray.getLong(iGlyph)):
                              countDataArray.getLong(iGlyph) / maxSample;
-            boxes.add(new SingleBoxplot(glData, Color.WHITE, Color.LIGHT_GRAY));
+            boxes.add(new SingleBoxplot(glData, params.get(BOX_COLOR), Color.LIGHT_GRAY));
         }
         double[] legendPlotData = new double[] {minGlyphVal, minGlyphVal + .2 * maxRange,
                                                 minGlyphVal + .3 * maxRange,  minGlyphVal + .5 * maxRange,
                                                 maxGlyphVal, 2 };
-        legendPlot = new SingleBoxplot(legendPlotData, Color.WHITE, Color.LIGHT_GRAY);
+        legendPlot = new SingleBoxplot(legendPlotData, params.get(BOX_COLOR), Color.LIGHT_GRAY);
         geometryObj.getCurrentViewer().refresh();
     }
 
