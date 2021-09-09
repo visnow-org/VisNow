@@ -55,6 +55,7 @@ import java.awt.Graphics2D;
 import static java.lang.Math.log10;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import org.jogamp.java3d.*;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
@@ -82,13 +83,9 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected FontParams fontParams;
     protected Field inField = null;
     protected String[] glyphDataArrayNames;
-    protected FloatLargeArray minDataArray;
-    protected FloatLargeArray maxDataArray;
-    protected FloatLargeArray avgDataArray;
-    protected FloatLargeArray sigmaDataArray;
-    protected FloatLargeArray q1DataArray;
-    protected FloatLargeArray medDataArray;
-    protected FloatLargeArray q3DataArray;
+    protected FloatLargeArray minDataArray, maxDataArray;
+    protected FloatLargeArray avgDataArray, sigmaDataArray;
+    protected FloatLargeArray q1DataArray,  medDataArray, q3DataArray;
     protected LargeArray countDataArray;
     protected NodeSelector nodeSelector = new NodeSelector();
     protected float[] baseCoords = null;
@@ -134,10 +131,15 @@ public class BoxPlotObject extends DataMappedGeometryObject
                                                0, false);
         for (int i = 0; i < sorted.length; i++) {
             float[] icrds = windowCrds[sorted[i]];
-            boxes.get(sorted[i]).draw2D(gr, (int)icrds[0], (int)icrds[1], height * scale, width * hscale);
+            boxes.get(sorted[i]).draw2D(gr, (int)icrds[0], (int)icrds[1],
+                                            height * scale, width * hscale,
+                                            params.get(ORIENTATION));
         }
 
-        legendPlot.draw2D((Graphics2D)vGraphics, 50, height - 200, height * scale, width * hscale);
+        legendPlot.draw2D((Graphics2D)vGraphics,
+                                      50, height - 200,
+                                      height * scale, width * hscale,
+                                      params.get(ORIENTATION));
         float low = (float)legendPlot.data[0];
         float up = (float)legendPlot.data[4];
         Range range = new Range(3, low, up, true);
@@ -154,8 +156,12 @@ public class BoxPlotObject extends DataMappedGeometryObject
         Font titleFont = new Font("Dialog", 0, titleFontSize);
         DecimalFormat intf = new DecimalFormat(fString);
         vGraphics.setFont(font);
-        for (float t = range.getLow(); t <= up; t += range.getStep())
-            gr.drawString(intf.format(t), 70, height - 200 - (int) (height * scale * t));
+        if (params.get(ORIENTATION))
+            for (float t = range.getLow(); t <= up; t += range.getStep())
+                gr.drawString(intf.format(t), 70, height - 200 - (int) (height * scale * t));
+        else
+            for (float t = range.getLow(); t <= up; t += range.getStep())
+                gr.drawString(intf.format(t), 40 + (height * scale * t) , height - 150);
         gr.setFont(titleFont);
     }
 
@@ -166,13 +172,12 @@ public class BoxPlotObject extends DataMappedGeometryObject
         if (baseCoords == null ||
             baseCoords.length != 3 * nGlyphs)
             baseCoords = new float[3 * nGlyphs];
-        for (int i = 0; i < baseCoords.length; i++)
-            baseCoords[i] = 0;
-        float[] coords = inField.hasCoords() ?
-                         inField.getCurrentCoords().getData() :
+        Arrays.fill(baseCoords, 0);
+        float[] crds = inField.hasCoords() ?
+                       inField.getCurrentCoords().getData() :
           ((RegularField)inField).getCoordsFromAffine().getData();
         for (int i = 0; i < nGlyphs; i++)
-            System.arraycopy(coords, 3 * (int)glyphIn[i], baseCoords, 3 * i, 3);
+            System.arraycopy(crds, 3 * (int)glyphIn[i], baseCoords, 3 * i, 3);
     }
 
     private void prepareGlyphCount()
@@ -180,7 +185,6 @@ public class BoxPlotObject extends DataMappedGeometryObject
         nGlyphs = 0;
         if (glyphDataArrayNames == null)
             return;
-        NodeSelector nodeSelector = new NodeSelector();
         if (inField.hasMask())
             nodeSelector = new MaskSelector(inField.getCurrentMask());
 
@@ -237,14 +241,15 @@ public class BoxPlotObject extends DataMappedGeometryObject
             glData[0] = minDataArray.getFloat(iGlyph);
             glData[4] = maxDataArray.getFloat(iGlyph);
             if (medDataArray != null) {
-                glData[1] = q1DataArray.getFloat(iGlyph);
+                glData[1] =  q1DataArray.getFloat(iGlyph);
                 glData[2] = medDataArray.getFloat(iGlyph);
-                glData[3] = q3DataArray.getFloat(iGlyph);
+                glData[3] =  q3DataArray.getFloat(iGlyph);
             }
             else {
-                glData[1] = avgDataArray.getFloat(iGlyph) - sigmaDataArray.getFloat(iGlyph);
+                float s = sigmaDataArray.getFloat(iGlyph);
                 glData[2] = avgDataArray.getFloat(iGlyph);
-                glData[3] = avgDataArray.getFloat(iGlyph) + sigmaDataArray.getFloat(iGlyph);
+                glData[1] = glData[2] - s;
+                glData[3] = glData[2] + s;
             }
             if (!params.get(ZERO_BASED))
                 for (int j = 0; j < glData.length - 1; j++) {

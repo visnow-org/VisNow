@@ -75,8 +75,11 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
+        buttonGroup2 = new javax.swing.ButtonGroup();
         componentComboBox = new javax.swing.JComboBox<>();
         jPanel2 = new javax.swing.JPanel();
+        vertButton = new javax.swing.JRadioButton();
+        horizButton = new javax.swing.JRadioButton();
         jPanel1 = new javax.swing.JPanel();
         scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         horizontalScaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
@@ -111,11 +114,43 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(componentComboBox, gridBagConstraints);
 
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("glyphs orientation"));
         jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        buttonGroup2.add(vertButton);
+        vertButton.setSelected(true);
+        vertButton.setText("vertical");
+        vertButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                vertButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(vertButton, gridBagConstraints);
+
+        buttonGroup2.add(horizButton);
+        horizButton.setText("horizontal");
+        horizButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                horizButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(horizButton, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
         add(jPanel2, gridBagConstraints);
 
         jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
@@ -215,12 +250,12 @@ public class GUI extends javax.swing.JPanel
         add(logSampleBox, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(downsizeUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
@@ -233,7 +268,7 @@ public class GUI extends javax.swing.JPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(colorEditor, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
@@ -280,6 +315,16 @@ public class GUI extends javax.swing.JPanel
         parameters.set(BOX_COLOR, colorEditor.getColor());
     }//GEN-LAST:event_colorEditorStateChanged
 
+    private void vertButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_vertButtonActionPerformed
+    {//GEN-HEADEREND:event_vertButtonActionPerformed
+        parameters.set(ORIENTATION, vertButton.isSelected());
+    }//GEN-LAST:event_vertButtonActionPerformed
+
+    private void horizButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_horizButtonActionPerformed
+    {//GEN-HEADEREND:event_horizButtonActionPerformed
+        parameters.set(ORIENTATION, vertButton.isSelected());
+    }//GEN-LAST:event_horizButtonActionPerformed
+
     /**
      * Set the value of parameters
      *
@@ -305,10 +350,12 @@ public class GUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.ButtonGroup buttonGroup2;
     private org.visnow.vn.gui.widgets.ColorEditor colorEditor;
     private javax.swing.JComboBox<String> componentComboBox;
     private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
+    private javax.swing.JRadioButton horizButton;
     private org.visnow.vn.gui.widgets.ExtendedSlider horizontalScaleSlider;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
@@ -316,6 +363,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JCheckBox logSampleBox;
     private javax.swing.JRadioButton minBasedButton;
     private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
+    private javax.swing.JRadioButton vertButton;
     private javax.swing.JRadioButton zeroBaseButton;
     // End of variables declaration//GEN-END:variables
 

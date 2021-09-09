@@ -218,10 +218,19 @@ public class StatisticsDataCombiner
             }
 
         String[][] componentNames = new String[selectedStats.size()][];
-        for (int i = 0; i < componentNames.length; i++)
+        for (int i = 0; i < componentNames.length; i++) {
+            int l = selectedStats.get(i).length;
             componentNames[i] = selectedStats.get(i);
-
+            if (l == 7)
+                componentNames[i][l - 1] += "box";
+            else
+                componentNames[i][l - 1] += "sigma";
+        }
         return componentNames;
+    }
+
+    private StatisticsDataCombiner()
+    {
     }
 
 }

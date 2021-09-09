@@ -83,6 +83,7 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
                 case SCALE_STRING:
                 case HSCALE_STRING:
                 case WIDTH_BY_COUNT_LOG_STRING:
+                case ORIENTATION_STRING:
                     outObj.getCurrentViewer().refresh();
                     break;
                 default:

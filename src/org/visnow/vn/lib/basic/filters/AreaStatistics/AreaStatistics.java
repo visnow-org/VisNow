@@ -302,9 +302,9 @@ public class AreaStatistics extends OutFieldVisualizationModule
                 med[i] = glMin + med[i] / d;
                 q3[i] =  glMin + q3[i] / d;
             }
-            outField.addComponent(DataArray.create(q1,    1, name + "_q1"));
-            outField.addComponent(DataArray.create(med,   1, name + "_med"));
-            outField.addComponent(DataArray.create(q3,   1, name + "_q3"));
+            outField.addComponent(DataArray.create(q1,  1, name + "_q1"));
+            outField.addComponent(DataArray.create(med, 1, name + "_med"));
+            outField.addComponent(DataArray.create(q3,  1, name + "_q3"));
         }
     }
 

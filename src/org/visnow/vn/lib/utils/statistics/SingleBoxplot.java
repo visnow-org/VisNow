@@ -74,28 +74,31 @@ public class SingleBoxplot
      * @param gr graphics to draw the boxplot
      * @param x  window x coordinate of the plot
      * @param y  window y coordinate of the plot
-     * @param scale
-     * @param hscale
-     * @param color
+     * @param valScale scale for data values
+     * @param countScale scale for sample counts
+     * @param vertical glyph orientation
      */
-    public void draw2D(Graphics2D gr, int x, int y, float scale, float hscale)
+    public void draw2D(Graphics2D gr, int x, int y, float valScale, float countScale, boolean vertical)
     {
         int[] iData = new int[data.length];
         for (int i = 0; i < iData.length; i++)
-            iData[i] = (int)(scale * data[i]);
+            iData[i] = (int)(valScale * data[i]);
 
-        iData[5] = (int)(hscale * data[5]);
+        iData[5] = (int)(countScale * data[5]);
 
         AffineTransform saveAT = gr.getTransform();
         gr.translate(x, y);
-        gr.scale(1, -1);
+        if (vertical)
+            gr.scale(1, -1);
+        else
+            gr.rotate(-Math.PI / 2);
         if (fillColor != null) {
             gr.setColor(fillColor);
             gr.fillRect(-iData[5] / 4, iData[1],
                          iData[5] / 2, iData[3] - iData[1]);
         }
         gr.setColor(lineColor);
-        gr.setStroke(new BasicStroke(.5f));
+        gr.setStroke(new BasicStroke(.7f));
         gr.drawLine(0, 0, 0, iData[0]);
         gr.drawRect(-iData[5] / 4,  iData[1],
                      iData[5] / 2,  iData[3] - iData[1]);
