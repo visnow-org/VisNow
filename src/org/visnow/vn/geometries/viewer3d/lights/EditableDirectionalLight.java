@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.lights;
 
 import org.jogamp.java3d.Bounds;
@@ -54,17 +54,23 @@ import org.jogamp.vecmath.Vector3f;
  */
 public class EditableDirectionalLight extends EditableLight
 {
+    private static final Vector3f DEF_DIRECTION = new Vector3f(0, 0, -1);
+    private static final Vector3f DEF_BACK_DIRECTION = new Vector3f(0, 0, 1);
 
-    protected Vector3f lightDirection = new Vector3f(1.f, 0.8f, -.5f);
-    protected Vector3f backDirection = new Vector3f(-1.f, -0.8f, .5f);
-    protected DirectionalLight light = new DirectionalLight(lightColor, lightDirection);
+    protected final Color3f stdLightCol;
+    protected Vector3f lightDirection =    new Vector3f(DEF_DIRECTION);
+    protected Vector3f backDirection =     new Vector3f(DEF_BACK_DIRECTION);
     protected DirectionalLight backLight = new DirectionalLight(lightColor, backDirection);
+    private LightIndicator glyph;
     protected boolean biDirectional = false;
 
-    public EditableDirectionalLight(Color3f lightCol, Vector3f lightDir, Bounds bounds,
+    public EditableDirectionalLight(Color3f lightCol, Bounds bounds,
                                     String name, boolean enabled, boolean biDirectional)
     {
-        type = DIRECTIONAL;
+        type = LightType.DIRECTIONAL;
+        stdLightCol = lightColor == null ? new Color3f(DEFAULT_LIGHT_COLOR) : lightColor;
+        this.lightColor = stdLightCol;
+        light = new DirectionalLight(lightColor, lightDirection);
         lightName = name;
         light.setCapability(Light.ALLOW_STATE_WRITE);
         light.setCapability(Light.ALLOW_COLOR_WRITE);
@@ -73,11 +79,16 @@ public class EditableDirectionalLight extends EditableLight
         backLight.setCapability(Light.ALLOW_COLOR_WRITE);
         backLight.setCapability(DirectionalLight.ALLOW_DIRECTION_WRITE);
         setLightColor(lightCol);
-        setLightDirection(lightDir);
         light.setInfluencingBounds(bounds);
         backLight.setInfluencingBounds(bounds);
         setEnabled(enabled);
+        backLight.setEnable(biDirectional && enabled);
         setBiDirectional(biDirectional);
+    }
+
+    public EditableDirectionalLight(Bounds bounds, String name)
+    {
+        this(new Color3f(new Color3f(DEFAULT_LIGHT_COLOR)), bounds, name, true, false);
     }
 
     public final void setBiDirectional(boolean biDirectional)
@@ -87,27 +98,21 @@ public class EditableDirectionalLight extends EditableLight
             backLight.setEnable(biDirectional);
     }
 
-    public final void setEnabled(boolean enabled)
-    {
-        this.enabled = enabled;
-        light.setEnable(enabled);
-        backLight.setEnable(biDirectional && enabled);
-
-    }
-
     public final void setLightColor(Color3f lightCol)
     {
         lightColor = lightCol;
-        light.setColor(lightColor);
-        backLight.setColor(lightColor);
+        Color3f lc = new Color3f(lightColor);
+        lc.scale(.5f);
+        light.setColor(lc);
+        backLight.setColor(lc);
     }
 
     public final void setLightDirection(Vector3f lightDir)
     {
         lightDirection = lightDir;
-        backDirection = new Vector3f(lightDir);
+        Vector3f backDirection = new Vector3f(lightDir);
         backDirection.scale(-1);
-        light.setDirection(lightDirection);
+        ((DirectionalLight)light).setDirection(lightDirection);
         backLight.setDirection(backDirection);
     }
 
@@ -118,7 +123,7 @@ public class EditableDirectionalLight extends EditableLight
 
     public DirectionalLight getLight()
     {
-        return light;
+        return (DirectionalLight)light;
     }
 
     public boolean isBiDirectional()
@@ -139,6 +144,35 @@ public class EditableDirectionalLight extends EditableLight
     {
         setEnabled(state > 0);
         setBiDirectional(state == 2);
+        if (glyph != null)
+            glyph.updateLight();
     }
 
+    /**
+     * Get the value of glyph
+     *
+     * @return the value of glyph
+     */
+    public LightIndicator getGlyph()
+    {
+        return glyph;
+    }
+
+    /**
+     * Set the value of glyph
+     *
+     * @param glyph new value of glyph
+     */
+    public void setGlyph(LightIndicator glyph)
+    {
+        this.glyph = glyph;
+    }
+
+    @Override
+    public void reset()
+    {
+        setLightColor(new Color3f(stdLightCol));
+        setLightDirection(DEF_DIRECTION);
+        setBiDirectional(false);
+    }
 }

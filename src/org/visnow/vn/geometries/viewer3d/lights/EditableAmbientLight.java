@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.lights;
 
 import org.jogamp.java3d.AmbientLight;
@@ -54,12 +54,15 @@ import org.jogamp.vecmath.Color3f;
 public class EditableAmbientLight extends EditableLight
 {
 
-    protected AmbientLight light = new AmbientLight(lightColor);
+    protected final Color3f stdLightCol;
 
     public EditableAmbientLight(Color3f lightCol, Bounds bounds,
                                 String name, boolean enabled)
     {
-        type = AMBIENT;
+        type = LightType.AMBIENT;
+        stdLightCol = lightColor == null ? new Color3f(DEFAULT_LIGHT_COLOR) : lightColor;
+        this.lightColor = stdLightCol;
+        light = new AmbientLight(lightColor);
         lightName = name;
         light.setCapability(Light.ALLOW_STATE_WRITE);
         light.setCapability(Light.ALLOW_COLOR_WRITE);
@@ -68,21 +71,19 @@ public class EditableAmbientLight extends EditableLight
         setEnabled(enabled);
     }
 
-    public void setEnabled(boolean enabled)
+    public EditableAmbientLight(Bounds bounds, String name)
     {
-        this.enabled = enabled;
-        light.setEnable(enabled);
-    }
-
-    public void setLightColor(Color3f lightCol)
-    {
-        lightColor = lightCol;
-        light.setColor(lightColor);
+        this(new Color3f(new Color3f(DEFAULT_LIGHT_COLOR)), bounds, name, true);
     }
 
     public AmbientLight getLight()
     {
-        return light;
+        return (AmbientLight)light;
     }
 
+    @Override
+    public void reset()
+    {
+        setLightColor(new Color3f(stdLightCol));
+    }
 }

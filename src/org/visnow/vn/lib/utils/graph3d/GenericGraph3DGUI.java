@@ -42,7 +42,7 @@
 package org.visnow.vn.lib.utils.graph3d;
 
 import org.visnow.vn.engine.core.Parameters;
-import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
+import static org.visnow.vn.lib.utils.graph3d.GenericGraph3DShared.*;
 
 /**
  *

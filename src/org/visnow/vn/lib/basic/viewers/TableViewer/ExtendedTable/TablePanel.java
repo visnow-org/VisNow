@@ -101,20 +101,58 @@ public class TablePanel extends JTabbedPane
 
     private String lastPath;
 
-    public void addTable(DataSet dataSet)
+    private String[][] oneDTabData;
+    private String[] oneDTabColumnHeaders;
+    private int oneDTabHeight = 0;
+    private JPanel oneDPanel;
+    private static final String ONE_D_COMPONENTS_TAB_NAME = "1D components";
+
+    public void addTable(DataSet dataSet, boolean oneDTab)
     {
 
         final int MIN_COLUMN_WIDTH = 30;
-        String[][] data = datasetToStringData(dataSet, dataSet.getFormat());
+        String[] rowHeaders;
+        String[] columnHeaders;
+        String[][] data = datasetToStringData(dataSet, dataSet.getFormat(), oneDTab);
         int width = data[0].length;
         int height = data.length;
-        String[] columnHeaders = StringUtils.generateExcelColumnNames(width, true, 0);
-        String[] rowHeaders = new String[height];
-        for (int i = 0; i < height; i++) {
-            rowHeaders[i] = Integer.toString(i);
+        boolean oneDCase = oneDTab && dataSet.getDimentions().length == 1 && (oneDTabHeight == 0 || oneDTabHeight == height);
+        if (oneDCase) {
+            if (oneDTabData == null) {
+                oneDTabHeight = height;
+                oneDTabData = data;
+                oneDTabColumnHeaders = new String[]{dataSet.getName()};
+            } else {
+                width = oneDTabData[0].length + 1;
+                String[][] tempData = new String[oneDTabHeight][width];
+                for (int i = 0; i < oneDTabHeight; i++) {
+                    for (int j = 0; j < width - 1; j++) {
+                        tempData[i][j] = oneDTabData[i][j];
+                    }
+                    tempData[i][width - 1] = data[i][0];
+                }
+                oneDTabData = tempData;
+                data = oneDTabData;
+
+                String[] tempColumnHeaders = new String[oneDTabColumnHeaders.length + 1];
+                System.arraycopy(oneDTabColumnHeaders, 0, tempColumnHeaders, 0, oneDTabColumnHeaders.length);
+                tempColumnHeaders[oneDTabColumnHeaders.length] = dataSet.getName();
+                oneDTabColumnHeaders = tempColumnHeaders;
+            }
+            columnHeaders = oneDTabColumnHeaders;
+            rowHeaders = new String[oneDTabHeight];
+            for (int i = 0; i < oneDTabHeight; i++) {
+                rowHeaders[i] = Integer.toString(i);
+            }
+        } else {
+            columnHeaders = StringUtils.generateExcelColumnNames(width, true, 0);
+            rowHeaders = new String[height];
+            for (int i = 0; i < height; i++) {
+                rowHeaders[i] = Integer.toString(i);
+            }
         }
         ListModel<String> rowHeadersListModel = new RowHeaderListModel(rowHeaders);
-        DefaultTableModel tableModel = new DefaultTableModel(width, height);
+        DefaultTableModel tableModel = new DefaultTableModel(height, width);
         tableModel.setDataVector(data, columnHeaders);
 
         JTable table = new JTable(tableModel)
@@ -159,29 +197,70 @@ public class TablePanel extends JTabbedPane
         scrollPane.setPreferredSize(new Dimension(100, 100));
         scrollPane.setRowHeaderView(rowHeaderList);
 
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
-        panel.add(scrollPane);
+        if (oneDCase == true) {
+            oneDPanel = new JPanel();
+            oneDPanel.setLayout(new BoxLayout(oneDPanel, BoxLayout.PAGE_AXIS));
+            oneDPanel.add(Box.createRigidArea(new Dimension(0, 5)));
+            oneDPanel.add(scrollPane);
+            int idx = findTabByName(ONE_D_COMPONENTS_TAB_NAME);
+            if (idx >= 0) {
+                removeTabAt(idx);
+            }
+            addTab(ONE_D_COMPONENTS_TAB_NAME, null, oneDPanel);
+            setSelectedIndex(findTabByName(ONE_D_COMPONENTS_TAB_NAME));
+        } else {
+            JPanel panel = new JPanel();
+            panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
+            panel.add(Box.createRigidArea(new Dimension(0, 5)));
+            panel.add(scrollPane);
+            addTab(dataSet.getName(), null, panel);
+            setSelectedIndex(findTabByName(dataSet.getName()));
+        }
 
-        addTab(dataSet.getName(), null, panel);
     }
 
-    public void updateTable(DataSet dataSet)
+    public void updateTable(DataSet dataSet, boolean oneDTab)
     {
 
-        int tabIdx;
-        if ((tabIdx = findTabByName(dataSet.getName())) >= 0) {
-            JPanel panel = (JPanel) getComponentAt(tabIdx);
-            JScrollPane scrollPane = (JScrollPane) panel.getComponent(1);
+        String[][] data = datasetToStringData(dataSet, dataSet.getFormat(), oneDTab);
+        int width = data[0].length;
+        int height = data.length;
+        boolean oneDCase = oneDTab && dataSet.getDimentions().length == 1 && oneDPanel != null && oneDTabData != null && oneDTabHeight == height;
+        if (oneDCase == true) {
+            width = oneDTabData[0].length + 1;
+            String[][] tempData = new String[oneDTabHeight][width];
+            for (int i = 0; i < oneDTabHeight; i++) {
+                for (int j = 0; j < width - 1; j++) {
+                    tempData[i][j] = oneDTabData[i][j];
+                }
+                tempData[i][width - 1] = data[i][0];
+            }
+            oneDTabData = tempData;
+
+            String[] tempColumnHeaders = new String[oneDTabColumnHeaders.length + 1];
+            System.arraycopy(oneDTabColumnHeaders, 0, tempColumnHeaders, 0, oneDTabColumnHeaders.length);
+            tempColumnHeaders[oneDTabColumnHeaders.length] = dataSet.getName();
+            oneDTabColumnHeaders = tempColumnHeaders;
+            JScrollPane scrollPane = (JScrollPane) oneDPanel.getComponent(1);
             JTable table = (JTable) scrollPane.getViewport().getView();
             DefaultTableModel tableModel = (DefaultTableModel) table.getModel();
-            String[][] data = datasetToStringData(dataSet, dataSet.getFormat());
-            String[] columnHeaders = StringUtils.generateExcelColumnNames(data[0].length, true, 0);
-            tableModel.setDataVector(data, columnHeaders);
+            tableModel.setDataVector(oneDTabData, oneDTabColumnHeaders);
             table.setModel(tableModel);
             TableColumnAdjuster tca = new TableColumnAdjuster(table);
             tca.adjustColumns();
+        } else {
+            int tabIdx;
+            if ((tabIdx = findTabByName(dataSet.getName())) >= 0) {
+                JPanel panel = (JPanel) getComponentAt(tabIdx);
+                JScrollPane scrollPane = (JScrollPane) panel.getComponent(1);
+                JTable table = (JTable) scrollPane.getViewport().getView();
+                DefaultTableModel tableModel = (DefaultTableModel) table.getModel();
+                String[] columnHeaders = StringUtils.generateExcelColumnNames(data[0].length, true, 0);
+                tableModel.setDataVector(data, columnHeaders);
+                table.setModel(tableModel);
+                TableColumnAdjuster tca = new TableColumnAdjuster(table);
+                tca.adjustColumns();
+            }
         }
     }
 
@@ -197,7 +276,8 @@ public class TablePanel extends JTabbedPane
         }
         JFileChooser fileChooser = new JFileChooser();
         if (lastPath == null) {
-            fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(TablePanel.class)));
+            fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(TablePanel.class
+            )));
         } else {
             fileChooser.setCurrentDirectory(new File(lastPath));
         }
@@ -210,7 +290,8 @@ public class TablePanel extends JTabbedPane
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             String path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), filter);
             lastPath = path.substring(0, path.lastIndexOf(File.separator));
-            VisNow.get().getMainConfig().setLastDataPath(lastPath, TablePanel.class);
+            VisNow.get().getMainConfig().setLastDataPath(lastPath, TablePanel.class
+            );
             List<String> namesList = Arrays.asList(names);
             Map<String, DataSet> outSeries = series.entrySet().stream().
                 filter(x -> namesList.contains(x.getValue().getName())).
@@ -298,6 +379,28 @@ public class TablePanel extends JTabbedPane
     public void removeAllTables()
     {
         removeAll();
+        oneDTabData = null;
+    }
+
+    public String getSelectedTabName()
+    {
+        int idx = getSelectedIndex();
+        if (idx >= 0) {
+            return getTitleAt(idx);
+        } else {
+            return "";
+        }
+    }
+
+    public void setSelectedTabByName(String name)
+    {
+        int idx = findTabByName(name);
+        if (idx >= 0) {
+            setSelectedIndex(idx);
+        }
+        else {
+            setSelectedIndex(0);
+        }
     }
 
     private int findTabByName(String title)
@@ -308,6 +411,7 @@ public class TablePanel extends JTabbedPane
             if (tabTitle.equals(title)) return i;
         }
         return -1;
+
     }
 
     private static class RowHeaderListModel extends AbstractListModel<String>
@@ -355,7 +459,7 @@ public class TablePanel extends JTabbedPane
         }
     }
 
-    private static String[][] datasetToStringData(DataSet dataset, String format)
+    private static String[][] datasetToStringData(DataSet dataset, String format, boolean oneDTab)
     {
         LargeArray data = dataset.getData();
         LargeArrayType type = data.getType();
@@ -411,7 +515,7 @@ public class TablePanel extends JTabbedPane
                 // don't do anything - return incomplete stringData
             }
 
-        } else {
+        } else if (oneDTab == false) {
             stringData = new String[1][dims[0]];
             int nthreads = (int) FastMath.min(dims[0], ConcurrencyUtils.getNumberOfThreads());
             Future[] futures = new Future[nthreads];
@@ -444,6 +548,49 @@ public class TablePanel extends JTabbedPane
                                 stringData[0][i] = Arrays.toString(elem);
                             } else {
                                 stringData[0][i] = elem[0];
+                            }
+                        }
+                    });
+                }
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(futures);
+            } catch (InterruptedException | ExecutionException ex) {
+                // don't do anything - return incomplete stringData
+            }
+        } else {
+            stringData = new String[dims[0]][1];
+            int nthreads = (int) FastMath.min(dims[0], ConcurrencyUtils.getNumberOfThreads());
+            Future[] futures = new Future[nthreads];
+            int k = dims[0] / nthreads;
+            for (int t = 0; t < nthreads; t++) {
+                final int firstIdx = t * k;
+                final int lastIdx = (t == nthreads - 1) ? dims[0] : firstIdx + k;
+                if (!type.isComplexNumericType()) {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        String[] elem = new String[vlen];
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int v = 0; v < vlen; v++) {
+                                elem[v] = String.format(format, data.get(i * vlen + v));
+                            }
+                            if (vlen > 1) {
+                                stringData[i][0] = Arrays.toString(elem);
+                            } else {
+                                stringData[i][0] = elem[0];
+                            }
+                        }
+                    });
+                } else {
+                    futures[t] = ConcurrencyUtils.submit(() -> {
+                        String[] elem = new String[vlen];
+                        for (int i = firstIdx; i < lastIdx; i++) {
+                            for (int v = 0; v < vlen; v++) {
+                                elem[v] = StringUtils.complexToString((float[]) data.get(i * vlen + v), format);
+                            }
+                            if (vlen > 1) {
+                                stringData[i][0] = Arrays.toString(elem);
+                            } else {
+                                stringData[i][0] = elem[0];
                             }
                         }
                     });
