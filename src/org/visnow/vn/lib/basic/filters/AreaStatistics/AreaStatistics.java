@@ -118,13 +118,7 @@ public class AreaStatistics extends OutFieldVisualizationModule
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        return new Parameter[]{
-            new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
-            new Parameter<>(STATISTICS, new boolean[][]{}),
-            new Parameter<>(HISTOGRAM_BINS, 100),
-            new Parameter<>(COMPUTE_FULLY, false),
-            new Parameter<>(RUNNING_MESSAGE, NO_RUN)
-        };
+        return AreaStatisticsShared.createDefaultParameters();
     }
 
     @Override
@@ -298,9 +292,9 @@ public class AreaStatistics extends OutFieldVisualizationModule
             thresholdLoc(nBins, hist, .5f, med);
             thresholdLoc(nBins, hist, .75f, q3);
             for (int i = 0; i < nOutData; i++) {
-                q1[i] =  glMin + q1[i] / d;
+                q1[i] =  Math.max(glMin + q1[i] / d, minV[i]);
                 med[i] = glMin + med[i] / d;
-                q3[i] =  glMin + q3[i] / d;
+                q3[i] =  Math.min(glMin + q3[i] / d, maxV[i]);
             }
             outField.addComponent(DataArray.create(q1,  1, name + "_q1"));
             outField.addComponent(DataArray.create(med, 1, name + "_med"));

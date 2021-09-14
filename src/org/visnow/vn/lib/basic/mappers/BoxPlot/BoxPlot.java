@@ -80,6 +80,7 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
     {
         parameters.addParameterChangelistener((String name) -> {
             switch (name) {
+                case ADJUSTING_STRING:
                 case SCALE_STRING:
                 case HSCALE_STRING:
                 case WIDTH_BY_COUNT_LOG_STRING:

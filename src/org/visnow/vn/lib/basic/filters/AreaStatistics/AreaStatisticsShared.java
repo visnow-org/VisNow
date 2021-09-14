@@ -41,8 +41,10 @@
 
 package org.visnow.vn.lib.basic.filters.AreaStatistics;
 
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.gui.widgets.RunButton.RunState;
+import static org.visnow.vn.gui.widgets.RunButton.RunState.NO_RUN;
 
 /**
  *
@@ -55,6 +57,7 @@ public class AreaStatisticsShared
     public static final String STATISTICS_STRING =           "computed component statistics";
     public static final String COMPUTE_FULLY_STRING =        "compute all timesteps";
     public static final String HISTOGRAM_BINS_STRING =       "histogram bins";
+    public static final String EXACT_MEDIAN_STRING =         "exact median";
     public static final String RUNNING_MESSAGE_STRING =      "Running message";
     public static final String META_COMPONENT_NAMES_STRING = "META component names";
 
@@ -62,6 +65,19 @@ public class AreaStatisticsShared
     static final ParameterName<boolean[][]> STATISTICS =           new ParameterName<>(STATISTICS_STRING);
     static final ParameterName<Boolean>     COMPUTE_FULLY =        new ParameterName<>(COMPUTE_FULLY_STRING);
     static final ParameterName<Integer>     HISTOGRAM_BINS =       new ParameterName<>(HISTOGRAM_BINS_STRING);
+    static final ParameterName<Boolean>     EXACT_MEDIAN =         new ParameterName<>(EXACT_MEDIAN_STRING);
     static final ParameterName<RunState>    RUNNING_MESSAGE =      new ParameterName<>(RUNNING_MESSAGE_STRING);
     static final ParameterName<String[]>    META_COMPONENT_NAMES = new ParameterName<>(META_COMPONENT_NAMES_STRING);
+
+    static final Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
+            new Parameter<>(STATISTICS, new boolean[][]{}),
+            new Parameter<>(HISTOGRAM_BINS, 10),
+            new Parameter<>(COMPUTE_FULLY, false),
+            new Parameter<>(EXACT_MEDIAN, false),
+            new Parameter<>(RUNNING_MESSAGE, NO_RUN)
+        };
+    }
 }

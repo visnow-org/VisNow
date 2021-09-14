@@ -150,37 +150,13 @@ public final class GUI extends FixedGridBagLayoutPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
-        runButton = new org.visnow.vn.gui.widgets.RunButton();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         jScrollPane1 = new javax.swing.JScrollPane();
         nBinsSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        exactStatsButton = new javax.swing.JCheckBox();
         currentTimeOnlyButton = new javax.swing.JRadioButton();
         allTimeStepsButton = new javax.swing.JRadioButton();
-
-        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                runButtonUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
-        add(runButton, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         jScrollPane1.setMinimumSize(new java.awt.Dimension(150, 100));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(200, 200));
@@ -195,6 +171,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         nBinsSlider.setMax(1000);
         nBinsSlider.setMin(10);
         nBinsSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        nBinsSlider.setValue(10);
         nBinsSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Number of histogram bins"));
         nBinsSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
@@ -212,6 +189,23 @@ public final class GUI extends FixedGridBagLayoutPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(nBinsSlider, gridBagConstraints);
+
+        exactStatsButton.setText("compute exact median and quartiles");
+        exactStatsButton.setToolTipText("");
+        exactStatsButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                exactStatsButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 0);
+        add(exactStatsButton, gridBagConstraints);
 
         buttonGroup1.add(currentTimeOnlyButton);
         currentTimeOnlyButton.setText("compute for current time only");
@@ -246,6 +240,31 @@ public final class GUI extends FixedGridBagLayoutPanel
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 0);
         add(allTimeStepsButton, gridBagConstraints);
+
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
+        {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+                runButtonUserChangeAction(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
+        add(runButton, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
@@ -274,6 +293,11 @@ public final class GUI extends FixedGridBagLayoutPanel
     {//GEN-HEADEREND:event_nBinsSliderUserChangeAction
         parameters.set(HISTOGRAM_BINS, nBinsSlider.getValue().intValue());
     }//GEN-LAST:event_nBinsSliderUserChangeAction
+
+    private void exactStatsButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_exactStatsButtonActionPerformed
+    {//GEN-HEADEREND:event_exactStatsButtonActionPerformed
+        parameters.set(EXACT_MEDIAN, exactStatsButton.isSelected());
+    }//GEN-LAST:event_exactStatsButtonActionPerformed
 
     /**
      * @param p cloned parameters
@@ -311,6 +335,7 @@ public final class GUI extends FixedGridBagLayoutPanel
     private javax.swing.JRadioButton allTimeStepsButton;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JRadioButton currentTimeOnlyButton;
+    private javax.swing.JCheckBox exactStatsButton;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JScrollPane jScrollPane1;
     private org.visnow.vn.gui.widgets.ExtendedSlider nBinsSlider;

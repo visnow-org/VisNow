@@ -95,14 +95,14 @@ public class SingleBoxplot
         if (fillColor != null) {
             gr.setColor(fillColor);
             gr.fillRect(-iData[5] / 4, iData[1],
-                         iData[5] / 2, iData[3] - iData[1]);
+                         iData[5] / 2 + 1, iData[3] - iData[1]);
         }
         gr.setColor(lineColor);
-        gr.setStroke(new BasicStroke(.7f));
+        gr.setStroke(new BasicStroke(.5f));
         gr.drawLine(0, 0, 0, iData[0]);
-        gr.drawRect(-iData[5] / 4,  iData[1],
-                     iData[5] / 2,  iData[3] - iData[1]);
-        gr.setStroke(new BasicStroke(2));
+        gr.drawRect((int)(-iData[5] / 4. - .5), iData[1],
+                    (int)( iData[5] / 2. + 1),  iData[3] - iData[1]);
+        gr.setStroke(new BasicStroke(1));
         gr.drawLine(-(int)(.6 * iData[5]), iData[2],
                      (int)(.6 * iData[5]), iData[2]);
         gr.drawLine(-(int)(.2 * iData[5]), iData[0],

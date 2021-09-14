@@ -248,8 +248,8 @@ public class BoxPlotObject extends DataMappedGeometryObject
             else {
                 float s = sigmaDataArray.getFloat(iGlyph);
                 glData[2] = avgDataArray.getFloat(iGlyph);
-                glData[1] = glData[2] - s;
-                glData[3] = glData[2] + s;
+                glData[1] = Math.min(glData[2] - s, glData[0]);
+                glData[3] = Math.max(glData[2] + s, glData[4]);
             }
             if (!params.get(ZERO_BASED))
                 for (int j = 0; j < glData.length - 1; j++) {
