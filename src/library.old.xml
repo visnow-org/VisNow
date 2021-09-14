@@ -1,0 +1,170 @@
+<library name="internal">
+    <!--
+    This library contains internal VisNow modules for acquiring,
+    analysing and displaying data.
+    -->
+    <core package="org.visnow.vn.lib.basic.viewers.Viewer2D"/>
+    <core package="org.visnow.vn.lib.basic.viewers.Viewer3D"/>
+    <core package="org.visnow.vn.lib.basic.viewers.FieldViewer3D"/>
+    <core package="org.visnow.vn.lib.basic.viewers.FieldViewer1D"/>
+    <core package="org.visnow.vn.lib.basic.viewers.TableViewer"/>
+    <folder name="readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html">
+        <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
+        <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
+        <core package="org.visnow.vn.lib.basic.readers.material_science.ReadVASP"/>
+        <folder name="regular data readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html" open="yes">
+            <core package="org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadAVSField"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadCSV"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadImage"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadCDM4"/>
+            <core package="org.visnow.vn.lib.basic.readers.VolumeReader"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadUnknownVolume"/>
+            <core package="org.visnow.vn.lib.basic.readers.readRaw"/>
+            <core package="org.visnow.vn.lib.basic.readers.GaussianCubeReader"/>
+        </folder>
+        <folder name="irregular data readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html" open="yes">
+            <core package="org.visnow.vn.lib.basic.readers.ReadUCD"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadOBJ"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadLAS"/>
+            <core package="org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadFluent"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadTetGen"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadSTL"/>
+        </folder>
+    </folder>
+    <folder name="test objects" autohelpfile="org.visnow.vn.lib.basic.testdata.help_folder.html" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField"/>
+        <core package="org.visnow.vn.lib.basic.testdata.TestField"/>
+        <core package="org.visnow.vn.lib.basic.testdata.TestPoints"/>
+        <core package="org.visnow.vn.lib.basic.testdata.TestLineMesh"/>
+        <core package="org.visnow.vn.lib.basic.testdata.TestCells"/>
+        <core package="org.visnow.vn.lib.basic.testdata.TestIrregularFieldFlow"/>
+        <core package="org.visnow.vn.lib.basic.testdata.ColorCube"/>
+        <core package="org.visnow.vn.lib.basic.testdata.VNLogo"/>
+        <core package="org.visnow.vn.geometries.interactiveGlyphs.TestInteractiveGlyph"/>
+    </folder>
+    <folder name="utilities" autohelpfile="org.visnow.vn.lib.basic.utilities.help_folder.html" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.filters.FieldCombiner"/>
+        <core package="org.visnow.vn.lib.basic.utilities.FieldStats"/>
+        <core package="org.visnow.vn.lib.basic.utilities.Integration"/>
+        <core package="org.visnow.vn.lib.basic.filters.AccumulateIrregularFields"/>
+        <core package="org.visnow.vn.lib.basic.filters.DropCoords"/>
+        <core package="org.visnow.vn.lib.basic.filters.AccumulateTimesteps"/>
+        <core package="org.visnow.vn.lib.basic.utilities.KernelEditor"/>
+        <core package="org.visnow.vn.lib.basic.utilities.Annotations"/>
+        <core package="org.visnow.vn.lib.basic.filters.ComponentCalculator"/>
+        <core package="org.visnow.vn.lib.basic.filters.CorrelationAnalysis"/>
+        <core package="org.visnow.vn.lib.basic.utilities.Clipboard"/>
+    </folder>
+    <folder name="geometry filters" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_geometry.html" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.filters.RadialCoordinates"/>
+        <core package="org.visnow.vn.lib.basic.filters.ReindexRegularField"/>
+        <core package="org.visnow.vn.lib.basic.filters.TransformGeometry"/>
+        <core package="org.visnow.vn.lib.basic.filters.GroupTransform"/>
+        <core package="org.visnow.vn.lib.basic.filters.ComponentOperations"/>
+        <core package="org.visnow.vn.lib.basic.filters.FieldToPointField"/>
+        <core package="org.visnow.vn.lib.basic.filters.FieldToIrregularField"/>
+        <core package="org.visnow.vn.lib.basic.filters.Triangulation"/>
+        <core package="org.visnow.vn.lib.basic.filters.Boundaries"/>
+        <core package="org.visnow.vn.lib.basic.filters.ConvexHull"/>
+        <core package="org.visnow.vn.lib.basic.filters.GeometricCrop"/>
+        <core package="org.visnow.vn.lib.basic.filters.MergeCellSets"/>
+        <core package="org.visnow.vn.lib.basic.filters.SelectCellSets"/>
+    </folder>
+    <folder name="data filters" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_data.html" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.filters.ComponentCalculator"/>
+        <core package="org.visnow.vn.lib.basic.filters.ComponentOperations"/>
+        <core package="org.visnow.vn.lib.basic.filters.CropDown"/>
+        <core package="org.visnow.vn.lib.basic.filters.SimpleProjection"/>
+        <core package="org.visnow.vn.lib.basic.filters.AddMargins"/>
+        <core package="org.visnow.vn.lib.basic.filters.DifferentialOperations"/>
+        <core package="org.visnow.vn.lib.basic.filters.InterpolationToRegularField"/>
+        <core package="org.visnow.vn.lib.basic.filters.MulticomponentHistogram"/>
+        <core package="org.visnow.vn.lib.basic.filters.FFT"/>
+        <core package="org.visnow.vn.lib.basic.filters.Convolution"/>
+        <core package="org.visnow.vn.lib.basic.filters.CellToNode"/>
+        <core package="org.visnow.vn.lib.basic.filters.Canny"/>
+        <core package="org.visnow.vn.lib.basic.filters.InterpolateToMesh"/>
+    </folder>
+    <folder name="smoothing and denoising" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_smoothing.html" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.filters.SplineInterpolation"/>
+        <core package="org.visnow.vn.lib.basic.filters.GaussianFilter"/>
+        <core package="org.visnow.vn.lib.basic.filters.AnisotropicDenoiser"/>
+        <core package="org.visnow.vn.lib.basic.filters.LocalOperations"/>
+        <core package="org.visnow.vn.lib.basic.filters.IntensityEqualizer"/>
+        <core package="org.visnow.vn.lib.basic.filters.SmoothDown"/>
+        <core package="org.visnow.vn.lib.basic.filters.PeronaMalikDiffusion"/>
+    </folder>
+    <folder name="3D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_3d.html" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.mappers.FieldMapper"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Axes3D"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Glyphs"/>
+        <core package="org.visnow.vn.lib.basic.mappers.TextGlyphs"/>
+        <core package="org.visnow.vn.lib.basic.mappers.TubeGlyphs"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Isosurface"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Isovolume"/>
+        <core package="org.visnow.vn.lib.basic.mappers.LineSlice"/>
+        <core package="org.visnow.vn.lib.basic.mappers.ConnectedComponents"/>
+        <core package="org.visnow.vn.lib.basic.mappers.VolumeRenderer"/>
+        <core package="org.visnow.vn.lib.basic.mappers.PlanarSlice"/>
+        <core package="org.visnow.vn.lib.basic.mappers.RegularFieldSlice"/>
+        <core package="org.visnow.vn.lib.basic.mappers.InterpolatedSlice"/>
+        <core package="org.visnow.vn.lib.basic.mappers.FlowVisualization"/>
+        <core package="org.visnow.vn.lib.basic.mappers.VectorFieldDisplacement"/>
+        <core package="org.visnow.vn.lib.basic.mappers.ObjectFlow"/>
+        <core package="org.visnow.vn.lib.basic.mappers.ScaleCells"/>
+        <core package="org.visnow.vn.lib.basic.mappers.CellCenters"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Trajectories"/>
+        <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
+        <core package="org.visnow.vn.lib.basic.mappers.LineProbe"/>
+    </folder>
+    <folder name="2D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_2d.html" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.mappers.Axes3D"/>
+        <core package="org.visnow.vn.lib.basic.mappers.FieldMapper"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Glyphs"/>
+        <core package="org.visnow.vn.lib.basic.mappers.LineSlice"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Isolines"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Graph3D"/>
+        <core package="org.visnow.vn.lib.basic.mappers.RibbonPlot"/>
+        <core package="org.visnow.vn.lib.basic.mappers.CityPlot"/>
+        <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
+        <core package="org.visnow.vn.lib.basic.mappers.LineProbe"/>
+    </folder>
+    <folder name="1D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_1d.html" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.mappers.Axes3D"/>
+        <core package="org.visnow.vn.lib.basic.mappers.FieldMapper"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Glyphs"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Graph"/>
+        <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
+    </folder>
+    <folder name="writers" autohelpfile="org.visnow.vn.lib.basic.writers.help_folder.html">
+        <core package="org.visnow.vn.lib.basic.writers.VolumeWriter"/>
+        <core package="org.visnow.vn.lib.basic.writers.FieldWriter"/>
+        <core package="org.visnow.vn.lib.basic.writers.UCDWriter"/>
+        <core package="org.visnow.vn.lib.basic.writers.WriteOBJ"/>
+        <core package="org.visnow.vn.lib.basic.writers.ImageWriter"/>
+        <core package="org.visnow.vn.lib.basic.writers.WriteSTL"/>
+        <core package="org.visnow.vn.lib.basic.writers.HDF5Writer"/>
+        <core package="org.visnow.vn.lib.basic.writers.CSVWriter"/>
+    </folder>
+    <folder name="special viewers">
+        <core package="org.visnow.vn.lib.basic.viewers.MultiViewer3D"/>
+    </folder>
+    <folder name="skeletonization and segmentation">
+        <core package="org.visnow.vn.lib.basic.filters.VolumeSegmentation"/>
+        <core package="org.visnow.vn.lib.basic.filters.RegionComponents"/>
+        <core package="org.visnow.vn.lib.basic.filters.MultiVolumeSegmentation"/>
+        <core package="org.visnow.vn.lib.basic.filters.SegmentationMask"/>
+        <core package="org.visnow.vn.lib.basic.mappers.SegmentedSurfaces"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Skeletonizer"/>
+    </folder>
+</library>
+
+
+
+
+
+
+
