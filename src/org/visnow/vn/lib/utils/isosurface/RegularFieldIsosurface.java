@@ -54,6 +54,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
+import org.apache.commons.math3.util.FastMath;
 import org.visnow.jlargearrays.ConcurrencyUtils;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
@@ -163,7 +164,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
             float n = 0;
             for (int j = 0; j < vLen; j++)
                 n += x.getFloat(vLen * i + j) * x.getFloat(vLen * i + j);
-            return (float)Math.sqrt(n);
+            return (float)FastMath.sqrt(n);
         }
     }
 
@@ -745,7 +746,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
 
         createGrid = params.isGrid();
 
-        int nThreads = Math.min((up[2] - low[2]) / (50 * down[2]) + 1, VisNow.availableProcessors());
+        int nThreads = FastMath.min((up[2] - low[2]) / (50 * down[2]) + 1, VisNow.availableProcessors());
 
         ConcurrencyUtils.setNumberOfThreads(nThreads);
         Future<?>[] futures = new Future<?>[nThreads];
@@ -843,7 +844,7 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
                 if (uncertainty != null)
                     for (int j = 0; j < 3; j++)
                         uncertainty.setFloat(3 * i + j, outNormals.getFloat(3 * i + j) / normSq);
-                normSq = (float)Math.sqrt(normSq);
+                normSq = (float)FastMath.sqrt(normSq);
                 for (int j = 0; j < 3; j++)
                     outNormals.setFloat(3 * i + j, outNormals.getFloat(3 * i + j) / normSq);
             }

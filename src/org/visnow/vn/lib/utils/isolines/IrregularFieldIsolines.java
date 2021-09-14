@@ -68,7 +68,9 @@ public class IrregularFieldIsolines
  */
     private static ArrayList<NewNode>[] process(CellSet cellSet, DataArray inDA, float[] thresholds, float time, boolean useBoundaryCells)
     {
-        if (cellSet == null || thresholds == null || thresholds.length < 1)
+        if (cellSet == null ||
+            thresholds == null || thresholds.length < 1 ||
+            inDA == null || inDA.isLarge())
             return null;
         ArrayList<NewNode>[] newNodes = new ArrayList[thresholds.length];
         for (int i = 0; i < newNodes.length; i++)
@@ -148,6 +150,8 @@ public class IrregularFieldIsolines
                                         float time, boolean[] activeCellSets,
                                         boolean drawOnBoundary)
     {
+        if (inField == null || !inField.getComponents().contains(component))
+            return null;
         int nIsolines = thresholds.length;
         boolean timeDependentIsoComponent = component.isTimeDependant();
         ArrayList<NewNode>[] outNodes = new ArrayList[thresholds.length];

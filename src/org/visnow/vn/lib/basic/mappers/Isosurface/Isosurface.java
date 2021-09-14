@@ -321,6 +321,7 @@ public class Isosurface extends OutFieldVisualizationModule
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             //1a. set distinction flags
             boolean isNewField = !isFromVNA() && newInField != inField;
+            Parameters p = null;
             if (isNewField) {
                 boolean isNonCompatibleField = !isFromVNA() &&
                         (inField == null ||
@@ -332,18 +333,19 @@ public class Isosurface extends OutFieldVisualizationModule
                         inField != null && inField instanceof RegularField && newInField instanceof RegularField &&
                         !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
                 inField = newInField;
-                Parameters p;
                 synchronized (parameters) {
                     validateParamsAndSetSmart(isNonCompatibleField || isNewIrregularField, isDifferentRegularDims);
                     //2b. clone param (local read-only copy)
                     p = parameters.getReadOnlyClone();
+                    notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
                 }
-                notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
             }
 
             //TODO: handle & test: inField.getNComponents() < 1
             //4. run computation and propagate
-            if (runQueue > 0 || parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
+            if (p == null)
+                return;
+            if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
                 runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
                 if (inField instanceof RegularField) {
                     isosurfaceEngine = new RegularFieldIsosurface((RegularField) inField);

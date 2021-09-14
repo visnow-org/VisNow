@@ -41,7 +41,6 @@
 
 package org.visnow.vn.lib.utils.isolines;
 
-import org.visnow.vn.lib.basic.mappers.Isolines.*;
 import java.util.Arrays;
 import java.util.ArrayList;
 import org.visnow.jscic.CellArray;
@@ -73,7 +72,7 @@ public class RegularFieldIsolines
         final int start, end;
         final FloatLargeArray data;
         final float[] thresholds;
-        final float[] rowData;
+        float[] rowData;
         int nThresholds;
         ArrayList<NewNode>[] newNodes;
         int[][] topNodes = null;
@@ -90,6 +89,8 @@ public class RegularFieldIsolines
             this.end = end;
             this.data = data;
             this.thresholds = thresholds;
+            if (dims[0] > 1 << 30)
+                return;
             rowData = new float[2 * dims[0]];
             nThresholds = thresholds.length;
             newNodes = new ArrayList[nThresholds];
