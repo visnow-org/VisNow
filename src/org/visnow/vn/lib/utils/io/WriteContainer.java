@@ -194,14 +194,22 @@ public class WriteContainer
                 boolean canSkipExtents;
                 if (!da.getType().isNumericType())
                     canSkipExtents = true;
-                else if (da.getVectorLength() != 1)
-                    canSkipExtents = da.getPreferredMinValue() == da.getPreferredPhysMinValue() &&
-                                     da.getPreferredMaxValue() == da.getPreferredPhysMaxValue();
-                else
-                    canSkipExtents = da.getMinValue() == da.getPreferredMinValue() &&
-                                     da.getMinValue() == da.getPreferredPhysMinValue() &&
-                                     da.getMaxValue() == da.getPreferredMaxValue() &&
-                                     da.getMaxValue() == da.getPreferredPhysMaxValue();
+                else if (da.getType() == FIELD_DATA_BYTE &&
+                         da.getPreferredMinValue() == 0 &&
+                         da.getPreferredMaxValue() == 255 &&
+                         da.getPhysicalMappingCoefficients()[0] == 1 &&
+                         da.getPhysicalMappingCoefficients()[1] == 0)
+                    canSkipExtents = true;
+                else if (da.getMinValue() == da.getMaxValue())
+                    canSkipExtents = true;
+                else {
+                    canSkipExtents = da.getPhysicalMappingCoefficients()[0] == 1 &&
+                                     da.getPhysicalMappingCoefficients()[1] == 0 &&
+                                     da.getMaxValue() == da.getPreferredMaxValue();
+                    if (da.getVectorLength() == 1)
+                        canSkipExtents &=
+                                     da.getMinValue() == da.getPreferredMinValue();
+                }
                if (!canSkipExtents) {
                     double v = Math.abs(da.getPreferredMinValue());
                     String fMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
@@ -350,46 +358,90 @@ public class WriteContainer
             ArrayList<LargeArray> dataArrs = new ArrayList<>();
             ArrayList<DataArrayType> dataTypes = new ArrayList<>();
             ArrayList<Integer> dataVlens = new ArrayList<>();
-            ArrayList<Integer> strlens = new ArrayList<>();
+            ArrayList<Integer> dataStrLengths = new ArrayList<>();
             TimeStepSeries currentSeries = null, newSeries;
             for (int step = 0; step < timeSteps.length; step++) {
                 dataArrs.clear();
                 dataVlens.clear();
                 dataTypes.clear();
-                strlens.clear();
+                dataStrLengths.clear();
                 float t = timeSteps[step];
                 newSeries = new TimeStepSeries(t);
                 if (container instanceof Field) {
                     Field fld = (Field)container;
                     if (fld.getMask() != null && fld.getMask().isTimestep(t)) {
                         newSeries.addItem("mask");
-                        contentWriter.printf(Locale.US, "mask");
+                        contentWriter.printf(Locale.US, "mask ");
                         dataArrs.add(fld.getMask(t));
                         dataTypes.add(FIELD_DATA_LOGIC);
                         dataVlens.add(1);
-                        strlens.add(0);
+                        dataStrLengths.add(1);
                     }
                     if (fld.getCoords() != null && fld.getCoords().isTimestep(t)) {
                         newSeries.addItem("coords");
-                        contentWriter.printf(Locale.US, "%" + (10 * 3 - 2) + "s  ", "coordinates");
+                        contentWriter.printf(Locale.US, "           coordinates          ");
                         dataArrs.add(fld.getCoords(t));
                         dataTypes.add(FIELD_DATA_FLOAT);
                         dataVlens.add(3);
-                        strlens.add(0);
+                        dataStrLengths.add(9);
                     }
                 }
-                for (int i = 0; i < container.getNComponents(); i++) {
-                    DataArray da = container.getComponent(i);
+                for (int iData = 0; iData < container.getNComponents(); iData++) {
+                    DataArray da = container.getComponent(iData);
                     if (da.getType() == DataArrayType.FIELD_DATA_OBJECT ||
                         da.getType() == DataArrayType.FIELD_DATA_UNKNOWN ||
                         !da.isTimestep(t))
                         continue;
                     newSeries.addItem(prefix + da.getName().replace(' ', '_').replace('.', '_'));
-                    strlens.add((int)da.getMaxValue() + 2);
+                    int vl = da.getVectorLength();
+                    int dataPosLength = 0;
+                    switch (da.getType()) {
+                        case FIELD_DATA_LOGIC:
+                            dataPosLength = 1;
+                            break;
+                        case FIELD_DATA_BYTE:
+                            dataPosLength = 3;
+                            break;
+                        case FIELD_DATA_SHORT:
+                            dataPosLength = 5;
+                            break;
+                        case FIELD_DATA_INT:
+                            dataPosLength = 8;
+                            break;
+                        case FIELD_DATA_LONG:
+                            dataPosLength = 12;
+                            break;
+                        case FIELD_DATA_FLOAT:
+                            dataPosLength = 9;
+                            break;
+                        case FIELD_DATA_DOUBLE:
+                            dataPosLength = 14;
+                            break;
+                        case FIELD_DATA_COMPLEX:
+                            dataPosLength = 9;
+                            vl *= 2;
+                            break;
+                        case FIELD_DATA_STRING:
+                                dataPosLength = (int)da.getMaxValue() + 1;
+                            break;
+                        default:
+                            contentWriter.close();
+                            LOGGER.error("Error writing field: invalid field type");
+                            return false;
+                        }
+                    int fullPosLen = Math.max(vl * (dataPosLength + 1), da.getName().length() + 1);
+                    if (fullPosLen % vl > 0) {
+                        dataPosLength = fullPosLen / vl + 1;
+                        fullPosLen = vl * dataPosLength;
+                    }
+                    else
+                        dataPosLength = fullPosLen / vl;
+                    fullPosLen += vl;
                     dataArrs.add(da.getRawArray(t));
                     dataTypes.add(da.getType());
                     dataVlens.add(da.getVectorLength());
-                    contentWriter.print(da.getName().replace(' ', '_').replace('.', '_') + "\t");
+                    dataStrLengths.add(dataPosLength);
+                    contentWriter.printf("%" + fullPosLen + "s", da.getName().replace(' ', '_'));
                 }
                 if (currentSeries == null)
                     currentSeries = newSeries;
@@ -399,52 +451,55 @@ public class WriteContainer
                     }
                 contentWriter.println();
                 int nData = dataArrs.size();
+
                 for (int k = 0; k < container.getNElements(); k++) {
+                    contentWriter.print(" ");
                     for (int l = 0; l < nData; l++) {
                         int vl = dataVlens.get(l);
+                        int fl = dataStrLengths.get(l);
                         switch (dataTypes.get(l)) {
                         case FIELD_DATA_LOGIC:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.print(dataArrs.get(l).getBoolean(k * vl + i) ? "1\t" : "0\t");
+                                contentWriter.printf("%" + fl + "d ", dataArrs.get(l).getBoolean(k * vl + i) ? 1 : 0);
                             break;
                         case FIELD_DATA_BYTE:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%3d\t", dataArrs.get(l).getUnsignedByte(k * vl + i) & 0xff);
+                                contentWriter.printf(Locale.US, "%" + fl + "d ", dataArrs.get(l).getUnsignedByte(k * vl + i) & 0xff);
                             break;
                         case FIELD_DATA_SHORT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%4d\t", dataArrs.get(l).getShort(k * vl + i));
+                                contentWriter.printf(Locale.US, "%" + fl + "d ", dataArrs.get(l).getShort(k * vl + i));
                             break;
                         case FIELD_DATA_INT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getInt(k * vl + i));
+                                contentWriter.printf(Locale.US, "%" + fl + "d ", dataArrs.get(l).getInt(k * vl + i));
                             break;
                         case FIELD_DATA_LONG:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%6d\t", dataArrs.get(l).getLong(k * vl + i));
+                                contentWriter.printf(Locale.US, "%" + fl + "d ", dataArrs.get(l).getLong(k * vl + i));
                             break;
                         case FIELD_DATA_FLOAT:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%9.4f\t", dataArrs.get(l).getFloat(k * vl + i));
+                                contentWriter.printf(Locale.US, "%" + fl + ".4f ", dataArrs.get(l).getFloat(k * vl + i));
                             break;
                         case FIELD_DATA_DOUBLE:
                             for (int i = 0; i < vl; i++)
-                                contentWriter.printf(Locale.US, "%13.6f\t", dataArrs.get(l).getDouble(k * vl + i));
+                                contentWriter.printf(Locale.US, "%" + fl + ".6f ", dataArrs.get(l).getDouble(k * vl + i));
                             break;
                         case FIELD_DATA_COMPLEX:
                             float[] v = ((ComplexFloatLargeArray)dataArrs.get(l)).getComplexData(null, k * vl, (k + 1) * vl, 1);
                             for (int i = 0; i < vl; i++) {
-                                contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i]);
-                                contentWriter.printf(Locale.US, "%9.4f\t", v[2 * i + 1]);
+                                contentWriter.printf(Locale.US, "%" + fl + ".4f ", v[2 * i]);
+                                contentWriter.printf(Locale.US, "%" + fl + ".4f ", v[2 * i + 1]);
                             }
                             break;
                         case FIELD_DATA_STRING:
                             for (int i = 0; i < vl; i++) {
                                 String str = ((StringLargeArray)dataArrs.get(l)).get(k * vl + i);
                                 if (StringUtils.containsWhitespace(str))
-                                    contentWriter.printf("%-" + strlens.get(l) + "s  " ,  "\"" + str + "\"");
+                                    contentWriter.printf("%" + fl + "s " ,  "\"" + str + "\"");
                                 else
-                                    contentWriter.printf("%-" + strlens.get(l) + "s  " ,  str);
+                                    contentWriter.printf("%" + fl + "s " ,  str);
                             }
                             break;
                         default:
