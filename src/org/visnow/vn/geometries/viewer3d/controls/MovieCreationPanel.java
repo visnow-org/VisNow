@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.controls;
 
 import java.awt.Container;
@@ -46,9 +46,10 @@ import java.awt.Dimension;
 import java.awt.Window;
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FilenameFilter;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.text.DecimalFormat;
+import javax.swing.JFileChooser;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 
 /**
@@ -61,13 +62,13 @@ public class MovieCreationPanel extends javax.swing.JPanel
     private File workDir = new File("/tmp");
     private String baseWorkFileName = "/tmp/";
     private int currentFrame = 0;
-    private static DecimalFormat intf = new DecimalFormat("000000");
+    private static final DecimalFormat FRAME_NUMBER_FORMAT = new DecimalFormat("000000");
     private String cmdline = "echo test";
     private Display3DPanel panel = null;
     private int width = 0;
     private int height = 0;
     private String currentFrameFileName = null;
-    private int[][] resolutions
+    private final int[][] RESOLUTIONS
         = {{-1, -1}, //dummy values corresponding to "choose resolution ..." entry
            {640, 480},
            {800, 600},
@@ -400,17 +401,11 @@ public class MovieCreationPanel extends javax.swing.JPanel
 
     private void clearTmpFiles()
     {
-        String[] tmpFileList = workDir.list(new FilenameFilter()
-        {
-            public boolean accept(File dir, String name)
-            {
-                if (name.endsWith(".jpg") || name.endsWith(".png"))
-                    return true;
-                return false;
-            }
+        String[] tmpFileList = workDir.list((File dir, String name1) -> {
+            return name1.endsWith(".jpg") || name1.endsWith(".png");
         });
-        for (int i = 0; i < tmpFileList.length; i++) {
-            File f = new File(baseWorkFileName + tmpFileList[i]);
+        for (String tmpFileList1 : tmpFileList) {
+            File f = new File(baseWorkFileName + tmpFileList1);
             if (f.exists())
                 f.delete();
         }
@@ -441,7 +436,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
                 Process p;
                 try {
                     p = Runtime.getRuntime().exec(cmdline);
-                } catch (Throwable ex) {
+                } catch (IOException ex) {
                     mpegSysErrLabel.setText("<html>An exception occurred while executing " + cmdline + "</html>");
                     return;
                 }
@@ -457,7 +452,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
                     }
                     outStr.append("<p><font color=\"blue\">exit ").append(p.exitValue()).append("</font>");
                     mpegSysOutLabel.setText(outStr.toString() + "</html>");
-                } catch (Throwable err) {
+                } catch (Exception err) {
                     mpegSysErrLabel.setText("<html>An exception occurred while executing " + cmdline + "</html>");
                 }
             }).start();
@@ -481,7 +476,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
             Container p = panel.getParent();
             while (!(p instanceof Window)) {
                 p = p.getParent();
-            };
+            }
             ((Window) p).pack();
             panel.newOffScreen();
             panel.setStoringFrames(true);
@@ -495,7 +490,7 @@ public class MovieCreationPanel extends javax.swing.JPanel
 
     private void workDirButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_workDirButtonActionPerformed
     {//GEN-HEADEREND:event_workDirButtonActionPerformed
-        if (dirChooser.showDialog(null, "Select") == dirChooser.APPROVE_OPTION) {
+        if (dirChooser.showDialog(null, "Select") == JFileChooser.APPROVE_OPTION) {
             boolean success = (dirChooser.getSelectedFile().isDirectory() ||
                 (new File(dirChooser.getSelectedFile().getAbsolutePath()).mkdirs()));
             if (success) {
@@ -511,8 +506,8 @@ public class MovieCreationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_resolutionsComboActionPerformed
         int idx = resolutionsCombo.getSelectedIndex();
         if (idx > 0) {
-            width = resolutions[idx][0];
-            height = resolutions[idx][1];
+            width = RESOLUTIONS[idx][0];
+            height = RESOLUTIONS[idx][1];
             updatePanelSize();
             storeToggle.setEnabled(true);
             compileButton.setEnabled(true);
@@ -540,9 +535,9 @@ public class MovieCreationPanel extends javax.swing.JPanel
     {
         this.currentFrame = currentFrame;
         if (jpegToggle.isSelected())
-            currentFileField.setText(baseWorkFileName + intf.format((long) currentFrame) + ".jpg");
+            currentFileField.setText(baseWorkFileName + FRAME_NUMBER_FORMAT.format((long) currentFrame) + ".jpg");
         else
-            currentFileField.setText(baseWorkFileName + intf.format((long) currentFrame) + ".png");
+            currentFileField.setText(baseWorkFileName + FRAME_NUMBER_FORMAT.format((long) currentFrame) + ".png");
     }
 
     public Display3DPanel getPanel()
@@ -558,9 +553,9 @@ public class MovieCreationPanel extends javax.swing.JPanel
     public String getCurrentFrameFileName()
     {
         if (jpegToggle.isSelected())
-            currentFrameFileName = baseWorkFileName + intf.format((long) currentFrame) + ".jpg";
+            currentFrameFileName = baseWorkFileName + FRAME_NUMBER_FORMAT.format((long) currentFrame) + ".jpg";
         else
-            currentFrameFileName = baseWorkFileName + intf.format((long) currentFrame) + ".png";
+            currentFrameFileName = baseWorkFileName + FRAME_NUMBER_FORMAT.format((long) currentFrame) + ".png";
         currentFileField.setText(currentFrameFileName);
         currentFrame += 1;
         return currentFrameFileName;
@@ -575,9 +570,9 @@ public class MovieCreationPanel extends javax.swing.JPanel
     {
         int c = currentFrame;
         if (jpegToggle.isSelected())
-            currentFrameFileName = baseWorkFileName + intf.format((long) currentFrame) + ".jpg";
+            currentFrameFileName = baseWorkFileName + FRAME_NUMBER_FORMAT.format((long) currentFrame) + ".jpg";
         else
-            currentFrameFileName = baseWorkFileName + intf.format((long) currentFrame) + ".png";
+            currentFrameFileName = baseWorkFileName + FRAME_NUMBER_FORMAT.format((long) currentFrame) + ".png";
         currentFileField.setText(currentFrameFileName);
         currentFrame += 1;
         return c;

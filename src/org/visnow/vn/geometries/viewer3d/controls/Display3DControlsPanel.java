@@ -139,6 +139,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         bgrImageFileChooser.addChoosableFileFilter(gifImagesFilter);
         bgrImageFileChooser.addChoosableFileFilter(pngImagesFilter);
         bgrImageFileChooser.addChoosableFileFilter(allImagesFilter);
+        movieCreationPanel.setPanel(panel);
 
         if (!VisNow.isDebug()) {
             editorsPane.remove(j3dDebugPanel);

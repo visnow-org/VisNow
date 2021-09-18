@@ -206,7 +206,10 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
             maxNGlyphs = (int)downParams.getPreferredSize();
-        long[] tmpGlyphIn = DownsizeSelect.select(inField, downParams.isRandom(), maxNGlyphs,
+        long[] tmpGlyphIn = DownsizeSelect.select(inField,
+                                                  downParams.getShuffledIndices(),
+                                                  downParams.getStartIndex(),
+                                                  downParams.isRandom(), maxNGlyphs,
                                                   nodeSelector, low, up, down, true);
         nGlyphs = tmpGlyphIn.length;
         glyphIn = new int[nGlyphs];

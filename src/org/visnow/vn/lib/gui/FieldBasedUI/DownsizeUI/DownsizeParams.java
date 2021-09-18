@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI;
 
 import java.util.ArrayList;
@@ -64,6 +64,10 @@ public class DownsizeParams
     protected int[] down = {1, 1, 1};
     protected int[] minDown = {1, 1, 1};
     protected int[] maxDown = {100, 100, 100};
+    protected boolean random;
+    protected boolean stable = true;
+    protected int[] shuffledIndices = null;
+    protected int startIndex = 0;
 
     protected long nNodes;
     protected int nDims = 3;
@@ -71,19 +75,25 @@ public class DownsizeParams
     protected int minDownFactor = 1;
     protected int maxDownFactor = 1000;
     protected boolean regularAvailable = false;
-    protected boolean random;
+    protected boolean stableRandomAvailable = false;
     protected boolean centered = true;
     protected boolean adjusting = false;
     protected boolean active = true;
     protected DownsizeUI ui = null;
 
-    public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random, boolean centered)
+    public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random, boolean stable, boolean centered)
     {
         this.minSize = minSize;
         this.maxSize = maxSize;
         this.preferredSize = preferredSize;
         this.random = random;
+        this.stable = stable;
         this.centered = centered;
+    }
+
+    public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random, boolean centered)
+    {
+        this(minSize, maxSize, preferredSize, random, true, centered);
     }
 
     public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random)
@@ -129,6 +139,22 @@ public class DownsizeParams
 
     public void setFieldData(long nodes, int[] dims)
     {
+        boolean skip = this.nNodes == nodes;
+        if (dims != null && this.dims == null || dims == null && this.dims != null)
+            skip = false;
+        if (dims != null && this.dims != null) {
+            if (dims.length != this.dims.length)
+                skip = false;
+            for (int i = 0; i < dims.length; i++)
+                if (dims[i] != this.dims[i])
+                    skip = false;
+        }
+        if (skip)
+            return;
+        stableRandomAvailable = nodes < 1<<29;
+        if (!stableRandomAvailable || this.nNodes != nodes)
+            shuffledIndices = null;
+
         if (dims != null)
             nDims =dims.length;
         else
@@ -165,6 +191,7 @@ public class DownsizeParams
         regularAvailable = dims != null;
         if (ui != null)
             ui.updateFromParams();
+        setStable(true);
         fireStateChanged();
     }
 
@@ -326,6 +353,29 @@ public class DownsizeParams
         fireStateChanged();
     }
 
+    public void setStable(boolean stable)
+    {
+        this.stable = stable;
+        if (stableRandomAvailable && shuffledIndices == null)
+            shuffledIndices = shuffle((int)nNodes);
+    }
+
+    public int[] getShuffledIndices()
+    {
+        return shuffledIndices;
+    }
+
+    public void drawStartIndex()
+    {
+        if (shuffledIndices != null)
+            startIndex = (int)(shuffledIndices.length * Math.random());
+    }
+
+    public int getStartIndex()
+    {
+        return startIndex;
+    }
+
     public boolean isCentered()
     {
         return centered;
@@ -443,14 +493,34 @@ public class DownsizeParams
         }
     }
 
-    public static void main(String[] args)
+    public static final int[] shuffle(int size)
     {
-        DownsizeParams d = new DownsizeParams(100, 10, 1000, false, true);
-        d.setPolicy(ALWAYS_RESET);
-        d.setFieldData(10000000, new int[] {50, 1000, 200});
-        String[] s = d.valuesToStringArray();
-        for (String string : s)
-            System.out.println(string);
+        int[] ind = new int[size];
+        for (int i = 0; i < ind.length; i++)
+            ind[i] = i;
+        for (int i = 0; i < ind.length - 2; i++) {
+            int k = i + (int)((size - i) * Math.random());
+            int t = ind[k];
+            ind[k] = ind[i];
+            ind[i] = t;
+        }
+        return ind;
+    }
+
+    public static final void main(String[] args)
+    {
+        int[] s0 = shuffle(10);
+        for (int i = 0; i < s0.length; i++)
+            System.out.printf("%3d", s0[i]);
+        System.out.println("");
+        s0 = shuffle(20);
+        for (int i = 0; i < s0.length; i++)
+            System.out.printf("%3d", s0[i]);
+        System.out.println("");
+        s0 = shuffle(30);
+        for (int i = 0; i < s0.length; i++)
+            System.out.printf("%3d", s0[i]);
+        System.out.println("");
     }
 
 }

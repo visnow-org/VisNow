@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field.subset;
 
 import java.util.Arrays;
@@ -54,13 +54,14 @@ import org.visnow.jscic.RegularField;
 
 
 public class DownsizeSelect {
-    
-    public static long[] select(Field inField, 
-                                boolean random, int maxNGlyphs, 
+
+    public static long[] select(Field inField, int[] ind, int start,
+                                boolean random, int maxNGlyphs,
                                 NodeSelector nodeSelector,
-                                int[] tLow, int[] tUp, int[] down, boolean centered)
+                                int[] tLow, int[] tUp, int[] down,
+                                boolean centered)
     {
-        int nGlyphs = 0;
+        int nGlyphs;
         long[] gl = new long[maxNGlyphs];
         nGlyphs = 0;
         if (inField instanceof RegularField && !random) {
@@ -117,6 +118,15 @@ public class DownsizeSelect {
                         nGlyphs += 1;
                     }
             }
+            else if (ind != null) {
+                for (int i = 0; i < ind.length && nGlyphs < maxNGlyphs; i++) {
+                    int k = (i + start) % ind.length;
+                    if (nodeSelector.isValid(ind[k])) {
+                        gl[nGlyphs] = ind[k];
+                        nGlyphs += 1;
+                    }
+                }
+            }
             else {
                 int nValidPoints = 0;
                 for (long i = 0; i < inField.getNNodes(); i ++)
@@ -148,7 +158,7 @@ public class DownsizeSelect {
                             nGlyphs += 1;
                         }
                 }
-            }         
+            }
         }
         long[] glyphIn = new long[nGlyphs];
         System.arraycopy(gl, 0, glyphIn, 0, nGlyphs);
