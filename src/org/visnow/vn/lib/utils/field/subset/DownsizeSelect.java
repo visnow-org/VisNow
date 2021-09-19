@@ -43,9 +43,9 @@ package org.visnow.vn.lib.utils.field.subset;
 
 import java.util.Arrays;
 import org.apache.commons.lang3.ArrayUtils;
-import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
+import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 /**
  *
@@ -55,12 +55,15 @@ import org.visnow.jscic.RegularField;
 
 public class DownsizeSelect {
 
-    public static long[] select(Field inField, int[] ind, int start,
-                                boolean random, int maxNGlyphs,
+    public static long[] select(Field inField, DownsizeParams params, int maxNGlyphs,
                                 NodeSelector nodeSelector,
-                                int[] tLow, int[] tUp, int[] down,
-                                boolean centered)
+                                int[] tLow, int[] tUp)
     {
+        boolean random =      params.isRandom();
+        boolean centered =    params.isCentered();
+        int[] ind =           params.getShuffledIndices();
+        long[] lInd =         params.getSamplledIndices();
+        int start =           params.getStartIndex();
         int nGlyphs;
         long[] gl = new long[maxNGlyphs];
         nGlyphs = 0;
@@ -69,6 +72,7 @@ public class DownsizeSelect {
             int[] dims = inRegularField.getDims();
             int[] low  = ArrayUtils.clone(tLow);
             int[] up   = ArrayUtils.clone(tUp);
+            int[] down = params.getDown();
             for (int i = 0; i < dims.length; i++) {
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
                 if (centered){
@@ -127,7 +131,7 @@ public class DownsizeSelect {
                     }
                 }
             }
-            else {
+            else if (lInd != null) {
                 int nValidPoints = 0;
                 for (long i = 0; i < inField.getNNodes(); i ++)
                     if (nodeSelector.isValid(i))
@@ -139,25 +143,14 @@ public class DownsizeSelect {
                             nGlyphs += 1;
                         }
                 }
-                else {
-                    boolean dense = maxNGlyphs >  nValidPoints / 2;
-                    long nPointsToDraw = dense ? nValidPoints - maxNGlyphs : maxNGlyphs;
-                    int drawnPoints = 0;
-                    ByteLargeArray drawn = new ByteLargeArray(inField.getNNodes(), true);
-                    while (drawnPoints < nPointsToDraw) {
-                        long d = (long)(inField.getNNodes() * Math.random());
-                        if (nodeSelector.isValid(d) && drawn.getByte(d) == 0) {
-                            drawn.setByte(d, (byte)1);
-                            drawnPoints += 1;
-                        }
-                    }
-                    byte test = dense ? 0 : (byte)1;
-                    for (long i = 0; i < inField.getNNodes() && nGlyphs < gl.length; i++)
-                        if (nodeSelector.isValid(i) && drawn.getByte(i) == test) {
-                            gl[nGlyphs] = i;
+                else
+                    for (int i = 0; i < lInd.length && nGlyphs < maxNGlyphs; i++) {
+                        int k = (i + start) % lInd.length;
+                        if (nodeSelector.isValid(lInd[k])) {
+                            gl[nGlyphs] = lInd[k];
                             nGlyphs += 1;
                         }
-                }
+                    }
             }
         }
         long[] glyphIn = new long[nGlyphs];

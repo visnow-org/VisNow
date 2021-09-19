@@ -176,11 +176,8 @@ public class GlyphsObject extends DataMappedGeometryObject
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
             maxNGlyphs = (int)params.getDownsizeParams().getPreferredSize();
-        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().getShuffledIndices(),
-                                        params.getDownsizeParams().getStartIndex(),
-                                        params.getDownsizeParams().isRandom(), maxNGlyphs,
-                                        nodeSelector, params.getLowCrop(), params.getUpCrop(),
-                                        params.getDown(), true);
+        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams(), maxNGlyphs,
+                                        nodeSelector, params.getLowCrop(), params.getUpCrop());
         nGlyphs = glyphIn.length;
     }
 

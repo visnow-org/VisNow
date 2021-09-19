@@ -55,6 +55,7 @@ public class DownsizeParams
 {
     public static final int ALWAYS_RESET = 0;
     public static final int KEEP_IF_INSIDE = 1;
+    public static final int MAX_SHUFFLED_NODES = 1 << 28;
 
     protected int policy = KEEP_IF_INSIDE;
     protected long preferredSize;
@@ -65,8 +66,8 @@ public class DownsizeParams
     protected int[] minDown = {1, 1, 1};
     protected int[] maxDown = {100, 100, 100};
     protected boolean random;
-    protected boolean stable = true;
     protected int[] shuffledIndices = null;
+    protected long[] sampledIndices = null;
     protected int startIndex = 0;
 
     protected long nNodes;
@@ -81,19 +82,13 @@ public class DownsizeParams
     protected boolean active = true;
     protected DownsizeUI ui = null;
 
-    public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random, boolean stable, boolean centered)
+    public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random, boolean centered)
     {
         this.minSize = minSize;
         this.maxSize = maxSize;
         this.preferredSize = preferredSize;
         this.random = random;
-        this.stable = stable;
         this.centered = centered;
-    }
-
-    public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random, boolean centered)
-    {
-        this(minSize, maxSize, preferredSize, random, true, centered);
     }
 
     public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random)
@@ -151,9 +146,11 @@ public class DownsizeParams
         }
         if (skip)
             return;
-        stableRandomAvailable = nodes < 1<<29;
-        if (!stableRandomAvailable || this.nNodes != nodes)
+        stableRandomAvailable = nodes < MAX_SHUFFLED_NODES;
+        if (this.nNodes != nodes) {
             shuffledIndices = null;
+            sampledIndices  = null;
+        }
 
         if (dims != null)
             nDims =dims.length;
@@ -191,7 +188,6 @@ public class DownsizeParams
         regularAvailable = dims != null;
         if (ui != null)
             ui.updateFromParams();
-        setStable(true);
         fireStateChanged();
     }
 
@@ -353,22 +349,26 @@ public class DownsizeParams
         fireStateChanged();
     }
 
-    public void setStable(boolean stable)
-    {
-        this.stable = stable;
-        if (stableRandomAvailable && shuffledIndices == null)
-            shuffledIndices = shuffle((int)nNodes);
-    }
-
     public int[] getShuffledIndices()
     {
+        if (stableRandomAvailable && shuffledIndices == null)
+            shuffledIndices = shuffle((int)nNodes);
         return shuffledIndices;
+    }
+
+    public long[] getSamplledIndices()
+    {
+        if (!stableRandomAvailable && sampledIndices == null)
+           sampledIndices  = sample(nNodes);
+        return sampledIndices;
     }
 
     public void drawStartIndex()
     {
         if (shuffledIndices != null)
             startIndex = (int)(shuffledIndices.length * Math.random());
+        if (sampledIndices != null)
+            startIndex = (int)(sampledIndices.length * Math.random());
     }
 
     public int getStartIndex()
@@ -446,7 +446,7 @@ public class DownsizeParams
             }
             if (ui != null)
                 ui.updateFromParams();
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
         }
     }
 
@@ -505,6 +505,14 @@ public class DownsizeParams
             ind[i] = t;
         }
         return ind;
+    }
+
+    public static final long[] sample(long size)
+    {
+        long[] sample = new long[(int)Math.min(size, MAX_SHUFFLED_NODES)];
+        for (int i = 0; i < sample.length; i++)
+            sample[i] = (long)((size - i) * Math.random());
+        return sample;
     }
 
     public static final void main(String[] args)

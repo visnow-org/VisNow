@@ -192,7 +192,6 @@ public class BoxPlotObject extends DataMappedGeometryObject
         DownsizeParams downParams = params.get(DOWNSIZE);
         int[] low = new int[0];
         int[] up = new int[0];
-        int[] down = new int[0];
         if (inField instanceof RegularField) {
             int[] dims = ((RegularField)inField).getDims();
             low = new int[dims.length];
@@ -201,16 +200,13 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 up[i]  = dims[i];
                 low[i] = 0;
             }
-            down = downParams.getDown();
+            int[] down = downParams.getDown();
             for (int i = 0; i < ((RegularField) inField).getDimNum(); i++)
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
             maxNGlyphs = (int)downParams.getPreferredSize();
-        long[] tmpGlyphIn = DownsizeSelect.select(inField,
-                                                  downParams.getShuffledIndices(),
-                                                  downParams.getStartIndex(),
-                                                  downParams.isRandom(), maxNGlyphs,
-                                                  nodeSelector, low, up, down, true);
+        long[] tmpGlyphIn = DownsizeSelect.select(inField, downParams, maxNGlyphs,
+                                                  nodeSelector, low, up);
         nGlyphs = tmpGlyphIn.length;
         glyphIn = new int[nGlyphs];
         for (int i = 0; i < tmpGlyphIn.length; i++)
