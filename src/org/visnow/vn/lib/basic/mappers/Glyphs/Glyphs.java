@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.Glyphs;
 
 import java.awt.Color;
@@ -84,10 +84,10 @@ import org.visnow.vn.lib.utils.field.subset.ThresholdSelector;
 
 
 /**
- * 
+ *
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University, Interdisciplinary Centre for
  * Mathematical and Computational Modelling
- * 
+ *
  * Revisions above 566 modified by Szymon Jaranowski (s.jaranowski@icm.edu.pl),
  * University of Warsaw, Interdisciplinary Centre for Mathematical and Computational Modelling
  */
@@ -95,11 +95,11 @@ public class Glyphs extends VisualizationModule
 {
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    
+
     protected OpenBranchGroup outGroup = new OpenBranchGroup();
-    
+
     protected Params params;
-    
+
     protected Field inField = null;
     protected float lowv = 0;
     protected float dv = 0;
@@ -120,23 +120,23 @@ public class Glyphs extends VisualizationModule
     protected float[] normals = null;
     protected byte[] colors = null;
     protected float[] uvData = null;
-    
+
     protected Glyph gt = null;
-    
+
     protected IndexedGeometryStripArray surf = null;
-    
+
     protected OpenShape3D surfaces = new OpenShape3D();
     protected OpenAppearance appearance = new OpenAppearance();
     protected OpenTransparencyAttributes transparencyAttributes = new OpenTransparencyAttributes();
     protected OpenLineAttributes lattr = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
-    
+
     protected ColorMap colorMap = null;
 
     protected float lastTime = -Float.MAX_VALUE;
     protected int currentColorMode = -1;
-    
+
     protected Texture2D texture = null;
-    
+
     protected static final boolean[][] resetGeometry
         = {{false, true, true, true, true, true, true, true, true},
            {true, false, false, false, false, false, false, false, true},
@@ -151,9 +151,9 @@ public class Glyphs extends VisualizationModule
 
     private boolean fromUI = false;
     private boolean fromIn = false;
-    
+
     protected GUI gui = null;
-    
+
     public Glyphs()
     {
         parameters = params = new Params();
@@ -177,10 +177,10 @@ public class Glyphs extends VisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                
+
             }
         });
-        
+
         appearance.setTransparencyAttributes(transparencyAttributes);
         appearance.getPolygonAttributes().setBackFaceNormalFlip(true);
 
@@ -191,11 +191,11 @@ public class Glyphs extends VisualizationModule
         surfaces.setCapability(Shape3D.ALLOW_APPEARANCE_WRITE);
         surfaces.setCapability(Geometry.ALLOW_INTERSECT);
         surfaces.setCapability(Node.ALLOW_LOCAL_TO_VWORLD_READ);
-        
+
         surfaces.setAppearance(appearance);
-        
+
         outGroup.addChild(surfaces);
-        
+
         outObj.addNode(outGroup);
 
         RenderEventListener renderListener = new RenderEventListener()
@@ -243,7 +243,7 @@ public class Glyphs extends VisualizationModule
             }
         });
     }
-    
+
     private void prepareLocalCoords()
     {
         if (glyphDataArray == null)
@@ -259,7 +259,7 @@ public class Glyphs extends VisualizationModule
         int vlen = glyphDataArray.getVectorLength();
         for (int i = 0; i < nGlyphs; i++) {
             float[] p = glyphDataArray.getFloatElement(glyphIn[i]);
-            
+
             float pn = 0;
             for (int j = 0; j < p.length; j++)
                 pn += p[j] * p[j];
@@ -302,19 +302,19 @@ public class Glyphs extends VisualizationModule
         NodeSelector nodeSelector = new NodeSelector();
         DataArray thresholdDataArray = inField.getComponent(params.getValidComponentRange().getComponentName());
         if (thresholdDataArray != null && inField.hasMask())
-            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(), 
-                                                     thresholdDataArray, 
-                                                     params.getValidComponentRange().getLow(), 
+            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(),
+                                                     thresholdDataArray,
+                                                     params.getValidComponentRange().getLow(),
                                                      params.getValidComponentRange().getUp(),
                                                      params.isInsideRange());
         else if (thresholdDataArray != null)
-            nodeSelector = new ThresholdSelector(thresholdDataArray, 
-                                                 params.getValidComponentRange().getLow(), 
+            nodeSelector = new ThresholdSelector(thresholdDataArray,
+                                                 params.getValidComponentRange().getLow(),
                                                  params.getValidComponentRange().getUp(),
                                                  params.isInsideRange());
         else if (inField.hasMask())
             nodeSelector = new MaskSelector(inField.getCurrentMask());
-        
+
         int maxNGlyphs = 1;
         if (inField instanceof RegularField) {
             int[] low = params.getLowCrop();
@@ -324,9 +324,8 @@ public class Glyphs extends VisualizationModule
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
         } else
             maxNGlyphs = (int)params.getDownsizeParams().getPreferredSize();
-        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams().isRandom(), maxNGlyphs, 
-                                        nodeSelector, params.getLowCrop(), params.getUpCrop(), 
-                                        params.getDown(), true);
+        glyphIn = DownsizeSelect.select(inField, params.getDownsizeParams(), maxNGlyphs,
+                                        nodeSelector, params.getLowCrop(), params.getUpCrop());
         nGlyphs = glyphIn.length;
         colors = new byte[3 * nGlyphs];
         baseCoords = new float[3 * nGlyphs];
@@ -369,7 +368,7 @@ public class Glyphs extends VisualizationModule
             glyphIndices[i] = (int)glyphIn[i];
         }
         colors = ColorMapper.mapColorsIndexed(inField, dataMappingParams, glyphIndices, renderingParams.getDiffuseColor(), colors);
-        if (inField.getComponent(dataMappingParams.getTransparencyParams().getComponentRange().getComponentName()) == null && 
+        if (inField.getComponent(dataMappingParams.getTransparencyParams().getComponentRange().getComponentName()) == null &&
             params.getTransparency() == 0) {
             appearance.getTransparencyAttributes().setTransparencyMode(TransparencyAttributes.NONE);
         }
@@ -647,7 +646,7 @@ public class Glyphs extends VisualizationModule
                 outObj.setExtents(inField.getPreferredExtents());
                 lastTime = inField.getCurrentTime();
                 dataMappingParams.setInData(inFld, (DataContainerSchema)null);
-                params.getDownsizeParams().setFieldData(inField.getNNodes(), 
+                params.getDownsizeParams().setFieldData(inField.getNNodes(),
                         inField instanceof RegularField ? ((RegularField)inField).getDims() : null);
                 params.getValidComponentRange().setContainer(inField);
                 gui.setInData(inField, dataMappingParams);
