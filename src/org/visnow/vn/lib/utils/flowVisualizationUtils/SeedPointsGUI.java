@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
 import java.awt.BorderLayout;
@@ -55,9 +55,9 @@ import javax.swing.GroupLayout;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphGUI;
+import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI;
 import org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
 import org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
-import org.visnow.vn.lib.gui.FieldBasedUI.SubsetGUI.SubsetUI;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection;
 import static org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 
@@ -74,7 +74,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
     private int selectedFieldTrueDim = -1;
     private IndexSliceGUI indexSubsetGUI = new IndexSliceGUI(IndexSliceParams.Type.WHOLE);
     private IndexSliceParams indexSubsetParams;
-    
+
     /**
      * Creates new form StreamlinesSeedPointsGUI
      */
@@ -113,7 +113,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
         linearSliceControlPanel = new JPanel();
         indexSubsetPanel = new JPanel();
         pointProbeControlPanel = new JPanel();
-        subsetUI = new SubsetUI();
+        downsizeUI1 = new DownsizeUI();
 
         setPreferredSize(new Dimension(281, 355));
         setRequestFocusEnabled(false);
@@ -191,7 +191,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(typePanel, gridBagConstraints);
@@ -202,7 +202,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             .addGap(0, 325, Short.MAX_VALUE)
         );
         jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 768, Short.MAX_VALUE)
+            .addGap(0, 759, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new GridBagConstraints();
@@ -256,9 +256,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
         add(selectorPanel, gridBagConstraints);
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        add(subsetUI, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        add(downsizeUI1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void lineButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_lineButtonActionPerformed
@@ -273,7 +274,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
     private void wholeFieldButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_wholeFieldButtonActionPerformed
     {//GEN-HEADEREND:event_wholeFieldButtonActionPerformed
-        seedTypeChanged();   
+        seedTypeChanged();
     }//GEN-LAST:event_wholeFieldButtonActionPerformed
 
     private void planarSliceButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_planarSliceButtonActionPerformed
@@ -294,9 +295,9 @@ public class SeedPointsGUI extends javax.swing.JPanel
     {
         this.seedParams = seedParams;
         seedParams.setGui(this);
-        subsetUI.setParams(seedParams.getSubsetParams());
         indexSubsetParams = seedParams.getIndexSliceParams();
         indexSubsetGUI.setParams(indexSubsetParams);
+        downsizeUI1.setParams(seedParams.getDownsizeParams());
         updateFromParams();
     }
 
@@ -408,13 +409,13 @@ public class SeedPointsGUI extends javax.swing.JPanel
         typePanel.setMinimumSize(size);
         typePanel.setMaximumSize(size);
         typePanel.setPreferredSize(size);
-        
+
         Dimension panelSize = new Dimension(180, selPanelHeight + 150);
         setMinimumSize(panelSize);
         setMaximumSize(panelSize);
         setPreferredSize(panelSize);
     }
-    
+
     public void updateFromParams()
     {
         if (seedParams == null)
@@ -423,8 +424,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
         selectedFieldTrueDim = seedParams.selectedFieldTrueDim;
         selectorPanelUpdate();
     }
-    
-    
+
+
     private void seedTypeChanged()
     {
         CardLayout cl = (CardLayout)selectorPanel.getLayout();
@@ -453,7 +454,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
             else if (wholeFieldButton.isSelected()) {
                 if (seedFieldType < 0 )
                     cl.show(selectorPanel, "null card");
-                else 
+                else
                     cl.show(selectorPanel, "index subset panel");
                 seedParams.setSeedPointsType(WHOLE);
             }
@@ -472,24 +473,21 @@ public class SeedPointsGUI extends javax.swing.JPanel
             updateFromParams();
         }
     }
-    
-    
+
+
     public boolean isAdjusting()
     {
-        return seedParams.getSubsetParams().isAdjusting();
+        return seedParams.getDownsizeParams().isAdjusting();
     }
 
-    public SubsetUI getSubsetUI()
-    {
-        return subsetUI;
-    }
 
-    
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected ButtonGroup buttonGroup1;
     protected ButtonGroup buttonGroup2;
     protected ButtonGroup buttonGroup3;
     protected ButtonGroup buttonGroup4;
+    protected DownsizeUI downsizeUI1;
     protected JPanel indexSubsetPanel;
     protected JPanel jPanel5;
     protected JRadioButton lineButton;
@@ -502,9 +500,8 @@ public class SeedPointsGUI extends javax.swing.JPanel
     protected JRadioButton pointButton;
     protected JPanel pointProbeControlPanel;
     protected JPanel selectorPanel;
-    protected SubsetUI subsetUI;
     protected JPanel typePanel;
     protected JRadioButton wholeFieldButton;
     // End of variables declaration//GEN-END:variables
- 
+
 }
