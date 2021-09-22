@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,12 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.utilities.Annotations;
 
 import java.awt.Component;
 import java.util.ArrayList;
-import java.util.Vector;
 import javax.swing.AbstractCellEditor;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
@@ -75,7 +74,7 @@ public class GUI extends javax.swing.JPanel
 
         @Override
         public Component getTableCellRendererComponent(JTable jTable,
-                                                       Object obj, boolean isSelected, boolean hasFocus, 
+                                                       Object obj, boolean isSelected, boolean hasFocus,
                                                        int row, int column)
         {
             setBackground(isSelected ? jTable.getSelectionBackground() : jTable.getBackground());
@@ -120,7 +119,7 @@ public class GUI extends javax.swing.JPanel
         @Override
         public void tableChanged(TableModelEvent e)
         {
-            updateParams();
+            updateData();
         }
     }
 
@@ -131,7 +130,7 @@ public class GUI extends javax.swing.JPanel
     private final String path = null;
     private final String lastPath = null;
     private final JFileChooser fileChooser = new JFileChooser();
-    private String[] columnIds; 
+    private String[] columnIds;
     private TableColumnModel colModel;
     /**
      * Creates new form GUI
@@ -141,7 +140,7 @@ public class GUI extends javax.swing.JPanel
         initComponents();
         columnIds = new String[annoTable.getColumnCount()];
         annoTableModel = (DefaultTableModel) annoTable.getModel();
-        for (int i = 0; i < annoTable.getColumnCount(); i++) 
+        for (int i = 0; i < annoTable.getColumnCount(); i++)
              columnIds[i] = annoTableModel.getColumnName(i);
         colModel = annoTable.getColumnModel();
         colModel.getColumn(0).setPreferredWidth(160);
@@ -153,7 +152,12 @@ public class GUI extends javax.swing.JPanel
         annoTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         annoTableModel.addTableModelListener(new MyTableModelListener(annoTable));
         annoTable.getTableHeader().setReorderingAllowed(false);
-        
+    }
+
+    public void setData(ArrayList<float[]> coords, ArrayList<String[]> texts)
+    {
+        this.coords = coords;
+        this.texts  = texts;
     }
 
     /**
@@ -303,16 +307,14 @@ public class GUI extends javax.swing.JPanel
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_clearButtonActionPerformed
     {//GEN-HEADEREND:event_clearButtonActionPerformed
-        if (params != null) {
-            params.clear();
-        }
+        clear();
         updateGUI();
         infoLabel.setVisible(true);
     }//GEN-LAST:event_clearButtonActionPerformed
 
     private void delButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_delButtonActionPerformed
         int selectedRow = annoTable.getSelectedRow();
-        params.remove(selectedRow);
+        remove(selectedRow);
         updateGUI();
     }//GEN-LAST:event_delButtonActionPerformed
 
@@ -329,17 +331,39 @@ public class GUI extends javax.swing.JPanel
     {
         this.params = p;
     }
-    
+
+
+    public void add(float[] crds, String[] txts)
+    {
+        coords.add(crds);
+        texts.add(txts);
+        params.fireStateChanged();
+    }
+
+    public void remove(int i)
+    {
+        if (i >= 0 && i < coords.size()) {
+            coords.remove(i);
+            texts.remove(i);
+            params.fireStateChanged();
+        }
+    }
+
+    public void clear()
+    {
+        coords.clear();
+        texts.clear();
+        params.fireStateChanged();
+    }
+
     void updateGUI()
     {
         params.setActive(false);
         activateBox.setSelected(params.isActivated());
-        coords = params.getCoords();
-        texts = params.getTexts();
         String[][] dataVals = new String[texts.size()][2];
         for (int i = 0; i < texts.size(); i++) {
             dataVals[i][0] = texts.get(i)[0];
-            dataVals[i][1] = String.format("%6.3f\n %6.3f\n %6.3f", 
+            dataVals[i][1] = String.format("%6.3f\n %6.3f\n %6.3f",
                   coords.get(i)[0], coords.get(i)[1], coords.get(i)[2]);
         }
         annoTableModel.setDataVector(dataVals, columnIds);
@@ -348,13 +372,13 @@ public class GUI extends javax.swing.JPanel
         colModel.getColumn(0).setCellEditor(new TextAreaEditor());
         params.setActive(true);
     }
-    
+
     public void setFontParams(FontParams fontParams)
     {
         fontGUI.setParams(fontParams);
     }
-    
-    private void updateParams()
+
+    private void updateData()
     {
         int nNodes = annoTable.getRowCount();
         texts.clear();
