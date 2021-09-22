@@ -61,6 +61,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
@@ -83,10 +84,14 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected FontParams fontParams;
     protected Field inField = null;
     protected String[] glyphDataArrayNames;
-    protected FloatLargeArray minDataArray, maxDataArray;
-    protected FloatLargeArray avgDataArray, sigmaDataArray;
-    protected FloatLargeArray q1DataArray,  medDataArray, q3DataArray;
-    protected LargeArray countDataArray;
+    protected DataArray minDataArray, maxDataArray;
+    protected DataArray avgDataArray, sigmaDataArray;
+    protected DataArray q1DataArray,  medDataArray, q3DataArray;
+    protected DataArray countDataArray;
+    protected FloatLargeArray minData, maxData;
+    protected FloatLargeArray avgData, sigmaData;
+    protected FloatLargeArray q1Data,  medData, q3Data;
+    protected LargeArray countData;
     protected NodeSelector nodeSelector = new NodeSelector();
     protected float[] baseCoords = null;
     protected int[] glyphIn = null;
@@ -95,6 +100,7 @@ public class BoxPlotObject extends DataMappedGeometryObject
     protected float[] data;
     protected int vlen = 1;
     protected boolean stats = false;
+    protected double[] legendPlotData = new double[6];
 
     protected double maxRange    = -Double.MAX_VALUE;
     protected double maxSample   = -Double.MAX_VALUE;
@@ -213,8 +219,18 @@ public class BoxPlotObject extends DataMappedGeometryObject
             glyphIn[i] = (int)tmpGlyphIn[i];
     }
 
-    private boolean globals(double[] legendPlotData) {
-
+    private boolean getGlobal(DataArray da, int k)
+    {
+        if (da == null || da.getUserData() == null || da.getUserData().length < 1)
+            return false;
+        String[] s = da.getUserData()[0].split(":");
+        if (s.length < 2 || !s[0].toLowerCase().startsWith("glo"))
+            return false;
+        try {
+            legendPlotData[k] = Float.parseFloat(s[1]);
+        } catch (Exception e) {
+            return false;
+        }
         return true;
     }
 
@@ -230,34 +246,34 @@ public class BoxPlotObject extends DataMappedGeometryObject
         minGlyphVal =  Double.MAX_VALUE;
         for (int i = 0; i < glyphIn.length; i++) {
             int iGlyph = glyphIn[i];
-            if (countDataArray != null && countDataArray.getLong(iGlyph) > maxSample)
-                maxSample = countDataArray.getLong(iGlyph);
+            if (countDataArray != null && countData.getLong(iGlyph) > maxSample)
+                maxSample = countData.getLong(iGlyph);
         }
 
         for (int i = 0; i < glyphIn.length; i++) {
             int iGlyph = glyphIn[i];
-            if (minDataArray.getFloat(iGlyph) < minGlyphVal)
-                minGlyphVal = minDataArray.getFloat(iGlyph);
-            if (maxDataArray.getFloat(iGlyph) > maxGlyphVal)
-                maxGlyphVal = maxDataArray.getFloat(iGlyph);
-            if (countDataArray != null && countDataArray.getLong(iGlyph) > maxSample)
-                maxSample = countDataArray.getLong(iGlyph);
-            if (maxDataArray.getFloat(iGlyph) - minDataArray.getFloat(iGlyph) > maxRange)
-                maxRange = maxDataArray.getFloat(iGlyph) - minDataArray.getFloat(iGlyph);
+            if (minData.getFloat(iGlyph) < minGlyphVal)
+                minGlyphVal = minData.getFloat(iGlyph);
+            if (maxData.getFloat(iGlyph) > maxGlyphVal)
+                maxGlyphVal = maxData.getFloat(iGlyph);
+            if (countData != null && countData.getLong(iGlyph) > maxSample)
+                maxSample = countData.getLong(iGlyph);
+            if (maxData.getFloat(iGlyph) - minData.getFloat(iGlyph) > maxRange)
+                maxRange = maxData.getFloat(iGlyph) - minData.getFloat(iGlyph);
         }
         for (int i = 0; i < glyphIn.length; i++) {
             int iGlyph = glyphIn[i];
             double[] glData = new double[6];
-            glData[0] = minDataArray.getFloat(iGlyph);
-            glData[4] = maxDataArray.getFloat(iGlyph);
-            if (medDataArray != null) {
-                glData[1] =  q1DataArray.getFloat(iGlyph);
-                glData[2] = medDataArray.getFloat(iGlyph);
-                glData[3] =  q3DataArray.getFloat(iGlyph);
+            glData[0] = minData.getFloat(iGlyph);
+            glData[4] = maxData.getFloat(iGlyph);
+            if (medData != null) {
+                glData[1] =  q1Data.getFloat(iGlyph);
+                glData[2] = medData.getFloat(iGlyph);
+                glData[3] =  q3Data.getFloat(iGlyph);
             }
             else {
-                float s = sigmaDataArray.getFloat(iGlyph);
-                glData[2] = avgDataArray.getFloat(iGlyph);
+                float s = sigmaData.getFloat(iGlyph);
+                glData[2] = avgData.getFloat(iGlyph);
                 glData[1] = Math.min(glData[2] - s, glData[0]);
                 glData[3] = Math.max(glData[2] + s, glData[4]);
             }
@@ -266,22 +282,57 @@ public class BoxPlotObject extends DataMappedGeometryObject
                     glData[j] -= minGlyphVal;
                 }
             glData[5] = 3;
-            if (countDataArray != null)
+            if (countData != null)
                 glData[5] *= params.get(WIDTH_BY_COUNT_LOG) ?
-                             Math.log10(1 + countDataArray.getLong(iGlyph)):
-                             countDataArray.getLong(iGlyph) / maxSample;
+                             Math.log10(1 + countData.getLong(iGlyph)):
+                             countData.getLong(iGlyph) / maxSample;
             if (glData[0] < minGlyphVal)
                 minGlyphVal = glData[0];
             if (glData[4] > maxGlyphVal)
                 maxGlyphVal = glData[4];
-            if (countDataArray != null && countDataArray.getLong(iGlyph) > maxSample)
-                maxSample = countDataArray.getLong(iGlyph);
+            if (countData != null && countData.getLong(iGlyph) > maxSample)
+                maxSample = countData.getLong(iGlyph);
             boxes.add(new SingleBoxplot(glData, params.get(BOX_COLOR), Color.LIGHT_GRAY, params.get(DRAW_VALS),fontParams));
         }
         maxRange = maxGlyphVal - minGlyphVal;
-        double[] legendPlotData = new double[] {minGlyphVal, minGlyphVal + .2 * maxRange,
-                                                minGlyphVal + .3 * maxRange,  minGlyphVal + .5 * maxRange,
-                                                maxGlyphVal, 2 };
+
+        boolean globalsFromUserData = true;
+        if (medData != null) {
+            if (!getGlobal(minDataArray, 0))
+                globalsFromUserData = false;
+            if (!getGlobal(q1DataArray, 1))
+                globalsFromUserData = false;
+            if (!getGlobal(medDataArray, 2))
+                globalsFromUserData = false;
+            if (!getGlobal(q3DataArray, 3))
+                globalsFromUserData = false;
+            if (!getGlobal(maxDataArray, 4))
+                globalsFromUserData = false;
+        }
+        else {
+            if (!getGlobal(minDataArray, 0))
+                globalsFromUserData = false;
+            if (!getGlobal(avgDataArray, 2))
+                globalsFromUserData = false;
+            if (!getGlobal(sigmaDataArray, 3))
+                globalsFromUserData = false;
+            if (!getGlobal(maxDataArray, 4))
+                globalsFromUserData = false;
+            if (globalsFromUserData) {
+                legendPlotData[1] = Math.max(legendPlotData[0], legendPlotData[2] - legendPlotData[3]);
+                legendPlotData[3] = Math.min(legendPlotData[4], legendPlotData[2] + legendPlotData[3]);
+            }
+        }
+
+        if (!globalsFromUserData) {
+            legendPlotData[0] = minGlyphVal;
+            legendPlotData[0] = minGlyphVal + .2 * maxRange;
+            legendPlotData[0] = minGlyphVal + .3 * maxRange;
+            legendPlotData[0] = minGlyphVal + .5 * maxRange;
+            legendPlotData[0] = maxGlyphVal;
+        }
+        legendPlotData[5] = 2;
+        
         legendPlot = new SingleBoxplot(legendPlotData, params.get(BOX_COLOR), Color.LIGHT_GRAY, false, fontParams);
         geometryObj.getCurrentViewer().refresh();
     }
@@ -296,19 +347,31 @@ public class BoxPlotObject extends DataMappedGeometryObject
 
         switch (glyphDataArrayNames.length) {
             case 7:
-                minDataArray =   inField.getComponent(glyphDataArrayNames[0]).getPhysicalFloatArray();
-                q1DataArray =    inField.getComponent(glyphDataArrayNames[1]).getPhysicalFloatArray();
-                medDataArray =   inField.getComponent(glyphDataArrayNames[2]).getPhysicalFloatArray();
-                q3DataArray =    inField.getComponent(glyphDataArrayNames[3]).getPhysicalFloatArray();
-                maxDataArray =   inField.getComponent(glyphDataArrayNames[4]).getPhysicalFloatArray();
-                countDataArray = inField.getComponent(glyphDataArrayNames[5]).getRawArray();
+                minDataArray =   inField.getComponent(glyphDataArrayNames[0]);
+                q1DataArray =    inField.getComponent(glyphDataArrayNames[1]);
+                medDataArray =   inField.getComponent(glyphDataArrayNames[2]);
+                q3DataArray =    inField.getComponent(glyphDataArrayNames[3]);
+                maxDataArray =   inField.getComponent(glyphDataArrayNames[4]);
+                countDataArray = inField.getComponent(glyphDataArrayNames[5]);
+                minData =   minDataArray.getPhysicalFloatArray();
+                q1Data =    q1DataArray .getPhysicalFloatArray();
+                medData =   medDataArray.getPhysicalFloatArray();
+                q3Data =    q3DataArray .getPhysicalFloatArray();
+                maxData =   maxDataArray.getPhysicalFloatArray();
+                countData = countDataArray.getRawArray();
+
                 break;
             case 6:
-                minDataArray =   inField.getComponent(glyphDataArrayNames[0]).getPhysicalFloatArray();
-                avgDataArray =   inField.getComponent(glyphDataArrayNames[1]).getPhysicalFloatArray();
-                sigmaDataArray = inField.getComponent(glyphDataArrayNames[2]).getPhysicalFloatArray();
-                maxDataArray =   inField.getComponent(glyphDataArrayNames[3]).getPhysicalFloatArray();
-                countDataArray = inField.getComponent(glyphDataArrayNames[4]).getRawArray();
+                minDataArray =   inField.getComponent(glyphDataArrayNames[0]);
+                avgDataArray =   inField.getComponent(glyphDataArrayNames[1]);
+                sigmaDataArray = inField.getComponent(glyphDataArrayNames[2]);
+                maxDataArray =   inField.getComponent(glyphDataArrayNames[3]);
+                countDataArray = inField.getComponent(glyphDataArrayNames[4]);
+                minData =   minDataArray.getPhysicalFloatArray();
+                avgData =   avgDataArray.getPhysicalFloatArray();
+                sigmaData = sigmaDataArray.getPhysicalFloatArray();
+                maxData =   maxDataArray.getPhysicalFloatArray();
+                countData = countDataArray.getRawArray();
                 break;
             default:
                 return;
