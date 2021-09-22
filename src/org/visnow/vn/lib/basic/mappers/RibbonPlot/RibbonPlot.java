@@ -58,7 +58,7 @@ import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.events.ColorEvent;
-import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
+import static org.visnow.vn.lib.utils.graph3d.GenericGraph3DShared.*;
 import static org.visnow.vn.lib.basic.mappers.RibbonPlot.RibbonPlotShared.*;
 import org.visnow.vn.lib.utils.graph3d.AbstractGraph3D;
 

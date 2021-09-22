@@ -55,7 +55,7 @@ import org.visnow.jscic.utils.MatrixMath;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.types.VNField;
-import static org.visnow.vn.lib.basic.mappers.Graph3D.Graph3DShared.*;
+import static org.visnow.vn.lib.utils.graph3d.GenericGraph3DShared.*;
 import org.visnow.vn.lib.types.VNRegularField;
 import static org.visnow.vn.lib.utils.field.GeometricOrientation.createBoundaryNodeNormals;
 

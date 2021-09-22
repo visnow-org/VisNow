@@ -79,7 +79,7 @@ public class SteppedComboBox extends JComboBox implements ComponentListener
     public SteppedComboBox(ComboBoxModel aModel)
     {
         super(aModel);
-        setUI(new SteppedComboBoxUI());
+        setUI(new SuperComboBoxUI());
         updatePopupWidth();
         addComponentListener(this);
     }
@@ -87,7 +87,7 @@ public class SteppedComboBox extends JComboBox implements ComponentListener
     public SteppedComboBox(final Object[] items)
     {
         super(items);
-        setUI(new SteppedComboBoxUI());
+        setUI(new SuperComboBoxUI());
         updatePopupWidth();
         addComponentListener(this);
     }
@@ -95,7 +95,7 @@ public class SteppedComboBox extends JComboBox implements ComponentListener
     public SteppedComboBox(Vector items)
     {
         super(items);
-        setUI(new SteppedComboBoxUI());
+        setUI(new SuperComboBoxUI());
         updatePopupWidth();
         addComponentListener(this);
     }
@@ -114,9 +114,9 @@ public class SteppedComboBox extends JComboBox implements ComponentListener
             {
                 if (SteppedComboBox.this.getRenderer() != null &&
                     SteppedComboBox.this.getModel() != null &&
-                    (SteppedComboBox.this.getUI() instanceof SteppedComboBoxUI)) {
+                    (SteppedComboBox.this.getUI() instanceof SuperComboBoxUI)) {
 
-                    JList list = ((SteppedComboBoxUI) SteppedComboBox.this.getUI()).createPopup().getList();
+                    JList list = ((SuperComboBoxUI) SteppedComboBox.this.getUI()).createPopup().getList();
 
                     popupWidth = 10;
                     for (int i = 0; i < SteppedComboBox.this.getModel().getSize(); i++) {
@@ -207,7 +207,7 @@ public class SteppedComboBox extends JComboBox implements ComponentListener
  * @author Nobuo Tamemasa
  * @version 1.0 12/12/98
  */
-class SteppedComboBoxUI extends MetalComboBoxUI
+class SuperComboBoxUI extends MetalComboBoxUI
 {
 
     protected ComboPopup createPopup()
