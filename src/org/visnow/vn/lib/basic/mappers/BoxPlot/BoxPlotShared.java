@@ -44,6 +44,7 @@ package org.visnow.vn.lib.basic.mappers.BoxPlot;
 import java.awt.Color;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
+import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 /**
@@ -59,6 +60,8 @@ public class BoxPlotShared
     public static final String WIDTH_BY_COUNT_LOG_STRING = "width by count log";
     public static final String ZERO_BASED_STRING =         "zeroBased";
     public static final String COLOR_STRING =              "color";
+    public static final String FONT_PARAMS_STRING =        "font params";
+    public static final String DRAW_VALS_STRING =          "draw values";
     public static final String ORIENTATION_STRING =        "orientation";
     public static final String UPDATING_STRING =           "updating";
     public static final String ADJUSTING_STRING =          "adjusting";
@@ -71,6 +74,8 @@ public class BoxPlotShared
     public static final ParameterName<Boolean> WIDTH_BY_COUNT_LOG =   new ParameterName<>(WIDTH_BY_COUNT_LOG_STRING);
     public static final ParameterName<Boolean> ZERO_BASED =           new ParameterName<>(ZERO_BASED_STRING);
     public static final ParameterName<Color> BOX_COLOR =              new ParameterName<>(COLOR_STRING);
+    public static final ParameterName<FontParams> FONT_PARAMS =       new ParameterName<>(FONT_PARAMS_STRING);
+    public static final ParameterName<Boolean> DRAW_VALS =            new ParameterName<>(DRAW_VALS_STRING);
     public static final ParameterName<Boolean> ORIENTATION =          new ParameterName<>(ORIENTATION_STRING);
     public static final ParameterName<Boolean> ADJUSTING =            new ParameterName<>(ADJUSTING_STRING);
     public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);
@@ -88,6 +93,8 @@ public class BoxPlotShared
             new Parameter<>(WIDTH_BY_COUNT_LOG, false),
             new Parameter<>(ZERO_BASED, true),
             new Parameter<>(BOX_COLOR, Color.WHITE),
+            new Parameter<>(FONT_PARAMS, new FontParams()),
+            new Parameter<>(DRAW_VALS, true),
             new Parameter<>(ORIENTATION, true),
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(UPDATING, false),

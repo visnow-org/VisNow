@@ -46,6 +46,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
+import org.visnow.vn.geometries.parameters.FontParams;
 
 /**
  *
@@ -56,17 +57,23 @@ public class SingleBoxplot
     public final double[] data;
     private final Color lineColor;
     private final Color fillColor;
+    private final boolean drawVals;
+    private final FontParams fontParams;
+
     /**
      * @param data {min y value, low box y value, median y value, up box y value, max y value, box width}
      * @param lineColor lines color
      * @param fillColor rectangle fill color
+     * @param drawVals
+     * @param fontParams font for box description
      */
-
-    public SingleBoxplot(double[] data, Color lineColor, Color fillColor)
+    public SingleBoxplot(double[] data, Color lineColor, Color fillColor, boolean drawVals, FontParams fontParams)
     {
         this.data = data;
         this.lineColor = lineColor;
         this.fillColor = fillColor;
+        this.drawVals = drawVals;
+        this.fontParams = fontParams;
     }
 
     /**
@@ -95,24 +102,27 @@ public class SingleBoxplot
         if (fillColor != null) {
             gr.setColor(fillColor);
             gr.fillRect(-iData[5] / 4, iData[1],
-                         iData[5] / 2 + 1, iData[3] - iData[1]);
+                    iData[5] / 2 + 1, iData[3] - iData[1]);
         }
         gr.setColor(lineColor);
         gr.setStroke(new BasicStroke(.5f));
         gr.drawLine(0, 0, 0, iData[0]);
         gr.drawRect((int)(-iData[5] / 4. - .5), iData[1],
-                    (int)( iData[5] / 2. + 1),  iData[3] - iData[1]);
+                (int)( iData[5] / 2. + 1),  iData[3] - iData[1]);
         gr.setStroke(new BasicStroke(1));
         gr.drawLine(-(int)(.6 * iData[5]), iData[2],
-                     (int)(.6 * iData[5]), iData[2]);
+                (int)(.6 * iData[5]), iData[2]);
         gr.drawLine(-(int)(.2 * iData[5]), iData[0],
-                     (int)(.2 * iData[5]), iData[0]);
+                (int)(.2 * iData[5]), iData[0]);
         gr.drawLine(0, iData[0],
-                    0, iData[1]);
+                0, iData[1]);
         gr.drawLine(0, iData[3],
-                    0, iData[4]);
+                0, iData[4]);
         gr.drawLine(-(int)(.2 * iData[5]), iData[4],
-                     (int)(.2 * iData[5]), iData[4]);
-        gr.setTransform(saveAT);
+                (int)(.2 * iData[5]), iData[4]);
+        if (drawVals) {
+
+        }
+            gr.setTransform(saveAT);
     }
 }

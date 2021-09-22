@@ -213,6 +213,11 @@ public class BoxPlotObject extends DataMappedGeometryObject
             glyphIn[i] = (int)tmpGlyphIn[i];
     }
 
+    private boolean globals(double[] legendPlotData) {
+
+        return true;
+    }
+
     public void prepareGlyphs()
     {
         boxes.clear();
@@ -223,6 +228,12 @@ public class BoxPlotObject extends DataMappedGeometryObject
         maxSample   = -Double.MAX_VALUE;
         maxGlyphVal = -Double.MAX_VALUE;
         minGlyphVal =  Double.MAX_VALUE;
+        for (int i = 0; i < glyphIn.length; i++) {
+            int iGlyph = glyphIn[i];
+            if (countDataArray != null && countDataArray.getLong(iGlyph) > maxSample)
+                maxSample = countDataArray.getLong(iGlyph);
+        }
+
         for (int i = 0; i < glyphIn.length; i++) {
             int iGlyph = glyphIn[i];
             if (minDataArray.getFloat(iGlyph) < minGlyphVal)
@@ -259,12 +270,19 @@ public class BoxPlotObject extends DataMappedGeometryObject
                 glData[5] *= params.get(WIDTH_BY_COUNT_LOG) ?
                              Math.log10(1 + countDataArray.getLong(iGlyph)):
                              countDataArray.getLong(iGlyph) / maxSample;
-            boxes.add(new SingleBoxplot(glData, params.get(BOX_COLOR), Color.LIGHT_GRAY));
+            if (glData[0] < minGlyphVal)
+                minGlyphVal = glData[0];
+            if (glData[4] > maxGlyphVal)
+                maxGlyphVal = glData[4];
+            if (countDataArray != null && countDataArray.getLong(iGlyph) > maxSample)
+                maxSample = countDataArray.getLong(iGlyph);
+            boxes.add(new SingleBoxplot(glData, params.get(BOX_COLOR), Color.LIGHT_GRAY, params.get(DRAW_VALS),fontParams));
         }
+        maxRange = maxGlyphVal - minGlyphVal;
         double[] legendPlotData = new double[] {minGlyphVal, minGlyphVal + .2 * maxRange,
                                                 minGlyphVal + .3 * maxRange,  minGlyphVal + .5 * maxRange,
                                                 maxGlyphVal, 2 };
-        legendPlot = new SingleBoxplot(legendPlotData, params.get(BOX_COLOR), Color.LIGHT_GRAY);
+        legendPlot = new SingleBoxplot(legendPlotData, params.get(BOX_COLOR), Color.LIGHT_GRAY, false, fontParams);
         geometryObj.getCurrentViewer().refresh();
     }
 
