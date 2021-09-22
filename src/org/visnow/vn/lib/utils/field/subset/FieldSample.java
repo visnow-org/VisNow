@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field.subset;
 
 import java.util.ArrayList;
@@ -63,9 +63,9 @@ public class FieldSample
 {
     private FieldSample()
     {
-        
+
     }
-    
+
     public static final TimeData sample(TimeData in, int sampleSize, int veclen, LogicLargeArray mask)
     {
         TimeData out = new TimeData(in.getType());
@@ -81,12 +81,14 @@ public class FieldSample
         }
         return out;
     }
-    
+
     public static final DataArray sample(DataArray in, int sampleSize, LogicLargeArray mask)
     {
         return DataArray.create(sample(in.getTimeData(), sampleSize, in.getVectorLength(), mask),
                                 in.getVectorLength(), in.getName(), in.getUnit(), in.getUserData());
     }
+
+
 
     public static final Field randomSample(Field in, int sampleSize, boolean sampleComponents)
     {
@@ -147,7 +149,7 @@ public class FieldSample
                 }
             }
         }
-            
+
         IrregularField out = new IrregularField(sampleSize);
         if (in.hasCoords())
             out.setCoords(sample(in.getCoords(), sampleSize, 3, mask));
@@ -174,8 +176,8 @@ public class FieldSample
                 }
             out.setCoords(outCrds, 0);
         }
-        if (sampleComponents) 
-            for (DataArray component : in.getComponents()) 
+        if (sampleComponents)
+            for (DataArray component : in.getComponents())
                 out.addComponent(sample(component, sampleSize, mask));
         else {
             FloatLargeArray d = new FloatLargeArray(sampleSize);
@@ -185,13 +187,13 @@ public class FieldSample
         }
         return out;
     }
-    
+
     public static final RegularField regularSample(RegularField in, int[] down, int[] low, int[] up, boolean sampleComponents)
-    {  
-        
+    {
+
         int[] dims = in.getDims();
         int[] out = new int[dims.length];
-        for (int i = 0; i < out.length; i++) 
+        for (int i = 0; i < out.length; i++)
             out[i] = (up[i] - low[i] - 1) / down[i] + 1;
         RegularField outField = new RegularField(out);
 
@@ -231,7 +233,7 @@ public class FieldSample
         }
         return outField;
     }
-    
+
     public static final RegularField regularSample(RegularField in, int[] low, int[] up)
     {
         int[] down = new int[in.getDimNum()];
