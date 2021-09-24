@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.testdata.TestPoints;
 
 import java.util.ArrayList;
@@ -134,10 +134,10 @@ public class TestPoints extends OutFieldVisualizationModule
                 vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
                 sArray.setInt(i, Math.min(4, (int)(30 * r)));
-        }
-        outPointField.addComponent(DataArray.create(sArray, 1, "subsets", "", 
-                                   new String[] {"core", "layer 1", "layer 2", "layer 3", "extern"}).
-                                   preferredRange(0, 4));
+            }
+            outPointField.addComponent(DataArray.create(sArray, 1, "subsets").
+                                       userData(new String[] {"core", "layer 1", "layer 2", "layer 3", "extern"}).
+                                       preferredRange(0, 4));
         }
         ArrayList<Float> timeMoments = new ArrayList<>();
         ArrayList<LargeArray> timeCrds = new ArrayList<>();
@@ -175,7 +175,7 @@ public class TestPoints extends OutFieldVisualizationModule
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
-        
+
         createTestPoints(p);
         prepareOutputGeometry();
         show();

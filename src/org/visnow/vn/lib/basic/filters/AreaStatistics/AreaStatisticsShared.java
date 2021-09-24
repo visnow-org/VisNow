@@ -62,14 +62,14 @@ public class AreaStatisticsShared
     public static final String META_COMPONENT_NAMES_STRING = "META component names";
 
     //Parameter names + specification
-    static final ParameterName<boolean[][]> STATISTICS =           new ParameterName<>(STATISTICS_STRING);
-    static final ParameterName<Boolean>     COMPUTE_FULLY =        new ParameterName<>(COMPUTE_FULLY_STRING);
-    static final ParameterName<Integer>     HISTOGRAM_BINS =       new ParameterName<>(HISTOGRAM_BINS_STRING);
-    static final ParameterName<Boolean>     EXACT_MEDIAN =         new ParameterName<>(EXACT_MEDIAN_STRING);
-    static final ParameterName<RunState>    RUNNING_MESSAGE =      new ParameterName<>(RUNNING_MESSAGE_STRING);
-    static final ParameterName<String[]>    META_COMPONENT_NAMES = new ParameterName<>(META_COMPONENT_NAMES_STRING);
+    public static final ParameterName<boolean[][]> STATISTICS =           new ParameterName<>(STATISTICS_STRING);
+    public static final ParameterName<Boolean>     COMPUTE_FULLY =        new ParameterName<>(COMPUTE_FULLY_STRING);
+    public static final ParameterName<Integer>     HISTOGRAM_BINS =       new ParameterName<>(HISTOGRAM_BINS_STRING);
+    public static final ParameterName<Boolean>     EXACT_MEDIAN =         new ParameterName<>(EXACT_MEDIAN_STRING);
+    public static final ParameterName<RunState>    RUNNING_MESSAGE =      new ParameterName<>(RUNNING_MESSAGE_STRING);
+    public static final ParameterName<String[]>    META_COMPONENT_NAMES = new ParameterName<>(META_COMPONENT_NAMES_STRING);
 
-    static final Parameter[] createDefaultParameters()
+    public static final Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
             new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
