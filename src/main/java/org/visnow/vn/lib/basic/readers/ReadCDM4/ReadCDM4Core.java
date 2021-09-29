@@ -197,7 +197,7 @@ public class ReadCDM4Core
         }
 
         for (int i = 0; i < out.length; ++i) {
-            out[i] = NetcdfFiles.makeNameUnescaped(out[i]);
+            out[i] = NetcdfFile.makeNameUnescaped(out[i]);
         }
 
         return out;
@@ -231,7 +231,7 @@ public class ReadCDM4Core
         }
 
         for (int i = 0; i < out.length; ++i) {
-            out[i] = NetcdfFiles.makeNameUnescaped(out[i]);
+            out[i] = NetcdfFile.makeNameUnescaped(out[i]);
         }
 
         return out;
@@ -628,9 +628,9 @@ public class ReadCDM4Core
                         timeSeries.add((float) j);
                     }
                     TimeData td = new TimeData(timeSeries, la_list, 0);
-                    field.addComponent(DataArray.create(td, veclen, NetcdfFiles.makeNameUnescaped(variablesNames[i]), unit, null));
+                    field.addComponent(DataArray.create(td, veclen, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
                 } else {
-                    field.addComponent(DataArray.create(la_list.get(0), veclen, NetcdfFiles.makeNameUnescaped(variablesNames[i]), unit, null));
+                    field.addComponent(DataArray.create(la_list.get(0), veclen, NetcdfFile.makeNameUnescaped(variablesNames[i]), unit, null));
                 }
             }
 
