@@ -41,10 +41,12 @@
 
 package org.visnow.vn.lib.basic.filters.AreaStatistics;
 
+import java.util.Vector;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.gui.widgets.RunButton.RunState;
 import static org.visnow.vn.gui.widgets.RunButton.RunState.NO_RUN;
+import org.visnow.vn.lib.utils.field.subset.maps.MapComponent;
 
 /**
  *
@@ -54,25 +56,31 @@ public class AreaStatisticsShared
 {
     public enum Statistics {BASE_STATS, BOX_PLOT_DATA, HISTOGRAM };
 
+    public static final String MAP_STRING =                  "map componennt";
     public static final String STATISTICS_STRING =           "computed component statistics";
     public static final String COMPUTE_FULLY_STRING =        "compute all timesteps";
     public static final String HISTOGRAM_BINS_STRING =       "histogram bins";
     public static final String EXACT_MEDIAN_STRING =         "exact median";
     public static final String RUNNING_MESSAGE_STRING =      "Running message";
+    public static final String META_MAPS_STRING =            "META map names";
     public static final String META_COMPONENT_NAMES_STRING = "META component names";
 
     //Parameter names + specification
-    public static final ParameterName<boolean[][]> STATISTICS =           new ParameterName<>(STATISTICS_STRING);
-    public static final ParameterName<Boolean>     COMPUTE_FULLY =        new ParameterName<>(COMPUTE_FULLY_STRING);
-    public static final ParameterName<Integer>     HISTOGRAM_BINS =       new ParameterName<>(HISTOGRAM_BINS_STRING);
-    public static final ParameterName<Boolean>     EXACT_MEDIAN =         new ParameterName<>(EXACT_MEDIAN_STRING);
-    public static final ParameterName<RunState>    RUNNING_MESSAGE =      new ParameterName<>(RUNNING_MESSAGE_STRING);
-    public static final ParameterName<String[]>    META_COMPONENT_NAMES = new ParameterName<>(META_COMPONENT_NAMES_STRING);
+    public static final ParameterName<MapComponent>   MAP =                  new ParameterName<>(MAP_STRING);
+    public static final ParameterName<boolean[][]>    STATISTICS =           new ParameterName<>(STATISTICS_STRING);
+    public static final ParameterName<Boolean>        COMPUTE_FULLY =        new ParameterName<>(COMPUTE_FULLY_STRING);
+    public static final ParameterName<Integer>        HISTOGRAM_BINS =       new ParameterName<>(HISTOGRAM_BINS_STRING);
+    public static final ParameterName<Boolean>        EXACT_MEDIAN =         new ParameterName<>(EXACT_MEDIAN_STRING);
+    public static final ParameterName<RunState>       RUNNING_MESSAGE =      new ParameterName<>(RUNNING_MESSAGE_STRING);
+    public static final ParameterName<Vector<MapComponent>> META_MAPS =      new ParameterName<>(META_MAPS_STRING);
+    public static final ParameterName<String[]>       META_COMPONENT_NAMES = new ParameterName<>(META_COMPONENT_NAMES_STRING);
 
     public static final Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
+            new Parameter<>(META_MAPS, new Vector<>()),
             new Parameter<>(META_COMPONENT_NAMES, new String[]{}),
+            new Parameter<>(MAP, null),
             new Parameter<>(STATISTICS, new boolean[][]{}),
             new Parameter<>(HISTOGRAM_BINS, 10),
             new Parameter<>(COMPUTE_FULLY, false),

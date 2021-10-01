@@ -100,7 +100,17 @@ public class PointFieldRenderingParams
     protected double            displayRatio      = 1;
     protected long              nNodes            = 0;
 
-    protected ComponentFeature  byteComponents    = new ComponentFeature();
+    protected ComponentFeature  byteComponents    = new ComponentFeature() {
+        @Override
+        protected void reset() {
+            if (subsetActive != null) {
+                Arrays.fill(subsetActive, true);
+                updateSubsetActive();
+                if (gui != null)
+                    gui.updateDataValuesFromParams();
+            }
+        }
+    };
 
     protected Selection         selectBy          = Selection.INDEX;
     protected long              nPreselectedNodes = 1000;

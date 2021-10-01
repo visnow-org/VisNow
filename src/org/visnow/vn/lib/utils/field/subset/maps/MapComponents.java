@@ -42,8 +42,8 @@
 //</editor-fold>
 package org.visnow.vn.lib.utils.field.subset.maps;
 
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Vector;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.dataarrays.DataArray;
@@ -67,7 +67,7 @@ public class MapComponents
            (component.getUserData(0).toLowerCase().startsWith("map") ||
             component.getUserData(0).toLowerCase().startsWith("subset"))) {
             String[] mapUData = component.getUserData();
-            int tmpNOutData = component.getUserData().length - 1;
+            int tmpNOutData = (int)component.getMaxValue();
             String[] tmpMapLabels = new String[tmpNOutData];
             int[] tmpMapVals =      new int[tmpNOutData];
             for (int i = 0; i < tmpNOutData; i++) {
@@ -79,13 +79,14 @@ public class MapComponents
                 String[] valLabel = mapUData[i].split(": *");
                 if (valLabel.length >= 2)
                     try {
-                        int k = Integer.parseInt(valLabel[0]);
-                        if (k >= 0 && k < tmpNOutData) {
+                        int k = Integer.parseInt(valLabel[0].trim());
+                        if (k >= 0 && k <= tmpNOutData) {
                             tmpMapLabels[nOutData] = valLabel[1].trim();
                             tmpMapVals[nOutData] = k;
                             nOutData += 1;
                         }
                     } catch (NumberFormatException e) {
+                        System.out.printf("%10s %40s%n", valLabel[0], valLabel[1]);
                     }
             }
             if (nOutData > 1) {
@@ -130,9 +131,9 @@ public class MapComponents
         return null;
     }
 
-    public static ArrayList<MapComponent> findMapComponents(Field inMap)
+    public static Vector<MapComponent> findMapComponents(Field inMap)
     {
-        ArrayList<MapComponent> maps = new ArrayList<>();
+        Vector<MapComponent> maps = new Vector<>();
         for (DataArray component : inMap.getComponents()) {
             MapComponent map = subsetNames(component);
             if (map != null)

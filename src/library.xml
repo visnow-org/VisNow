@@ -86,12 +86,13 @@
         <core package="org.visnow.vn.lib.basic.filters.Threshold"/>
         <core package="org.visnow.vn.lib.basic.filters.CellToNode"/>
     </folder>
-    <folder name="data statistics"  autosort="yes">
+    <folder name="data statistics" >
         <core package="org.visnow.vn.lib.basic.utilities.FieldStats"/>
         <core package="org.visnow.vn.lib.basic.filters.CorrelationAnalysis"/>
         <core package="org.visnow.vn.lib.basic.filters.MulticomponentHistogram"/>
         <core package="org.visnow.vn.lib.basic.filters.AreaStatistics"/>
         <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
+        <core package="org.visnow.vn.lib.basic.mappers.BoxPlot"/>
     </folder>
     <folder name="interpolation, smoothing and denoising" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_smoothing.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.Canny"/>

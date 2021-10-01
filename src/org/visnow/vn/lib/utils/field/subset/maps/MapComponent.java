@@ -60,4 +60,10 @@ public class MapComponent
         this.subsetVals = subsetVals;
         this.subsetNames = subsetNames;
     }
+
+    @Override
+    public String toString()
+    {
+        return schema.getName();
+    }
 }

@@ -107,8 +107,11 @@ public class Graph3D extends AbstractGraph3D
     protected void updateOutputData()
     {
         outField.getComponents().clear();
-        for (DataArray dta : inField.getComponents())
-            outField.addComponent(dta.cloneShallow());
+        for (DataArray dta : inField.getComponents()) {
+            DataArray out = dta.cloneShallow();
+            dta.setCurrentTime(lastTime);
+            outField.addComponent(out);
+        }
     }
 
     @Override

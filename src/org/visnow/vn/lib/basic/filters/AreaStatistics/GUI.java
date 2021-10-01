@@ -44,6 +44,7 @@ package org.visnow.vn.lib.basic.filters.AreaStatistics;
 import java.awt.BorderLayout;
 import java.awt.event.MouseEvent;
 import java.util.Arrays;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
@@ -56,6 +57,7 @@ import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.gui.widgets.RunButton.RunState;
 import static org.visnow.vn.lib.basic.filters.AreaStatistics.AreaStatisticsShared.*;
 import static org.visnow.vn.lib.basic.filters.AreaStatistics.AreaStatisticsShared.Statistics.*;
+import org.visnow.vn.lib.utils.field.subset.maps.MapComponent;
 import org.visnow.vn.system.swing.FixedGridBagLayoutPanel;
 
 /**
@@ -157,10 +159,13 @@ public final class GUI extends FixedGridBagLayoutPanel
         allTimeStepsButton = new javax.swing.JRadioButton();
         runButton = new org.visnow.vn.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        mapCombo = new javax.swing.JComboBox<>();
 
         jScrollPane1.setMinimumSize(new java.awt.Dimension(150, 100));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(200, 200));
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(jScrollPane1, gridBagConstraints);
@@ -185,7 +190,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(nBinsSlider, gridBagConstraints);
@@ -201,7 +206,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 0);
@@ -218,7 +223,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
@@ -235,7 +240,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 7, 0, 0);
@@ -253,7 +258,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
         gridBagConstraints.weightx = 1.0;
@@ -261,14 +266,32 @@ public final class GUI extends FixedGridBagLayoutPanel
         add(runButton, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        mapCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "map" }));
+        mapCombo.setBorder(javax.swing.BorderFactory.createTitledBorder("map component"));
+        mapCombo.setMinimumSize(new java.awt.Dimension(63, 54));
+        mapCombo.setPreferredSize(new java.awt.Dimension(64, 54));
+        mapCombo.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                mapComboActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(mapCombo, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
+        parameters.set(MAP, (MapComponent)mapCombo.getSelectedItem());
         if (operationsTable.getModel().getRowCount() == parameters.get(META_COMPONENT_NAMES).length) {
             boolean[][] statistics = new boolean[parameters.get(META_COMPONENT_NAMES).length][3];
             for (int row = 0; row < statistics.length; row++)
@@ -299,6 +322,11 @@ public final class GUI extends FixedGridBagLayoutPanel
         parameters.set(EXACT_MEDIAN, exactStatsButton.isSelected());
     }//GEN-LAST:event_exactStatsButtonActionPerformed
 
+    private void mapComboActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_mapComboActionPerformed
+    {//GEN-HEADEREND:event_mapComboActionPerformed
+        parameters.set(MAP, (MapComponent)mapCombo.getSelectedItem());
+    }//GEN-LAST:event_mapComboActionPerformed
+
     /**
      * @param p cloned parameters
      */
@@ -307,15 +335,18 @@ public final class GUI extends FixedGridBagLayoutPanel
 
         tableActive = false;
 
+        mapCombo.setModel(new DefaultComboBoxModel(p.get(META_MAPS)));
+
         DefaultTableModel scalarComponentTableModel =
                 (DefaultTableModel) operationsTable.getModel();
         scalarComponentTableModel.setRowCount(0);
 
-        Object[] row = new Object[STATS_COLUMN_ORDER.length];
 
-        for (int i = 0; i < p.get(META_COMPONENT_NAMES).length; i++) {
+        for (String componentName : p.get(META_COMPONENT_NAMES)) {
+        Object[] row = new Object[STATS_COLUMN_ORDER.length];
             Arrays.fill(row, Boolean.TRUE);
-            row[0] = p.get(META_COMPONENT_NAMES)[i];
+            row[0] = componentName;
+            row[1] = row[3] = false;
             scalarComponentTableModel.addRow(row);
         }
 
@@ -338,6 +369,7 @@ public final class GUI extends FixedGridBagLayoutPanel
     private javax.swing.JCheckBox exactStatsButton;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JComboBox<String> mapCombo;
     private org.visnow.vn.gui.widgets.ExtendedSlider nBinsSlider;
     private org.visnow.vn.gui.widgets.RunButton runButton;
     // End of variables declaration//GEN-END:variables

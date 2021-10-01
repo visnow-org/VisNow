@@ -73,6 +73,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     protected boolean fromParams = false;
     protected boolean newOutFieldStructure = true;
     protected boolean invalidDataComponent = true;
+    protected float lastTime = Float.NaN;
 
     protected float scaleCoeff, scale, base;
     protected float rMin,  rMax;
@@ -297,11 +298,11 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
         if (getInputFirstValue("inField") == null)
             return;
         Field in = ((VNField) getInputFirstValue("inField")).getField();
-        if (!fromParams && in == inField)
+        if (in == null || !fromParams && in == inField && lastTime == in.getCurrentTime())
             return;
+        lastTime = in.getCurrentTime();
         fromParams = false;
-        if (in != null &&
-            (in instanceof RegularField && ((RegularField)in).getDimNum() != 2 ||
+        if ((in instanceof RegularField && ((RegularField)in).getDimNum() != 2 ||
              in instanceof IrregularField && ((IrregularField)in).hasCells3D())) {
             outField = null;
             return;
