@@ -41,11 +41,13 @@
 
 package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
+import org.visnow.vn.lib.utils.statistics.BoxPlotShared;
+import org.visnow.vn.lib.utils.statistics.BoxPlotObject;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
-import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
+import static org.visnow.vn.lib.utils.statistics.BoxPlotShared.*;
 
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
@@ -83,7 +85,7 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
                 case ADJUSTING_STRING:
                 case SCALE_STRING:
                 case HSCALE_STRING:
-                case WIDTH_BY_COUNT_LOG_STRING:
+                case COUNT_INTERPRETATION_STRING:
                 case ORIENTATION_STRING:
                     outObj.getCurrentViewer().refresh();
                     break;
