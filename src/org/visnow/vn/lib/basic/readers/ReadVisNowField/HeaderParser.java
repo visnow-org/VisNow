@@ -53,6 +53,7 @@ import static org.visnow.jscic.dataarrays.DataArrayType.*;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.jscic.utils.StringUtils;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 

@@ -62,6 +62,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.abs;
 import org.visnow.jscic.DataContainer;
+import org.visnow.jscic.utils.CellSetGeometryUtilities;
 import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.interactiveGlyphs.GlyphGeometryParams;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph;
