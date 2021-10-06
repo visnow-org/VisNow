@@ -429,7 +429,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 indexProbe = null;
                 if (inField instanceof IrregularField)
                     for (CellSet cs : ((IrregularField)inField).getCellSets())
-                        cs.addGeometryData(inField.getCoords(0));
+                        cs.addGeometryData(inField.getCoords(0), true);
                 validateParamsAndSetSmart(true);
                 dataMappingParams.setInData(newField, (DataContainer)null);
                 if (inField instanceof RegularField) {

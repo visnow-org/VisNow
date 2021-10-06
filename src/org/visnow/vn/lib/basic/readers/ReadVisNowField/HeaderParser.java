@@ -166,6 +166,18 @@ abstract public class HeaderParser
     }
 
     /**
+     * Replaces all unsupported characters in the given string string by "_".
+     *
+     * @param originalName DataArray name
+     *
+     * @return DataArray name with all unsupported characters replaced by "_"
+     */
+    public static String correctDataArrayName(String originalName)
+    {
+        return originalName.replaceAll("\\W", "_");
+    }
+
+    /**
      * splits line into comma separated sections and splits each section into space separated tokens
      * <p>
      * @param line       processed line
@@ -766,7 +778,7 @@ abstract public class HeaderParser
             if (crd == -1)
                 cmpName = keyData[keyData.length - 1];
             for (int j = 0; j < names.length; j++)
-                if (DataArraySchema.correctDataArrayName(cmpName).equalsIgnoreCase(names[j])) {
+                if (correctDataArrayName(cmpName).equalsIgnoreCase(names[j])) {
                     cmp = j;
                     break;
                 }

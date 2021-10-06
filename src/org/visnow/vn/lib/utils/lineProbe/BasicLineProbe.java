@@ -569,7 +569,7 @@ public class BasicLineProbe extends Probe
         for (CellSet cs : irregularInField.getCellSets())
             for (CellArray ca : cs.getCellArrays())
                 if (ca != null && ca.getCellRadii() == null)
-                    cs.addGeometryData(irregularInField.getCurrentCoords());
+                    cs.addGeometryData(irregularInField.getCurrentCoords(), true);
         FieldLineProbe probe = new FieldLineProbe(irregularInField, center, direction);
 
         for (int nSet = 0; nSet < irregularInField.getNCellSets(); nSet++) {
@@ -587,7 +587,7 @@ public class BasicLineProbe extends Probe
                 cellCenters = ca.getCellCenters();
                 cellRadii = ca.getCellRadii();
                 if (cellCenters.length != 3 * ca.getNCellNodes() || cellRadii.length != nCellNodes) {
-                    ca.computeCellGeometryData(irregularInField.getCoords(0));
+                    ca.computeCellGeometryData(irregularInField.getCoords(0), true);
                     cellCenters = ca.getCellCenters();
                     cellRadii = ca.getCellRadii();
                 }
