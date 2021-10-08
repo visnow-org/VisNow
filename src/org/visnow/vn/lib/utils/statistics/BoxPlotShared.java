@@ -67,6 +67,8 @@ public class BoxPlotShared
     public static final String FONT_PARAMS_STRING =          "font params";
     public static final String DRAW_VALS_STRING =            "draw values";
     public static final String ORIENTATION_STRING =          "orientation";
+    public static final String FORMAT_STRING =               "format";
+    public static final String FONT_SIZE_STRING =            "font size";
     public static final String UPDATING_STRING =             "updating";
     public static final String ADJUSTING_STRING =            "adjusting";
     public static final String META_COMPONENTS_STRING =      "components";
@@ -82,6 +84,8 @@ public class BoxPlotShared
     public static final ParameterName<FontParams> FONT_PARAMS =                   new ParameterName<>(FONT_PARAMS_STRING);
     public static final ParameterName<Boolean> DRAW_VALS =                        new ParameterName<>(DRAW_VALS_STRING);
     public static final ParameterName<Orientation> ORIENTATION =                  new ParameterName<>(ORIENTATION_STRING);
+    public static final ParameterName<String> FORMAT =                            new ParameterName<>(FORMAT_STRING);
+    public static final ParameterName<Float>FONT_SIZE  =                          new ParameterName<>(FONT_SIZE_STRING);
     public static final ParameterName<Boolean> ADJUSTING =                        new ParameterName<>(ADJUSTING_STRING);
     public static final ParameterName<Boolean> UPDATING =                         new ParameterName<>(UPDATING_STRING);
     public static final ParameterName<String[][]> META_COMPONENTS =               new ParameterName<>(META_COMPONENTS_STRING);
@@ -102,6 +106,8 @@ public class BoxPlotShared
             new Parameter<>(FONT_PARAMS, new FontParams()),
             new Parameter<>(DRAW_VALS, true),
             new Parameter<>(ORIENTATION, Orientation.VERTICAL),
+            new Parameter<>(FORMAT, "%4.1f"),
+            new Parameter<>(FONT_SIZE, .015f),
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(UPDATING, false),
             new Parameter<>(META_COMPONENTS, new String[][] {{}})
