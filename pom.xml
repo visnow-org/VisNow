@@ -307,17 +307,7 @@
             <groupId>edu.ucar</groupId>
             <artifactId>netcdfAll</artifactId>
             <version>5.4.1</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jogamp.gluegen</groupId>
-            <artifactId>gluegen-rt-main</artifactId>
-            <version>2.3.2</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jogamp.jogl</groupId>
-            <artifactId>jogl-all-main</artifactId>
-            <version>2.3.2</version>
-        </dependency>
+        </dependency>        
         <dependency>
             <groupId>com.univocity</groupId>
             <artifactId>univocity-parsers</artifactId>
@@ -432,6 +422,16 @@
             <groupId>org.j3d</groupId>
             <artifactId>j3d-loaders</artifactId>
             <version>3.0.1</version>
+            <exclusions>
+              <exclusion> 
+                <groupId>org.j3d</groupId>
+                <artifactId>j3d-core</artifactId>
+              </exclusion>
+              <exclusion> 
+                <groupId>org.j3d</groupId>
+                <artifactId>j3d-terrain</artifactId>
+              </exclusion>
+            </exclusions>             
         </dependency>
         <dependency>
             <groupId>org.jfree</groupId>
@@ -441,7 +441,8 @@
         <dependency>
             <groupId>org.jcuda</groupId>
             <artifactId>jcuda</artifactId>
-            <version>11.4.1</version>
+            <!--<version>11.4.1</version> TBD building jcuda platform dependent?-->
+            <version>10.1.0</version>
         </dependency>
         <dependency>
             <groupId>javax.help</groupId>
@@ -490,13 +491,12 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>pl.edu.icm</groupId>
+            <groupId>org.visnow</groupId>
             <artifactId>JLargeArrays</artifactId>
             <version>1.7-SNAPSHOT</version>
-            <classifier></classifier>
         </dependency>
         <dependency>
-            <groupId>pl.edu.icm</groupId>
+            <groupId>org.visnow</groupId>
             <artifactId>JSciC</artifactId>
             <version>1.1-SNAPSHOT</version>
         </dependency>
@@ -506,71 +506,69 @@
             <version>1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
-            <groupId>com.github.wendykierp</groupId>
-            <artifactId>JTransforms</artifactId>
-            <version>3.2-SNAPSHOT</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/JTransforms-3.2-SNAPSHOT.jar</systemPath>
+          <groupId>com.github.wendykierp</groupId>
+          <artifactId>JTransforms</artifactId>
+          <version>3.2-SNAPSHOT</version>
         </dependency>
         <dependency>
-            <groupId>com.pixelmed</groupId>
-            <artifactId>pixelmed</artifactId>
-            <version>20201205</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/pixelmed.jar</systemPath>
+          <groupId>com.pixelmed</groupId>
+          <artifactId>pixelmed</artifactId>
+          <version>20201205</version>
         </dependency>
         <dependency>
-            <groupId>org.vtk</groupId>
-            <artifactId>vtk</artifactId>
-            <version>8.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/vtk.jar</systemPath>
+          <groupId>org.vtk</groupId>
+          <artifactId>VTK</artifactId>
+          <version>8.1</version>
         </dependency>
         <dependency>
-            <groupId>com.geomagic.openhaptics</groupId>
-            <artifactId>openhaptics</artifactId>
-            <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/JOpenHaptics.jar</systemPath>
+          <groupId>com.geomagic.openhaptics</groupId>
+          <artifactId>JOpenHaptics</artifactId>
+          <version>1.0</version>
         </dependency>
         <dependency>
-            <groupId>org.jogamp.java3d</groupId>
-            <artifactId>j3dcore</artifactId>
-            <version>1.7.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/j3dcore.jar</systemPath>
+            <groupId>org.jogamp.gluegen</groupId>
+            <artifactId>gluegen-rt</artifactId>
+            <version>2.3.2</version>
         </dependency>
         <dependency>
-            <groupId>org.jogamp.java3d</groupId>
-            <artifactId>j3dutils</artifactId>
-            <version>1.7.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/j3dutils.jar</systemPath>
+            <groupId>org.jogamp.jogl</groupId>
+            <artifactId>jogl-all</artifactId>
+            <version>2.3.2</version>
+        </dependency>        
+        <dependency>
+          <groupId>org.jogamp.java3d</groupId>
+          <artifactId>j3dcore</artifactId>
+          <version>1.7.1.1</version>
         </dependency>
         <dependency>
-            <groupId>org.jogamp.java3d</groupId>
-            <artifactId>vecmath</artifactId>
-            <version>1.7.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/vecmath.jar</systemPath>
+          <groupId>org.jogamp.java3d</groupId>
+          <artifactId>j3dutils</artifactId>
+          <version>1.7.1</version>
         </dependency>
+        <dependency>
+          <groupId>org.jogamp.java3d</groupId>
+          <artifactId>vecmath</artifactId>
+          <version>1.7.1</version>
+        </dependency>                  
         <!--laszip4j is available in maven central, but we have local modifications -->
         <dependency>
-            <groupId>com.github.mreutegg</groupId>
-            <artifactId>laszip4j</artifactId>
-            <version>0.8-SNAPTHOT</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/laszip4j-0.8-SNAPSHOT.jar</systemPath>
+          <groupId>com.github.mreutegg</groupId>
+          <artifactId>laszip4j</artifactId>
+          <version>0.8-SNAPTHOT</version>
         </dependency>
     </dependencies>
     
     <repositories>
         <repository>
+            <id>visnoworg-gitlab-maven</id>
+            <url>https://gitlab.com/api/v4/groups/7797656/-/packages/maven</url>
+        </repository>        
+        <repository>
             <id>scijava</id>
             <url>http://maven.scijava.org/content/repositories/public/</url>
         </repository>
     </repositories>
-
+<!--
     <distributionManagement>
         <snapshotRepository>
             <id>ossrh</id>
@@ -580,6 +578,6 @@
             <id>ossrh</id>
             <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
         </repository>
-    </distributionManagement>
+    </distributionManagement>-->
 
 </project>
