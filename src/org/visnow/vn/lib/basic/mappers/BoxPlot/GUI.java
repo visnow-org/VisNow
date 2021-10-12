@@ -43,7 +43,7 @@ package org.visnow.vn.lib.basic.mappers.BoxPlot;
 
 import javax.swing.DefaultComboBoxModel;
 import org.visnow.vn.engine.core.Parameters;
-import static org.visnow.vn.lib.basic.mappers.BoxPlot.BoxPlotShared.*;
+import static org.visnow.vn.lib.utils.statistics.BoxPlotShared.*;
 
 /**
  *
@@ -76,21 +76,34 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1 = new javax.swing.ButtonGroup();
         buttonGroup2 = new javax.swing.ButtonGroup();
+        buttonGroup3 = new javax.swing.ButtonGroup();
         componentComboBox = new javax.swing.JComboBox<>();
-        jPanel2 = new javax.swing.JPanel();
-        vertButton = new javax.swing.JRadioButton();
-        horizButton = new javax.swing.JRadioButton();
         jPanel1 = new javax.swing.JPanel();
         scaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         horizontalScaleSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         jPanel3 = new javax.swing.JPanel();
         zeroBaseButton = new javax.swing.JRadioButton();
         minBasedButton = new javax.swing.JRadioButton();
-        logSampleBox = new javax.swing.JCheckBox();
         downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
-        colorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         jCheckBox1 = new javax.swing.JCheckBox();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        jPanel4 = new javax.swing.JPanel();
+        constRadioButton = new javax.swing.JRadioButton();
+        linRadioButton = new javax.swing.JRadioButton();
+        logRadioButton = new javax.swing.JRadioButton();
+        jPanel5 = new javax.swing.JPanel();
+        boxColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
+        fillColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jPanel6 = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
+        formatField = new javax.swing.JTextField();
+        jLabel4 = new javax.swing.JLabel();
+        fontSizeSlider = new javax.swing.JSlider();
+        jPanel2 = new javax.swing.JPanel();
+        vertButton = new javax.swing.JRadioButton();
+        horizButton = new javax.swing.JRadioButton();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Plot component and scale", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
         setLayout(new java.awt.GridBagLayout());
@@ -115,45 +128,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(componentComboBox, gridBagConstraints);
 
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("glyphs orientation"));
-        jPanel2.setLayout(new java.awt.GridBagLayout());
-
-        buttonGroup2.add(vertButton);
-        vertButton.setSelected(true);
-        vertButton.setText("vertical");
-        vertButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                vertButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel2.add(vertButton, gridBagConstraints);
-
-        buttonGroup2.add(horizButton);
-        horizButton.setText("horizontal");
-        horizButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                horizButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        jPanel2.add(horizButton, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(jPanel2, gridBagConstraints);
-
         jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         jPanel1.setLayout(new java.awt.GridLayout(2, 0));
 
@@ -164,7 +138,7 @@ public class GUI extends javax.swing.JPanel
         scaleSlider.setMin(.02);
         scaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         scaleSlider.setValue(.1);
-        scaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("vertical scale"));
+        scaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("glyph length scale"));
         scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
@@ -185,7 +159,7 @@ public class GUI extends javax.swing.JPanel
         horizontalScaleSlider.setMin(.001);
         horizontalScaleSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         horizontalScaleSlider.setValue(.005);
-        horizontalScaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("horizontal scale"));
+        horizontalScaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("glyph width scale"));
         horizontalScaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
@@ -234,41 +208,21 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(jPanel3, gridBagConstraints);
-
-        logSampleBox.setText("<html>use logarithmed sample size<p> to scale box width</html>");
-        logSampleBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                logSampleBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        add(logSampleBox, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(downsizeUI, gridBagConstraints);
 
-        colorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        jCheckBox1.setSelected(true);
+        jCheckBox1.setText("display data values for glyphs");
+        jCheckBox1.addActionListener(new java.awt.event.ActionListener()
         {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                colorEditorStateChanged(evt);
+                jCheckBox1ActionPerformed(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(colorEditor, gridBagConstraints);
-
-        jCheckBox1.setText("add each plot description");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 7;
@@ -276,9 +230,199 @@ public class GUI extends javax.swing.JPanel
         add(jCheckBox1, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+
+        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder("glyph width scaled"));
+        jPanel4.setLayout(new java.awt.GridLayout(1, 0));
+
+        buttonGroup3.add(constRadioButton);
+        constRadioButton.setText("constant");
+        constRadioButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                constRadioButtonActionPerformed(evt);
+            }
+        });
+        jPanel4.add(constRadioButton);
+
+        buttonGroup3.add(linRadioButton);
+        linRadioButton.setSelected(true);
+        linRadioButton.setText("linear");
+        linRadioButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                linRadioButtonActionPerformed(evt);
+            }
+        });
+        jPanel4.add(linRadioButton);
+
+        buttonGroup3.add(logRadioButton);
+        logRadioButton.setText("logarithmic");
+        logRadioButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                logRadioButtonActionPerformed(evt);
+            }
+        });
+        jPanel4.add(logRadioButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel4, gridBagConstraints);
+
+        jPanel5.setLayout(new java.awt.GridBagLayout());
+
+        boxColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                boxColorEditorStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(boxColorEditor, gridBagConstraints);
+
+        fillColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                fillColorEditorStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel5.add(fillColorEditor, gridBagConstraints);
+
+        jLabel1.setText("box/label color");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
+        jPanel5.add(jLabel1, gridBagConstraints);
+
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        jLabel2.setText("fill color");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
+        jPanel5.add(jLabel2, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 0.7;
+        add(jPanel5, gridBagConstraints);
+
+        jPanel6.setLayout(new java.awt.GridBagLayout());
+
+        jLabel3.setText("number format");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        jPanel6.add(jLabel3, gridBagConstraints);
+
+        formatField.setText("%4.1f");
+        formatField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                formatFieldActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 6);
+        jPanel6.add(formatField, gridBagConstraints);
+
+        jLabel4.setText("font size");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(3, 6, 3, 6);
+        jPanel6.add(jLabel4, gridBagConstraints);
+
+        fontSizeSlider.setValue(30);
+        fontSizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                fontSizeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel6.add(fontSizeSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(jPanel6, gridBagConstraints);
+
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("glyphs orientation"));
+        jPanel2.setLayout(new java.awt.GridBagLayout());
+
+        buttonGroup2.add(vertButton);
+        vertButton.setSelected(true);
+        vertButton.setText("vertical");
+        vertButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                vertButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(vertButton, gridBagConstraints);
+
+        buttonGroup2.add(horizButton);
+        horizButton.setText("horizontal");
+        horizButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                horizButtonActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(horizButton, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void zeroBaseButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_zeroBaseButtonActionPerformed
@@ -303,11 +447,6 @@ public class GUI extends javax.swing.JPanel
         parameters.set(ZERO_BASED, !minBasedButton.isSelected());
     }//GEN-LAST:event_minBasedButtonActionPerformed
 
-    private void logSampleBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_logSampleBoxActionPerformed
-    {//GEN-HEADEREND:event_logSampleBoxActionPerformed
-        parameters.set(WIDTH_BY_COUNT_LOG, logSampleBox.isSelected());
-    }//GEN-LAST:event_logSampleBoxActionPerformed
-
     private void componentComboBoxItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_componentComboBoxItemStateChanged
     {//GEN-HEADEREND:event_componentComboBoxItemStateChanged
         parameters.set(COMPONENT, componentComboBox.getSelectedIndex());
@@ -318,20 +457,73 @@ public class GUI extends javax.swing.JPanel
         parameters.set(COMPONENT, componentComboBox.getSelectedIndex());
     }//GEN-LAST:event_componentComboBoxActionPerformed
 
-    private void colorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_colorEditorStateChanged
-    {//GEN-HEADEREND:event_colorEditorStateChanged
-        parameters.set(BOX_COLOR, colorEditor.getColor());
-    }//GEN-LAST:event_colorEditorStateChanged
+    private void boxColorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_boxColorEditorStateChanged
+    {//GEN-HEADEREND:event_boxColorEditorStateChanged
+        parameters.set(BOX_COLOR, boxColorEditor.getColor());
+    }//GEN-LAST:event_boxColorEditorStateChanged
 
     private void vertButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_vertButtonActionPerformed
     {//GEN-HEADEREND:event_vertButtonActionPerformed
-        parameters.set(ORIENTATION, vertButton.isSelected());
+        parameters.set(ORIENTATION, vertButton.isSelected() ? Orientation.VERTICAL : Orientation.HORIZONTAL);
     }//GEN-LAST:event_vertButtonActionPerformed
 
     private void horizButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_horizButtonActionPerformed
     {//GEN-HEADEREND:event_horizButtonActionPerformed
-        parameters.set(ORIENTATION, vertButton.isSelected());
+        parameters.set(ORIENTATION, vertButton.isSelected() ? Orientation.VERTICAL : Orientation.HORIZONTAL);
     }//GEN-LAST:event_horizButtonActionPerformed
+
+    private void countInterpretationChanged()
+    {
+        if (constRadioButton.isSelected())
+            parameters.set(COUNT_INTERPRETATION, CountInterpretation.CONSTANT);
+        if (linRadioButton.isSelected())
+            parameters.set(COUNT_INTERPRETATION, CountInterpretation.LINEAR);
+        if (logRadioButton.isSelected())
+            parameters.set(COUNT_INTERPRETATION, CountInterpretation.LOGARITHMIC);
+    }
+
+    private void constRadioButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_constRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_constRadioButtonActionPerformed
+        countInterpretationChanged();// TODO add your handling code here:
+    }//GEN-LAST:event_constRadioButtonActionPerformed
+
+    private void linRadioButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_linRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_linRadioButtonActionPerformed
+        countInterpretationChanged();// TODO add your handling code here:
+    }//GEN-LAST:event_linRadioButtonActionPerformed
+
+    private void logRadioButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_logRadioButtonActionPerformed
+    {//GEN-HEADEREND:event_logRadioButtonActionPerformed
+       countInterpretationChanged(); // TODO add your handling code here:
+    }//GEN-LAST:event_logRadioButtonActionPerformed
+
+    private void fillColorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_fillColorEditorStateChanged
+    {//GEN-HEADEREND:event_fillColorEditorStateChanged
+        parameters.set(FILL_COLOR, fillColorEditor.getColor());
+    }//GEN-LAST:event_fillColorEditorStateChanged
+
+    private void jCheckBox1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jCheckBox1ActionPerformed
+    {//GEN-HEADEREND:event_jCheckBox1ActionPerformed
+        parameters.set(DRAW_VALS, jCheckBox1.isSelected());
+    }//GEN-LAST:event_jCheckBox1ActionPerformed
+
+    private void formatFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_formatFieldActionPerformed
+    {//GEN-HEADEREND:event_formatFieldActionPerformed
+        String oldF = parameters.get(FORMAT);
+        try {
+            String f = formatField.getText();
+            String t = String.format(f, 123.4);
+            parameters.set(FORMAT, f);
+        } catch (Exception e) {
+            formatField.setText(oldF);
+        }
+    }//GEN-LAST:event_formatFieldActionPerformed
+
+    private void fontSizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_fontSizeSliderStateChanged
+    {//GEN-HEADEREND:event_fontSizeSliderStateChanged
+        if (!fontSizeSlider.getValueIsAdjusting())
+            parameters.set(FONT_SIZE, fontSizeSlider.getValue() / (float)2000);
+    }//GEN-LAST:event_fontSizeSliderStateChanged
 
     /**
      * Set the value of parameters
@@ -357,19 +549,32 @@ public class GUI extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private org.visnow.vn.gui.widgets.ColorEditor boxColorEditor;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.ButtonGroup buttonGroup2;
-    private org.visnow.vn.gui.widgets.ColorEditor colorEditor;
+    private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.JComboBox<String> componentComboBox;
+    private javax.swing.JRadioButton constRadioButton;
     private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
+    private org.visnow.vn.gui.widgets.ColorEditor fillColorEditor;
     private javax.swing.Box.Filler filler1;
+    private javax.swing.JSlider fontSizeSlider;
+    private javax.swing.JTextField formatField;
     private javax.swing.JRadioButton horizButton;
     private org.visnow.vn.gui.widgets.ExtendedSlider horizontalScaleSlider;
     private javax.swing.JCheckBox jCheckBox1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JCheckBox logSampleBox;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
+    private javax.swing.JRadioButton linRadioButton;
+    private javax.swing.JRadioButton logRadioButton;
     private javax.swing.JRadioButton minBasedButton;
     private org.visnow.vn.gui.widgets.ExtendedSlider scaleSlider;
     private javax.swing.JRadioButton vertButton;

@@ -93,6 +93,7 @@
         <core package="org.visnow.vn.lib.basic.filters.AreaStatistics"/>
         <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
         <core package="org.visnow.vn.lib.basic.mappers.BoxPlot"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Histograms"/>
     </folder>
     <folder name="interpolation, smoothing and denoising" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_smoothing.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.Canny"/>
@@ -123,6 +124,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.TextGlyphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.TubeGlyphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.BoxPlot"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Histograms"/>
     </folder>
     <folder name="3D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_3d.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.mappers.Isosurface"/>

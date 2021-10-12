@@ -97,13 +97,6 @@ public class AreaStatistics extends OutFieldVisualizationModule
 
     private boolean fromGUI = false;
     LargeArray in = null;
-    private float   glMin = 0;
-    private float   histStep = 1;
-    private int     nBins = 100;
-    private float[] minV, maxV;
-    private float[] avg, stdDev;
-    private float[] med, q1, q3;
-    private long[]  hist;
 
 
     public AreaStatistics()

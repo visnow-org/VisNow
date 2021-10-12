@@ -43,10 +43,13 @@
 package org.visnow.vn.lib.utils.statistics;
 
 import java.awt.BasicStroke;
-import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
-import org.visnow.vn.geometries.parameters.FontParams;
+import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.lib.utils.statistics.BoxPlotShared.*;
+import static org.visnow.vn.lib.utils.statistics.BoxPlotShared.*;
+import static org.visnow.vn.lib.utils.statistics.BoxPlotShared.CountInterpretation.*;
 
 /**
  *
@@ -54,75 +57,188 @@ import org.visnow.vn.geometries.parameters.FontParams;
  */
 public class SingleBoxplot
 {
-    public final double[] data;
-    private final Color lineColor;
-    private final Color fillColor;
-    private final boolean drawVals;
-    private final FontParams fontParams;
+    private final Parameters params;
+    private final long count;
+    private final long maxCount;
+    private final double maxRange;
+    private final double[] data;
+    private CountInterpretation countInterpretation = CountInterpretation.LINEAR;
+    private final boolean legendBox;
 
     /**
+     * @param params
+     * @param count
+     * @param maxCount
      * @param data {min y value, low box y value, median y value, up box y value, max y value, box width}
-     * @param lineColor lines color
-     * @param fillColor rectangle fill color
-     * @param drawVals
-     * @param fontParams font for box description
      */
-    public SingleBoxplot(double[] data, Color lineColor, Color fillColor, boolean drawVals, FontParams fontParams)
+    public SingleBoxplot(Parameters params, long count, long maxCount, double maxRange, double[] data, boolean isLegendBox)
     {
-        this.data = data;
-        this.lineColor = lineColor;
-        this.fillColor = fillColor;
-        this.drawVals = drawVals;
-        this.fontParams = fontParams;
+        this.params =   params;
+        this.count =    count;
+        this.maxCount = maxCount;
+        this.maxRange = maxRange;
+        this.data =     data;
+        this.legendBox = isLegendBox;
     }
 
     /**
      *
      * @param gr graphics to draw the boxplot
+     * @param height height of the window
      * @param x  window x coordinate of the plot
      * @param y  window y coordinate of the plot
-     * @param valScale scale for data values
-     * @param countScale scale for sample counts
-     * @param vertical glyph orientation
      */
-    public void draw2D(Graphics2D gr, int x, int y, float valScale, float countScale, boolean vertical)
+    public void drawVertical(Graphics2D gr, int height,
+                                  int x, int y)
     {
+        try {
+
         int[] iData = new int[data.length];
+        double c = height * params.get(SCALE) / maxRange;
         for (int i = 0; i < iData.length; i++)
-            iData[i] = (int)(valScale * data[i]);
+            iData[i] = -(int)(c * data[i]);
+        int boxWidth = 10;
+        float lineWidth = height * params.get(LINE_WIDTH) / 1000.f;
 
-        iData[5] = (int)(countScale * data[5]);
-
+        switch (params.get(COUNT_INTERPRETATION)) {
+            case LINEAR:
+                boxWidth = (int)((height * params.get(HSCALE) * count) / maxCount);
+                break;
+            case LOGARITHMIC:
+                boxWidth = (int)(height * params.get(HSCALE) * Math.log10(count));
+                break;
+            case CONSTANT:
+                boxWidth = (int)(4 * height * params.get(HSCALE));
+                break;
+        }
         AffineTransform saveAT = gr.getTransform();
         gr.translate(x, y);
-        if (vertical)
-            gr.scale(1, -1);
-        else
-            gr.rotate(-Math.PI / 2);
-        if (fillColor != null) {
-            gr.setColor(fillColor);
-            gr.fillRect(-iData[5] / 4, iData[1],
-                    iData[5] / 2 + 1, iData[3] - iData[1]);
-        }
-        gr.setColor(lineColor);
-        gr.setStroke(new BasicStroke(.5f));
-        gr.drawLine(0, 0, 0, iData[0]);
-        gr.drawRect((int)(-iData[5] / 4. - .5), iData[1],
-                (int)( iData[5] / 2. + 1),  iData[3] - iData[1]);
-        gr.setStroke(new BasicStroke(1));
-        gr.drawLine(-(int)(.6 * iData[5]), iData[2],
-                (int)(.6 * iData[5]), iData[2]);
-        gr.drawLine(-(int)(.2 * iData[5]), iData[0],
-                (int)(.2 * iData[5]), iData[0]);
-        gr.drawLine(0, iData[0],
-                0, iData[1]);
-        gr.drawLine(0, iData[3],
-                0, iData[4]);
-        gr.drawLine(-(int)(.2 * iData[5]), iData[4],
-                (int)(.2 * iData[5]), iData[4]);
-        if (drawVals) {
 
+        gr.setColor(params.get(BOX_COLOR));
+        gr.setStroke(new BasicStroke(.5f * lineWidth));
+        gr.drawLine(0, 0, iData[0], 0);
+        gr.setStroke(new BasicStroke(1));
+        gr.drawLine(0, iData[0], 0, iData[4]);
+
+        gr.setColor(params.get(FILL_COLOR));
+        gr.fillRect((int)(-boxWidth / 4. - 1),     iData[3],
+                    (int)( boxWidth / 2. + 2), iData[1] - iData[3]);
+        gr.setColor(params.get(BOX_COLOR));
+        gr.drawRect((int)(-boxWidth / 4. - 1), iData[3],
+                    (int)( boxWidth / 2. + 2),  iData[1] - iData[3]);
+        gr.setStroke(new BasicStroke(lineWidth));
+        gr.drawLine(-(int)(.6 * boxWidth), iData[2],
+                (int)(.6 * boxWidth), iData[2]);
+        gr.drawLine(-(int)(.2 * boxWidth), iData[0],
+                (int)(.2 * boxWidth), iData[0]);
+        gr.drawLine(-(int)(.2 * boxWidth), iData[4],
+                (int)(.2 * boxWidth), iData[4]);
+
+        if (iData[0] <= 0 && iData[4] >= 0 || params.get(ZERO_BASED))
+            gr.drawArc(-3, -3, 6, 6, 0, 360);
+        if (params.get(DRAW_VALS) || legendBox) {
+            int fontSize = (int)(height * params.get(FONT_SIZE));
+            String format = params.get(FORMAT);
+            Font font = new Font("Dialog", 0, fontSize);
+            gr.setFont(font);
+            gr.drawString(String.format(format, data[0]), (int)(.6 * boxWidth) + 2, iData[0]);
+            if (iData[0] != iData[1])
+                gr.drawString(String.format(format, data[1]), (int)(.6 * boxWidth) + 2, iData[1]);
+            gr.drawString(String.format(format, data[2]), (int)(.6 * boxWidth) + 2, iData[2]);
+            gr.drawString(String.format(format, data[3]), (int)(.6 * boxWidth) + 2, iData[3]);
+            if (iData[3] != iData[4])
+                gr.drawString(String.format(format, data[4]), (int)(.6 * boxWidth) + 2, iData[4]);
+            gr.drawString(String.format("%6d", count), -20, iData[0] + (int)(1.2 * fontSize));
         }
-            gr.setTransform(saveAT);
+        gr.setTransform(saveAT);
+
+        } catch (Exception e) {
+            System.out.println(params.get(FORMAT));
+            e.printStackTrace();
+        }
+    }
+    /**
+     *
+     * @param gr graphics to draw the boxplot
+     * @param height height of the window
+     * @param x  window x coordinate of the plot
+     * @param y  window y coordinate of the plot
+     */
+    public void drawHorizontal(Graphics2D gr, int height,
+                                  int x, int y)
+    {
+        int[] iData = new int[data.length];
+        double c = height * params.get(SCALE) / maxRange;
+        for (int i = 0; i < iData.length; i++)
+            iData[i] = (int)(c * data[i]);
+        int boxWidth = 10;
+        float lineWidth = height * params.get(LINE_WIDTH) / 1000.f;
+
+        switch (params.get(COUNT_INTERPRETATION)) {
+            case LINEAR:
+                boxWidth = (int)((height * params.get(HSCALE) * count) / maxCount);
+                break;
+            case LOGARITHMIC:
+                boxWidth = (int)(height * params.get(HSCALE) * Math.log10(count));
+                break;
+            case CONSTANT:
+                boxWidth = (int)(4 * height * params.get(HSCALE));
+                break;
+        }
+        AffineTransform saveAT = gr.getTransform();
+        gr.translate(x, y);
+        gr.setColor(params.get(BOX_COLOR));
+        gr.setStroke(new BasicStroke(.5f * lineWidth));
+        gr.drawLine(0, 0, iData[0], 0);
+        gr.setStroke(new BasicStroke(1));
+        gr.drawLine(iData[0], 0, iData[4], 0);
+
+        gr.setColor(params.get(FILL_COLOR));
+        gr.fillRect(iData[1], (int)(-boxWidth / 4. - 1),
+                    iData[3] - iData[1], (int)( boxWidth / 2. + 2));
+        gr.setColor(params.get(BOX_COLOR));
+        gr.drawRect(iData[1], (int)(-boxWidth / 4. - 1),
+                    iData[3] - iData[1], (int)( boxWidth / 2. + 2));
+        gr.setStroke(new BasicStroke(lineWidth));
+        gr.drawLine(iData[2], -(int)(.6 * boxWidth),
+                    iData[2],  (int)(.6 * boxWidth));
+        gr.drawLine(iData[0], -(int)(.2 * boxWidth),
+                    iData[0],  (int)(.2 * boxWidth));
+        gr.drawLine(iData[4], -(int)(.2 * boxWidth),
+                    iData[4],  (int)(.2 * boxWidth));
+
+        if (iData[0] <= 0 && iData[4] >= 0 || params.get(ZERO_BASED))
+            gr.drawArc(-3, -3, 6, 6, 0, 360);
+
+        if (params.get(DRAW_VALS) || legendBox) {
+            int fontSize = height / 100;
+            int shift = (int)(1.2 * fontSize);
+            Font font = new Font("Dialog", 0, fontSize);
+            gr.setFont(font);
+            gr.drawString(String.format("%4.1f", data[0]), iData[0] - 2 * fontSize , -(int)(.4 * boxWidth) - 2);
+            if (iData[0] != iData[1])
+                gr.drawString(String.format("%4.1f", data[1]), iData[1] - 2 * fontSize , (int)(.4 * boxWidth) + shift);
+            gr.drawString(String.format("%4.1f", data[2]), iData[2] - 2 * fontSize , -(int)(.6 * boxWidth) - 2);
+            gr.drawString(String.format("%4.1f", data[4]), iData[4] - 2 * fontSize , -(int)(.4 * boxWidth) - 2);
+            if (iData[3] != iData[4])
+                gr.drawString(String.format("%4.1f", data[3]), iData[3] - 2 * fontSize ,  (int)(.4 * boxWidth + shift));
+            gr.drawString(String.format("%6d", count), -5 * fontSize, 0);
+        }
+        gr.setTransform(saveAT);
+    }
+    /**
+     *
+     * @param gr graphics to draw the boxplot
+     * @param height height of the window
+     * @param x  window x coordinate of the plot
+     * @param y  window y coordinate of the plot
+     */
+    public void draw2D(Graphics2D gr, int height,
+                                  int x, int y)
+    {
+        if (params.get(ORIENTATION) == Orientation.VERTICAL)
+            drawVertical(gr, height, x, y);
+        else
+            drawHorizontal(gr, height, x, y);
     }
 }
