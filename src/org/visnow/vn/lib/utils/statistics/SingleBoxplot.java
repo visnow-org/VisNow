@@ -81,6 +81,10 @@ public class SingleBoxplot
         this.legendBox = isLegendBox;
     }
 
+    public void setCountInterpretation(CountInterpretation countInterpretation)
+    {
+        this.countInterpretation = countInterpretation;
+    }
     /**
      *
      * @param gr graphics to draw the boxplot

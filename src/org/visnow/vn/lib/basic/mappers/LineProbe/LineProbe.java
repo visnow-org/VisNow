@@ -46,11 +46,11 @@ import org.jogamp.java3d.J3DGraphics2D;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.visnow.jscic.CellSet;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.utils.CellSetGeometryUtilities;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -424,9 +424,9 @@ public class LineProbe extends OutFieldVisualizationModule
                 if (indexProbe != null)
                     indexProbe.clearChangeListeners();
                 indexProbe = null;
-                if (inField instanceof IrregularField) {
-                    CellSetGeometryUtilities.addGeometryDataToCellSets(((IrregularField) inField).getCellSets(), inField.getCoords(0));
-                }
+                if (inField instanceof IrregularField)
+                    for (CellSet cs : ((IrregularField)inField).getCellSets())
+                        cs.addGeometryData(inField.getCoords(0), true);
                 validateParamsAndSetSmart(true);
                 dataMappingParams.setInData(newField, (DataContainer) null);
                 if (inField instanceof RegularField) {

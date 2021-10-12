@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.PointProbe;
 
 import java.util.ArrayList;
@@ -46,10 +46,10 @@ import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.jogamp.java3d.J3DGraphics2D;
+import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.utils.CellSetGeometryUtilities;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -89,38 +89,38 @@ import org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay;
 public class PointProbe extends OutFieldVisualizationModule
 {
 
-    
+
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    
+
     protected Field inField = null;
-    
+
     protected IrregularField probeField = null;
-    
+
     protected GUI computeUI = null;
-    
+
     protected boolean newGraphedFieldSet = false;
 
     protected Probe currentProbe = null;
     protected GeometricPointProbe geometricProbe;
     protected IndexPointProbe indexProbe;
-    
+
     protected OpenBranchGroup indexProbeGlyph;
     protected IndexSliceParams indexProbeParams;
-    
+
     protected OpenBranchGroup currentProbeGlyph;
-    
+
     protected int windowWidth  = 500;
     protected int windowHeight = 500;
     protected boolean fromParams = false;
     protected boolean probeReady = false;
     protected int maxProbesOnMargin = 6;
-    
+
     protected MultiLabels labels = new MultiLabels();
     protected GraphParams graphParams = labels.getGraphParams();
     protected PointValuesDisplay pickedLabel;
-    
-    
+
+
     Geometry2D labelsGeometry = new Geometry2D()
         {
             @Override
@@ -129,8 +129,8 @@ public class PointProbe extends OutFieldVisualizationModule
                 labels.draw2D(vGraphics, ltw, w, h);
             }
         };
-    
-    
+
+
     protected ResizeListener resizeListener = new ResizeListener() {
         @Override
         public void resized(ResizeEvent e)
@@ -138,13 +138,13 @@ public class PointProbe extends OutFieldVisualizationModule
             updateAddCapability();
         }
     };
-    
+
     PickListener graphPickingListener = new PickListener()
     {
         @Override
         public void pickChanged(PickEvent e)
         {
-            for (ProbeDisplay display : labels.getDisplays()) 
+            for (ProbeDisplay display : labels.getDisplays())
                 display.setSelected(false);
             PointValuesDisplay pickedLabel = labels.pickedDisplay(e.getEvt().getX(), e.getEvt().getY());
             if (pickedLabel != null) {
@@ -154,10 +154,10 @@ public class PointProbe extends OutFieldVisualizationModule
             }
         }
     };
-    
+
     private boolean canAddProbe = parameters.get(LABEL_POSITION) == AT_POINT ||
                                   labels.getDisplays().size() < maxProbesOnMargin;
-    
+
     ChangeListener probeListener = new ChangeListener()
     {
         @Override
@@ -169,24 +169,24 @@ public class PointProbe extends OutFieldVisualizationModule
             updateAddCapability();
         }
     };
-    
+
     private final void updateAddCapability()
     {
         Position probesPosition = parameters.get(LABEL_POSITION);
 //        int nGraphs = labels.getDisplays().size();
 //        int[] maxGraphs = labels.maxGraphCount();
-//        canAddProbe = 
+//        canAddProbe =
 //            (probesPosition != TOP && probesPosition != BOTTOM || nGraphs < maxGraphs[0]) &&
 //            (probesPosition != LEFT && probesPosition != RIGHT || nGraphs < maxGraphs[1]);
 //        computeUI.enableAddGraph(probeReady && canAddProbe);
     }
-    
+
     public PointProbe()
     {
         backGroundColorListener = new ColorListener()
         {
             @Override
-            public void colorChoosen(ColorEvent e) 
+            public void colorChoosen(ColorEvent e)
             {
                 if (graphParams.isAutoBgr())
                     graphParams.setUserBgrColor(e.getSelectedColor());
@@ -205,7 +205,7 @@ public class PointProbe extends OutFieldVisualizationModule
                     probeField = currentProbe.getSliceField();
                     if (probeField == null)
                         return;
-                    for (ProbeDisplay display : labels.getDisplays()) 
+                    for (ProbeDisplay display : labels.getDisplays())
                         display.setSelected(false);
                     labels.addDisplay(probeField, currentProbe.getPlaneCenter());
                     pickedLabel = (PointValuesDisplay)labels.getDisplays().get(labels.getDisplays().size() - 1);
@@ -228,7 +228,7 @@ public class PointProbe extends OutFieldVisualizationModule
                     updateAddCapability();
                     pickedLabel = null;
                     startAction();
-                    break;   
+                    break;
                 case LABEL_POSITION_STRING:
                 case INIT_MARGIN_STRING:
                 case FONT_SIZE_STRING:
@@ -242,9 +242,9 @@ public class PointProbe extends OutFieldVisualizationModule
                     refreshDisplay();
                     break;
                 case PROBE_TYPE_STRING:
-                    if (geometricProbe != null && parameters.get(PROBE_TYPE) == GEOMETRIC) 
+                    if (geometricProbe != null && parameters.get(PROBE_TYPE) == GEOMETRIC)
                         currentProbe = geometricProbe;
-                    else 
+                    else
                         currentProbe = indexProbe;
                     currentProbeGlyph = currentProbe.getGlyphGeometry();
                     doOutput();
@@ -254,8 +254,8 @@ public class PointProbe extends OutFieldVisualizationModule
                 computeUI.enableRemoveGraph(pickedLabel != null);
             }
         });
-        
-        
+
+
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -268,9 +268,9 @@ public class PointProbe extends OutFieldVisualizationModule
                 setPanel(ui);
             }
         });
-        
+
         outObj.addPickListener(graphPickingListener);
-    }   
+    }
 
     @Override
     protected Parameter[] createDefaultParameters()
@@ -305,13 +305,13 @@ public class PointProbe extends OutFieldVisualizationModule
     {
         computeUI.updateGUI(clonedParameterProxy, resetFully, setRunButtonPending);
     }
-    
+
     protected void refreshDisplay()
     {
         if (outObj.getRenderingWindow() != null)
             outObj.getRenderingWindow().refresh();
     }
-    
+
     protected void doOutput()
     {
         if (labels.getDisplays().isEmpty())
@@ -320,13 +320,13 @@ public class PointProbe extends OutFieldVisualizationModule
             ArrayList<ProbeDisplay> shownGraphs = labels.getDisplays();
             IrregularField outIrregularField  = null;
             for (int i = 0; i < shownGraphs.size(); i++)
-                outIrregularField = MergeIrregularField.merge(outIrregularField, 
+                outIrregularField = MergeIrregularField.merge(outIrregularField,
                                                       shownGraphs.get(i).getField(), i, false, true);
             outIrregularField.updatePreferredExtents();
             outField = outIrregularField;
             setOutputValue("accumulatedOutField", new VNIrregularField((IrregularField)outField));
         }
-        
+
         prepareOutputGeometry();
         presentationParams.getRenderingParams().setDisplayMode(RenderingParams.NODES);
         show();
@@ -338,7 +338,7 @@ public class PointProbe extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        if (fromParams) 
+        if (fromParams)
             fromParams = false;
         else {
             if (getInputFirstValue("inField") == null) {
@@ -364,11 +364,11 @@ public class PointProbe extends OutFieldVisualizationModule
                 if (indexProbe != null)
                     indexProbe.clearChangeListeners();
                 indexProbe = null;
-                if (inField instanceof IrregularField) {
-                    CellSetGeometryUtilities.addGeometryDataToCellSets(((IrregularField) inField).getCellSets(), inField.getCoords(0));
-                }
+                if (inField instanceof IrregularField)
+                    for (CellSet cs : ((IrregularField)inField).getCellSets())
+                        cs.addGeometryData(inField.getCoords(0), true);
                 validateParamsAndSetSmart(true);
-                
+
                 if (inField instanceof RegularField) {
                     indexProbe = new IndexPointProbe();
                     indexProbe.setInData(inField, dataMappingParams);

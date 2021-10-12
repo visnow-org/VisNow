@@ -567,7 +567,10 @@ public class BasicLineProbe extends Probe
         if (trueNSpace == 3)
             rhsU = orthoU[0] * center[0] + orthoU[1] * center[1] + orthoU[2] * center[2];
         rhsV = orthoV[0] * center[0] + orthoV[1] * center[1] + orthoV[2] * center[2];
-        CellSetGeometryUtilities.addGeometryDataToCellSets(irregularInField.getCellSets(), irregularInField.getCurrentCoords());
+        for (CellSet cs : irregularInField.getCellSets())
+            for (CellArray ca : cs.getCellArrays())
+                if (ca != null && ca.getCellRadii() == null)
+                    cs.addGeometryData(irregularInField.getCurrentCoords(), true);
         FieldLineProbe probe = new FieldLineProbe(irregularInField, center, direction);
 
         for (int nSet = 0; nSet < irregularInField.getNCellSets(); nSet++) {
