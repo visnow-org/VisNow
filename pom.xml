@@ -192,6 +192,9 @@
                         <manifest>
                             <addClasspath>true</addClasspath>
                             <classpathPrefix>libs/</classpathPrefix>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+                            <mainClass>org.visnow.vn.system.main.VisNow</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
@@ -212,18 +215,29 @@
                 </executions>
             </plugin>
             <plugin>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/libs</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.0.0</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>java</goal>
-                        </goals>
-                    </execution>
-                </executions>
                 <configuration>
-                    <mainClass>org.visnow.vn.system.main.VisNow</mainClass>
+                    <executable>java</executable>
+                    <arguments>
+                        <argument>-jar</argument>
+                        <argument>${project.build.directory}/${project.name}-${project.version}.jar</argument>
+                    </arguments>
                 </configuration>
             </plugin>
             <!--
@@ -423,14 +437,14 @@
             <artifactId>j3d-loaders</artifactId>
             <version>3.0.1</version>
             <exclusions>
-              <exclusion> 
-                <groupId>org.j3d</groupId>
-                <artifactId>j3d-core</artifactId>
-              </exclusion>
-              <exclusion> 
-                <groupId>org.j3d</groupId>
-                <artifactId>j3d-terrain</artifactId>
-              </exclusion>
+                <exclusion> 
+                    <groupId>org.j3d</groupId>
+                    <artifactId>j3d-core</artifactId>
+                </exclusion>
+                <exclusion> 
+                    <groupId>org.j3d</groupId>
+                    <artifactId>j3d-terrain</artifactId>
+                </exclusion>
             </exclusions>             
         </dependency>
         <dependency>
@@ -506,24 +520,24 @@
             <version>1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
-          <groupId>com.github.wendykierp</groupId>
-          <artifactId>JTransforms</artifactId>
-          <version>3.2-SNAPSHOT</version>
+            <groupId>com.github.wendykierp</groupId>
+            <artifactId>JTransforms</artifactId>
+            <version>3.2-SNAPSHOT</version>
         </dependency>
         <dependency>
-          <groupId>com.pixelmed</groupId>
-          <artifactId>pixelmed</artifactId>
-          <version>20201205</version>
+            <groupId>com.pixelmed</groupId>
+            <artifactId>pixelmed</artifactId>
+            <version>20201205</version>
         </dependency>
         <dependency>
-          <groupId>org.vtk</groupId>
-          <artifactId>VTK</artifactId>
-          <version>8.1</version>
+            <groupId>org.vtk</groupId>
+            <artifactId>VTK</artifactId>
+            <version>8.1</version>
         </dependency>
         <dependency>
-          <groupId>com.geomagic.openhaptics</groupId>
-          <artifactId>JOpenHaptics</artifactId>
-          <version>1.0</version>
+            <groupId>com.geomagic.openhaptics</groupId>
+            <artifactId>JOpenHaptics</artifactId>
+            <version>1.0</version>
         </dependency>
         <dependency>
             <groupId>org.jogamp.gluegen</groupId>
@@ -536,25 +550,25 @@
             <version>2.3.2</version>
         </dependency>        
         <dependency>
-          <groupId>org.jogamp.java3d</groupId>
-          <artifactId>j3dcore</artifactId>
-          <version>1.7.1.1</version>
+            <groupId>org.jogamp.java3d</groupId>
+            <artifactId>j3dcore</artifactId>
+            <version>1.7.1.1</version>
         </dependency>
         <dependency>
-          <groupId>org.jogamp.java3d</groupId>
-          <artifactId>j3dutils</artifactId>
-          <version>1.7.1</version>
+            <groupId>org.jogamp.java3d</groupId>
+            <artifactId>j3dutils</artifactId>
+            <version>1.7.1</version>
         </dependency>
         <dependency>
-          <groupId>org.jogamp.java3d</groupId>
-          <artifactId>vecmath</artifactId>
-          <version>1.7.1</version>
+            <groupId>org.jogamp.java3d</groupId>
+            <artifactId>vecmath</artifactId>
+            <version>1.7.1</version>
         </dependency>                  
         <!--laszip4j is available in maven central, but we have local modifications -->
         <dependency>
-          <groupId>com.github.mreutegg</groupId>
-          <artifactId>laszip4j</artifactId>
-          <version>0.8-SNAPTHOT</version>
+            <groupId>com.github.mreutegg</groupId>
+            <artifactId>laszip4j</artifactId>
+            <version>0.8-SNAPTHOT</version>
         </dependency>
     </dependencies>
     
@@ -568,7 +582,7 @@
             <url>http://maven.scijava.org/content/repositories/public/</url>
         </repository>
     </repositories>
-<!--
+    <!--
     <distributionManagement>
         <snapshotRepository>
             <id>ossrh</id>
