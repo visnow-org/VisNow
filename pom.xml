@@ -194,6 +194,7 @@
                             <classpathPrefix>libs/</classpathPrefix>
                             <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
                             <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+                            <useUniqueVersions>false</useUniqueVersions>
                             <mainClass>org.visnow.vn.system.main.VisNow</mainClass>
                         </manifest>
                     </archive>
@@ -292,6 +293,11 @@
     </scm>
 
     <dependencies>
+        <dependency>
+            <groupId>log4j</groupId>
+            <artifactId>log4j</artifactId>
+            <version>1.2.17</version>
+        </dependency>        
         <dependency>
             <groupId>com.sun.woodstock.dependlibs</groupId>
             <artifactId>jh</artifactId>
@@ -479,11 +485,6 @@
             <version>1.4.18</version>
         </dependency>
         <dependency>
-            <groupId>log4j</groupId>
-            <artifactId>log4j</artifactId>
-            <version>1.2.17</version>
-        </dependency>
-        <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
             <version>2.11.0</version>
@@ -503,16 +504,6 @@
             <artifactId>junit</artifactId>
             <version>4.12</version>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.visnow</groupId>
-            <artifactId>JLargeArrays</artifactId>
-            <version>1.7-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.visnow</groupId>
-            <artifactId>JSciC</artifactId>
-            <version>1.1-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.visnow</groupId>
@@ -540,30 +531,10 @@
             <version>1.0</version>
         </dependency>
         <dependency>
-            <groupId>org.jogamp.gluegen</groupId>
-            <artifactId>gluegen-rt</artifactId>
-            <version>2.3.2</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jogamp.jogl</groupId>
-            <artifactId>jogl-all</artifactId>
-            <version>2.3.2</version>
-        </dependency>        
-        <dependency>
-            <groupId>org.jogamp.java3d</groupId>
-            <artifactId>j3dcore</artifactId>
-            <version>1.7.1.1</version>
-        </dependency>
-        <dependency>
             <groupId>org.jogamp.java3d</groupId>
             <artifactId>j3dutils</artifactId>
             <version>1.7.1</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jogamp.java3d</groupId>
-            <artifactId>vecmath</artifactId>
-            <version>1.7.1</version>
-        </dependency>                  
+        </dependency>             
         <!--laszip4j is available in maven central, but we have local modifications -->
         <dependency>
             <groupId>com.github.mreutegg</groupId>
