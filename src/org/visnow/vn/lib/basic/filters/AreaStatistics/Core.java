@@ -280,7 +280,9 @@ public class Core
                                         userData(new String[] {"global: " + stdDevG}));
         }
         if (operations[2])
-            outField.addComponent(DataArray.create(hist, nBins, name + "_histogram"));
+            outField.addComponent(DataArray.create(hist, nBins, name + "_histogram").
+                                        userData(new String[] {"min: " + component.getPhysMinValue(),
+                                                               "max: " + component.getPhysMaxValue()}));
 
         if (operations[1]) {
             long[] lhist = new long[nBins + 1];

@@ -50,15 +50,18 @@ package org.visnow.vn.lib.utils.statistics;
 
 
 import java.awt.Graphics2D;
+import static java.lang.Math.exp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import org.jogamp.java3d.*;
+import org.visnow.jlargearrays.DoubleLargeArray;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LargeArrayType;
 import org.visnow.jlargearrays.LargeArrayUtils;
-import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.utils.VectorMath;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
@@ -91,11 +94,15 @@ public class HistogramsObject extends DataMappedGeometryObject
     protected double[] data;
     protected int histoLength = 1;
     protected boolean stats = false;
-    protected double[] legendPlotData;
+    protected long[] legendPlotData;
 
-    protected double maxGlyphVal = -Double.MAX_VALUE;
+    protected double minVal = 0, maxVal = 1;
+    protected long maxGlyphVal = 0;
+    protected long maxCount = 0;
+    protected long sumCount = 0;
     protected float scale;
     protected float hscale;
+    protected DoubleLargeArray smoothedData;
 
 
     public HistogramsObject()
@@ -128,9 +135,8 @@ public class HistogramsObject extends DataMappedGeometryObject
             histograms.get(sorted[i]).draw2D(gr, height, (int)icrds[0], (int)icrds[1]);
         }
 
-//
-//        legendPlot.draw2D((Graphics2D)vGraphics, height,
-//                                      50, height - 200);
+        legendPlot.draw2D((Graphics2D)vGraphics, height,
+                                      50, height - 200);
     }
 
     private void updateCoords()
@@ -190,20 +196,29 @@ public class HistogramsObject extends DataMappedGeometryObject
             return;
 
         maxGlyphVal = 0;
+
+        maxCount = 0;
         for (int i = 0; i < glyphIn.length; i++) {
             int iGlyph = glyphIn[i];
-            for (int j = 0; j < histoLength; j++)
-                if (histogramsData.getDouble(iGlyph * histoLength + j) > maxGlyphVal)
-                    maxGlyphVal = histogramsData.getDouble(iGlyph * histoLength + j);
+            long count = 0;
+            for (int j = 0; j < histoLength; j++) {
+                long v = histogramsData.getLong(iGlyph * histoLength + j);
+                if (v > maxGlyphVal)
+                    maxGlyphVal = v;
+                count += v;
+            }
+            if (count > maxCount)
+                maxCount = count;
         }
         for (int i = 0; i < glyphIn.length; i++) {
             int iGlyph = glyphIn[i];
             long[] data = new long[histoLength] ;
             for (int j = 0; j < histoLength; j++)
-                data[j] = histogramsData.getLong(iGlyph * histoLength + j);
-            histograms.add(new SingleHistogram(params, maxGlyphVal, data, false));
+                data[j] = smoothedData.getLong(iGlyph * histoLength + j);
+            histograms.add(new SingleHistogram(params, minVal, maxVal, maxGlyphVal, maxCount, data, false));
         }
-//
+//Parameters params, double min, double max, long maxBin, long count, long[] data, boolean legendBox
+        legendPlot = new SingleHistogram(params, minVal, maxVal, sumCount, sumCount, legendPlotData, true);
         geometryObj.getCurrentViewer().refresh();
     }
 
@@ -216,11 +231,73 @@ public class HistogramsObject extends DataMappedGeometryObject
         histogramsArray = inField.getComponent(params.get(COMPONENT));
         histoLength = histogramsArray.getVectorLength();
         histogramsData = histogramsArray.getRawArray();
-        legendPlotData = new double[histoLength];
+        String[] uData = histogramsArray.getUserData();
+        if (uData.length >= 2)
+            try {
+                for (String s : uData) {
+                    String[] tokens = s.split(":");
+                    if (tokens.length >= 2 && tokens[0].trim().toLowerCase().contains("min"))
+                        minVal = Double.parseDouble(tokens[1].trim());
+                    if (tokens.length >= 2 && tokens[0].trim().toLowerCase().contains("max"))
+                        maxVal = Double.parseDouble(tokens[1].trim());
+                }
+            } catch (NumberFormatException e) {
+                minVal = 0;
+                maxVal = 1;
+            }
+        if (params.get(SMOOTH_WIDTH) > 0) {
+            int r = (int)(2 * params.get(SMOOTH_WIDTH) * histoLength);
+            smoothedData = new DoubleLargeArray(histogramsData.length());
+            double[] kernel = new double[2 * r + 1];
+            float sigma = 2.0f / (r * r);
+            for (int i = 0; i <= r; i++)
+                kernel[r + i] = kernel[r - i] = exp(-i * i * sigma);
+            VectorMath.vectorMultiplyScalar(kernel, 1.0f / VectorMath.vectorElementsSum(kernel), false);
+            double[] kerDist = VectorMath.vectorCumulativeSum(kernel, false);
+            for (int iNode = 0; iNode < inField.getNNodes(); iNode++) {
+                double[] inSlice =  new double[histoLength];
+                for (int i = 0; i < histoLength; i++)
+                    inSlice[i] = histogramsData.getDouble(histoLength * iNode + i);
+                double[] outSlice = new double[histoLength];
+                for (int i = 0; i < histoLength; i++) {
+                    float s = 0;
+                    int rLow = Math.min(i, r);
+                    int rUp =  Math.min(histoLength - 1 - i, r);
+                    int kernelPosition = r - rLow;
+                    for (int j = i - rLow; j <= i + rUp; j++)
+                        s += inSlice[j] * kernel[kernelPosition++];
+                    if (rLow == r)
+                        outSlice[i] = s / (kerDist[r + rUp]);
+                    else
+                        outSlice[i] = s / (kerDist[r + rUp] - kerDist[r - rLow - 1]);
+                }
+                LargeArrayUtils.arraycopy(outSlice, 0, smoothedData, histoLength * iNode, histoLength);
+            }
+        }
+        else if (params.get(COUNT_INTERPRETATION) == CountInterpretation.CUMULATIVE) {
+            maxCount = 0;
+            for (int iNode = 0; iNode < inField.getNNodes(); iNode++) {
+                double d = histogramsData.getDouble(histoLength * iNode);
+                smoothedData.setDouble(histoLength * iNode, d);
+                for (int i = 1; i < histoLength; i++) {
+                    d += histogramsData.getDouble(histoLength * iNode + i);
+                    smoothedData.setDouble(histoLength * iNode + i, d);
+                }
+                if (d > maxCount)
+                    maxCount = (long)d;
+            }
+        }
+        else
+            smoothedData = (DoubleLargeArray)LargeArrayUtils.convert(histogramsArray.getRawArray(), LargeArrayType.DOUBLE);
+        legendPlotData = new long[histoLength];
         Arrays.fill(legendPlotData, 0);
-        for (long i = 0; i < inField.getNNodes(); i++)
-            for (int j = 0; j < histoLength; j++)
-                legendPlotData[j] += histogramsData.getDouble(i * histoLength + j);
+        sumCount = 0;
+        for (int j = 0; j < histoLength; j++) {
+            for (long i = 0; i < inField.getNNodes(); i++)
+                legendPlotData[j] += smoothedData.getLong(i * histoLength + j);
+            if (legendPlotData[j] > sumCount)
+                sumCount = legendPlotData[j];
+        }
         prepareGlyphCount();
         if (nGlyphs < 1)
             return;

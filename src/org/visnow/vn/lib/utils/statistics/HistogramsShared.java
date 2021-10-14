@@ -54,10 +54,11 @@ import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 public class HistogramsShared
 {
     public enum Orientation {VERTICAL, HORIZONTAL};
-    public enum CountInterpretation {LINEAR, LOGARITHMIC};
+    public enum CountInterpretation {LINEAR, LOGARITHMIC, CUMULATIVE};
 
     public static final String COMPONENT_STRING =            "component";
     public static final String DOWNSIZE_STRING =             "downsize";
+    public static final String SMOOTH_WIDTH_STRING =         "smoothing width";
     public static final String SCALE_STRING =                "scale";
     public static final String HSCALE_STRING =               "horizontal scale";
     public static final String COUNT_INTERPRETATION_STRING = "count log";
@@ -73,8 +74,9 @@ public class HistogramsShared
     public static final String UPDATING_STRING =             "updating";
     public static final String META_COMPONENTS_STRING =      "components";
 
-    public static final ParameterName<String> COMPONENT =                        new ParameterName<>(COMPONENT_STRING);
+    public static final ParameterName<String> COMPONENT =                         new ParameterName<>(COMPONENT_STRING);
     public static final ParameterName<DownsizeParams> DOWNSIZE =                  new ParameterName<>(DOWNSIZE_STRING);
+    public static final ParameterName<Float> SMOOTH_WIDTH =                       new ParameterName<>(SMOOTH_WIDTH_STRING);
     public static final ParameterName<Float> SCALE =                              new ParameterName<>(SCALE_STRING);
     public static final ParameterName<Float> HSCALE =                             new ParameterName<>(HSCALE_STRING);
     public static final ParameterName<CountInterpretation> COUNT_INTERPRETATION = new ParameterName<>(COUNT_INTERPRETATION_STRING);
@@ -98,6 +100,7 @@ public class HistogramsShared
             new Parameter<>(COMPONENT, ""),
             new Parameter<>(DOWNSIZE, new DownsizeParams(1, 1000, true)),
             new Parameter<>(SCALE, .1f),
+            new Parameter<>(SMOOTH_WIDTH, 0f),
             new Parameter<>(HSCALE, .1f),
             new Parameter<>(COUNT_INTERPRETATION, CountInterpretation.LINEAR),
             new Parameter<>(ZERO_BASED, true),
