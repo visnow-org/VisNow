@@ -65,7 +65,16 @@ public class SingleHistogram
     private final long maxBin;
     private final long[] data;
     private final boolean legendBox;
-
+/**
+ *
+ * @param params    histogram parameters defined in HistogramsShared
+ * @param min       minimum of histogramed variable
+ * @param max       maximum of histogramed variable
+ * @param maxBin    maximum count in bins (top of the graph)
+ * @param count     count of all data (sum of bins)
+ * @param data      histogram data
+ * @param legendBox if true, min/max/global maxBin labels are always displayed
+ */
     public SingleHistogram(Parameters params, double min, double max, long maxBin, long count, long[] data, boolean legendBox)
     {
         this.params = params;
