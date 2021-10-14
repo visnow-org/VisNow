@@ -79,12 +79,12 @@
             </resource>
             <resource>
                 <directory>${project.basedir}/src/main/resources/splash</directory>
-                <targetPath>${project.build.directory}/classes/splash</targetPath>
+                <targetPath>${project.build.directory}/splash</targetPath>
                 <filtering>false</filtering>
             </resource>
             <resource>
                 <directory>${project.basedir}/config_templates</directory>
-                <targetPath>${project.build.directory}/classes/config_templates</targetPath>
+                <targetPath>${project.build.directory}/config_templates</targetPath>
                 <filtering>false</filtering>
             </resource>
             <resource>
@@ -228,7 +228,7 @@
                         </configuration>
                     </execution>
                 </executions>
-            </plugin>
+            </plugin>          
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>

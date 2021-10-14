@@ -221,8 +221,9 @@ public class VisNow {
         if (runningPath.endsWith("build/classes/")) { //RUNNING FROM NETBEANS
             runningPath = runningPath.substring(0, runningPath.length() - "build/classes/".length());
         } else { //RUNNING FROM JAR
-            if (runningPath.endsWith("VisNow.jar")) {
-                runningPath = runningPath.substring(0, runningPath.length() - "VisNow.jar".length());
+            if (runningPath.endsWith(".jar")) {
+                String jarFileName = runningPath.substring(runningPath.lastIndexOf(File.separator));
+                runningPath = runningPath.substring(0, runningPath.length() - jarFileName.length());
             } else {
                 LOGGER.error("Incorrect running path. Continue anyway");
             }
