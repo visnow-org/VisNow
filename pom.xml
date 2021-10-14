@@ -236,8 +236,7 @@
                 <configuration>
                     <executable>java</executable>
                     <arguments>
-                        <argument>-jar</argument>
-                        <argument>${project.build.directory}/${project.name}-${project.version}.jar</argument>
+                        <argument>-jar ${project.build.directory}/${project.name}-${project.version}.jar</argument>
                     </arguments>
                 </configuration>
             </plugin>
@@ -533,7 +532,7 @@
         <dependency>
             <groupId>org.jogamp.java3d</groupId>
             <artifactId>j3dutils</artifactId>
-            <version>1.7.1</version>
+            <version>1.7.1.1</version>
         </dependency>             
         <!--laszip4j is available in maven central, but we have local modifications -->
         <dependency>
