@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
-
 package org.visnow.vn.lib.basic.mappers.LineProbe;
 
 import java.util.ArrayList;
@@ -47,18 +46,17 @@ import org.jogamp.java3d.J3DGraphics2D;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.visnow.jscic.CellSet;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
+import org.visnow.jscic.utils.CellSetGeometryUtilities;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.ResizeEvent;
@@ -96,7 +94,6 @@ import org.visnow.vn.lib.utils.probeInterfaces.Probe;
 public class LineProbe extends OutFieldVisualizationModule
 {
 
-
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
 
@@ -122,24 +119,24 @@ public class LineProbe extends OutFieldVisualizationModule
     protected MultiGraphs graphs = new MultiGraphs();
     protected GraphParams graphParams = graphs.getGraphParams();
     protected GraphDisplay pickedGraph = null;
-    protected int windowWidth  = 500;
+    protected int windowWidth = 500;
     protected int windowHeight = 500;
     protected boolean fromParams = false;
     protected boolean probeReady = false;
     protected int maxProbesOnMargin = 6;
 
-
     Geometry2D graphsGeometry = new Geometry2D()
+    {
+        @Override
+        public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
         {
-            @Override
-            public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
-            {
 
-                graphs.draw2D(vGraphics, ltw, w, h);
-            }
-        };
+            graphs.draw2D(vGraphics, ltw, w, h);
+        }
+    };
 
-    protected MouseRestingListener toolTipListener = new MouseRestingListener() {
+    protected MouseRestingListener toolTipListener = new MouseRestingListener()
+    {
         @Override
         public void mouseResting(MouseRestingEvent e)
         {
@@ -173,14 +170,14 @@ public class LineProbe extends OutFieldVisualizationModule
             if (pickedGraph != null) {
                 pickedGraph.setSelected(true);
                 computeUI.enableRemoveGraph(true);
-                    refreshDisplay();
+                refreshDisplay();
                 computeUI.showGraphTitle(pickedGraph.getTitle());
             }
         }
     };
 
     private boolean canAddProbe = parameters.get(GRAPHS_POSITION) == AT_POINT ||
-                                  graphs.getDisplays().size() < maxProbesOnMargin;
+        graphs.getDisplays().size() < maxProbesOnMargin;
 
     ChangeListener probeListener = new ChangeListener()
     {
@@ -189,7 +186,7 @@ public class LineProbe extends OutFieldVisualizationModule
         {
             probeField = currentProbe.getSliceField();
             if (currentProbe instanceof IndexProbe1D)
-                regularProbeField = ((IndexProbe1D)currentProbe).getRegularSliceField();
+                regularProbeField = ((IndexProbe1D) currentProbe).getRegularSliceField();
             else
                 regularProbeField = null;
             probeReady = true;
@@ -203,9 +200,9 @@ public class LineProbe extends OutFieldVisualizationModule
         Position probesPosition = parameters.get(GRAPHS_POSITION);
         int nGraphs = graphs.getDisplays().size();
         int[] maxGraphs = graphs.maxGraphCount();
-        canAddProbe =
-            (probesPosition != TOP  && probesPosition != BOTTOM || nGraphs < maxGraphs[0]) &&
-            (probesPosition != LEFT && probesPosition != RIGHT  || nGraphs < maxGraphs[1]);
+        canAddProbe
+            = (probesPosition != TOP && probesPosition != BOTTOM || nGraphs < maxGraphs[0]) &&
+            (probesPosition != LEFT && probesPosition != RIGHT || nGraphs < maxGraphs[1]);
         computeUI.enableAddGraph(probeReady && canAddProbe);
     }
 
@@ -232,7 +229,7 @@ public class LineProbe extends OutFieldVisualizationModule
                     for (ProbeDisplay display : graphs.getDisplays())
                         display.setSelected(false);
                     graphs.addDisplay(probeField, currentProbe.getPlaneCenter());
-                    pickedGraph = (GraphDisplay)graphs.getDisplays().get(graphs.getDisplays().size() - 1);
+                    pickedGraph = (GraphDisplay) graphs.getDisplays().get(graphs.getDisplays().size() - 1);
                     pickedGraph.setSelected(true);
                     computeUI.enableRemoveGraph(true);
                     computeUI.enableAddGraph(probeReady && canAddProbe);
@@ -259,7 +256,7 @@ public class LineProbe extends OutFieldVisualizationModule
                     graphs.setProbesPosition(parameters.get(GRAPHS_POSITION));
                     graphs.setGap(parameters.get(GAP));
                     computeUI.enableAddGraph(probeReady && canAddProbe);
-                    graphs.setRelMargin(parameters.get(INIT_MARGIN) / (float)200);
+                    graphs.setRelMargin(parameters.get(INIT_MARGIN) / (float) 200);
                     refreshDisplay();
                     break;
                 case GRAPH_TITLE_STRING:
@@ -297,7 +294,7 @@ public class LineProbe extends OutFieldVisualizationModule
                     break;
             }
             if (inField != null && !graphs.isPacking() &&
-                    outObj.getRenderingWindow() != null)
+                outObj.getRenderingWindow() != null)
                 outObj.getRenderingWindow().refresh();
             computeUI.enableAddGraph(probeReady && canAddProbe);
         });
@@ -377,13 +374,13 @@ public class LineProbe extends OutFieldVisualizationModule
             setOutputValue("accumulatedOutField", null);
         else {
             ArrayList<ProbeDisplay> shownGraphs = graphs.getDisplays();
-            outIrregularField  = null;
+            outIrregularField = null;
             for (int i = 0; i < shownGraphs.size(); i++)
                 outIrregularField = MergeIrregularField.merge(outIrregularField,
-                                                      shownGraphs.get(i).getField(), i, false, true);
+                                                              shownGraphs.get(i).getField(), i, false, true);
             outIrregularField.updatePreferredExtents();
             outField = outIrregularField;
-            setOutputValue("accumulatedOutField", new VNIrregularField((IrregularField)outField));
+            setOutputValue("accumulatedOutField", new VNIrregularField((IrregularField) outField));
         }
 
         prepareOutputGeometry();
@@ -427,11 +424,11 @@ public class LineProbe extends OutFieldVisualizationModule
                 if (indexProbe != null)
                     indexProbe.clearChangeListeners();
                 indexProbe = null;
-                if (inField instanceof IrregularField)
-                    for (CellSet cs : ((IrregularField)inField).getCellSets())
-                        cs.addGeometryData(inField.getCoords(0));
+                if (inField instanceof IrregularField) {
+                    CellSetGeometryUtilities.addGeometryDataToCellSets(((IrregularField) inField).getCellSets(), inField.getCoords(0));
+                }
                 validateParamsAndSetSmart(true);
-                dataMappingParams.setInData(newField, (DataContainer)null);
+                dataMappingParams.setInData(newField, (DataContainer) null);
                 if (inField instanceof RegularField) {
                     indexProbe = new IndexProbe1D();
                     indexProbe.setInData(inField, dataMappingParams);
@@ -449,7 +446,7 @@ public class LineProbe extends OutFieldVisualizationModule
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
                 probeField = currentProbe.getSliceField();
                 computeUI.setProbePanels(geometricProbe != null ? geometricProbe.getGlyphGUI() : null,
-                                         indexProbe != null ?     indexProbe.getGlyphGUI() :     null);
+                                         indexProbe != null ? indexProbe.getGlyphGUI() : null);
 
                 outField = null;
                 graphs.clearDisplays();

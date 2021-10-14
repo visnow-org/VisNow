@@ -45,13 +45,13 @@ import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.jogamp.java3d.J3DGraphics2D;
-import org.visnow.jscic.CellSet;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
+import org.visnow.jscic.utils.CellSetGeometryUtilities;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -505,9 +505,9 @@ public class PlanarSlice extends OutFieldVisualizationModule
                     currentProbeGlyph.detach();
                 slicesDisplay.clearDisplays();
                 indexProbe = null;
-                if (inField instanceof IrregularField)
-                    for (CellSet cs : ((IrregularField)inField).getCellSets()) 
-                        cs.addGeometryData(inField.getCoords(0));
+                if (inField instanceof IrregularField) {
+                    CellSetGeometryUtilities.addGeometryDataToCellSets(((IrregularField) inField).getCellSets(), inField.getCoords(0));
+                }
                 currentProbe = geometricProbe = new BasicPlanarSlice(presentationParams);
                 geometricProbe.setInData(inField, dataMappingParams);
                 geometricProbeGlyph = geometricProbe.getGlyph();
