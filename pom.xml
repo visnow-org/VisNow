@@ -197,6 +197,9 @@
                             <useUniqueVersions>false</useUniqueVersions>
                             <mainClass>org.visnow.vn.system.main.VisNow</mainClass>
                         </manifest>
+                        <manifestEntries>
+                            <Built-Date>${maven.build.timestamp}</Built-Date>
+                        </manifestEntries>		
                     </archive>
                 </configuration>
                 <executions>
