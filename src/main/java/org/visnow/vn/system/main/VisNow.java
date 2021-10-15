@@ -218,8 +218,8 @@ public class VisNow {
 //            }
 //        }
 
-        if (runningPath.endsWith("build/classes/")) { //RUNNING FROM NETBEANS
-            runningPath = runningPath.substring(0, runningPath.length() - "build/classes/".length());
+        if (runningPath.endsWith("target/classes/")) { //RUNNING FROM NETBEANS
+            runningPath = runningPath.substring(0, runningPath.length() - "target/classes/".length());
         } else { //RUNNING FROM JAR
             if (runningPath.endsWith(".jar")) {
                 String jarFileName = runningPath.substring(runningPath.lastIndexOf(File.separator));
@@ -260,10 +260,10 @@ public class VisNow {
         }
 
         //String fileStr;
-        if (jarPath.endsWith("build/classes/")) { //RUNNING FROM NETBEANS
+        if (jarPath.endsWith("target/classes/")) { //RUNNING FROM NETBEANS
             devel = true;
-            jarPath = jarPath.substring(0, jarPath.length() - 14);
-            File dir = new File(jarPath + "dist/");
+            jarPath = jarPath.substring(0, jarPath.length() - "target/classes/".length());
+            File dir = new File(jarPath + "target/");
             File[] matches = dir.listFiles(new FilenameFilter()
             {
                 @Override
@@ -274,6 +274,7 @@ public class VisNow {
             });
             if (matches != null && matches.length > 0) {
                 try {
+                    //FIXME: why matches[0]? there can be several differently named JARs...
                     return matches[0].getCanonicalPath();
                 } catch (IOException ex) {
                     return null;

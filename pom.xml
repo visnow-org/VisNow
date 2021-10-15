@@ -200,7 +200,7 @@
                     </archive>
                 </configuration>
                 <executions>
-                    <execution>
+<!--                    <execution>
                         <phase>package</phase>
                         <goals>
                             <goal>jar</goal>
@@ -212,7 +212,7 @@
                                 <include>**/*</include>
                             </includes>
                         </configuration>
-                    </execution>
+                    </execution>-->
                 </executions>
             </plugin>
             <plugin>
@@ -228,18 +228,27 @@
                         </configuration>
                     </execution>
                 </executions>
-            </plugin>          
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.0.0</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                    </execution>
+                </executions>
                 <configuration>
                     <executable>java</executable>
                     <arguments>
-                        <argument>-jar ${project.build.directory}/${project.name}-${project.version}.jar</argument>
+                         <argument>-classpath</argument>
+                         <argument>${project.build.directory}/${project.name}-${project.version}.jar</argument>
+                         <argument>org.visnow.vn.system.main.VisNow</argument>
                     </arguments>
                 </configuration>
-            </plugin>
+            </plugin>            
             <!--
             <plugin>
                 <artifactId>maven-dependency-plugin</artifactId>
