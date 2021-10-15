@@ -34,9 +34,6 @@ test-build:
         - ls -la
         - mvn dependency:copy-dependencies -Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=./.m2/repository -DoutputDirectory=./deps 
         - mvn dependency:copy-dependencies -Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=./.m2/repository -DoutputDirectory=./deps -Dclassifier=sources
-        - mkdir -p ../JLargeArrays/target
-        - cp ./deps/JLargeArrays* ../JLargeArrays/target/
-        - ls ../JLargeArrays/target/        
         - mkdir -p ../JSciC/target
         - cp ./deps/JSciC* ../JSciC/target/
         - ls ../JSciC/target/
