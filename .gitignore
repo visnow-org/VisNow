@@ -6,3 +6,5 @@
 /src/main/resources/doc/vnautohelp/vnhelp_TOC.xml
 /src/main/resources/doc/vnautohelp/help/modules/
 /target/
+/.idea/
+/*.iml
