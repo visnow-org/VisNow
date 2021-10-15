@@ -170,9 +170,9 @@ public class AnisotropicWeightedAverageComputeWithCuda extends AbstractAnisotrop
             if (major == 3 && minor == 5)
                 LOGGER.info("Using kernel optimized for Kepler microarchitecture (SM 3.5).");
             if (VisNow.get().isDevelopment())
-                ptxFileName = VisNow.get().getOperatingFolder() + separator + "dist" + separator + "lib" + separator + "native" + separator + "cuda" + separator + "ptxas" + separator + ptxFileName + System.getProperty("sun.arch.data.model") + ".ptx";
+                ptxFileName = VisNow.get().getOperatingFolder() + separator + "target" + separator + "libs" + separator + "native" + separator + "cuda" + separator + "ptxas" + separator + ptxFileName + System.getProperty("sun.arch.data.model") + ".ptx";
             else
-                ptxFileName = VisNow.get().getOperatingFolder() + separator + "lib" + separator + "native" + separator + "cuda" + separator + "ptxas" + separator + ptxFileName + System.getProperty("sun.arch.data.model") + ".ptx";
+                ptxFileName = VisNow.get().getOperatingFolder() + separator + "libs" + separator + "native" + separator + "cuda" + separator + "ptxas" + separator + ptxFileName + System.getProperty("sun.arch.data.model") + ".ptx";
             
             File ptxFile = new File(ptxFileName);
             if (!ptxFile.exists()) {

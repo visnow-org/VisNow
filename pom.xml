@@ -59,8 +59,8 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <maven.test.skip>true</maven.test.skip>
+        <maven.build.timestamp.format>yyyyMMddHHmm</maven.build.timestamp.format>
     </properties>
-
 
     <build>
         <resources>
@@ -88,7 +88,7 @@
                 <filtering>false</filtering>
             </resource>
             <resource>
-                <directory>${project.basedir}/libs/native</directory>
+                <directory>${project.basedir}/native_libraries</directory>
                 <targetPath>${project.build.directory}/libs/native</targetPath>
                 <filtering>false</filtering>
             </resource>

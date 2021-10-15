@@ -222,7 +222,7 @@ public class VisNow {
             runningPath = runningPath.substring(0, runningPath.length() - "target/classes/".length());
         } else { //RUNNING FROM JAR
             if (runningPath.endsWith(".jar")) {
-                String jarFileName = runningPath.substring(runningPath.lastIndexOf("/"));
+                String jarFileName = runningPath.substring(runningPath.lastIndexOf("/")+1);
                 runningPath = runningPath.substring(0, runningPath.length() - jarFileName.length());
             } else {
                 LOGGER.error("Incorrect running path. Continue anyway");
@@ -465,11 +465,11 @@ public class VisNow {
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" Native ">
     private void loadNativeLibraries() {
-//        LOGGER.info("Initializing native libraries...");
+        LOGGER.debug("Initializing native libraries...");
         String libDir = getOperatingFolder();
 
-        LOGGER.info("    os.name: " + System.getProperty("os.name"));
-        LOGGER.info("    os.arch: " + System.getProperty("os.arch"));
+        LOGGER.debug("    os.name: " + System.getProperty("os.name"));
+        LOGGER.debug("    os.arch: " + System.getProperty("os.arch"));
 
         boolean isLinux = (getOsType() == OsType.OS_LINUX);
         boolean isWindows = (getOsType() == OsType.OS_WINDOWS);
@@ -478,18 +478,18 @@ public class VisNow {
         String sep = File.separator;
 
         if (!isLinux && !isWindows && !isMac) {
-            LOGGER.warn("    native libraries not found (you should use Linux, Windows or macOS)");
+            LOGGER.debug("    native libraries not found (you should use Linux, Windows or macOS)");
             return;
         }
 
         if (devel) {
-            libDir += sep + "dist" + sep + "lib" + sep + "native";
+            libDir += sep + "target" + sep + "libs" + sep + "native";
         } else {
-            libDir += sep + "lib" + sep + "native";
+            libDir += sep + "libs" + sep + "native";
         }
 
         if (!(new File(libDir)).exists()) {
-            LOGGER.error("    native libraries directory not found: " + libDir);
+            LOGGER.debug("    native libraries directory not found: " + libDir);
             return;
         }
 
@@ -520,11 +520,11 @@ public class VisNow {
 
         File nativeLibDir = new File(libDir);
         if (!nativeLibDir.exists()) {
-            LOGGER.warn("    native libraries directory not found");
+            LOGGER.debug("    native libraries directory not found");
             return;
         }
 
-        String string = "    Loading native shared library for ";
+        String string = "    Loading native shared libraries for ";
         if (isLinux) {
             string += "Linux ";
         }
@@ -540,8 +540,8 @@ public class VisNow {
         } else if (isWindows) {
             string += "32-bit";
         }
-        string += ".";
-        LOGGER.info(string);
+        string += "...";
+        LOGGER.debug(string);
 
         String[] nativeLibraries = nativeLibDir.list();
         if (nativeLibraries.length > 0) {
@@ -550,7 +550,7 @@ public class VisNow {
         for (String lib : nativeLibraries) {
             File libF = new File(libDir + sep + lib);
             if (!libF.isDirectory()) {
-//                LOGGER.debug(lib + " is not a directory, ommiting!");
+                LOGGER.debug("    - " + lib + " is not a directory, ommiting!");
                 continue;
             }
 
@@ -562,8 +562,7 @@ public class VisNow {
                 fieldSysPath.setAccessible(true);
                 fieldSysPath.set(null, null);
             } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException ex) {
-                //ex.printStackTrace();
-                LOGGER.warn("Loading " + lib + " failed on setting library path");
+                LOGGER.debug("    - Loading " + lib + " failed on setting library path");
                 continue;
             }
             boolean successOnAllFiles = true;
@@ -610,14 +609,14 @@ public class VisNow {
                 }
             }
             if (successOnAllFiles) {
-//                LOGGER.info("Loaded " + lib + " native library.");
+                LOGGER.debug("    - Loaded library: " + lib);
                 loadedNativeLibraries.add(lib);
             } else {
-                String failMessage = "Loading " + lib + " failed on library:";
+                String failMessage = "    - Loading failed for:" + lib;
                 for (int i = 0; i < failedReads.size(); i++) {
                     failMessage += " " + failedReads.get(i) + " (Reason: " + failedReadsReason.get(i) + ") ";
                 }
-                LOGGER.warn(failMessage);
+                LOGGER.debug(failMessage);
             }
         }
     }
@@ -630,6 +629,8 @@ public class VisNow {
     private static void reorderLibraries(String[] libraries) {
         // For now, Nvidia CUDA native libraries should be loaded first, so that
         // JCuda wrapper natives can load without errors.
+        
+        //This seems deprecated. We're no longer loading CUDA libraries as they moved to driver.
         Pattern p = Pattern.compile("cuda-.*");
 
         if (p.matcher(libraries[0]).matches()) {
