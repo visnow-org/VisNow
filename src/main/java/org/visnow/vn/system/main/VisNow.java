@@ -222,7 +222,7 @@ public class VisNow {
             runningPath = runningPath.substring(0, runningPath.length() - "target/classes/".length());
         } else { //RUNNING FROM JAR
             if (runningPath.endsWith(".jar")) {
-                String jarFileName = runningPath.substring(runningPath.lastIndexOf(File.separator));
+                String jarFileName = runningPath.substring(runningPath.lastIndexOf("/"));
                 runningPath = runningPath.substring(0, runningPath.length() - jarFileName.length());
             } else {
                 LOGGER.error("Incorrect running path. Continue anyway");
