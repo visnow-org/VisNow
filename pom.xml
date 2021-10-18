@@ -78,8 +78,8 @@
                 </includes>
             </resource>
             <resource>
-                <directory>${project.basedir}/src/main/resources/splash</directory>
-                <targetPath>${project.build.directory}/splash</targetPath>
+                <directory>src/main/resources/splash</directory>
+                <targetPath>splash</targetPath>
                 <filtering>false</filtering>
             </resource>
             <resource>
@@ -199,6 +199,7 @@
                         </manifest>
                         <manifestEntries>
                             <Built-Date>${maven.build.timestamp}</Built-Date>
+                            <SplashScreen-Image>splash/splash10.png</SplashScreen-Image>
                         </manifestEntries>		
                     </archive>
                 </configuration>
@@ -252,23 +253,6 @@
                     </arguments>
                 </configuration>
             </plugin>            
-            <!--
-            <plugin>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.2.0</version> 
-                <executions>
-                    <execution>
-                        <phase>install</phase>
-                        <goals>
-                            <goal>copy-dependencies</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            -->
             <!-- 
            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
