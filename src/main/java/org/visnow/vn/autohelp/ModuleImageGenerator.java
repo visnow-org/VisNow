@@ -80,7 +80,8 @@ public class ModuleImageGenerator
                 VisNow.mainBlocking(vnargs, false);
 
                 String workDir = System.getProperty("user.dir");
-                String srcDir = workDir + File.separator + "src";
+                String srcDir = workDir + File.separator + "src" + File.separator + "main" + File.separator + "java";
+                String resDir = workDir + File.separator + "src" + File.separator + "main" + File.separator + "resources";
                 System.out.println("scanning source dir: " + srcDir + File.separator + libraryXml);
 
                 ArrayList<String> modulePackageFilters = new ArrayList<String>();
@@ -111,7 +112,7 @@ public class ModuleImageGenerator
                         continue;
                     }
                     try {
-                        String location = srcDir + File.separator +
+                        String location = resDir + File.separator +
                             AutoHelpGenerator.AUTOHELP_ROOT + File.separator +
                             AutoHelpGenerator.AUTOHELP_MODULES_DIR + File.separator +
                             moduleName + File.separator +

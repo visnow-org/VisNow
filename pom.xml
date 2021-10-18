@@ -203,7 +203,7 @@
                     </archive>
                 </configuration>
                 <executions>
-<!--                    <execution>
+                    <execution>
                         <phase>package</phase>
                         <goals>
                             <goal>jar</goal>
@@ -215,7 +215,7 @@
                                 <include>**/*</include>
                             </includes>
                         </configuration>
-                    </execution>-->
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

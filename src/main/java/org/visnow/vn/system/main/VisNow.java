@@ -205,18 +205,6 @@ public class VisNow {
         if (runningPath.startsWith(":")) {
             runningPath = runningPath.substring(1);
         }
-//
-//        //String fileStr;
-//        if (runningPath.endsWith("build/classes/")) { //RUNNING FROM NETBEANS
-//            return runningPath.substring(0, runningPath.length() - "build/classes/".length());
-//        } else { //RUNNING FROM JAR
-//            if (runningPath.endsWith("VisNow.jar")) {
-//                return runningPath.substring(0, runningPath.length() - "VisNow.jar".length());
-//            } else {
-//                LOGGER.error("Incorrect running path. Continue anyway");
-//                return runningPath;
-//            }
-//        }
 
         if (runningPath.endsWith("target/classes/")) { //RUNNING FROM NETBEANS
             runningPath = runningPath.substring(0, runningPath.length() - "target/classes/".length());
@@ -400,13 +388,9 @@ public class VisNow {
         if (jarPath == null) {
             return;
         }
-        String helpJarPath;
-        if (jarPath.lastIndexOf("/") == -1) {
-            helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("\\")) + "\\doc\\VisNowHelp.jar";
-        }
-        else {
-            helpJarPath = jarPath.substring(0, jarPath.lastIndexOf("/")) + "/doc/VisNowHelp.jar";
-        }
+        String jarDir = jarPath.substring(0, jarPath.lastIndexOf(File.separator));
+        String jarName = jarPath.substring(jarDir.length()+File.separator.length(), jarPath.lastIndexOf(".jar"));
+        String helpJarPath =  jarDir + File.separator + jarName + "-help.jar";
         File helpJarFile = new File(helpJarPath);
 
         String helpHS = "vnhelp_HS.hs";

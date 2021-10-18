@@ -85,12 +85,14 @@ public class AutoHelpGenerator
     protected final ArrayList<String> modules;
     protected final ArrayList<String> moduleBases;
     protected final String srcDir;
+    protected final String resDir;
     protected TypesMap typesMap;
     protected ArrayList<String> folders;
 
-    public AutoHelpGenerator(String srcDir, ArrayList<String> modules, ArrayList<String> moduleBases, TypesMap typesMap, ArrayList<String> folders)
+    public AutoHelpGenerator(String srcDir, String resDir, ArrayList<String> modules, ArrayList<String> moduleBases, TypesMap typesMap, ArrayList<String> folders)
     {
         this.srcDir = srcDir;
+        this.resDir = resDir;
         this.modules = modules;
         this.moduleBases = moduleBases;
         this.typesMap = typesMap;
@@ -100,7 +102,8 @@ public class AutoHelpGenerator
     public static void main(String[] args) throws IOException
     {
         String workDir = System.getProperty("user.dir");
-        String srcDir = workDir + File.separator + "src";
+        String srcDir = workDir + File.separator + "src" + File.separator + "main" + File.separator + "java";
+        String resDir = workDir + File.separator + "src" + File.separator + "main" + File.separator + "resources";
         String libraryXml;
         libraryXml = LIBRARY_XML;
         System.out.println("scanning source dir: " + srcDir + File.separator + libraryXml);
@@ -120,8 +123,8 @@ public class AutoHelpGenerator
             ex.printStackTrace();
         }
 
-        System.out.println("cleaning help files in dir: " + srcDir + File.separator + AUTOHELP_ROOT);
-        File modulesDir = new File(srcDir + File.separator + AUTOHELP_ROOT + File.separator + AUTOHELP_MODULES_DIR);
+        System.out.println("cleaning help files in dir: " + resDir + File.separator + AUTOHELP_ROOT);
+        File modulesDir = new File(resDir + File.separator + AUTOHELP_ROOT + File.separator + AUTOHELP_MODULES_DIR);
         if (!modulesDir.exists()) {
             modulesDir.mkdirs();
         } else {
@@ -133,17 +136,17 @@ public class AutoHelpGenerator
             }
         }
 
-        File mapFile = new File(srcDir + File.separator + AUTOHELP_ROOT + File.separator + "vnhelp_MAP.xml");
+        File mapFile = new File(resDir + File.separator + AUTOHELP_ROOT + File.separator + "vnhelp_MAP.xml");
         mapFile.delete();
         ArrayList<String> folders = listFolders(srcDir + File.separator + libraryXml);
 
-        File tocFile = new File(srcDir + File.separator + AUTOHELP_ROOT + File.separator + "vnhelp_TOC.xml");
+        File tocFile = new File(resDir + File.separator + AUTOHELP_ROOT + File.separator + "vnhelp_TOC.xml");
         tocFile.delete();
 
         System.out.println("done.");
 
-        System.out.println("storing help files in dir: " + srcDir + File.separator + AUTOHELP_ROOT);
-        AutoHelpGenerator help = new AutoHelpGenerator(srcDir, modules, moduleBases, typesMap, folders);
+        System.out.println("storing help files in dir: " + resDir + File.separator + AUTOHELP_ROOT);
+        AutoHelpGenerator help = new AutoHelpGenerator(srcDir, resDir, modules, moduleBases, typesMap, folders);
         help.generateHelp();
         System.out.println("done.");
     }
@@ -276,7 +279,7 @@ public class AutoHelpGenerator
             }
 
             //put help_desc to data <$ module.helpfile $>
-            String targetDir = srcDir + File.separator +
+            String targetDir = resDir + File.separator +
                 AUTOHELP_ROOT + File.separator +
                 AUTOHELP_MODULES_DIR + File.separator +
                 data.get("module.name") + File.separator +
@@ -294,7 +297,7 @@ public class AutoHelpGenerator
 
                 String[] ls = helpFileResources.list();
                 for (int i = 0; i < ls.length; i++) {
-                    if (ls[i].equals("help_desc.html") || ls[i].equals(".svn")) {
+                    if (ls[i].equals("help_desc.html") || ls[i].startsWith(".")) {
                         continue;
                     }
 
@@ -315,7 +318,7 @@ public class AutoHelpGenerator
                 in.close();
 
                 for (int i = 0; i < ls.length; i++) {
-                    if (ls[i].equals("help_desc.html") || ls[i].equals(".svn")) {
+                    if (ls[i].equals("help_desc.html") || ls[i].startsWith(".")) {
                         continue;
                     }
 
@@ -367,7 +370,7 @@ public class AutoHelpGenerator
             String template = convertStreamToString(new FileInputStream(srcDir + File.separator + MODULE_HELP_TEMPLATE));
             MetaBlock mainBlock = new MainMetaBlock(template, data);
             String out = mainBlock.getParsed();
-            String location = srcDir + File.separator +
+            String location = resDir + File.separator +
                 AUTOHELP_ROOT + File.separator +
                 AUTOHELP_MODULES_DIR + File.separator +
                 data.get("module.name") + File.separator +
@@ -426,7 +429,7 @@ public class AutoHelpGenerator
             //copy folderFile to modules
             try {
                 String inFile = srcDir + File.separator + folderFile.replace('.', File.separatorChar) + ".html";
-                String outFile = srcDir + File.separator + AUTOHELP_ROOT + File.separator +
+                String outFile = resDir + File.separator + AUTOHELP_ROOT + File.separator +
                     AUTOHELP_MODULES_DIR + File.separator +
                     folderFile + ".html";
                 copyfile(inFile, outFile);
@@ -446,7 +449,7 @@ public class AutoHelpGenerator
             MetaBlock mainBlock = new MainMetaBlock(template, data);
             String out = mainBlock.getParsed();
             //System.out.println(out);
-            writeOutput(out, srcDir + File.separator + AUTOHELP_ROOT + File.separator + "vnhelp_MAP.xml");
+            writeOutput(out, resDir + File.separator + AUTOHELP_ROOT + File.separator + "vnhelp_MAP.xml");
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -477,7 +480,7 @@ public class AutoHelpGenerator
             MetaBlock mainBlock = new MainMetaBlock(template, data);
             String out = mainBlock.getParsed();
             //System.out.println(out);
-            writeOutput(out, srcDir + File.separator + AUTOHELP_ROOT + File.separator + "vnhelp_TOC.xml");
+            writeOutput(out, resDir + File.separator + AUTOHELP_ROOT + File.separator + "vnhelp_TOC.xml");
         } catch (Exception ex) {
             ex.printStackTrace();
         }

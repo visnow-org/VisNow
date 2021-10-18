@@ -52,8 +52,11 @@ public class FullHelpGenerator
     {
         try {
             String workDir = System.getProperty("user.dir");
-            String srcDir = workDir + File.separator + "src";
-            String modulesDir = srcDir + File.separator + AUTOHELP_ROOT + File.separator + AUTOHELP_MODULES_DIR;
+            String srcDir = workDir + File.separator + "src" + File.separator + "main" + File.separator + "java";
+            String resDir = workDir + File.separator + "src" + File.separator + "main" + File.separator + "resources";
+            
+            String modulesDir = resDir + File.separator + AUTOHELP_ROOT + File.separator + AUTOHELP_MODULES_DIR;
+            
             removeRecursively(modulesDir, true);
             ModuleImageGenerator.main(args);
             AutoHelpGenerator.main(args);
