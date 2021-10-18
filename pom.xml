@@ -61,7 +61,7 @@
         <maven.test.skip>true</maven.test.skip>
         <maven.build.timestamp.format>yyyyMMddHHmm</maven.build.timestamp.format>
     </properties>
-
+   
     <build>
         <resources>
             <resource>
@@ -303,7 +303,56 @@
         <tag>HEAD</tag>
     </scm>
 
+    <profiles>
+        <profile>
+          <id>Windows</id>  
+          <activation>
+            <os>
+              <family>windows</family>
+            </os>
+          </activation>
+          <dependencies>
+            <dependency>
+                <groupId>org.jcuda</groupId>
+                <artifactId>jcuda</artifactId>
+                <version>11.4.1</version>
+            </dependency>
+          </dependencies>
+        </profile>
+        <profile>
+          <id>Linux</id>
+          <activation>
+            <os>
+              <family>unix</family>
+            </os>
+          </activation>
+          <dependencies>
+            <dependency>
+                <groupId>org.jcuda</groupId>
+                <artifactId>jcuda</artifactId>
+                <version>11.4.1</version>
+            </dependency>
+          </dependencies>
+        </profile>
+        <profile>
+          <id>macOS</id>
+          <activation>
+            <os>
+              <family>mac</family>
+            </os>
+          </activation>
+          <dependencies>
+            <dependency>
+                <groupId>org.jcuda</groupId>
+                <artifactId>jcuda</artifactId>
+                <version>10.1.0</version>
+            </dependency>
+          </dependencies>
+        </profile>  
+    </profiles>  
+        
     <dependencies>
+        <!-- Common dependencies -->
         <dependency>
             <groupId>log4j</groupId>
             <artifactId>log4j</artifactId>
@@ -470,12 +519,6 @@
             <version>1.5.3</version>
         </dependency>
         <dependency>
-            <groupId>org.jcuda</groupId>
-            <artifactId>jcuda</artifactId>
-            <!--<version>11.4.1</version> TBD building jcuda platform dependent?-->
-            <version>10.1.0</version>
-        </dependency>
-        <dependency>
             <groupId>javax.help</groupId>
             <artifactId>javahelp</artifactId>
             <version>2.0.05</version>
@@ -546,14 +589,13 @@
             <artifactId>j3dutils</artifactId>
             <version>1.7.1.1</version>
         </dependency>             
-        <!--laszip4j is available in maven central, but we have local modifications -->
         <dependency>
             <groupId>com.github.mreutegg</groupId>
             <artifactId>laszip4j</artifactId>
             <version>0.8-SNAPTHOT</version>
         </dependency>
     </dependencies>
-    
+   
     <repositories>
         <repository>
             <id>visnoworg-gitlab-maven</id>
