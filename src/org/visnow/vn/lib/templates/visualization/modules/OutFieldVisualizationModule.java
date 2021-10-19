@@ -106,6 +106,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             public void run()
             {
                 ui = new FieldVisualizationGUI();
+                ui.setModule(OutFieldVisualizationModule.this);
                 ui.getPresentationGUI().setPresentationParams(presentationParams);
             }
         });
@@ -269,7 +270,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 ui.showPresentation();
             }
         });
-    
+
         presentationParams.setActive(true);
         outGroup = fieldGeometry.getGeometry();
         outObj.addNode(outGroup);

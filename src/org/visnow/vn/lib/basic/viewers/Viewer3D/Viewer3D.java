@@ -44,6 +44,8 @@ package org.visnow.vn.lib.basic.viewers.Viewer3D;
 import java.awt.Frame;
 import java.util.Vector;
 import javax.swing.JFrame;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.LinkFace;
@@ -75,6 +77,18 @@ public class Viewer3D extends ModuleCore
     private Display3DControlsPanel controlsPanel = null;
     private GUI ui = null;
     private boolean showFrameOnActive = true;
+    private final ChangeListener changeListener = (ChangeEvent e) -> {
+        if (internalFrame == null)
+            return;
+        internalFrame.getDisplayPanel().clearAllGeometry();
+        Vector ins = getInputValues("inObject");
+        for (Object obj : ins)
+            if  (obj != null  && obj instanceof VNGeometryObject) {
+                VNGeometryObject geomObj = (VNGeometryObject)obj;
+                if (geomObj.getGeometryObject() != null)
+                    internalFrame.getDisplayPanel().addChild(geomObj.getGeometryObject());
+            }
+    };
 
     /**
      * Creates a new instance of Viewer3D
@@ -175,12 +189,16 @@ public class Viewer3D extends ModuleCore
             internalFrame.setVisible(true);
 
         internalFrame.getDisplayPanel().clearAllGeometry();
+
         Vector ins = getInputValues("inObject");
         for (Object obj : ins)
-            if ((VNGeometryObject) obj != null &&
-                ((VNGeometryObject) obj).getGeometryObject() != null)
-                internalFrame.getDisplayPanel().addChild(
-                    ((VNGeometryObject) obj).getGeometryObject());
+            if  (obj != null  && obj instanceof VNGeometryObject) {
+                VNGeometryObject geomObj = (VNGeometryObject)obj;
+                geomObj.setListener(changeListener);
+                if (geomObj.getGeometryObject() != null)
+                    internalFrame.getDisplayPanel().
+                            addChild(geomObj.getGeometryObject());
+            }
 
         internalFrame.getDisplayPanel().setPostRenderSilent(false);
         //if(internalFrame.getDisplayPanel().isStoringFrames())
