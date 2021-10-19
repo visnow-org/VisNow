@@ -106,7 +106,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             public void run()
             {
                 ui = new FieldVisualizationGUI();
-                ui.setModule(OutFieldVisualizationModule.this);
                 ui.getPresentationGUI().setPresentationParams(presentationParams);
             }
         });
