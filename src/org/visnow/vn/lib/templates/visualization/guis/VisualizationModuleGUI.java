@@ -42,14 +42,10 @@
 package org.visnow.vn.lib.templates.visualization.guis;
 
 import java.awt.BorderLayout;
-import java.awt.CardLayout;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.Output;
-import org.visnow.vn.geometries.gui.PresentationGUI;
 import org.visnow.vn.lib.types.VNGeometryObject;
-import org.visnow.vn.system.swing.CustomSizePanel;
 
 /**
  *
@@ -58,7 +54,6 @@ import org.visnow.vn.system.swing.CustomSizePanel;
 public class VisualizationModuleGUI extends javax.swing.JPanel
 {
     protected ModuleCore module;
-    protected CardLayout cL;
 
     /**
      * Creates new form FieldVisualizationGUI
