@@ -112,6 +112,7 @@ public final class Display3DPanel
     protected static final int TRANSFORMED_CAMERA = 1;
     protected static final int TRANSFORMED_LIGHT = 2;
     protected static final int TRANSFORMED_CURRENT_OBJECT = 3;
+
     protected View view = null;
     protected static int lightType = POINT_LIGHT;
     protected SimpleUniverse universe = null;
@@ -175,9 +176,6 @@ public final class Display3DPanel
      * For zooming the scene by mouse
      */
 
-    /**
-     * For moving camera around the path
-     */
     protected MouseZoom mouseZoom = new MouseZoom();
     protected double mouseScale = 1.;
     protected double externScale = 1.;
@@ -349,9 +347,6 @@ public final class Display3DPanel
     private long frameCounterStartTime = -1;
     private long fpsMeasureTime = 1000L;
     private double currentFPS = -1;
-
-    private boolean lightsVisible = false;
-
 
     /**
      * Creates new form Display3DPanel
@@ -645,6 +640,27 @@ public final class Display3DPanel
         this.controlsFrame = controlsFrame;
     }
 
+    private void outTransform(Transform3D cTr)
+    {
+        Matrix3d m = new Matrix3d();
+        cTr.get(m);
+        double[] r = new double[3];
+        for (int i = 0; i < 3; i++) {
+            m.getRow(i, r);
+            for (int j = 0; j < r.length; j++)
+                System.out.printf("%9.6f ", r[j]);
+            System.out.println("");
+        }
+        System.out.println(""+cTr.getScale());
+    }
+
+    private void outTransform(OpenTransformGroup obj)
+    {
+        Transform3D cTr = new Transform3D();
+        objScale.getTransform(cTr);
+        outTransform(cTr);
+    }
+
     private void rescaleFromMouseWheel(java.awt.event.MouseWheelEvent evt)
     {
         if (lockView)
@@ -654,12 +670,11 @@ public final class Display3DPanel
             mouseScale /= mouseWheelSensitivity;
         else
             mouseScale *= mouseWheelSensitivity;
-        tempTransform = new Transform3D(new Matrix3d(1., 0., 0.,
-                                                     0., 1., 0.,
-                                                     0., 0., 1.),
-                                        //sceneCenter,
+//        outTransform(objScale);
+        tempTransform = new Transform3D(new Matrix3d(1., 0., 0., 0., 1., 0., 0., 0., 1.),
                                         new Vector3d(0.0, 0.0, 0.0),
                                         externScale * mouseScale);
+//        outTransform(tempTransform);
         objScale.setTransform(tempTransform);
     }
 
@@ -1092,6 +1107,37 @@ public final class Display3DPanel
             default:
                 break;
             }
+        } else if ((evt.getModifiers() & KeyEvent.ALT_MASK) != 0) {
+            switch (evt.getKeyCode()) {
+            case KeyEvent.VK_DOWN:
+            case KeyEvent.VK_KP_DOWN:
+            case KeyEvent.VK_NUMPAD2:
+                setView(StandardView.BACK_VIEW, false);
+                break;
+            case KeyEvent.VK_UP:
+            case KeyEvent.VK_KP_UP:
+            case KeyEvent.VK_NUMPAD8:
+                setView(StandardView.FRONT_VIEW, false);
+                break;
+            case KeyEvent.VK_LEFT:
+            case KeyEvent.VK_KP_LEFT:
+            case KeyEvent.VK_NUMPAD4:
+                setView(StandardView.LEFT_VIEW, false);
+                break;
+            case KeyEvent.VK_RIGHT:
+            case KeyEvent.VK_KP_RIGHT:
+            case KeyEvent.VK_NUMPAD6:
+                setView(StandardView.RIGHT_VIEW, false);
+                break;
+            case KeyEvent.VK_PAGE_UP:
+            case KeyEvent.VK_NUMPAD9:
+                setView(StandardView.TOP_VIEW, false);
+                break;
+            case KeyEvent.VK_PAGE_DOWN:
+            case KeyEvent.VK_NUMPAD3:
+                setView(StandardView.BOTTOM_VIEW, false);
+                break;
+            }
         } else {
             switch (evt.getKeyCode()) {
             case KeyEvent.VK_NUMPAD5:
@@ -1340,46 +1386,33 @@ public final class Display3DPanel
         return ColorMapper.convertColor3fToColor(bgColor);
     }
 
+    public void setView(StandardView view, boolean resetCenter)
+    {
+        if (!lockView) {
+            mouseScale = 1.;
+            objRotate.setTransform(new Transform3D());
+            Transform3D tr = new Transform3D();
+            standardCenterPosition = resetCenter;
+            if (resetCenter)
+                updateExtents();
+            tr.setTranslation(sceneCenter);
+            objTranslate.setTransform(tr);
+            tempTransform = new Transform3D(view.getMat(),
+                                            new Vector3d(0.0, 0.0, 0.0),
+                                            externScale * mouseScale);
+            objRotate.setTransform(tempTransform);
+            universe.getViewingPlatform().getViewPlatformTransform().setTransform(initialCameraTransform);
+        }
+    }
+
     public void reset()
     {
-        if (lockView) {
-            return;
-        }
-        mouseScale = 1.;
-        objRotate.setTransform(new Transform3D());
-        Transform3D tr = new Transform3D();
-        tr.setTranslation(sceneCenter);
-        objTranslate.setTransform(tr);
-        tempTransform = new Transform3D(new Matrix3d(1., 0., 0.,
-                                                     0., 1., 0.,
-                                                     0., 0., 1.),
-                                        //sceneCenter,
-                                        new Vector3d(0.0, 0.0, 0.0),
-                                        externScale * mouseScale);
-        objScale.setTransform(tempTransform);
-        universe.getViewingPlatform().getViewPlatformTransform().setTransform(initialCameraTransform);
+        setView(StandardView.TOP_VIEW, false);
     }
 
     public void fullReset()
     {
-        if (lockView) {
-            return;
-        }
-        mouseScale = 1.;
-        objRotate.setTransform(new Transform3D());
-        Transform3D tr = new Transform3D();
-        standardCenterPosition = true;
-        updateExtents();
-        tr.setTranslation(sceneCenter);
-        objTranslate.setTransform(tr);
-        tempTransform = new Transform3D(new Matrix3d(1., 0., 0.,
-                                                     0., 1., 0.,
-                                                     0., 0., 1.),
-                                        //sceneCenter,
-                                        new Vector3d(0.0, 0.0, 0.0),
-                                        externScale * mouseScale);
-        objScale.setTransform(tempTransform);
-        universe.getViewingPlatform().getViewPlatformTransform().setTransform(initialCameraTransform);
+        setView(StandardView.TOP_VIEW, true);
         for (DirectionalLightObject directionalLight : directionalLights)
             directionalLight.reset();
         for (PointLightObject pointLight : pointLights)
@@ -1536,6 +1569,7 @@ public final class Display3DPanel
     {
         try {
             SceneGraphFileWriter scnWriter = new SceneGraphFileWriter(new File(sceneFile), universe, true, "", null);
+            scnWriter.writeBranchGraph(rootObject.getGeometryObj());
             scnWriter.close();
         } catch (IOException | UnsupportedUniverseException e) {
             LOGGER.error("unsupported write operation");
@@ -1625,9 +1659,9 @@ public final class Display3DPanel
         myFog.setFrontDistance(front);
         myFog.setBackDistance(back);
     }
+
     public void setLightsVisible(boolean lightsVisible)
     {
-        this.lightsVisible = lightsVisible;
         for (DirectionalLightObject directionalLightObject : directionalLights)
             directionalLightObject.getGlyph().setVisible(lightsVisible);
         for (PointLightObject pointLightObject : pointLights)
