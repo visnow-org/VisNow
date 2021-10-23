@@ -1390,17 +1390,16 @@ public final class Display3DPanel
     {
         if (!lockView) {
             mouseScale = 1.;
-            objRotate.setTransform(new Transform3D());
+            objRotate.setTransform(new Transform3D(view.getMat(), new Vector3d(0.0, 0.0, 0.0), 1));
             Transform3D tr = new Transform3D();
             standardCenterPosition = resetCenter;
             if (resetCenter)
                 updateExtents();
             tr.setTranslation(sceneCenter);
             objTranslate.setTransform(tr);
-            tempTransform = new Transform3D(view.getMat(),
-                                            new Vector3d(0.0, 0.0, 0.0),
-                                            externScale * mouseScale);
-            objRotate.setTransform(tempTransform);
+            tempTransform = new Transform3D();
+            tempTransform.setScale(externScale * mouseScale);
+            objScale.setTransform(tempTransform);
             universe.getViewingPlatform().getViewPlatformTransform().setTransform(initialCameraTransform);
         }
     }
