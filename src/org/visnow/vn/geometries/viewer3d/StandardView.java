@@ -52,8 +52,8 @@ public enum StandardView
 {
     TOP_VIEW     ("top",    new Matrix3d( 1.,  0., 0., 0., 1., 0.,  0., 0.,  1.)),
     BOTTOM_VIEW  ("bottom", new Matrix3d(-1.,  0., 0., 0., 1., 0.,  0., 0., -1.)),
-    LEFT_VIEW    ("left",   new Matrix3d( 0., -1., 0., 0., 0., 1.,  1., 0.,  0.)),
-    RIGHT_VIEW   ("right",  new Matrix3d( 0.,  1., 0., 0., 0., 1., -1., 0.,  0.)),
+    LEFT_VIEW    ("left",   new Matrix3d( 0., -1., 0., 0., 0., 1., -1., 0.,  0.)),
+    RIGHT_VIEW   ("right",  new Matrix3d( 0.,  1., 0., 0., 0., 1.,  1., 0.,  0.)),
     FRONT_VIEW   ("front",  new Matrix3d(-1.,  0., 0., 0., 0., 1.,  0., 1.,  0.)),
     BACK_VIEW    ("back",   new Matrix3d( 1.,  0., 0., 0., 0., 1.,  0.,-1.,  0.));
 

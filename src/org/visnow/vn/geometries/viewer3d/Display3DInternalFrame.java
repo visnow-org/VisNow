@@ -144,7 +144,7 @@ public class Display3DInternalFrame extends JInternalFrame
 
         jMenuBar1.add(jMenu1);
 
-        jMenu3.setText("view");
+        jMenu3.setText("reset view");
 
         topButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_PAGE_UP, java.awt.event.InputEvent.ALT_MASK));
         topButton.setText("top");
@@ -389,32 +389,32 @@ public class Display3DInternalFrame extends JInternalFrame
 
     private void bottomButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_bottomButtonActionPerformed
     {//GEN-HEADEREND:event_bottomButtonActionPerformed
-        displayPanel.setView(StandardView.BOTTOM_VIEW, false);
+        displayPanel.setView(StandardView.BOTTOM_VIEW, true);
     }//GEN-LAST:event_bottomButtonActionPerformed
 
     private void frontButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_frontButtonActionPerformed
     {//GEN-HEADEREND:event_frontButtonActionPerformed
-        displayPanel.setView(StandardView.FRONT_VIEW, false);
+        displayPanel.setView(StandardView.FRONT_VIEW, true);
     }//GEN-LAST:event_frontButtonActionPerformed
 
     private void topButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_topButtonActionPerformed
     {//GEN-HEADEREND:event_topButtonActionPerformed
-        displayPanel.setView(StandardView.TOP_VIEW, false);
+        displayPanel.setView(StandardView.TOP_VIEW, true);
     }//GEN-LAST:event_topButtonActionPerformed
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_backButtonActionPerformed
     {//GEN-HEADEREND:event_backButtonActionPerformed
-        displayPanel.setView(StandardView.BACK_VIEW, false);
+        displayPanel.setView(StandardView.BACK_VIEW, true);
     }//GEN-LAST:event_backButtonActionPerformed
 
     private void leftButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_leftButtonActionPerformed
     {//GEN-HEADEREND:event_leftButtonActionPerformed
-        displayPanel.setView(StandardView.LEFT_VIEW, false);
+        displayPanel.setView(StandardView.LEFT_VIEW, true);
     }//GEN-LAST:event_leftButtonActionPerformed
 
     private void rightButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_rightButtonActionPerformed
     {//GEN-HEADEREND:event_rightButtonActionPerformed
-        displayPanel.setView(StandardView.RIGHT_VIEW, false);
+        displayPanel.setView(StandardView.RIGHT_VIEW, true);
     }//GEN-LAST:event_rightButtonActionPerformed
 
     boolean locked = false;

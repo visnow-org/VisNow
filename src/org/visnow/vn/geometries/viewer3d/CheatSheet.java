@@ -74,13 +74,12 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>LMB double click / MMB click</p>" +
+            "<td><p>MMB click</p>" +
             "</td>" +
             "<td><p>double click</p>" +
             "</td>" +
-            "<td><p>resets scene rotation so that the x axis is horizontal, the y axis is" +
-            "	vertical,  the current center is at the center of the window and" +
-            "	the scale is normalized</p>" +
+            "<td><p>displays a popup menu of standard views (top/bottom, front/back, left/right) "
+                    + " to reset the view to the selected standard one</p>" +
             "</td>" +
             "</tr>" +
             "<tr valign=>" +

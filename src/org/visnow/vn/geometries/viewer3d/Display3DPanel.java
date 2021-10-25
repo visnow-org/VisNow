@@ -348,6 +348,7 @@ public final class Display3DPanel
     private long fpsMeasureTime = 1000L;
     private double currentFPS = -1;
 
+    private boolean fullReset = false;
     /**
      * Creates new form Display3DPanel
      */
@@ -435,10 +436,8 @@ public final class Display3DPanel
                     }
                 }
                 if (evt.getButton() == MouseEvent.BUTTON2) {
-                    if (evt.getModifiers() == 10)
-                        fullReset();
-                    else
-                        reset();
+                    fullReset = evt.getModifiers() == 10;
+                    resetViewPopup.show(Display3DPanel.this, evt.getX() - 50, evt.getY() - 10);
                 }
             }
 
@@ -2492,10 +2491,89 @@ public final class Display3DPanel
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
 
-        addComponentListener(new java.awt.event.ComponentAdapter() {
-            public void componentResized(java.awt.event.ComponentEvent evt) {
+        resetViewPopup = new javax.swing.JPopupMenu();
+        topButton = new javax.swing.JMenuItem();
+        bottomButton = new javax.swing.JMenuItem();
+        frontButton = new javax.swing.JMenuItem();
+        backButton = new javax.swing.JMenuItem();
+        leftButton = new javax.swing.JMenuItem();
+        rightButton = new javax.swing.JMenuItem();
+
+        resetViewPopup.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+
+        topButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_PAGE_UP, java.awt.event.InputEvent.ALT_MASK));
+        topButton.setText("top");
+        topButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                topButtonActionPerformed(evt);
+            }
+        });
+        resetViewPopup.add(topButton);
+
+        bottomButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_PAGE_DOWN, java.awt.event.InputEvent.ALT_MASK));
+        bottomButton.setText("bottom");
+        bottomButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                bottomButtonActionPerformed(evt);
+            }
+        });
+        resetViewPopup.add(bottomButton);
+
+        frontButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_DOWN, java.awt.event.InputEvent.ALT_MASK));
+        frontButton.setText("front");
+        frontButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                frontButtonActionPerformed(evt);
+            }
+        });
+        resetViewPopup.add(frontButton);
+
+        backButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_UP, java.awt.event.InputEvent.ALT_MASK));
+        backButton.setText("back");
+        backButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                backButtonActionPerformed(evt);
+            }
+        });
+        resetViewPopup.add(backButton);
+
+        leftButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_LEFT, java.awt.event.InputEvent.ALT_MASK));
+        leftButton.setText("left");
+        leftButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                leftButtonActionPerformed(evt);
+            }
+        });
+        resetViewPopup.add(leftButton);
+
+        rightButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_RIGHT, java.awt.event.InputEvent.ALT_MASK));
+        rightButton.setText("right");
+        rightButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                rightButtonActionPerformed(evt);
+            }
+        });
+        resetViewPopup.add(rightButton);
+
+        addComponentListener(new java.awt.event.ComponentAdapter()
+        {
+            public void componentResized(java.awt.event.ComponentEvent evt)
+            {
                 formComponentResized(evt);
             }
         });
@@ -2509,6 +2587,36 @@ public final class Display3DPanel
         resizeAxesGlyph();
         fireResize();
     }//GEN-LAST:event_formComponentResized
+
+    private void topButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_topButtonActionPerformed
+    {//GEN-HEADEREND:event_topButtonActionPerformed
+        setView(StandardView.TOP_VIEW, fullReset);
+    }//GEN-LAST:event_topButtonActionPerformed
+
+    private void bottomButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_bottomButtonActionPerformed
+    {//GEN-HEADEREND:event_bottomButtonActionPerformed
+        setView(StandardView.BOTTOM_VIEW, fullReset);
+    }//GEN-LAST:event_bottomButtonActionPerformed
+
+    private void frontButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_frontButtonActionPerformed
+    {//GEN-HEADEREND:event_frontButtonActionPerformed
+        setView(StandardView.FRONT_VIEW, fullReset);
+    }//GEN-LAST:event_frontButtonActionPerformed
+
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_backButtonActionPerformed
+    {//GEN-HEADEREND:event_backButtonActionPerformed
+        setView(StandardView.BACK_VIEW, fullReset);
+    }//GEN-LAST:event_backButtonActionPerformed
+
+    private void leftButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_leftButtonActionPerformed
+    {//GEN-HEADEREND:event_leftButtonActionPerformed
+        setView(StandardView.LEFT_VIEW, fullReset);
+    }//GEN-LAST:event_leftButtonActionPerformed
+
+    private void rightButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_rightButtonActionPerformed
+    {//GEN-HEADEREND:event_rightButtonActionPerformed
+        setView(StandardView.RIGHT_VIEW, fullReset);
+    }//GEN-LAST:event_rightButtonActionPerformed
 
     public static enum ReperType
     {
@@ -2530,6 +2638,13 @@ public final class Display3DPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JMenuItem backButton;
+    private javax.swing.JMenuItem bottomButton;
+    private javax.swing.JMenuItem frontButton;
+    private javax.swing.JMenuItem leftButton;
+    private javax.swing.JPopupMenu resetViewPopup;
+    private javax.swing.JMenuItem rightButton;
+    private javax.swing.JMenuItem topButton;
     // End of variables declaration//GEN-END:variables
     private boolean postRenderSilent = false;
 
