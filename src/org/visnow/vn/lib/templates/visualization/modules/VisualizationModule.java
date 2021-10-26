@@ -44,6 +44,7 @@ package org.visnow.vn.lib.templates.visualization.modules;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import javax.swing.JPanel;
+import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.PickInfo;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.Output;
@@ -61,6 +62,8 @@ import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import org.visnow.vn.gui.events.BooleanChangeListener;
+import org.visnow.vn.gui.events.BooleanEvent;
 import org.visnow.vn.lib.templates.visualization.guis.VisualizationModuleGUI;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.TimeStamper;
@@ -95,6 +98,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     protected ColorListener backGroundColorListener = null;
     protected float[] lightDir = new float[3];
     protected float[] lastLightDir = new float[3];
+    protected boolean graphOutputActive = true;
 
     protected VisualizationModuleGUI gui = new VisualizationModuleGUI();
 
@@ -129,10 +133,28 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
         outObj2DStruct.setName("object" + timestamp);
+        gui.setVisEventListener(new BooleanChangeListener(){
+            @Override
+            public void booleanChanged(BooleanEvent e)
+            {
+                graphOutputActive = e.getState();
+                updatePendingGeometry();
+                Output output = getOutputs().getOutput("outObj");
+                Object geometry = output.getValue();
+                if (geometry != null && geometry instanceof VNGeometryObject)
+                    ((VNGeometryObject)geometry).show(e.getState());
+                output.setValue(geometry);
+            }
+
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+            }
+        });
         super.setPanel(gui);
-        gui.setModule(this);
+
     }
-    
+
     public void setPanel(JPanel panel)
     {
         gui.setPanel(panel);
@@ -198,13 +220,11 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         return bgrColor;
     }
 
-    public void setVisible(boolean visible)
+    protected void updatePendingGeometry()
     {
-        if (visible)
-            outObj.attach();
-        else
-            outObj.detach();
+
     }
+
     @Override
     public ProjectionListener getProjectionListener()
     {
@@ -308,4 +328,6 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
             //outObj2DStruct.setGeometryObject2D(null); ??
         }
     }
+
+
 }

@@ -93,6 +93,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
     protected LocalToWindow locToWin = null;
+    protected boolean geometryUpdatePending = false;
 
 
     /**
@@ -134,8 +135,23 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         };
     }
 
+
+
+    @Override
+    protected void updatePendingGeometry()
+    {
+        if (geometryUpdatePending) {
+            prepareOutputGeometry();
+            show();
+        }
+    }
+
     protected synchronized void show()
     {
+        if (!graphOutputActive) {
+            geometryUpdatePending = true;
+            return;
+        }
         if (fieldGeometry == null)
             return;
         outObj.clearGeometries2D();
@@ -150,12 +166,15 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             for (CellSetGeometry csGeometry
                 : ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
                 outObj.addGeometry2D(csGeometry.getColormapLegend());
-
         outObj.setExtents(outField.getPreferredExtents());
     }
 
     protected synchronized void prepareOutputGeometry()
     {
+        if (!graphOutputActive) {
+            geometryUpdatePending = true;
+            return;
+        }
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
         fieldGeometry = null;
@@ -275,6 +294,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.addNode(outGroup);
         outObj2DStruct.addChild(fieldGeometry.getGeometryObj2DStruct());
         outObj.addBgrColorListener(fieldGeometry.getBackgroundColorListener());
+        geometryUpdatePending = false;
     }
 
     protected void defaultDisplayParams()

@@ -43,9 +43,8 @@ package org.visnow.vn.lib.templates.visualization.guis;
 
 import java.awt.BorderLayout;
 import javax.swing.JPanel;
-import org.visnow.vn.engine.core.ModuleCore;
-import org.visnow.vn.engine.core.Output;
-import org.visnow.vn.lib.types.VNGeometryObject;
+import org.visnow.vn.gui.events.BooleanChangeListener;
+import org.visnow.vn.gui.events.BooleanEvent;
 
 /**
  *
@@ -53,7 +52,6 @@ import org.visnow.vn.lib.types.VNGeometryObject;
  */
 public class VisualizationModuleGUI extends javax.swing.JPanel
 {
-    protected ModuleCore module;
 
     /**
      * Creates new form FieldVisualizationGUI
@@ -101,12 +99,9 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
 
     private void showButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_showButtonActionPerformed
     {//GEN-HEADEREND:event_showButtonActionPerformed
-        Output output = module.getOutputs().getOutput("outObj");
-        Object geometry = output.getValue();
-        if (geometry != null && geometry instanceof VNGeometryObject) {
-            ((VNGeometryObject)geometry).show(showButton.isSelected());
-            output.setValue(geometry);
-        }
+
+        if (visEventListener != null)
+            visEventListener.booleanChanged(new BooleanEvent(this, showButton.isSelected()));
     }//GEN-LAST:event_showButtonActionPerformed
 
     public void addComputeGUI(JPanel gui, String title)
@@ -125,10 +120,19 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
         computePanel.add(panel, java.awt.BorderLayout.CENTER);
     }
 
-    public void setModule(ModuleCore module)
+    private BooleanChangeListener visEventListener = null;
+
+
+    public void setVisEventListener(BooleanChangeListener visEventListener)
     {
-        this.module = module;
+        this.visEventListener = visEventListener;
     }
+
+    public void removeVisEventListener()
+    {
+        visEventListener = null;
+    }
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JPanel computePanel;
