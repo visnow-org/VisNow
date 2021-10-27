@@ -143,7 +143,6 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
                 Object geometry = output.getValue();
                 if (geometry != null && geometry instanceof VNGeometryObject)
                     ((VNGeometryObject)geometry).show(e.getState());
-                output.setValue(geometry);
             }
 
             @Override
