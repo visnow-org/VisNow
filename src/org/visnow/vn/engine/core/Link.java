@@ -53,6 +53,7 @@ public class Link implements LinkFace
     private Input input;
     private Output output;
     protected LinkName name;
+    private boolean active = true;
 
     public Input getInput()
     {
@@ -104,5 +105,19 @@ public class Link implements LinkFace
     public void updateName(LinkName ln)
     {
         this.name = ln;
+    }
+
+    /**
+     * @return the active
+     */
+    public boolean isActive() {
+        return active;
+    }
+
+    /**
+     * @param active the active to set
+     */
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

@@ -43,9 +43,11 @@ package org.visnow.vn.lib.templates.visualization.modules;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.util.Vector;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.PickInfo;
+import org.visnow.vn.engine.core.Link;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -140,10 +142,16 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
                 graphOutputActive = e.getState();
                 updatePendingGeometry();
                 Output output = getOutputs().getOutput("outObj");
+
+                Vector<Link> links = output.getLinks();
+                for (int i = 0; i < links.size(); i++) {
+                   links.get(i).setActive(graphOutputActive);
+                }
+                VisualizationModule.this.getApplication().getArea().getPanel().repaint();
+
                 Object geometry = output.getValue();
                 if (geometry != null && geometry instanceof VNGeometryObject)
                     ((VNGeometryObject)geometry).show(e.getState());
-                output.setValue(geometry);
             }
 
             @Override

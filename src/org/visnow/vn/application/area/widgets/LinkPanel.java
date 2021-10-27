@@ -46,28 +46,18 @@ import java.awt.BasicStroke;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.io.File;
-import java.nio.file.FileSystemException;
 import java.util.Vector;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import org.visnow.vn.application.area.Quad;
 import org.visnow.vn.application.area.SelectableAreaItem;
 import org.visnow.vn.engine.core.Link;
-import org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriter;
-import org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriterFileFormat;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.utils.io.VisNowFieldWriter;
 import org.visnow.vn.system.framework.MainWindow;
-import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.VNSwingUtils;
-import org.visnow.vn.system.swing.filechooser.VNFileChooser;
-import org.visnow.vn.system.utils.usermessage.Level;
-import org.visnow.vn.system.utils.usermessage.UserMessage;
 import org.visnow.vn.lib.basic.utilities.Clipboard.Clipboard;
 
 /**
@@ -126,7 +116,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         selected = b;
         repaint();
     }
-
+    
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" [VAR] Menu ">
     private javax.swing.JMenuItem mbRemove;
@@ -207,8 +197,14 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
             gg.drawPolyline(x, y, 6);
         }
 
-        gg.setColor(VNSwingUtils.typeColor(getLink().getOutput().getType().getName()));
-        gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        if(link.isActive()) {
+            gg.setColor(VNSwingUtils.typeColor(getLink().getOutput().getType().getName()));
+            gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        } else {
+            gg.setColor(VNSwingUtils.typeColor(getLink().getOutput().getType().getName()).darker().darker());
+            gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1.0f,
+                                             new float[]{4, 8}, 8)); 
+        }
         gg.drawPolyline(x, y, 6);
         gg.setColor(VNSwingUtils.typeColor(getLink().getOutput().getType().getName()));
     }
