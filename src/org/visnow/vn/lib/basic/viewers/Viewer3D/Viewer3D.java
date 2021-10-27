@@ -167,6 +167,9 @@ public class Viewer3D extends ModuleCore
     @Override
     public void onInputDetach(LinkFace link)
     {
+        Object obj = link.getOutput().getValue();
+        if(obj != null && obj instanceof VNGeometryObject)
+            ((VNGeometryObject)obj).clearListener();        
         onActive();
     }
 
