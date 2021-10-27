@@ -143,15 +143,12 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
                 updatePendingGeometry();
                 Output output = getOutputs().getOutput("outObj");
 
-                Vector<Link> links = output.getLinks();
-                for (int i = 0; i < links.size(); i++) {
-                   links.get(i).setActive(graphOutputActive);
-                }
+                output.setActive(graphOutputActive);
                 VisualizationModule.this.getApplication().getArea().getPanel().repaint();
 
                 Object geometry = output.getValue();
                 if (geometry != null && geometry instanceof VNGeometryObject)
-                    ((VNGeometryObject)geometry).show(e.getState());
+                    ((VNGeometryObject)geometry).show(graphOutputActive);
             }
 
             @Override
@@ -175,7 +172,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     private void visInitFinished()
     {
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
-        outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
+        outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");        
         setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
     }
 
