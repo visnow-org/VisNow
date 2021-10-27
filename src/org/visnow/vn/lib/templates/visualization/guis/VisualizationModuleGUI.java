@@ -72,16 +72,25 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
     private void initComponents()
     {
 
-        showButton = new javax.swing.JToggleButton();
         computePanel = new javax.swing.JPanel();
+        showButton = new javax.swing.JToggleButton();
 
         setLayout(new java.awt.BorderLayout());
 
+        computePanel.setName("computePanel"); // NOI18N
+        computePanel.setLayout(new java.awt.BorderLayout());
+
         showButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/ball_gray_20.png"))); // NOI18N
         showButton.setSelected(true);
-        showButton.setText("show geometry output");
+        showButton.setText("presentation visible");
+        showButton.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         showButton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        showButton.setIconTextGap(10);
+        showButton.setMargin(new java.awt.Insets(2, 18, 2, 14));
+        showButton.setMaximumSize(new java.awt.Dimension(200, 36));
+        showButton.setMinimumSize(new java.awt.Dimension(200, 26));
         showButton.setName("showButton"); // NOI18N
+        showButton.setPreferredSize(new java.awt.Dimension(200, 32));
         showButton.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/b4s.png"))); // NOI18N
         showButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -90,10 +99,8 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
                 showButtonActionPerformed(evt);
             }
         });
-        add(showButton, java.awt.BorderLayout.NORTH);
+        computePanel.add(showButton, java.awt.BorderLayout.PAGE_START);
 
-        computePanel.setName("computePanel"); // NOI18N
-        computePanel.setLayout(new java.awt.BorderLayout());
         add(computePanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 

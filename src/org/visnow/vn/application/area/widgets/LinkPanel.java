@@ -116,7 +116,7 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
         selected = b;
         repaint();
     }
-    
+
     //</editor-fold>
     //<editor-fold defaultstate="collapsed" desc=" [VAR] Menu ">
     private javax.swing.JMenuItem mbRemove;
@@ -197,14 +197,12 @@ public class LinkPanel extends JComponent implements SelectableAreaItem
             gg.drawPolyline(x, y, 6);
         }
 
-        if(link.isActive()) {
-            gg.setColor(VNSwingUtils.typeColor(getLink().getOutput().getType().getName()));
+        gg.setColor(VNSwingUtils.typeColor(getLink().getOutput().getType().getName()));
+        if(link.isActive())
             gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        } else {
-            gg.setColor(VNSwingUtils.typeColor(getLink().getOutput().getType().getName()).darker().darker());
-            gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1.0f,
-                                             new float[]{4, 8}, 8)); 
-        }
+        else
+            gg.setStroke(new BasicStroke(1, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1.0f,
+                                             new float[]{8, 8}, 0));
         gg.drawPolyline(x, y, 6);
         gg.setColor(VNSwingUtils.typeColor(getLink().getOutput().getType().getName()));
     }
