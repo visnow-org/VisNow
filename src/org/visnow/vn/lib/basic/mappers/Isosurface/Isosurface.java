@@ -343,6 +343,7 @@ public class Isosurface extends OutFieldVisualizationModule
 
             //TODO: handle & test: inField.getNComponents() < 1
             //4. run computation and propagate
+            p = parameters.getReadOnlyClone();
             if (p == null)
                 return;
             if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {

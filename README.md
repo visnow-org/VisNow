@@ -13,6 +13,7 @@ VisNow, not trying to be yet another visualization tool, is targeted at overcomi
 * Multifunctional modules
 * Module-Object-Interface connection
 
+
 ## Acknowledgements
 The following work was partially implemented at the Interdisciplinary Centre for 
 Mathematical and Computational Modelling (ICM), University of Warsaw, Poland, as 
@@ -21,3 +22,5 @@ the National Centre for Research and Development within Innovative Economy
 Programme (POIG). 2014-2015. 
 
 ![OCEAN EU footer](stopka_ENG_100.png)
+
+

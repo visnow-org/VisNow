@@ -62,6 +62,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.abs;
 import org.visnow.jscic.DataContainer;
+import org.visnow.jscic.utils.CellSetGeometryUtilities;
 import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.interactiveGlyphs.GlyphGeometryParams;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph;
@@ -566,10 +567,7 @@ public class BasicLineProbe extends Probe
         if (trueNSpace == 3)
             rhsU = orthoU[0] * center[0] + orthoU[1] * center[1] + orthoU[2] * center[2];
         rhsV = orthoV[0] * center[0] + orthoV[1] * center[1] + orthoV[2] * center[2];
-        for (CellSet cs : irregularInField.getCellSets())
-            for (CellArray ca : cs.getCellArrays())
-                if (ca != null && ca.getCellRadii() == null)
-                    cs.addGeometryData(irregularInField.getCurrentCoords());
+        CellSetGeometryUtilities.addGeometryDataToCellSets(irregularInField.getCellSets(), irregularInField.getCurrentCoords());
         FieldLineProbe probe = new FieldLineProbe(irregularInField, center, direction);
 
         for (int nSet = 0; nSet < irregularInField.getNCellSets(); nSet++) {
@@ -587,7 +585,7 @@ public class BasicLineProbe extends Probe
                 cellCenters = ca.getCellCenters();
                 cellRadii = ca.getCellRadii();
                 if (cellCenters.length != 3 * ca.getNCellNodes() || cellRadii.length != nCellNodes) {
-                    ca.computeCellGeometryData(irregularInField.getCoords(0));
+                    ca.computeCellGeometryData(irregularInField.getCoords(0), true);
                     cellCenters = ca.getCellCenters();
                     cellRadii = ca.getCellRadii();
                 }

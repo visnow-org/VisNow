@@ -41,7 +41,13 @@
 
 package org.visnow.vn.lib.templates.visualization.modules;
 
+import java.util.ArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import org.apache.commons.math3.util.FastMath;
 import org.apache.log4j.Logger;
+import org.visnow.jlargearrays.ConcurrencyUtils;
+import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.FieldSchema;
@@ -153,20 +159,20 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
         fieldGeometry = null;
-        if (outField == null)
-            return;
-        boolean smallField = outField instanceof RegularField && FieldUtils.atLeastOneDimensionIsOne(((RegularField)outField).getLDims());
-        boolean tooLargeField = (outField instanceof IrregularField ||
-                                 outField instanceof RegularField && ((RegularField)outField).getDimNum() < 3) &&
-                                 outField.getNNodes() > Integer.parseInt(VisNow.get().getMainConfig().
-                                                                getProperty("visnow.graphicsPerformanceLimit"));
-        if(smallField)
-            VisNow.get().userMessageSend(this, "At least one dimension of the output field is too small to create a geometry object", "", Level.WARNING);
-        if(tooLargeField)
-            VisNow.get().userMessageSend(this, "Field is too large to display", "", Level.WARNING);
-        if (smallField || tooLargeField)  {
-            SwingInstancer.swingRunLater(() -> {
-                ui.hidePresentation();
+        boolean smallField = false;
+        if (outField == null ||
+            outField.getNNodes() > 100000000 ||
+            (smallField = (outField instanceof RegularField && (FieldUtils.atLeastOneDimensionIsOne(((RegularField) outField).getLDims()))))) {
+            if (smallField) {
+                VisNow.get().userMessageSend(this, "At least one dimension of the output field is too small to create a geometry object", "", Level.WARNING);
+            }
+            SwingInstancer.swingRunLater(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    ui.hidePresentation();
+                }
             });
             return;
         }
@@ -183,8 +189,27 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
             outPointField = null;
-            for (CellSet cs : outIrregularField.getCellSets())
-                cs.generateDisplayData(outIrregularField.getCurrentCoords());
+            int nthreads = FastMath.min(outIrregularField.getNCellSets(), VisNow.availableProcessors());
+            int k = outIrregularField.getNCellSets() / nthreads;
+            final FloatLargeArray coords = outIrregularField.getCurrentCoords();
+            final ArrayList<CellSet> cellSets = outIrregularField.getCellSets();
+            Future[] threads = new Future[nthreads];
+            for (int j = 0; j < nthreads; j++) {
+                final int firstIdx = j * k;
+                final int lastIdx = (j == nthreads - 1) ? outIrregularField.getNCellSets() : firstIdx + k;
+                threads[j] = ConcurrencyUtils.submit(() -> {
+                    for (int i = firstIdx; i < lastIdx; i++) {
+                        cellSets.get(i).generateDisplayData(coords);
+                    }
+                });
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(threads);
+            } catch (InterruptedException | ExecutionException ex) {
+                cellSets.forEach(cs -> {
+                    cs.generateDisplayData(coords);
+                });
+            }
             irregularFieldGeometry.setIgnoreUpdate(true);
             irregularFieldGeometry.setData(outIrregularField, presentationParamString);
             irregularFieldGeometry.setIgnoreUpdate(false);
@@ -213,13 +238,13 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             regularFieldGeometry.setField(outRegularField);
             regularFieldGeometry.setIgnoreUpdate(false);
             if (isVolumeRenderable && regularFieldGeometry instanceof RegularField3DGeometry)
-                lightDirectionListener =
-                        ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
+                lightDirectionListener
+                    = ((RegularField3DGeometry) regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
 
         if (outField instanceof PointField) {
-            outPointField = (PointField)outField;
+            outPointField = (PointField) outField;
             outIrregularField = null;
             outRegularField = null;
             pointFieldGeometry = new PointFieldGeometry("", presentationParams);
@@ -236,9 +261,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         }
 
         ui.getPresentationGUI().getDataMappingGUI().setTransparencyControlsVisible(!(outField instanceof PointField));
-
-//        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
-
         SwingInstancer.swingRunLater(new Runnable()
         {
             @Override
@@ -247,6 +269,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 ui.showPresentation();
             }
         });
+    
         presentationParams.setActive(true);
         outGroup = fieldGeometry.getGeometry();
         outObj.addNode(outGroup);
