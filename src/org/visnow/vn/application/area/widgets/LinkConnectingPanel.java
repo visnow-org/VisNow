@@ -117,14 +117,13 @@ public class LinkConnectingPanel extends javax.swing.JComponent
         }
 
         gg.addRenderingHints(VNSwingUtils.getHints());
-        if (output != null) {
-            if(output.getPort() != null && (output.getPort() instanceof Output) && ((Output) output.getPort()).isActive()) {
-                gg.setColor(VNSwingUtils.typeColor(output.getPort().getType().getName()));
+        if (output != null && output.getPort() != null && (output.getPort() instanceof Output)) {
+            gg.setColor(VNSwingUtils.typeColor(output.getPort().getType().getName()));
+            if(((Output) output.getPort()).isActive()) {
                 gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             } else {
-                gg.setColor(VNSwingUtils.typeColor(output.getPort().getType().getName()).darker().darker());
-                gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1.0f,
-                                                 new float[]{4, 8}, 8)); 
+                gg.setStroke(new BasicStroke(1, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1.0f,
+                                                 new float[]{8, 8}, 0)); 
             }
         } else {
             gg.setColor(VNSwingUtils.typeColor(getInputPanel().getPort().getType().getName()));

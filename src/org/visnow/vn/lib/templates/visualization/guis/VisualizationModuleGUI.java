@@ -69,8 +69,7 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
 
         computePanel = new javax.swing.JPanel();
         showButton = new javax.swing.JToggleButton();
@@ -82,7 +81,7 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
 
         showButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/ball_gray_20.png"))); // NOI18N
         showButton.setSelected(true);
-        showButton.setText("presentation visible");
+        showButton.setText("Presentation visible");
         showButton.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         showButton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         showButton.setIconTextGap(10);
@@ -92,10 +91,8 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
         showButton.setName("showButton"); // NOI18N
         showButton.setPreferredSize(new java.awt.Dimension(200, 32));
         showButton.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/b4s.png"))); // NOI18N
-        showButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        showButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 showButtonActionPerformed(evt);
             }
         });
