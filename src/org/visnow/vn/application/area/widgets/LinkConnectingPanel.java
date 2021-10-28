@@ -45,6 +45,7 @@ import java.awt.BasicStroke;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.system.swing.VNSwingUtils;
 
 /**
@@ -116,14 +117,18 @@ public class LinkConnectingPanel extends javax.swing.JComponent
         }
 
         gg.addRenderingHints(VNSwingUtils.getHints());
-        if (output != null) {
-            gg.setColor(VNSwingUtils.typeColor(getOutputPanel().getPort().getType().getName()));
-            //gg.setColor(Utils.anyColor);// TODO: Palette.getCurrent().getDataTypeStyle(getOutputPanel().getPort().getType()).getColor());
+        if (output != null && output.getPort() != null && (output.getPort() instanceof Output)) {
+            gg.setColor(VNSwingUtils.typeColor(output.getPort().getType().getName()));
+            if(((Output) output.getPort()).isActive()) {
+                gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            } else {
+                gg.setStroke(new BasicStroke(1, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1.0f,
+                                                 new float[]{8, 8}, 0)); 
+            }
         } else {
             gg.setColor(VNSwingUtils.typeColor(getInputPanel().getPort().getType().getName()));
-            //gg.setColor(Utils.anyColor); /// TODO: Palette.getCurrent().getDataTypeStyle(getInputPanel().getPort().getType()).getColor());
+            gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         }
-        gg.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         gg.drawPolyline(x, y, 6);
 
         if (this.output != null) {
