@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.utilities.Annotations;
 
 import java.util.ArrayList;
@@ -65,7 +65,7 @@ public class AnnotationsObject extends DataMappedGeometryObject
 
     public AnnotationsObject(Params params, FontParams fontParams)
     {
-        name = "text glyphs";
+        name = "annotations";
         this.fontParams = fontParams;
         this.params = params;
     }
@@ -98,9 +98,19 @@ public class AnnotationsObject extends DataMappedGeometryObject
         for (int i = 0; i < params.getCoords().size(); i++)
             System.arraycopy(params.getCoords().get(i), 0, crds, 3 * i, 3);
         if (fontParams.isThreeDimensional()) {
-            outGroup = new Texts3D(crds, texts3, fontParams);
+            float scale = .1f;
+            if (getCurrentViewer() != null)
+                scale = .1f * getCurrentViewer().getRootDiameter();
+            outGroup = new Texts3D(crds, texts3, fontParams, scale);
             addNode(outGroup);
-            setExtents(((Texts3D) outGroup).getExtents());
+            float[][] extents = {{ Float.MAX_VALUE,  Float.MAX_VALUE,  Float.MAX_VALUE},
+                                 {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
+            for (int i = 0; i < crds.length; i += 3)
+                for (int j = 0; j < 3; j++) {
+                    extents[0][j] = Math.min(crds[i + j], extents[0][j]);
+                    extents[1][j] = Math.max(crds[i + j], extents[1][j]);
+                }
+            setExtents(extents);
         } else {
             glyphs = new Texts2D(crds, texts, fontParams);
             geometryObj.getCurrentViewer().refresh();
@@ -114,7 +124,7 @@ public class AnnotationsObject extends DataMappedGeometryObject
     public float[] getTextCoords() {
         return glyphs == null ? null : glyphs.getTextCoords();
     }
-    
+
     public void update()
     {
         prepareGlyphs();

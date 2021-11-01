@@ -53,13 +53,10 @@ import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import java.awt.Color;
 import java.util.IllegalFormatException;
 import org.jogamp.java3d.Appearance;
-import org.jogamp.java3d.Billboard;
-import org.jogamp.java3d.BoundingSphere;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.jogamp.java3d.LineArray;
 import org.jogamp.java3d.LineAttributes;
 import org.jogamp.vecmath.Color3f;
-import org.jogamp.vecmath.Point3d;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.jscic.Field;
 import org.visnow.vn.geometries.objects.TextBillboard;
@@ -222,6 +219,15 @@ public class Axes3DObject extends DataMappedGeometryObject
         // v.0-v.1 are rounded range ext, .0-.1  are corresponding geometric extends
         createAxes();
     }
+
+    private void badFormatMessage(int ax)
+    {
+        VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format",
+                                                     "Specified format is incorrect: " + valueFormat[ax] +
+                                                     "<br>" + "Dropped to default one: " + defValueFormats[ax],
+                                                     Level.WARNING));
+    }
+
 
     public void createAxes()
     {
@@ -675,74 +681,47 @@ public class Axes3DObject extends DataMappedGeometryObject
                 r += (ext[0][ii] - ext[1][ii]) * (ext[0][ii] - ext[1][ii]);
             }
             r = sqrt(r);
-            BoundingSphere bSphere = new BoundingSphere(new Point3d(center), r);
+            float scale = .1f * (float)r;
             Color3f red = new Color3f(val1, val0, val0);
             Color3f green = new Color3f(val0, val1, val0);
             Color3f blue = new Color3f(val0, val0, val1);
             if (drawX) {
-                axes.addChild(TextBillboard.createBillboard(ad[0], fontParams, red, 1.4f,
-                                                            new float[]{x1 + .3f * gx, t[1], t[2]},
-                                                            Billboard.ROTATE_ABOUT_POINT, bSphere));
+                axes.addChild(TextBillboard.createBillboard(ad[0], fontParams, red, 1.4f, new float[]{x1 + .3f * gx, t[1], t[2]}));
                 try {
-                    for (i = 1, m = 0; i < nx; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[0], rx.getLow() + i * sx), fontParams, red, 1,
-                                                                    new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz},
-                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
-                    }
+                    for (i = 1; i < nx; i++)
+                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[0], rx.getLow() + i * sx), fontParams, red, scale,
+                                                                    new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz}));
                 } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format",
-                                                                 "Specified format is incorrect: " + valueFormat[0] +
-                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1],
-                                                                 Level.WARNING));
-                    for (i = 1, m = 0; i < nx; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[0], rx.getLow() + i * sx), fontParams, red, 1,
-                                                                    new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz},
-                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
-                    }
+                    badFormatMessage(0);
+                    for (i = 0; i < nx; i++)
+                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[0], rx.getLow() + i * sx), fontParams, red, scale,
+                                                                    new float[]{x0 + i * gx, t[1] - .3f * gy, t[2] - .3f * gz}));
                 }
             }
             if (drawY) {
-                axes.addChild(TextBillboard.createBillboard(ad[1], fontParams, green, 1.4f,
-                                                                   new float[]{t[6], y1 + .3f * gy, t[8]},
-                                                                   Billboard.ROTATE_ABOUT_POINT, bSphere));
+                axes.addChild(TextBillboard.createBillboard(ad[1], fontParams, green, 1.4f, new float[]{t[6], y1 + .3f * gy, t[8]}));
                 try {
-                    for (i = 1; i < ny; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[1], ry.getLow() + i * sy), fontParams, green, 1,
-                                                                    new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz},
-                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
-                    }
+                    for (i = 1; i < ny; i++)
+                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[1], ry.getLow() + i * sy), fontParams, green, scale,
+                                                                    new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz}));
                 } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format",
-                                                                 "Specified format is incorrect: " + valueFormat[1] +
-                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1],
-                                                                 Level.WARNING));
-                    for (i = 1; i < ny; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[1], ry.getLow() + i * sy), fontParams, green, 1,
-                                                                    new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz},
-                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
-                    }
+                    badFormatMessage(1);
+                    for (i = 1; i < ny; i++)
+                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[1], ry.getLow() + i * sy), fontParams, green, scale,
+                                                                    new float[]{t[6] - .3f * gx, y0 + i * gy, t[8] - .3f * gz}));
                 }
             }
             if (drawZ) {
-                axes.addChild(TextBillboard.createBillboard(ad[2], fontParams, blue, 1.4f,
-                                                                   new float[]{t[12], t[13], z1 + .3f * gz},
-                                                                   Billboard.ROTATE_ABOUT_POINT, bSphere));
+                axes.addChild(TextBillboard.createBillboard(ad[2], fontParams, blue, 1.4f, new float[]{t[12], t[13], z1 + .3f * gz}));
                 try {
-                    for (i = 1; i < nz; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[2], rz.getLow() + i * sz), fontParams, blue, 1,
-                                                                    new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz},
-                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
-                    }
+                    for (i = 1; i < nz; i++)
+                        axes.addChild(TextBillboard.createBillboard(String.format(valueFormat[2], rz.getLow() + i * sz), fontParams, blue, scale,
+                                                                    new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz}));
                 } catch (IllegalFormatException ex) {
-                    VisNow.get().userMessageSend(new UserMessage("", "axes 3D", "Incorrect text format",
-                                                                 "Specified format is incorrect: " + valueFormat[2] +
-                                                                 "<br>" + "Dropped to default one: " + defValueFormats[1],
-                                                                 Level.WARNING));
-                    for (i = 1; i < nz; i++, m++) {
-                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[2], rz.getLow() + i * sz), fontParams, blue, 1,
-                                                                    new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz},
-                                                                    Billboard.ROTATE_ABOUT_POINT, bSphere));
-                    }
+                    badFormatMessage(1);
+                    for (i = 1; i < nz; i++)
+                        axes.addChild(TextBillboard.createBillboard(String.format(defValueFormats[2], rz.getLow() + i * sz), fontParams, blue, scale,
+                                                                    new float[]{t[12] - .3f * gx, t[13] - .3f * gy, z0 + i * gz}));
                 }
             }
         } else {

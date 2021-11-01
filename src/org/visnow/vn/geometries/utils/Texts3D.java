@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,15 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.utils;
 
-import org.jogamp.java3d.Billboard;
-import org.jogamp.java3d.BoundingSphere;
 import org.visnow.vn.geometries.objects.TextBillboard;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.FontParams;
-import static org.apache.commons.math3.util.FastMath.*;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -57,31 +54,18 @@ public class Texts3D extends OpenBranchGroup
     protected float[] textCoords;
     protected String[] texts;
     protected FontParams fontParams;
-    protected float[][] extents = {{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE},
-                                   {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
 
-    public Texts3D(float[] textCoords, String[] texts, FontParams fontParams)
+    public Texts3D(float[] textCoords, String[] texts, FontParams fontParams, float scale)
     {
         this.textCoords = textCoords;
         this.texts = texts;
         this.fontParams = fontParams;
-        BoundingSphere bSphere = new BoundingSphere();
         int nGlyphs = texts.length;
-        float[] c = new float[3];
         for (int i = 0; i < nGlyphs; i++) {
-            System.arraycopy(textCoords, 3 * i, c, 0, 3);
-            for (int j = 0; j < 3; j++) {
-                extents[0][j] = min(c[j], extents[0][j]);
-                extents[1][j] = max(c[j], extents[1][j]);
-            }
-            addChild(TextBillboard.createBillboard(texts[i],
-                                                   fontParams, c, Billboard.ROTATE_ABOUT_POINT, bSphere));
+            float[] coords = new float[3];
+            System.arraycopy(textCoords, 3 * i, coords, 0, 3);
+            addChild(TextBillboard.createBillboard(texts[i], fontParams, fontParams.getColor3f(), scale, coords));
         }
-    }
-
-    public float[][] getExtents()
-    {
-        return extents;
     }
 
 }

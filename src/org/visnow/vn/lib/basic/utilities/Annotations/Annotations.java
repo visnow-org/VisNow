@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.utilities.Annotations;
 
 import javax.swing.event.ChangeEvent;
@@ -52,7 +52,6 @@ import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
@@ -88,22 +87,18 @@ public class Annotations extends VisualizationModule
                 float[] x = e.getPoint(); // x will always be not-null
                 params.add(x, new String[] {String.format("[%.3f%n %.3f%n %.3f]", x[0], x[1], x[2])});
                 ui.updateGUI();
-                glyphObj.update(); 
+                glyphObj.update();
             }
         }
     };
-    
+
     public Annotations()
     {
-        params.addParameterChangelistener(new ParameterChangeListener() {
-            @Override
-            public void parameterChanged(String name) {
-                glyphObj.update(); 
-                if (params.isOutput()) {
-                    startAction();
-                    params.clearOutput();
-                }
-                    
+        params.addParameterChangelistener((String name) -> {
+            glyphObj.update();
+            if (params.isOutput()) {
+                startAction();
+                params.clearOutput();
             }
         });
         fontParams.setDecoration(FontParams.Decoration.NONE);
@@ -111,7 +106,7 @@ public class Annotations extends VisualizationModule
         fontParams.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
-                glyphObj.update(); 
+                glyphObj.update();
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -136,11 +131,11 @@ public class Annotations extends VisualizationModule
         outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
         setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
     }
-    
+
     @Override
     public void onActive()
     {
-        glyphObj.update(); 
+        glyphObj.update();
         float[] coords = glyphObj.getTextCoords();
         if (coords == null || coords.length < 3)
             return;
@@ -167,7 +162,7 @@ public class Annotations extends VisualizationModule
         }
         outField.addComponent(DataArray.create(outTexts, 1, "texts"));
         setOutputValue("annotationsField", new VNIrregularField(outField));
-    } 
+    }
 
     @Override
     public Pick3DListener getPick3DListener() {

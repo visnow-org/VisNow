@@ -350,7 +350,6 @@ public final class Display3DPanel
     private long fpsMeasureTime = 1000L;
     private double currentFPS = -1;
 
-    private boolean lightsVisible = false;
 
 
     /**
@@ -1627,7 +1626,6 @@ public final class Display3DPanel
     }
     public void setLightsVisible(boolean lightsVisible)
     {
-        this.lightsVisible = lightsVisible;
         for (DirectionalLightObject directionalLightObject : directionalLights)
             directionalLightObject.getGlyph().setVisible(lightsVisible);
         for (PointLightObject pointLightObject : pointLights)
@@ -1637,6 +1635,19 @@ public final class Display3DPanel
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
 
+    }
+
+    public float[][] getRootExtents()
+    {
+        return rootExtents;
+    }
+
+    public float getRootDiameter()
+    {
+        float diam = 0;
+        for (int i = 0; i < 3; i++)
+            diam += (rootExtents[0][i] - rootExtents[1][i]) * (rootExtents[0][i] - rootExtents[1][i]);
+        return (float) Math.sqrt(diam);
     }
 
     @Override

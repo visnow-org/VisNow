@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,18 +38,16 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
+import java.util.Arrays;
 import org.jogamp.java3d.utils.geometry.Text2D;
 import org.jogamp.java3d.Billboard;
 import org.jogamp.java3d.BoundingBox;
 import org.jogamp.java3d.BoundingSphere;
-import org.jogamp.java3d.Geometry;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
-import org.jogamp.java3d.Node;
-import org.jogamp.java3d.Shape3D;
 import org.jogamp.java3d.Transform3D;
 import org.jogamp.java3d.TransformGroup;
 import org.jogamp.java3d.TriangleStripArray;
@@ -62,7 +60,8 @@ import org.visnow.vn.geometries.objects.generics.OpenLineAttributes;
 import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 import org.visnow.vn.geometries.parameters.FontParams;
 import static org.apache.commons.math3.util.FastMath.*;
-
+import org.jogamp.java3d.OrientedShape3D;
+import static org.jogamp.java3d.OrientedShape3D.ROTATE_ABOUT_POINT;
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -70,39 +69,22 @@ import static org.apache.commons.math3.util.FastMath.*;
 public class TextBillboard
 {
 
-    public static TransformGroup createBillboard(String text,
-                                                 FontParams fontParams,
-                                                 float[] coords, int nMode, BoundingSphere bounds)
+    public static TransformGroup createBillboard(String text, FontParams fontParams, Color3f color, float scale, float[] coords)
     {
-        return createBillboard(text, fontParams, fontParams.getColor3f(), 1.0f, coords, nMode, bounds);
-    }
-
-    public static TransformGroup createBillboard(String text,
-                                                 FontParams fontParams, Color3f color, float scale,
-                                                 float[] coords, int nMode, BoundingSphere bounds)
-    {
-            
         TransformGroup subTg = new TransformGroup();
-        subTg.setCapability(TransformGroup.ALLOW_TRANSFORM_WRITE);
-        if (text != null && coords != null) {
-            Text2D ti = new Text2D(text, color, fontParams.getFontName(), fontParams.getFontSize(), fontParams.getFontType());
-            ti.setRectangleScaleFactor(scale * fontParams.getFont3DSize() / fontParams.getFontSize());
-            float[] m = new float[16];
-            for (int j = 0; j < m.length; j++)
-                m[j] = 0;
-            m[15] = 1;
-            for (int j = 0; j < 3; j++) {
-                m[5 * j] = 1;
-                m[4 * j + 3] = coords[j];
-            }
-            TransformGroup tGr = new TransformGroup();
-            tGr.setTransform(new Transform3D(m));
-            tGr.addChild(ti);
-            subTg.addChild(tGr);
-            Billboard billboard = new Billboard(subTg, Billboard.ROTATE_ABOUT_POINT, new Point3f(coords));
-            billboard.setSchedulingBounds(bounds);
-            subTg.addChild(billboard);
-        }
+        if (text == null || coords == null)
+            return subTg;
+        Text2D ti = new Text2D(text, color, fontParams.getFontName(), 30, fontParams.getFontType());
+        OrientedShape3D textShape = new OrientedShape3D(ti.getGeometry(), ti.getAppearance(),
+                                                        ROTATE_ABOUT_POINT, new Point3f());
+        double[] mat = new double[16];
+        Arrays.fill(mat, 0);
+        mat[0] = mat[5] = mat[10] = 50 * scale * fontParams.getSize();
+        mat[15] = 1;
+        for (int i = 0; i < 3; i++)
+            mat[4 * i + 3] = coords[i];
+        subTg.setTransform(new Transform3D(mat));
+        subTg.addChild(textShape);
         return subTg;
     }
 
@@ -158,17 +140,17 @@ public class TextBillboard
             if (addOutline) {
 
                 float[] outlineCoords = new float[]{
-                    (float) p0.x, (float) p0.y, (float) p0.z,
-                    (float) p0.x, (float) p0.y + h, (float) p0.z,
-                    (float) p0.x + w, (float) p0.y, (float) p0.z,
+                    (float) p0.x,     (float) p0.y,     (float) p0.z,
+                    (float) p0.x,     (float) p0.y + h, (float) p0.z,
+                    (float) p0.x + w, (float) p0.y,     (float) p0.z,
                     (float) p0.x + w, (float) p0.y + h, (float) p0.z
                 };
 
-                IndexedLineStripArray outlineGeometry = new IndexedLineStripArray(4,
-                                                                                  GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE_INDICES |
-                    GeometryArray.BY_REFERENCE | GeometryArray.USE_COORD_INDEX_ONLY |
-                    GeometryArray.COLOR_3,
-                                                                                  8, new int[]{8});
+                IndexedLineStripArray outlineGeometry =
+                        new IndexedLineStripArray(4,GeometryArray.COORDINATES | GeometryArray.BY_REFERENCE_INDICES |
+                                                    GeometryArray.BY_REFERENCE | GeometryArray.USE_COORD_INDEX_ONLY |
+                                                    GeometryArray.COLOR_3,
+                                                  8, new int[]{8});
                 int[] outlineIndices = new int[]{0, 1, 1, 3, 3, 2, 2, 0};
                 outlineGeometry.setCoordIndicesRef(outlineIndices);
                 outlineGeometry.setCapability(TriangleStripArray.ALLOW_COUNT_READ);
@@ -185,13 +167,6 @@ public class TextBillboard
 
                 OpenShape3D outline = new OpenShape3D();
                 outline.addGeometry(outlineGeometry);
-                outline.setCapability(Shape3D.ENABLE_PICK_REPORTING);
-                outline.setCapability(Shape3D.ALLOW_GEOMETRY_READ);
-                outline.setCapability(Shape3D.ALLOW_GEOMETRY_WRITE);
-                outline.setCapability(Shape3D.ALLOW_APPEARANCE_READ);
-                outline.setCapability(Shape3D.ALLOW_APPEARANCE_WRITE);
-                outline.setCapability(Geometry.ALLOW_INTERSECT);
-                outline.setCapability(Node.ALLOW_LOCAL_TO_VWORLD_READ);
 
                 OpenAppearance lineApp = new OpenAppearance();
                 OpenLineAttributes lineAttr = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
