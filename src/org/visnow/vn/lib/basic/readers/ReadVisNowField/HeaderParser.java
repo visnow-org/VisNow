@@ -53,6 +53,7 @@ import static org.visnow.jscic.dataarrays.DataArrayType.*;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.jscic.utils.StringUtils;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
@@ -766,7 +767,7 @@ abstract public class HeaderParser
             if (crd == -1)
                 cmpName = keyData[keyData.length - 1];
             for (int j = 0; j < names.length; j++)
-                if (DataArraySchema.correctDataArrayName(cmpName).equalsIgnoreCase(names[j])) {
+                if (StringUtils.canonicalizeName(cmpName).equalsIgnoreCase(names[j])) {
                     cmp = j;
                     break;
                 }

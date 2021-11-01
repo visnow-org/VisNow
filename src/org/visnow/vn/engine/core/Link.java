@@ -105,4 +105,12 @@ public class Link implements LinkFace
     {
         this.name = ln;
     }
+
+    /**
+     * @return the active
+     */
+    public boolean isActive() {
+        return output.isActive();
+    }
+
 }

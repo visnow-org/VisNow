@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,12 +38,16 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.templates.visualization.modules;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.util.Vector;
+import javax.swing.JPanel;
+import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.PickInfo;
+import org.visnow.vn.engine.core.Link;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -60,6 +64,9 @@ import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
+import org.visnow.vn.gui.events.BooleanChangeListener;
+import org.visnow.vn.gui.events.BooleanEvent;
+import org.visnow.vn.lib.templates.visualization.guis.VisualizationModuleGUI;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.TimeStamper;
 import org.visnow.vn.lib.utils.events.MouseRestingListener;
@@ -75,9 +82,9 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     public static final int VERTICAL = 0;
     public static final int HORIZONTAL = 1;
     public static final int MICRO = 2;
-    
+
     public static OutputEgg geometryOutput = new OutputEgg("outObj", VNGeometryObject.class, 1);
-    
+
     protected PresentationParams presentationParams = new PresentationParams();
     protected DataMappingParams dataMappingParams = presentationParams.getDataMappingParams();
     protected RenderingParams renderingParams = presentationParams.getRenderingParams();
@@ -93,6 +100,9 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     protected ColorListener backGroundColorListener = null;
     protected float[] lightDir = new float[3];
     protected float[] lastLightDir = new float[3];
+    protected boolean graphOutputActive = true;
+
+    protected VisualizationModuleGUI gui = new VisualizationModuleGUI();
 
     public class ModuleIdData
     {
@@ -122,10 +132,37 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     public VisualizationModule()
     {
         outObj.setCreator(this);
-
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
         outObj2DStruct.setName("object" + timestamp);
+        gui.setVisEventListener(new BooleanChangeListener(){
+            @Override
+            public void booleanChanged(BooleanEvent e)
+            {
+                graphOutputActive = e.getState();
+                updatePendingGeometry();
+                Output output = getOutputs().getOutput("outObj");
+
+                output.setActive(graphOutputActive);
+                VisualizationModule.this.getApplication().getArea().getPanel().repaint();
+
+                Object geometry = output.getValue();
+                if (geometry != null && geometry instanceof VNGeometryObject)
+                    ((VNGeometryObject)geometry).show(graphOutputActive);
+            }
+
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+            }
+        });
+        super.setPanel(gui);
+
+    }
+
+    public void setPanel(JPanel panel)
+    {
+        gui.setPanel(panel);
     }
 
     public void show(DataMappingParams params)
@@ -135,7 +172,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     private void visInitFinished()
     {
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
-        outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
+        outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");        
         setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
     }
 
@@ -188,13 +225,11 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         return bgrColor;
     }
 
-    public void setVisible(boolean visible)
+    protected void updatePendingGeometry()
     {
-        if (visible)
-            outObj.attach();
-        else
-            outObj.detach();
+
     }
+
     @Override
     public ProjectionListener getProjectionListener()
     {
@@ -206,7 +241,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     {
         return lightDirectionListener;
     }
-    
+
     @Override
     public ColorListener getBackgroundColorListener()
     {
@@ -230,13 +265,13 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     {
         return null;
     }
-    
+
     @Override
     public ResizeListener getResizeListener()
     {
         return null;
     }
-    
+
     public GeometryObject getOutObject()
     {
         return outObj;
@@ -272,18 +307,18 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     {
         presentationParams = p;
     }
-    
+
     /**
      * Presentation parameters getter.
      * Needed in user-defined (alternative to VisNow default) Presentation GUI.
-     * 
+     *
      * @return PresentationParams object
      */
     public PresentationParams getPresentationParams()
     {
         return presentationParams;
     }
-    
+
     @Override
     public void onLocalSaturationChange(ModuleSaturation mSaturation)
     {
@@ -298,4 +333,6 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
             //outObj2DStruct.setGeometryObject2D(null); ??
         }
     }
+
+
 }
