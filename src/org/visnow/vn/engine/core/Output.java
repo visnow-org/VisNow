@@ -63,6 +63,7 @@ public class Output extends Port
 {
 
     protected OutputSaturation saturation;
+    private boolean active = true;
 
     public OutputSaturation getOutputSaturation()
     {
@@ -390,6 +391,21 @@ public class Output extends Port
     {
         super.doTheMainResetKillAll();
         data = null;
+    }
+
+    /**
+     * @return the active
+     */
+    public boolean isActive() {
+        return active;
+    }
+
+    /**
+     * @param active the active to set
+     */
+    public void setActive(boolean active) {
+        this.active = active;
+        
     }
 
 }
