@@ -146,38 +146,34 @@ public class Banner2D
                     double arg = Math.atan2(s1, s0) / Math.PI;
                     radial = (int)(4 * arg + 8.5) % 8;
                 }
+                bannerX  = stemEndX;
+                bannerY  = stemEndY;
                 switch (radial) {
                     case 0:
-                        bannerX  = stemEndX;
-                        bannerY  = stemEndY + bannerHeight / 2;
+                        bannerY += bannerHeight / 2;
                         break;
                     case 1:
-                        bannerX  = stemEndX;
-                        bannerY  = stemEndY + bannerHeight;
+                        bannerY += bannerHeight;
                         break;
                     case 2:
-                        bannerX  = stemEndX - bannerWidth / 2;
-                        bannerY  = stemEndY + bannerHeight;
+                        bannerX -= bannerWidth / 2;
+                        bannerY += bannerHeight;
                         break;
                     case 3:
-                        bannerX  = stemEndX - bannerWidth;
-                        bannerY  = stemEndY + bannerHeight;
+                        bannerX -= bannerWidth;
+                        bannerY += bannerHeight;
                         break;
                     case 4:
-                        bannerX  = stemEndX - bannerWidth;
-                        bannerY  = stemEndY + bannerHeight / 2;
+                        bannerX -= bannerWidth;
+                        bannerY += bannerHeight / 2;
                         break;
                     case 5:
-                        bannerX  = stemEndX - bannerWidth;
-                        bannerY  = stemEndY;
+                        bannerX -= bannerWidth;
                         break;
                     case 6:
-                        bannerX  = stemEndX - bannerWidth / 2;
-                        bannerY  = stemEndY;
+                        bannerX -= bannerWidth / 2;
                         break;
                     case 7:
-                        bannerX  = stemEndX;
-                        bannerY  = stemEndY;
                         break;
                 }
         }
