@@ -47,10 +47,13 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.parameters.FontParams;
+import org.visnow.vn.geometries.parameters.FontParams.Position;
 import org.visnow.vn.lib.utils.Range;
 import org.visnow.vn.lib.utils.statistics.HistogramsShared.*;
 import static org.visnow.vn.lib.utils.statistics.HistogramsShared.*;
 import static org.visnow.vn.lib.utils.statistics.HistogramsShared.CountInterpretation.*;
+import org.visnow.vn.geometries.textUtils.Banner2D;
 
 /**
  *
@@ -59,12 +62,27 @@ import static org.visnow.vn.lib.utils.statistics.HistogramsShared.CountInterpret
 public class SingleHistogram
 {
     private final Parameters params;
+    private final FontParams fontParams;
     private final double min;
     private final double max;
     private final double count;
     private final long maxBin;
     private final long[] data;
     private final boolean legendBox;
+
+    private float binsAxisLength;
+    private float valAxisLength;
+    private int maxL = 0;
+    private float maxV = 0;
+    private int[] iData;
+
+    private float lineWidth;
+    private int fontSize;
+    private String format;
+    private Font font;
+    private float boxWidth;
+    private float baseLength;
+
 /**
  *
  * @param params    histogram parameters defined in HistogramsShared
@@ -78,6 +96,7 @@ public class SingleHistogram
     public SingleHistogram(Parameters params, double min, double max, long maxBin, long count, long[] data, boolean legendBox)
     {
         this.params = params;
+        fontParams = params.get(FONT_PARAMS);
         this.min = min;
         this.max = max;
         this.maxBin = maxBin;
@@ -93,47 +112,14 @@ public class SingleHistogram
      * @param x  window x coordinate of the plot
      * @param y  window y coordinate of the plot
      */
-    private void drawVertical(Graphics2D gr, int height,int x, int y)
+    private void drawVertical(Graphics2D gr, int height,int x, int y, Position forcedPos)
     {
-        float lineWidth = height * params.get(LINE_WIDTH) / 1000.f;
-        int[] iData = new int[data.length];
-        double c;
-        int fontSize = (int)(height * params.get(FONT_SIZE));
-        String format = params.get(FORMAT);
-        Font font = new Font("Dialog", 0, fontSize);
-        gr.setFont(font);
 
-        switch (params.get(COUNT_INTERPRETATION)) {
-            case LINEAR:
-                c = height * params.get(SCALE) / maxBin;
-                for (int i = 0; i < iData.length; i++)
-                    iData[i] = (int)(c * data[i]);
-                break;
-            case CUMULATIVE:
-                c = height * params.get(SCALE) / count;
-                for (int i = 0; i < iData.length; i++)
-                    iData[i] = (int)(c * data[i]);
-                break;
-            case LOGARITHMIC:
-                c = height * params.get(SCALE) / Math.log(maxBin);
-                for (int i = 0; i < iData.length; i++)
-                    iData[i] = (int)(c * Math.log(data[i]));
-                break;
-        }
-        int maxL = 0;
-        float maxV = 0;
-        for (int i = 0; i < iData.length; i++)
-        {
-            if (iData[i] > maxL)
-                maxL = iData[i];
-            if (data[i] > maxV)
-                maxV = (float)data[i];
-        }
-        float boxWidth = (height * params.get(HSCALE)) / data.length;
-        float baseLength = (iData.length - 1) * boxWidth;
-
+        int[] histoPos = Banner2D.drawBanner(gr, height, height, x, y,
+                                             (int)baseLength + fontSize, maxL + fontSize, 10,
+                                             fontParams, forcedPos, 1);
         AffineTransform saveAT = gr.getTransform();
-        gr.translate(x, y);
+        gr.translate(histoPos[0], histoPos[1]);
         gr.setStroke(new BasicStroke(.5f * lineWidth));
 
         if (params.get(SMOOTH_WIDTH) > 0 || params.get(COUNT_INTERPRETATION) == CUMULATIVE)
@@ -175,9 +161,9 @@ public class SingleHistogram
 
         gr.setFont(font);
         if (params.get(DRAW_VALS) || legendBox)
-            gr.drawString(String.format(format, maxV), -20, -maxL - 3);
+            gr.drawString(String.format(format, maxV), 0, -maxL - 1);
         if (legendBox) {
-            gr.drawString(String.format(format, min),  -20, (int)(1.2 * fontSize));
+            gr.drawString(String.format(format, min),  0, (int)(1.2 * fontSize));
             gr.drawString(String.format(format, max), (int)(iData.length * boxWidth) -20, (int)(1.2 * fontSize));
         }
         gr.setTransform(saveAT);
@@ -190,49 +176,19 @@ public class SingleHistogram
      * @param x  window x coordinate of the plot
      * @param y  window y coordinate of the plot
      */
-    private void drawHorizontal(Graphics2D gr, int height, int x, int y)
-    {        float lineWidth = height * params.get(LINE_WIDTH) / 1000.f;
-        int[] iData = new int[data.length];
-        double c;
-        int fontSize = (int)(height * params.get(FONT_SIZE));
-        String format = params.get(FORMAT);
-        Font font = new Font("Dialog", 0, fontSize);
-        gr.setFont(font);
+    private void drawHorizontal(Graphics2D gr, int height, int x, int y, Position forcedPos)
+    {
 
-        switch (params.get(COUNT_INTERPRETATION)) {
-            case LINEAR:
-                c = height * params.get(SCALE) / maxBin;
-                for (int i = 0; i < iData.length; i++)
-                    iData[i] = (int)(c * data[i]);
-                break;
-            case CUMULATIVE:
-                c = height * params.get(SCALE) / count;
-                for (int i = 0; i < iData.length; i++)
-                    iData[i] = (int)(c * data[i]);
-                break;
-            case LOGARITHMIC:
-                c = height * params.get(SCALE) / Math.log(maxBin);
-                for (int i = 0; i < iData.length; i++)
-                    iData[i] = (int)(c * Math.log(data[i]));
-                break;
-        }
 
-        int maxL = 0;
-        float maxV = 0;
-        for (int i = 0; i < iData.length; i++)
-        {
-            if (iData[i] > maxL)
-                maxL = iData[i];
-            if (data[i] > maxV)
-                maxV = (float)data[i];
-        }
 
-        float boxWidth = (height * params.get(HSCALE)) / data.length;
-        float baseLength = (iData.length - 1) * boxWidth;
-
+        int[] histoPos = Banner2D.drawBanner(gr, height, height, x, y,
+                                             maxL + fontSize, (int)baseLength + fontSize, 10,
+                                             fontParams, forcedPos, 1);
         AffineTransform saveAT = gr.getTransform();
-        gr.translate(x, y);
+        gr.translate(histoPos[0], histoPos[1]);
         gr.setStroke(new BasicStroke(.5f * lineWidth));
+        float[] bc = new float[3];
+        fontParams.getBgColor().getRGBColorComponents(bc);
 
         if (params.get(SMOOTH_WIDTH) > 0 || params.get(COUNT_INTERPRETATION) == CUMULATIVE)
         {
@@ -291,11 +247,46 @@ public class SingleHistogram
      * @param y  window y coordinate of the plot
      */
     public void draw2D(Graphics2D gr, int height,
-                                  int x, int y)
+                                  int x, int y, Position forcedPos)
     {
+        maxL = 0;
+        maxV = 0;
+        iData = new int[data.length];
+        double c;
+        switch (params.get(COUNT_INTERPRETATION)) {
+            case LINEAR:
+                c = height * params.get(SCALE) / maxBin;
+                for (int i = 0; i < iData.length; i++)
+                    iData[i] = (int)(c * data[i]);
+                break;
+            case CUMULATIVE:
+                c = height * params.get(SCALE) / count;
+                for (int i = 0; i < iData.length; i++)
+                    iData[i] = (int)(c * data[i]);
+                break;
+            case LOGARITHMIC:
+                c = height * params.get(SCALE) / Math.log(maxBin);
+                for (int i = 0; i < iData.length; i++)
+                    iData[i] = (int)(c * Math.log(data[i]));
+                break;
+        }
+        for (int i = 0; i < iData.length; i++)
+        {
+            if (iData[i] > maxL)
+                maxL = iData[i];
+            if (data[i] > maxV)
+                maxV = (float)data[i];
+        }
+        lineWidth = height * params.get(LINE_WIDTH) / 1000.f;
+        fontSize = (int)(height * params.get(FONT_SIZE));
+        format = params.get(FORMAT);
+        font = new Font("Dialog", 0, fontSize);
+        boxWidth = (height * params.get(HSCALE)) / data.length;
+        baseLength = (iData.length - 1) * boxWidth;
+        gr.setFont(font);
         if (params.get(ORIENTATION) == Orientation.VERTICAL)
-            drawVertical(gr, height, x, y);
+            drawVertical(gr, height, x, y - fontSize, forcedPos);
         else
-            drawHorizontal(gr, height, x, y);
+            drawHorizontal(gr, height, x, y - fontSize, forcedPos);
     }
 }

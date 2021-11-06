@@ -67,9 +67,6 @@ import org.visnow.vn.lib.utils.SwingInstancer;
 public class Histograms extends VisualizationModule //implements RenderWindowListeningModule
 {
 
-    /**
-     * Creates a new instance of CreateGrid
-     */
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private GUI ui = null;
@@ -87,11 +84,16 @@ public class Histograms extends VisualizationModule //implements RenderWindowLis
                     histogramsObj.update(inField, parameters);
                     break;
                 default:
-                    outObj.getCurrentViewer().refresh();
+                    if (outObj.getCurrentViewer() != null)
+                        outObj.getCurrentViewer().refresh();
             }
         });
         parameters.get(DOWNSIZE).addChangeListener((ChangeEvent e) -> {
             histogramsObj.update(inField, parameters);
+        });
+        parameters.get(FONT_PARAMS).addChangeListener((ChangeEvent e) -> {
+            if (outObj != null && outObj.getCurrentViewer() != null)
+                outObj.getCurrentViewer().refresh();
         });
         SwingInstancer.swingRunAndWait(() -> {
             ui = new GUI();

@@ -67,6 +67,7 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.objects.DataMappedGeometryObject;
+import org.visnow.vn.geometries.parameters.FontParams.Position;
 import org.visnow.vn.lib.utils.field.subset.DownsizeSelect;
 import org.visnow.vn.lib.utils.field.subset.NodeSelector;
 import static org.visnow.vn.lib.utils.statistics.HistogramsShared.*;
@@ -132,11 +133,10 @@ public class HistogramsObject extends DataMappedGeometryObject
                                                0, false);
         for (int i = 0; i < sorted.length; i++) {
             float[] icrds = windowCrds[sorted[i]];
-            histograms.get(sorted[i]).draw2D(gr, height, (int)icrds[0], (int)icrds[1]);
+            histograms.get(sorted[i]).draw2D(gr, height, (int)icrds[0], (int)icrds[1], null);
         }
 
-        legendPlot.draw2D((Graphics2D)vGraphics, height,
-                                      50, height - 200);
+        legendPlot.draw2D((Graphics2D)vGraphics, height, 50, height - 200, Position.AT_POINT);
     }
 
     private void updateCoords()

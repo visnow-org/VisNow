@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.gui;
 
 import java.awt.Color;
@@ -202,7 +202,7 @@ public class FontGUI extends javax.swing.JPanel
         sizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("font size in % of window width"));
         sizeSlider.setMax(5.0F);
         sizeSlider.setShowingFields(false);
-        sizeSlider.setVal(1.5F);
+        sizeSlider.setVal(1.2F);
         sizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -327,7 +327,7 @@ public class FontGUI extends javax.swing.JPanel
 
     private void brightnessEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_brightnessEditorStateChanged
     {//GEN-HEADEREND:event_brightnessEditorStateChanged
-        
+
     }//GEN-LAST:event_brightnessEditorStateChanged
 
     private void sizeSliderValueChangedAction(java.util.EventObject evt) {//GEN-FIRST:event_sizeSliderValueChangedAction
@@ -381,8 +381,8 @@ public class FontGUI extends javax.swing.JPanel
     private org.visnow.vn.gui.widgets.FloatSlider sizeSlider;
     private org.visnow.vn.geometries.textUtils.Text2DGUI text2DGUI;
     // End of variables declaration//GEN-END:variables
-    
-    
+
+
     public void updateGUI(ParameterProxy p)
     {
         boolean type = p.get(FONT_PARAMS_THREE_DIMENSIONAL);
@@ -392,12 +392,12 @@ public class FontGUI extends javax.swing.JPanel
         String name = p.get(FONT_PARAMS_FONT_NAME);
         int brightness = p.get(FONT_PARAMS_BRIGHTNESS);
         int fontType = p.get(FONT_PARAMS_FONT_TYPE);
-        
+
         /*********update GUI****************/
         glyph3DButton.setSelected(type);
         qualitySlider.setValue(Math.round(precision));
         colorEditor.setColor(new Color(c));
-        colorEditor.setBrightness(brightness);        
+        colorEditor.setBrightness(brightness);
         sizeSlider.setVal(size * 100);
         fontCombo.setSelectedItem(name);
         italicBox.setSelected((fontType & 2) != 0);
@@ -416,7 +416,7 @@ public class FontGUI extends javax.swing.JPanel
     public FontParams getParams() {
         return params;
     }
-    
+
     public ColorEditor getColorEditor() {
         return colorEditor;
     }

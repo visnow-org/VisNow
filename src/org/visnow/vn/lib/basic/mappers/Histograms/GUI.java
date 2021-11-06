@@ -105,6 +105,7 @@ public class GUI extends javax.swing.JPanel
         vertButton = new javax.swing.JRadioButton();
         horizButton = new javax.swing.JRadioButton();
         smoothingSlider = new javax.swing.JSlider();
+        displayGUI = new org.visnow.vn.geometries.textUtils.Text2DGUI();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Plot component and scale", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
         setLayout(new java.awt.GridBagLayout());
@@ -142,12 +143,12 @@ public class GUI extends javax.swing.JPanel
         scaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("vertical scale"));
         scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 scaleSliderUserAction(evt);
+            }
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         jPanel1.add(scaleSlider);
@@ -163,12 +164,12 @@ public class GUI extends javax.swing.JPanel
         horizontalScaleSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("horizontal scale"));
         horizontalScaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 horizontalScaleSliderUserAction(evt);
+            }
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         jPanel1.add(horizontalScaleSlider);
@@ -391,7 +392,7 @@ public class GUI extends javax.swing.JPanel
         add(jPanel6, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 10;
+        gridBagConstraints.gridy = 11;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
 
@@ -452,6 +453,11 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(smoothingSlider, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 10;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(displayGUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void scaleSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_scaleSliderUserAction
@@ -566,6 +572,7 @@ public class GUI extends javax.swing.JPanel
     {
         this.parameters = parameters;
         downsizeUI.setParams(parameters.get(DOWNSIZE));
+        displayGUI.setParams(parameters.get(FONT_PARAMS));
     }
 
     public void updateComponentSelector(String[] names)
@@ -587,6 +594,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.JComboBox<String> componentComboBox;
     private javax.swing.JRadioButton cumulButton;
+    private org.visnow.vn.geometries.textUtils.Text2DGUI displayGUI;
     private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.JCheckBox drawValsBox;
     private org.visnow.vn.gui.widgets.ColorEditor fillColorEditor;
