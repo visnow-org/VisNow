@@ -232,7 +232,7 @@ public class HistogramsObject extends DataMappedGeometryObject
         histoLength = histogramsArray.getVectorLength();
         histogramsData = histogramsArray.getRawArray();
         String[] uData = histogramsArray.getUserData();
-        if (uData.length >= 2)
+        if (uData != null && uData.length >= 2)
             try {
                 for (String s : uData) {
                     String[] tokens = s.split(":");

@@ -142,13 +142,12 @@ public class CXYZString
         if (depth <= .01)
             return;
         int textW = 0;
-        for (int i = 0; i < effectiveTexts.length; i++) {
-            int k = fm.stringWidth(effectiveTexts[i]);
-            if (k > textW)
-                textW = k;
-        }
-        int m = (int)(.3 * params.getFontSize()) + 1;
-        int textH = effectiveTexts.length * (params.getFontSize() + 1);
+        for (String effectiveText : effectiveTexts)
+            if (fm.stringWidth(effectiveText) > textW)
+                textW = fm.stringWidth(effectiveText);
+
+        int lineSkip = params.getFontSize();
+        int textH = effectiveTexts.length * lineSkip;
         float[] fc = new float[3];
         float[] bc = new float[3];
         if (color == null)
@@ -157,11 +156,13 @@ public class CXYZString
             color.getRGBColorComponents(fc);
         params.getBgColor().getRGBColorComponents(bc);
         int[] pos = Banner2D.drawBanner(vGraphics, width, height, (int)sCoords[0], (int)sCoords[1],
-                                        textW, textH , params.getFontSize() / 3, params, null,
-                                        .5f + params.getFontSize() / 10f);
+                                        textW, textH , params.getFontSize() / 6 + 1, params, null,
+                                        1 + params.getFontSize() / 10);
 
-        for (int i = 0; i < effectiveTexts.length; i++)
-            vGraphics.drawString(effectiveTexts[i], pos[0], pos[1] - (params.getFontSize() + 1) * (effectiveTexts.length - i - 1));
+        for (int i = 0, lPos = pos[1] - textH + (int)(lineSkip * .8);
+                 i < effectiveTexts.length;
+                 i++,   lPos += lineSkip)
+            vGraphics.drawString(effectiveTexts[i], pos[0], lPos);
     }
 
     /**
