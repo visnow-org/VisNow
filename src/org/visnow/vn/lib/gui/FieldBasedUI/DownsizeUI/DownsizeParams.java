@@ -44,6 +44,8 @@ package org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.math3.util.FastMath;
 
 /**
  *
@@ -53,35 +55,84 @@ import javax.swing.event.ChangeListener;
 
 public class DownsizeParams
 {
+    /**
+     * A value for the <code> policy </code> indicating that the parameters will be reset to default values
+     * when new field size (<code>nNodes, dims </code> arrive
+     */
     public static final int ALWAYS_RESET = 0;
+    /**
+     * A value for the <code> policy </code> indicating that the parameters will be preserved as long as possible
+     * when new field size (<code>nNodes, dims </code> arrive
+     */
     public static final int KEEP_IF_INSIDE = 1;
     public static final int MAX_SHUFFLED_NODES = 1 << 28;
 
     protected int policy = KEEP_IF_INSIDE;
+    /**
+     * Preferred number of downsized data. In the case of regular downsize the actual number of downsized data
+     * can be different but as close as possible to <code> preferredSize </code>
+     */
     protected long preferredSize;
+    /**
+     * minimum/maximum number of downsized data. maxSize should be set to avoid e.g. drawing of 1000000 text glyphs
+     */
     protected long minSize;
     protected long maxSize;
+    /**
+     * Size (number of nodes) of the input field
+     */
+    protected long nNodes;
+    /**
+     * dimensions of the input field (if regular)
+     */
     protected int[] dims;
+    /**
+     * actual downsize factors for each index
+     */
     protected int[] down = {1, 1, 1};
+    /**
+     * minimum and maximum downsize factors for each index
+     */
     protected int[] minDown = {1, 1, 1};
     protected int[] maxDown = {100, 100, 100};
+    /**
+     * if false and dims are provided (downsizing of a regular field) downsize
+     * factors for each field index will be computed; otherwise, a random selection list will be available
+     */
     protected boolean random;
+    /**
+     * Array of shuffled/sampled indices for the random sample
+     */
     protected int[] shuffledIndices = null;
     protected long[] sampledIndices = null;
+    /**
+     * Beginning position of the sample indices in the shuffled/sampled indices array
+     */
     protected int startIndex = 0;
 
-    protected long nNodes;
     protected int nDims = 3;
     protected int downFactor = 100;
     protected int minDownFactor = 1;
     protected int maxDownFactor = 1000;
     protected boolean regularAvailable = false;
     protected boolean stableRandomAvailable = false;
+    /**
+     * If centered is true, regularly sampled indices are centered in o,...,dims[i] interval,
+     * start from 0 otherwise: {2,6,10} is a centered sample of {0,...,11}, {0,4,8} is uncentered
+     */
     protected boolean centered = true;
     protected boolean adjusting = false;
     protected boolean active = true;
     protected DownsizeUI ui = null;
 
+    /**
+     * Standard constructor
+     * @param minSize minimum number of downsized data
+     * @param maxSize maximum number of downsized data
+     * @param preferredSize preferred number of downsized data
+     * @param random force random sampling if true
+     * @param centered center regular field downsize if true
+     */
     public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random, boolean centered)
     {
         this.minSize = minSize;
@@ -356,7 +407,7 @@ public class DownsizeParams
         return shuffledIndices;
     }
 
-    public long[] getSamplledIndices()
+    public long[] getSampledIndices()
     {
         if (!stableRandomAvailable && sampledIndices == null)
            sampledIndices  = sample(nNodes);
@@ -366,9 +417,9 @@ public class DownsizeParams
     public void drawStartIndex()
     {
         if (shuffledIndices != null)
-            startIndex = (int)(shuffledIndices.length * Math.random());
+            startIndex = (int)(shuffledIndices.length * FastMath.random());
         if (sampledIndices != null)
-            startIndex = (int)(sampledIndices.length * Math.random());
+            startIndex = (int)(sampledIndices.length * FastMath.random());
         fireStateChanged();
     }
 
@@ -494,42 +545,31 @@ public class DownsizeParams
         }
     }
 
+    /**
+     * delivers randomly shuffled array of requested size
+     * @param size length f the output array
+     * @return array of shuffled <code> size </code> integers 0, ..., <code> size - 1 </code>
+     */
     public static final int[] shuffle(int size)
     {
         int[] ind = new int[size];
         for (int i = 0; i < ind.length; i++)
             ind[i] = i;
-        for (int i = 0; i < ind.length - 2; i++) {
-            int k = i + (int)((size - i) * Math.random());
-            int t = ind[k];
-            ind[k] = ind[i];
-            ind[i] = t;
-        }
+        ArrayUtils.shuffle(ind);
         return ind;
     }
 
+    /**
+     * delivers randomly sampled array of longs of requested size
+     * @param size length f the output array
+     * @return array of sampled <code> size </code> longs 0, ..., <code> size - 1 </code>
+     */
     public static final long[] sample(long size)
     {
         long[] sample = new long[(int)Math.min(size, MAX_SHUFFLED_NODES)];
         for (int i = 0; i < sample.length; i++)
             sample[i] = (long)((size - i) * Math.random());
         return sample;
-    }
-
-    public static final void main(String[] args)
-    {
-        int[] s0 = shuffle(10);
-        for (int i = 0; i < s0.length; i++)
-            System.out.printf("%3d", s0[i]);
-        System.out.println("");
-        s0 = shuffle(20);
-        for (int i = 0; i < s0.length; i++)
-            System.out.printf("%3d", s0[i]);
-        System.out.println("");
-        s0 = shuffle(30);
-        for (int i = 0; i < s0.length; i++)
-            System.out.printf("%3d", s0[i]);
-        System.out.println("");
     }
 
 }

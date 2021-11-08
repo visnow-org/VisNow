@@ -62,7 +62,7 @@ public class DownsizeSelect {
         boolean random =      params.isRandom();
         boolean centered =    params.isCentered();
         int[] ind =           params.getShuffledIndices();
-        long[] lInd =         params.getSamplledIndices();
+        long[] lInd =         params.getSampledIndices();
         int start =           params.getStartIndex();
         int nGlyphs;
         long[] gl = new long[maxNGlyphs];
