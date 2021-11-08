@@ -276,6 +276,7 @@ public class HistogramsObject extends DataMappedGeometryObject
         }
         else if (params.get(COUNT_INTERPRETATION) == CountInterpretation.CUMULATIVE) {
             maxCount = 0;
+            smoothedData = new DoubleLargeArray(histogramsData.length());
             for (int iNode = 0; iNode < inField.getNNodes(); iNode++) {
                 double d = histogramsData.getDouble(histoLength * iNode);
                 smoothedData.setDouble(histoLength * iNode, d);

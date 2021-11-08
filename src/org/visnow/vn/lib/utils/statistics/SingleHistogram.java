@@ -185,7 +185,7 @@ public class SingleHistogram
                                              maxL + fontSize, (int)baseLength + fontSize, 10,
                                              fontParams, forcedPos, 1);
         AffineTransform saveAT = gr.getTransform();
-        gr.translate(histoPos[0], histoPos[1]);
+        gr.translate(histoPos[0], histoPos[1] - fontSize);
         gr.setStroke(new BasicStroke(.5f * lineWidth));
         float[] bc = new float[3];
         fontParams.getBgColor().getRGBColorComponents(bc);
@@ -230,7 +230,7 @@ public class SingleHistogram
 
         gr.setFont(font);
         if (params.get(DRAW_VALS) || legendBox)
-            gr.drawString(String.format(format, maxV), maxL , (int)(1.2 * fontSize));
+            gr.drawString(String.format(format, maxV), maxL - 2 * fontSize , (int)(1.2 * fontSize));
 
         if (legendBox) {
             gr.drawString(String.format(format, min),  -20,   (int)(1.2 * fontSize));
