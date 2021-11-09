@@ -257,12 +257,11 @@ public class VisNow {
                 @Override
                 public boolean accept(File dir, String name)
                 {
-                    return name.startsWith(PROJECT_NAME) && name.endsWith(".jar");
+                    return name.startsWith(PROJECT_NAME) && name.endsWith(".jar") && !name.endsWith("-help.jar");
                 }
             });
             if (matches != null && matches.length > 0) {
                 try {
-                    //FIXME: why matches[0]? there can be several differently named JARs...
                     return matches[0].getCanonicalPath();
                 } catch (IOException ex) {
                     return null;
