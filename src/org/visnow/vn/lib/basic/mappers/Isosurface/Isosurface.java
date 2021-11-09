@@ -143,8 +143,12 @@ public class Isosurface extends OutFieldVisualizationModule
             float[] newRange = new float[] {da.getStartTime(), da.getEndTime()};
             if (newRange[0] != oldRange[0] || newRange[1] != oldRange[1]) {
                 parameters.set(META_TIME_RANGE, newRange);
-                if (computeUI != null)
-                    computeUI.updateTimeSlider(newRange, (newRange[0] + newRange[1]) / 2, true);
+                if (computeUI != null) {
+                    if(newRange[0] == newRange[1])
+                        computeUI.updateTimeSlider(new float[]{newRange[0]}, parameters.get(TIME), true);
+                    else
+                        computeUI.updateTimeSlider(newRange, parameters.get(TIME), true);
+                }
             }
             if (!parameters.isParameterActive())
                 return;
@@ -204,7 +208,6 @@ public class Isosurface extends OutFieldVisualizationModule
     public void update(ParameterProxy parameterProxy, boolean updateRenderingParams)
     {
         ParameterProxy p = parameterProxy;
-        float dataCurrentTime = 0;
         IrregularField tmpField = null;
         float[] thresholds = p.get(THRESHOLDS).getValues();
         int[] up = p.get(CropUIShared.HIGH);
@@ -255,8 +258,6 @@ public class Isosurface extends OutFieldVisualizationModule
             }
             show();
             setOutputValue("isosurfaceField", new VNIrregularField(outIrregularField));
-            if (inField.getCurrentTime() != dataCurrentTime)
-                inField.setCurrentTime(dataCurrentTime);
         }
     }
 
@@ -275,6 +276,7 @@ public class Isosurface extends OutFieldVisualizationModule
                                                        parameters.get(THRESHOLDS).getComponentName()});
         parameters.set(META_TIME_RANGE, new float[]{mergedTimeSteps[0],
                                                     mergedTimeSteps[mergedTimeSteps.length -1]});
+        parameters.set(TIME, inField.getCurrentTime());
         //validate/smart thresholds
 
         boolean isRegular = inField instanceof RegularField;
