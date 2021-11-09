@@ -149,7 +149,7 @@ public class DownsizeParams
 
     public DownsizeParams(int minSize, int maxSize, boolean random)
     {
-        this(minSize, maxSize, (int)Math.sqrt(maxSize * minSize), random);
+        this(minSize, maxSize, (int)FastMath.sqrt(maxSize * minSize), random);
     }
 
     protected void reset()
@@ -249,9 +249,9 @@ public class DownsizeParams
         nNodes = 1;
         for (int dim : dims)
             nNodes *= dim;
-        double df = Math.pow(nNodes / (double)size, 1./dims.length);
+        double df = FastMath.pow(nNodes / (double)size, 1./dims.length);
         for (int i = 0; i < dims.length; i++)
-            down[i] = (int)Math.max(Math.min(df, dims[i] / 3), 1);
+            down[i] = (int)FastMath.max(FastMath.min(df, dims[i] / 3), 1);
         downFactor = 1;
         for (int d : down)
             downFactor *= d;
@@ -264,17 +264,17 @@ public class DownsizeParams
         nNodes = 1;
         for (int dim : dims)
             nNodes *= dim;
-        double df = Math.pow(nNodes / (double)preferredSize, 1./dims.length);
-        double dfMax = Math.pow(nNodes / (double)minSize, 1./dims.length);
-        double dfMin = Math.pow(nNodes / (double)maxSize, 1./dims.length);
+        double df = FastMath.pow(nNodes / (double)preferredSize, 1./dims.length);
+        double dfMax = FastMath.pow(nNodes / (double)minSize, 1./dims.length);
+        double dfMin = FastMath.pow(nNodes / (double)maxSize, 1./dims.length);
         for (int i = 0; i < dims.length; i++) {
-            maxDown[i] = (int)Math.max(Math.min(dfMax, dims[i] / 3), 1);
-            minDown[i] = (int)Math.max(dfMin, 1);
+            maxDown[i] = (int)FastMath.max(FastMath.min(dfMax, dims[i] / 3), 1);
+            minDown[i] = (int)FastMath.max(dfMin, 1);
             if (down[i] > maxDown[i] || down[i] < minDown[i] ||
                 policy == ALWAYS_RESET)
-            down[i] = (int)Math.max(Math.min(df, dims[i] / 3), 1);
+            down[i] = (int)FastMath.max(FastMath.min(df, dims[i] / 3), 1);
         }
-        minDownFactor = Math.max(1, (int)(nNodes / maxSize));
+        minDownFactor = FastMath.max(1, (int)(nNodes / maxSize));
         maxDownFactor = (int)(nNodes / minSize);
         downFactor = 1;
         for (int d : down)
@@ -285,12 +285,12 @@ public class DownsizeParams
     {
         dims = null;
         down = null;
-        minDownFactor = Math.max(1, (int)(nNodes / maxSize));
+        minDownFactor = FastMath.max(1, (int)(nNodes / maxSize));
         maxDownFactor = (int)(nNodes / minSize);
         if (downFactor > maxDownFactor ||
             downFactor < minDownFactor ||
             policy == ALWAYS_RESET)
-            downFactor = Math.max(1, (int)(nNodes / preferredSize));
+            downFactor = FastMath.max(1, (int)(nNodes / preferredSize));
     }
 
     public boolean isRegularAvailable()
@@ -352,9 +352,9 @@ public class DownsizeParams
     {
         this.maxSize = maxSize;
         if (dims != null) {
-            double dfMin = Math.pow(nNodes / (double)maxSize, 1./dims.length);
+            double dfMin = FastMath.pow(nNodes / (double)maxSize, 1./dims.length);
             for (int i = 0; i < dims.length; i++)
-                minDown[i] = (int)Math.max(dfMin, 1);
+                minDown[i] = (int)FastMath.max(dfMin, 1);
         }
     }
 
@@ -566,9 +566,9 @@ public class DownsizeParams
      */
     public static final long[] sample(long size)
     {
-        long[] sample = new long[(int)Math.min(size, MAX_SHUFFLED_NODES)];
+        long[] sample = new long[(int)FastMath.min(size, MAX_SHUFFLED_NODES)];
         for (int i = 0; i < sample.length; i++)
-            sample[i] = (long)((size - i) * Math.random());
+            sample[i] = (long)((size - i) * FastMath.random());
         return sample;
     }
 
