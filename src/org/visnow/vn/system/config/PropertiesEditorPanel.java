@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.system.config;
 
 import java.awt.Rectangle;
@@ -62,13 +62,25 @@ import org.visnow.vn.system.main.VisNow;
 public class PropertiesEditorPanel extends javax.swing.JPanel
 {
     private static final Logger LOGGER = Logger.getLogger(PropertiesEditorPanel.class);
+    private static final Hashtable<Integer, JLabel> performanceLabels =       new Hashtable<>();
+    private static final Hashtable<Integer, JLabel> graphicCapabilityLabels = new Hashtable<>();
 
     private String preferredMainWindowPosition = "";
     private String preferredViewer3DWindowPosition = "";
 
-    private Hashtable<Integer, JLabel> labels = new Hashtable<Integer, JLabel>();
     private ColorMapCellRenderer comboBoxRenderer;
 
+    static
+    {
+        performanceLabels.put(0, new JLabel("low end"));
+        performanceLabels.put(2, new JLabel("standard"));
+        performanceLabels.put(4, new JLabel("extreme"));
+        graphicCapabilityLabels.put(0,  new JLabel("1M"));
+        graphicCapabilityLabels.put(2,  new JLabel("4M"));
+        graphicCapabilityLabels.put(4,  new JLabel("16M"));
+        graphicCapabilityLabels.put(6,  new JLabel("64M"));
+        graphicCapabilityLabels.put(8,  new JLabel("256M nodes"));
+    }
     /**
      * Creates new form PropertiesEditorPanel
      */
@@ -81,14 +93,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
     {
         JLabel lowEndLabel = new JLabel("low end");
         lowEndLabel.setFont(performanceSlider.getFont());
-        labels.put(0, lowEndLabel);
-        JLabel stdLabel = new JLabel("standard");
-        stdLabel.setFont(performanceSlider.getFont());
-        labels.put(2, stdLabel);
-        JLabel xtrLabel = new JLabel("extreme");
-        xtrLabel.setFont(performanceSlider.getFont());
-        labels.put(4, xtrLabel);
-        performanceSlider.setLabelTable(labels);
+        performanceSlider.setLabelTable(performanceLabels);
+        graphicsCapabilitySlider.setLabelTable(graphicCapabilityLabels);
         autoconnectViewerCB.setSelected(VisNow.get().getMainConfig().isAutoconnectViewer());
 
         startupViewer2DCB.setSelected(VisNow.get().getMainConfig().isStartupViewer2D());
@@ -96,7 +102,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupFieldViewer3DCB.setSelected(VisNow.get().getMainConfig().isStartupFieldViewer3D());
         startupOrthoViewer3DCB.setSelected(VisNow.get().getMainConfig().isStartupOrthoViewer3D());
         autoconnectOrthoViewer3DCB.setEnabled(startupOrthoViewer3DCB.isSelected());
-        
+
         defAppDirTF.setText(VisNow.get().getMainConfig().getDefaultApplicationsPath());
         String tmp = VisNow.get().getMainConfig().getUsableApplicationsPathType();
         if (tmp.equalsIgnoreCase("last")) {
@@ -144,7 +150,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         mainWindowCurrentButton.setSelected(preferredMainWindowPosition.equals(getMainWindowBounds()));
         viewer3DWindowAutoButton.setSelected(preferredViewer3DWindowPosition.equals(""));
         viewer3DWindowCurrentButton.setSelected(preferredViewer3DWindowPosition.equals(getViewer3DBounds()));
-        
+
         surfaceOffsetTF.setText(""+VisNow.get().getMainConfig().getRenderingSurfaceOffset());
         outlineBox.setSelected(VisNow.get().getMainConfig().isDefaultOutline());
     }
@@ -155,7 +161,8 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -164,7 +171,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         viewer3DWindowSizeBG = new javax.swing.ButtonGroup();
         hardwarePerformancePanel = new javax.swing.JPanel();
         performanceSlider = new javax.swing.JSlider();
-        jLabel6 = new javax.swing.JLabel();
+        graphicsCapabilitySlider = new javax.swing.JSlider();
         windowSizePanel = new javax.swing.JPanel();
         mainWindowSizePanel = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
@@ -219,7 +226,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         hardwarePerformancePanel.setMinimumSize(new java.awt.Dimension(282, 120));
         hardwarePerformancePanel.setName("hardwarePerformancePanel"); // NOI18N
         hardwarePerformancePanel.setPreferredSize(new java.awt.Dimension(282, 120));
-        hardwarePerformancePanel.setLayout(new java.awt.GridBagLayout());
+        hardwarePerformancePanel.setLayout(new java.awt.GridLayout(2, 0));
 
         performanceSlider.setMajorTickSpacing(2);
         performanceSlider.setMaximum(4);
@@ -227,21 +234,27 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         performanceSlider.setPaintLabels(true);
         performanceSlider.setToolTipText("<html>for low end machines only small objects will be continuously updated<p>to avoid annoying sliders' behavior</html>"); // NOI18N
         performanceSlider.setValue(1);
+        performanceSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("overall performance (processor and graphics)"));
         performanceSlider.setName("performanceSlider"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        hardwarePerformancePanel.add(performanceSlider, gridBagConstraints);
+        hardwarePerformancePanel.add(performanceSlider);
 
-        jLabel6.setText("<html>This slider controls continuous update <p>of data mapping (colors, transparency etc.)</html>");
-        jLabel6.setName("jLabel6"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(5, 0, 0, 0);
-        hardwarePerformancePanel.add(jLabel6, gridBagConstraints);
+        graphicsCapabilitySlider.setMajorTickSpacing(2);
+        graphicsCapabilitySlider.setMaximum(8);
+        graphicsCapabilitySlider.setMinorTickSpacing(1);
+        graphicsCapabilitySlider.setPaintLabels(true);
+        graphicsCapabilitySlider.setPaintTicks(true);
+        graphicsCapabilitySlider.setSnapToTicks(true);
+        graphicsCapabilitySlider.setToolTipText("<html>Extending graphic card capability (GL memory) kills VisNow instantly<p>\nThis slider controls a safety feature in all visualization modules:<p>\nwhen the module generates too large geometric object, <p>\na warning is displayed and no geometry is created</html>");
+        graphicsCapabilitySlider.setValue(4);
+        graphicsCapabilitySlider.setName("graphicsCapabilitySlider"); // NOI18N
+        graphicsCapabilitySlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                graphicsCapabilitySliderStateChanged(evt);
+            }
+        });
+        hardwarePerformancePanel.add(graphicsCapabilitySlider);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -327,8 +340,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupViewer2DCB.setText("Viewer 2D");
         startupViewer2DCB.setToolTipText("Initialize Viewer 2D module at VisNow startup");
         startupViewer2DCB.setName("startupViewer2DCB"); // NOI18N
-        startupViewer2DCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        startupViewer2DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 startupViewer2DCBActionPerformed(evt);
             }
         });
@@ -337,8 +352,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupViewer3DCB.setText("Viewer 3D");
         startupViewer3DCB.setToolTipText("Initialize Viewer 3D module at VisNow startup");
         startupViewer3DCB.setName("startupViewer3DCB"); // NOI18N
-        startupViewer3DCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        startupViewer3DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 startupViewer3DCBActionPerformed(evt);
             }
         });
@@ -347,8 +364,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         startupFieldViewer3DCB.setText("Field Viewer 3D");
         startupFieldViewer3DCB.setToolTipText("Initialize Field Viewer 3D module at VisNow startup");
         startupFieldViewer3DCB.setName("startupFieldViewer3DCB"); // NOI18N
-        startupFieldViewer3DCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        startupFieldViewer3DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 startupFieldViewer3DCBActionPerformed(evt);
             }
         });
@@ -356,8 +375,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
 
         startupOrthoViewer3DCB.setText("Orthoviewer 3D");
         startupOrthoViewer3DCB.setName("startupOrthoViewer3DCB"); // NOI18N
-        startupOrthoViewer3DCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        startupOrthoViewer3DCB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 startupOrthoViewer3DCBActionPerformed(evt);
             }
         });
@@ -420,8 +441,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
 
         defAppDirBB.setText("Browse...");
         defAppDirBB.setName("defAppDirBB"); // NOI18N
-        defAppDirBB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        defAppDirBB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 defAppDirBBActionPerformed(evt);
             }
         });
@@ -476,8 +499,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
 
         defDatDirBB.setText("Browse...");
         defDatDirBB.setName("defDatDirBB"); // NOI18N
-        defDatDirBB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        defDatDirBB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 defDatDirBBActionPerformed(evt);
             }
         });
@@ -555,8 +580,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         colorMapCombo.setMinimumSize(new java.awt.Dimension(75, 35));
         colorMapCombo.setName("colorMapCombo"); // NOI18N
         colorMapCombo.setPreferredSize(new java.awt.Dimension(75, 35));
-        colorMapCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        colorMapCombo.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 colorMapComboItemStateChanged(evt);
             }
         });
@@ -592,13 +619,17 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         surfaceOffsetTF.setMinimumSize(new java.awt.Dimension(80, 19));
         surfaceOffsetTF.setName("surfaceOffsetTF"); // NOI18N
         surfaceOffsetTF.setPreferredSize(new java.awt.Dimension(80, 19));
-        surfaceOffsetTF.addFocusListener(new java.awt.event.FocusAdapter() {
-            public void focusLost(java.awt.event.FocusEvent evt) {
+        surfaceOffsetTF.addFocusListener(new java.awt.event.FocusAdapter()
+        {
+            public void focusLost(java.awt.event.FocusEvent evt)
+            {
                 surfaceOffsetTFFocusLost(evt);
             }
         });
-        surfaceOffsetTF.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        surfaceOffsetTF.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 surfaceOffsetTFActionPerformed(evt);
             }
         });
@@ -628,8 +659,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         allThreadsRB.setSelected(true);
         allThreadsRB.setText("Use all available CPU cores");
         allThreadsRB.setName("allThreadsRB"); // NOI18N
-        allThreadsRB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        allThreadsRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 allThreadsRBActionPerformed(evt);
             }
         });
@@ -642,8 +675,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         buttonGroup1.add(limitedThreadsRB);
         limitedThreadsRB.setText("Limit number of CPU cores to:");
         limitedThreadsRB.setName("limitedThreadsRB"); // NOI18N
-        limitedThreadsRB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        limitedThreadsRB.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 limitedThreadsRBActionPerformed(evt);
             }
         });
@@ -659,8 +694,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         threadsSP.setName("threadsSP"); // NOI18N
         threadsSP.setPreferredSize(new java.awt.Dimension(48, 20));
         threadsSP.setValue(Runtime.getRuntime().availableProcessors());
-        threadsSP.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        threadsSP.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 threadsSPStateChanged(evt);
             }
         });
@@ -702,8 +739,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         nanCombo.setMinimumSize(new java.awt.Dimension(100, 34));
         nanCombo.setName("nanCombo"); // NOI18N
         nanCombo.setPreferredSize(new java.awt.Dimension(100, 34));
-        nanCombo.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        nanCombo.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 nanComboActionPerformed(evt);
             }
         });
@@ -716,8 +755,10 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         infCombo.setMinimumSize(new java.awt.Dimension(100, 34));
         infCombo.setName("infCombo"); // NOI18N
         infCombo.setPreferredSize(new java.awt.Dimension(100, 34));
-        infCombo.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        infCombo.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 infComboActionPerformed(evt);
             }
         });
@@ -824,6 +865,11 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
         autoconnectOrthoViewer3DCB.setEnabled(startupOrthoViewer3DCB.isSelected());
     }//GEN-LAST:event_startupFieldViewer3DCBActionPerformed
 
+    private void graphicsCapabilitySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_graphicsCapabilitySliderStateChanged
+    {//GEN-HEADEREND:event_graphicsCapabilitySliderStateChanged
+        // TODO add your handling code here:
+    }//GEN-LAST:event_graphicsCapabilitySliderStateChanged
+
     private String getMainWindowBounds()
     {
         Rectangle bounds = VisNow.get().getMainWindow().getBounds();
@@ -858,6 +904,7 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
     private javax.swing.JTextField defDatDirTF;
     private javax.swing.JPanel exceptionsPanel;
     private javax.swing.JPanel fileChoosersPanel;
+    private javax.swing.JSlider graphicsCapabilitySlider;
     private javax.swing.JPanel hardwarePerformancePanel;
     private org.visnow.vn.gui.widgets.SteppedComboBox infCombo;
     private javax.swing.JLabel jLabel10;
@@ -867,7 +914,6 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JComboBox lengthUnitCombo;
@@ -900,38 +946,43 @@ public class PropertiesEditorPanel extends javax.swing.JPanel
     private javax.swing.JPanel viewerDefaultPanel;
     private javax.swing.JPanel windowSizePanel;
     // End of variables declaration//GEN-END:variables
+
+
     public void apply()
     {
-
-        VisNow.get().getMainConfig().setStartupViewer2D(startupViewer2DCB.isSelected());
-        VisNow.get().getMainConfig().setStartupViewer3D(startupViewer3DCB.isSelected());
-        VisNow.get().getMainConfig().setStartupFieldViewer3D(startupFieldViewer3DCB.isSelected());
-        VisNow.get().getMainConfig().setAutoconnectViewer(autoconnectViewerCB.isSelected());
-        VisNow.get().getMainConfig().setStartupOrthoViewer3D(startupOrthoViewer3DCB.isSelected());
-        VisNow.get().getMainConfig().setAutoconnectOrthoViewer3D(autoconnectOrthoViewer3DCB.isSelected());
-        VisNow.get().getMainConfig().setDefaultApplicationsPath(defAppDirTF.getText());
-        VisNow.get().getMainConfig().setUsableApplicationsPathType((String) useAppDirCB.getSelectedItem());
-        VisNow.get().getMainConfig().setDefaultDataPath(defDatDirTF.getText());
-        VisNow.get().getMainConfig().setUsableDataPathType((String) useDatDirCB.getSelectedItem());
-        VisNow.get().getMainConfig().setColorAdjustingLimit(1 << 4 * performanceSlider.getValue() + 13);
-        VisNow.get().getMainConfig().setInfAction(infCombo.getSelectedIndex());
-        VisNow.get().getMainConfig().setNaNAction(nanCombo.getSelectedIndex());
-        VisNow.get().getMainConfig().setDefaultLengthUnit((String) lengthUnitCombo.getSelectedItem());
-        VisNow.get().getMainConfig().setDefaultTimeUnit((String) timeUnitCombo.getSelectedItem());
-        VisNow.get().getMainConfig().setDefaultVelocityUnit((String) velocityUnitCombo.getSelectedItem());
-        VisNow.get().getMainConfig().setNAvailableThreads(allThreadsRB.isSelected()
-                ? Runtime.getRuntime().availableProcessors()
-                : (Integer) threadsSP.getValue());
-        VisNow.get().getMainConfig().setPerformance(performanceSlider.getValue());
-        VisNow.get().getMainConfig().setDefaultColorMap(colorMapCombo.getSelectedIndex());
-        VisNow.get().getMainConfig().setRenderingSurfaceOffset(Integer.parseInt(surfaceOffsetTF.getText()));
-
-        if (mainWindowAutoButton.isSelected()) VisNow.get().getMainConfig().setMainWindowBounds("");
-        else if (mainWindowCurrentButton.isSelected()) VisNow.get().getMainConfig().setMainWindowBounds(getMainWindowBounds());
-        if (viewer3DWindowAutoButton.isSelected()) VisNow.get().getMainConfig().setViewer3DWindowBounds("");
-        else if (viewer3DWindowCurrentButton.isSelected() && getViewer3DBounds() != null) VisNow.get().getMainConfig().setViewer3DWindowBounds(getViewer3DBounds());
-        VisNow.get().getMainConfig().setOutlineDefault(outlineBox.isSelected());
-        VisNow.get().getMainConfig().saveConfig();
-
+        MainConfig config = VisNow.get().getMainConfig();
+        config.setStartupViewer2D(startupViewer2DCB.isSelected());
+        config.setStartupViewer3D(startupViewer3DCB.isSelected());
+        config.setStartupFieldViewer3D(startupFieldViewer3DCB.isSelected());
+        config.setAutoconnectViewer(autoconnectViewerCB.isSelected());
+        config.setStartupOrthoViewer3D(startupOrthoViewer3DCB.isSelected());
+        config.setAutoconnectOrthoViewer3D(autoconnectOrthoViewer3DCB.isSelected());
+        config.setDefaultApplicationsPath(defAppDirTF.getText());
+        config.setUsableApplicationsPathType((String) useAppDirCB.getSelectedItem());
+        config.setDefaultDataPath(defDatDirTF.getText());
+        config.setUsableDataPathType((String) useDatDirCB.getSelectedItem());
+        config.setColorAdjustingLimit(1 << 4 * performanceSlider.getValue() + 13);
+        config.setGraphicsPerformanceLimit(1 << 20 + graphicsCapabilitySlider.getValue());
+        config.setInfAction(infCombo.getSelectedIndex());
+        config.setNaNAction(nanCombo.getSelectedIndex());
+        config.setDefaultLengthUnit((String) lengthUnitCombo.getSelectedItem());
+        config.setDefaultTimeUnit((String) timeUnitCombo.getSelectedItem());
+        config.setDefaultVelocityUnit((String) velocityUnitCombo.getSelectedItem());
+        config.setNAvailableThreads(allThreadsRB.isSelected() ?
+                                    Runtime.getRuntime().availableProcessors() :
+                                    (Integer) threadsSP.getValue());
+        config.setPerformance(performanceSlider.getValue());
+        config.setDefaultColorMap(colorMapCombo.getSelectedIndex());
+        config.setRenderingSurfaceOffset(Integer.parseInt(surfaceOffsetTF.getText()));
+        if (mainWindowAutoButton.isSelected())
+            config.setMainWindowBounds("");
+        else if (mainWindowCurrentButton.isSelected())
+            config.setMainWindowBounds(getMainWindowBounds());
+        if (viewer3DWindowAutoButton.isSelected())
+            config.setViewer3DWindowBounds("");
+        else if (viewer3DWindowCurrentButton.isSelected() && getViewer3DBounds() != null)
+            config.setViewer3DWindowBounds(getViewer3DBounds());
+        config.setOutlineDefault(outlineBox.isSelected());
+        config.saveConfig();
     }
 }

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils;
 
 import java.util.ArrayList;
@@ -70,7 +70,7 @@ import org.visnow.jscic.utils.NumberUtils;
 public class Range
 {
 
-    
+
     /**
      * Calculates mantissa and exponent of rounded parameter
      * @param v
@@ -90,7 +90,7 @@ public class Range
         val[0] = (int)r;
         return val;
     }
-    
+
     /**
      * Step between ticks. It could be set to (1, 2 or 5) * 10^N, N - integer
      */
@@ -130,7 +130,7 @@ public class Range
         rangeOrig = new float[2];
         rangeOrig[0] = low;
         rangeOrig[1] = up;
-        
+
         int[] r = fRound((up - low) / nx);
         calculateRange(r[0], r[1], low, up, inner);
     }
@@ -161,7 +161,7 @@ public class Range
      * @param up    upper bound of the range
      * @param width of a widget (slider, colormap legend) covering the interval <low, up> that will be labeled
      *              according to the range.step and range.nsteps
-     * @param inner if true, the biggest range within the [low,up] interval will be created; 
+     * @param inner if true, the biggest range within the [low,up] interval will be created;
      * else, the smallest range covering the [low,up] interval will be created
      */
     public Range(float low, float up, int width, boolean inner)
@@ -183,8 +183,8 @@ public class Range
     {
         this(std_range, 400);
     }
-    
-    
+
+
 
     /**
      * Sets {@link #step step} and calculates {@link #range range} (a computed range with "nice"
@@ -274,8 +274,8 @@ public class Range
     {
         return (float) roundD(x);
     }
-    
-    
+
+
 
     /**
      * creates array of equally spaced floats within a given range to be used e.g. as threshold values for isolines, slider labels etc.
@@ -437,26 +437,26 @@ public class Range
     public static float[] createLogRange(int nVals, float rangeMin, float rangeMax, boolean equallySpacedDecades, boolean clipToRange) {
         float[] range = createLogRange(nVals, rangeMin, rangeMax, equallySpacedDecades);
         List<Float> rangeList = new ArrayList<>();
-        for (float f : range) 
+        for (float f : range)
             if (f >= rangeMin && f <= rangeMax)
                 rangeList.add(f);
-        
+
         return NumberUtils.unbox(rangeList.toArray(new Float[rangeList.size()]));
     }
-    
+
     public static String formatString(double low, double up, int nIntervals, boolean engineering)
     {
         if(up == low) return "%1.1f";
         double d = roundD((up - low) / nIntervals);
         int m = (int)floor(log10(max(abs(low), abs(up)))) + 1;
         int n = (int)floor(log10(d));
-        int dec = max(0, -n); 
+        int dec = max(0, -n);
         if (n < 4 && m > -2)
             return "%"+(m - n + 1)+"."+dec+"f";
-        else  
+        else
             return "%" + (m - n + 3) + "." + (m - n - 1) + "e";
     }
-    
+
     public static float[] intervalVals(float r, int init, int n)
     {
         float[] intervalVals = new float[3 * n];
