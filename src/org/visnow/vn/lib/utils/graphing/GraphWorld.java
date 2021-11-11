@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.graphing;
 
 import java.awt.BasicStroke;
@@ -57,7 +57,8 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.vn.engine.core.ParameterChangeListener;
+import static org.visnow.jscic.utils.FloatingPointUtils.MAX_NUMBER_FLOAT;
+import static org.visnow.jscic.utils.FloatingPointUtils.MIN_NUMBER_FLOAT;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.Range;
 import org.visnow.vn.geometries.objects.Geometry2D;
@@ -112,7 +113,7 @@ public class GraphWorld  extends Geometry2D {
 
     protected float[] args;
     protected float physXMin = 0, physXMax = 10;
-    protected String argName = "";
+    protected String argName = "", argUnit = "";
 
     protected float[][] values;
     protected float[] physMins, physMaxs;
@@ -120,6 +121,10 @@ public class GraphWorld  extends Geometry2D {
     protected float[] mMinima, mMaxima;
     protected float[] pMinima, physMinima, coeffs;
     protected int[] exponents;
+
+    protected String[] axNames =    {"x", "y", "z"} , axUnits =   {"", "", ""};
+    protected float[]  axPhysMin =  {0, 0, 0},        axPhysMax = {1, 1, 1};
+    protected float[]  axMin =      {0, 0, 0},        axMax =     {1, 1, 1};
 
     protected float physYMin = 0, physYMax = 10;
     protected Color bgr = Color.BLACK;
@@ -142,14 +147,10 @@ public class GraphWorld  extends Geometry2D {
     {
         super();
         this.params = params;
-        params.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (inField == null)
-                    return;
-                switch (name) {
+        params.addParameterChangelistener((String name1) -> {
+            if (inField == null)
+                return;
+            switch (name1) {
                 case ARGUMENT:
                     updateDisplayedArguments();
                     break;
@@ -158,7 +159,6 @@ public class GraphWorld  extends Geometry2D {
                     updateDisplayedValues();
                     break;
                 default:
-                }
             }
         });
         name = "graph world";
@@ -183,6 +183,20 @@ public class GraphWorld  extends Geometry2D {
             inRegularField = null;
         }
         dim = (int)inField.getNNodes();
+        for (int i = 0; i < 3; i++) {
+            if (inField.getAxesNames() != null)
+                axNames[i] = inField.getAxesNames()[i];
+            if (inField.getCoordsUnits()[i].equals("1"))
+                axUnits[i] = "";
+            else
+                axUnits[i] = inField.getCoordsUnits()[i];
+            axMin[i] =   inField.getPreferredExtents()[0][i];
+            axMax[i] =   inField.getPreferredExtents()[1][i];
+            if (inField.getPreferredPhysicalExtents()[0][i] < MAX_NUMBER_FLOAT)
+                axPhysMin[i] = inField.getPreferredPhysicalExtents()[0][i];
+            if (inField.getPreferredPhysicalExtents()[1][i] > MIN_NUMBER_FLOAT)
+                axPhysMax[i] = inField.getPreferredPhysicalExtents()[1][i];
+        }
     }
 
     public void setInData(float[] minima,  float[] maxima,
@@ -198,7 +212,6 @@ public class GraphWorld  extends Geometry2D {
             inIrregularField = (IrregularField)inField;
             inRegularField = null;
         }
-        dim = (int)inField.getNNodes();
         this.minima     = minima;
         this.maxima     = maxima;
         this.mMinima    = mMinima;
@@ -213,6 +226,9 @@ public class GraphWorld  extends Geometry2D {
 
     public  void updateDisplayedArguments()
     {
+        float[][] xt   = inField.getExtents();
+        float[][] phxt = inField.getPhysicalExtents();
+        float c;
         if (params.getDisplayedData() == null || params.getDisplayedData().length < 1)
             return;
         float[] inCoords = null;
@@ -220,7 +236,7 @@ public class GraphWorld  extends Geometry2D {
             params.getArgument().equalsIgnoreCase("y") ||
             params.getArgument().equalsIgnoreCase("z")) {
             if (inField.hasCoords())
-                inCoords = inField.getCoords(0).getData();
+                inCoords = inField.getCoords(params.getTime()).getData();
             else
                 inCoords = inRegularField.getCoordsFromAffine().getData();
         }
@@ -232,18 +248,43 @@ public class GraphWorld  extends Geometry2D {
         case "index":
             for (int i = 0; i < dim; i++)
                 args[i] = i;
+            physXMin = 0;
+            physXMax = dim;
+            argName =  "index";
+            argUnit =  "";
             break;
         case "x":
+            c = (xt[0][0] == xt[1][0]) ? 1 : (phxt[1][0] - phxt[0][0]) / (xt[1][0] - xt[0][0]);
             for (int i = 0; i < dim; i++)
-                args[i] = inCoords[3 * i];
+                args[i] = phxt[0][0] + c * (inCoords[3 * i] - xt[0][0]);
+            xMin =     axMin[0];
+            xMax =     axMax[0];
+            physXMin = axPhysMin[0];
+            physXMax = axPhysMax[0];
+            argName =  axNames[0];
+            argUnit =  axUnits[0];
             break;
         case "y":
+            c = (xt[1][0] == xt[1][1]) ? 1 : (phxt[1][1] - phxt[0][1]) / (xt[1][1] - xt[0][1]);
             for (int i = 0; i < dim; i++)
-                args[i] = inCoords[3 * i + 1];
+                args[i] = phxt[0][1] + c * (inCoords[3 * i + 1] - xt[0][1]);
+            xMin =     axMin[1];
+            xMax =     axMax[1];
+            physXMin = axPhysMin[1];
+            physXMax = axPhysMax[1];
+            argName =  axNames[1];
+            argUnit =  axUnits[1];
             break;
         case "z":
+            c = (xt[0][2] == xt[1][2]) ? 1 : (phxt[1][2] - phxt[0][2]) / (xt[1][2] - xt[0][2]);
             for (int i = 0; i < dim; i++)
-                args[i] =  inCoords[3 * i + 2];
+                args[i] =  phxt[0][2] + c * (inCoords[3 * i + 2] - xt[0][2]);
+            xMin =     axMin[2];
+            xMax =     axMax[2];
+            physXMin = axPhysMin[2];
+            physXMax = axPhysMax[2];
+            argName =  axNames[2];
+            argUnit =  axUnits[2];
             break;
         default:
             argData = inField.getComponent(params.getArgument());
@@ -254,6 +295,8 @@ public class GraphWorld  extends Geometry2D {
             physXMax = (float)argData.getPreferredPhysMaxValue();
             xMin = (float)argData.getPreferredMinValue();
             xMax = (float)argData.getPreferredMaxValue();
+            argName = argData.getName();
+            argUnit = argData.getUnit();
             d = 1;
             if (xMax > xMin)
                 d = (physXMax - physXMin) / (xMax - xMin);
@@ -261,11 +304,9 @@ public class GraphWorld  extends Geometry2D {
                 xMax -= .5f;
                 xMin -= .5f;
             }
-            LargeArray data;
-            if (argData.getVectorLength() == 1)
-                data = argData.getRawArray();
-            else
-                data = argData.getVectorNorms();
+            LargeArray data = argData.getVectorLength() == 1 ?
+                              argData.getRawArray() :
+                              argData.getVectorNorms();
             for (int i = 0; i < dim; i++)
                 args[i] = physXMin + d * (data.getFloat(i) - xMin);
         }
@@ -566,11 +607,13 @@ public class GraphWorld  extends Geometry2D {
         gr.draw(axes);
         if (drawArgLegend) {
             if (params.vertical())
-                gr.drawString(argName, origX - 5, origY - graphHeight - 5);
+                gr.drawString(argUnit.isEmpty() ? argName : argName + "[" + argUnit + "]",
+                              origX - 5, origY - graphHeight - 5);
             else {
                 FontMetrics fm = gr.getFontMetrics();
                int argWidth = fm.stringWidth(argName);
-                gr.drawString(argName, origX + graphWidth - argWidth,  origY + 2 * fontHeight + 5);
+                gr.drawString(argUnit.isEmpty() ? argName : argName + "[" + argUnit + "]",
+                              origX + graphWidth - argWidth,  origY + 2 * fontHeight + 5);
             }
         }
         GeneralPath ticklines = new GeneralPath();
@@ -655,10 +698,12 @@ public class GraphWorld  extends Geometry2D {
                 Arrays.fill(drawnNodes, (byte) 0);
                 GeneralPath path = new GeneralPath();
                 for (CellSet cs : inIrregularField.getCellSets()) {
-                    if (cs.getBoundaryCellArray(CellType.SEGMENT) != null) {
+                    nodes = null;
+                    if (cs.getBoundaryCellArray(CellType.SEGMENT) != null)
                         nodes = cs.getBoundaryCellArray(CellType.SEGMENT).getNodes();
-                        if (nodes == null || nodes.length == 0)
-                            nodes = cs.getCellArray(CellType.SEGMENT).getNodes();
+                    else if (cs.getCellArray(CellType.SEGMENT) != null)
+                        nodes = cs.getCellArray(CellType.SEGMENT).getNodes();
+                    if (nodes != null && nodes.length > 0) {
                         int[] sorted = IndirectSort.indirectSort(nodes.length / 2,
                                 new IndirectComparator(){
                                     @Override

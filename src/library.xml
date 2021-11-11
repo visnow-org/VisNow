@@ -7,6 +7,7 @@
     <core package="org.visnow.vn.lib.basic.viewers.Viewer3D"/>
     <core package="org.visnow.vn.lib.basic.viewers.FieldViewer3D"/>
     <core package="org.visnow.vn.lib.basic.viewers.FieldViewer1D"/>
+    <core package="org.visnow.vn.lib.basic.viewers.TableViewer"/>
     <folder name="readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html">
         <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
         <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
@@ -146,6 +147,7 @@
         <core package="org.visnow.vn.lib.basic.writers.ImageWriter"/>
         <core package="org.visnow.vn.lib.basic.writers.WriteSTL"/>
         <core package="org.visnow.vn.lib.basic.writers.HDF5Writer"/>
+        <core package="org.visnow.vn.lib.basic.writers.CSVWriter"/>
     </folder>
     <folder name="special viewers">
         <core package="org.visnow.vn.lib.basic.viewers.MultiViewer3D"/>

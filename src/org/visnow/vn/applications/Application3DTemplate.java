@@ -51,7 +51,7 @@ import org.visnow.vn.engine.core.CoreName;
 import org.visnow.vn.engine.core.Link;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.main.ModuleBox;
-import org.visnow.vn.geometries.viewer3d.Display3DFrame;
+import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
 
 /**
@@ -105,7 +105,7 @@ abstract public class Application3DTemplate
         guiPanel.setLayout(new BorderLayout(5,5));
         guiPanel.add(modulePane, BorderLayout.CENTER);
 
-        Display3DFrame frame = ((Viewer3D) addModule("viewer 3D", "org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D")).getWindow();
+        VisNowFrame frame = ((Viewer3D) addModule("viewer 3D", "org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D")).getFrame();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(guiPanel, BorderLayout.WEST);
         frame.setExtendedState(JFrame.MAXIMIZED_BOTH);

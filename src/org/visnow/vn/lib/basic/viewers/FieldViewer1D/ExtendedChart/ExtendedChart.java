@@ -38,56 +38,57 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
+import org.visnow.vn.gui.utils.KeyListenerAdapter;
 import java.awt.Color;
+import java.awt.Stroke;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.util.Map;
 import javax.swing.event.CellEditorListener;
 import javax.swing.event.ChangeEvent;
 import org.jfree.chart.ChartPanel;
 import org.jfree.data.xy.XYSeriesCollection;
-import org.visnow.vn.lib.basic.viewers.FieldViewer1D.Core;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.FieldViewer1DCore;
 import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.ColorEditor;
+import org.visnow.vn.lib.basic.viewers.FieldViewer1D.utils.StrokeEditor;
+import org.visnow.vn.gui.utils.DataSeriesChangedListener;
 
 /**
  *
  * @author norkap
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
-public class ExtendedChart implements SeriesToDisplayChangedListener
+public class ExtendedChart implements DataSeriesChangedListener
 {
 
     private final ChartData data;
     private final ExtendedChartPanel chartGUI;
-    private final ChartParams params;
 
     public ExtendedChart(ChartData data, ExtendedChartPanel chartGUI)
     {
         this.data = data;
         this.chartGUI = chartGUI;
-        this.params = new ChartParams();
 
         chartGUI.addSeriesListener(this);
         chartGUI.addRemoveSeriesListener(new RemoveSeriesListener());
         chartGUI.addSeriesColorChangedListener(new SeriesColorChangedListener());
-        chartGUI.addKeyPressedOnSeriesTableListener(new KeyListenerAdapter() {
+        chartGUI.addSeriesStrokeChangedListener(new SeriesStrokeChangedListener());
+        chartGUI.addKeyPressedOnSeriesTableListener(new KeyListenerAdapter()
+        {
 
             @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode() == KeyEvent.VK_DELETE){
+            public void keyPressed(KeyEvent e)
+            {
+                if (e.getKeyCode() == KeyEvent.VK_DELETE) {
                     removeSeries();
                 }
             }
         });
     }
 
-    public ChartParams getChartParams()
-    {
-        return params;
-    }
-    
     public ExtendedChartPanel getChartPanel()
     {
         return chartGUI;
@@ -97,33 +98,41 @@ public class ExtendedChart implements SeriesToDisplayChangedListener
     {
         data.setDataSet(chartData);
     }
+    
+    public void setLegendLabelsMap(Map<String, String> legendLabelsMap)
+    {
+        data.setLegendLebelsMap(legendLabelsMap);
+    }
 
     public void update()
     {
         data.updateSeriesToDisplay();
-        chartGUI.setChartPanel(new ChartPanel(Core.createPannableXYChart(data.getDataSetToDisplay())));
-        data.initSeriesColorMap(Core.PLOT_COLORS[0]);
-        data.setStats(Core.computeStats(data.getDataSet()));
+        chartGUI.setChartPanel(new ChartPanel(FieldViewer1DCore.createPannableXYChart(data.getDataSetToDisplay())));
+        data.initSeriesColorMap(FieldViewer1DCore.PLOT_COLORS[0]);
+        data.initSeriesStrokeMap(FieldViewer1DCore.PLOT_STROKES[0]);
+        data.setStats(FieldViewer1DCore.computeStats(data.getDataSet()));
         chartGUI.initGUIComponents(data.getSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels());
-        chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels());
+        chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
         chartGUI.showChart();
     }
-    
+
     private void addSeries(String[] names)
     {
         boolean seriesAdded = false;
-        if(data.getDataSetNr() > 0){
+        if (data.getDataSetNr() > 0) {
             for (String name : names) {
                 if (data.addSeriesToDisplay(name)) {
                     int idx = data.getDataSetToDisplayNr();
                     Color c = chartGUI.addNewColorToPlot(--idx);
+                    Stroke s = chartGUI.addNewStrokeToPlot(idx);
                     String key = data.getDisplayedSeriesName(idx);
                     data.addColorToMap(key, c);
+                    data.addStrokeToMap(key, s);
                     seriesAdded = true;
                 }
             }
             if (seriesAdded) {
-                chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels());
+                chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
             }
         }
     }
@@ -133,9 +142,11 @@ public class ExtendedChart implements SeriesToDisplayChangedListener
         if (data.getDataSetNr() > 0 && data.addSeriesToDisplay(chartGUI.getSelectedComponentName())) {
             int idx = data.getDataSetToDisplayNr();
             Color c = chartGUI.addNewColorToPlot(--idx);
+            Stroke s = chartGUI.addNewStrokeToPlot(idx);
             String key = data.getDisplayedSeriesName(idx);
             data.addColorToMap(key, c);
-            chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels());
+            data.addStrokeToMap(key, s);
+            chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
         }
     }
 
@@ -144,8 +155,8 @@ public class ExtendedChart implements SeriesToDisplayChangedListener
         String[] names = chartGUI.getRemovedSeriesNames();
         if (names != null) {
             data.removeSeriesToDisplay(names);
-            chartGUI.paintPlot(data.getSeriesColorMap());
-            chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels());
+            chartGUI.paintPlot(data.getSeriesColorMap(), data.getSeriesStrokeMap());
+            chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
         }
     }
 
@@ -154,11 +165,20 @@ public class ExtendedChart implements SeriesToDisplayChangedListener
         Color c = chartGUI.getSeriesColor(cEditor);
         chartGUI.setSeriesColor(chartGUI.getSelectedRow(), c);
         data.addColorToMap(chartGUI.getSelectedSeriesName(), c);
-        chartGUI.update(data.getDisplayedSeriesNames(), data.getStats(), data.getDisplayedSeriesXLabels());
+        chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
+    }
+
+    private void updateSeriesStroke(StrokeEditor sEditor)
+    {
+        Stroke s = chartGUI.getSeriesStroke(sEditor);
+        chartGUI.setSeriesStroke(chartGUI.getSelectedRow(), s);
+        data.addStrokeToMap(chartGUI.getSelectedSeriesName(), s);
+        chartGUI.update(data.getDisplayedSeriesNames(), data.getDisplayedStats(), data.getDisplayedSeriesXLabels(), data.getLegendLabelsMap());
     }
 
     @Override
-    public void addSeriesToDisplay(String[] names) {
+    public void addSeriesToDisplay(String[] names)
+    {
         addSeries(names);
     }
 
@@ -192,6 +212,24 @@ public class ExtendedChart implements SeriesToDisplayChangedListener
         {
             if (e.getSource() instanceof ColorEditor)
                 updateSeriesColor((ColorEditor) e.getSource());
+        }
+
+        @Override
+        public void editingCanceled(ChangeEvent e)
+        {
+
+        }
+
+    }
+
+    class SeriesStrokeChangedListener implements CellEditorListener
+    {
+
+        @Override
+        public void editingStopped(ChangeEvent e)
+        {
+            if (e.getSource() instanceof StrokeEditor)
+                updateSeriesStroke((StrokeEditor) e.getSource());
         }
 
         @Override

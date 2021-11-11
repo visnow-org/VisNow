@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.ComponentBasedUI.value;
 
 import java.awt.BorderLayout;
@@ -73,29 +73,29 @@ public class ComponentValueUI extends ComponentFeatureUI
          }
       });
    }
-   
+
    public void setComponentValue(ComponentValue param)
    {
       userUpdate = false;
       this.param = param;
       super.setComponentFeature(param);
       param.setUI(this);
-      valueSlider.setMinMax(param.getComponentPhysMin(),param.getComponentPhysMax()); 
+      valueSlider.setMinMax(param.getComponentPhysMin(),param.getComponentPhysMax());
       userUpdate = true;
    }
-   
+
    public boolean isAdjusting()
    {
       return valueSlider.isAdjusting();
    }
-   
+
    void setRange(float min, float max)
    {
       userUpdate = false;
       valueSlider.setMinMax(min, max);
       userUpdate = true;
    }
-   
+
    void updateRange()
    {
       userUpdate = false;
@@ -103,7 +103,7 @@ public class ComponentValueUI extends ComponentFeatureUI
          valueSlider.setMinMax(param.getComponentPhysMin(), param.getComponentPhysMax());
       userUpdate = true;
    }
-   
+
    void updateValue()
    {
       userUpdate = false;
@@ -111,25 +111,25 @@ public class ComponentValueUI extends ComponentFeatureUI
          valueSlider.setVal(param.getPhysicalValue());
       userUpdate = true;
    }
-   
+
    FloatValueModificationListener listener = null;
 
    public void setListener(FloatValueModificationListener listener)
    {
       this.listener = listener;
    }
-   
+
    public void clearListener()
    {
       listener = null;
    }
-   
+
    private void valChanged()
    {
       if (listener != null && userUpdate)
          listener.floatValueChanged(new FloatValueModificationEvent(this, valueSlider.getVal(), valueSlider.isAdjusting()));
-   }    
-   
+   }
+
    @Override
     protected void updateUIToNewComponent(boolean isNull)
     {

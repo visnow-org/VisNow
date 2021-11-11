@@ -59,9 +59,9 @@ public class ViewportContentMenu extends JMenu implements ActionListener
     private ButtonGroup buttonGroup = new ButtonGroup();
     private JRadioButtonMenuItem[] viewMenuRB = new JRadioButtonMenuItem[10];
     private int viewport = 0;
-    private FieldDisplay3DFrame frame;
+    private FieldDisplay3DInternalFrame frame;
 
-    public ViewportContentMenu(FieldDisplay3DFrame frame, String text, int viewport, int selected)
+    public ViewportContentMenu(FieldDisplay3DInternalFrame frame, String text, int viewport, int selected)
     {
         this.setText(text);
         this.viewport = viewport;

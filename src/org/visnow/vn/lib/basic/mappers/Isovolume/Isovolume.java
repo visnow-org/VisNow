@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +39,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+//</editor-fold>
+
 package org.visnow.vn.lib.basic.mappers.Isovolume;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
@@ -90,29 +91,23 @@ public class Isovolume extends OutFieldVisualizationModule {
     public Isovolume() {
         parameters = params = new Params();
         threshold = params.getThreshold();
-        SwingInstancer.swingRunAndWait(new Runnable() {
-            @Override
-            public void run() {
-                computeUI = new GUI();
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
             computeUI.setParams(params);
             ui.addComputeGUI(computeUI);
-            }
         });
         outObj.setName("isovolume");
-        params.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent evt) {
-                if (ignoreUI || params.getRunState() == NO_RUN) {
-                    ignoreUI = false;
-                    return;
-                }
-                fromGUI = true;
-                startAction();
+        params.addChangeListener((ChangeEvent evt) -> {
+            if (ignoreUI || params.getRunState() == NO_RUN) {
+                ignoreUI = false;
+                return;
             }
+            fromGUI = true;
+            startAction();
         });
         setPanel(ui);
     }
-    
+
     @Override
     public void onActive() {
         if (getInputFirstValue("inField") != null) {
@@ -141,10 +136,10 @@ public class Isovolume extends OutFieldVisualizationModule {
             if (params.getRunState() == NO_RUN)
                 return;
             params.setRunState(NO_RUN);
-            
+
             DataArray isoDataArray = inField.getComponent(threshold.getComponentName());
             float thr = threshold.getValue();
-            if (inField instanceof IrregularField) 
+            if (inField instanceof IrregularField)
                 outIrregularField = IrregularFieldSplitter.splitField((IrregularField)inField, isoDataArray.getRawFloatArray(), isoDataArray.getVectorLength(),
                                                                      thr, params.getType() > 0);
             else

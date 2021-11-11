@@ -144,8 +144,8 @@ public class WriteContainer
     {
         try {
             int maxCmpNameLen = 0;
-            int maxUnitLen = 0;
-            int maxVectorDesLen = 0;
+            int maxUnitLen = 1;
+            int maxVectorDesLen = 1;
             for (DataArray da: container.getComponents())
                 if (da.isNumeric() || da.getType() == DataArrayType.FIELD_DATA_STRING) {
                     if (da.getName().length() > maxCmpNameLen)
@@ -167,7 +167,6 @@ public class WriteContainer
                     if (vDesLen > maxVectorDesLen)
                         maxVectorDesLen = vDesLen;
             }
-            maxUnitLen += 1;
             for (int i = 0; i < container.getNComponents(); i++) {
                 DataArray da = container.getComponent(i);
                 if (da.getType() == DataArrayType.FIELD_DATA_OBJECT || da.getType() == DataArrayType.FIELD_DATA_UNKNOWN)
@@ -178,19 +177,19 @@ public class WriteContainer
                     if (da.getMatrixDims()[0] != da.getVectorLength()) {
                         headerWriter.print(" array " + da.getMatrixDims()[0]);
                         if (da.isSymmetric())
-                            headerWriter.printf(" %" + (maxVectorDesLen - 9) + "s,", "sym");
+                            headerWriter.printf(Locale.US, " %" + (maxVectorDesLen - 9) + "s,", "sym");
                         else
-                            headerWriter.printf(" " + da.getMatrixDims()[1] + " %" + (maxVectorDesLen - 7) + "s,", "");
+                            headerWriter.printf(Locale.US, " " + da.getMatrixDims()[1] + " %" + (maxVectorDesLen - 7) + "s,", "");
                     } else
-                        headerWriter.printf("%" + maxVectorDesLen  + "s,", "vector " + da.getVectorLength());
+                        headerWriter.printf(Locale.US, "%" + maxVectorDesLen  + "s,", "vector " + da.getVectorLength());
                 }
                 else
-                    headerWriter.printf("%" + (maxVectorDesLen + 1) + "s", " ");
-                if (maxUnitLen > 0) { // nontrivial units present
+                    headerWriter.printf(Locale.US, " %" + (maxVectorDesLen) + "s", "");
+                if (maxUnitLen > 1) { // nontrivial units present
                     if (da.getUnit() != null && !da.getUnit().isEmpty() && !da.getUnit().equals("1"))
-                        headerWriter.printf(" unit %" + maxUnitLen + "s, ", da.getUnit());
+                        headerWriter.printf(Locale.US, " unit %" + maxUnitLen + "s, ", da.getUnit());
                     else
-                        headerWriter.printf("%" + (maxUnitLen + 7) + "s ", " ");
+                        headerWriter.printf(Locale.US, "%" + (maxUnitLen + 7) + "s ", "");
                 }
                 double v = Math.abs(da.getPreferredMinValue());
                 String fMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
@@ -200,7 +199,7 @@ public class WriteContainer
                 String fpMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
                 v = Math.abs(da.getPreferredPhysMaxValue());
                 String fpMax = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
-                headerWriter.printf("min " + fMin + ", max " + fMax + ", phys_min " + fpMin + ", phys_max " + fpMax,
+                headerWriter.printf(Locale.US, "min " + fMin + ", max " + fMax + ", phys_min " + fpMin + ", phys_max " + fpMax,
                                      da.getPreferredMinValue(),     da.getPreferredMaxValue(),
                                      da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
                 if (da.getUserData() != null) {
@@ -372,12 +371,12 @@ public class WriteContainer
                         da.getType() == DataArrayType.FIELD_DATA_UNKNOWN ||
                         !da.isTimestep(t))
                         continue;
-                    newSeries.addItem(da.getName().replace(' ', '_').replace('.', '_'));
+                    newSeries.addItem(prefix + da.getName().replace(' ', '_').replace('.', '_'));
                     strlens.add((int)da.getMaxValue() + 2);
                     dataArrs.add(da.getRawArray(t));
                     dataTypes.add(da.getType());
                     dataVlens.add(da.getVectorLength());
-                    contentWriter.print("" + da.getName().replace(' ', '_').replace('.', '_') + "\t");
+                    contentWriter.print(da.getName().replace(' ', '_').replace('.', '_') + "\t");
                 }
                 if (currentSeries == null)
                     currentSeries = newSeries;

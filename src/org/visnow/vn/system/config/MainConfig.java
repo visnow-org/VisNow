@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.system.config;
 
 import java.awt.Color;
@@ -412,23 +411,23 @@ public class MainConfig
     private void initWindowXML()
     {
         newWindowXML = "" +
-                "<system>\n" +
-                "  <major>\n" +
-                "    <split dir=\"horizontal\" position=\"300\">\n" +
-                "      <single>\n" +
-                "        <box name=\"UI\"/>\n" +
-                "      </single>\n" +
-                "      <split dir=\"horizontal\" position=\"220\">\n" +
-                "        <single>\n" +
-                "          <box name=\"Library\"/>\n" +
-                "        </single>\n" +
-                "        <single>\n" +
-                "          <box name=\"Workspace\"/>\n" +
-                "        </single>\n" +
-                "      </split>\n" +
-                "    </split>\n" +
-                "  </major>\n" +
-                "</system>\n";
+            "<system>\n" +
+            "  <major>\n" +
+            "    <split dir=\"horizontal\" position=\"300\">\n" +
+            "      <single>\n" +
+            "        <box name=\"UI\"/>\n" +
+            "      </single>\n" +
+            "      <split dir=\"horizontal\" position=\"220\">\n" +
+            "        <single>\n" +
+            "          <box name=\"Library\"/>\n" +
+            "        </single>\n" +
+            "        <single>\n" +
+            "          <box name=\"Workspace\"/>\n" +
+            "        </single>\n" +
+            "      </split>\n" +
+            "    </split>\n" +
+            "  </major>\n" +
+            "</system>\n";
     }
 
     private void readWindowXML()
@@ -748,7 +747,7 @@ public class MainConfig
     {
 
         GraphicsConfiguration gcfg = GraphicsEnvironment.getLocalGraphicsEnvironment().
-                getDefaultScreenDevice().getBestConfiguration(new GraphicsConfigTemplate3D());
+            getDefaultScreenDevice().getBestConfiguration(new GraphicsConfigTemplate3D());
         Canvas3D canvas = new Canvas3D(gcfg);
         setPower2TextureNeeded(!(Boolean) canvas.queryProperties().get("textureNonPowerOfTwoAvailable"));
         canvas = null;
@@ -955,6 +954,11 @@ public class MainConfig
         props.setProperty("visnow.continuousColorAdjustingLimit", String.format("%d", limit));
     }
 
+    public void setGraphicsPerformanceLimit(int limit)
+    {
+        props.setProperty("visnow.graphicsPerformanceLimit", String.format("%d", limit));
+    }
+
     public String getLastApplicationsPath()
     {
         String path = props.getProperty("visnow.paths.applications.last");
@@ -1085,10 +1089,11 @@ public class MainConfig
         }
     }
 
-    public Properties getProperties() {
+    public Properties getProperties()
+    {
         return props;
     }
-    
+
     public String getProperty(String name)
     {
         return props.getProperty(name);
@@ -1103,7 +1108,7 @@ public class MainConfig
     {
         props.remove(name);
     }
-    
+
     public ArrayList<VNPlugin> getPlugins()
     {
         return plugins;
@@ -1150,9 +1155,9 @@ public class MainConfig
         String nTxt = getProperty("visnow.numbers.NaNAction");
         if (nTxt != null)
             try {
-                n = Integer.parseInt(nTxt);
-            } catch (NumberFormatException ex) {
-            }
+            n = Integer.parseInt(nTxt);
+        } catch (NumberFormatException ex) {
+        }
         return n;
     }
 
@@ -1168,9 +1173,9 @@ public class MainConfig
         String nTxt = getProperty("visnow.numbers.InfAction");
         if (nTxt != null)
             try {
-                n = Integer.parseInt(nTxt);
-            } catch (NumberFormatException ex) {
-            }
+            n = Integer.parseInt(nTxt);
+        } catch (NumberFormatException ex) {
+        }
         return n;
     }
 
@@ -1186,9 +1191,9 @@ public class MainConfig
         String nTxt = getProperty("visnow.performance");
         if (nTxt != null)
             try {
-                n = Integer.parseInt(nTxt);
-            } catch (NumberFormatException ex) {
-            }
+            n = Integer.parseInt(nTxt);
+        } catch (NumberFormatException ex) {
+        }
         return n;
     }
 
@@ -1239,7 +1244,7 @@ public class MainConfig
     {
         setProperty("visnow.viewer3DWindowBounds", bounds);
     }
- 
+
     /**
      * Returns the global value of the visnow.rendering.surfaceOffset property.
      * This value is used in surface rendering in 3D to slightly offset camera
@@ -1270,11 +1275,10 @@ public class MainConfig
     {
         setProperty("visnow.rendering.surfaceOffset", "" + offset);
     }
-    
-    
+
     /**
      * Sets the global value of the visnow.rendering.defaultOutline property.
-     * If on, 3D irregular fields are by default shown as outline (edges with 
+     * If on, 3D irregular fields are by default shown as outline (edges with
      * the feature angle over 5 deg) only. Useful if engineering type fields are visualized.
      *
      * @param outline if true, 3D irregular fields are shown by outline
@@ -1283,7 +1287,7 @@ public class MainConfig
     {
         setProperty("visnow.rendering.defaultOutline", "" + outline);
     }
-    
+
     public boolean isDefaultOutline()
     {
         try {

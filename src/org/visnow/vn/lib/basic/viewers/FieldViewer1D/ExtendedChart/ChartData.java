@@ -38,11 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.lib.basic.viewers.FieldViewer1D.ExtendedChart;
 
 import java.awt.Color;
-import java.util.ArrayList;
+import java.awt.Stroke;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -55,45 +54,51 @@ import org.jfree.data.xy.XYSeriesCollection;
 /**
  *
  * @author norkap
+ * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
  */
 public class ChartData
 {
+
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(ChartData.class);
     private XYSeriesCollection dataSet;
     private XYSeriesCollection dataSetToDisplay;
+    private Map<String, String> legendLabelsMap;
     private final Map<String, Color> seriesColorMap;
+    private final Map<String, Stroke> seriesStrokeMap;
     private float[][] stats;
 
     public ChartData()
     {
         this.seriesColorMap = new HashMap<>();
+        this.seriesStrokeMap = new HashMap<>();
         this.dataSet = new XYSeriesCollection();
         this.dataSetToDisplay = new XYSeriesCollection();
+        this.legendLabelsMap = new HashMap<>();
     }
 
     public void updateSeriesToDisplay()
     {
         if (dataSet.getSeriesCount() > 0) {
-            if(dataSetToDisplay.getSeriesCount() > 0){
+            if (dataSetToDisplay.getSeriesCount() > 0) {
                 XYSeriesCollection newSeriesToDisplay = new XYSeriesCollection();
                 for (int i = 0; i < dataSetToDisplay.getSeriesCount(); i++) {
-                    try{
+                    try {
                         XYSeries series = dataSet.getSeries(dataSetToDisplay.getSeries(i).getKey());
                         newSeriesToDisplay.addSeries(series);
-                    }catch(UnknownKeyException ex){
+                    } catch (UnknownKeyException ex) {
                         LOGGER.info("Series removed", ex);
                     }
                 }
-                if(newSeriesToDisplay.getSeriesCount()>0){
+                if (newSeriesToDisplay.getSeriesCount() > 0) {
                     dataSetToDisplay = newSeriesToDisplay;
-                }else{
+                } else {
                     dataSetToDisplay.removeAllSeries();
                     dataSetToDisplay.addSeries(dataSet.getSeries(0));
                 }
-            }else{
+            } else {
                 dataSetToDisplay.addSeries(dataSet.getSeries(0));
             }
-        }else{ 
+        } else {
             dataSetToDisplay.removeAllSeries();
         }
     }
@@ -108,6 +113,16 @@ public class ChartData
         }
     }
 
+    public void initSeriesStrokeMap(Stroke s)
+    {
+        if (seriesStrokeMap.size() > 0) {
+            seriesStrokeMap.clear();
+        }
+        if (dataSetToDisplay.getSeriesCount() > 0) {
+            seriesStrokeMap.put((String) dataSetToDisplay.getSeriesKey(0), s);
+        }
+    }
+
     public XYSeriesCollection getDataSet()
     {
         return dataSet;
@@ -116,6 +131,11 @@ public class ChartData
     public XYSeriesCollection getDataSetToDisplay()
     {
         return this.dataSetToDisplay;
+    }
+    
+    public Map<String, String> getLegendLabelsMap()
+    {
+        return this.legendLabelsMap;
     }
 
     public int getDataSetNr()
@@ -146,7 +166,7 @@ public class ChartData
         }
         return names;
     }
-    
+
     public String[] getDisplayedSeriesXLabels()
     {
         Set<String> xLabels = new HashSet<>();
@@ -167,10 +187,26 @@ public class ChartData
     {
         return seriesColorMap;
     }
+    
+    public Map<String, Stroke> getSeriesStrokeMap()
+    {
+        return seriesStrokeMap;
+    }
 
     public float[][] getStats()
     {
         return stats;
+    }
+    
+    public float[][] getDisplayedStats()
+    {
+        int displayedSeriesCount = dataSetToDisplay.getSeriesCount();
+        float[][] statsToDiplay = new float[dataSetToDisplay.getSeriesCount()][];
+        for (int i = 0; i < displayedSeriesCount; i++) {
+            String name = (String) dataSetToDisplay.getSeriesKey(i);
+            statsToDiplay[i] = stats[dataSet.getSeriesIndex(name)]; 
+        }        
+        return statsToDiplay;
     }
 
     public void setStats(float[][] stats)
@@ -186,12 +222,22 @@ public class ChartData
     {
         this.dataSet = dataSet;
     }
+    
+    public void setLegendLebelsMap(Map<String, String> legendLabelsMap)
+    {
+        this.legendLabelsMap = legendLabelsMap;
+    }
 
     public void addColorToMap(String key, Color c)
     {
         seriesColorMap.put(key, c);
     }
 
+    public void addStrokeToMap(String key, Stroke s)
+    {
+        seriesStrokeMap.put(key, s);
+    }
+    
     public boolean addSeriesToDisplay(String key)
     {
         if (dataSetToDisplay.getSeriesIndex(key) == -1) {
@@ -206,7 +252,7 @@ public class ChartData
         for (String name : names) {
             dataSetToDisplay.removeSeries(dataSetToDisplay.getSeries(name));
             seriesColorMap.remove(name);
+            seriesStrokeMap.remove(name);
         }
     }
-
 }

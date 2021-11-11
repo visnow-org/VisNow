@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.lineProbe;
 
 import org.visnow.vn.lib.utils.probeInterfaces.Probe;
@@ -62,7 +62,9 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import static org.apache.commons.math3.util.FastMath.abs;
 import org.visnow.jscic.DataContainer;
+import org.visnow.jscic.utils.CellSetGeometryUtilities;
 import org.visnow.vn.engine.core.ParameterChangeListener;
+import org.visnow.vn.geometries.interactiveGlyphs.GlyphGeometryParams;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph;
 import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphGUI;
@@ -77,7 +79,7 @@ import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.*;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
-public class BasicLineProbe extends Probe 
+public class BasicLineProbe extends Probe
 {
 
     @Override
@@ -98,25 +100,28 @@ public class BasicLineProbe extends Probe
     protected float[] cellCenters;
     protected boolean regularInFieldHasCoords = true;
     protected IrregularField sliceField = null;
+    protected IrregularField sliceAreaField = null;
     protected RegularField regularSliceField = null;
-    
+
     protected int lastAxis = 2;
     protected FloatLargeArray coords;
-    
+
     protected InteractiveGlyph       glyph       = new InteractiveGlyph(LINE);
     protected InteractiveGlyphParams glyphParams = glyph.getParams();
     protected InteractiveGlyphGUI    glyphGUI    = glyph.getComputeUI();
-    protected float[]                center      = glyphParams.getCenter(); 
+    protected GlyphGeometryParams    glyphGeometryParams;
+
+    protected float[]                center      = glyphParams.getCenter();
     protected float[]                direction   = glyphParams.getW();
     protected float[]                orthoU      = glyphParams.getU();
     protected float[]                orthoV      = glyphParams.getV();
-    
+
     protected DataMappingParams mapParams;
     protected OpenShape3D probeShape = new OpenShape3D();
     protected OpenBranchGroup  probeGroup = new OpenBranchGroup();
     protected IndexedLineArray probeLines;
     protected OpenBranchGroup probeParentGroup = new OpenBranchGroup();
-    
+
     public BasicLineProbe()
     {
         glyph.addParameterChangelistener(new ParameterChangeListener()
@@ -134,7 +139,7 @@ public class BasicLineProbe extends Probe
         glyph.setName("probeGlyph");
         glyph.addGeometry(probeParentGroup);
     }
-    
+
     private class ComputeGeometryData implements Runnable {
 
         int nThreads = 1;
@@ -152,28 +157,28 @@ public class BasicLineProbe extends Probe
             float[] crds = coords.getData();
             switch (dims.length) {
             case 3:
-                int[] off3 = new int[]{                                      3, 
-                                                               3 * dims[0], 
-                                                               3 * dims[0] + 3, 
-                                       3 * dims[1] * dims[0], 
-                                       3 * dims[1] * dims[0]               + 3, 
-                                       3 * dims[1] * dims[0] + 3 * dims[0], 
+                int[] off3 = new int[]{                                      3,
+                                                               3 * dims[0],
+                                                               3 * dims[0] + 3,
+                                       3 * dims[1] * dims[0],
+                                       3 * dims[1] * dims[0]               + 3,
+                                       3 * dims[1] * dims[0] + 3 * dims[0],
                                        3 * dims[1] * dims[0] + 3 * dims[0] + 3};
                 for (int i =  (iThread      * (dims[2] - 1)) / nThreads;
-                         i < ((iThread + 1) * (dims[2] - 1)) / nThreads; 
+                         i < ((iThread + 1) * (dims[2] - 1)) / nThreads;
                          i++) {
                     int currentCell = i * (dims[1] - 1) * (dims[0] - 1);
-                    for (int j = 0; j < dims[1] - 1; j++) 
+                    for (int j = 0; j < dims[1] - 1; j++)
                         for (int k = 0; k < dims[0] - 1; k++, currentCell++) {
                             int l = 3 * ((i * dims[1] + j) * dims[0] + k);
                             float[] v = new float[3];
                             float rCell = 0;
-                            for (int m = 0; m < 3; m++) 
+                            for (int m = 0; m < 3; m++)
                                 v[m] = crds[l + m];
                             for (int m = 0; m < off3.length; m++) {
                                 float r = 0;
-                                for (int n = 0; n < 3; n++) 
-                                    r += (crds[l + off3[m] + n] - v[n]) * 
+                                for (int n = 0; n < 3; n++)
+                                    r += (crds[l + off3[m] + n] - v[n]) *
                                          (crds[l + off3[m] + n] - v[n]);
                                 if (r > rCell)
                                     rCell = r;
@@ -183,23 +188,23 @@ public class BasicLineProbe extends Probe
                 }
                 break;
             case 2:
-                int[] off2 = new int[]{              3, 
-                                       3 * dims[0], 
+                int[] off2 = new int[]{              3,
+                                       3 * dims[0],
                                        3 * dims[0] + 3};
                 for (int j = (iThread  * (dims[1] - 1)) / nThreads;
-                         j < ((iThread + 1) * (dims[1] - 1)) / nThreads; 
+                         j < ((iThread + 1) * (dims[1] - 1)) / nThreads;
                          j++) {
-                    int currentCell = j * (dims[0] - 1); 
+                    int currentCell = j * (dims[0] - 1);
                     for (int k = 0; k < dims[0] - 1; k++, currentCell++) {
                         int l = 3 * (j * dims[0] + k);
                         float[] v = new float[3];
                         float rCell = 0;
-                        for (int m = 0; m < 3; m++) 
+                        for (int m = 0; m < 3; m++)
                             v[m] = crds[l + m];
                         for (int m = 0; m < off2.length; m++) {
                             float r = 0;
-                            for (int n = 0; n < 3; n++) 
-                                r += (crds[l + off2[m] + n] - v[n]) * 
+                            for (int n = 0; n < 3; n++)
+                                r += (crds[l + off2[m] + n] - v[n]) *
                                      (crds[l + off2[m] + n] - v[n]);
                             if (r > rCell)
                                 rCell = r;
@@ -211,17 +216,17 @@ public class BasicLineProbe extends Probe
             }
         }
     }
-    
+
 /**
  * computes array of diameters of cells
  * Slicer uses these diameters to test if a cell can be nontrivially sliced
- */    
+ */
     public void computeCellGeometryData() {
         dims = regularInField.getDims();
         if (!regularInFieldHasCoords)
             return;
         nCells = 1;
-        for (int i = 0; i < dims.length; i++) 
+        for (int i = 0; i < dims.length; i++)
             nCells *= dims[i] - 1;
         cellRadii = new float[nCells];
         int nThreads = ConcurrencyUtils.getNumberOfThreads();
@@ -235,18 +240,18 @@ public class BasicLineProbe extends Probe
             throw new IllegalStateException();
         }
     }
-    
+
     public IrregularField probeRegularField3D()
     {
         float rhsX = orthoU[0] * center[0] + orthoU[1] * center[1] + orthoU[2] * center[2];
         float rhsY = orthoV[0] * center[0] + orthoV[1] * center[1] + orthoV[2] * center[2];
         int[] offsets = new int[] {
-                                      0,                               1, 
+                                      0,                               1,
                                 dims[0] + 1,                     dims[0],
-            dims[0] * dims[1],           dims[0] * dims[1]           + 1, 
-            dims[0] * dims[1] + dims[0] + 1, dims[0] * dims[1] + dims[0], 
+            dims[0] * dims[1],           dims[0] * dims[1]           + 1,
+            dims[0] * dims[1] + dims[0] + 1, dims[0] * dims[1] + dims[0],
         };
-        
+
         FieldLineProbe probe = new FieldLineProbe(regularInField, center, direction);
         int[] splicedCell = new int[8];
         for (int i2 = 0, icell = 0; i2 < dims[2] - 1; i2++) {
@@ -259,7 +264,7 @@ public class BasicLineProbe extends Probe
                                orthoV[1] * coords.get(3 * l + 1) +
                                orthoV[2] * coords.get(3 * l + 2) - rhsY;
                     if (abs(tX) <= cellRadii[icell] && abs(tY) <= cellRadii[icell]) {
-                        for (int i = 0; i < offsets.length; i++) 
+                        for (int i = 0; i < offsets.length; i++)
                             splicedCell[i] = l + offsets[i];
                         probe.processCell(splicedCell, (i0 + i1 + i2) % 2 == 0);
                     }
@@ -269,12 +274,12 @@ public class BasicLineProbe extends Probe
         sliceField = probe.createOutField();
         return sliceField;
     }
-    
+
     public IrregularField probeRegularField2D()
     {
         float rhsY = orthoV[0] * center[0] + orthoV[1] * center[1] ;
         int[] offsets = new int[] {0,  1, dims[0] + 1, dims[0]};
-        
+
         FieldLineProbe probe = new FieldLineProbe(regularInField, center, direction);
         int[] splicedCell = new int[4];
             for (int i1 = 0, icell = 0; i1 < dims[1] - 1; i1++) {
@@ -282,7 +287,7 @@ public class BasicLineProbe extends Probe
                     float tY = orthoV[0] * coords.get(3 * l) +
                                orthoV[1] * coords.get(3 * l + 1) - rhsY;
                     if (abs(tY) <= cellRadii[icell]) {
-                        for (int i = 0; i < offsets.length; i++) 
+                        for (int i = 0; i < offsets.length; i++)
                             splicedCell[i] = l + offsets[i];
                         probe.processCell(splicedCell);
                     }
@@ -291,7 +296,7 @@ public class BasicLineProbe extends Probe
         sliceField = probe.createOutField();
         return sliceField;
     }
-    
+
     public IrregularField probeRegularField()
     {
         switch (regularInField.getTrueNSpace()) {
@@ -303,18 +308,18 @@ public class BasicLineProbe extends Probe
                 return null;
         }
     }
-    
+
     public IrregularField probeAffineField3D()
     {
         int off0 = dims[0];
-        int off1 = dims[0] * dims[1]; 
-        
+        int off1 = dims[0] * dims[1];
+
         int index = 0;
         ArrayList<FieldPosition> nodes = new ArrayList<>();
-        
+
         float[][] affine    = regularInField.getAffine();
         float[][] invAffine = regularInField.getInvAffine();
-        
+
         float[] centerIndex = new float[3];
         float[] dirIndex = new float[3];
         float[] p = new float[3];
@@ -349,7 +354,7 @@ public class BasicLineProbe extends Probe
             else if (centerIndex[i] < 0 || centerIndex[i] > dims[i] - 1)
                 return null;
         }
-        
+
         if (tLow > tUp)
             return null;
         int[] ind = new int[3];
@@ -361,7 +366,7 @@ public class BasicLineProbe extends Probe
             for (int i = 0; i < dims[axis]; i++) {
                 float t = (i - centerIndex[axis]) / dirIndex[axis];
                 if (t <= tUp && t >= tLow) {
-                    for (int j = 0; j < 3; j++) 
+                    for (int j = 0; j < 3; j++)
                         if (j == axis){
                             ind[j] = i;
                             r[j]   = 0;
@@ -377,35 +382,35 @@ public class BasicLineProbe extends Probe
                     switch (axis) {
                     case 0:
                         nodes.add(new FieldPosition (index, t,
-                                                     new int[] {n, 
-                                                                n + incr[1] * off0, 
-                                                                n                  + incr[2] * off1, 
+                                                     new int[] {n,
+                                                                n + incr[1] * off0,
+                                                                n                  + incr[2] * off1,
                                                                 n + incr[1] * off0 + incr[2] * off1},
-                                                     new float[] {(1 - r[1]) * (1 - r[2]), 
-                                                                        r[1] * (1 - r[2]), 
-                                                                  (1 - r[1]) *      r[2], 
+                                                     new float[] {(1 - r[1]) * (1 - r[2]),
+                                                                        r[1] * (1 - r[2]),
+                                                                  (1 - r[1]) *      r[2],
                                                                        r[1]  *      r[2]}));
                         break;
                     case 1:
                         nodes.add(new FieldPosition(index, t,
-                                                    new int[] {n, 
-                                                               n + incr[0], 
-                                                               n           + incr[2] * off1, 
+                                                    new int[] {n,
+                                                               n + incr[0],
+                                                               n           + incr[2] * off1,
                                                                n + incr[0] + incr[2] * off1},
-                                                    new float[] {(1 - r[0]) * (1 - r[2]), 
-                                                                      r[0]  * (1 - r[2]), 
-                                                                 (1 - r[0]) *      r[2], 
+                                                    new float[] {(1 - r[0]) * (1 - r[2]),
+                                                                      r[0]  * (1 - r[2]),
+                                                                 (1 - r[0]) *      r[2],
                                                                       r[0]  *      r[2]}));
                         break;
                     case 2:
                         nodes.add(new FieldPosition(index, t,
-                                                    new int[] {n, 
-                                                               n + incr[0], 
-                                                               n           + incr[1] * off0, 
+                                                    new int[] {n,
+                                                               n + incr[0],
+                                                               n           + incr[1] * off0,
                                                                n + incr[0] + incr[1] * off0},
-                                                    new float[] {(1 - r[0]) * (1 - r[1]), 
-                                                                      r[0]  * (1 - r[1]), 
-                                                                 (1 - r[0]) *      r[1], 
+                                                    new float[] {(1 - r[0]) * (1 - r[1]),
+                                                                      r[0]  * (1 - r[1]),
+                                                                 (1 - r[0]) *      r[1],
                                                                       r[0] *       r[1]}));
                         break;
                     }
@@ -413,19 +418,19 @@ public class BasicLineProbe extends Probe
                 }
             }
         }
-        return createOutField(nodes);  
+        return createOutField(nodes);
     }
-    
+
     public IrregularField probeAffineField2D()
     {
         int off0 = dims[0];
-        
+
         int index = 0;
         ArrayList<FieldPosition> nodes = new ArrayList<>();
-        
+
         float[][] affine    = regularInField.getAffine();
         float[][] invAffine = regularInField.getInvAffine();
-        
+
         float[] centerIndex = new float[2];
         float[] dirIndex = new float[2];
         float[] p = new float[2];
@@ -460,7 +465,7 @@ public class BasicLineProbe extends Probe
             else if (centerIndex[i] < 0 || centerIndex[i] > dims[i] - 1)
                 return null;
         }
-        
+
         if (tLow > tUp)
             return null;
         int[] ind = new int[2];
@@ -472,7 +477,7 @@ public class BasicLineProbe extends Probe
             for (int i = 0; i < dims[axis]; i++) {
                 float t = (i - centerIndex[axis]) / dirIndex[axis];
                 if (t <= tUp && t >= tLow) {
-                    for (int j = 0; j < trueNSpace; j++) 
+                    for (int j = 0; j < trueNSpace; j++)
                         if (j == axis){
                             ind[j] = i;
                             r[j]   = 0;
@@ -497,10 +502,10 @@ public class BasicLineProbe extends Probe
                 }
             }
         }
-        
+
         return createOutField(nodes);
     }
-    
+
     private IrregularField createOutField(ArrayList<FieldPosition> nodes)
     {
         if (nodes.isEmpty())
@@ -530,20 +535,20 @@ public class BasicLineProbe extends Probe
         outCS.addCells(new CellArray(CellType.SEGMENT, segNodes, null, null));
         outCS.generateDisplayData(outField.getCoords(0));
         outField.addCellSet(outCS);
-        for (DataArray inDA : inField.getComponents()) 
+        for (DataArray inDA : inField.getComponents())
             if (inDA.isNumeric())
                outField.addComponent(FieldPosition.interpolate(nodePositions, inDA));
         outField.addComponent(DataArray.create(outT, 1, LINE_SLICE_COORDS));
         if (inField instanceof RegularField)
             outField.addComponent(
                     DataArray.create(
-                            FieldPosition.interpolateToIndices(nodePositions, dims), 
+                            FieldPosition.interpolateToIndices(nodePositions, dims),
                             dims.length, INDEX_COORDS));
-        sliceField = outField;  
-        return outField;  
-        
+        sliceField = outField;
+        return outField;
+
     }
-    
+
     public IrregularField probeAffineField()
     {
         switch (regularInField.getTrueNSpace()) {
@@ -555,17 +560,14 @@ public class BasicLineProbe extends Probe
                 return null;
         }
     }
-    
+
     public IrregularField probeIrregularField()
     {
         float rhsV = 0, rhsU = 0;
         if (trueNSpace == 3)
             rhsU = orthoU[0] * center[0] + orthoU[1] * center[1] + orthoU[2] * center[2];
         rhsV = orthoV[0] * center[0] + orthoV[1] * center[1] + orthoV[2] * center[2];
-        for (CellSet cs : irregularInField.getCellSets())
-            for (CellArray ca : cs.getCellArrays())
-                if (ca != null && ca.getCellRadii() == null) 
-                    cs.addGeometryData(irregularInField.getCurrentCoords());
+        CellSetGeometryUtilities.addGeometryDataToCellSets(irregularInField.getCellSets(), irregularInField.getCurrentCoords());
         FieldLineProbe probe = new FieldLineProbe(irregularInField, center, direction);
 
         for (int nSet = 0; nSet < irregularInField.getNCellSets(); nSet++) {
@@ -583,7 +585,7 @@ public class BasicLineProbe extends Probe
                 cellCenters = ca.getCellCenters();
                 cellRadii = ca.getCellRadii();
                 if (cellCenters.length != 3 * ca.getNCellNodes() || cellRadii.length != nCellNodes) {
-                    ca.computeCellGeometryData(irregularInField.getCoords(0));
+                    ca.computeCellGeometryData(irregularInField.getCoords(0), true);
                     cellCenters = ca.getCellCenters();
                     cellRadii = ca.getCellRadii();
                 }
@@ -623,7 +625,7 @@ public class BasicLineProbe extends Probe
                             else
                                 probe.processCell(cellNodes);
                         }
-                }
+                    }
                     break;
                 }
             }
@@ -631,30 +633,41 @@ public class BasicLineProbe extends Probe
         sliceField = probe.createOutField();
         return sliceField;
     }
-    
-    
+
+
     public IrregularField probeField()
     {
         sliceField = (inField instanceof IrregularField) ? probeIrregularField() :
                      ((inField.hasCoords()) ? probeRegularField(): probeAffineField());
         return sliceField;
     }
-    
+
+    protected IrregularField clip(IrregularField sliceField)
+    {
+        if (sliceField == null || glyphGeometryParams == null)
+            return null;
+        float[] dir = trueNSpace == 2 ? glyphGeometryParams.getU() : glyphGeometryParams.getW();
+        float[] range = trueNSpace == 2 ? glyphGeometryParams.getuRange() : glyphGeometryParams.getwRange();
+        IrregularField tmp = clipOneDir(sliceField, center, dir, range[1], false, dir);
+        return               clipOneDir(tmp,        center, dir, range[0], true,  dir);
+    }
+
     protected final void updateSlice()
     {
+        glyphGeometryParams = glyphParams.getGeometryParams();
         probeField();
+        sliceAreaField = clip(sliceField);
         fireStateChanged(glyph.isAdjusting());
     }
-    
- 
-    
+
+
     @Override
     public void setInData(Field inField, DataMappingParams mapParams)
     {
         this.mapParams = mapParams;
         this.inField = inField;
         trueNSpace = inField.getTrueNSpace();
-        
+
         coords = null;
         if (inField instanceof RegularField) {
             regularInField = (RegularField)inField;
@@ -695,10 +708,14 @@ public class BasicLineProbe extends Probe
     public IrregularField getSliceField() {
         return sliceField;
     }
-    
+
     @Override
     public IrregularField getSliceAreaField() {
-        return sliceField;
+        if (sliceField == null)
+            return null;
+        if (sliceAreaField == null)
+            sliceAreaField = clip(sliceField);
+        return sliceAreaField;
     }
 
     public void setMapParams(DataMappingParams mapParams)
@@ -710,30 +727,30 @@ public class BasicLineProbe extends Probe
     {
         return probeParentGroup;
     }
-    
+
     public float[] getPlaneCenter()
     {
         return center;
     }
-    
+
     public void updateCurrentProbeGeometry()
     {
-        if (sliceField == null)
+        if (sliceAreaField == null)
             return;
-        int nOutNodes = (int)sliceField.getNNodes();
-        int[] verts = sliceField.getCellSet(0).getCellArray(CellType.SEGMENT).getNodes();
+        int nOutNodes = (int)sliceAreaField.getNNodes();
+        int[] verts = sliceAreaField.getCellSet(0).getCellArray(CellType.SEGMENT).getNodes();
         if (probeGroup != null) {
             probeGroup.detach();
             probeGroup.removeAllChildren();
-            probeLines = new IndexedLineArray(nOutNodes, 
-                                              GeometryArray.USE_COORD_INDEX_ONLY | 
-                                              GeometryArray.COORDINATES | 
-                                              GeometryArray.COLOR_4, 
+            probeLines = new IndexedLineArray(nOutNodes,
+                                              GeometryArray.USE_COORD_INDEX_ONLY |
+                                              GeometryArray.COORDINATES |
+                                              GeometryArray.COLOR_4,
                                               verts.length);
-            probeLines.setCoordinates(0, sliceField.getCurrentCoords().getData());
-            byte[] colors = ColorMapper.map(sliceField, mapParams, null);
+            probeLines.setCoordinates(0, sliceAreaField.getCurrentCoords().getData());
+            byte[] colors = ColorMapper.map(sliceAreaField, mapParams, null);
             for (int i = 0; i < colors.length; i += 4)
-                for (int j = 0; j < 3; j++) 
+                for (int j = 0; j < 3; j++)
                     colors[i + j] = (byte)(0xff & (int)(.8 * (colors[i + j] & 0xff)));
             probeLines.setColors(0, colors);
             probeLines.setCoordinateIndices(0, verts);
@@ -747,14 +764,15 @@ public class BasicLineProbe extends Probe
             probeParentGroup.addChild(probeGroup);
         }
     }
-    
+
+
 
     @Override
     public OpenBranchGroup getGlyphGeometry()
     {
         return glyph;
     }
-    
+
     public InteractiveGlyph getGlyph() {
         return glyph;
     }
@@ -764,7 +782,13 @@ public class BasicLineProbe extends Probe
     {
         return glyphGUI;
     }
-    
+
+    @Override
+    public float getRZ()
+    {
+        return .5f * (glyphGeometryParams.getwRange()[1] - glyphGeometryParams.getwRange()[0]);
+    }
+
     @Override
     public void hide()
     {

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.geometryTemplates;
 
 /**
@@ -71,6 +71,11 @@ abstract public class Glyph
     /**
      * number of vertices (coords triples)
      */
+
+    protected String name;
+    protected int type;
+    protected boolean refinable;
+
     protected int nverts;
     /**
      * number of indices (vertices of rendered triangles/lines
@@ -117,19 +122,28 @@ abstract public class Glyph
      *
      * @return glyph name for guis
      */
-    abstract public String getName();
+    public String getName()
+    {
+        return name;
+    }
 
     /**
      *
      * @return glyph type (one of LINE_STRIPS, TRIANGLE_STRIPS or TRIANGLE_FANS)
      */
-    abstract public int getType();
+    public int getType()
+    {
+        return type;
+    }
 
     /**
      *
      * @return true if various levels of detail (smoothness) are possible
      */
-    abstract public boolean isRefinable();
+    public boolean isRefinable()
+    {
+        return refinable;
+    }
 
     /**
      *

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,11 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.events;
 
 import java.awt.Color;
 import java.util.*;
+import org.jogamp.vecmath.Color3f;
 
 /**
  *
@@ -69,6 +70,13 @@ public class ColorEvent extends EventObject
     public String toString()
     {
         return "ColorEvent";
+    }
+
+    public Color3f getSelectedColor3f()
+    {
+        float[] clr = new float[4];
+        selectedColor.getComponents(clr);
+        return new Color3f(clr);
     }
 
     public Color getSelectedColor()

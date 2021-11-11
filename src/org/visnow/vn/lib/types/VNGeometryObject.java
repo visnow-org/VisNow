@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.types;
 
+import java.util.ArrayList;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.objects.SignalingTransform3D;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
@@ -53,9 +56,10 @@ import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
 public class VNGeometryObject implements VNGeometryTransform
 
 {
-
     GeometryObject geoObj = null;
+    GeometryObject outObj = null;
     GeometryObject2DStruct geoObj2D = null;
+    GeometryObject2DStruct outObj2D = null;
 
     /**
      * Creates a new instance of VNGeometryObject
@@ -67,27 +71,45 @@ public class VNGeometryObject implements VNGeometryTransform
     public VNGeometryObject(GeometryObject inObject)
     {
         geoObj = inObject;
+        outObj = geoObj;
     }
 
     public VNGeometryObject(GeometryObject inObject, GeometryObject2DStruct inObject2D)
     {
         geoObj = inObject;
+        outObj = geoObj;
         geoObj2D = inObject2D;
+        outObj2D = outObj2D;
     }
 
     public VNGeometryObject(GeometryObject2DStruct inObject2D)
     {
         geoObj2D = inObject2D;
+        outObj2D = outObj2D;
     }
 
     public GeometryObject getGeometryObject()
     {
-        return geoObj;
+        return outObj;
     }
 
     public GeometryObject2DStruct getGeometryObject2DStruct()
     {
-        return geoObj2D;
+        return outObj2D;
+    }
+
+    public void show(boolean show)
+    {
+        if (show) {
+            outObj = geoObj;
+            outObj2D = outObj2D;
+        }
+        else {
+            outObj = null;
+            outObj2D = null;
+        }
+        if (listener != null)
+            listener.stateChanged(new ChangeEvent(this));
     }
 
     public SignalingTransform3D getTransform()
@@ -115,4 +137,31 @@ public class VNGeometryObject implements VNGeometryTransform
         if (geoObj != null)
             geoObj.setCurrentTransform(transform);
     }
+
+
+    /**
+     * Utility field holding list of listeners.
+     */
+    private ChangeListener listener = null;
+
+    /**
+     * Registers listener to receive events.
+     * <p>
+     * @param listener The listener to register.
+     */
+    public synchronized void setListener(ChangeListener listener)
+    {
+        this.listener = listener;
+    }
+
+    /**
+     * clears listener
+     * <p>
+     * @param listener The listener to remove.
+     */
+    public synchronized void clearListener()
+    {
+        listener = null;
+    }
+
 }

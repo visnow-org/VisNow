@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,16 +38,19 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.geometries.objects;
 
 import java.util.ArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.jogamp.java3d.MultipleParentException;
 import org.jogamp.java3d.Transform3D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.apache.commons.math3.util.FastMath;
 import org.apache.log4j.Logger;
+import org.visnow.jlargearrays.ConcurrencyUtils;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
@@ -55,6 +58,7 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.PresentationParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -64,6 +68,7 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
  */
 public class IrregularFieldGeometry extends FieldGeometry
 {
+
     protected PresentationParams presentationParams = null;
     protected ArrayList<CellSetGeometry> cellSetGeometries = new ArrayList<CellSetGeometry>();
     protected IrregularField field = null;
@@ -102,7 +107,7 @@ public class IrregularFieldGeometry extends FieldGeometry
             geometries.addChild(cSetGeometry);
             addBgrColorListener(cSetGeometry.getBgrColorListener());
         }
-//        for (int iSet = 0; iSet < field.getNCellSets(); iSet++) 
+//        for (int iSet = 0; iSet < field.getNCellSets(); iSet++)
 //           cellSetGeometries.get(iSet).setInData(field, field.getCellSet(iSet));
         if (detach)
             geometry.postattach();
@@ -118,7 +123,7 @@ public class IrregularFieldGeometry extends FieldGeometry
         if (inField == null || (int) inField.getNNodes() < 1)
             return;
         setIgnoreUpdate(true);
-        
+
         presentationParams.setInField(inField);
         if (!presentationParamString.isEmpty())
             presentationParams.restorePassivelyValuesFrom(presentationParamString);
@@ -174,9 +179,28 @@ public class IrregularFieldGeometry extends FieldGeometry
     {
         boolean detach = geometry.postdetach();
         this.coords = coords;
-        if (field != null)
-            for (int i = 0; i < field.getNCellSets(); i++)
-                cellSetGeometries.get(i).updateCoords(coords.getData());
+        if (field != null) {
+            int nthreads = FastMath.min(cellSetGeometries.size(), VisNow.availableProcessors());
+            int k = cellSetGeometries.size() / nthreads;
+            final float[] coords_data = coords.getData();
+            Future[] threads = new Future[nthreads];
+            for (int j = 0; j < nthreads; j++) {
+                final int firstIdx = j * k;
+                final int lastIdx = (j == nthreads - 1) ? cellSetGeometries.size() : firstIdx + k;
+                threads[j] = ConcurrencyUtils.submit(() -> {
+                    for (int i = firstIdx; i < lastIdx; i++) {
+                        cellSetGeometries.get(i).updateCoords(coords_data, false);
+                    }
+                });
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(threads);
+            } catch (InterruptedException | ExecutionException ex) {
+                cellSetGeometries.forEach(cellSetGeometry -> {
+                    cellSetGeometry.updateCoords(coords_data, true);
+                });
+            }
+        }
         if (detach)
             geometry.postattach();
     }
@@ -188,8 +212,26 @@ public class IrregularFieldGeometry extends FieldGeometry
             return;
         boolean detach = geometry.postdetach();
         coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords();
-        for (CellSetGeometry cellSetGeometry : cellSetGeometries)
-            cellSetGeometry.updateCoords(force);
+        int nthreads = FastMath.min(cellSetGeometries.size(), VisNow.availableProcessors());
+        int k = cellSetGeometries.size() / nthreads;
+        Future[] threads = new Future[nthreads];
+        for (int j = 0; j < nthreads; j++) {
+            final int firstIdx = j * k;
+            final int lastIdx = (j == nthreads - 1) ? cellSetGeometries.size() : firstIdx + k;
+            threads[j] = ConcurrencyUtils.submit(() -> {
+                for (int i = firstIdx; i < lastIdx; i++) {
+                    cellSetGeometries.get(i).updateCoords(force);
+                }
+            });
+        }
+        try {
+            ConcurrencyUtils.waitForCompletion(threads);
+        } catch (InterruptedException | ExecutionException ex) {
+            cellSetGeometries.forEach(cellSetGeometry -> {
+                cellSetGeometry.updateCoords(force);
+            });
+        }
+
         if (detach)
             geometry.postattach();
     }
@@ -199,20 +241,53 @@ public class IrregularFieldGeometry extends FieldGeometry
     {
         if (field == null || ignoreUpdate)
             return;
-        boolean detach = geometry.postdetach();
         coords = field.getCurrentCoords() == null ? null : field.getCurrentCoords();
-        for (CellSetGeometry cellSetGeometry : cellSetGeometries)
-            cellSetGeometry.updateCoords();
-        if (detach)
-            geometry.postattach();
+
+        int nthreads = FastMath.min(cellSetGeometries.size(), VisNow.availableProcessors());
+        int k = cellSetGeometries.size() / nthreads;
+        Future[] threads = new Future[nthreads];
+        for (int j = 0; j < nthreads; j++) {
+            final int firstIdx = j * k;
+            final int lastIdx = (j == nthreads - 1) ? cellSetGeometries.size() : firstIdx + k;
+            threads[j] = ConcurrencyUtils.submit(() -> {
+                for (int i = firstIdx; i < lastIdx; i++) {
+                    cellSetGeometries.get(i).updateCoords(false);
+                }
+            });
+        }
+        try {
+            ConcurrencyUtils.waitForCompletion(threads);
+        } catch (InterruptedException | ExecutionException ex) {
+            cellSetGeometries.forEach(cellSetGeometry -> {
+                cellSetGeometry.updateCoords(true);
+            });
+        }
+
     }
 
     public void updateTextureCoords()
     {
         if (field != null) {
             boolean detach = geometry.postdetach();
-            for (CellSetGeometry cellSetGeometry : cellSetGeometries)
-                cellSetGeometry.updateTextureCoords();
+            int nthreads = FastMath.min(cellSetGeometries.size(), VisNow.availableProcessors());
+            int k = cellSetGeometries.size() / nthreads;
+            Future[] threads = new Future[nthreads];
+            for (int j = 0; j < nthreads; j++) {
+                final int firstIdx = j * k;
+                final int lastIdx = (j == nthreads - 1) ? cellSetGeometries.size() : firstIdx + k;
+                threads[j] = ConcurrencyUtils.submit(() -> {
+                    for (int i = firstIdx; i < lastIdx; i++) {
+                        cellSetGeometries.get(i).updateTextureCoords();
+                    }
+                });
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(threads);
+            } catch (InterruptedException | ExecutionException ex) {
+                cellSetGeometries.forEach(cellSetGeometry -> {
+                    cellSetGeometry.updateTextureCoords();
+                });
+            }
             if (detach)
                 geometry.postattach();
         }
@@ -223,8 +298,25 @@ public class IrregularFieldGeometry extends FieldGeometry
     {
         if (field != null) {
             boolean detach = geometry.postdetach();
-            for (CellSetGeometry cellSetGeometry : cellSetGeometries)
-                cellSetGeometry.updataDataMap();
+            int nthreads = FastMath.min(cellSetGeometries.size(), VisNow.availableProcessors());
+            int k = cellSetGeometries.size() / nthreads;
+            Future[] threads = new Future[nthreads];
+            for (int j = 0; j < nthreads; j++) {
+                final int firstIdx = j * k;
+                final int lastIdx = (j == nthreads - 1) ? cellSetGeometries.size() : firstIdx + k;
+                threads[j] = ConcurrencyUtils.submit(() -> {
+                    for (int i = firstIdx; i < lastIdx; i++) {
+                        cellSetGeometries.get(i).updataDataMap(false);
+                    }
+                });
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(threads);
+            } catch (InterruptedException | ExecutionException ex) {
+                cellSetGeometries.forEach(cellSetGeometry -> {
+                    cellSetGeometry.updataDataMap(true);
+                });
+            }
             if (detach)
                 geometry.postattach();
         }
@@ -234,8 +326,25 @@ public class IrregularFieldGeometry extends FieldGeometry
     {
         if (field != null) {
             boolean detach = geometry.postdetach();
-            for (CellSetGeometry cellSetGeometry : cellSetGeometries)
-                cellSetGeometry.updateColors();
+            int nthreads = FastMath.min(cellSetGeometries.size(), VisNow.availableProcessors());
+            int k = cellSetGeometries.size() / nthreads;
+            Future[] threads = new Future[nthreads];
+            for (int j = 0; j < nthreads; j++) {
+                final int firstIdx = j * k;
+                final int lastIdx = (j == nthreads - 1) ? cellSetGeometries.size() : firstIdx + k;
+                threads[j] = ConcurrencyUtils.submit(() -> {
+                    for (int i = firstIdx; i < lastIdx; i++) {
+                        cellSetGeometries.get(i).updateColors(false);
+                    }
+                });
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(threads);
+            } catch (InterruptedException | ExecutionException ex) {
+                cellSetGeometries.forEach(cellSetGeometry -> {
+                    cellSetGeometry.updateColors(true);
+                });
+            }
             if (detach)
                 geometry.postattach();
         }
@@ -259,25 +368,43 @@ public class IrregularFieldGeometry extends FieldGeometry
     {
         if (ignoreUpdate || field == null)
             return;
-
         boolean detach = geometry.postdetach();
         try {
             transformedGeometries.removeAllChildren();
         } catch (Exception e) {
         }
-        if (cellSetGeometries != null)
-            for (CellSetGeometry cellSetGeometry : cellSetGeometries)
-                cellSetGeometry.updateGeometry();
-        if (geometries.getParent() != null)
+        if (cellSetGeometries != null) {
+            int nthreads = FastMath.min(cellSetGeometries.size(), VisNow.availableProcessors());
+            int k = cellSetGeometries.size() / nthreads;
+            Future[] threads = new Future[nthreads];
+            for (int j = 0; j < nthreads; j++) {
+                final int firstIdx = j * k;
+                final int lastIdx = (j == nthreads - 1) ? cellSetGeometries.size() : firstIdx + k;
+                threads[j] = ConcurrencyUtils.submit(() -> {
+                    for (int i = firstIdx; i < lastIdx; i++) {
+                        cellSetGeometries.get(i).updateGeometry(false);
+                    }
+                });
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(threads);
+            } catch (InterruptedException | ExecutionException ex) {
+                cellSetGeometries.forEach(cellSetGeometry -> {
+                    cellSetGeometry.updateGeometry(true);
+                });
+            }
+        }
+        if (geometries.getParent() != null) {
             geometries.detach();
+        }
         try {
             transformedGeometries.addChild(geometries);
         } catch (MultipleParentException e) {
             logger.error("multiple parent in " + this + " updateGeometry");
         }
-//        logger.debug("updating - re-attached");
-        if (detach)
+        if (detach) {
             geometry.postattach();
+        }
     }
 
     @Override
@@ -308,8 +435,8 @@ public class IrregularFieldGeometry extends FieldGeometry
     public ColormapLegend getColormapLegend(int i)
     {
         if (cellSetGeometries == null || i < 0 ||
-                i >= cellSetGeometries.size() ||
-                cellSetGeometries.get(i) == null)
+            i >= cellSetGeometries.size() ||
+            cellSetGeometries.get(i) == null)
             return null;
         return cellSetGeometries.get(i).getColormapLegend();
     }

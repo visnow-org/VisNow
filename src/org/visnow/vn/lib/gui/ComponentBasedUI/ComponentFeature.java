@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
 import java.util.ArrayList;
@@ -67,7 +67,7 @@ public class ComponentFeature implements Cloneable
     protected DataArraySchema componentSchema = null;
     protected ComponentFeatureUI ui = null;
     protected String[] acceptableComponentNames = {""};
-    protected float componentMin, componentMax;
+    protected float componentMin,     componentMax;
     protected float componentPhysMin, componentPhysMax;
     protected boolean active = true;
     protected boolean lastActive = true;
@@ -122,7 +122,6 @@ public class ComponentFeature implements Cloneable
 
     public ComponentFeature()
     {
-        this(false, false, false, false, false, false);
     }
 
     public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
@@ -221,24 +220,15 @@ public class ComponentFeature implements Cloneable
         this.preferedItemNames = preferedItemNames;
     }
 
+    public ComponentFeature pseudoComponentsAllowed()
+    {
+        this.pseudoComponentsAllowed = true;
+        return this;
+    }
+
     public boolean isNumericsOnly()
     {
         return numericsOnly;
-    }
-
-    public boolean isScalarsOnly()
-    {
-        return scalarsOnly;
-    }
-
-    public boolean isVectorsOnly()
-    {
-        return vectorsOnly;
-    }
-
-    public boolean isAddNull()
-    {
-        return addNull;
     }
 
     public void setNumericsOnly(boolean numericsOnly)
@@ -252,6 +242,17 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
+    public ComponentFeature numericsOnly()
+    {
+        this.numericsOnly = true;
+        return this;
+    }
+
+    public boolean isScalarsOnly()
+    {
+        return scalarsOnly;
+    }
+
     public void setScalarsOnly(boolean scalarsOnly)
     {
         this.scalarsOnly = scalarsOnly;
@@ -261,6 +262,17 @@ public class ComponentFeature implements Cloneable
     {
         this.scalarsOnly = scalarsOnly;
         return this;
+    }
+
+    public ComponentFeature scalarsOnly()
+    {
+        this.scalarsOnly = true;
+        return this;
+    }
+
+    public boolean isVectorsOnly()
+    {
+        return vectorsOnly;
     }
 
     public void setVectorsOnly(boolean vectorsOnly)
@@ -274,15 +286,20 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
+    public ComponentFeature vectorsOnly()
+    {
+        this.vectorsOnly = true;
+        return this;
+    }
+
+    public boolean isAddNull()
+    {
+        return addNull;
+    }
+
     public void setAddNull()
     {
         addNull = true;
-    }
-
-    public ComponentFeature addNull()
-    {
-        addNull = true;
-        return this;
     }
 
     public void setAddNull(boolean addNull)
@@ -294,6 +311,17 @@ public class ComponentFeature implements Cloneable
     {
         this.addNull = prefereNull = addNull;
         return this;
+    }
+
+    public ComponentFeature addNull()
+    {
+        this.addNull = true;
+        return this;
+    }
+
+    public boolean isPrefereNull()
+    {
+        return prefereNull;
     }
 
     public void setPrefereNull(boolean prefereNull)
@@ -308,10 +336,10 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
-    public void setUI(ComponentFeatureUI ui)
+    public ComponentFeature prefereNull()
     {
-        this.ui = ui;
-        localUpdateUI();
+        this.prefereNull = true;
+        return this;
     }
 
     public void setContinuousUpdate(boolean continuousUpdate)
@@ -325,6 +353,20 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
+    public ComponentFeature continuousUpdate()
+    {
+        this.continuousUpdate = true;
+        return this;
+    }
+
+
+    public void setUI(ComponentFeatureUI ui)
+    {
+        if (this.ui == ui)
+            return;
+        this.ui = ui;
+        localUpdateUI();
+    }
     public void setFireOnUpdate(boolean fireOnUpdate)
     {
         this.fireOnUpdate = fireOnUpdate;
@@ -467,9 +509,10 @@ public class ComponentFeature implements Cloneable
         setContainerSchema(container.getSchema());
     }
 
+    private float physToValCoeff, physToValShift;
+
     public void setComponentSchema(DataArraySchema daSchema)
     {
-
         if (containerSchema == null || daSchema == null ||
             !(containerSchema.getComponentSchemas().contains(daSchema) ||
             pseudoComponentsAllowed &&
@@ -481,6 +524,8 @@ public class ComponentFeature implements Cloneable
             componentSchema = null;
             componentMin = componentPhysMin = 0;
             componentMax = componentPhysMax = 1;
+            physToValCoeff = 1;
+            physToValShift = 0;
         } else {
             if (ui != null) {
                 SwingInstancer.swingRunLater(() -> {
@@ -488,10 +533,12 @@ public class ComponentFeature implements Cloneable
                 });
             }
             componentSchema = daSchema;
-            componentMin = (float) daSchema.getPreferredMinValue();
-            componentMax = (float) daSchema.getPreferredMaxValue();
+            componentMin =     (float) daSchema.getPreferredMinValue();
+            componentMax =     (float) daSchema.getPreferredMaxValue();
             componentPhysMin = (float) daSchema.getPreferredPhysMinValue();
             componentPhysMax = (float) daSchema.getPreferredPhysMaxValue();
+            physToValCoeff = (componentMax - componentMin) / (componentPhysMax - componentPhysMin);
+            physToValShift =  componentMin - physToValCoeff * componentPhysMin;
         }
         if (componentSchema != null)
             componentSchema = daSchema;
@@ -511,6 +558,7 @@ public class ComponentFeature implements Cloneable
         }
     }
 
+
     public void setComponentSchema(String componentName) //used from external sources
     {
         fireOnUpdate = false;
@@ -520,9 +568,8 @@ public class ComponentFeature implements Cloneable
         } else {
             oldComponentNameInvalid = (componentSchema == null || !componentSchema.getName().equals(componentName));
             DataArraySchema da = containerSchema.getComponentSchema(componentName);
-            if (da != null && isSchemaAcceptable(da)) {
+            if (isSchemaAcceptable(da))
                 setComponentSchema(da);
-            }
         }
         fireOnUpdate = true;
     }
@@ -594,7 +641,21 @@ public class ComponentFeature implements Cloneable
     {
     }
 
-    protected void localUpdateComponent(){
+    protected void localUpdateComponent()
+    {
+    }
+
+    public float physToVal(float u)
+    {
+        return physToValCoeff * u + physToValShift;
+    }
+
+    public float[] physToVal(float[] u)
+    {
+        float[] v = new float[u.length];
+        for (int i = 0; i < v.length; i++)
+            v[i] = physToValCoeff * u[i] + physToValShift;
+        return v;
     }
 
     protected void reset()

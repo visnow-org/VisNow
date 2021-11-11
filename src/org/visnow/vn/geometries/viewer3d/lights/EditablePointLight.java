@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.viewer3d.lights;
 
 import org.jogamp.java3d.Bounds;
@@ -54,23 +54,23 @@ import org.jogamp.vecmath.Point3f;
  */
 public class EditablePointLight extends EditableLight
 {
+    protected static final Point3f DEFAULT_ATTENUATION = new Point3f(1, 1, 1);
+    protected final Color3f stdLightCol;
+    protected Point3f position;
 
-    protected Point3f position = new Point3f(0, 0, 0);
-    protected Point3f attenuation = new Point3f(1, 1, 0);
-    protected PointLight light = new PointLight(false, lightColor, position, attenuation);
-
-    public EditablePointLight(Color3f lightCol, Bounds bounds, Point3f pos, Point3f att,
-                              String name, boolean enbld)
+    public EditablePointLight(Color3f lightColor, Bounds bounds, Point3f position,
+                              String name, boolean enabled)
     {
-        type = POINT;
+        type = LightType.POINT;
         lightName = name;
-        if (pos != null)
-            position = pos;
-        if (att != null)
-            attenuation = att;
-        enabled = enbld;
-        lightColor = lightCol;
-        light = new PointLight(enabled, lightColor, position, attenuation);
+        stdLightCol = lightColor == null ? new Color3f(DEFAULT_LIGHT_COLOR) : lightColor;
+        this.lightColor = stdLightCol;
+        if (position != null)
+            this.position = position;
+        else
+            this.position = new Point3f(0, 0, 0);
+        this.enabled = enabled;
+        light = new PointLight(enabled, this.lightColor, this.position, DEFAULT_ATTENUATION);
         light.setCapability(Light.ALLOW_STATE_WRITE);
         light.setCapability(Light.ALLOW_COLOR_WRITE);
         light.setCapability(PointLight.ALLOW_ATTENUATION_WRITE);
@@ -78,36 +78,26 @@ public class EditablePointLight extends EditableLight
         light.setInfluencingBounds(bounds);
     }
 
-    public void setEnabled(boolean enabled)
+    public EditablePointLight(Bounds bounds, String name)
     {
-        this.enabled = enabled;
-        light.setEnable(enabled);
+        this(DEFAULT_LIGHT_COLOR, bounds, new Point3f(), name, true);
     }
 
-    public void setLightColor(Color3f lightCol)
+    public void setAttenuation(Point3f attenuation)
     {
-        lightColor = lightCol;
-        light.setColor(lightColor);
-    }
-
-    public void setAttenuation(float constant, float linear, float quadratic)
-    {
-        attenuation = new Point3f(constant, linear, quadratic);
-        light.setAttenuation(attenuation);
-    }
-
-    public float[] getAttenuation()
-    {
-        float[] a = new float[3];
-        a[0] = attenuation.x;
-        a[1] = attenuation.y;
-        a[2] = attenuation.z;
-        return a;
+        ((PointLight)light).setAttenuation(attenuation);
     }
 
     public PointLight getLight()
     {
-        return light;
+        return (PointLight)light;
     }
 
+    @Override
+    public void reset()
+    {
+        ((PointLight)light).setAttenuation(DEFAULT_ATTENUATION);
+        setLightColor(new Color3f(stdLightCol));
+        ((PointLight)light).setPosition(0, 0, 0);
+    }
 }

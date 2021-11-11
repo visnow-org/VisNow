@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,10 +38,16 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.templates.visualization.modules;
 
+import java.util.ArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import org.apache.commons.math3.util.FastMath;
 import org.apache.log4j.Logger;
+import org.visnow.jlargearrays.ConcurrencyUtils;
+import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.FieldSchema;
@@ -49,6 +55,7 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
+import org.visnow.jscic.utils.FieldUtils;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.main.ModuleSaturation;
 import org.visnow.vn.geometries.events.ProjectionEvent;
@@ -62,6 +69,8 @@ import org.visnow.vn.lib.templates.visualization.guis.FieldVisualizationGUI;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.TimeStamper;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.utils.usermessage.Level;
 
 /**
  *
@@ -84,6 +93,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
     protected LocalToWindow locToWin = null;
+    protected boolean geometryUpdatePending = false;
 
 
     /**
@@ -125,8 +135,23 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         };
     }
 
+
+
+    @Override
+    protected void updatePendingGeometry()
+    {
+        if (geometryUpdatePending) {
+            prepareOutputGeometry();
+            show();
+        }
+    }
+
     protected synchronized void show()
     {
+        if (!graphOutputActive) {
+            geometryUpdatePending = true;
+            return;
+        }
         if (fieldGeometry == null)
             return;
         outObj.clearGeometries2D();
@@ -141,16 +166,25 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             for (CellSetGeometry csGeometry
                 : ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
                 outObj.addGeometry2D(csGeometry.getColormapLegend());
-
         outObj.setExtents(outField.getPreferredExtents());
     }
 
     protected synchronized void prepareOutputGeometry()
     {
+        if (!graphOutputActive) {
+            geometryUpdatePending = true;
+            return;
+        }
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
-        if (outField == null)
-        {
+        fieldGeometry = null;
+        boolean smallField = false;
+        if (outField == null ||
+            outField.getNNodes() > 100000000 ||
+            (smallField = (outField instanceof RegularField && (FieldUtils.atLeastOneDimensionIsOne(((RegularField) outField).getLDims()))))) {
+            if (smallField) {
+                VisNow.get().userMessageSend(this, "At least one dimension of the output field is too small to create a geometry object", "", Level.WARNING);
+            }
             SwingInstancer.swingRunLater(new Runnable()
             {
                 @Override
@@ -174,8 +208,27 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
             outPointField = null;
-            for (CellSet cs : outIrregularField.getCellSets())
-                cs.generateDisplayData(outIrregularField.getCurrentCoords());
+            int nthreads = FastMath.min(outIrregularField.getNCellSets(), VisNow.availableProcessors());
+            int k = outIrregularField.getNCellSets() / nthreads;
+            final FloatLargeArray coords = outIrregularField.getCurrentCoords();
+            final ArrayList<CellSet> cellSets = outIrregularField.getCellSets();
+            Future[] threads = new Future[nthreads];
+            for (int j = 0; j < nthreads; j++) {
+                final int firstIdx = j * k;
+                final int lastIdx = (j == nthreads - 1) ? outIrregularField.getNCellSets() : firstIdx + k;
+                threads[j] = ConcurrencyUtils.submit(() -> {
+                    for (int i = firstIdx; i < lastIdx; i++) {
+                        cellSets.get(i).generateDisplayData(coords);
+                    }
+                });
+            }
+            try {
+                ConcurrencyUtils.waitForCompletion(threads);
+            } catch (InterruptedException | ExecutionException ex) {
+                cellSets.forEach(cs -> {
+                    cs.generateDisplayData(coords);
+                });
+            }
             irregularFieldGeometry.setIgnoreUpdate(true);
             irregularFieldGeometry.setData(outIrregularField, presentationParamString);
             irregularFieldGeometry.setIgnoreUpdate(false);
@@ -204,13 +257,13 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             regularFieldGeometry.setField(outRegularField);
             regularFieldGeometry.setIgnoreUpdate(false);
             if (isVolumeRenderable && regularFieldGeometry instanceof RegularField3DGeometry)
-                lightDirectionListener =
-                        ((RegularField3DGeometry)regularFieldGeometry).getLightDirectionListener();
+                lightDirectionListener
+                    = ((RegularField3DGeometry) regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
 
         if (outField instanceof PointField) {
-            outPointField = (PointField)outField;
+            outPointField = (PointField) outField;
             outIrregularField = null;
             outRegularField = null;
             pointFieldGeometry = new PointFieldGeometry("", presentationParams);
@@ -227,9 +280,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         }
 
         ui.getPresentationGUI().getDataMappingGUI().setTransparencyControlsVisible(!(outField instanceof PointField));
-
-//        if (!presentationParamString.isEmpty()) presentationParams.restorePassivelyValuesFrom(presentationParamString);
-
         SwingInstancer.swingRunLater(new Runnable()
         {
             @Override
@@ -238,11 +288,13 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
                 ui.showPresentation();
             }
         });
+
         presentationParams.setActive(true);
         outGroup = fieldGeometry.getGeometry();
         outObj.addNode(outGroup);
         outObj2DStruct.addChild(fieldGeometry.getGeometryObj2DStruct());
         outObj.addBgrColorListener(fieldGeometry.getBackgroundColorListener());
+        geometryUpdatePending = false;
     }
 
     protected void defaultDisplayParams()

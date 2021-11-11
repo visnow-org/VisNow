@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider;
 
 import java.awt.Color;
@@ -1348,6 +1348,8 @@ public class DataProvider implements DataProviderParamsListener
      */
     public void setInField(RegularField field)
     {
+        if (field == null)
+            return;
         boolean reset = (this.inField == null || (this.inField != null && !this.inField.isStructureCompatibleWith(field)));
         boolean resetOverlayRange = (this.inField == null || (this.inField != null && !this.inField.isCompatibleWith(field)));
         this.inField = field;
@@ -1366,7 +1368,7 @@ public class DataProvider implements DataProviderParamsListener
         if (params.getSingleComponent() >= inField.getNComponents()) {
             params.setSingleComponent(0);
         }
-        
+
         if(params.getSimpleOverlayComponent() < 0 || params.getSimpleOverlayComponent() >= inField.getNComponents()) {
             params.setSilent(true);
             params.setSimpleOverlay(false);
@@ -1379,7 +1381,7 @@ public class DataProvider implements DataProviderParamsListener
             float up = (float)inField.getComponent(c).getPreferredMaxValue();
             float low = (float)(inField.getComponent(c).getPreferredMaxValue()+inField.getComponent(c).getPreferredMinValue())/2;
             params.setSilent(true);
-            params.setSimpleOverlayLowUp(low, up);   
+            params.setSimpleOverlayLowUp(low, up);
             params.setSilent(false);
         }
 
@@ -2043,7 +2045,7 @@ public class DataProvider implements DataProviderParamsListener
             customOrthoSlicesOverlays[i] = null;
         }
 
-        if (params.isSimpleOverlay() && inField != null && inField.getComponent(params.getSimpleOverlayComponent()) != null) {        
+        if (params.isSimpleOverlay() && inField != null && inField.getComponent(params.getSimpleOverlayComponent()) != null) {
             float[][] affine = inField.getAffine();
             int[] dims = inField.getDims();
             float[][] base = customOrthoPlanes[axis].getBase();

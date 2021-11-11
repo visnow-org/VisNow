@@ -44,7 +44,6 @@ package org.visnow.vn.lib.basic.mappers.Skeletonizer;
 import java.util.Arrays;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.LargeArray;
-import org.visnow.vn.lib.utils.field.ExtendMargins;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -219,7 +218,7 @@ public class Compute3D extends SkeletonCompute
                             }
                     }
         }
-        ExtendMargins.fillOut3DMargins(boundaryDistance, dims, (byte) 0);
+        fillOut3DMargins(boundaryDistance, dims, (byte) 0);
         // outd is now initialized by: 0 if outside on 1 voxel wide margim, -1 if on the boundary, MAXVAL if inside
         // nodeQueue is initialized as the list of indices of boundary voxels
     }
@@ -253,11 +252,38 @@ public class Compute3D extends SkeletonCompute
             }catch (InterruptedException e) {
             }
         // bdata is now binary map of inside skeletonized area (255) and outside or masked (0)
-        ExtendMargins.fillOut3DMargins(boundaryDistance, dims, (byte) 0);
+        fillOut3DMargins(boundaryDistance, dims, (byte) 0);
         // outd is now initialized by: 0 if outside or on 1 voxel wide margin, -1 if on the boundary, MAXVAL if inside
         // nodeQueue is initialized as the list of indices of boundary voxels
 
     }
+    
+    public static void fillOut3DMargins(short[] data, int[] dims, short val)
+    {
+        int vlen = data.length / (dims[0] * dims[1] * dims[2]);
+        if (data.length != vlen * dims[0] * dims[1] * dims[2]) {
+            return;
+        }
+        int k = dims[0] - 1;
+        for (int i2 = 0; i2 < dims[2]; i2++) {
+            for (int i1 = 0; i1 < dims[1]; i1++) {
+                data[(i2 * dims[1] + i1) * dims[0]] = data[(i2 * dims[1] + i1) * dims[0] + k] = val;
+            }
+        }
+        k = dims[0] * (dims[1] - 1);
+        for (int i2 = 0; i2 < dims[2]; i2++) {
+            for (int i0 = 0; i0 < dims[0]; i0++) {
+                data[i2 * dims[1] * dims[0] + i0] = data[i2 * dims[1] * dims[0] + i0 + k] = val;
+            }
+        }
+        k = dims[0] * dims[1] * (dims[2] - 1);
+        for (int i1 = 0; i1 < dims[1]; i1++) {
+            for (int i0 = 0; i0 < dims[0]; i0++) {
+                data[dims[0] * i1 + i0] = data[dims[0] * i1 + i0 + k] = val;
+            }
+        }
+    }
+
 
     @Override
     protected void clearOutDMargins()
