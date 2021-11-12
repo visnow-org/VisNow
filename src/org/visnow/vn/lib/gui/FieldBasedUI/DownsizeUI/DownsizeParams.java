@@ -142,47 +142,85 @@ public class DownsizeParams
         this.centered = centered;
     }
 
+    /**
+     * Convenience constructor defaulting regular downsize to the centered version
+     * @param minSize minimum number of downsized data
+     * @param maxSize maximum number of downsized data
+     * @param preferredSize preferred number of downsized data
+     * @param random  force random sampling if true
+     */
     public DownsizeParams(long minSize, long  maxSize, long preferredSize, boolean random)
     {
         this(minSize, maxSize, preferredSize, random, true);
     }
 
+    /**
+     * Convenience constructor defaulting regular downsize to the centered version and setting preferred number of downsized data
+     * to geometric mean of max and min size of downsized data (e.g. min=10, max=1000 results in preferred=100)
+     * @param minSize minimum number of downsized data
+     * @param maxSize maximum number of downsized data
+     * @param random  force random sampling if true
+     */
     public DownsizeParams(int minSize, int maxSize, boolean random)
     {
         this(minSize, maxSize, (int)FastMath.sqrt(maxSize * minSize), random);
     }
-
+    /**
+     * resets regular field downsize params to default (sample size near preferred size, downsize factors roughly equal for all indices)
+     */
     protected void reset()
     {
         if (dims != null)
             setDefaultDown(dims);
     }
 
+    /**
+     * getter for the user interface
+     * @return user interface if set, null otherwise
+     */
     public DownsizeUI getUI()
     {
         return ui;
     }
 
+    /**
+     * setter for user interface
+     * @param ui user interface to control parameters
+     */
     public void setUI(DownsizeUI ui)
     {
         this.ui = ui;
     }
 
+    /**
+     * setter for the policy parameter controlling behavior of the parameters on field change
+     * @param policy if ALWAYS_RESET default downsize values will be set each time the input field changes,
+     * if KEEP_IF_INSIDE and the current parameters are acceptable for new field, leave them unchanged
+     */
     public void setPolicy(int policy)
     {
         this.policy = policy;
     }
 
+    /**
+     * information about sliders adjusting status
+     * @return true if one of the UI sliders is currently dragged, false otherwise
+     */
     public boolean isAdjusting()
     {
         return adjusting;
     }
 
-    public void setAdjusting(boolean adjusting)
+    void setAdjusting(boolean adjusting)
     {
         this.adjusting = adjusting;
     }
 
+    /**
+     * setter for base field information
+     * @param nodes number of field nodes (in all field types)
+     * @param dims field dimensions ion the case of a regular field
+     */
     public void setFieldData(long nodes, int[] dims)
     {
         boolean skip = this.nNodes == nodes;
@@ -242,7 +280,7 @@ public class DownsizeParams
         fireStateChanged();
     }
 
-    protected void setDown(long size) {
+    void setDown(long size) {
         if (size < minSize || size > maxSize)
             return;
         down = new int[dims.length];
@@ -259,7 +297,7 @@ public class DownsizeParams
             ui.updateSpinners();
     }
 
-    protected void setDefaultDown(int[] dims) {
+    void setDefaultDown(int[] dims) {
         down = new int[dims.length];
         nNodes = 1;
         for (int dim : dims)
@@ -281,7 +319,7 @@ public class DownsizeParams
             downFactor *= d;
     }
 
-    protected void setDefaultDownsize()
+    void setDefaultDownsize()
     {
         dims = null;
         down = null;
@@ -293,31 +331,42 @@ public class DownsizeParams
             downFactor = FastMath.max(1, (int)(nNodes / preferredSize));
     }
 
-    public boolean isRegularAvailable()
-    {
-        return regularAvailable;
-    }
-
-    public int getnDims()
+    int getnDims()
     {
         return nDims;
     }
 
+    /**
+     * getter of downsize factors for regular field downsize
+     * @return current downsize factors
+     */
     public int[] getDown()
     {
         return down;
     }
 
+    /**
+     * getter of minimal downsize factors for regular field downsize
+     * @return  minimal downsize factors for the current field dims
+     */
     public int[] getMinDown()
     {
         return minDown;
     }
 
+    /**
+     * getter of maximal downsize factors for regular field downsize
+     * @return  maximal downsize factors for the current field dims
+     */
     public int[] getMaxDown()
     {
         return maxDown;
     }
 
+    /**
+     * setter of downsize factors for regular field downsize
+     * @param down new downsize factors
+     */
     public void setDown(int[] down)
     {
         this.down = down;
@@ -325,21 +374,37 @@ public class DownsizeParams
             ui.updateFromParams();
     }
 
+    /**
+     * getter for preferredSize value
+     * @return preferredSize value
+     */
     public long getPreferredSize()
     {
         return preferredSize;
     }
 
+    /**
+     * getter for minSize value
+     * @return minSize value
+     */
     public long getMinSize()
     {
         return minSize;
     }
 
+    /**
+     * getter for maxSize value
+     * @return maxSize value
+     */
     public long getMaxSize()
     {
         return maxSize;
     }
 
+    /**
+     * setter of preferredSize
+     * @param preferredSize new preferredSize value
+     */
     public void setPreferredSize(long preferredSize)
     {
         this.preferredSize = preferredSize;
@@ -348,6 +413,10 @@ public class DownsizeParams
         fireStateChanged();
     }
 
+    /**
+     * setter of maxSize
+     * @param maxSize new maxSize value
+     */
     public void setMaxSize(long maxSize)
     {
         this.maxSize = maxSize;
@@ -358,6 +427,12 @@ public class DownsizeParams
         }
     }
 
+    /**
+     * setter for sample size values
+     * @param minSize new minimal sample size
+     * @param maxSize new maximal sample size
+     * @param preferredSize  new preferred sample size
+     */
     public void setSizes(long minSize, long maxSize, long preferredSize)
     {
         this.minSize = minSize;
@@ -368,38 +443,54 @@ public class DownsizeParams
         fireStateChanged();
     }
 
+    @Deprecated
     public int getDownFactor()
     {
         return downFactor;
     }
 
+    @Deprecated
     public int getMinDownFactor()
     {
         return minDownFactor;
     }
 
+    @Deprecated
     public int getMaxDownFactor()
     {
         return maxDownFactor;
     }
 
+    @Deprecated
     public void setDownFactor(int downFactor)
     {
         this.downFactor = downFactor;
         fireStateChanged();
     }
 
+    /**
+     * getter for value of random
+     * @return true if random sampling is selected
+     */
     public boolean isRandom()
     {
         return random;
     }
 
+    /**
+     * setter for value of random
+     * @param random set true when regular downsize of a regular field is desired
+     */
     public void setRandom(boolean random)
     {
         this.random = random;
         fireStateChanged();
     }
 
+    /**
+     * getter for shuffled indices of a small field
+     * @return shuffled indices of a small field.
+     */
     public int[] getShuffledIndices()
     {
         if (stableRandomAvailable && shuffledIndices == null)
@@ -407,6 +498,10 @@ public class DownsizeParams
         return shuffledIndices;
     }
 
+    /**
+     * getter for sampled indices of a large field
+     * @return sampled indices of a large field.
+     */
     public long[] getSampledIndices()
     {
         if (!stableRandomAvailable && sampledIndices == null)
@@ -414,7 +509,7 @@ public class DownsizeParams
         return sampledIndices;
     }
 
-    public void drawStartIndex()
+    void drawStartIndex()
     {
         if (shuffledIndices != null)
             startIndex = (int)(shuffledIndices.length * FastMath.random());
@@ -423,31 +518,34 @@ public class DownsizeParams
         fireStateChanged();
     }
 
+    /**
+     * getter of the starting index of the shuffled/sampled indices sequence
+     * @return starting index
+     */
     public int getStartIndex()
     {
         return startIndex;
     }
 
+    /**
+     * getter for user selected value of the centered boolean variable (used in regular field downsizing)
+     * @return true sample indices centering is selected
+     */
     public boolean isCentered()
     {
         return centered;
     }
 
-    public void setCentered(boolean centered)
+    void setCentered(boolean centered)
     {
         this.centered = centered;
         fireStateChanged();
     }
 
-    public void updateFromString(String s)
-    {
-        s = s.trim();
-        if (s == null || s.isEmpty()) {
-            return;
-        }
-        String[] c = s.trim().split(" *:* +");
-    }
-
+    /**
+     * writes non-transient values to an array of strings
+     * @return values for reproducing parameters (up to the random shuffling/sampling of the field indices
+     */
     public String[] valuesToStringArray()
     {
         if (dims != null && down != null && !random) {
@@ -473,6 +571,10 @@ public class DownsizeParams
                              String.format("downsize: %6d", downFactor)};
     }
 
+    /**
+     * restores non-transient parameters from an array of strings
+     * @param input String array written by the valuesToStringArray() method
+     */
     public void restoreFromStringArray(String[] input)
     {
         if (input == null || input.length < 2)
