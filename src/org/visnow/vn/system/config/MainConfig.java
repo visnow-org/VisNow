@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -952,6 +952,11 @@ public class MainConfig
     public void setColorAdjustingLimit(int limit)
     {
         props.setProperty("visnow.continuousColorAdjustingLimit", String.format("%d", limit));
+    }
+
+    public void setGraphicsPerformanceLimit(int limit)
+    {
+        props.setProperty("visnow.graphicsPerformanceLimit", String.format("%d", limit));
     }
 
     public String getLastApplicationsPath()

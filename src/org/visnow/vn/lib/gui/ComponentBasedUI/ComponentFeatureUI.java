@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
 import java.awt.BorderLayout;
@@ -171,9 +171,9 @@ public class ComponentFeatureUI extends javax.swing.JPanel
     {
         componentSelector.setSelectedItem(componentName);
     }
-    
+
     /**
-     * used to notify subclasses of component selection change (to enable/disable gui if null component hasbeen selected) 
+     * used to notify subclasses of component selection change (to enable/disable gui if null component hasbeen selected)
      * @param isNull true if null has been selected
      */
     protected void updateUIToNewComponent(boolean isNull)
