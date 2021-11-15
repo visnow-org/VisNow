@@ -200,6 +200,8 @@ public class ReadFile
                     currentPart += 1;
                     if(progressAgent != null) progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
                 } else if (partSchema instanceof TimestepSchema) {
+        long t = System.currentTimeMillis();
+        long t0 = t;
                     TimestepSchema timestepSchema = (TimestepSchema) partSchema;
                     int repeat = timestepSchema.getRepeat();
                     float stime = timestepSchema.getTime();
@@ -220,6 +222,10 @@ public class ReadFile
                             currentPart += 1;
                             if(progressAgent != null) progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );
                         }
+        System.out.printf("%4d %4d %10.3f %10.3f%n", part, iStep,
+                          (System.currentTimeMillis()-t0)/1000.,
+                          (System.currentTimeMillis()-t)/1000.);
+        t=System.currentTimeMillis();
                         fileSchema.setLastRead(iStep);
                     }
                 }
