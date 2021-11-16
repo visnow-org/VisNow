@@ -154,7 +154,6 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
                 return;
             }
             
-            //boolean isDifferentDims = !isFromVNA() && (inField == null || inField.getDimNum() != newField.getDimNum() || !Arrays.equals(inField.getDims(), newField.getDims()));
             boolean isChangedField = !isFromVNA() && (inField == null || newField.getTimestamp() != inField.getTimestamp());           
             inField = newField;
             
