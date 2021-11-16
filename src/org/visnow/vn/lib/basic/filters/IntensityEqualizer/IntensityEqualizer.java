@@ -68,7 +68,7 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private int runQueue = 0;
-    private IntensityEqualizeerGUI computeUI = null;
+    private IntensityEqualizerGUI computeUI = null;
     private final IntensityEqualizerCore core = new IntensityEqualizerCore();
     RegularField inField = null;
     boolean componentChanged = false;
@@ -97,7 +97,7 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
             @Override
             public void run()
             {
-                computeUI = new IntensityEqualizeerGUI();
+                computeUI = new IntensityEqualizerGUI();
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
                 computeUI.setParameters(parameters);

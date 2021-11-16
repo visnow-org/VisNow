@@ -54,7 +54,7 @@ import static org.visnow.vn.lib.basic.filters.IntensityEqualizer.IntensityEquali
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class IntensityEqualizeerGUI extends javax.swing.JPanel
+public class IntensityEqualizerGUI extends javax.swing.JPanel
 {
 
     private Parameters parameters;
@@ -62,7 +62,7 @@ public class IntensityEqualizeerGUI extends javax.swing.JPanel
     /**
      * Creates new form GUI
      */
-    public IntensityEqualizeerGUI()
+    public IntensityEqualizerGUI()
     {
         initComponents();
     }
