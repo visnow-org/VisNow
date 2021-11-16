@@ -136,7 +136,7 @@ public class HistogramsObject extends DataMappedGeometryObject
             histograms.get(sorted[i]).draw2D(gr, height, (int)icrds[0], (int)icrds[1], null);
         }
 
-        legendPlot.draw2D((Graphics2D)vGraphics, height, 50, height - 200, Position.AT_POINT);
+        legendPlot.draw2D((Graphics2D)vGraphics, height, 50, height - 50, Position.AT_POINT);
     }
 
     private void updateCoords()
@@ -217,7 +217,7 @@ public class HistogramsObject extends DataMappedGeometryObject
                 data[j] = smoothedData.getLong(iGlyph * histoLength + j);
             histograms.add(new SingleHistogram(params, minVal, maxVal, maxGlyphVal, maxCount, data, false));
         }
-//Parameters params, double min, double max, long maxBin, long count, long[] data, boolean legendBox
+
         legendPlot = new SingleHistogram(params, minVal, maxVal, sumCount, sumCount, legendPlotData, true);
         geometryObj.getCurrentViewer().refresh();
     }

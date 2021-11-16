@@ -64,16 +64,17 @@ public class Banner2D
      * @param contentHeight height of the banner content
      * @param margin        margin of banner background around the banner content
      * @param fontParams    A FontParams object containing colors, position, decoration of the banner
-     * @param forcedPos
-     * @param lineWidth
+     * @param forcedPos     forced relative position (independent from fontParams)
+     * @param lineWidth     width of the stem and frame lines
+     * @param noStem        if true, no shift from base point is used
      * @return an int[2] array of the position of content lower left corner
      */
     public static int[] drawBanner(Graphics2D gr, int windowWidth, int windowHeight,
                                    int x, int y,  int contentWidth, int contentHeight,
                                    int margin, FontParams fontParams, Position forcedPos,
-                                   float lineWidth)
+                                   float lineWidth, boolean noStem)
     {
-        float stemLength = fontParams.getShift() * windowWidth / 100;
+        float stemLength = noStem ? 0 : fontParams.getShift() * windowWidth / 100;
         int stemEndX = x, stemEndY = y;
         int bannerX = x, bannerY = x;
         int bannerWidth =  (int)(contentWidth + 2 * margin + 2 *lineWidth);
@@ -197,17 +198,33 @@ public class Banner2D
         return new int[] {bannerX + margin, bannerY - margin};
     }
 
+    /**
+     * Convenience method drawing banner with the stem of user defined length
+     *
+     * @param gr            Graphics2D object displaying banner
+     * @param windowWidth   width of the graphics window (in pixels)
+     * @param windowHeight  height of the graphics window (in pixels)
+     * @param x             reference x coordinate in window coordinates)
+     * @param y             reference y coordinate in window coordinates)
+     * @param contentWidth  width of the banner content
+     * @param contentHeight height of the banner content
+     * @param margin        margin of banner background around the banner content
+     * @param fontParams    A FontParams object containing colors, position, decoration of the banner
+     * @param forcedPos     forced relative position (independent from fontParams)
+     * @param lineWidth     width of the stem and frame lines
+     * @return an int[2] array of the position of content lower left corner
+     */
+    public static int[] drawBanner(Graphics2D gr, int windowWidth, int windowHeight,
+                                   int x, int y,  int contentWidth, int contentHeight,
+                                   int margin, FontParams fontParams, Position forcedPos,
+                                   float lineWidth)
+    {
+        return drawBanner(gr, windowWidth, windowHeight, x, y, contentWidth, contentHeight, margin,
+                          fontParams, forcedPos, lineWidth, false);
+    }
+
     private Banner2D()
     {
     }
 
-    public static final void main(String[] args)
-    {
-        double s = Math.PI / 16;
-        for (int i = 0; i < 32; i++) {
-            double s0 = Math.cos(i * s), s1=Math.sin(i * s);
-            double arg = Math.atan2(s1, s0) / Math.PI;
-            System.out.printf("%6.3f %6.3f   %6.3f   %d%n ", s0, s1, arg, (int)(4 * arg + 8.5) % 8);
-        }
-    }
 }

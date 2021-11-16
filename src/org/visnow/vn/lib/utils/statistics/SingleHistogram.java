@@ -70,8 +70,6 @@ public class SingleHistogram
     private final long[] data;
     private final boolean legendBox;
 
-    private float binsAxisLength;
-    private float valAxisLength;
     private int maxL = 0;
     private float maxV = 0;
     private int[] iData;
@@ -112,12 +110,12 @@ public class SingleHistogram
      * @param x  window x coordinate of the plot
      * @param y  window y coordinate of the plot
      */
-    private void drawVertical(Graphics2D gr, int height,int x, int y, Position forcedPos)
+    private void drawVertical(Graphics2D gr, int height, int x, int y, Position forcedPos)
     {
-
+        Position pos = legendBox ? Position.NE : forcedPos;
         int[] histoPos = Banner2D.drawBanner(gr, height, height, x, y,
-                                             (int)baseLength + fontSize, maxL + fontSize, 10,
-                                             fontParams, forcedPos, 1);
+                                            (int)baseLength + fontSize, maxL + fontSize, 10,
+                                             fontParams, pos, 1, legendBox);
         AffineTransform saveAT = gr.getTransform();
         gr.translate(histoPos[0], histoPos[1]);
         gr.setStroke(new BasicStroke(.5f * lineWidth));
@@ -178,12 +176,10 @@ public class SingleHistogram
      */
     private void drawHorizontal(Graphics2D gr, int height, int x, int y, Position forcedPos)
     {
-
-
-
+        Position pos = legendBox ? Position.NE : forcedPos;
         int[] histoPos = Banner2D.drawBanner(gr, height, height, x, y,
                                              maxL + fontSize, (int)baseLength + fontSize, 10,
-                                             fontParams, forcedPos, 1);
+                                             fontParams, pos, 1, legendBox);
         AffineTransform saveAT = gr.getTransform();
         gr.translate(histoPos[0], histoPos[1] - fontSize);
         gr.setStroke(new BasicStroke(.5f * lineWidth));
