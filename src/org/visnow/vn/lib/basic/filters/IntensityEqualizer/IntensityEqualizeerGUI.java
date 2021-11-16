@@ -54,7 +54,7 @@ import static org.visnow.vn.lib.basic.filters.IntensityEqualizer.IntensityEquali
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class GUI extends javax.swing.JPanel
+public class IntensityEqualizeerGUI extends javax.swing.JPanel
 {
 
     private Parameters parameters;
@@ -62,7 +62,7 @@ public class GUI extends javax.swing.JPanel
     /**
      * Creates new form GUI
      */
-    public GUI()
+    public IntensityEqualizeerGUI()
     {
         initComponents();
     }
@@ -77,27 +77,14 @@ public class GUI extends javax.swing.JPanel
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        fullPaddingCB = new javax.swing.JCheckBox();
         gainPanel = new javax.swing.JPanel();
         gainSlider = new org.visnow.vn.gui.widgets.FloatSlider();
         weightsPanel = new javax.swing.JPanel();
         runButton = new org.visnow.vn.gui.widgets.RunButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
+        dataComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
 
         setLayout(new java.awt.GridBagLayout());
-
-        fullPaddingCB.setText("use full padding");
-        fullPaddingCB.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                fullPaddingCBActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(2, 5, 2, 5);
-        add(fullPaddingCB, gridBagConstraints);
 
         gainPanel.setMinimumSize(new java.awt.Dimension(200, 70));
         gainPanel.setPreferredSize(new java.awt.Dimension(200, 70));
@@ -117,6 +104,7 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(gainPanel, gridBagConstraints);
@@ -124,27 +112,34 @@ public class GUI extends javax.swing.JPanel
         weightsPanel.setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         add(weightsPanel, gridBagConstraints);
 
         runButton.setAutoCB(true);
         runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHEAST;
         add(runButton, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        add(dataComponentUI, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void gainSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_gainSliderStateChanged
@@ -153,19 +148,14 @@ public class GUI extends javax.swing.JPanel
         runButton.setPendingIfNoAuto();
     }//GEN-LAST:event_gainSliderStateChanged
 
-    private void fullPaddingCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fullPaddingCBActionPerformed
-        parameters.set(FULL_PADDING, fullPaddingCB.isSelected());
-        runButton.setPendingIfNoAuto();
-    }//GEN-LAST:event_fullPaddingCBActionPerformed
-
     private void runButtonUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_runButtonUserChangeAction
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameters.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI dataComponentUI;
     private javax.swing.Box.Filler filler1;
-    private javax.swing.JCheckBox fullPaddingCB;
     private javax.swing.JPanel gainPanel;
     private org.visnow.vn.gui.widgets.FloatSlider gainSlider;
     private org.visnow.vn.gui.widgets.RunButton runButton;
@@ -211,6 +201,7 @@ public class GUI extends javax.swing.JPanel
     void setParameters(Parameters parameters)
     {
         this.parameters = parameters;
+        dataComponentUI.setComponentFeature(parameters.get(COMPONENT));
     }
 
     void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
@@ -220,7 +211,6 @@ public class GUI extends javax.swing.JPanel
             gainSlider.setMax(2.f);
             recreateGUI(p);
         }
-        fullPaddingCB.setSelected(p.get(FULL_PADDING));
         gainSlider.setVal(p.get(GAIN));
         if (wuis != null) {
             for (int i = 0; i < wuis.length; i++) {

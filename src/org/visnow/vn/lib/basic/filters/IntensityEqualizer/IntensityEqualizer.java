@@ -41,7 +41,7 @@
  
 package org.visnow.vn.lib.basic.filters.IntensityEqualizer;
 
-import java.util.Arrays;
+import javax.swing.event.ChangeEvent;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -54,8 +54,7 @@ import static org.visnow.vn.lib.basic.filters.IntensityEqualizer.IntensityEquali
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.jscic.utils.ScalarMath;
-import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 
 /**
  *
@@ -69,10 +68,10 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private int runQueue = 0;
-    private GUI computeUI = null;
-    private Core core = new Core();
-    int[] dims;
+    private IntensityEqualizeerGUI computeUI = null;
+    private final IntensityEqualizerCore core = new IntensityEqualizerCore();
     RegularField inField = null;
+    boolean componentChanged = false;
 
     public IntensityEqualizer()
     {
@@ -88,12 +87,17 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
                     startIfNotInQueue();
             }
         });
+        parameters.get(COMPONENT).addChangeListener((ChangeEvent e) -> {
+            componentChanged = true;
+            if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
+        });        
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
             public void run()
             {
-                computeUI = new GUI();
+                computeUI = new IntensityEqualizeerGUI();
                 ui.addComputeGUI(computeUI);
                 setPanel(ui);
                 computeUI.setParameters(parameters);
@@ -105,9 +109,9 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(GAIN, 0.3f),
+            new Parameter<>(COMPONENT, new ComponentFeature(true, true, false, false, false, true)),
+            new Parameter<>(GAIN, 1.0f),
             new Parameter<>(WEIGHTS, new float[]{1.f}),
-            new Parameter<>(FULL_PADDING, false),
             new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY)
         };
     }
@@ -122,30 +126,14 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
     {
         parameters.setParameterActive(false);
         if (resetParameters) {
-            float[] weights;
-            if (inField == null || inField.getDims() == null || inField.getDims().length < 2 || inField.getDims().length > 3) {
-                weights = new float[]{1.f};
-            } else {
-                dims = inField.getDims();
-                int[] outDimsL = new int[dims.length];
-                for (int i = 0; i < outDimsL.length; i++) {
-                    outDimsL[i] = ScalarMath.nextPower2(dims[i]);
-                }
-
-                int min = min(outDimsL[0], outDimsL[1]);
-                if (outDimsL.length == 3)
-                    min = min(min, outDimsL[2]);
-                int n = (31 - Integer.numberOfLeadingZeros(min));//ScalarMath.nextPower2(min);
-
-                if (n < 1)
-                    n = 1;
-                weights = new float[n];
-                for (int i = 0; i < weights.length; i++) {
-                    weights[i] = 1.0f;
-                }
-            }
-
+            parameters.get(COMPONENT).setContainerSchema(inField.getSchema());
+            int n = IntensityEqualizerCore.estimateNLevels(inField.getDims());
+            float[] weights = new float[n];
+            for (int i = 0; i < weights.length; i++) {
+                weights[i] = 1.0f;
+            }                
             parameters.set(WEIGHTS, weights);
+            parameters.set(GAIN, 1.0f);
         }
         parameters.setParameterActive(true);
     }
@@ -156,34 +144,45 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
 
         if (getInputFirstValue("inField") != null) {
             RegularField newField = ((VNRegularField) getInputFirstValue("inField")).getField();
-            boolean isDifferentDims = !isFromVNA() && (inField == null || inField.getDimNum() != newField.getDimNum() || !Arrays.equals(inField.getDims(), newField.getDims()));
-
-            boolean isChangedField = !isFromVNA() && (inField == null || newField.getTimestamp() != inField.getTimestamp());
-
+            if(newField == null) {
+                inField = null;
+                outField = null;
+                outRegularField = null;
+                setOutputValue("outField", null);
+                prepareOutputGeometry();
+                show(); 
+                return;
+            }
+            
+            //boolean isDifferentDims = !isFromVNA() && (inField == null || inField.getDimNum() != newField.getDimNum() || !Arrays.equals(inField.getDims(), newField.getDims()));
+            boolean isChangedField = !isFromVNA() && (inField == null || newField.getTimestamp() != inField.getTimestamp());           
             inField = newField;
-
+            
             Parameters p;
 
             synchronized (parameters) {
-                validateParamsAndSetSmart(isDifferentDims);
+                validateParamsAndSetSmart(isChangedField || !newField.isDataCompatibleWith(inField));
                 p = parameters.getReadOnlyClone();
             }
 
-            notifyGUIs(p, isFromVNA() || isDifferentDims, isFromVNA() || isChangedField);
+            notifyGUIs(p, isFromVNA() || isChangedField, isFromVNA() || isChangedField);
 
             if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
                 runQueue = Math.max(runQueue - 1, 0);
                 
-                if(isFromVNA() || isDifferentDims) {
+                if(isFromVNA() || isChangedField || componentChanged) {
+                    componentChanged = false;
                     int totalSteps = (int) inField.getNNodes();
                     ProgressAgent progressAgent = getProgressAgent(totalSteps);
-                    core.setInField(inField, p.get(FULL_PADDING), progressAgent);
-                    core.updatePyramid(p.get(WEIGHTS));
+                    core.setInField(inField, p.get(COMPONENT).getComponentIndex(), progressAgent);
                 }
                 
                 core.updateOutput(p.get(WEIGHTS), p.get(GAIN), true, true);
                 outRegularField = core.getOutField();
-                setOutputValue("outField", new VNRegularField(outRegularField));
+                if(outRegularField != null)
+                    setOutputValue("outField", new VNRegularField(outRegularField));
+                else 
+                    setOutputValue("outField", null);
                 outField = outRegularField;
                 prepareOutputGeometry();
                 show();
