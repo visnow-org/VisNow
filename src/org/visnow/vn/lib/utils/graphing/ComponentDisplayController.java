@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.graphing;
 
 import java.awt.BorderLayout;
@@ -47,7 +47,6 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
@@ -68,7 +67,9 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 import org.visnow.jscic.DataContainer;
+import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.gui.icons.IconsContainer;
 import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.INDEX_COORDS;
 import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.NODE_POSITIONS;
@@ -226,6 +227,7 @@ public class ComponentDisplayController extends javax.swing.JPanel {
 
     protected ComponentTableModel componentTableModel = new ComponentTableModel();
     protected DataContainer inField = null;
+    protected DataContainerSchema inFieldSchema = null;
     protected GraphParams params = null;
     protected int[] indices = null;
     protected Color[] defaultColors = new Color[]{
@@ -468,42 +470,48 @@ public class ComponentDisplayController extends javax.swing.JPanel {
         componentTable.repaint();
     }//GEN-LAST:event_applyButtonActionPerformed
 
-    private float cnvToPhysVal(DataArray da, float v)
+    private float cnvToPhysVal(DataArraySchema da, float v)
     {
         double r = (v - da.getPreferredMinValue()) / (da.getPreferredMaxValue() - da.getPreferredMinValue());
         return (float) (da.getPreferredPhysMinValue() + r * (da.getPreferredPhysMaxValue() - da.getPreferredPhysMinValue()));
     }
 
-    private boolean skip(DataArray da)
+    private boolean skip(DataArraySchema da, boolean timeData)
     {
         if (!da.isNumeric())
+            return true;
+        if (timeData && da.getTimeDataSchema().getTimesAsArray().length < 2)
             return true;
         String name = da.getName();
         return (name.equalsIgnoreCase(NODE_POSITIONS) ||
                 name.equalsIgnoreCase(INDEX_COORDS));
     }
 
-
-    public void setInField(DataContainer inField)
+    private boolean skip(DataArraySchema da)
     {
-        if (inField == null)
+        return skip(da, false);
+    }
+
+    public void setInFieldSchema(DataContainerSchema inFieldSchema, boolean timeData)
+    {
+        if (inFieldSchema == null)
             return;
-        if (this.inField != null
-                && this.inField.isCompatibleWith(inField)) {
-            this.inField = inField;
+        if (this.inFieldSchema != null
+                && this.inFieldSchema.isCompatibleWith(inFieldSchema)) {
+            this.inFieldSchema = inFieldSchema;
         }
         else {
             active =false;
             if (params != null)
                 params.setActive(false);
-            this.inField = inField;
-            ArrayList<DataArray> inData = inField.getComponents();
+            this.inFieldSchema = inFieldSchema;
+            ArrayList<DataArraySchema> inData = inFieldSchema.getComponentSchemas();
             indices = new int[inData.size()];
             componentTableModel.setRowCount(0);
             int n = 0;
             boolean initSel = false;
             for (int i = 0; i < inData.size(); i++) {
-                DataArray dta = inData.get(i);
+                DataArraySchema dta = inData.get(i);
                 if (skip(dta))
                     continue;
                 indices[n] = i;
@@ -516,9 +524,9 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             for (int i = 0; i < n; i++)
                 data[i] = new DisplayedData(indices[i], defaultColors[i % defaultColors.length]);
             for (int i = 0; i < n; i++) {
-                DataArray dta = inData.get(indices[i]);
-                timeRanges[i][0] = dta.getStartTime();
-                timeRanges[i][1] = dta.getEndTime();
+                DataArraySchema dta = inData.get(indices[i]);
+                timeRanges[i][0] = dta.getTimeDataSchema().getStartTime();
+                timeRanges[i][1] = dta.getTimeDataSchema().getEndTime();
                 componentTableModel.addRow(new Object[]{dta.getName(),
                     String.format("%7.3f", dta.getPreferredPhysMinValue()),
                     String.format("%7.3f", cnvToPhysVal(dta, (float)dta.getMeanValue())),
@@ -543,6 +551,16 @@ public class ComponentDisplayController extends javax.swing.JPanel {
             params.setDisplayedData(data);
             params.setActive(true);
         }
+    }
+
+    public void setInFieldSchema(DataContainerSchema inFieldSchema)
+    {
+        setInFieldSchema(inFieldSchema, false);
+    }
+
+    public void setInField(DataContainer inField)
+    {
+        setInFieldSchema(inField.getSchema());
     }
 
     /**

@@ -173,9 +173,9 @@ public class SeedPoints
                 return;
             if (params.getSelectionType() != POINT) {
                 if (downsizeParams.isRandom() || unsampledSeedField instanceof IrregularField) {
-                    long[] ind = DownsizeSelect.select(unsampledSeedField, params.getDownsizeParams(),
+                    long[] ind = DownsizeSelect.select(unsampledSeedField, true,
                                                       (int)downsizeParams.getPreferredSize(),
-                                                       new NodeSelector(), null, null);
+                                                       new NodeSelector(), null, null, null, false);
                     FloatLargeArray inCrds = unsampledSeedField.hasCoords() ?
                                              unsampledSeedField.getCurrentCoords() :
                                              ((RegularField)unsampledSeedField).getCoordsFromAffine();
@@ -491,10 +491,11 @@ public class SeedPoints
     private void sampleSeedField()
     {
         prepareSampling();
-        long[] indices = DownsizeSelect.select(unsampledSeedField, params.getDownsizeParams(),
+        long[] indices = DownsizeSelect.select(unsampledSeedField, params.getDownsizeParams().isRandom(),
                                               (int)params.getDownsizeParams().getPreferredSize(),
                                                new NodeSelector(),
-                                               indexSliceParams.getLow(), indexSliceParams.getUp());
+                                               indexSliceParams.getLow(), indexSliceParams.getUp(),
+                                               params.getDownsizeParams().getDown(), true);
         seedField = new PointField(indices.length);
         FloatLargeArray crds = new FloatLargeArray(3 * indices.length);
         FloatLargeArray inCrds = unsampledSeedField.hasCoords() ?

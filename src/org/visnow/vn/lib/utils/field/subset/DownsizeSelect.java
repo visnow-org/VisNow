@@ -43,6 +43,7 @@ package org.visnow.vn.lib.utils.field.subset;
 
 import java.util.Arrays;
 import org.apache.commons.lang3.ArrayUtils;
+import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
@@ -55,16 +56,12 @@ import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 public class DownsizeSelect {
 
-    public static long[] select(Field inField, DownsizeParams params, int maxNGlyphs,
+    public static long[] select(Field inField,
+                                boolean random, int maxNGlyphs,
                                 NodeSelector nodeSelector,
-                                int[] tLow, int[] tUp)
+                                int[] tLow, int[] tUp, int[] down, boolean centered)
     {
-        boolean random =      params.isRandom();
-        boolean centered =    params.isCentered();
-        int[] ind =           params.getShuffledIndices();
-        long[] lInd =         params.getSampledIndices();
-        int start =           params.getStartIndex();
-        int nGlyphs;
+        int nGlyphs = 0;
         long[] gl = new long[maxNGlyphs];
         nGlyphs = 0;
         if (inField instanceof RegularField && !random) {
@@ -72,7 +69,6 @@ public class DownsizeSelect {
             int[] dims = inRegularField.getDims();
             int[] low  = ArrayUtils.clone(tLow);
             int[] up   = ArrayUtils.clone(tUp);
-            int[] down = params.getDown();
             for (int i = 0; i < dims.length; i++) {
                 maxNGlyphs *= (up[i] - low[i]) / down[i] + 1;
                 if (centered){
@@ -122,16 +118,7 @@ public class DownsizeSelect {
                         nGlyphs += 1;
                     }
             }
-            else if (ind != null) {
-                for (int i = 0; i < ind.length && nGlyphs < maxNGlyphs; i++) {
-                    int k = (i + start) % ind.length;
-                    if (nodeSelector.isValid(ind[k])) {
-                        gl[nGlyphs] = ind[k];
-                        nGlyphs += 1;
-                    }
-                }
-            }
-            else if (lInd != null) {
+            else {
                 int nValidPoints = 0;
                 for (long i = 0; i < inField.getNNodes(); i ++)
                     if (nodeSelector.isValid(i))
@@ -143,14 +130,25 @@ public class DownsizeSelect {
                             nGlyphs += 1;
                         }
                 }
-                else
-                    for (int i = 0; i < lInd.length && nGlyphs < maxNGlyphs; i++) {
-                        int k = (i + start) % lInd.length;
-                        if (nodeSelector.isValid(lInd[k])) {
-                            gl[nGlyphs] = lInd[k];
-                            nGlyphs += 1;
+                else {
+                    boolean dense = maxNGlyphs >  nValidPoints / 2;
+                    long nPointsToDraw = dense ? nValidPoints - maxNGlyphs : maxNGlyphs;
+                    int drawnPoints = 0;
+                    ByteLargeArray drawn = new ByteLargeArray(inField.getNNodes(), true);
+                    while (drawnPoints < nPointsToDraw) {
+                        long d = (long)(inField.getNNodes() * Math.random());
+                        if (nodeSelector.isValid(d) && drawn.getByte(d) == 0) {
+                            drawn.setByte(d, (byte)1);
+                            drawnPoints += 1;
                         }
                     }
+                    byte test = dense ? 0 : (byte)1;
+                    for (long i = 0; i < inField.getNNodes() && nGlyphs < gl.length; i++)
+                        if (nodeSelector.isValid(i) && drawn.getByte(i) == test) {
+                            gl[nGlyphs] = i;
+                            nGlyphs += 1;
+                        }
+                }
             }
         }
         long[] glyphIn = new long[nGlyphs];
@@ -158,4 +156,9 @@ public class DownsizeSelect {
         return glyphIn;
     }
 
+    public static long[] select(Field inField, DownsizeParams params, int maxNGlyphs,
+                                NodeSelector nodeSelector, int[] tLow, int[] tUp, int[] down, boolean centered)
+    {
+        return select(inField, params.isRandom(), maxNGlyphs, nodeSelector,tLow, tUp, down, centered);
+    }
 }
