@@ -301,7 +301,7 @@ public class DataMappingParams
 
     public final boolean setInDataSchemas(DataContainerSchema nodeDataSchema, DataContainerSchema cellDataSchema)
     {
-        active = false;updateContainerwraz z kolegą zgłosili się w sprawie magisterki z upraszczania siatek. Kolega praktycznie skończył, choć też z przerwą, on został praktycznie
+        active = false;
         dataContainerSchema = this.nodeDataSchema = nodeDataSchema;
         this.cellDataSchema = cellDataSchema;
         updateContainer();
