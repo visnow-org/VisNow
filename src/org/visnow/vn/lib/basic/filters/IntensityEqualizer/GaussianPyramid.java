@@ -214,12 +214,12 @@ public class GaussianPyramid
     private class Reduce3DWorker extends Thread
     {
 
-        private int iThread;
-        private int nThreads;
-        private int w, h, d, neww, newh, newd;
-        private float[] data;
-        private float[] out;
-        private float[] kernel;
+        private final int iThread;
+        private final int nThreads;
+        private final int w, h, d, neww, newh, newd;
+        private final float[] data;
+        private final float[] out;
+        private final float[] kernel;
 
         public Reduce3DWorker(int iThread, int nThreads, int[] oldDims, int[] newDims, float[] data, float[] kernel, float[] out)
         {
@@ -382,12 +382,12 @@ public class GaussianPyramid
     private class Expand3DWorker extends Thread
     {
 
-        private int iThread;
-        private int nThreads;
-        private int w, h, d, neww, newh, newd;
-        private float[] data;
-        private float[] out;
-        private float[] kernel;
+        private final int iThread;
+        private final int nThreads;
+        private final int w, h, d, neww, newh, newd;
+        private final float[] data;
+        private final float[] out;
+        private final float[] kernel;
 
         public Expand3DWorker(int iThread, int nThreads, int[] oldDims, int[] newDims, float[] data, float[] kernel, float[] out)
         {

@@ -162,7 +162,7 @@ public class IntensityEqualizerCore
             if(progressAgent != null) progressAgent.setProgress(progress);
         }
 
-        DataStruct tmpG = substractMean(G);
+        DataStruct tmpG = subtractMean(G);
         //DataStruct tmpG = G;
         for (int j = 0; j < nLevels - 1; j++) {
             tmpG = gp.expand(tmpG.getData(), tmpG.getDims());
@@ -293,11 +293,11 @@ public class IntensityEqualizerCore
     private class SubstractWorker extends Thread
     {
 
-        private int iThread;
-        private int nThreads;
-        private float[] data1;
-        private float[] data2;
-        private float[] out;
+        private final int iThread;
+        private final int nThreads;
+        private final float[] data1;
+        private final float[] data2;
+        private final float[] out;
 
         public SubstractWorker(int iThread, int nThreads, float[] data1, float[] data2, float[] out)
         {
@@ -324,7 +324,7 @@ public class IntensityEqualizerCore
         }
     }
 
-    private DataStruct substractMean(DataStruct G)
+    private DataStruct subtractMean(DataStruct G)
     {
         if (G == null)
             return null;
@@ -334,7 +334,7 @@ public class IntensityEqualizerCore
         float[] out = null;
         if (dims.length == 2) {
             out = new float[dims[0] * dims[1]];
-        } else if (dims.length == 3) {
+        } else {
             out = new float[dims[0] * dims[1] * dims[2]];
         }
 
