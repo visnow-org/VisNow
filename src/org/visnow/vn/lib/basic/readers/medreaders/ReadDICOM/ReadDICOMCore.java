@@ -851,20 +851,22 @@ public class ReadDICOMCore
             }
         } else if (seqAtl != null) {
             Attribute mps = seqAtl.get(TagFromName.PixelMeasuresSequence);
-            AttributeList mpsAtl = ((SequenceAttribute) mps).getItem(0).getAttributeList();
-            attPixelSpacing = mpsAtl.get(TagFromName.PixelSpacing);
-            att = mpsAtl.get(TagFromName.SliceThickness);
-            if (attPixelSpacing != null && att != null) {
-                pixelSpacing = attPixelSpacing.getDoubleValues();
-                sliceThickness = att.getSingleDoubleValueOrDefault(0);
-                if (pixelSpacing != null && sliceThickness > 0) {
-                    daffine[0][0] = pixelSpacing[0] * downsize[0];
-                    daffine[1][1] = pixelSpacing[1] * downsize[1];
-                    daffine[2][2] = sliceThickness * downsize[2];
+            if(mps != null) { //TBD: else use (0x5200,0x9230) PerFrameFunctionalGroupsSequence 
+                AttributeList mpsAtl = ((SequenceAttribute) mps).getItem(0).getAttributeList();
+                attPixelSpacing = mpsAtl.get(TagFromName.PixelSpacing);
+                att = mpsAtl.get(TagFromName.SliceThickness);
+                if (attPixelSpacing != null && att != null) {
+                    pixelSpacing = attPixelSpacing.getDoubleValues();
+                    sliceThickness = att.getSingleDoubleValueOrDefault(0);
+                    if (pixelSpacing != null && sliceThickness > 0) {
+                        daffine[0][0] = pixelSpacing[0] * downsize[0];
+                        daffine[1][1] = pixelSpacing[1] * downsize[1];
+                        daffine[2][2] = sliceThickness * downsize[2];
 
-                    daffine[3][0] = -(w * pixelSpacing[0]) / 2.0;
-                    daffine[3][1] = -(h * pixelSpacing[1]) / 2.0;
-                    daffine[3][2] = -(d * sliceThickness) / 2.0;
+                        daffine[3][0] = -(w * pixelSpacing[0]) / 2.0;
+                        daffine[3][1] = -(h * pixelSpacing[1]) / 2.0;
+                        daffine[3][2] = -(d * sliceThickness) / 2.0;
+                    }
                 }
             }
         } else {
