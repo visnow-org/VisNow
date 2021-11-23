@@ -73,12 +73,12 @@ import org.visnow.vn.lib.utils.field.subset.NodeSelector;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 import org.visnow.vn.lib.utils.field.subset.MaskSelector;
-import org.visnow.vn.lib.utils.graphing.BasicGraph;
+import org.visnow.vn.lib.utils.graphs2D.GraphAxes;
 import static org.visnow.vn.lib.utils.sort.IndirectSort.indirectSort;
 
 public class TimeGraphsObject extends DataMappedGeometryObject
 {
-    protected ArrayList<BasicGraph> graphs = new ArrayList<>();
+    protected ArrayList<GraphAxes> graphs = new ArrayList<>();
     protected Parameters params;
     protected FontParams fontParams;
     protected Field inField = null;

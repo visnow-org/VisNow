@@ -305,7 +305,7 @@ public class GraphWorld  extends Geometry2D {
                 xMin -= .5f;
             }
             LargeArray data = argData.getVectorLength() == 1 ?
-                              argData.getRawArray() :
+                              argData.getRawArray(inField.getCurrentTime()) :
                               argData.getVectorNorms();
             for (int i = 0; i < dim; i++)
                 args[i] = physXMin + d * (data.getFloat(i) - xMin);

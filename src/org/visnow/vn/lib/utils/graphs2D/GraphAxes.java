@@ -40,50 +40,33 @@
  *  exception statement from your version.
  */
 //</editor-fold>
-package org.visnow.vn.lib.utils.graphing;
+package org.visnow.vn.lib.utils.graphs2D;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
 import java.awt.geom.GeneralPath;
-import java.util.Arrays;
-import org.jogamp.java3d.J3DGraphics2D;
+import java.util.ArrayList;
 import org.visnow.vn.lib.utils.Range;
-import org.visnow.vn.lib.utils.sort.IndirectComparator;
-import org.visnow.vn.lib.utils.sort.IndirectSort;
 
 /**
  *
  * @author know
  */
-public class BasicGraph
+public class GraphAxes
 {
     private Graphics2D gr;
+    private ArrayList<SingleDataPlot> plots = new ArrayList<>();
+    private SinglePlotParams params;
     private int width = 100, height = 100;
-
-    private float[] args;
     private String argName = "", argUnit = "";
     private boolean drawArgLegend;
-
-    private float[][] values;
-
-    private boolean pointCloud;
-    private int[] nodes;
-    private byte[] mask;
 
     private float graphHMin, graphHMax;
     private float graphVMin, graphVMax;
     private Color foregroundColor = Color.LIGHT_GRAY;
-    private Color[] graphColors;
-    private Stroke[] graphStrokes;
-    private String[] valueNames = {""};
-    private String[] valueUnits = {""};
-    private int[] valueExponents = {0};
 
-    private int origX = 0,
-                origY = 0; // window coords of the lower left corner of graph area
     private boolean vertical;
     private int fontHeight;
     private float lineWidth;
@@ -95,9 +78,27 @@ public class BasicGraph
 
     private String vFormat, hFormat;
 
-    private void drawAxes()
+    public void setPlots(ArrayList<SingleDataPlot> plots)
     {
+        this.plots.clear();
+        ArrayList<SinglePlotParams> plotParams = new  ArrayList<>();
+        for (SingleDataPlot plot : plots) {
+            this.plots.add(plot);
+            plotParams.add(plot.getParams());
+        }
+        params = new SinglePlotParams(plotParams);
+    }
+
+    public void drawAxes(Graphics2D gr, int origX, int origY, int w, int h, boolean vertical)
+    {
+        hLegendRange = vertical ?
+                       new Range(new float[] {params.getValsMin(), params.getValsMax()}, width, true) :
+                       new Range(new float[] {params.getArgsMin(), params.getArgsMax()}, width, true);
+        vLegendRange = vertical ?
+                       new Range(new float[] {params.getArgsMin(), params.getArgsMax()}, width, true) :
+                       new Range(new float[] {params.getValsMin(), params.getValsMax()}, width, true);
         GeneralPath axes = new GeneralPath();
+
         gr.setStroke(new BasicStroke(lineWidth));
         gr.setColor(foregroundColor);
         axes.moveTo(origX, origY - graphHeight);
@@ -118,7 +119,7 @@ public class BasicGraph
         GeneralPath ticklines = new GeneralPath();
         gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
                                      BasicStroke.JOIN_ROUND, 1.0f, new float[]{1, 3}, 0));
-        for (float horizontalTick = hLegendRange.getRange()[0];
+        for (float horizontalTick =  hLegendRange.getRange()[0];
                    horizontalTick <= hLegendRange.getRange()[1];
                    horizontalTick += hLegendRange.getStep())
             if (horizontalTick >= graphHMin  && horizontalTick <= graphHMax) {
@@ -128,7 +129,7 @@ public class BasicGraph
                 gr.drawString(String.format(hFormat, horizontalTick), xs - 5, origY + 3 + fontHeight);
             }
 
-        for (float verticalTick = vLegendRange.getRange()[0];
+        for (float verticalTick =  vLegendRange.getRange()[0];
                    verticalTick <= vLegendRange.getRange()[1];
                    verticalTick += vLegendRange.getStep())
             if (verticalTick >= graphVMin  && verticalTick <= graphVMax) {
@@ -140,91 +141,36 @@ public class BasicGraph
         gr.draw(ticklines);
     }
 
-    private int[] toScr(float x, float y)
+    public void addPlot(SingleDataPlot plot)
     {
-        return new int[] {(int)(origX + (x - graphHMin) * dh), (int)(origY - (y - graphVMin) * dv)};
-    }
 
-    private float[] toScrFloat(float x, float y)
-    {
-        if (vertical)
-            return new float[]{origX + (x - graphHMin) * dh, origY - (y - graphVMin) * dv};
-        else
-            return new float[]{origX + (y - graphHMin) * dh, origY - (x - graphVMin) * dv};
     }
+//
+//    private int[] toScr(float x, float y)
+//    {
+//        return new int[] {(int)(origX + (x - graphHMin) * dh), (int)(origY - (y - graphVMin) * dv)};
+//    }
+//
+//    private float[] toScrFloat(float x, float y)
+//    {
+//        if (vertical)
+//            return new float[]{origX + (x - graphHMin) * dh, origY - (y - graphVMin) * dv};
+//        else
+//            return new float[]{origX + (y - graphHMin) * dh, origY - (x - graphVMin) * dv};
+//    }
+//
+//    private float[] fromScr(int ix, int iy)
+//    {
+//        return new float[]{(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
+//    }
+//
 
-    private float[] fromScr(int ix, int iy)
-    {
-        return new float[]{(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
-    }
-
-
-    private void drawGraphs()
-    {
-        gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
-        for (int drawable = 0; drawable < values.length; drawable++) {
-            gr.setColor(graphColors[drawable]);
-            gr.setStroke(graphStrokes[drawable]);
-            float[] grData = values[drawable];
-            if (pointCloud) {
-                gr.setStroke(new BasicStroke(lineWidth));
-                int l = (int)(lineWidth / 2);
-                for (int i = 0; i < grData.length; i++) {
-                    if (mask != null && mask[i] == 0)
-                        continue;
-                    int[] p = vertical ? toScr(grData[i], args[i]) : toScr(args[i], grData[i]);
-                    gr.drawLine(p[0], p[1] - l, p[0], p[1] + l + 1);
-                }
-            } else if (nodes == null) {
-                GeneralPath path = new GeneralPath();
-                float[] p = toScrFloat(grData[0], args[0]);
-                path.moveTo(p[0], p[1]);
-                for (int j = 1; j < grData.length; j++) {
-                    p = toScrFloat(grData[j], args[j]);
-                    if (mask != null && mask[j] == 0)
-                        path.moveTo(p[0], p[1]);
-                    else
-                        path.lineTo(p[0], p[1]);
-                }
-                gr.draw(path);
-            } else {
-                byte[] drawnNodes = new byte[grData.length];
-                Arrays.fill(drawnNodes, (byte) 0);
-                GeneralPath path = new GeneralPath();
-                if (nodes != null && nodes.length > 0) {
-                    int[] sorted = IndirectSort.indirectSort(nodes.length / 2,
-                                               (IndirectComparator) (int i, int j) ->
-                                                    nodes[2 * i] < nodes[2 * j] ? 1 : -1);
-                    int k1 = -1, k0 = -1;
-                    for (int i = 1; i < sorted.length; i ++) {
-                        k0 = nodes[2 * sorted[i]];
-                        drawnNodes[k0] = (byte) 1;
-                        float[] p = toScrFloat(grData[k0], args[k0]);
-                        if (k0 != k1)
-                            path.moveTo(p[0], p[1]);
-                        k1 = nodes[2 * sorted[i] + 1];
-                        drawnNodes[k1] = (byte) 1;
-                        p = toScrFloat(grData[k1], args[k1]);
-                        path.lineTo(p[0], p[1]);
-                    }
-                }
-                gr.draw(path);
-                for (int i = 0; i < grData.length; i++) {
-                    if (drawnNodes[i] == (byte) 0) {
-                        int[] p = vertical ? toScr(grData[i], args[i]) : toScr(args[i], grData[i]);
-                        gr.drawLine(p[0], p[1], p[0], p[1]);
-                    }
-                }
-            }
-        }
-        gr.setClip(0,0,width,height);
-        gr.setStroke(new BasicStroke(lineWidth));
-    }
 
     public void draw2D(Graphics2D vGraphics, int x, int y, int w, int h)
     {
-        drawAxes();
-        drawGraphs();
+//        drawAxes();
+        for (SingleDataPlot plot : plots)
+            plot.draw2D(vGraphics, x, y, w, h, vertical);
     }
 
 }
