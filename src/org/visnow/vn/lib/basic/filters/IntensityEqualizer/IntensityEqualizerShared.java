@@ -43,20 +43,19 @@ package org.visnow.vn.lib.basic.filters.IntensityEqualizer;
 
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.gui.widgets.RunButton;
-
-/**
- *
- * @author pregulski
- */
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 
 
 public class IntensityEqualizerShared
 {
-    static final ParameterName<Float> GAIN = new ParameterName("Gain");
     
-    static final ParameterName<float[]> WEIGHTS = new ParameterName("Weights");
+    public static final String COMPONENT_STRING       = "Component";
+    public static final String GAIN_STRING            = "Gain";
+    public static final String WEIGHTS_STRING         = "Weights";
+    public static final String RUNNING_MESSAGE_STRING = "Running message";
     
-    static final ParameterName<Boolean> FULL_PADDING = new ParameterName("FullPadding");
-    
-    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
+    static final ParameterName<ComponentFeature> COMPONENT = new ParameterName(COMPONENT_STRING);    
+    static final ParameterName<Float> GAIN = new ParameterName(GAIN_STRING);    
+    static final ParameterName<float[]> WEIGHTS = new ParameterName(WEIGHTS_STRING);    
+    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>(RUNNING_MESSAGE_STRING);
 }

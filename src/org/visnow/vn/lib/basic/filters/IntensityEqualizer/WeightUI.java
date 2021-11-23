@@ -127,9 +127,9 @@ public class WeightUI extends javax.swing.JPanel
 
     private void resetButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
     {//GEN-HEADEREND:event_resetButtonActionPerformed
-        weightSlider.setVal(0.f);
+        weightSlider.setVal(1.0f);
         float[] weights = parameters.get(WEIGHTS);
-        weights[weightIndex] = 0;
+        weights[weightIndex] = 1.0f;
         parameters.set(WEIGHTS, weights);
         fireStateChange();
     }//GEN-LAST:event_resetButtonActionPerformed
