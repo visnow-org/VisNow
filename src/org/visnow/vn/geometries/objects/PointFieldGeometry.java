@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.util.Arrays;
@@ -118,17 +118,20 @@ public class PointFieldGeometry extends FieldGeometry
                     updateShapes();
                     return;
                 }
-                if (extent == RenderEvent.COLORS) {
-                    validateColorMode();
-                    updateColors();
-                    currentColorMode = cMode;
-                    return;
+                switch (extent) {
+                    case RenderEvent.COLORS:
+                    case RenderEvent.TRANSPARENCY:
+                        validateColorMode();
+                        updateColors();
+                        currentColorMode = cMode;
+                        break;
+                    case RenderEvent.COORDS:
+                        updateCoords();
+                        break;
+                    case RenderEvent.GEOMETRY:
+                        updateShapes();
+                        break;
                 }
-                if (extent == RenderEvent.COORDS)
-                    updateCoords();
-                if (extent == RenderEvent.GEOMETRY)
-                    updateShapes();
-                currentColorMode = cMode;
             }
         };
     }
