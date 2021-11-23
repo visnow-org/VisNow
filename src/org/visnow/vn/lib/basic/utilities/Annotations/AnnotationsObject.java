@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.utilities.Annotations;
 
 import java.util.ArrayList;
@@ -60,14 +60,18 @@ public class AnnotationsObject extends DataMappedGeometryObject
 
     private Texts2D glyphs = null;
     private OpenBranchGroup outGroup = null;
-    private final Params params;
     private final FontParams fontParams;
+    private final ArrayList<float[]> coordsList;
+    private final ArrayList<String[]> textsList;
 
-    public AnnotationsObject(Params params, FontParams fontParams)
+    public AnnotationsObject(FontParams fontParams,
+                             ArrayList<float[]> coordsList,
+                             ArrayList<String[]> textsList)
     {
         name = "text glyphs";
         this.fontParams = fontParams;
-        this.params = params;
+        this.coordsList = coordsList;
+        this.textsList  = textsList;
     }
 
     @Override
@@ -86,17 +90,18 @@ public class AnnotationsObject extends DataMappedGeometryObject
             outGroup.detach();
         outGroup = null;
         glyphs = null;
-        if (params.getTexts() == null)
+        if (textsList == null || textsList.isEmpty()) {
+            geometryObj.getCurrentViewer().refresh();
             return;
-        ArrayList<String[]> fullTexts = params.getTexts();
-        String[][] texts = new String[fullTexts.size()][1];
-        String[] texts3 = new String[fullTexts.size()];
-        for (int i = 0; i < texts.length; i++) {
-            texts3[i] = texts[i][0] = fullTexts.get(i)[0];
         }
-        float[] crds = new float[3 * params.getCoords().size()];
-        for (int i = 0; i < params.getCoords().size(); i++)
-            System.arraycopy(params.getCoords().get(i), 0, crds, 3 * i, 3);
+        String[][] texts = new String[textsList.size()][1];
+        String[] texts3 = new String[textsList.size()];
+        for (int i = 0; i < texts.length; i++) {
+            texts3[i] = texts[i][0] = textsList.get(i)[0];
+        }
+        float[] crds = new float[3 * coordsList.size()];
+        for (int i = 0; i < coordsList.size(); i++)
+            System.arraycopy(coordsList.get(i), 0, crds, 3 * i, 3);
         if (fontParams.isThreeDimensional()) {
             outGroup = new Texts3D(crds, texts3, fontParams);
             addNode(outGroup);
@@ -114,7 +119,7 @@ public class AnnotationsObject extends DataMappedGeometryObject
     public float[] getTextCoords() {
         return glyphs == null ? null : glyphs.getTextCoords();
     }
-    
+
     public void update()
     {
         prepareGlyphs();

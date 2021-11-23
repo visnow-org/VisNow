@@ -96,6 +96,7 @@ abstract public class HeaderParser
                                             {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
     protected float[][] physicalExtents  = {{MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT, MAX_NUMBER_FLOAT},
                                             {MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT, MIN_NUMBER_FLOAT}};
+    protected boolean updatePhysicalExtents = false;
 
     public HeaderParser(LineNumberReader r, File headerFile, String fileName)
     {
@@ -291,6 +292,7 @@ abstract public class HeaderParser
                             } catch (Exception e) {
                                 throw new VNIOException(errorString + "low and up must be valid floats", fileName, r.getLineNumber());
                             }
+                        break;
                         }
                     break;
                 case EOF:
@@ -309,7 +311,7 @@ abstract public class HeaderParser
         else if (preferredExtentsRead == 3)
             field.setPreferredExtents(preferredExtents, preferredExtents);
         else if (physicalExtentsRead == 3)
-            field.setPreferredExtents(field.getExtents(), physicalExtents);
+            updatePhysicalExtents = true;
     }
 
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, int lineNumber)
@@ -811,4 +813,16 @@ abstract public class HeaderParser
     public boolean isRangesSet() {
         return rangesSet;
     }
+
+    public float[][] getPhysicalExtents()
+    {
+        return physicalExtents;
+    }
+
+    public boolean isUpdatePhysicalExtents()
+    {
+        return updatePhysicalExtents;
+    }
+
+
 }
