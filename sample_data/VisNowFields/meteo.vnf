@@ -19,4 +19,4 @@ timestep 1.0 1.0
 bulk_cloud_fraction
 temperature
 wind
-repeat 11
+repeat 12
