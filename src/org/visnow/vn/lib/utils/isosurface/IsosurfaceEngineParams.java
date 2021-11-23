@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.isosurface;
 
 /**
@@ -55,11 +55,12 @@ public class IsosurfaceEngineParams
     final private boolean smoothing;
     final private boolean uncertainty;
     final private boolean separate;
+    final private boolean grid;
     final private float time;
 
-    public IsosurfaceEngineParams(int isoComponent, int[] downsize, int[] low, int[] up, 
-                                  int smoothSteps, boolean smoothing, boolean uncertainty, 
-                                  boolean separate, float time)
+    public IsosurfaceEngineParams(int isoComponent, int[] downsize, int[] low, int[] up,
+                                  int smoothSteps, boolean smoothing, boolean uncertainty,
+                                  boolean separate, boolean grid, float time)
     {
         this.isoComponent = isoComponent;
         this.downsize = downsize;
@@ -69,6 +70,7 @@ public class IsosurfaceEngineParams
         this.smoothing = smoothing;
         this.uncertainty = uncertainty;
         this.separate = separate;
+        this.grid = grid;
         this.time = time;
     }
 
@@ -110,6 +112,11 @@ public class IsosurfaceEngineParams
     public boolean isSeparate()
     {
         return separate;
+    }
+
+    public boolean isGrid()
+    {
+        return grid;
     }
 
     public float getTime()

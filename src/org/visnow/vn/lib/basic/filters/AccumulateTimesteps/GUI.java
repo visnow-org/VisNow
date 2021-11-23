@@ -427,6 +427,43 @@ public class GUI extends javax.swing.JPanel
         }
     }
 
+    public void update()
+    {
+        String[] names = parameterProxy.get(ITEMS);
+        Action[] actions = parameterProxy.get(ACTIONS);
+        actionTableContent = new Object[names.length][2];
+        for (int i = 0; i < actionTableContent.length; i++) {
+            actionTableContent[i][0] = names[i];
+            actionTableContent[i][1] = actions[i];
+        }
+        TableModel model = new DefaultTableModel(actionTableContent, ACTION_TABLE_HEADER)
+        {
+            @Override
+            public Class getColumnClass(int columnIndex)
+            {
+                return ACTION_TABLE_TYPES[columnIndex];
+            }
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex)
+            {
+                return columnIndex == 1;
+            }
+        };
+        model.addTableModelListener((TableModelEvent e) -> {
+            for (int i = 0; i < actions.length; i ++)
+                actions[i] =  (Action)actionTableContent[i][1];
+        });
+        actionTable.setModel(model);
+        actionTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        SteppedComboBox comboBox = new SteppedComboBox(Action.values());
+        setUpComponentColumn(comboBox, actionTable.getColumnModel().getColumn(1));
+        for (int i = 0; i < ACTION_TABLE_COL_WIDTH.length; i++) {
+            TableColumn column = actionTable.getColumnModel().getColumn(i);
+            column.setPreferredWidth(ACTION_TABLE_COL_WIDTH[i]);
+        }
+        actionTable.doLayout();
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton accumulateButton;
     private javax.swing.JTable actionTable;

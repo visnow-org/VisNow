@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
 
@@ -48,27 +48,27 @@ import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.ParameterEgg;
 import org.visnow.vn.engine.core.ParameterType;
 import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 import org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
-import org.visnow.vn.lib.gui.FieldBasedUI.SubsetGUI.SubsetParams;
 
 /**
  *
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class SeedPointParams extends Parameters 
+public class SeedPointParams extends Parameters
 {
 
     public enum SelectedFieldType {NULL, FIELD, REGULAR_FIELD};
-    
-    public enum SeedPointsSelection {WHOLE, 
-                                     PLANE_SLICE, LINE_SLICE, 
-                                     POINT, 
+
+    public enum SeedPointsSelection {WHOLE,
+                                     PLANE_SLICE, LINE_SLICE,
+                                     POINT,
                                      LINEAR_SLICE,
                                      PLANAR_SLICE};
 
     public static final int PREFERRED_NUMBER_OF_START_POINTS = 100;
-    
+
     public static final String SOURCE         = "source";
     public static final String DOWNSIZE       = "downsize";
     public static final String TYPE           = "type";
@@ -76,14 +76,14 @@ public class SeedPointParams extends Parameters
     public static final String COORDS         = "coords";
     public static final String PICKED_NODE    = "picked node";
     public static final String PREFERRED_SIZE = "preferred size";
-    
+
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Boolean>(SOURCE,           ParameterType.dependent, true),
         new ParameterEgg<SeedPointsSelection>(TYPE, ParameterType.dependent, SeedPointsSelection.WHOLE),
         new ParameterEgg<Integer>(TRUE_DIM,         ParameterType.independent, 3),
         new ParameterEgg<Integer>(PREFERRED_SIZE,   ParameterType.independent, PREFERRED_NUMBER_OF_START_POINTS),
         new ParameterEgg<float[]>(COORDS,           ParameterType.dependent, new float[] {0, 0, 0})};
-    
+
     protected Field inputField = null;
     protected Field auxField = null;
     protected SelectedFieldType selectedFieldType = SelectedFieldType.NULL;
@@ -95,10 +95,10 @@ public class SeedPointParams extends Parameters
     protected long inputNNodes, auxNNodes, selNNodes, rawSeedNNodes;
     protected Field seedField = null;
     protected IndexSliceParams indexSliceParams = new IndexSliceParams();
-    protected SubsetParams subsetParams = new SubsetParams(1, 10000, 100, true);
+    protected DownsizeParams downsizeParams = new DownsizeParams(1, 10000, 100, true);
     protected SeedPointsGUI gui = null;
-    
-    public  IndexSliceParams.Type getIndexedType() 
+
+    public  IndexSliceParams.Type getIndexedType()
     {
         if (selectedFieldTrueDim < 0)
             return IndexSliceParams.Type.UNDEFINED;
@@ -114,18 +114,18 @@ public class SeedPointParams extends Parameters
         }
         return IndexSliceParams.Type.UNDEFINED;
     }
-    
+
     public SeedPointParams()
     {
         super(eggs);
         setValue(COORDS, new float[]{0, 0, 0});
     }
-    
+
     private void updateCrdsParams()
     {
         float[] crds = new float[selDims.length];
         float[] lcrds = new float[selDims.length];
-        for (int i = 0; i < selDims.length; i++) 
+        for (int i = 0; i < selDims.length; i++)
             lcrds[i] = crds[i] = .5f * selDims[i];
         setParameterActive(false);
         setValue(COORDS, crds);
@@ -134,7 +134,7 @@ public class SeedPointParams extends Parameters
             gui.updateFromParams();
         setParameterActive(true);
     }
-    
+
     public void setInputField(Field field)
     {
         active = false;
@@ -145,7 +145,7 @@ public class SeedPointParams extends Parameters
             selectedFieldTrueDim = -1;
             return;
         }
-        if (inputField instanceof RegularField) 
+        if (inputField instanceof RegularField)
             inputDims = ((RegularField)inputField).getDims();
         else
             inputDims = null;
@@ -166,7 +166,7 @@ public class SeedPointParams extends Parameters
         active = true;
         parameterActive = true;
     }
-    
+
     public void setAuxField(Field field)
     {
         active = false;
@@ -217,7 +217,7 @@ public class SeedPointParams extends Parameters
             gui.updateFromParams();
         active = true;
     }
-    
+
     protected void updateSelectionParams() {
         if (selectedFieldType == SelectedFieldType.REGULAR_FIELD) {
             if (getSelectionType() == SeedPointsSelection.PLANE_SLICE && selDims.length < 3)
@@ -235,7 +235,7 @@ public class SeedPointParams extends Parameters
         updateRawSet();
         fireParameterChanged(DOWNSIZE);
     }
-    
+
     protected void updateRawSet()
     {
         switch (getSelectionType()) {
@@ -246,7 +246,7 @@ public class SeedPointParams extends Parameters
         case PLANE_SLICE:
             rawSeedDims = new int[2];
             rawSeedNNodes = 1;
-            for (int i = 0, j = 0; i < 3; i++) 
+            for (int i = 0, j = 0; i < 3; i++)
                 if (!indexSliceParams.getFixed()[i]) {
                     rawSeedDims[j] = selDims[i];
                     rawSeedNNodes *= selDims[i];
@@ -255,7 +255,7 @@ public class SeedPointParams extends Parameters
             break;
         case LINE_SLICE:
             rawSeedDims = new int[1];
-            for (int i = 0, j = 0; i < 3; i++) 
+            for (int i = 0, j = 0; i < 3; i++)
                 if (!indexSliceParams.getFixed()[i]){
                     rawSeedDims[j] = selDims[i];
                     rawSeedNNodes *= selDims[i];
@@ -268,29 +268,29 @@ public class SeedPointParams extends Parameters
         }
         initDownsize();
     }
-    
+
     private void initDownsize()
     {
-        subsetParams.setFieldData(rawSeedNNodes, rawSeedDims);
+        downsizeParams.setFieldData(rawSeedNNodes, rawSeedDims);
         if (gui != null)
             gui.updateFromParams();
     }
 
-    public SubsetParams getSubsetParams()
+    public DownsizeParams getDownsizeParams()
     {
-        return subsetParams;
+        return downsizeParams;
     }
 
     public IndexSliceParams getIndexSliceParams()
     {
         return indexSliceParams;
     }
-    
+
     public boolean isAuxField()
     {
         return auxField != null;
     }
-    
+
     public void setPick(int pickCoords)
     {
         if (pickCoords == -1 || !(seedField instanceof RegularField))
@@ -312,7 +312,7 @@ public class SeedPointParams extends Parameters
             gui.updateFromParams();
         active = true;
     }
-    
+
     /**
      * indicates if seed points are defined by the input field or auxiliary
      * field
@@ -355,7 +355,7 @@ public class SeedPointParams extends Parameters
         parameterActive = true;
         fireStateChanged();
     }
-    
+
     public int seedFieldType()
     {
         if (seedField != null && seedField instanceof RegularField)
@@ -365,7 +365,7 @@ public class SeedPointParams extends Parameters
         else
             return 0;
     }
-    
+
     public int[] seedFieldDims()
     {
         if (seedField != null && seedField instanceof RegularField)
@@ -383,7 +383,7 @@ public class SeedPointParams extends Parameters
     {
         return (SeedPointsSelection)getValue(TYPE);
     }
-    
+
     /**
      * sets seed points sampling: WHOLE for whole field, PLANE_SLICE,
      * LINE_SLICE, POINT if corresponding subsamples are requested
@@ -395,20 +395,20 @@ public class SeedPointParams extends Parameters
         boolean oldActive = active;
         parameterActive = false;
         active = false;
-        if (seedField == null || 
-            seedField instanceof IrregularField && 
-            type != SeedPointsSelection.WHOLE && 
-            type != SeedPointsSelection.LINEAR_SLICE && 
-            type != SeedPointsSelection.PLANAR_SLICE && 
+        if (seedField == null ||
+            seedField instanceof IrregularField &&
+            type != SeedPointsSelection.WHOLE &&
+            type != SeedPointsSelection.LINEAR_SLICE &&
+            type != SeedPointsSelection.PLANAR_SLICE &&
             type != SeedPointsSelection.POINT) {
             active = oldActive;
             return;
         }
         setValue(TYPE, type);
         if (seedField instanceof RegularField &&
-                (type == SeedPointsSelection.LINE_SLICE || 
-                 type == SeedPointsSelection.PLANE_SLICE || 
-                 type == SeedPointsSelection.POINT || 
+                (type == SeedPointsSelection.LINE_SLICE ||
+                 type == SeedPointsSelection.PLANE_SLICE ||
+                 type == SeedPointsSelection.POINT ||
                  type == SeedPointsSelection.WHOLE))
             indexSliceParams.setType(getIndexedType());
         active = oldActive;
@@ -423,7 +423,7 @@ public class SeedPointParams extends Parameters
     {
         return (Integer)getValue(PREFERRED_SIZE);
     }
-    
+
     /**
      * set preferred number of seed points (default 100)
      * @param val preferred number of seed points
@@ -432,8 +432,8 @@ public class SeedPointParams extends Parameters
     {
         setValue(PREFERRED_SIZE, val);
     }
-    
-    
+
+
     /**
      * set preferred number of seed points (default 100)
      * @param val preferred number of seed points
@@ -443,14 +443,14 @@ public class SeedPointParams extends Parameters
     public void setPreferredSizes(int min, int max, int val)
     {
         boolean oldActive = active;
-        subsetParams.setSizes(min, max, val);
+        downsizeParams.setSizes(min, max, val);
         initDownsize();
         active = oldActive;
     }
-    
-    
+
+
     /**
-     * indices of seed point; 
+     * indices of seed point;
      * @return array indices of seed point
      */
     public float[] getCoords()
@@ -458,12 +458,12 @@ public class SeedPointParams extends Parameters
         return (float[])getValue(COORDS);
     }
 
-    
+
     public void updatePointCoords()
     {
         fireParameterChanged(COORDS);
     }
-    
+
     public void setGui(SeedPointsGUI gui)
     {
         this.gui = gui;
@@ -478,10 +478,10 @@ public class SeedPointParams extends Parameters
     {
         return auxField;
     }
-    
+
     public boolean isAdjusting()
     {
-        return gui != null && gui.isAdjusting() && 
+        return gui != null && gui.isAdjusting() &&
               (getSelectionType() != SeedPointsSelection.POINT ||
                getSelectionType() != SeedPointsSelection.LINE_SLICE);
     }
