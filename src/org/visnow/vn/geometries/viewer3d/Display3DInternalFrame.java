@@ -144,9 +144,9 @@ public class Display3DInternalFrame extends JInternalFrame
 
         jMenuBar1.add(jMenu1);
 
-        jMenu3.setText("reset view");
+        jMenu3.setText("Reset view");
 
-        topButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_PAGE_UP, java.awt.event.InputEvent.ALT_MASK));
+        topButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_T, java.awt.event.InputEvent.SHIFT_MASK));
         topButton.setText("top");
         topButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -157,8 +157,8 @@ public class Display3DInternalFrame extends JInternalFrame
         });
         jMenu3.add(topButton);
 
-        bottomButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_PAGE_DOWN, java.awt.event.InputEvent.ALT_MASK));
-        bottomButton.setText("bottom");
+        bottomButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_D, java.awt.event.InputEvent.SHIFT_MASK));
+        bottomButton.setText("down");
         bottomButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
@@ -168,7 +168,7 @@ public class Display3DInternalFrame extends JInternalFrame
         });
         jMenu3.add(bottomButton);
 
-        frontButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_DOWN, java.awt.event.InputEvent.ALT_MASK));
+        frontButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F, java.awt.event.InputEvent.SHIFT_MASK));
         frontButton.setText("front");
         frontButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -179,7 +179,7 @@ public class Display3DInternalFrame extends JInternalFrame
         });
         jMenu3.add(frontButton);
 
-        backButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_UP, java.awt.event.InputEvent.ALT_MASK));
+        backButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_B, java.awt.event.InputEvent.SHIFT_MASK));
         backButton.setText("back");
         backButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -190,7 +190,7 @@ public class Display3DInternalFrame extends JInternalFrame
         });
         jMenu3.add(backButton);
 
-        leftButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_LEFT, java.awt.event.InputEvent.ALT_MASK));
+        leftButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_L, java.awt.event.InputEvent.SHIFT_MASK));
         leftButton.setText("left");
         leftButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -201,7 +201,7 @@ public class Display3DInternalFrame extends JInternalFrame
         });
         jMenu3.add(leftButton);
 
-        rightButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_RIGHT, java.awt.event.InputEvent.ALT_MASK));
+        rightButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_R, java.awt.event.InputEvent.SHIFT_MASK));
         rightButton.setText("right");
         rightButton.addActionListener(new java.awt.event.ActionListener()
         {
