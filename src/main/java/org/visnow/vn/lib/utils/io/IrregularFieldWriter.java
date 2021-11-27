@@ -182,7 +182,8 @@ public class IrregularFieldWriter extends FieldWriter
                 }
             }
             headerWriter.println();
-            headerWriter.printf("axes %s %s %s%n", field.getAxesNames()[0], field.getAxesNames()[1], field.getAxesNames()[2]);
+            if (!field.getAxesNames()[0].equals("x") || !field.getAxesNames()[1].equals("y") || !field.getAxesNames()[2].equals("z"))
+                headerWriter.printf("axes %s %s %s%n", field.getAxesNames()[0], field.getAxesNames()[1], field.getAxesNames()[2]);
             String unitString = VisNowFieldWriter.createUnitString(field);
             if (unitString != null)
                 headerWriter.println(unitString);

@@ -1,8 +1,9 @@
+//<editor-fold defaultstate="collapsed" desc=" COPYRIGHT AND LICENSE ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +39,14 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+//</editor-fold>
+
 package org.visnow.vn.lib.basic.mappers.Isovolume;
 
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.vn.gui.widgets.RunButton;
-import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
  *
@@ -171,9 +172,7 @@ public class GUI extends JPanel
         {
             @Override
             public void stateChanged(ChangeEvent evt) {
-                SwingInstancer.swingRunLater(() -> {
-                    runButton1.setPendingIfNoAuto();
-                });
+                runButton1.setPendingIfNoAuto();
             }
         });
     }

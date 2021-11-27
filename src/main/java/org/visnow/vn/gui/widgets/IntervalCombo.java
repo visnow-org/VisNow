@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.gui.widgets;
 
 import java.awt.BorderLayout;
@@ -47,7 +47,6 @@ import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.apache.log4j.Logger;
 import org.visnow.vn.gui.swingwrappers.ComboBox;
 import org.visnow.vn.gui.swingwrappers.UserActionListener;
 import org.visnow.vn.gui.swingwrappers.UserEvent;
@@ -58,7 +57,6 @@ import org.visnow.vn.gui.swingwrappers.UserEvent;
  */
 public class IntervalCombo extends javax.swing.JPanel
 {
-    private static final Logger LOGGER = Logger.getLogger(IntervalCombo.class);
     private float selectedInterval;
     private int lastSelectedItem;
     private String[] intervalsFormattedStrings;
@@ -81,7 +79,6 @@ public class IntervalCombo extends javax.swing.JPanel
      */
     public void setRangeLength(float r, int n, int initial)
     {
-//        LOGGER.debug(r + " " + n + " " + initial);
         initial = min(n - 1, initial);
         intervalsFormattedStrings = Range.intervalsFormattedStrings(r, n, 2);
         intervalSelectionCombo.setListData(intervalsFormattedStrings);
@@ -184,7 +181,7 @@ public class IntervalCombo extends javax.swing.JPanel
         super.setEnabled(enabled); //To change body of generated methods, choose Tools | Templates.
         intervalSelectionCombo.setEnabled(enabled);
     }
-    
+
     /**
      * Utility field holding list of ChangeListeners.
      */

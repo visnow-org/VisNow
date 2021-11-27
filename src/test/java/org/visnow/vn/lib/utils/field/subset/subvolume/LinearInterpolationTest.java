@@ -41,6 +41,7 @@
  
 package org.visnow.vn.lib.utils.field.subset.subvolume;
 
+import java.util.ArrayList;
 import java.util.Vector;
 import org.junit.After;
 import org.junit.AfterClass;
@@ -98,7 +99,7 @@ public class LinearInterpolationTest
     {
         System.out.println("interpolateToNewNodesSet");
         int nNodes = 3;
-        Vector<TimeData> inVals = new Vector<>();
+        ArrayList<TimeData> inVals = new ArrayList<>();
         short[] cs = {0, 1, 2};
         int[] ci   = {0, 1, 2};
         float[] cf = {0, 1, 2, 1, 2, 3};
@@ -124,7 +125,7 @@ public class LinearInterpolationTest
         NewNode[] newNodes = {new NewNode(0, 1, .4f), new NewNode(0, 2, .6f),  new NewNode(1, 2, .5f)};
         boolean singleTimeMoment = false;
         Vector<TimeData> expResult = null;
-        Vector<TimeData> result = LinearInterpolation.interpolateToNewNodesSet(nNodes, inVals, vLens, newNodes, singleTimeMoment);
+        ArrayList<TimeData> result = LinearInterpolation.interpolateToNewNodesSet(nNodes, inVals, vLens, newNodes, singleTimeMoment);
 //        assertEquals(expResult, result);
         // TODO review the generated test code and remove the default call to fail.
     }

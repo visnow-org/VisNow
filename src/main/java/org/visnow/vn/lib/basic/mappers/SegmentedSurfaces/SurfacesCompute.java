@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.SegmentedSurfaces;
 
 /*
@@ -74,14 +74,16 @@ public class SurfacesCompute
     private int[] nTriangles = null;
     private int[][] triangles = null;
     private int nThreads = 1;
-    
-    class SliceRemap implements org.visnow.vn.lib.utils.isosurface.SliceRemap
+
+    class SliceRemap implements org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface.SliceRemap
     {
         @Override
-        public void remap(float[] slice, float val) 
+        public float[] remap(float[] slice, float val)
         {
-            for (int i = 0; i < slice.length; i++) 
-                slice[i] = slice[i] == val ? 1 : -1;
+            float[] remapped = new float[slice.length];
+            for (int i = 0; i < slice.length; i++)
+                remapped[i] = slice[i] == val ? 1 : -1;
+            return remapped;
         }
     }
 
@@ -160,11 +162,11 @@ public class SurfacesCompute
             for (int nSet = iThread + start; nSet < nSets; nSet += nThreads) {
                 RegularFieldIsosurface isosurfaceEngine = new RegularFieldIsosurface(inField);
                 isosurfaceEngine.setSliceRemap(new SliceRemap());
-                IsosurfaceEngineParams engineParams = 
-                        new IsosurfaceEngineParams(0, params.getDownsize(), 
-                                                   params.getLow(), params.getUp(), 
+                IsosurfaceEngineParams engineParams =
+                        new IsosurfaceEngineParams(0, params.getDownsize(),
+                                                   params.getLow(), params.getUp(),
                                                    params.getSmoothSteps(), params.isSmoothing(),
-                                                   false, false, 0);
+                                                   false, false, false, 0);
                 IrregularField outFld = isosurfaceEngine.makeIsosurface(engineParams, nSet);
                 nNodes[nSet] = (int)outFld.getNNodes();
                 nTriangles[nSet] = outFld.getCellSet(0).getCellArray(CellType.TRIANGLE).getNCells();

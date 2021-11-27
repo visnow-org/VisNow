@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.system.config;
 
 import java.io.*;
@@ -201,6 +201,7 @@ public class MainConfigInitializer
         props.setProperty("visnow.paths.data.use", "last"); //last/default/home
 
         props.setProperty("visnow.continuousColorAdjustingLimit", "64000");
+        props.setProperty("visnow..graphicsPerformanceLimit", "16000000");
         props.setProperty("visnow.rendering.surfaceOffset", "200");
 
         try {

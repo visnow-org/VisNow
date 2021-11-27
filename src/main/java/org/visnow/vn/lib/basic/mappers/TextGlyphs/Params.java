@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.TextGlyphs;
 
 import javax.swing.event.ChangeEvent;
@@ -79,36 +79,19 @@ public class Params extends Parameters
         super(eggs);
         setValue("lowCrop", new int[]{0, 0, 0});
         setValue("upCrop",  new int[]{1, 1, 1});
-        validComponentRange.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                if (!validComponentRange.isAdjusting()) {
-                    change = THRESHOLD_CHANGED;
-                    fireStateChanged();
-                }
-            }
-        });
-        fontParams.addChangeListener(new ChangeListener()
-        {
-
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                change = GLYPHS_CHANGED;
+        validComponentRange.addChangeListener((ChangeEvent e) -> {
+            if (!validComponentRange.isAdjusting()) {
+                change = THRESHOLD_CHANGED;
                 fireStateChanged();
             }
         });
-        downsizeParams.addChangeListener(new ChangeListener()
-        {
-
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                change = COUNT_CHANGED;
-                fireStateChanged();
-            }
+        fontParams.addChangeListener((ChangeEvent e) -> {
+            change = GLYPHS_CHANGED;
+            fireStateChanged();
+        });
+        downsizeParams.addChangeListener((ChangeEvent e) -> {
+            change = COUNT_CHANGED;
+            fireStateChanged();
         });
     }
 
@@ -162,7 +145,7 @@ public class Params extends Parameters
         change = max(change, COUNT_CHANGED);
         fireStateChanged();
     }
-    
+
     @Override
     public void fireStateChanged()
     {
@@ -183,12 +166,12 @@ public class Params extends Parameters
     {
         return fontParams;
     }
-    
+
     public long getPreferredSize()
     {
         return downsizeParams.getPreferredSize();
     }
-    
+
     public int[] getLowCrop()
     {
         return (int[]) getValue("lowCrop");
@@ -198,7 +181,7 @@ public class Params extends Parameters
     {
         return (int[]) getValue("upCrop");
     }
-    
+
     public int[] getDown()
     {
         return downsizeParams.getDown();

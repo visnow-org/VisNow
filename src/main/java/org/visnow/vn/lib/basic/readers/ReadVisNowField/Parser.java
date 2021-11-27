@@ -61,6 +61,7 @@ public class Parser
     private File headerFile;
     private String line;
     private boolean rangesSet = false;
+    private HeaderParser parser = null;
 
     public Parser(String fileName, boolean isURL, FileErrorFrame errorFrame) throws IOException
     {
@@ -80,7 +81,6 @@ public class Parser
             throws VNIOException
     {
         FieldIOSchema out = null;
-        HeaderParser parser = null;
         try {
             line = r.readLine().trim();
             if (line.startsWith("#VisNow regular field")) {
@@ -109,6 +109,16 @@ public class Parser
      */
     public boolean isRangesSet() {
         return rangesSet;
+    }
+
+    public float[][] getPhysicalExtents()
+    {
+        return parser.getPhysicalExtents();
+    }
+
+    public boolean isUpdatePhysicalExtents()
+    {
+        return parser.isUpdatePhysicalExtents();
     }
 
 }

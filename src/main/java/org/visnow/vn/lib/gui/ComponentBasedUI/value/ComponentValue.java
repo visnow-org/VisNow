@@ -55,8 +55,6 @@ import org.visnow.vn.lib.utils.SwingInstancer;
  */
 public class ComponentValue extends ComponentFeature
 {
-
-    protected float value = 0;
     protected float physicalValue = 0;
     protected ComponentValueUI valUI = null;
     protected FloatValueModificationListener uiValueChangedListener =
@@ -68,10 +66,6 @@ public class ComponentValue extends ComponentFeature
                  if (componentSchema == null || e.isAdjusting() && !continuousUpdate)
                     return;
                  physicalValue = e.getVal();
-                 value = (float)(componentSchema.getPreferredMinValue() +
-                         (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-                         (physicalValue - componentSchema.getPreferredPhysMinValue()) /
-                         (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
                  fireStateChanged();
               }
            };
@@ -140,7 +134,6 @@ public class ComponentValue extends ComponentFeature
     {
         if (componentSchema == null)
             return;
-        this.value = value;
         physicalValue = (float)(componentSchema.getPreferredPhysMinValue() +
             (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
             (value - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
@@ -154,10 +147,6 @@ public class ComponentValue extends ComponentFeature
         if (componentSchema == null)
             return;
         this.physicalValue = physicalValue;
-        value = (float)(componentSchema.getPreferredMinValue() +
-            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-            (physicalValue - componentSchema.getPreferredPhysMinValue()) /
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
         if (valUI != null)
             valUI.updateValue();
         fireStateChanged();
@@ -168,17 +157,13 @@ public class ComponentValue extends ComponentFeature
         if (componentSchema == null)
             return;
         this.physicalValue = physicalValue;
-        value = (float)(componentSchema.getPreferredMinValue() +
-            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-            (physicalValue - componentSchema.getPreferredPhysMinValue()) /
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
         if (continuousUpdate || valUI == null || !valUI.isAdjusting())
             fireStateChanged();
     }
 
     public float getValue()
     {
-        return value;
+        return physToVal(physicalValue);
     }
 
     public float getPhysicalValue()
@@ -205,10 +190,6 @@ public class ComponentValue extends ComponentFeature
         case ALWAYS_KEEP:
             break;
         }
-        value = (float)(componentSchema.getPreferredMinValue() +
-            (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-            (physicalValue - componentSchema.getPreferredPhysMinValue()) /
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
         fireStateChanged();
     }
 
@@ -273,7 +254,7 @@ public class ComponentValue extends ComponentFeature
         if (componentSchema == null)
             return "[componentValue][/componentValue]";
         return "[componentValue]"+componentSchema.getName()+
-                String.format(": %7.3f", value) +
+                String.format(": %7.3f", physicalValue) +
                "[/componentValue]";
     }
 

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.utilities.Annotations;
 
 import java.util.ArrayList;
@@ -58,9 +58,7 @@ public class Params extends Parameters
     protected FontParams fontParams = new FontParams();
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Boolean>("activated", ParameterType.dependent, true),
-        new ParameterEgg<Boolean>("output", ParameterType.dependent, false),
-        new ParameterEgg<ArrayList<float[]>>("coords", ParameterType.dependent, new ArrayList<>()),
-        new ParameterEgg<ArrayList<String[]>>("texts", ParameterType.dependent, new ArrayList<>()),
+        new ParameterEgg<Boolean>("output", ParameterType.dependent, false)
     };
 
     public Params()
@@ -76,80 +74,35 @@ public class Params extends Parameters
             }
         });
     }
-    
+
     public boolean isActivated()
     {
         return (Boolean)getValue("activated");
     }
-    
+
     public void setActivated(boolean activated)
     {
         setValue("activated", activated);
     }
-    
-    
+
+
     public boolean isOutput()
     {
         return (Boolean)getValue("output");
     }
-    
+
     public void output()
     {
         setValue("output", true);
         fireStateChanged();
     }
-    
-    
+
+
     public void clearOutput()
     {
         setValue("output", false);
     }
 
-    public ArrayList<String[]> getTexts()
-    {
-        return (ArrayList<String[]>) getValue("texts");
-    }
-
-    public void setTexts(ArrayList<String[]> texts)
-    {
-        setValue("texts", texts);
-        fireStateChanged();
-    }
-    
-    public ArrayList<float[]> getCoords()
-    {
-        return (ArrayList<float[]>) getValue("coords");
-    }
-
-    public void setCoords(ArrayList<float[]> coords)
-    {
-        setValue("coords", coords);
-        fireStateChanged();
-    }
-    
-    public void add(float[] crds, String[] txts)
-    {
-        getCoords().add(crds);
-        getTexts().add(txts);
-        fireStateChanged();
-    }
-    
-    public void remove(int i)
-    {
-        if (i >= 0 && i < getCoords().size()) {
-            getCoords().remove(i);
-            getTexts().remove(i);
-            fireStateChanged();
-        }
-    }
-    
-    public void clear()
-    {
-        getCoords().clear();
-        getTexts().clear();
-        fireStateChanged();
-    }
-            
     @Override
     public void fireStateChanged()
     {

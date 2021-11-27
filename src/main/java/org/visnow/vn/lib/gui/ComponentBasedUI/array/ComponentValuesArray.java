@@ -42,7 +42,6 @@
 package org.visnow.vn.lib.gui.ComponentBasedUI.array;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -60,34 +59,14 @@ public class ComponentValuesArray extends ComponentFeature
     public static final int KEEP_IF_INSIDE = 1;
     public static final int ALWAYS_KEEP = 2;
 
-    protected float[] values = {0};
     protected float[] physicalValues = {0};
     protected int preferredCount = 1;
+    protected boolean startSingle = true;
     protected ComponentValuesArrayUI valUI = null;
-
-    protected ChangeListener uiChangeListener =
-        new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                if (componentSchema == null || valUI == null || valUI.isAdjusting() && !continuousUpdate)
-                    return;
-                values = valUI.getValues();
-                physicalValues = new float[values.length];
-                double delta = (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) /
-                               (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue());
-                for (int i = 0; i < values.length; i++)
-                    physicalValues[i] = (float)(componentSchema.getPreferredPhysMinValue() +
-                                         delta  * (values[i] - componentSchema.getPreferredMinValue()));
-                fireStateChanged();
-            }
-        };
-
 
     public ComponentValuesArray()
     {
-       super();
+        super();
     }
 
     public ComponentValuesArray(boolean pseudoComponentsAllowed, String[] preferedItemNames,
@@ -125,23 +104,31 @@ public class ComponentValuesArray extends ComponentFeature
     {
         this.preferredCount = preferredCount;
         if (valUI != null)
-            valUI.setStartSingle(preferredCount <= 1);
+            valUI.setPreferredCount(preferredCount);
         return this;
     }
 
-    public void setValues(float[] values)
+    public boolean isStartSingle()
     {
-        fireOnUpdate = false;
-        this.values = values;
-        physicalValues = new float[values.length];
-        for (int i = 0; i < values.length; i++)
-            physicalValues[i] = (float)(componentSchema.getPreferredPhysMinValue() +
-                (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
-                (values[i] - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
+        return startSingle;
+    }
+
+    public void setStartSingle(boolean startSingle)
+    {
+        this.startSingle = startSingle;
+    }
+
+    public ComponentValuesArray startSingle(boolean startSingle)
+    {
+        this.startSingle = startSingle;
         if (valUI != null)
-            valUI.updateValue();
-        fireOnUpdate = true;
-        fireStateChanged();
+            valUI.setStartSingle(startSingle);
+        return this;
+    }
+
+    public float[] getPhysicalValues()
+    {
+        return physicalValues;
     }
 
     public void setPhysicalValues(float[] physicalValues)
@@ -149,39 +136,30 @@ public class ComponentValuesArray extends ComponentFeature
         if (componentSchema == null)
             return;
         this.physicalValues = physicalValues;
-        values = new float[physicalValues.length];
-        for (int i = 0; i < values.length; i++)
-            values[i] = (float)(componentSchema.getPreferredMinValue() +
-                (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()) *
-                (physicalValues[i] - componentSchema.getPreferredPhysMinValue()) /
-                (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()));
         if (valUI != null)
             valUI.updateValue();
         fireStateChanged();
     }
 
-    void setValuesFromUI(float[] values)
+    void setPhysicalValuesFromUI(float[] values)
     {
         if (componentSchema == null)
             return;
-        this.values = values;
-        values = new float[physicalValues.length];
-        physicalValues = new float[values.length];
-        for (int i = 0; i < values.length; i++)
-            physicalValues[i] = (float)(componentSchema.getPreferredPhysMinValue() +
-                (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
-                (values[i] - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
+        physicalValues = values;
         fireStateChanged();
     }
 
     public float[] getValues()
     {
+        if (componentSchema == null || physicalValues == null)
+            return null;
+        double coeff = (componentSchema.getMaxValue() -     componentSchema.getMinValue()) /
+                       (componentSchema.getPhysMaxValue() - componentSchema.getPhysMinValue());
+        double add   =  componentSchema.getMinValue() - coeff * componentSchema.getPhysMinValue();
+        float[] values = new float[physicalValues.length];
+        for (int i = 0; i < values.length; i++)
+            values[i] = (float)(coeff * physicalValues[i] + add);
         return values;
-    }
-
-    public float[] getPhysicalValues()
-    {
-        return physicalValues;
     }
 
     @Override
@@ -212,21 +190,26 @@ public class ComponentValuesArray extends ComponentFeature
     @Override
     protected void localUpdateUI()
     {
-       if (ui != null && ui instanceof ComponentValuesArrayUI)
-       {
-          valUI = (ComponentValuesArrayUI)ui;
-          valUI.setListener(uiChangeListener);
-          valUI.setStartSingle(preferredCount <= 1);
-       }
+        if (ui != null && ui instanceof ComponentValuesArrayUI) {
+            valUI = (ComponentValuesArrayUI) ui;
+            valUI.setStartSingle(startSingle);
+            valUI.setPreferredCount(preferredCount);
+            valUI.setListener(
+                    (ChangeEvent e) -> {
+                        if (componentSchema == null || valUI == null || valUI.isAdjusting() && !continuousUpdate)
+                            return;
+                        physicalValues = valUI.getValues();
+                        fireStateChanged();
+                    });
+            valUI.setStartSingle(startSingle);
+        }
     }
 
     @Override
     public void setComponentSchema(String componentName)
     {
-        if (fireOnUpdate) {
-            super.setComponentSchema(componentName);
-            updateComponentValuesArray();
-        }
+        super.setComponentSchema(componentName);
+        updateComponentValuesArray();
     }
 
     public void updateComponentValuesArray()
@@ -258,9 +241,9 @@ public class ComponentValuesArray extends ComponentFeature
         if (componentSchema != null)
         {
             if (preferredCount == 1)
-                values = new float[]{(float)(componentSchema.getPreferredPhysMaxValue() + componentSchema.getPreferredPhysMinValue()) / 2};
+                physicalValues = new float[]{(float)(componentSchema.getPreferredPhysMaxValue() + componentSchema.getPreferredPhysMinValue()) / 2};
             else
-                values = Range.createLinearRange(preferredCount, (float)componentSchema.getPreferredPhysMinValue(), (float)componentSchema.getPreferredPhysMaxValue());
+                physicalValues = Range.createLinearRange(preferredCount, (float)componentSchema.getPreferredPhysMinValue(), (float)componentSchema.getPreferredPhysMaxValue());
             if (valUI != null)
             {
                 valUI.setMinMax(componentPhysMin, componentPhysMax);
@@ -275,8 +258,8 @@ public class ComponentValuesArray extends ComponentFeature
         if (componentSchema == null)
             return "[componentArray][/componentArray]";
         StringBuilder strB = new StringBuilder("[componentArray] "+componentSchema.getName() + ":");
-        for (int i = 0; i < values.length; i++)
-            strB.append(String.format(" %7.3f", values[i]));
+        for (int i = 0; i < physicalValues.length; i++)
+            strB.append(String.format(" %7.3f", physicalValues[i]));
         return strB.toString() +
                " [/componentArray]";
     }
@@ -293,7 +276,7 @@ public class ComponentValuesArray extends ComponentFeature
         float[] vals = new float[c.length - 1];
         for (int i = 0; i < vals.length; i++)
             vals[i] = Float.parseFloat(c[i + 1]);
-        setValues(vals);
+        setPhysicalValues(vals);
     }
 
 }

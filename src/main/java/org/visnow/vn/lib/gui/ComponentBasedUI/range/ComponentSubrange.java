@@ -56,8 +56,6 @@ import org.visnow.vn.lib.utils.SwingInstancer;
  */
 public class ComponentSubrange extends ComponentFeature implements Cloneable
 {
-
-    private float low = 0, up = 255;
     private float physLow = 0, physUp = 1;
     private double physRange = 1;
     private double compRange = 1;
@@ -77,11 +75,7 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
                    if (componentSchema == null || e.isAdjusting() && !continuousUpdate)
                        return;
                    physLow = (float) e.getValX();
-                   physUp = (float) e.getValY();
-                   low = (float) (componentSchema.getPreferredMinValue()
-                                + compRange * (physLow - componentSchema.getPreferredPhysMinValue()) / physRange);
-                   up = (float) (componentSchema.getPreferredMinValue()
-                                + compRange * (physUp - componentSchema.getPreferredPhysMinValue()) / physRange);
+                   physUp =  (float) e.getValY();
                    fireStateChanged();
                }
            };
@@ -141,8 +135,6 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
         ComponentSubrange cloned = new ComponentSubrange(numericsOnly, scalarsOnly, vectorsOnly,
                                                          addNull, prefereNull, continuousUpdate);
         cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
-        cloned.low = low;
-        cloned.up = up;
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);
         cloned.physLow = physLow;
@@ -183,10 +175,8 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     {
         if (componentSchema == null)
             return;
-        this.low = low;
-        this.up = up;
         physLow = (float) componentSchema.dataRawToPhys(low);
-        physUp = (float) componentSchema.dataRawToPhys(up);
+        physUp =  (float) componentSchema.dataRawToPhys(up);
 
         if (rangeUI != null)
             SwingInstancer.swingRunLater(new Runnable() {
@@ -204,8 +194,6 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
             return;
         this.physLow = physLow;
         this.physUp = physUp;
-        low = (float) componentSchema.dataPhysToRaw(physLow);
-        up = (float) componentSchema.dataPhysToRaw(physUp);
 
         if (rangeUI != null)
             SwingInstancer.swingRunLater(new Runnable() {
@@ -219,12 +207,12 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
 
     public float getLow()
     {
-        return low;
+        return physToVal(physLow);
     }
 
     public float getUp()
     {
-        return up;
+        return physToVal(physUp);
     }
 
     public float getPhysicalLow()
@@ -289,13 +277,13 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
 //                    setPhysicalLowUp(Math.max(physLow, componentPhysMin), Math.min(physUp, componentPhysMax));
             }
         } else {
-            low = 0;
-            up = 1;
+            physLow = 0;
+            physUp = 1;
         }
-        if (low >= up) {
-            float m = .5f * (low + up);
-            low = m - 1;
-            up = m + 1;
+        if (physLow >= physUp) {
+            float m = .5f * (physLow + physUp);
+            physLow = m - 1;
+            physUp = m + 1;
         }
         if (fire && active)
             fireStateChanged();
@@ -305,7 +293,8 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     public void reset()
     {
         if (componentSchema != null) {
-            setPhysicalLowUp(componentPhysMin, componentPhysMax);
+            physLow = (float)componentSchema.getPhysMinValue();
+            physUp  = (float)componentSchema.getPhysMaxValue();
             if (rangeUI != null) {
                 SwingInstancer.swingRunLater(new Runnable() {
                     @Override
