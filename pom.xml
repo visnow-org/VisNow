@@ -92,8 +92,58 @@
                 <targetPath>${project.build.directory}/libs/native</targetPath>
                 <filtering>false</filtering>
             </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <targetPath>${project.build.directory}</targetPath>
+                <filtering>true</filtering>
+                <includes>
+                    <include>**/README.TXT</include>
+                </includes>                
+            </resource>        
+            <resource>
+                <directory>src/main/resources/license</directory>
+                <targetPath>${project.build.directory}</targetPath>
+                <filtering>true</filtering>
+                <includes>
+                    <include>**/LICENSE</include>
+                    <include>**/LICENSE-Java3D</include>
+                    <include>**/COPYING</include>
+                </includes>                
+            </resource>  
+            <resource>
+              <directory>src/main/resources</directory>
+              <filtering>true</filtering>
+              <includes>
+                <include>**/build.txt</include>
+              </includes>
+            </resource>
+            <resource>
+              <directory>src/main/resources</directory>
+              <filtering>false</filtering>
+              <excludes>
+                <exclude>**/build.txt</exclude>
+              </excludes>
+            </resource>                  
         </resources>
         <plugins>
+            <plugin>
+                <groupId>com.github.ekryd.echo-maven-plugin</groupId>
+                <artifactId>echo-maven-plugin</artifactId>
+                <version>1.2.0</version>
+                <inherited>false</inherited>
+                <executions>
+                  <execution>
+                    <id>timestamp</id>
+                    <goals>
+                      <goal>echo</goal>
+                    </goals>
+                    <configuration>
+                        <message>${maven.build.timestamp}</message> 
+                        <toFile>target/build.txt</toFile>  
+                    </configuration>
+                  </execution>
+                </executions>
+            </plugin>                       
             <!--
              <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
