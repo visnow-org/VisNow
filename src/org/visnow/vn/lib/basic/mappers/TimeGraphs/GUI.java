@@ -67,11 +67,6 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        componentDisplayController.addChangeListener((ChangeEvent e) ->
-            {
-                if (parameters != null)
-                    parameters.set(DISPLAYED_DATA, componentDisplayController.getDisplayedData());
-            });
     }
 
     /**
@@ -109,7 +104,7 @@ public class GUI extends javax.swing.JPanel
         vertButton = new javax.swing.JRadioButton();
         horizButton = new javax.swing.JRadioButton();
         displayGUI = new org.visnow.vn.geometries.textUtils.Text2DGUI();
-        componentDisplayController = new org.visnow.vn.lib.utils.graphing.ComponentDisplayController();
+        dataPlotsController1 = new org.visnow.vn.lib.utils.graphs2D.DataPlotsController();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Plot component and scale", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 1, 14))); // NOI18N
         setLayout(new java.awt.GridBagLayout());
@@ -357,12 +352,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(displayGUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        add(componentDisplayController, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(dataPlotsController1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void scaleSliderUserAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_scaleSliderUserAction
@@ -436,17 +427,13 @@ public class GUI extends javax.swing.JPanel
         this.valGeomRatio = valGeomRatio;
     }
 
-    void updateComponentSelector(FieldSchema inFieldSchema)
-    {
-        componentDisplayController.setInFieldSchema(inFieldSchema);
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private org.visnow.vn.gui.widgets.ColorEditor boxColorEditor;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.ButtonGroup buttonGroup2;
     private javax.swing.ButtonGroup buttonGroup3;
-    private org.visnow.vn.lib.utils.graphing.ComponentDisplayController componentDisplayController;
+    private org.visnow.vn.lib.utils.graphs2D.DataPlotsController dataPlotsController1;
     private org.visnow.vn.geometries.textUtils.Text2DGUI displayGUI;
     private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.JCheckBox drawValsBox;

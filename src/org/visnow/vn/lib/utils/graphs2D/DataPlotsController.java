@@ -91,6 +91,8 @@ public class DataPlotsController extends javax.swing.JPanel {
         @Override
         public Class getColumnClass(int c)
         {
+            if (c == 0)
+                return IconString.class;
             return String.class;
         }
 
@@ -103,7 +105,6 @@ public class DataPlotsController extends javax.swing.JPanel {
         public void setSelectedRow(int selectedRow) {
             this.selectedRow = selectedRow;
         }
-
     }
 
     class ComponentRenderer extends DefaultTableCellRenderer
@@ -128,7 +129,6 @@ public class DataPlotsController extends javax.swing.JPanel {
 
     class IconString
     {
-
         ImageIcon icon;
         String string;
 
@@ -155,39 +155,13 @@ public class DataPlotsController extends javax.swing.JPanel {
         }
     }
 
-    protected final IconString[] elements = {
+    protected final IconString[] LINE_STYLE_LABELS = {
         new IconString(new ImageIcon(IconsContainer.getCnt()), "continuous"),
         new IconString(new ImageIcon(IconsContainer.getDashed()), "dashed"),
         new IconString(new ImageIcon(IconsContainer.getDotted()), "dotted"),
         new IconString(new ImageIcon(IconsContainer.getDashDotted()), "dashdotted"),
         new IconString(new ImageIcon(IconsContainer.getDotDashDot()), "dot-dash-dot"),
         new IconString(new ImageIcon(IconsContainer.getDashDashDot()), "dash-dash-dot")};
-
-    class ComplexCellRenderer implements ListCellRenderer
-    {
-
-        protected DefaultListCellRenderer defaultRenderer = new DefaultListCellRenderer();
-
-        @Override
-        public Component getListCellRendererComponent(JList list, Object value, int index,
-                                                      boolean isSelected, boolean cellHasFocus)
-        {
-            Icon theIcon = null;
-            String theText = null;
-
-            JLabel renderer = (JLabel) defaultRenderer.getListCellRendererComponent(list, value, index,
-                                                                                    isSelected, cellHasFocus);
-            if (value instanceof IconString) {
-                theIcon = ((IconString) value).getIcon();
-                theText = ((IconString) value).getString();
-            } else
-                theText = "";
-            if (theIcon != null)
-                renderer.setIcon(theIcon);
-            renderer.setText(theText);
-            return renderer;
-        }
-    }
 
     class ComboBoxRenderer extends JLabel implements ListCellRenderer {
         public ComboBoxRenderer() {
@@ -254,7 +228,10 @@ public class DataPlotsController extends javax.swing.JPanel {
                 if (evt.getButton() != MouseEvent.BUTTON1) {
                     currentPlot = plots.get(componentTable.rowAtPoint(evt.getPoint()));
                     currentMode = currentPlot.getDisplayMode();
-                    modeUI = new PlotModeUI(currentMode);
+                    if (modeUI == null)
+                        modeUI = new PlotModeUI(currentMode);
+                    else
+                        modeUI.setMode(currentMode);
                     modeUI.setLocation(evt.getXOnScreen(), evt.getYOnScreen());
                     modeUI.setVisible(true);
                 }
@@ -317,7 +294,7 @@ public class DataPlotsController extends javax.swing.JPanel {
         gridBagConstraints.insets = new java.awt.Insets(9, 0, 9, 0);
         drawModeEditorPanel.getContentPane().add(widthSlder, gridBagConstraints);
 
-        strokeCombo.setModel(new DefaultComboBoxModel(elements)
+        strokeCombo.setModel(new DefaultComboBoxModel(LINE_STYLE_LABELS)
         );
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -351,7 +328,7 @@ public class DataPlotsController extends javax.swing.JPanel {
         gridBagConstraints.insets = new java.awt.Insets(0, 9, 0, 9);
         drawModeEditorPanel.getContentPane().add(jLabel11, gridBagConstraints);
 
-        jPanel1.setLayout(new java.awt.GridLayout());
+        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
         okButton.setText("OK");
         okButton.addActionListener(new java.awt.event.ActionListener()

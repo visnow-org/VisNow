@@ -50,6 +50,7 @@ import java.awt.Graphics2D;
 public class SingleDataPlot
 {
     private final SinglePlotParams params;
+    private SinglePlotParams globalParams;
     private final float[] args;
     private final float[] vals;
     private final int[][] segments;
@@ -76,6 +77,16 @@ public class SingleDataPlot
         return params;
     }
 
+    public SinglePlotParams getGlobalParams()
+    {
+        return globalParams;
+    }
+
+    public void setGlobalParams(SinglePlotParams globalParams)
+    {
+        this.globalParams = globalParams;
+    }
+
     /**
      * draws the data in a the area defined by parameters
      * @param gr Java Graphics2D the data will be drawn in
@@ -88,25 +99,28 @@ public class SingleDataPlot
     public void draw2D(Graphics2D gr, int x, int y, int w, int h, boolean vertical)
     {
         if (params.isActive()) {
+//System.out.printf("%30s %7.2f %7.2f  %7.2f %7.2f     %7.2f %7.2f  %7.2f %7.2f%n", params.name,
+//                 globalParams.argsMin, globalParams.argsMax, globalParams.valsMin, globalParams.valsMax,
+//                 params.argsMin, params.argsMax, params.valsMin, params.valsMax);
             gr.setStroke(params.mode.getStroke());
             gr.setColor(params.mode.getColor());
             int n = vals.length;
             int[] pX = new int[n];
             int[] pY = new int[n];
             if (vertical) {
-                float dx = w / (params.valsMax - params.valsMin);
-                float dy = h / (params.argsMax - params.argsMin);
+                float dx = w / (globalParams.valsMax - globalParams.valsMin);
+                float dy = h / (globalParams.argsMax - globalParams.argsMin);
                 for (int i = 0; i < n; i++) {
-                    pX[i] = (int)(x + dx * (vals[i] - params.valsMin));
-                    pY[i] = (int)(y - dy * (args[i] - params.argsMin));
+                    pX[i] = (int)(x + dx * (vals[i] - globalParams.valsMin));
+                    pY[i] = (int)(y - dy * (args[i] - globalParams.argsMin));
                 }
             }
             else {
-                float dx = w / (params.argsMax - params.argsMin);
-                float dy = h / (params.valsMax - params.valsMin);
+                float dx = w / (globalParams.argsMax - globalParams.argsMin);
+                float dy = h / (globalParams.valsMax - globalParams.valsMin);
                 for (int i = 0; i < n; i++) {
-                    pX[i] = (int)(x + dx * (args[i] - params.argsMin));
-                    pY[i] = (int)(y - dy * (vals[i] - params.valsMin));
+                    pX[i] = (int)(x + dx * (args[i] - globalParams.argsMin));
+                    pY[i] = (int)(y - dy * (vals[i] - globalParams.valsMin));
                 }
             }
             switch (params.getStyle()) {

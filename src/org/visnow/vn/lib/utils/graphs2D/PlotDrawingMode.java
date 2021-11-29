@@ -72,7 +72,7 @@ public class PlotDrawingMode
     public PlotDrawingMode(Color color, int strokeIndex, float width)
     {
         this.color = color;
-        this.strokeIndex = strokeIndex;
+        this.strokeIndex = strokeIndex % STROKES.length;
         this.width = width;
     }
 
@@ -85,7 +85,7 @@ public class PlotDrawingMode
     public void setDisplayParams(Color color, int strokeIndex, float width)
     {
         this.color = color;
-        this.strokeIndex = strokeIndex;
+        this.strokeIndex = strokeIndex % STROKES.length;
         this.width = width;
     }
 
@@ -101,9 +101,9 @@ public class PlotDrawingMode
 
     public Stroke getStroke()
     {
-        return strokeIndex > 0 ? new BasicStroke(width, CAP_ROUND, JOIN_ROUND, 0,
-                                                 STROKES[strokeIndex % STROKES.length], 0) :
-                                 new BasicStroke(width);
+        return strokeIndex >= 0 ? new BasicStroke(width, CAP_ROUND, JOIN_ROUND, 0,
+                                                  STROKES[strokeIndex], 0) :
+                                  new BasicStroke(width);
     }
 
     public float getWidth()

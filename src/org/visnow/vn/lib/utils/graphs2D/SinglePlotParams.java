@@ -13,15 +13,17 @@ public class SinglePlotParams
     public enum Style {CONTINUOUS, CLOUD, POLYLINES, SEGMENTS};
 
 
+    protected final String argName;
+    protected final String argUnit;
+    protected final String name;
+    protected final String unit;
     protected final float argsMin;
     protected final float argsMax;
     protected final float valsMin;
     protected final float valsMax;
     protected final Style style;
-    protected final String unit;
     protected PlotDrawingMode mode;
     protected boolean active = true;
-    protected final String name;
 
      /**
       *
@@ -34,8 +36,12 @@ public class SinglePlotParams
      * @param valsMax  preferred value maximum for graph scaling
      * @param style    how to draw data : as one continuous line, as point cloud, as series of polylines or a series of segments
       */
-    public SinglePlotParams(String name, String unit, float argsMin, float argsMax, float valsMin, float valsMax, Style style)
+    public SinglePlotParams(String argName, String argUnit, String name, String unit,
+                            float argsMin, float argsMax, float valsMin, float valsMax,
+                            Style style)
     {
+        this.argName = argName;
+        this.argUnit = argUnit;
         this.name = name;
         this.unit = unit;
         this.argsMin = argsMin;
@@ -48,27 +54,23 @@ public class SinglePlotParams
      /**
       *
      * creates new SinglePlotParams object generalizing a sequence of SinglePlotParams
-     * @param name     data name
-     * @param unit     data physical unit name
-     * @param argsMin  preferred argument minimum for graph scaling
-     * @param argsMax  preferred argument maximum for graph scaling
-     * @param valsMin  preferred value minimum for graph scaling
-     * @param valsMax  preferred value maximum for graph scaling
-     * @param style    how to draw data : as one continuous line, as point cloud, as series of polylines or a series of segments
+     * @param params   sequence of plots to fit in one frame
       */
     public SinglePlotParams(ArrayList<SinglePlotParams> params)
     {
+        argName = "arg";
+        argUnit = "";
         name = "graph";
         unit = "";
         float amin = Float.MAX_VALUE;
-        float amax = Float.MAX_VALUE;
-        float vmin = -Float.MAX_VALUE;
+        float amax = -Float.MAX_VALUE;
+        float vmin = Float.MAX_VALUE;
         float vmax = -Float.MAX_VALUE;
         for (SinglePlotParams param : params) {
             if (amin > param.argsMin) amin = param.argsMin;
             if (amax < param.argsMax) amax = param.argsMax;
             if (vmin > param.valsMin) vmin = param.valsMin;
-            if (vmax > param.valsMax) vmax = param.valsMax;
+            if (vmax < param.valsMax) vmax = param.valsMax;
         }
         this.argsMin = amin;
         this.argsMax = amax;

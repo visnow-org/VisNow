@@ -133,7 +133,7 @@ public class TimeGraphsObject extends DataMappedGeometryObject
                                                0, false);
         for (int i = 0; i < sorted.length; i++) {
             float[] icrds = windowCrds[sorted[i]];
-            graphs.get(sorted[i]).draw2D(gr, (int)icrds[0], (int)icrds[1], width, height);
+//            graphs.get(sorted[i]).draw2D(gr, (int)icrds[0], (int)icrds[1], width, height);
         }
 
     }

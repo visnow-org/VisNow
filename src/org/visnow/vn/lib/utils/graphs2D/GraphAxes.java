@@ -47,7 +47,6 @@ import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.geom.GeneralPath;
-import java.util.ArrayList;
 import org.visnow.vn.lib.utils.Range;
 
 /**
@@ -56,121 +55,90 @@ import org.visnow.vn.lib.utils.Range;
  */
 public class GraphAxes
 {
-    private Graphics2D gr;
-    private ArrayList<SingleDataPlot> plots = new ArrayList<>();
-    private SinglePlotParams params;
-    private int width = 100, height = 100;
-    private String argName = "", argUnit = "";
-    private boolean drawArgLegend;
+    public static final int ARG_AXIS   = 1;
+    public static final int ARG_TICKS  = 1 << 1;
+    public static final int ARG_NAME   = 1 << 2;
+    public static final int ARG_LABELS = 1 << 3;
+    public static final int VAL_AXIS   = 1 << 4;
+    public static final int VAL_TICKS  = 1 << 5;
+    public static final int VAL_NAME   = 1 << 6;
+    public static final int VAL_LABELS = 1 << 7;
 
-    private float graphHMin, graphHMax;
-    private float graphVMin, graphVMax;
-    private Color foregroundColor = Color.LIGHT_GRAY;
-
-    private boolean vertical;
-    private int fontHeight;
-    private float lineWidth;
-
-    private int graphWidth, graphHeight, lastw = -1, lasth = -1;
-    private int graphAreaX,     graphAreaY;
-    private Range hLegendRange, vLegendRange;
-    private float dh, dv;
-
-    private String vFormat, hFormat;
-
-    public void setPlots(ArrayList<SingleDataPlot> plots)
+    public static void draw2D(Graphics2D gr, SinglePlotParams params, int axesContent, int origX, int origY, int w, int h,  int fontHeight, boolean vertical)
     {
-        this.plots.clear();
-        ArrayList<SinglePlotParams> plotParams = new  ArrayList<>();
-        for (SingleDataPlot plot : plots) {
-            this.plots.add(plot);
-            plotParams.add(plot.getParams());
-        }
-        params = new SinglePlotParams(plotParams);
-    }
-
-    public void drawAxes(Graphics2D gr, int origX, int origY, int w, int h, boolean vertical)
-    {
-        hLegendRange = vertical ?
-                       new Range(new float[] {params.getValsMin(), params.getValsMax()}, width, true) :
-                       new Range(new float[] {params.getArgsMin(), params.getArgsMax()}, width, true);
-        vLegendRange = vertical ?
-                       new Range(new float[] {params.getArgsMin(), params.getArgsMax()}, width, true) :
-                       new Range(new float[] {params.getValsMin(), params.getValsMax()}, width, true);
+        Range hLegendRange = vertical ?
+                       new Range(new float[] {params.getValsMin(), params.getValsMax()}, w, true) :
+                       new Range(new float[] {params.getArgsMin(), params.getArgsMax()}, w, true);
+        Range vLegendRange = vertical ?
+                       new Range(new float[] {params.getArgsMin(), params.getArgsMax()}, h, true) :
+                       new Range(new float[] {params.getValsMin(), params.getValsMax()}, h, true);
         GeneralPath axes = new GeneralPath();
 
-        gr.setStroke(new BasicStroke(lineWidth));
-        gr.setColor(foregroundColor);
-        axes.moveTo(origX, origY - graphHeight);
+//        gr.setStroke(new BasicStroke(1));
+//        gr.setColor(Color.BLACK);
+        gr.setStroke(new BasicStroke(params.getDisplayMode().getWidth()));
+        gr.setColor(params.getDisplayMode().getColor());
+        axes.moveTo(origX, origY - h);
         axes.lineTo(origX, origY);
-        axes.lineTo(origX + graphWidth, origY);
+        axes.lineTo(origX + w, origY);
         gr.draw(axes);
-        if (drawArgLegend) {
+        if ((axesContent & ARG_NAME) != 0) {
             if (vertical)
-                gr.drawString(argUnit.isEmpty() ? argName : argName + "[" + argUnit + "]",
-                              origX - 5, origY - graphHeight - 5);
+                gr.drawString(params.argUnit.isEmpty() ? params.argName : params.argName + "[" + params.argUnit + "]",
+                              origX - 5, origY - h - 5);
             else {
                 FontMetrics fm = gr.getFontMetrics();
-               int argWidth = fm.stringWidth(argName);
-                gr.drawString(argUnit.isEmpty() ? argName : argName + "[" + argUnit + "]",
-                              origX + graphWidth - argWidth,  origY + 2 * fontHeight + 5);
+                int argWidth = fm.stringWidth(params.argName);
+                gr.drawString(params.argUnit.isEmpty() ? params.argName : params.argName + "[" + params.argUnit + "]",
+                              origX + w - argWidth,  origY + 2 * fontHeight + 5);
             }
         }
         GeneralPath ticklines = new GeneralPath();
         gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
                                      BasicStroke.JOIN_ROUND, 1.0f, new float[]{1, 3}, 0));
-        for (float horizontalTick =  hLegendRange.getRange()[0];
-                   horizontalTick <= hLegendRange.getRange()[1];
-                   horizontalTick += hLegendRange.getStep())
-            if (horizontalTick >= graphHMin  && horizontalTick <= graphHMax) {
-                float xs = origX + (horizontalTick - graphHMin) * dh;
-                ticklines.moveTo(xs, origY);
-                ticklines.lineTo(xs, origY - graphHeight);
-                gr.drawString(String.format(hFormat, horizontalTick), xs - 5, origY + 3 + fontHeight);
+        float graphMin = 0, dv = 1;
+        boolean draw = false;
+        if (vertical && (axesContent & VAL_TICKS) != 0) {
+            graphMin = params.getValsMin();
+            dv = w / (params.getValsMax() - graphMin);
+            draw = true;
+        }
+        if (!vertical && (axesContent & ARG_TICKS) != 0) {
+            graphMin = params.getArgsMin();
+            dv = w / (params.getArgsMax() - graphMin);
+            draw = true;
+        }
+        if (draw)
+            for (float horizontalTick =  hLegendRange.getRange()[0];
+                       horizontalTick <= hLegendRange.getRange()[1];
+                       horizontalTick += hLegendRange.getStep()) {
+                    float xs = origX + (horizontalTick - graphMin) * dv;
+                    ticklines.moveTo(xs, origY);
+                    ticklines.lineTo(xs, origY - h);
+//                    gr.drawString(String.format(hFormat, horizontalTick), xs - 5, origY + 3 + fontHeight);
             }
-
-        for (float verticalTick =  vLegendRange.getRange()[0];
-                   verticalTick <= vLegendRange.getRange()[1];
-                   verticalTick += vLegendRange.getStep())
-            if (verticalTick >= graphVMin  && verticalTick <= graphVMax) {
-                float ys = origY - (verticalTick - graphVMin) * dv;
-                ticklines.moveTo(origX, ys);
-                ticklines.lineTo(origX + graphWidth, ys);
-                gr.drawString(String.format(vFormat, verticalTick), graphAreaX + 5, ys);
-            }
+        draw = false;
+        if (!vertical && (axesContent & VAL_TICKS) != 0) {
+            graphMin = params.getValsMin();
+            dv = w / (params.getValsMax() - graphMin);
+            draw = true;
+        }
+        if (vertical && (axesContent & ARG_TICKS) != 0) {
+            graphMin = params.getArgsMin();
+            dv = w / (params.getArgsMax() - graphMin);
+            draw = true;
+        }
+        if (draw)
+            for (float verticalTick =  vLegendRange.getRange()[0];
+                       verticalTick <= vLegendRange.getRange()[1];
+                       verticalTick += vLegendRange.getStep()) {
+    //            if (verticalTick >= graphVMin  && verticalTick <= graphVMax) {
+                    float ys = origY - (verticalTick - graphMin) * dv;
+                    ticklines.moveTo(origX, ys);
+                    ticklines.lineTo(origX + w, ys);
+//                    gr.drawString(String.format(vFormat, verticalTick), origX + 5, ys);
+                }
         gr.draw(ticklines);
-    }
-
-    public void addPlot(SingleDataPlot plot)
-    {
-
-    }
-//
-//    private int[] toScr(float x, float y)
-//    {
-//        return new int[] {(int)(origX + (x - graphHMin) * dh), (int)(origY - (y - graphVMin) * dv)};
-//    }
-//
-//    private float[] toScrFloat(float x, float y)
-//    {
-//        if (vertical)
-//            return new float[]{origX + (x - graphHMin) * dh, origY - (y - graphVMin) * dv};
-//        else
-//            return new float[]{origX + (y - graphHMin) * dh, origY - (x - graphVMin) * dv};
-//    }
-//
-//    private float[] fromScr(int ix, int iy)
-//    {
-//        return new float[]{(ix - origX) / dh + graphHMin, (origY - iy) / dv + graphVMin};
-//    }
-//
-
-
-    public void draw2D(Graphics2D vGraphics, int x, int y, int w, int h)
-    {
-//        drawAxes();
-        for (SingleDataPlot plot : plots)
-            plot.draw2D(vGraphics, x, y, w, h, vertical);
     }
 
 }

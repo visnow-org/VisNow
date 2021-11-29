@@ -66,7 +66,7 @@ import org.visnow.vn.gui.widgets.ColorEditor;
  */
 public class PlotModeUI extends javax.swing.JFrame
 {
-    final PlotDrawingMode mode;
+    private PlotDrawingMode mode;
 
 
     class IconString
@@ -115,10 +115,14 @@ public class PlotModeUI extends javax.swing.JFrame
         Dimension dim = new Dimension(280, 150);
         setSize(dim);
         setPreferredSize(dim);
+        setMode(mode);
+    }
+
+    public void setMode(PlotDrawingMode mode)
+    {
         this.mode = mode;
         colorEditor.setColor(mode.getColor());
         strokeCombo.setSelectedIndex(mode.getStrokeIndex());
-        Object popup = strokeCombo.getUI().getAccessibleChild(strokeCombo, 0);
     }
 
     private void updateMode()
@@ -149,7 +153,7 @@ public class PlotModeUI extends javax.swing.JFrame
         applyButton = new JButton();
         cancelButton = new JButton();
 
-        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         getContentPane().setLayout(new GridBagLayout());
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -197,7 +201,7 @@ public class PlotModeUI extends javax.swing.JFrame
         gridBagConstraints.insets = new Insets(0, 9, 0, 9);
         getContentPane().add(jLabel11, gridBagConstraints);
 
-        jPanel1.setLayout(new GridLayout());
+        jPanel1.setLayout(new GridLayout(1, 0));
 
         okButton.setText("OK");
         okButton.addActionListener(new ActionListener()

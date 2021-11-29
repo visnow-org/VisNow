@@ -38,7 +38,7 @@
         <Component class="javax.swing.JComboBox" name="strokeCombo">
           <Properties>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
-              <Connection code="new DefaultComboBoxModel(elements)&#xa;" type="code"/>
+              <Connection code="new DefaultComboBoxModel(LINE_STYLE_LABELS)&#xa;" type="code"/>
             </Property>
           </Properties>
           <AuxValues>

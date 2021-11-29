@@ -48,10 +48,16 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.util.ArrayList;
 import java.util.Arrays;
 import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
+import org.visnow.vn.lib.utils.graphs2D.DataPlotsController;
+import org.visnow.vn.lib.utils.graphs2D.GraphDecorationPanel;
+import org.visnow.vn.lib.utils.graphs2D.Plot;
 import org.visnow.vn.lib.utils.graphs2D.SinglePlotParams;
 import static org.visnow.vn.lib.utils.graphs2D.SinglePlotParams.Style.*;
 import org.visnow.vn.lib.utils.graphs2D.PlotDrawingMode;
@@ -72,13 +78,12 @@ public class TestGraph2D extends javax.swing.JFrame
 	protected void paintComponent(Graphics g) {
 		super.paintComponent(g);
 		Graphics2D g2d = (Graphics2D) g;
-                for (SingleDataPlot plot : plots)
-                    plot.draw2D(g2d, 10, this.getHeight() - 10, this.getWidth() - 40, this.getHeight() - 40, false);
+                fullPlot.draw2D(g2d, 20, getHeight() - 20, getWidth() - 100, getHeight() - 100, false);
 	}
     }
 
-    private ArrayList<SingleDataPlot>     plots =         new ArrayList<>();
-    private ArrayList<SinglePlotParams> abstractPlots = new ArrayList<>();
+    private Plot fullPlot = new Plot();
+    private ArrayList<SinglePlotParams> plotParams = new ArrayList<>();
 
     /**
      * Creates new form TestGraph2D
@@ -98,18 +103,34 @@ public class TestGraph2D extends javax.swing.JFrame
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
+        GridBagConstraints gridBagConstraints;
 
-        innerPanel = new javax.swing.JPanel();
-        dataPlotsController = new org.visnow.vn.lib.utils.graphs2D.DataPlotsController();
+        innerPanel = new JPanel();
+        dataPlotsController = new DataPlotsController();
+        graphDecorationPanel1 = new GraphDecorationPanel();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setMinimumSize(new java.awt.Dimension(700, 300));
-        setPreferredSize(new java.awt.Dimension(1000, 300));
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setMinimumSize(new Dimension(700, 300));
+        setPreferredSize(new Dimension(1000, 300));
+        getContentPane().setLayout(new GridBagLayout());
 
-        innerPanel.setMinimumSize(new java.awt.Dimension(200, 200));
-        innerPanel.setLayout(new java.awt.BorderLayout());
-        getContentPane().add(innerPanel, java.awt.BorderLayout.CENTER);
-        getContentPane().add(dataPlotsController, java.awt.BorderLayout.EAST);
+        innerPanel.setMinimumSize(new Dimension(200, 200));
+        innerPanel.setLayout(new BorderLayout());
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridheight = 2;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        getContentPane().add(innerPanel, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weighty = 1.0;
+        getContentPane().add(dataPlotsController, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        getContentPane().add(graphDecorationPanel1, gridBagConstraints);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -119,24 +140,34 @@ public class TestGraph2D extends javax.swing.JFrame
      */
     public static void main(String args[])
     {
-        float[] arg = new float[1000];
-        for (int i = 0; i < arg.length; i++)
-            arg[i] = i / 1000.f;
         TestGraph2D testgr = new TestGraph2D();
         float[] lvals = new float[1000];
         Arrays.fill(lvals,0);
         for (int i = 0; i < 20; i++) {
+            float[] arg = new float[1000];
+            float argMin = Float.MAX_VALUE;
+            float argMax = -Float.MAX_VALUE;
+            for (int j = 0; j < arg.length; j++) {
+                arg[j] = j / (100 * i + 1000.f);
+                if (arg[j] < argMin) argMin = arg[j];
+                if (arg[j] > argMax) argMax = arg[j];
+            }
             float[] vals = new float[1000];
-            for (int j = 0; j < vals.length; j++)
+            float valMin = Float.MAX_VALUE;
+            float valMax = -Float.MAX_VALUE;
+            for (int j = 0; j < vals.length; j++) {
                 lvals[j] = vals[j] = lvals[j] + (float)((i + 2) * Math.sin(j * Math.PI / 300 * (i + 1)));
-            SinglePlotParams abstractPlot = new SinglePlotParams("aa" + i, "bb", 0, 1, -200, 200 , CONTINUOUS);
+                if (vals[j] < valMin) valMin = vals[j];
+                if (vals[j] > valMax) valMax = vals[j];
+            }
+            SinglePlotParams abstractPlot = new SinglePlotParams("t", "s", "aa" + i, "u" + i, argMin, argMax, valMin, valMax, CONTINUOUS);
             SingleDataPlot plot = new SingleDataPlot(abstractPlot, arg, vals, null);
             abstractPlot.setDisplayMode(new PlotDrawingMode(new Color(10 * i, 200 - 10 * i, 0), i, 2));
-            testgr.plots.add(plot);
-            testgr.abstractPlots.add(abstractPlot);
+            testgr.fullPlot.addPlot(plot);
+            testgr.plotParams.add(plot.getParams());
         }
         testgr.dataPlotsController.addChangeListener((ChangeEvent e) -> {testgr.repaint();});
-        testgr.dataPlotsController.setDataPlots(testgr.abstractPlots);
+        testgr.dataPlotsController.setDataPlots(testgr.plotParams);
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> {
@@ -145,7 +176,8 @@ public class TestGraph2D extends javax.swing.JFrame
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private org.visnow.vn.lib.utils.graphs2D.DataPlotsController dataPlotsController;
-    private javax.swing.JPanel innerPanel;
+    private DataPlotsController dataPlotsController;
+    private GraphDecorationPanel graphDecorationPanel1;
+    private JPanel innerPanel;
     // End of variables declaration//GEN-END:variables
 }

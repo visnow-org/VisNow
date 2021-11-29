@@ -130,7 +130,6 @@ public class TimeGraphs extends VisualizationModule //implements RenderWindowLis
                 if (plottableComponentNames.length <= 0)
                     return;
                 parameters.set(META_COMPONENTS, plottableComponentNames);
-                ui.updateComponentSelector(inField.getSchema());
                 parameters.get(DOWNSIZE).setFieldData(inField.getNNodes(),
                                                       inField instanceof RegularField ?
                                                       ((RegularField)inField).getDims() : null);
