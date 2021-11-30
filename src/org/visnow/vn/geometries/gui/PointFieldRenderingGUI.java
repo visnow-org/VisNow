@@ -113,6 +113,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         renderedPointsSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         colorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         selectorPanel = new javax.swing.JPanel();
+        noPreselectionBtn = new javax.swing.JRadioButton();
         bySubsetsBtn = new javax.swing.JRadioButton();
         byRangeBtn = new javax.swing.JRadioButton();
         byCmpRangeBtn = new javax.swing.JRadioButton();
@@ -223,7 +224,19 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
         add(colorEditor, gridBagConstraints);
 
-        selectorPanel.setLayout(new java.awt.GridLayout(3, 0));
+        selectorPanel.setLayout(new java.awt.GridLayout(4, 0));
+
+        buttonGroup1.add(noPreselectionBtn);
+        noPreselectionBtn.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
+        noPreselectionBtn.setText("all nodes (no preselection)");
+        noPreselectionBtn.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                noPreselectionBtnActionPerformed(evt);
+            }
+        });
+        selectorPanel.add(noPreselectionBtn);
 
         buttonGroup1.add(bySubsetsBtn);
         bySubsetsBtn.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
@@ -239,7 +252,6 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
 
         buttonGroup1.add(byRangeBtn);
         byRangeBtn.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
-        byRangeBtn.setSelected(true);
         byRangeBtn.setText("point index range");
         byRangeBtn.addActionListener(new java.awt.event.ActionListener()
         {
@@ -383,6 +395,11 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         setSelectionMode();
     }//GEN-LAST:event_byCmpRangeBtnActionPerformed
 
+    private void noPreselectionBtnActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_noPreselectionBtnActionPerformed
+    {//GEN-HEADEREND:event_noPreselectionBtnActionPerformed
+        setSelectionMode();
+    }//GEN-LAST:event_noPreselectionBtnActionPerformed
+
     private void setSelectionMode()
     {
         if (byRangeBtn.isSelected())
@@ -391,6 +408,8 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
             params.setSelectBy(SUBSET);
         else if (byCmpRangeBtn.isSelected())
             params.setSelectBy(COMPONENT);
+        else
+            params.setSelectBy(ALL);
         updateSelectionWidgets();
         params.fireStateChanged(RenderEvent.GEOMETRY);
     }
@@ -464,6 +483,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
     protected javax.swing.JLabel emptyPreselectionWarningLabel;
     protected javax.swing.JPanel jPanel1;
     protected javax.swing.JSlider lineWidthSlider;
+    protected javax.swing.JRadioButton noPreselectionBtn;
     protected javax.swing.JCheckBox outlineBox;
     protected org.visnow.vn.gui.widgets.ExtendedSlider renderedPointsSlider;
     protected javax.swing.JPanel selectorPanel;

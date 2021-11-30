@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.ComponentOperations;
 
 import java.util.ArrayList;
@@ -65,28 +65,28 @@ public class VectorOperationsCore
     private Parameters params = null;
     private Field inField = null;
     protected Field outField = null;
-    
+
     private ArrayList<Float> combineTimesteps(TimeData[] inTimeData)
     {
         ArrayList<Float> tmpTimeSeries = new ArrayList<>();
         for (TimeData timeData : inTimeData) {
             float[] t = timeData.getTimesAsArray();
-            for (float timeStep : t) 
+            for (float timeStep : t)
                 tmpTimeSeries.add(timeStep);
         }
         if (tmpTimeSeries.isEmpty())
             return tmpTimeSeries;
         Collections.sort(tmpTimeSeries);
         ArrayList<Float> timeSeries = new ArrayList<>();
-        timeSeries.add(tmpTimeSeries.get(0)); 
-        for (int i = 1, j = 0; i < tmpTimeSeries.size(); i++) 
+        timeSeries.add(tmpTimeSeries.get(0));
+        for (int i = 1, j = 0; i < tmpTimeSeries.size(); i++)
             if (tmpTimeSeries.get(i) != timeSeries.get(j)) {
                 timeSeries.add(tmpTimeSeries.get(i));
                 j += 1;
             }
         return timeSeries;
     }
-    
+
     private TimeData combineVectorData(TimeData[] inTimeData)
     {
         if (inTimeData == null || inTimeData.length == 0)
@@ -99,7 +99,7 @@ public class VectorOperationsCore
         if (params.get(FIX3D))
             vLen = Math.max(vLen, 3);
         DataArrayType type = inTimeData[0].getType();
-        for (int i = 1; i < inTimeData.length; i++) 
+        for (int i = 1; i < inTimeData.length; i++)
             if (inTimeData[i].getType() != type) {
                 type = DataArrayType.FIELD_DATA_FLOAT;
                 break;
@@ -110,7 +110,7 @@ public class VectorOperationsCore
             LargeArray out = LargeArrayUtils.create(type.toLargeArrayType(), vLen * n, true);
             for (int iData = 0; iData < inTimeData.length; iData++) {
                 LargeArray inTData = inTimeData[iData].getValue(t);
-                for (long j = 0; j < n; j++) 
+                for (long j = 0; j < n; j++)
                     out.setFloat(vLen * j + iData, inTData.getFloat(j));
             }
             outTimeData.setValue(out, t);
@@ -134,16 +134,16 @@ public class VectorOperationsCore
         if (components != null) {
             for (VectorComponent component : components) {
                 int vlen = 0;
-                for (int i = 0; i < component.getScalarComponentNames().length; i++) 
-                    if (component.getScalarComponentNames()[i] != null && 
+                for (int i = 0; i < component.getScalarComponentNames().length; i++)
+                    if (component.getScalarComponentNames()[i] != null &&
                         inField.getComponent(component.getScalarComponentNames()[i]) != null)
                         vlen += 1;
                 TimeData[] inTimeData = new TimeData[vlen];
                 String[] inUnits = new String[vlen];
-                for (int i = 0; i < component.getScalarComponentNames().length; i++) 
-                    if (component.getScalarComponentNames()[i] != null && 
+                for (int i = 0; i < component.getScalarComponentNames().length; i++)
+                    if (component.getScalarComponentNames()[i] != null &&
                         inField.getComponent(component.getScalarComponentNames()[i]) != null) {
-                        inTimeData[i] = inField.getComponent(component.getScalarComponentNames()[i]).getTimeData(); 
+                        inTimeData[i] = inField.getComponent(component.getScalarComponentNames()[i]).getTimeData();
                         inUnits[i] = inField.getComponent(component.getScalarComponentNames()[i]).getUnit();
                     }
                 TimeData data = combineVectorData(inTimeData);
@@ -207,13 +207,29 @@ public class VectorOperationsCore
             for (int i = 0, iv = 0; i < inField.getNComponents(); i++)
                 if (inField.getComponent(i).isNumeric() && inField.getComponent(i).getVectorLength() > 1) {
                     if (vCS[iv]) {
-                        float[] data = inField.getComponent(i).getRawFloatArray().getData();
                         int vlen = inField.getComponent(i).getVectorLength();
-                        for (int j = 0; j < vlen; j++) {
-                            float[] cmp = new float[(int) inField.getNNodes()];
-                            for (int k = 0, l = j; k < cmp.length; k++, l += vlen)
-                                cmp[k] = data[l];
-                            outField.addComponent(DataArray.create(cmp, 1, inField.getComponent(i).getName() + "_" + j, inField.getComponent(i).getUnit(), null));
+                        TimeData inTimeData = inField.getComponent(i).getTimeData();
+                        for (int time = 0; time < inTimeData.getNSteps(); time++) {
+                            LargeArray in = inTimeData.getValue(time);
+                            for (int vComp = 0; vComp < vlen; vComp++) {
+                                LargeArray out = LargeArrayUtils.create(in.getType(), inField.getNNodes());
+                                switch (in.getType()) {
+                                    case UNSIGNED_BYTE:
+                                    case BYTE:
+                                    case SHORT:
+                                    case INT:
+                                        for (long j = 0; j < inField.getNNodes(); j++)
+                                            out.setInt(j, in.getInt(vlen * j + vComp));
+                                        break;
+                                    case FLOAT:
+                                    case DOUBLE:
+                                        for (long j = 0; j < inField.getNNodes(); j++)
+                                            out.setDouble(j, in.getDouble(vlen * j + vComp));
+                                        break;
+                                }
+                                outField.addComponent(DataArray.create(out, 1, inField.getComponent(i).getName() + "_" + vComp,
+                                                                               inField.getComponent(i).getUnit(), null));
+                            }
                         }
                     }
                     iv += 1;

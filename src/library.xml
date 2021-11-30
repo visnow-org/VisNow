@@ -9,7 +9,7 @@
     <core package="org.visnow.vn.lib.basic.viewers.FieldViewer1D"/>
     <core package="org.visnow.vn.lib.basic.viewers.TableViewer"/>
     <core package="org.visnow.vn.lib.basic.viewers.MultiViewer3D"/>
-    <folder name="readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html">
+    <folder name="readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html" open="yes">
         <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
         <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
         <folder name="regular data readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html">

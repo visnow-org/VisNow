@@ -76,6 +76,7 @@ public class PointFieldRenderingParams
 {
     public enum Selection
     {
+        ALL      ("all"),
         INDEX    ("index"),
         SUBSET   ("subset"),
         COMPONENT("component");
@@ -112,7 +113,7 @@ public class PointFieldRenderingParams
         }
     };
 
-    protected Selection         selectBy          = Selection.INDEX;
+    protected Selection         selectBy          = Selection.ALL;
     protected long              nPreselectedNodes = 1000;
     protected long              from              = 0;
     protected long              to                = 100;
@@ -188,10 +189,9 @@ public class PointFieldRenderingParams
         nNodes = (long)Math.min(1e6, nFieldNodes);
         byteComponents.setContainerSchema(availableByteComponents);
         setSubsetComponent();
-        if (subsetNames != null)
-            setSelectBy(Selection.SUBSET);
-        else {
-            setSelectBy(Selection.INDEX);
+        setSelectBy(Selection.ALL);
+        if (subsetNames == null) {
+            setSelectBy(Selection.ALL);
             subsetNames  = null;
             subsetSizes  = null;
             subsetActive = null;
@@ -237,6 +237,9 @@ public class PointFieldRenderingParams
     private void updatePointSelection()
     {
         switch (selectBy) {
+        case ALL:
+            nPreselectedNodes = nFieldNodes;
+            break;
         case INDEX:
             nPreselectedNodes = ((to - from) * nFieldNodes) / 100;
             break;

@@ -190,6 +190,13 @@ public class PointFieldGeometry extends FieldGeometry
         Arrays.fill(gl, -1);
 
         switch (dispParams.getSelectBy()) {
+        case ALL:
+            for (long i = 0; i < nFieldPoints; i++)
+                if (Math.random() < ratio) {
+                    gl[nNodePoints] = i;
+                    nNodePoints += 1;
+                }
+            break;
         case INDEX:
             for (long i = (long)(dispParams.getFrom() * nFieldPoints) /100;
                       i < (long)(dispParams.getTo() * nFieldPoints) / 100 && nNodePoints < gl.length;
