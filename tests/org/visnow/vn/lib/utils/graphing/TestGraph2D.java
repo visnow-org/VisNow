@@ -122,10 +122,16 @@ public class TestGraph2D extends javax.swing.JFrame
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         getContentPane().add(innerPanel, gridBagConstraints);
+
+        dataPlotsController.setPreferredSize(new Dimension(280, 180));
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 0.2;
+        gridBagConstraints.weighty = 1.1;
         getContentPane().add(dataPlotsController, gridBagConstraints);
+
+        graphDecorationPanel1.setMinimumSize(new Dimension(250, 200));
+        graphDecorationPanel1.setPreferredSize(new Dimension(350, 250));
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;

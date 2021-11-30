@@ -42,19 +42,14 @@
 //</editor-fold>
 package org.visnow.vn.lib.utils.graphs2D;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.Insets;
 import java.awt.image.BufferedImage;
-import javax.swing.GroupLayout;
-import javax.swing.JButton;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
 import javax.swing.JPanel;
-import javax.swing.JToggleButton;
-import javax.swing.LayoutStyle;
-import org.visnow.vn.gui.icons.IconsContainer;
+import org.visnow.vn.gui.widgets.MultistateButton;
 
 /**
  *
@@ -62,18 +57,74 @@ import org.visnow.vn.gui.icons.IconsContainer;
  */
 public class GraphDecorationPanel extends JPanel
 {
-    protected BufferedImage img = IconsContainer.getLightColorTable();
-    @Override
-    public void paint(Graphics g)
+    private static final String DIR = "/org/visnow/vn/lib/utils/graphs2D/DecorationIcons/";
+    private static final Insets NULL_INSETS = new Insets(0,0,0,0);
+
+    private static BufferedImage noTicks, ticks;
+    private static BufferedImage argTickLabels, argRangeLabels, argNoLabels;
+    private static BufferedImage valTickLabels, valRangeLabels, valNoLabels;
+    private static BufferedImage argName, noArgName;
+
+    static
     {
-        g.drawImage(img, 0, 0, getWidth(), getHeight(), null);
+        try {
+            noTicks =        ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "noTicks" + ".png"));
+            ticks   =        ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "ticks" + ".png"));
+            argTickLabels =  ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "argTickLabels" + ".png"));
+            argRangeLabels = ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "argRangeLabels" + ".png"));
+            argNoLabels =    ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "argNoLabels" + ".png"));
+            valTickLabels =  ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "valTickLabels" + ".png"));
+            valRangeLabels = ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "valRangeLabels" + ".png"));
+            valNoLabels =    ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "valNoLabels" + ".png"));
+            argName =        ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "argName" + ".png"));
+            noArgName =      ImageIO.read(GraphDecorationPanel.class.getResource(DIR + "noArgName" + ".png"));
+
+        } catch (Exception e) {
+            System.out.println("no icon file");
+        }
     }
+
+    private final MultistateButton valAxisLabellingButton;
+    private final MultistateButton gridButton;
+    private final MultistateButton argAxisLabellingButton;
+    private final MultistateButton argNameButton;
+
 
     public GraphDecorationPanel()
     {
         initComponents();
+        setMinimumSize(new Dimension(valRangeLabels.getWidth()  + ticks.getWidth(),
+                                     valRangeLabels.getHeight() + argRangeLabels.getHeight() + argName.getHeight()));
+        setMaximumSize(new Dimension(valRangeLabels.getWidth()  + ticks.getWidth(),
+                                     valRangeLabels.getHeight() + argRangeLabels.getHeight() + argName.getHeight()));
+        setPreferredSize(new Dimension(valRangeLabels.getWidth()  + ticks.getWidth(),
+                                       valRangeLabels.getHeight() + argRangeLabels.getHeight() + argName.getHeight()));
+        valAxisLabellingButton = new MultistateButton(new ImageIcon[]
+            { new ImageIcon(valTickLabels), new ImageIcon(valRangeLabels), new ImageIcon(valNoLabels)});
+        valAxisLabellingButton.setMargin(NULL_INSETS);
+        valAxisLabellingButton.setIconTextGap(0);
+        add(valAxisLabellingButton);
+        valAxisLabellingButton.setBounds(0, 0, valRangeLabels.getWidth(), valRangeLabels.getHeight());
+        gridButton = new MultistateButton(new ImageIcon[]
+            { new ImageIcon(ticks), new ImageIcon(noTicks) });
+        gridButton.setMargin(NULL_INSETS);
+        add(gridButton);
+        gridButton.setBounds(valRangeLabels.getWidth(), 0, ticks.getWidth(), ticks.getHeight());
+        argAxisLabellingButton = new MultistateButton(new ImageIcon[]
+            { new ImageIcon(argTickLabels), new ImageIcon(argRangeLabels), new ImageIcon(argNoLabels)
+        });
+        argAxisLabellingButton.setMargin(NULL_INSETS);
+        add(argAxisLabellingButton);
+        argAxisLabellingButton.setBounds(valRangeLabels.getWidth(), valRangeLabels.getHeight(),
+                                         argTickLabels.getWidth(), argTickLabels.getHeight());
+        argNameButton = new MultistateButton(new ImageIcon[]
+            { new ImageIcon(argName), new ImageIcon(noArgName) });
+        argNameButton.setMargin(NULL_INSETS);
+        add(argNameButton);
+        argNameButton.setBounds(valRangeLabels.getWidth()  + argTickLabels.getWidth() - argName.getWidth(),
+                             valRangeLabels.getHeight() + argTickLabels.getHeight(),
+                             argName.getWidth(), argName.getHeight());
     }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -84,50 +135,15 @@ public class GraphDecorationPanel extends JPanel
     private void initComponents()
     {
 
-        jPanel1 = new JPanel();
-        jToggleButton1 = new JToggleButton();
-        jToggleButton2 = new JToggleButton();
-
         setBackground(new Color(187, 187, 187));
-        setMinimumSize(new Dimension(150, 100));
-        setPreferredSize(new Dimension(250, 200));
-        setLayout(new BorderLayout());
-
-        jPanel1.setBackground(new Color(255,255,255,30));
-
-        jToggleButton1.setBackground(new Color(200,0,0,50));
-        jToggleButton1.setText("jToggleButton1");
-
-        jToggleButton2.setBackground(new Color(153, 51, 0));
-        jToggleButton2.setText("jToggleButton2");
-
-        GroupLayout jPanel1Layout = new GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addComponent(jToggleButton1)
-                .addGap(0, 0, Short.MAX_VALUE))
-            .addGroup(GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(84, Short.MAX_VALUE)
-                .addComponent(jToggleButton2)
-                .addGap(28, 28, 28))
-        );
-        jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jToggleButton1)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, 126, Short.MAX_VALUE)
-                .addComponent(jToggleButton2)
-                .addContainerGap())
-        );
-
-        add(jPanel1, BorderLayout.CENTER);
+        setMaximumSize(null);
+        setMinimumSize(null);
+        setPreferredSize(null);
+        setRequestFocusEnabled(false);
+        setLayout(null);
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private JPanel jPanel1;
-    private JToggleButton jToggleButton1;
-    private JToggleButton jToggleButton2;
     // End of variables declaration//GEN-END:variables
 }
