@@ -51,7 +51,6 @@ deploy:jdk8:
       fi
     - 'mvn $MAVEN_CLI_OPTS deploy -s ci_settings.xml'
     - ls -la target    
-    - "curl --request POST --form token=8e76cbcd5d853a20877c173e737c53 --form ref=develop https://gitlab.com/api/v4/projects/18659127/trigger/pipeline"
   only:
       refs:
           - develop
