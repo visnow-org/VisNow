@@ -16,7 +16,7 @@ VisNow, not trying to be yet another visualization tool, is targeted at overcomi
 
 VisNow Maven repository 
 ==================================
-If you wish to download JARs built on `develop` branch or use VisNow as a dependecy for your own project or VisNow plugins, use our GitLab maven repository and follow the instructions provided [here](url).
+If you wish to download JARs built on `develop` branch or use VisNow as a dependecy for your own project or VisNow plugins, use our GitLab maven repository and follow the instructions provided [here](https://gitlab.com/visnow.org/VisNow/-/packages/3995974).
 
 
 Building VisNow from sources 
