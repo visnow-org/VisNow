@@ -626,11 +626,11 @@
     <distributionManagement>   
         <repository>
             <id>visnoworg-gitlab-maven</id>
-            <url>https://gitlab.com/api/v4/projects/364318/packages/maven</url>
+            <url>https://gitlab.com/api/v4/projects/379451/packages/maven</url>
         </repository>
         <snapshotRepository>
             <id>visnoworg-gitlab-maven</id>
-            <url>https://gitlab.com/api/v4/projects/364318/packages/maven</url>
+            <url>https://gitlab.com/api/v4/projects/379451/packages/maven</url>
         </snapshotRepository>        
     </distributionManagement> 
 
