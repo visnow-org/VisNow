@@ -13,4 +13,7 @@
       </configuration>
     </server>
   </servers>
+  <activeProfiles>
+    <activeProfile>deploy-artifacts</activeProfile>
+  </activeProfiles>
 </settings>
