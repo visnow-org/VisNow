@@ -309,7 +309,7 @@
         </profile>  
         
         <profile>
-          <id>deploy-artifacts</id>  
+          <id>add-artifacts</id>  
           <build>
               <plugins>
                   <plugin>
