@@ -40,6 +40,7 @@
  */
 package org.visnow.vn.geometries.objects;
 
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import java.util.ArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -55,6 +56,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
+import org.visnow.vn.geometries.objects.ColorLegends.Legend;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.PresentationParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
@@ -73,7 +75,7 @@ public class IrregularFieldGeometry extends FieldGeometry
     protected ArrayList<CellSetGeometry> cellSetGeometries = new ArrayList<CellSetGeometry>();
     protected IrregularField field = null;
     static Logger logger = Logger.getLogger(IrregularFieldGeometry.class);
-    protected ColormapLegend fldColormapLegend = colormapLegend;
+    protected Legend fldColormapLegend = colormapLegend;
 
     public IrregularFieldGeometry(String name, PresentationParams presentationParams)
     {

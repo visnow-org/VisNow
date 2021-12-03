@@ -47,7 +47,7 @@ import java.awt.event.ComponentEvent;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.WindowConstants;
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.system.swing.UIStyle;
 

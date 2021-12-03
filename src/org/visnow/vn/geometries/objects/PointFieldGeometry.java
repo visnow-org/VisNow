@@ -191,7 +191,7 @@ public class PointFieldGeometry extends FieldGeometry
 
         switch (dispParams.getSelectBy()) {
         case ALL:
-            for (long i = 0; i < nFieldPoints; i++)
+            for (long i = 0; i < nFieldPoints && nNodePoints < gl.length; i++)
                 if (Math.random() < ratio) {
                     gl[nNodePoints] = i;
                     nNodePoints += 1;

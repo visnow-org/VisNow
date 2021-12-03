@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field.subset;
 
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
@@ -47,6 +47,7 @@ import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position.*;
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.TimeDepth.*;
 /**
  *
  * @author know
@@ -54,21 +55,24 @@ import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.*
 
 
 public class GeometricSubsetParams {
-    
+
     public static enum Position {FULLY_IN, IN, BOUNDARY, OUT, FULLY_OUT, BOUNDARY_SURFACE};
     public static enum Depth {MASK, CELLS, FULL, INDEX};
+    public static enum TimeDepth {CURRENT, PERMANENT, MOMENTARILY};
     boolean geometricCrop = true;
     private GlyphType subsetGeometry  = BOX;
     private Position  subsetType      = FULLY_IN;
     private Depth     processingDepth = CELLS;
+    private TimeDepth timeDepth       = CURRENT;
     private InteractiveGlyphParams geometryParams = null;
     private ComponentSubrange subrange = null;
 
-    public GeometricSubsetParams(boolean geometricCrop, 
-                                 InteractiveGlyphParams geometryParams, 
-                                 ComponentSubrange subrange, 
-                                 Position subsetType, 
-                                 Depth processingDepth)
+    public GeometricSubsetParams(boolean geometricCrop,
+                                 InteractiveGlyphParams geometryParams,
+                                 ComponentSubrange subrange,
+                                 Position subsetType,
+                                 Depth processingDepth,
+                                 TimeDepth timeDepth)
     {
         this.geometricCrop   = geometricCrop;
         this.geometryParams  = geometryParams;
@@ -76,6 +80,7 @@ public class GeometricSubsetParams {
         subsetGeometry       = geometryParams.getGlyphType();
         this.subsetType      = subsetType;
         this.processingDepth = processingDepth;
+        this.timeDepth       = timeDepth;
     }
 
     public GlyphType getSubsetGeometry()
@@ -93,6 +98,11 @@ public class GeometricSubsetParams {
         return processingDepth;
     }
 
+    public TimeDepth getTimeDepth()
+    {
+        return timeDepth;
+    }
+
     public InteractiveGlyphParams getGeometryParams()
     {
         return geometryParams;
@@ -107,7 +117,7 @@ public class GeometricSubsetParams {
     {
         return subrange;
     }
-    
-    
+
+
 }
 

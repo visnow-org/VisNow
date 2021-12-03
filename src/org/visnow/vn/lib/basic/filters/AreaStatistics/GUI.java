@@ -71,27 +71,28 @@ public final class GUI extends FixedGridBagLayoutPanel
 
 
     protected final static Statistics[] STATS_COLUMN_ORDER =
-         {null, BASE_STATS, BOX_PLOT_DATA, HISTOGRAM};
+         {null, BASE_STATS, BOX_PLOT_DATA, HISTOGRAM, SKIP_FIRST_BIN};
     protected final static String[] STATS_TOOLTIPS = {
-        null, "base statistics (min, max, avf, sigma", "box plot data (min, max, median, quartiles)", "histogram"};
-    protected final static int[] STATS_COLUMN_WIDTHS = new int[]{110, 30, 30, 30};
-    protected DefaultTableModel statsTableModel =
-            new DefaultTableModel(new Object[][]{{null, null, null, null}},
-                                  new String[]{"name", "base", "box", "histo"})
-    {
-        Class[] types = new Class[]{
-            java.lang.String.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class
+        null, "base statistics (min, max, avf, sigma", "box plot data (min, max, median, quartiles)", "histogram", "skip first histogram bin"};
+    protected final static int[] STATS_COLUMN_WIDTHS = new int[]{110, 30, 30, 30, 30};
+    protected final static Class[] TYPES = new Class[]{
+            java.lang.String.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class
         };
-        boolean[] canEdit = new boolean[] {false, true, true, true};
+    protected final static boolean[] CAN_EDIT = new boolean[] {false, true, true, true, true};
+
+    protected DefaultTableModel statsTableModel =
+            new DefaultTableModel(new Object[][]{{null,   null,   null,  null,    null}},
+                                  new String[]   {"name", "base", "box", "histo", "skip 0"})
+    {
         @Override
         public Class getColumnClass(int columnIndex)
         {
-            return types[columnIndex];
+            return TYPES[columnIndex];
         }
         @Override
         public boolean isCellEditable(int rowIndex, int columnIndex)
         {
-            return canEdit[columnIndex];
+            return CAN_EDIT[columnIndex];
         }
     };
     protected javax.swing.JTable operationsTable;
@@ -213,6 +214,7 @@ public final class GUI extends FixedGridBagLayoutPanel
         add(exactStatsButton, gridBagConstraints);
 
         buttonGroup1.add(currentTimeOnlyButton);
+        currentTimeOnlyButton.setSelected(true);
         currentTimeOnlyButton.setText("compute for current time only");
         currentTimeOnlyButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -248,12 +250,12 @@ public final class GUI extends FixedGridBagLayoutPanel
 
         runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -293,7 +295,7 @@ public final class GUI extends FixedGridBagLayoutPanel
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameters.set(MAP, (MapComponent)mapCombo.getSelectedItem());
         if (operationsTable.getModel().getRowCount() == parameters.get(META_COMPONENT_NAMES).length) {
-            boolean[][] statistics = new boolean[parameters.get(META_COMPONENT_NAMES).length][3];
+            boolean[][] statistics = new boolean[parameters.get(META_COMPONENT_NAMES).length][4];
             for (int row = 0; row < statistics.length; row++)
                 for (int column = 1; column < STATS_COLUMN_ORDER.length; column++)
                     statistics[row][column - 1] = (Boolean) operationsTable.getModel().getValueAt(row, column);
@@ -346,7 +348,8 @@ public final class GUI extends FixedGridBagLayoutPanel
         Object[] row = new Object[STATS_COLUMN_ORDER.length];
             Arrays.fill(row, Boolean.TRUE);
             row[0] = componentName;
-            row[1] = row[3] = false;
+            row[1] = row[3] = true;
+            row[2] = row[4] = false;
             scalarComponentTableModel.addRow(row);
         }
 

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,16 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
+import org.visnow.vn.geometries.objects.ColorLegends.Legend;
 import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.vn.datamaps.colormap1d.DefaultColorMap1D;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 
@@ -80,7 +82,7 @@ public class DataMappedGeometryObject extends GeometryObject
     protected FloatLargeArray uvData = null;
     protected ByteLargeArray colors = null;
     protected DefaultColorMap1D colorMap = null;
-    protected ColormapLegend colormapLegend = new ColormapLegend();
+    protected Legend colormapLegend = new ColormapLegend();
 
     /**
      * Transient place holder for all geometries created by the module - detached
@@ -115,7 +117,7 @@ public class DataMappedGeometryObject extends GeometryObject
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(colormapLegend);
     }
-    
+
     public DataMappedGeometryObject(String name, DataMappingParams dataMappingParams)
     {
         super(name);
@@ -148,7 +150,7 @@ public class DataMappedGeometryObject extends GeometryObject
         return dataMappingParams;
     }
 
-    public ColormapLegend getColormapLegend()
+    public Legend getColormapLegend()
     {
         return colormapLegend;
     }

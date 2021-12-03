@@ -54,7 +54,7 @@ import org.visnow.vn.lib.utils.field.subset.maps.MapComponent;
  */
 public class AreaStatisticsShared
 {
-    public enum Statistics {BASE_STATS, BOX_PLOT_DATA, HISTOGRAM };
+    public enum Statistics {BASE_STATS, BOX_PLOT_DATA, HISTOGRAM, SKIP_FIRST_BIN};
 
     public static final String MAP_STRING =                  "map componennt";
     public static final String STATISTICS_STRING =           "computed component statistics";

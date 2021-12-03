@@ -155,14 +155,18 @@ public class AreaStatistics extends OutFieldVisualizationModule
                 newComponentNames[l] = da.getName();
                 l += 1;
             }
+        boolean[][] newStats = new boolean[newComponentNames.length][4];
+        for (int i = 0; i < newStats.length; i++) {
+            boolean[] newStat = newStats[i];
+            newStat[1] = newStat[3] = false;
+            newStat[0] = newStat[2] = true;
+        }
 
-        boolean[][] newStats = new boolean[newComponentNames.length][3];
-
-//try to restore vector/scalar operations (based on component names)
+//try to restore operations from the previous setting(based on component names)
         if (!resetParameters) {
             String[] componentNames = parameters.get(META_COMPONENT_NAMES);
             boolean[][] stats = parameters.get(STATISTICS);
-            //if just only one component then use the same operations
+            //if only one component is available then use the same operations
             if (newComponentNames.length == 1 && componentNames.length == 1)
                 newStats = stats;
             //otherwise restore by component name
@@ -171,13 +175,12 @@ public class AreaStatistics extends OutFieldVisualizationModule
                     String componentName = newComponentNames[i];
                     for (int j = 0; j < componentNames.length; j++)
                         if (componentNames[j].equals(componentName))
-                            System.arraycopy(stats[j], 0, newStats[i], 0, 3);
+                            System.arraycopy(stats[j], 0, newStats[i], 0, 4);
                 }
             }
         }
-
-        parameters.set(STATISTICS, newStats);
         parameters.set(META_COMPONENT_NAMES, newComponentNames);
+        parameters.set(STATISTICS, newStats);
         parameters.setParameterActive(true);
     }
 

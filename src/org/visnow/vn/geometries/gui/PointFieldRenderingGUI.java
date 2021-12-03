@@ -228,6 +228,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
 
         buttonGroup1.add(noPreselectionBtn);
         noPreselectionBtn.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
+        noPreselectionBtn.setSelected(true);
         noPreselectionBtn.setText("all nodes (no preselection)");
         noPreselectionBtn.addActionListener(new java.awt.event.ActionListener()
         {

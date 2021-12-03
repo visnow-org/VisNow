@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.GeometricCrop;
 
 import java.awt.Color;
@@ -73,6 +73,7 @@ import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.field.subset.FieldSubset;
 import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams;
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.TimeDepth.*;
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position.*;
 
 /**
@@ -83,10 +84,10 @@ public class GeometricCrop extends OutFieldVisualizationModule
 {
     public static InputEgg[]  inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    
+
     protected Field inField = null;
     protected FloatLargeArray fieldCoords = null;
-    
+
     protected int mergeCounter = 0;
     protected int nSpace = - 1, oldNSpace = -1;
     protected GlyphType type;
@@ -95,8 +96,8 @@ public class GeometricCrop extends OutFieldVisualizationModule
     protected InteractiveGlyphGUI glyphUI;
     protected ComponentSubrange subrange = new ComponentSubrange();
     protected GUI computeUI = new GUI();
-    
-    
+
+
     public GeometricCrop()
     {
         backGroundColorListener = new ColorListener()
@@ -121,7 +122,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && 
+                if (name != null && name.equals(RUNNING_MESSAGE.getName()) &&
                                     parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
                     startAction();
                     return;
@@ -146,7 +147,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
             public void parameterChanged(String name) {
                 if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
                     startAction();
-                else    
+                else
                     computeUI.armRunButton();
             }
         });
@@ -163,13 +164,13 @@ public class GeometricCrop extends OutFieldVisualizationModule
             }
         });
         outObj.addNode(glyph);
-    }   
+    }
 
     @Override
     public Pick3DListener getPick3DListener() {
         return glyph.getPick3DListener();
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -178,14 +179,15 @@ public class GeometricCrop extends OutFieldVisualizationModule
             new Parameter<>(TYPE, BOX),
             new Parameter<>(POSITION, FULLY_IN),
             new Parameter<>(DEPTH, CELLS),
+            new Parameter<>(TIME_DEPTH, CURRENT),
             new Parameter<>(RUNNING_MESSAGE, NO_RUN)
         };
     }
-    
-    
+
+
     @Override
     public void onActive()
-    {   
+    {
         if (getInputFirstValue("inField") != null) {
             Field newField = ((VNField) getInputFirstValue("inField")).getField();
             if (newField != inField) {
@@ -201,7 +203,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
                 if (inField.hasCoords()) {
                     FloatLargeArray crds = inField.getCoords(0);
                     glyphParams.setCoords(crds);
-                    for (long i = 2; i < crds.length(); i += 3) 
+                    for (long i = 2; i < crds.length(); i += 3)
                         if (crds.getFloat(i) != 0) {
                             nSpace = 3;
                             break;
@@ -218,7 +220,7 @@ public class GeometricCrop extends OutFieldVisualizationModule
                             l /= 2;
                         }
                     }
-                    for (int i = 2; i < coords.length; i += 3) 
+                    for (int i = 2; i < coords.length; i += 3)
                         if (coords[i] != 0) {
                             nSpace = 3;
                             break;
@@ -232,18 +234,20 @@ public class GeometricCrop extends OutFieldVisualizationModule
                 oldNSpace = nSpace;
             }
             else {
-                outField = FieldSubset.createSubset(inField, 
+                outField = FieldSubset.createSubset(inField,
                         new GeometricSubsetParams(parameters.get(GEOMETRIC), glyphParams, subrange,
-                                                  parameters.get(POSITION), parameters.get(DEPTH)));
+                                                  parameters.get(POSITION),
+                                                  parameters.get(DEPTH),
+                                                  parameters.get(TIME_DEPTH)));
                 computeUI.displayWarning(outField == null);
                 setOutputValue("outPointField", null);
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", null);
-                if (outField instanceof RegularField) 
+                if (outField instanceof RegularField)
                     setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
-                else if (outField instanceof IrregularField) 
+                else if (outField instanceof IrregularField)
                     setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
-                else if (outField instanceof PointField) 
+                else if (outField instanceof PointField)
                     setOutputValue("outPointField", new VNPointField((PointField)outField));
             }
             computeUI.disarmRunButton();
@@ -254,5 +258,5 @@ public class GeometricCrop extends OutFieldVisualizationModule
             outObj.addNode(glyph);
         }
     }
-    
+
 }

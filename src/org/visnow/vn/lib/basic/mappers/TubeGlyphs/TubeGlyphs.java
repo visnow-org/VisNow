@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.TubeGlyphs;
 
 import java.awt.Color;
@@ -57,9 +57,8 @@ import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.geometryTemplates.Glyph;
-import static org.visnow.vn.geometries.geometryTemplates.ScalarGlyphTemplates.glyph;
 import org.visnow.vn.geometries.geometryTemplates.Templates;
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.Legend;
 import org.visnow.vn.geometries.objects.generics.*;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
@@ -95,7 +94,7 @@ public class TubeGlyphs extends VisualizationModule
     protected IndexedGeometryStripArray surf;
     protected OpenAppearance app;
     protected OpenShape3D surfaces;
-    protected ColormapLegend colormapLegend = outObj.getColormapLegend();
+    protected Legend colormapLegend = outObj.getColormapLegend();
     protected Color bgrColor = Color.BLACK;
     protected float[] bgrF = new float[4];
     protected int component = 0;
