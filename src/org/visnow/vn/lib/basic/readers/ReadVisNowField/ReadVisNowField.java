@@ -56,7 +56,10 @@ import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
+import org.visnow.jscic.dataarrays.ByteDataArray;
 import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.jscic.dataarrays.ShortDataArray;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.Parameters;
@@ -70,6 +73,9 @@ import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNPointField;
+import org.visnow.vn.lib.utils.SpecialDataArrays.ByteMapDataArray;
+import org.visnow.vn.lib.utils.SpecialDataArrays.CategoryDataArray;
+import org.visnow.vn.lib.utils.SpecialDataArrays.ShortMapDataArray;
 import org.visnow.vn.lib.utils.field.RemoveEmptyComponents;
 import org.visnow.vn.lib.utils.io.VNIOException;
 import org.visnow.vn.system.main.VisNow;
@@ -269,6 +275,39 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             }
 
         }
+
+        for (int i = 0; i < outField.getNComponents(); i++) {
+            DataArray da = outField.getComponent(i);
+            if (da.getUserData() == null || da.getUserData().length < 2)
+                continue;
+            if (da.getType() == DataArrayType.FIELD_DATA_BYTE) {
+                String name = da.getName();
+                System.out.println(name);
+                try {
+                    CategoryDataArray catDA = new CategoryDataArray((ByteDataArray)da);
+                    outField.setComponent(catDA, i);
+                    System.out.println("category data");
+                } catch (Exception e) {
+                }
+                try {
+                    ByteMapDataArray mapDA = new ByteMapDataArray((ByteDataArray)da);
+                    outField.setComponent(mapDA, i);
+                    System.out.println("map data");
+                } catch (Exception e) {
+                }
+            }
+            if (da.getType() == DataArrayType.FIELD_DATA_SHORT) {
+                String name = da.getName();
+                System.out.println(name);
+                try {
+                    ShortMapDataArray mapDA = new ShortMapDataArray((ShortDataArray)da);
+                    outField.setComponent(mapDA, i);
+                    System.out.println("short map data");
+                } catch (Exception e) {
+                }
+            }
+        }
+
         outRegularField = null;
         outIrregularField = null;
         outPointField = null;
@@ -431,8 +470,17 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             if (headerParser.isUpdatePhysicalExtents())
                 outField.setPreferredExtents(outField.getExtents(), headerParser.getPhysicalExtents());
 
-            for (DataArray da : outField.getComponents())
+            for (DataArray da : outField.getComponents()) {
                 da.recomputeStatistics();
+                if (da.getType() == DataArrayType.FIELD_DATA_BYTE)
+                try {
+                    String name = da.getName();
+                    CategoryDataArray catDA = new CategoryDataArray((ByteDataArray)da);
+                    outField.removeComponent(name);
+                    outField.addComponent(catDA);
+                } catch (Exception e) {
+                }
+            }
 
             if (outField instanceof IrregularField) {
                 IrregularField outIrregularField = (IrregularField) outField;

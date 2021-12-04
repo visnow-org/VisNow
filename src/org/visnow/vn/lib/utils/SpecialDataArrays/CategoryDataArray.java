@@ -42,9 +42,6 @@
 //</editor-fold>
 package org.visnow.vn.lib.utils.SpecialDataArrays;
 
-import java.awt.Color;
-import java.util.HashMap;
-import java.util.Map;
 import org.visnow.jscic.dataarrays.ByteDataArray;
 
 /**
@@ -53,52 +50,39 @@ import org.visnow.jscic.dataarrays.ByteDataArray;
  */
 public class CategoryDataArray extends ByteDataArray
 {
-    Map<Integer, String> names = new HashMap<>();
-    Map<String, Integer> vals  = new HashMap<>();
-    Map<Integer, Color> colors = new HashMap<>();
+    private Description[] items;
+    private int[] valIndex;
 
     public CategoryDataArray(ByteDataArray in) throws Exception
     {
         super(in.getTimeData().cloneShallow(), in.getSchema().cloneDeep());
         String[] mapData = in.getUserData();
+        int n = 0;
         if (mapData != null && mapData.length > 1 &&
             mapData[0].toLowerCase().startsWith("cat")) {
+            items = new Description[mapData.length - 1];
             for (int i = 1; i < mapData.length; i++) {
-                Color col = Color.BLACK;
-                String[] valLabel = mapData[i].split(": *");
-                if (valLabel.length >= 2)
-                    try {
-                        int k = Integer.parseInt(valLabel[0].trim());
-                        names.put(k, valLabel[1].trim());
-                        vals.put(valLabel[1].trim(), k);
-                        if (valLabel.length > 2) {
-                            String[] colorDescription = valLabel[2].trim().split(" +");
-                            if (colorDescription.length < 3)
-                                continue;
-                            int r, g, b, a;
-                            try {
-                                r = Integer.parseInt(colorDescription[0].trim());
-                                g = Integer.parseInt(colorDescription[1].trim());
-                                b = Integer.parseInt(colorDescription[2].trim());
-                            } catch (NumberFormatException e) {
-                                continue;
-                            }
-                            if (colorDescription.length < 4)
-                                try {
-                                    a = Integer.parseInt(colorDescription[0].trim());
-                                    col = new Color(r, g, b, a);
-                                } catch (NumberFormatException e) {
-                                    col = new Color(r, g, b);
-                                }
-                        }
-                        colors.put(k, col);
-                    } catch (NumberFormatException e) {
-                    }
+                items[i - 1] = new Description(mapData[i], i, mapData.length - 1);
+                n += 1;
             }
         }
-        if (names.isEmpty())
-            throw new IllegalArgumentException(in.getName() + "cannot be converted to a map data array: bad user data");
+        if (items == null || n != items.length)
+            throw new IllegalArgumentException(in.getName() + "cannot be converted to a category data array: bad user data");
+        valIndex = Description.createIndex(items);
     }
 
+    public Description[] getItems()
+    {
+        return items;
+    }
 
+    public int[] getValIndex()
+    {
+        return valIndex;
+    }
+
+    public int getNCategories()
+    {
+        return items.length;
+    }
 }

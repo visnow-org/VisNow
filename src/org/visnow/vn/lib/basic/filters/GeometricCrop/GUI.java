@@ -73,7 +73,6 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        maskButton.setVisible(false);
     }
 
     /**
@@ -96,9 +95,9 @@ public class GUI extends javax.swing.JPanel
         geometrySelectionPanel = new javax.swing.JPanel();
         fullyInButton = new javax.swing.JRadioButton();
         inButton = new javax.swing.JRadioButton();
-        bdryButton = new javax.swing.JRadioButton();
-        outButton = new javax.swing.JRadioButton();
         fullyOutButton = new javax.swing.JRadioButton();
+        outButton = new javax.swing.JRadioButton();
+        bdryButton = new javax.swing.JRadioButton();
         processingModePanel = new javax.swing.JPanel();
         maskButton = new javax.swing.JRadioButton();
         fullyCleanButton = new javax.swing.JRadioButton();
@@ -118,8 +117,8 @@ public class GUI extends javax.swing.JPanel
         jPanel3 = new javax.swing.JPanel();
 
         setBorder(javax.swing.BorderFactory.createTitledBorder(""));
-        setMinimumSize(new java.awt.Dimension(180, 500));
-        setPreferredSize(new java.awt.Dimension(200, 600));
+        setMinimumSize(new java.awt.Dimension(220, 500));
+        setPreferredSize(new java.awt.Dimension(320, 600));
         setRequestFocusEnabled(false);
         setLayout(new java.awt.GridBagLayout());
 
@@ -133,6 +132,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         add(geometryControlPanel, gridBagConstraints);
 
+        jPanel1.setMinimumSize(new java.awt.Dimension(200, 300));
+        jPanel1.setPreferredSize(new java.awt.Dimension(300, 300));
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
         jLabel1.setForeground(new java.awt.Color(153, 0, 51));
@@ -142,7 +143,7 @@ public class GUI extends javax.swing.JPanel
         jLabel1.setPreferredSize(new java.awt.Dimension(56, 40));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
@@ -150,7 +151,7 @@ public class GUI extends javax.swing.JPanel
         jPanel1.add(jLabel1, gridBagConstraints);
 
         geometrySelectionPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        geometrySelectionPanel.setLayout(new java.awt.GridLayout(5, 0));
+        geometrySelectionPanel.setLayout(new java.awt.GridLayout(3, 2));
 
         buttonGroup2.add(fullyInButton);
         fullyInButton.setSelected(true);
@@ -175,16 +176,16 @@ public class GUI extends javax.swing.JPanel
         });
         geometrySelectionPanel.add(inButton);
 
-        buttonGroup2.add(bdryButton);
-        bdryButton.setText("on boundary");
-        bdryButton.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup2.add(fullyOutButton);
+        fullyOutButton.setText("fully outside");
+        fullyOutButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                bdryButtonActionPerformed(evt);
+                fullyOutButtonActionPerformed(evt);
             }
         });
-        geometrySelectionPanel.add(bdryButton);
+        geometrySelectionPanel.add(fullyOutButton);
 
         buttonGroup2.add(outButton);
         outButton.setText("touching outside");
@@ -197,24 +198,28 @@ public class GUI extends javax.swing.JPanel
         });
         geometrySelectionPanel.add(outButton);
 
-        buttonGroup2.add(fullyOutButton);
-        fullyOutButton.setText("fully outside");
-        fullyOutButton.addActionListener(new java.awt.event.ActionListener()
+        buttonGroup2.add(bdryButton);
+        bdryButton.setText("on boundary");
+        bdryButton.addActionListener(new java.awt.event.ActionListener()
         {
             public void actionPerformed(java.awt.event.ActionEvent evt)
             {
-                fullyOutButtonActionPerformed(evt);
+                bdryButtonActionPerformed(evt);
             }
         });
-        geometrySelectionPanel.add(fullyOutButton);
+        geometrySelectionPanel.add(bdryButton);
 
-        jPanel1.add(geometrySelectionPanel, new java.awt.GridBagConstraints());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        jPanel1.add(geometrySelectionPanel, gridBagConstraints);
 
         processingModePanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         processingModePanel.setLayout(new java.awt.GridLayout(3, 0));
 
         buttonGroup3.add(maskButton);
-        maskButton.setLabel("<html>mask out nodes<p>outside selected<p>area\n");
+        maskButton.setText("<html>mask out nodes<p>outside selection<p>area</html>");
+        maskButton.setToolTipText("");
         maskButton.setMaximumSize(new java.awt.Dimension(2147483647, 60));
         maskButton.setMinimumSize(new java.awt.Dimension(93, 60));
         maskButton.addActionListener(new java.awt.event.ActionListener()
@@ -249,10 +254,15 @@ public class GUI extends javax.swing.JPanel
         });
         processingModePanel.add(IndexCropButton);
 
-        jPanel1.add(processingModePanel, new java.awt.GridBagConstraints());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(processingModePanel, gridBagConstraints);
 
         timeSelectionModePanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        timeSelectionModePanel.setLayout(new java.awt.GridLayout(2, 0));
+        timeSelectionModePanel.setLayout(new java.awt.GridLayout(3, 0));
 
         buttonGroup4.add(currentModeButton);
         currentModeButton.setText("current time");
@@ -290,8 +300,8 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.PAGE_START;
         jPanel1.add(timeSelectionModePanel, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();

@@ -42,40 +42,48 @@
 //</editor-fold>
 package org.visnow.vn.lib.utils.SpecialDataArrays;
 
-import java.util.HashMap;
-import java.util.Map;
 import org.visnow.jscic.dataarrays.ShortDataArray;
 
 /**
- *
+ * XxxxMapDataArray is a XxxxDataArray (Xxxx can be Byte or Short) withe the data interpreted as subset indices
+ * XxxxMapDataArray provides an array of subset Description and an index to these description
  * @author know
  */
 public class ShortMapDataArray extends ShortDataArray
 {
-    Map<Integer, String> names = new HashMap<>();
-    Map<String, Integer> vals  = new HashMap<>();
+    private Description[] items;
+    private int[] valIndex;
 
     public ShortMapDataArray(ShortDataArray in) throws Exception
     {
         super(in.getTimeData().cloneShallow(), in.getSchema().cloneDeep());
         String[] mapData = in.getUserData();
+        int n = 0;
         if (mapData != null && mapData.length > 1 &&
-           (mapData[0].toLowerCase().startsWith("map") ||
-            mapData[0].toLowerCase().startsWith("subset"))) {
+            mapData[0].toLowerCase().startsWith("cat")) {
+            items = new Description[mapData.length - 1];
             for (int i = 1; i < mapData.length; i++) {
-                String[] valLabel = mapData[i].split(": *");
-                if (valLabel.length >= 2)
-                    try {
-                        int k = Integer.parseInt(valLabel[0].trim());
-                        names.put(k, valLabel[1].trim());
-                        vals.put(valLabel[1].trim(), k);
-                    } catch (NumberFormatException e) {
-                    }
+                items[i - 1] = new Description(mapData[i], i, mapData.length - 1);
+                n += 1;
             }
         }
-        if (names.isEmpty())
-            throw new IllegalArgumentException(in.getName() + "cannot be converted to a map data array: bad user data");
+        if (items == null || n != items.length)
+            throw new IllegalArgumentException(in.getName() + "cannot be converted to a category data array: bad user data");
+        valIndex = Description.createIndex(items);
     }
 
+    public Description[] getItems()
+    {
+        return items;
+    }
 
+    public int[] getValIndex()
+    {
+        return valIndex;
+    }
+
+    public int getNAreas()
+    {
+        return items.length;
+    }
 }

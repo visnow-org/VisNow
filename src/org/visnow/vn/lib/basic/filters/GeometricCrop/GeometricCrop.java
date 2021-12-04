@@ -255,7 +255,8 @@ public class GeometricCrop extends OutFieldVisualizationModule
             ui.getPresentationGUI().getRenderingGUI().setCullMode(0);
             ui.getPresentationGUI().getRenderingGUI().setShadingMode(1);
             show();
-            outObj.addNode(glyph);
+            if (glyph.getParent() == null)
+                outObj.addNode(glyph);
         }
     }
 

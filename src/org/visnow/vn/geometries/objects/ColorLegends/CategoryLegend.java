@@ -53,7 +53,6 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 public class CategoryLegend extends Legend
 {
 
-    private Graphics2D gr;
     private Font font;
     private Font titleFont;
     private String   title;
@@ -81,13 +80,13 @@ public class CategoryLegend extends Legend
         nCats = catCodes.length;
         if (catNames.length != nCats)
             throw new IllegalArgumentException(title + ": category names and codes mismatch");
-        this.catCodes = catCodes;
-        this.catNames = catNames;
-        this.title    = title;
+        this.catCodes  = catCodes;
+        this.catColors = catColors;
+        this.catNames  = catNames;
+        this.title     = title;
     }
 
-    @Override
-    public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
+    public void draw(Graphics2D gr, int windowWidth, int windowHeight)
     {
         if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
             return;
@@ -95,8 +94,8 @@ public class CategoryLegend extends Legend
                 (int) (windowWidth * params.getY()) :
                 (int) (windowWidth - windowWidth * params.getY());
         int y = (int) (windowHeight * params.getX());
-        int w = (int) (windowWidth *  params.getW());
-        int l = (int) (windowHeight * params.getL());
+        int w = (int) (windowWidth *  params.getL());
+        int l = (int) (windowHeight * params.getW());
 
         int fontSize = (params.getFontSize() * windowHeight) / 1000;
         int titleFontSize = (int) (1.25 * fontSize);
@@ -118,17 +117,15 @@ public class CategoryLegend extends Legend
         for (int i = 0; i < catCodes.length; i++) {
             int low = x + l - (int)((i + 1) * u);
             gr.setColor(catColors[i]);
-            gr.drawRect(x, low, w, (int)(u - 3));
-            if (params.getPosition() == WEST) {
-                gr.drawString(name, xOff, low + (int)u);
-            }
+            gr.fillRect(x, low, w, (int)(u - 3));
+            gr.drawString(catNames[i], xOff, low + (int)u / 2);
         }
     }
 
-
-    public ColormapLegendParameters getParams()
+    @Override
+    public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
-        return params;
+        draw(g, windowWidth, windowHeight);
     }
 }
 

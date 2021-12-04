@@ -208,11 +208,14 @@ public class VectorOperationsCore
                 if (inField.getComponent(i).isNumeric() && inField.getComponent(i).getVectorLength() > 1) {
                     if (vCS[iv]) {
                         int vlen = inField.getComponent(i).getVectorLength();
-                        TimeData inTimeData = inField.getComponent(i).getTimeData();
-                        for (int time = 0; time < inTimeData.getNSteps(); time++) {
-                            LargeArray in = inTimeData.getValue(time);
+                        TimeData inTimeData  = inField.getComponent(i).getTimeData();
+                        TimeData[] outTimeData = new TimeData[vlen];
+                        for (int j = 0; j < outTimeData.length; j++)
+                            outTimeData[j] = new TimeData(inTimeData.getType());
+                        for (int timeStep = 0; timeStep < inTimeData.getNSteps(); timeStep++) {
+                            LargeArray in = inTimeData.getValue(timeStep);
                             for (int vComp = 0; vComp < vlen; vComp++) {
-                                LargeArray out = LargeArrayUtils.create(in.getType(), inField.getNNodes());
+                                LargeArray out = outTimeData[vComp].produceValue(inTimeData.getTime(timeStep), inField.getNNodes());
                                 switch (in.getType()) {
                                     case UNSIGNED_BYTE:
                                     case BYTE:
@@ -221,16 +224,23 @@ public class VectorOperationsCore
                                         for (long j = 0; j < inField.getNNodes(); j++)
                                             out.setInt(j, in.getInt(vlen * j + vComp));
                                         break;
+                                    case LONG:
+                                        for (long j = 0; j < inField.getNNodes(); j++)
+                                            out.setLong(j, in.getLong(vlen * j + vComp));
+                                        break;
                                     case FLOAT:
                                     case DOUBLE:
                                         for (long j = 0; j < inField.getNNodes(); j++)
                                             out.setDouble(j, in.getDouble(vlen * j + vComp));
                                         break;
                                 }
-                                outField.addComponent(DataArray.create(out, 1, inField.getComponent(i).getName() + "_" + vComp,
-                                                                               inField.getComponent(i).getUnit(), null));
                             }
                         }
+                        for (int vComp = 0; vComp < vlen; vComp++)
+                            outField.addComponent(DataArray.create(outTimeData[vComp], 1,
+                                                                   inField.getComponent(i).getName() + "_" + vComp,
+                                                                   inField.getComponent(i).getUnit(),
+                                                                   inField.getComponent(i).getUserData()));
                     }
                     iv += 1;
                 }

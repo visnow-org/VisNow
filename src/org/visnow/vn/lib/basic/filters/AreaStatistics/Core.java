@@ -54,9 +54,11 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.TimeData;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.jscic.utils.LargeArrayMath;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.filters.AreaStatistics.AreaStatisticsShared.*;
 import org.visnow.vn.lib.utils.field.subset.maps.MapComponent;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -64,6 +66,16 @@ import org.visnow.vn.lib.utils.field.subset.maps.MapComponent;
  */
 public class Core
 {
+    private static final int COUNT = 0;
+    private static final int MIN =   1;
+    private static final int MAX =   2;
+    private static final int AVG =   3;
+    private static final int STD =   4;
+    private static final int MED =   5;
+    private static final int Q1 =    6;
+    private static final int Q3 =    7;
+    private static final int HIST =  8;
+
     protected Parameters parameters;
 
     protected Field inField;
@@ -176,47 +188,6 @@ public class Core
         return thrV;
     }
 
-//    private void initOutputArrays(DataArray component, boolean[] operations)
-//    {
-//        nBins = parameters.get(HISTOGRAM_BINS);
-//        counts = new long[nOutData];
-//        minV = new float[nOutData];
-//        maxV = new float[nOutData];
-//        avg =     operations[0] || component.getType() == DataArrayType.FIELD_DATA_LOGIC ?
-//                  new float[nOutData] : null;
-//        stdDev =  operations[0] ? new float[nOutData] : null;
-//        if (operations[1] || component.getType() == DataArrayType.FIELD_DATA_LOGIC) {
-//            med = new float[nOutData];
-//            q1 =  new float[nOutData];
-//            q3 =  new float[nOutData];
-//        }
-//        else {
-//            med = null;
-//            q1 =  null;
-//            q3 =  null;
-//        }
-//        hist  =     operations[1] || operations[2] ? new long[nOutData * nBins] : null;
-//        Arrays.fill(counts, 0);
-//        Arrays.fill(minV,  Float.MAX_VALUE);
-//        Arrays.fill(maxV, -Float.MAX_VALUE);
-//        if (avg != null)
-//            Arrays.fill(avg, 0);
-//        if (stdDev != null)
-//            Arrays.fill(stdDev, 0);
-//        if (hist != null)
-//            Arrays.fill(hist, 0);
-//    }
-
-
-    private static final int COUNT = 0;
-    private static final int MIN =   1;
-    private static final int MAX =   2;
-    private static final int AVG =   3;
-    private static final int STD =   4;
-    private static final int MED =   5;
-    private static final int Q1 =    6;
-    private static final int Q3 =    7;
-    private static final int HIST =  8;
 
     private TimeData[] initOutputTimeData(DataArray component, boolean[] operations)
     {
@@ -248,107 +219,141 @@ public class Core
     private float avgG = 0, stdDevG = 0;
     private float q1G, medG, q3G;
 
-    private void computeTimestep(DataArray component, float t, boolean[] operations, TimeData[] outTimeData)
+    class ComputeTimestep implements Runnable
     {
-        int vLen = component.getVectorLength();
-        LargeArray in = vLen == 1 ? component.getRawArray() : component.getVectorNorms();
+        private final int from;
+        private final int to;
+        private final DataArray component;
+        private final boolean[] operations;
+        private final TimeData[] outTimeData;
 
-        float[] crd = new float[3];
-        long[] histG  =   new long[nBins];
-        float[] minV   = new float[nOutData], maxV = new float[nOutData];
-        float[] avg    = new float[nOutData], stdDev = new float[nOutData];
-        float[] med    = new float[nOutData], q1 = new float[nOutData], q3 = new float[nOutData];
-        long[]  counts = new long[nOutData];
-        long[]  hist   = new long[nOutData * nBins];
+        public ComputeTimestep(int nThreads, int iThread, DataArray component, boolean operations[], TimeData outTimeData[])
+        {
+            this.component = component;
+            this.operations = operations;
+            this.outTimeData = outTimeData;
+            int n = component.getNFrames();
+            from = (n * iThread) / nThreads;
+            to = (n * (iThread + 1)) / nThreads;
+        }
 
-        for (long i = 0; i < component.getNElements(); i++) {
-            LargeArrayUtils.arraycopy(inCoords, 3 * i, crd, 0, 3);
-            int ar = area(crd);
-            if (ar < 0)
-                continue;
-            counts[ar] += 1;
-            float val = in.getFloat(i);
-            if (val < minV[ar]) minV[ar] = val;
-            if (val < minG) minG = val;
-            if (val > maxV[ar]) maxV[ar] = val;
-            if (val > maxG) maxG = val;
-            if (avg != null)
-                avg[ar] += val;
-            avgG += val;
-            if (stdDev != null)
-                stdDev[ar] += val * val;
-            stdDevG += val * val;
-            int k = (int)((val - glMin) * histStep);
-            if (k >= 0 && (!operations[3] || k > 0) && k < nBins) {
-                histG[k] += 1;
-                if (hist != null)
-                    hist[ar * nBins + k] += 1;
-            }
-        }
-        if (component.getType() == DataArrayType.FIELD_DATA_LOGIC) {
-            for (int i = 0; i < nOutData; i++) {
-                med[i] =  avg[i] / counts[i];
-                minV[i] = q1[i] = 0;
-                maxV[i] = q3[i] = 1;
-            }
-            medG = avgG / countG;
-        }
-        if (avg != null) {
-            for (int i = 0; i < nOutData; i++) {
-                avg[i] /= counts[i];
-                stdDev[i] = (float)(Math.sqrt(stdDev[i] / counts[i] - avg[i] * avg[i]));
-            }
-            avgG /= countG;
-            stdDevG = (float)(Math.sqrt(stdDevG / countG - avgG * avgG));
-        }
-        if (operations[1]) {
-            long[] lhist = new long[nBins + 1];
-            for (int i = 0; i < nOutData; i++) {
-                System.arraycopy(hist, i * nBins, lhist, 0, nBins);
-                lhist[nBins] = countG;               //buffer position
-                q1[i] =  thresholdLoc(i, lhist, (float)(.25 * counts[i]));
-                med[i] = thresholdLoc(i, lhist, (float)(.5 * counts[i]));
-                q3[i] =  thresholdLoc(i, lhist, (float)(.75 * counts[i]));
-                if (!parameters.get(EXACT_MEDIAN)) { // convert approximate median position to value
-                    q1[i] =  Math.max(glMin + q1[i]  / histStep, minV[i]);
-                    med[i] =          glMin + med[i] / histStep;
-                    q3[i] =  Math.min(glMin + q3[i]  / histStep, maxV[i]);
+        @Override
+        public void run()
+        {
+            for (int timestep = from; timestep < to; timestep++) {
+                long n = component.getNElements();
+                int vLen = component.getVectorLength();
+                float t = component.getTime(timestep);
+                LargeArray tmp = component.getTimeData().getValue(t);
+                LargeArray in = vLen == 1 ? tmp : LargeArrayMath.vectorNorms(tmp, vLen);
+
+                float[] crd = new float[3];
+                long[] histG  =   new long[nBins];
+                float[] minV   = new float[nOutData], maxV = new float[nOutData];
+                float[] avg    = new float[nOutData], stdDev = new float[nOutData];
+                float[] med    = new float[nOutData], q1 = new float[nOutData], q3 = new float[nOutData];
+                long[]  counts = new long[nOutData];
+                long[]  hist   = new long[nOutData * nBins];
+
+                for (long i = 0; i < n; i++) {
+                    LargeArrayUtils.arraycopy(inCoords, 3 * i, crd, 0, 3);
+                    int ar = area(crd);
+                    if (ar < 0)
+                        continue;
+                    counts[ar] += 1;
+                    float val = in.getFloat(i);
+                    if (val < minV[ar]) minV[ar] = val;
+                    if (val < minG) minG = val;
+                    if (val > maxV[ar]) maxV[ar] = val;
+                    if (val > maxG) maxG = val;
+                    if (avg != null)
+                        avg[ar] += val;
+                    avgG += val;
+                    if (stdDev != null)
+                        stdDev[ar] += val * val;
+                    stdDevG += val * val;
+                    int k = (int)((val - glMin) * histStep);
+                    if (k >= 0 && (!operations[3] || k > 0) && k < nBins) {
+                        histG[k] += 1;
+                        if (hist != null)
+                            hist[ar * nBins + k] += 1;
+                    }
                 }
-            }
-            q1G =  thresholdLoc(-1, histG, .25f * countG);
-            medG = thresholdLoc(-1, histG, .5f * countG);
-            q3G =  thresholdLoc(-1, histG, .75f * countG);
-            if (!parameters.get(EXACT_MEDIAN)) {  // convert approximate median position to value
-                q1G =  Math.max(glMin + q1G  / histStep, glMin);
-                medG =          glMin + medG / histStep;
-                q3G =  Math.min(glMin + q3G  / histStep, glMax);
+                if (component.getType() == DataArrayType.FIELD_DATA_LOGIC) {
+                    for (int i = 0; i < nOutData; i++) {
+                        med[i] =  avg[i] / counts[i];
+                        minV[i] = q1[i] = 0;
+                        maxV[i] = q3[i] = 1;
+                    }
+                    medG = avgG / countG;
+                }
+                if (avg != null) {
+                    for (int i = 0; i < nOutData; i++) {
+                        avg[i] /= counts[i];
+                        stdDev[i] = (float)(Math.sqrt(stdDev[i] / counts[i] - avg[i] * avg[i]));
+                    }
+                    avgG /= countG;
+                    stdDevG = (float)(Math.sqrt(stdDevG / countG - avgG * avgG));
+                }
+                if (operations[1]) {
+                    long[] lhist = new long[nBins + 1];
+                    for (int i = 0; i < nOutData; i++) {
+                        System.arraycopy(hist, i * nBins, lhist, 0, nBins);
+                        lhist[nBins] = countG;               //buffer position
+                        q1[i] =  thresholdLoc(i, lhist, (float)(.25 * counts[i]));
+                        med[i] = thresholdLoc(i, lhist, (float)(.5 * counts[i]));
+                        q3[i] =  thresholdLoc(i, lhist, (float)(.75 * counts[i]));
+                        if (!parameters.get(EXACT_MEDIAN)) { // convert approximate median position to value
+                            q1[i] =  Math.max(glMin + q1[i]  / histStep, minV[i]);
+                            med[i] =          glMin + med[i] / histStep;
+                            q3[i] =  Math.min(glMin + q3[i]  / histStep, maxV[i]);
+                        }
+                    }
+                    q1G =  thresholdLoc(-1, histG, .25f * countG);
+                    medG = thresholdLoc(-1, histG, .5f * countG);
+                    q3G =  thresholdLoc(-1, histG, .75f * countG);
+                    if (!parameters.get(EXACT_MEDIAN)) {  // convert approximate median position to value
+                        q1G =  Math.max(glMin + q1G  / histStep, glMin);
+                        medG =          glMin + medG / histStep;
+                        q3G =  Math.min(glMin + q3G  / histStep, glMax);
+                    }
+                }
+                outTimeData[COUNT].setValue(new LongLargeArray(counts), t);
+                outTimeData[MIN].setValue(new FloatLargeArray(minV), t);
+                outTimeData[MAX].setValue(new FloatLargeArray(maxV), t);
+                if (operations[0] || component.getType() == DataArrayType.FIELD_DATA_LOGIC)
+                    outTimeData[AVG].setValue(new FloatLargeArray(avg), t);
+                if (operations[0])
+                    outTimeData[STD].setValue(new FloatLargeArray(stdDev), t);
+                if (operations[1] || component.getType() == DataArrayType.FIELD_DATA_LOGIC) {
+                    outTimeData[MED].setValue(new FloatLargeArray(med), t);
+                    outTimeData[Q1].setValue(new FloatLargeArray(q1), t);
+                    outTimeData[Q3].setValue(new FloatLargeArray(q3), t);
+                }
+                if (operations[1] || operations[2])
+                    outTimeData[HIST].setValue(new LongLargeArray(hist), t);
             }
         }
-        outTimeData[COUNT].setValue(new LongLargeArray(counts), t);
-        outTimeData[MIN].setValue(new FloatLargeArray(minV), t);
-        outTimeData[MAX].setValue(new FloatLargeArray(maxV), t);
-        if (operations[0] || component.getType() == DataArrayType.FIELD_DATA_LOGIC)
-            outTimeData[AVG].setValue(new FloatLargeArray(avg), t);
-        if (operations[0])
-            outTimeData[STD].setValue(new FloatLargeArray(stdDev), t);
-        if (operations[1] || component.getType() == DataArrayType.FIELD_DATA_LOGIC) {
-            outTimeData[MED].setValue(new FloatLargeArray(med), t);
-            outTimeData[Q1].setValue(new FloatLargeArray(q1), t);
-            outTimeData[Q3].setValue(new FloatLargeArray(q3), t);
-        }
-        if (operations[1] || operations[2])
-            outTimeData[HIST].setValue(new LongLargeArray(hist), t);
     }
 
     private void computeTimeComponent(DataArray component, boolean[] operations)
     {
-        TimeData in = component.getTimeData();
         TimeData[] outTimeData = initOutputTimeData(component, operations);
-        if (parameters.get(COMPUTE_FULLY))
-            for (int i = 0; i < in.getNSteps(); i++)
-                computeTimestep(component, in.getTime(i), operations, outTimeData);
+        if (parameters.get(COMPUTE_FULLY)) {
+            int nThreads = VisNow.availableProcessors();
+            Thread[] workThreads = new Thread[nThreads];
+            for (int iThread = 0; iThread < workThreads.length; iThread++) {
+                workThreads[iThread] = new Thread(new ComputeTimestep(nThreads, iThread, component, operations, outTimeData));
+                workThreads[iThread].start();
+            }
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                }catch (InterruptedException e) {
+                }
+        }
         else
-            computeTimestep(component, inField.getCurrentTime(), operations, outTimeData);
+            new ComputeTimestep(1, 0, component, operations, outTimeData).run();
         String name = component.getName();
         outField.addComponent(DataArray.create(outTimeData[MIN], 1, name + "_min").
                                         userData(new String[] {"global: " + minG}));
@@ -374,113 +379,6 @@ public class Core
                                         userData(new String[] {"min: " + component.getPhysMinValue(),
                                                                "max: " + component.getPhysMaxValue()}));
     }
-//
-//    private void computeComponent(DataArray component, boolean[] operations)
-//    {
-//        initOutputArrays(component, operations);
-//        glMin = (float)component.getMinValue();
-//        glMax = (float)component.getMaxValue();
-//        histStep = (float)(nBins / (component.getMaxValue() - component.getMinValue()));
-//
-//        int vLen = component.getVectorLength();
-//        in = vLen == 1 ? component.getRawArray() : component.getVectorNorms();
-//        float[] crd = new float[3];
-//        float minG = Float.MAX_VALUE, maxG = -Float.MAX_VALUE;
-//        float avgG = 0, stdDevG = 0;
-//        float q1G, medG, q3G;
-//        long[] histG  =   new long[nBins];
-//        for (long i = 0; i < component.getNElements(); i++) {
-//            LargeArrayUtils.arraycopy(inCoords, 3 * i, crd, 0, 3);
-//            int ar = area(crd);
-//            if (ar < 0)
-//                continue;
-//            counts[ar] += 1;
-//            float val = in.getFloat(i);
-//            if (val < minV[ar]) minV[ar] = val;
-//            if (val < minG) minG = val;
-//            if (val > maxV[ar]) maxV[ar] = val;
-//            if (val > maxG) maxG = val;
-//            if (avg != null)
-//                avg[ar] += val;
-//            avgG += val;
-//            if (stdDev != null)
-//                stdDev[ar] += val * val;
-//            stdDevG += val * val;
-//            int k = (int)((val - glMin) * histStep);
-//            if (k >= 0 && k < nBins) {
-//                histG[k] += 1;
-//                if (hist != null)
-//                    hist[ar * nBins + k] += 1;
-//            }
-//        }
-//        String name = component.getName();
-//        outField.addComponent(DataArray.create(minV, 1, name + "_min").
-//                                        userData(new String[] {"global: " + minG}));
-//        outField.addComponent(DataArray.create(maxV, 1, name + "_max").
-//                                        userData(new String[] {"global: " + maxG}));
-//        if (component.getType() == DataArrayType.FIELD_DATA_LOGIC) {
-//            for (int i = 0; i < nOutData; i++) {
-//                med[i] =  avg[i] / counts[i];
-//                minV[i] = q1[i] = 0;
-//                maxV[i] = q3[i] = 1;
-//            }
-//            medG = avgG / countG;
-//            outField.addComponent(DataArray.create(q1,  1, name + "_q1").
-//                                        userData(new String[] {"global: 0"}));
-//            outField.addComponent(DataArray.create(med, 1, name + "_med").
-//                                        userData(new String[] {"global: " + medG}));
-//            outField.addComponent(DataArray.create(q3,  1, name + "_q3").
-//                                        userData(new String[] {"global: 1"}));
-//            return;
-//        }
-//
-//        if (avg != null) {
-//            for (int i = 0; i < nOutData; i++) {
-//                avg[i] /= counts[i];
-//                stdDev[i] = (float)(Math.sqrt(stdDev[i] / counts[i] - avg[i] * avg[i]));
-//            }
-//            avgG /= countG;
-//            stdDevG = (float)(Math.sqrt(stdDevG / countG - avgG * avgG));
-//            outField.addComponent(DataArray.create(avg,    1, name + "_avg")).
-//                                        userData(new String[] {"global: " + avgG});
-//            outField.addComponent(DataArray.create(stdDev, 1, name + "_stdDev").
-//                                        userData(new String[] {"global: " + stdDevG}));
-//        }
-//        if (operations[2])
-//            outField.addComponent(DataArray.create(hist, nBins, name + "_histogram").
-//                                        userData(new String[] {"min: " + component.getPhysMinValue(),
-//                                                               "max: " + component.getPhysMaxValue()}));
-//
-//        if (operations[1]) {
-//            long[] lhist = new long[nBins + 1];
-//            for (int i = 0; i < nOutData; i++) {
-//                System.arraycopy(hist, i * nBins, lhist, 0, nBins);
-//                lhist[nBins] = countG;               //buffer position
-//                q1[i] =  thresholdLoc(i, lhist, (float)(.25 * counts[i]));
-//                med[i] = thresholdLoc(i, lhist, (float)(.5 * counts[i]));
-//                q3[i] =  thresholdLoc(i, lhist, (float)(.75 * counts[i]));
-//                if (!parameters.get(EXACT_MEDIAN)) { // convert approximate median position to value
-//                    q1[i] =  Math.max(glMin + q1[i]  / histStep, minV[i]);
-//                    med[i] =          glMin + med[i] / histStep;
-//                    q3[i] =  Math.min(glMin + q3[i]  / histStep, maxV[i]);
-//                }
-//            }
-//            q1G =  thresholdLoc(-1, histG, .25f * countG);
-//            medG = thresholdLoc(-1, histG, .5f * countG);
-//            q3G =  thresholdLoc(-1, histG, .75f * countG);
-//            if (!parameters.get(EXACT_MEDIAN)) {  // convert approximate median position to value
-//                q1G =  Math.max(glMin + q1G  / histStep, glMin);
-//                medG =          glMin + medG / histStep;
-//                q3G =  Math.min(glMin + q3G  / histStep, glMax);
-//            }
-//            outField.addComponent(DataArray.create(q1,  1, name + "_q1").
-//                                        userData(new String[] {"global: " + q1G}));
-//            outField.addComponent(DataArray.create(med, 1, name + "_med").
-//                                        userData(new String[] {"global: " + medG}));
-//            outField.addComponent(DataArray.create(q3,  1, name + "_q3").
-//                                        userData(new String[] {"global: " + q3G}));
-//        }
-//    }
 
     protected void prepareOutfield()
     {
