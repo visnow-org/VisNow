@@ -371,7 +371,9 @@
                           </execution>
                       </executions>
                       <configuration>
-                          <doclint>none</doclint>
+                        <source>9</source>
+                        <doclint>none</doclint>
+                        <additionalOptions>-html4</additionalOptions>
                       </configuration>
                   </plugin>  
               </plugins> 
