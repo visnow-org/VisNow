@@ -45,6 +45,7 @@ import java.awt.*;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
+import org.visnow.vn.lib.utils.SpecialDataArrays.CategoryDescription;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
@@ -86,18 +87,34 @@ public class CategoryLegend extends Legend
         this.title     = title;
     }
 
+    public void setData(CategoryDescription[] descriptions, String title)
+    {
+        nCats = descriptions.length;
+        catCodes  = new int[nCats];
+        catNames  = new String[nCats];
+        catColors = new Color[nCats];
+        for (int i = 0; i < descriptions.length; i++) {
+            catCodes[i]  = descriptions[i].value;
+            catNames[i]  = descriptions[i].name;
+            catColors[i] = descriptions[i].color;
+        }
+        this.title     = title;
+    }
+
     public void draw(Graphics2D gr, int windowWidth, int windowHeight)
     {
+
         if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
             return;
         int x = params.getPosition() == WEST ?
                 (int) (windowWidth * params.getY()) :
                 (int) (windowWidth - windowWidth * params.getY());
+        int w = (int) (windowWidth *  params.getW());
         int y = (int) (windowHeight * params.getX());
-        int w = (int) (windowWidth *  params.getL());
-        int l = (int) (windowHeight * params.getW());
+        int l = (int) (windowHeight * params.getL());
 
-        int fontSize = (params.getFontSize() * windowHeight) / 1000;
+        int n = catCodes.length;
+        int fontSize = 6 + l / (3 * n);
         int titleFontSize = (int) (1.25 * fontSize);
         font = new java.awt.Font("Dialog", 0, fontSize);
         titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
@@ -114,11 +131,12 @@ public class CategoryLegend extends Legend
         int xOff = params.getPosition() == WEST ?
                    x + w + 5 :
                    x - maxLabelLength - 5;
-        for (int i = 0; i < catCodes.length; i++) {
-            int low = x + l - (int)((i + 1) * u);
+        for (int i = 0; i < n; i++) {
+            int low = y + l - (int)((i + 1) * u);
             gr.setColor(catColors[i]);
             gr.fillRect(x, low, w, (int)(u - 3));
-            gr.drawString(catNames[i], xOff, low + (int)u / 2);
+            gr.setColor(Color.DARK_GRAY);
+            gr.drawString(catNames[i], xOff, low + (int)u - 5);
         }
     }
 

@@ -45,6 +45,8 @@ package org.visnow.vn.lib.utils.field.subset.maps;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 
 /**
+ * This class holds data describing a map component, i.e. a component describing subsets of the regular field nodes
+ * The data include subset labels and values corresponding to subsets (to be superposed by Byte/Short MapDataArray)
  *
  * @author know
  */

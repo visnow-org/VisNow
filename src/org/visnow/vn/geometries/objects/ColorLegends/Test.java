@@ -50,6 +50,9 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import org.visnow.vn.geometries.gui.ColormapLegendGUI;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 
 /**
@@ -74,11 +77,16 @@ public class Test extends javax.swing.JFrame
     {
         initComponents();
         ColormapLegendParameters p = new ColormapLegendParameters();
-        p.setPosition(ColormapLegend.EAST);
+        p.setFontSize(20);
+        p.addChangeListener((ChangeEvent e) -> {
+            repaint();
+        });
+        colormapLegendGUI1.setParams(p);
         l.setParams(p);
-        l.setData(new int[] {0, 1, 2, 3, 4},
-                  new String[] {"aa", "bbb", "cccc", "ddddd", "eeeeee"},
-                  new Color[]  {RED, GREEN, BLUE, BLACK, YELLOW},
+        l.setData(new int[] {0, 1, 2, 3, 4, 5, 6, 7},
+                  new String[] {"healthy","infected latent","w/o syndroms","with syndroms",
+                                "hospitalized","pre-intensive therapy","intensive therapy","dead"},
+                  new Color[]  {GREEN, BLUE, CYAN, YELLOW, ORANGE, RED, MAGENTA, BLACK},
                   "test");
         getContentPane().add(panel, BorderLayout.CENTER);
     }
@@ -93,8 +101,13 @@ public class Test extends javax.swing.JFrame
     private void initComponents()
     {
 
+        colormapLegendGUI1 = new ColormapLegendGUI();
+
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(400, 300));
+
+        colormapLegendGUI1.setEnabled(true);
+        getContentPane().add(colormapLegendGUI1, BorderLayout.EAST);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -138,5 +151,6 @@ public class Test extends javax.swing.JFrame
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private ColormapLegendGUI colormapLegendGUI1;
     // End of variables declaration//GEN-END:variables
 }

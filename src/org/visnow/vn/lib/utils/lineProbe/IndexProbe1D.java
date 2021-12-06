@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.lineProbe;
 
 import org.visnow.vn.lib.utils.probeInterfaces.Probe;
@@ -63,6 +63,7 @@ import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.utils.ColorMapper;
+import static org.visnow.vn.geometries.utils.ColorUtils.*;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
@@ -78,7 +79,7 @@ import org.visnow.vn.lib.utils.field.IndexSlice1D;
 
 public class IndexProbe1D extends Probe
 {
-    
+
     protected DataMappingParams mapParams;
     protected RegularField inField = null;
     protected IndexSliceParams params = new IndexSliceParams();
@@ -90,11 +91,11 @@ public class IndexProbe1D extends Probe
     protected int nOutNodes = 0;
     protected FloatLargeArray outCoords;
     protected byte[] colors;
-    
+
     protected int[] startstep = new int[2];
     protected int[] off;
     protected float[] w;
-    
+
     protected int lastNOutNodes = -1;
     protected ComponentColorMap cMap;
     protected IrregularField slice = null;
@@ -104,7 +105,7 @@ public class IndexProbe1D extends Probe
     protected LineStripArray glyphLines;
     protected OpenBranchGroup parent = new OpenBranchGroup();
     protected boolean glyphVisible = true, lastGlyphVisible = true;
-    
+
 
     protected RenderEventListener mapEventListener = new RenderEventListener()
     {
@@ -114,7 +115,7 @@ public class IndexProbe1D extends Probe
             updateCurrentProbeGeometry();
         }
     };
-    
+
     public IndexProbe1D()
     {
         gui.setParams(params);
@@ -132,7 +133,7 @@ public class IndexProbe1D extends Probe
         glyphGroup.setName("probeGroup");
         parent.setName("probeParentGroup");
     }
-    
+
     @Override
     public final void setInData(Field field, DataMappingParams mapParams)
     {
@@ -142,7 +143,7 @@ public class IndexProbe1D extends Probe
         this.cMap = mapParams.getColorMap0();
         inField = (RegularField)field;
         inDims = inField.getDims();
-        if (params.getAxis() >= this.inField.getDimNum() || params.getAxis() < 0) 
+        if (params.getAxis() >= this.inField.getDimNum() || params.getAxis() < 0)
             params.setAxis(0);
         params.setActive(false);
         params.setFieldSchema(inField.getSchema());
@@ -152,7 +153,7 @@ public class IndexProbe1D extends Probe
         slice = FieldUtils.convertToIrregular(regularSlice);
         updateCurrentProbeGeometry();
     }
-    
+
     @Override
     public void setDataMappingParams(DataMappingParams dataMappingParams)
     {
@@ -160,13 +161,13 @@ public class IndexProbe1D extends Probe
         updateColors();
         dataMappingParams.addRenderEventListener(mapEventListener);
     }
-   
+
     @Override
     public OpenBranchGroup getGlyphGeometry()
     {
         return parent;
     }
-    
+
     protected void updateColors()
     {
         if (slice == null)
@@ -182,7 +183,7 @@ public class IndexProbe1D extends Probe
             for (int i = 0; i < nOutNodes; i++) {
                 System.arraycopy(fData, i * vlen, v, 0, vlen);
                 byte[] pointColor = ColorMapper.mapByteColor(v, cMap);
-                for (int j = 0; j < 3; j++) 
+                for (int j = 0; j < 3; j++)
                     pointColor[j] = (byte)(0xff & (int)(.8 * (pointColor[j] & 0xff)));
                 System.arraycopy(pointColor, 0, colors, 3 * i, 3);
             }
@@ -191,7 +192,7 @@ public class IndexProbe1D extends Probe
             float[] outT = new float[nOutNodes];
             float[] outC = slice.getCurrentCoords().getData();
             outT[0] = 0;
-            for (int i = 1; i < nOutNodes; i++) 
+            for (int i = 1; i < nOutNodes; i++)
                 outT[i] = (float)Math.sqrt((outC[3 * i]     - outC[3 * i - 3]) * (outC[3 * i]     - outC[3 * i - 3]) +
                                            (outC[3 * i + 1] - outC[3 * i - 2]) * (outC[3 * i + 1] - outC[3 * i - 2]) +
                                            (outC[3 * i + 2] - outC[3 * i - 1]) * (outC[3 * i + 2] - outC[3 * i - 1])) +
@@ -202,10 +203,10 @@ public class IndexProbe1D extends Probe
                 colors[3 * i + 1] = (byte)(0xff & 255);
                 colors[3 * i + 2] = (byte)(0xff & 255);
             }
-            ColorMapper.hsvtorgb(colors);
+            hsvtorgb(colors);
         }
     }
-    
+
     public void updateGlyph()
     {
         if (regularSlice == null)
@@ -216,10 +217,10 @@ public class IndexProbe1D extends Probe
         }
         updateGlyphData();
     }
-    
+
     public void updateGlyphData()
     {
-        
+
         updateColors();
         if (regularSlice.hasCoords())
             glyphLines.setCoordinates(0, regularSlice.getCurrentCoords().getData());
@@ -227,9 +228,9 @@ public class IndexProbe1D extends Probe
             glyphLines.setCoordinates(0, regularSlice.getCoordsFromAffine().getData());
         glyphLines.setColors(0, colors);
     }
-    
+
     int lastAxis = -1;
-    
+
     public void updateCurrentProbeGeometry()
     {
         if (regularSlice == null) {
@@ -267,7 +268,7 @@ public class IndexProbe1D extends Probe
             lastGlyphVisible = glyphVisible;
         }
     }
-    
+
     public float[] getPlaneCenter()
     {
         float[] startPoint = new float[3];
@@ -277,13 +278,13 @@ public class IndexProbe1D extends Probe
             System.arraycopy(regularSlice.getAffine()[0], 0, startPoint, 0, 3);
         return startPoint;
     }
-    
+
     public void hide()
     {
-        if (glyphGroup != null) 
+        if (glyphGroup != null)
                 glyphGroup.detach();
     }
-    
+
     public void show()
     {
         if (glyphGroup.getParent() == null)

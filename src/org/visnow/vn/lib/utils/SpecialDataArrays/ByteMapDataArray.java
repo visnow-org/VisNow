@@ -43,15 +43,16 @@
 package org.visnow.vn.lib.utils.SpecialDataArrays;
 
 import org.visnow.jscic.dataarrays.ByteDataArray;
+import org.visnow.jscic.dataarrays.DataArray;
 
 /**
  *
  * @author know
  */
-public class ByteMapDataArray extends ByteDataArray
+public class ByteMapDataArray extends ByteDataArray implements AbstractCategoryData
 {
 
-    Description[] items;
+    CategoryDescription[] items;
     int[] valIndex;
 
     public ByteMapDataArray(ByteDataArray in) throws Exception
@@ -61,29 +62,38 @@ public class ByteMapDataArray extends ByteDataArray
         int n = 0;
         if (mapData != null && mapData.length > 1 &&
             mapData[0].toLowerCase().startsWith("cat")) {
-            items = new Description[mapData.length - 1];
+            items = new CategoryDescription[mapData.length - 1];
             for (int i = 1; i < mapData.length; i++) {
-                items[i - 1] = new Description(mapData[i], i, mapData.length - 1);
+                items[i - 1] = new CategoryDescription(mapData[i], i, mapData.length - 1);
                 n += 1;
             }
         }
         if (items == null || n != items.length)
             throw new IllegalArgumentException(in.getName() + "cannot be converted to a category data array: bad user data");
-        valIndex = Description.createIndex(items);
+        valIndex = CategoryDescription.createIndex(items);
     }
 
-    public Description[] getItems()
+    @Override
+    public CategoryDescription[] getItems()
     {
         return items;
     }
 
+    @Override
     public int[] getValIndex()
     {
         return valIndex;
     }
 
-    public int getNAreas()
+    @Override
+    public int getNCategories()
     {
         return items.length;
+    }
+
+    @Override
+    public DataArray getData()
+    {
+        return this;
     }
 }

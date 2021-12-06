@@ -48,17 +48,17 @@ import java.util.Arrays;
 /**
  *
  * @author know
- *
- * Description of data items in the map and category data
- * Contains value to be found in the data array, map area/category name and a color for this area/category
+
+ CategoryDescription of data items in the map and category data
+ Contains value to be found in the data array, map area/category name and a color for this area/category
  */
-public class Description
+public class CategoryDescription
 {
     public final int    value;
     public final String name;
     public final Color  color;
 
-    public Description(int value, String name, Color color)
+    public CategoryDescription(int value, String name, Color color)
     {
         this.value = value;
         this.name = name;
@@ -71,7 +71,7 @@ public class Description
         return new Color(k, k, k, 255);
     }
 
-    public Description(String valLabelItem, int i, int n) throws Exception
+    public CategoryDescription(String valLabelItem, int i, int n) throws Exception
     {
         String[] valLabel = valLabelItem.trim().split(": *");
         if (valLabel.length < 2)
@@ -103,11 +103,11 @@ public class Description
         }
     }
 
-    public static int[] createIndex(Description[] ds)
+    public static int[] createIndex(CategoryDescription[] ds)
     {
         int[] valIndex;
         int maxInd = 0;
-        for (Description d : ds)
+        for (CategoryDescription d : ds)
             if (d.value > maxInd)
                 maxInd = d.value;
         valIndex = new int[maxInd];
