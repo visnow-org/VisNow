@@ -55,7 +55,7 @@ import java.util.Iterator;
 public class FileLinesIterator implements Iterator<String>
 {
 
-    private FileReader reader;
+    private final FileReader reader;
     private String next;
     private boolean finished;
 
@@ -90,6 +90,7 @@ public class FileLinesIterator implements Iterator<String>
         }
     }
 
+    @Override
     public boolean hasNext()
     {
         if (finished)
@@ -101,6 +102,7 @@ public class FileLinesIterator implements Iterator<String>
         return true;
     }
 
+    @Override
     public String next()
     {
         if (next == null) {
@@ -113,6 +115,7 @@ public class FileLinesIterator implements Iterator<String>
         return ret;
     }
 
+    @Override
     public void remove()
     {
         throw new UnsupportedOperationException("Not possible here."); /* TODO */
