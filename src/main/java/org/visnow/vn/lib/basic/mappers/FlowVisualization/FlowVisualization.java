@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.FlowVisualization;
 
 import java.util.Arrays;
@@ -127,17 +127,17 @@ public class FlowVisualization extends OutFieldVisualizationModule
 
     protected float lastTime = -Float.MAX_VALUE;
     protected float currentTime = 0;
-    
+
     protected ProgressAgent progressAgent;
     protected StreamlinePresentationParams streamlinePresentationParams = new StreamlinePresentationParams();
     protected AnimatedStreamCore animatedStreamCore;
     protected AnimatedStreamParams animatedStreamParams = new AnimatedStreamParams();
-    
+
     protected GlyphFlowCore glyphFlowCore;
     protected GlyphFlowParams glyphFlowParams = new GlyphFlowParams();
-    
+
     protected ColormapLegend colormapLegend = new ColormapLegend();
-    
+
     int counter = 0;
 
     public FlowVisualization()
@@ -170,17 +170,17 @@ public class FlowVisualization extends OutFieldVisualizationModule
                     startAction();
             }
         });
-        
+
         seedPoints.addChangeListener(new ChangeListener()
         {
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                if (!fromInput && !updating) 
+                if (!fromInput && !updating)
                     startAction();
             }
         });
-        
+
         SwingInstancer.swingRunAndWait(new Runnable()
         {
             @Override
@@ -201,7 +201,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
         seedPointParams.setPreferredSizes(1, 10000, 100);
         seedPoints.setGUI(gui.getSeedPointsGUI());
     }
-    
+
     protected FrameRenderedListener frameRenderedListener = new FrameRenderedListener()
     {
         @Override
@@ -213,13 +213,13 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 glyphFlowCore.setRenderDone(true);
         }
     };
-    
+
     @Override
     public FrameRenderedListener getFrameRenderedListener()
     {
         return frameRenderedListener;
     }
-    
+
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -258,14 +258,14 @@ public class FlowVisualization extends OutFieldVisualizationModule
         }
         parameters.setParameterActive(true);
     }
-    
+
     protected void updateGlyphsVisibility() {
         if (parameters.get(SETTING_SEED_POINTS))
             outObj.addNode(seedPoints.getSeedPointsGroup());
         else
             outObj.removeNode(seedPoints.getSeedPointsGroup());
     }
-    
+
     protected void updateVisualization()
     {
         if (outIrregularField == null)
@@ -277,8 +277,8 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 break;
             case STREAM_ANIMATION:
                 animatedStreamParams.clearParameterChangeListeners();
-                animatedStreamCore = new AnimatedStreamCore(outIrregularField,  
-                                                            animatedStreamParams, 
+                animatedStreamCore = new AnimatedStreamCore(outIrregularField,
+                                                            animatedStreamParams,
                                                             dataMappingParams);
                 animatedStreamCore.updateGeometry();
                 outObj.clearAllGeometry();
@@ -288,8 +288,8 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 outObj.clearAllGeometry();
                 gui.getGlyphFlowGUI().setInData(outIrregularField, startPointsDims);
                 gui.getGlyphFlowGUI().setSelectedVectorComponentName(parameters.get(COMPONENT));
-                glyphFlowCore = new GlyphFlowCore(outIrregularField,  
-                                                  glyphFlowParams, 
+                glyphFlowCore = new GlyphFlowCore(outIrregularField,
+                                                  glyphFlowParams,
                                                   dataMappingParams);
                 glyphFlowCore.addUIChangeListener(gui.getGlyphFlowGUI().getAnimationStateListener());
                 glyphFlowCore.updateColors();
@@ -297,7 +297,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 outObj.addNode(glyphFlowCore.getGeometry());
         }
     }
-    
+
     public synchronized void pullVectors()
     {
         int[] dims = inRegularField.getDims();
@@ -309,21 +309,21 @@ public class FlowVisualization extends OutFieldVisualizationModule
             float[][] iaf = inRegularField.getInvAffine();
             int n = inRegularField.getDimNum();
             float[][] pullMatrix = new float[n][n];
-            for (int i = 0; i < n; i++) 
-                for (int j = 0; j < pullMatrix.length; j++) 
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < pullMatrix.length; j++)
                     pullMatrix[i][j] = iaf[j][i];
             float[] v = new float[vlen];
             for (long i = 0; i < vects.length(); i += vlen) {
-                for (int k = 0; k < vlen; k++) 
+                for (int k = 0; k < vlen; k++)
                     v[k] = vects.get(i + k);
                 float[] w = MatrixMath.matrixVectorMult(pullMatrix, v);
-                for (int k = 0; k < vlen; k++) 
+                for (int k = 0; k < vlen; k++)
                     pullVects.set(i + k, w[k]);
             }
         } else
             pullVects = MatrixMath.pullVectorField(dims, fldCoords, vects);
     }
-    
+
     protected void estimateScale(DataArray vectDataArray)
     {
         LargeArray vects = vectDataArray.getRawArray();
@@ -358,13 +358,13 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 }
         }
         float xt = 0;
-        for (int i = 0; i < inField.getTrueNSpace(); i++) 
+        for (int i = 0; i < inField.getTrueNSpace(); i++)
             xt += (extents[1][i] - extents[0][i]) * (extents[1][i] - extents[0][i]);
         baseScale = (float)Math.sqrt(xt) / avgVector;
     }
-    
+
     protected Field lastInField = null;
-    
+
     protected void update()
     {
         updating = true;
@@ -395,7 +395,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 progressAgent.setProgress(.5);
                 estimateScale(vectors);
                 progressAgent.setProgress(.7);
-            } 
+            }
             else {
                 vectors = currentVectors;
                 estimateScale(vectors);
@@ -403,27 +403,27 @@ public class FlowVisualization extends OutFieldVisualizationModule
             }
             lastTime = inField.getCurrentTime();
         }
-        if (inField instanceof RegularField) 
-            streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects, 
-                                                             parameters, streamlinePresentationParams, 
+        if (inField instanceof RegularField)
+            streamlines = new ComputeRegularFieldStreamlines(inRegularField, baseScale, pullVects,
+                                                             parameters, streamlinePresentationParams,
                                                              startField, progressAgent);
         else
-            streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, baseScale, 
-                                                               parameters, streamlinePresentationParams,  
+            streamlines = new ComputeIrregularFieldStreamlines(inIrregularField, baseScale,
+                                                               parameters, streamlinePresentationParams,
                                                                startField, progressAgent);
         streamlines.updateStreamlines();
         outIrregularField = streamlines.getOutField();
         if (outIrregularField != null) {
             if (startField instanceof RegularField) {
                 StringBuilder d = new StringBuilder("[");
-                for (int i = 0; i < startPointsDims.length; i++) 
+                for (int i = 0; i < startPointsDims.length; i++)
                     d.append(String.format(" %d ", startPointsDims[i]));
                 d.append("]");
                 outIrregularField.setUserData(new String[] {"streamlines field: " +
                                                             startField.getNNodes() + " streamlines",
                                                             d.toString()});
             }
-            else 
+            else
                 outIrregularField.setUserData(new String[] {"streamlines field: " +
                                                             streamlines.getNTrajects() + " streamlines" });
             outIrregularField.getComponent("steps").setAutoResetMapRange(true);
@@ -437,24 +437,23 @@ public class FlowVisualization extends OutFieldVisualizationModule
             outObj.clearAllGeometry();
             updateVisualization();
             updateGlyphsVisibility();
-            dataMappingParams.getColorMap0().addRenderEventListener(new RenderEventListener()
-            {
-                @Override
-                public void renderExtentChanged(RenderEvent e)
-                {
-                    if (streamlines != null)
-                        streamlines.updateColors();
-                    if (animatedStreamCore != null)
-                        animatedStreamCore.updateColors();
-                    if (glyphFlowCore != null)
-                        glyphFlowCore.updateColors();
-                }
+            dataMappingParams.getColorMap0().addRenderEventListener((RenderEvent e) -> {
+                if (streamlines != null)
+                    streamlines.updateColors();
+                if (animatedStreamCore != null)
+                    animatedStreamCore.updateColors();
+                if (glyphFlowCore != null)
+                    glyphFlowCore.updateColors();
+            });
+            dataMappingParams.getTransparencyParams().addListener((RenderEvent e) -> {
+                if (streamlines != null)
+                    streamlines.updateColors();
             });
             gui.streamlinesStatus(true);
         }
         updating = false;
     }
-    
+
     @Override
     public void onActive()
     {
@@ -469,16 +468,16 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //            int newPickCoords = -1;
 //            if (getInputFirstValue("startPoints") != null)
 //                newAuxField = ((VNField) getInputFirstValue("startPoints")).getField();
-//            if (getInputFirstValue("pick coords") != null) 
+//            if (getInputFirstValue("pick coords") != null)
 //                newPickCoords = (Integer)getInputFirstValue("pick coords");
 //            else
 //                newPickCoords = -1;
-//            if (getInputFirstValue("time") != null) 
+//            if (getInputFirstValue("time") != null)
 //                currentTime = (Float)getInputFirstValue("time");
             boolean isDifferentInField = !isFromVNA() && newInField != inField;
-//            boolean isDifferentAuxField = 
+//            boolean isDifferentAuxField =
 //                    !isFromVNA() &&  newAuxField != auxField;
-//            boolean isNewPick = 
+//            boolean isNewPick =
 //                    !isFromVNA() &&  newPickCoords != pickCoords;
             inField = newInField;
 //            auxField = newAuxField;
@@ -488,7 +487,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 seedPoints.setInField(inField);
                 progressAgent.setProgress(.5);
                 vectors = null;
-                if (inField instanceof RegularField) 
+                if (inField instanceof RegularField)
                     inRegularField = (RegularField) inField;
             }
 //            pickCoords = newPickCoords;
@@ -506,7 +505,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             gui.streamlinesStatus(false);
             update();
             fromInput = false;
-            if (outIrregularField != null) 
+            if (outIrregularField != null)
                 setOutputValue("streamlinesField", new VNIrregularField(outIrregularField));
             else
                 setOutputValue("streamlinesField", null);
@@ -538,5 +537,5 @@ public class FlowVisualization extends OutFieldVisualizationModule
     {
         return dataMappingParams;
     }
-    
+
 }

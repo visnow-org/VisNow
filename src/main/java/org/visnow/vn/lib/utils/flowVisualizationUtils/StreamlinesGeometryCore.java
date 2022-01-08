@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
 import java.util.Arrays;
@@ -107,11 +107,11 @@ abstract public class StreamlinesGeometryCore
     protected OpenAppearance appearance = new OpenAppearance();
     protected OpenLineAttributes lineAttributes = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
     protected OpenBranchGroup streamlines = new OpenBranchGroup();
-    
-    
-    public StreamlinesGeometryCore(Field inField, float baseScale, 
-                                 Parameters parameters, 
-                                 StreamlinePresentationParams presentationParams, 
+
+
+    public StreamlinesGeometryCore(Field inField, float baseScale,
+                                 Parameters parameters,
+                                 StreamlinePresentationParams presentationParams,
                                  Field startField, ProgressAgent progressAgent)
     {
         this.parameters = parameters;
@@ -122,21 +122,16 @@ abstract public class StreamlinesGeometryCore
         trueDim = inField.getTrueNSpace();
         if (presentationParams != null) {
             this.presentationParams = presentationParams;
-            presentationParams.addParameterChangelistener(new ParameterChangeListener()
-            {
-                @Override
-                public void parameterChanged(String name)
-                {
-                    if (name.equals(StreamlinePresentationParams.LINE_WIDTH))
-                        updateWidth();
-                }
+            presentationParams.addParameterChangelistener((String name) -> {
+                if (name.equals(StreamlinePresentationParams.LINE_WIDTH))
+                    updateWidth();
             });
         }
         this.progressAgent = progressAgent;
     }
-    
+
     abstract public void setStartPoints();
-    
+
     public void updateStreamlines()
     {
         vects = inField.getComponent(parameters.get(COMPONENT)).getRawFloatArray();
@@ -152,7 +147,7 @@ abstract public class StreamlinesGeometryCore
         effectiveScale = parameters.get(STEP) * baseScale;
         nThreads = org.visnow.vn.system.main.VisNow.availableProcessors();
     }
-    
+
     public DataArray computeApproximatePeriodicity()
     {
         float[] outCrds = outField.getCoords(0).getData();
@@ -163,12 +158,12 @@ abstract public class StreamlinesGeometryCore
             System.arraycopy(outCrds, 3 * iPoint, startPoint, 0, 3);
             float maxDist = 0;
             float periodicityIndex = 1;
-            for (int step = 1; step < nSteps; step++) 
+            for (int step = 1; step < nSteps; step++)
                 try {
                     float[] cPoint = new float[3];
                     System.arraycopy(outCrds, (nValidSrc * step + iPoint) * 3, cPoint, 0, 3);
                     float dist = 0;
-                    for (int j = 0; j < 3; j++) 
+                    for (int j = 0; j < 3; j++)
                         dist += (cPoint[j] - startPoint[j]) * (cPoint[j] - startPoint[j]);
                     if (dist > maxDist)
                         maxDist = dist;
@@ -182,18 +177,19 @@ abstract public class StreamlinesGeometryCore
                     System.out.printf("%8d %5d %5d %5d %8d%n", outCrds.length, nSrc, step, iPoint, (nSrc * step + iPoint) * 3);
                 }
             periodicityIndex = 1 - (float)Math.sqrt(periodicityIndex);
-            for (int i = 0; i < nSteps; i++) 
+            for (int i = 0; i < nSteps; i++)
                 periodicityIndices[nValidSrc * i + iPoint] = periodicityIndex;
-        }    
+        }
         return DataArray.create(periodicityIndices, 1, "periodicity_index", "", null);
     }
-    
+
     protected DataMappingParams dataMappingParams = null;
 
-    public void setDataMappingParams(DataMappingParams dataMappingParams) {
+    public void setDataMappingParams(DataMappingParams dataMappingParams)
+    {
         this.dataMappingParams = dataMappingParams;
     }
-    
+
     public void createStreamlinesGeometry()
     {
         if (outField == null)
@@ -204,16 +200,16 @@ abstract public class StreamlinesGeometryCore
         lineShape.removeAllGeometries();
         int[] lineLengths = new int[nTrajects];
         Arrays.fill(lineLengths, nSteps);
-        for (int i = 0, l = 0; i < nSteps; i++) 
-            for (int j = 0; j < nTrajects; j++, l++) 
+        for (int i = 0, l = 0; i < nSteps; i++)
+            for (int j = 0; j < nTrajects; j++, l++)
                 coordIndices[j * nSteps + i] = l;
         lineStrips = new IndexedLineStripArray(nvert,
-                                               GeometryArray.COORDINATES | 
-                                               GeometryArray.COLOR_4 | 
+                                               GeometryArray.COORDINATES |
+                                               GeometryArray.COLOR_4 |
                                                GeometryArray.BY_REFERENCE,
-                                               nvert, lineLengths);    
+                                               nvert, lineLengths);
         lineStrips.setCapability(IndexedGeometryArray.ALLOW_COORDINATE_INDEX_READ);
-        lineStrips.setCapability(IndexedGeometryArray.ALLOW_COORDINATE_INDEX_WRITE);  
+        lineStrips.setCapability(IndexedGeometryArray.ALLOW_COORDINATE_INDEX_WRITE);
         lineStrips.setCapability(GeometryArray.ALLOW_REF_DATA_READ);
         lineStrips.setCapability(GeometryArray.ALLOW_REF_DATA_WRITE);
         lineStrips.setCoordinateIndices(0, coordIndices);
@@ -228,18 +224,19 @@ abstract public class StreamlinesGeometryCore
         streamlines.removeAllChildren();
         streamlines.addChild(lineShape);
     }
-    
+
     public void updateWidth()
     {
         lineAttributes.setLineWidth(presentationParams.getLineWidth());
     }
-    
+
     public void updateColors()
     {
-        if (outField == null || dataMappingParams == null || 
+        if (outField == null || dataMappingParams == null ||
             colors == null || lineStrips == null)
             return;
         ColorMapper.map(outField, dataMappingParams, colors);
+        ColorMapper.mapTransparency(outField, dataMappingParams.getTransparencyParams(), colors);
         lineStrips.setColorRefByte(colors);
     }
 
@@ -255,7 +252,7 @@ abstract public class StreamlinesGeometryCore
     public int[] getFromSteps()
     {
         int[] fromSteps = new int[nSrc];
-        for (int i = 0; i < fromSteps.length; i++) 
+        for (int i = 0; i < fromSteps.length; i++)
             fromSteps[i] = stepXt[i][0];
         return fromSteps;
     }
@@ -263,7 +260,7 @@ abstract public class StreamlinesGeometryCore
     public int[] getToSteps()
     {
         int[] toSteps = new int[nSrc];
-        for (int i = 0; i < toSteps.length; i++) 
+        for (int i = 0; i < toSteps.length; i++)
             toSteps[i] = stepXt[i][1];
         return toSteps;
     }
