@@ -283,6 +283,22 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
+            "<td><p>Ctrl+c</p>" +
+            "</td>" +
+            "<td><p>&#8963;+c</p>" +
+            "</td>" +
+            "<td><p>stores current view position </p>" +
+            "</td>" +
+            "</tr>" +
+            "<tr valign=>" +
+            "<td><p>Ctrl+v</p>" +
+            "</td>" +
+            "<td><p>&#8963;+v</p>" +
+            "</td>" +
+            "<td><p>restores last stored view position </p>" +
+            "</td>" +
+            "</tr>" +
+            "<tr valign=>" +
             "<td><p>?</p>" +
             "</td>" +
             "<td><p>?</p>" +
