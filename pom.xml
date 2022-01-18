@@ -309,7 +309,10 @@
         </profile>  
         
         <profile>
-          <id>add-artifacts</id>  
+          <id>add-artifacts</id> 
+          <activation>
+                <activeByDefault>true</activeByDefault>
+          </activation>           
           <build>
               <plugins>
                   <plugin>
