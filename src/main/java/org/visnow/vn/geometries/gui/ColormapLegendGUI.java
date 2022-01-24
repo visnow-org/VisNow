@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,18 +38,13 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.gui;
 
 import java.awt.GridBagLayout;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import javax.swing.JComponent;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
-import org.visnow.vn.system.swing.UIStyle;
 
 /**
  *
@@ -73,8 +68,8 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         widthSlider.setBottomValue(.01f);
         legendPositionButton.setTexts(new String[]{"left", "bottom", "right", "top"});
         permanentWidgets = new JComponent[] {
-            colorEditor, edgeLabel, edgePanel, 
-            fontLabel, fontPanel, fontSpinner, 
+            colorEditor, edgeLabel, edgePanel,
+            fontLabel, fontPanel, fontSpinner,
             legendPositionButton
         };
 
@@ -268,7 +263,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     {
         toggleEnabled(enabled);
     }
-    
+
     private void toggleEnabled(boolean enabled)
     {
         super.setEnabled(enabled);
@@ -288,12 +283,12 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     }
 
     public void processEnable(boolean enabled)
-    {        
+    {
         if (enabled) updateParams();
         else {
             params.setPosition(ColormapLegend.NONE);
             params.fireStateChanged();
-        }  
+        }
     }
 
     private void updateParams()
@@ -322,7 +317,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         params.setFontSize((Integer) fontSpinner.getValue());
         params.fireStateChanged();
     }
-    
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private org.visnow.vn.gui.widgets.ColorEditor colorEditor;
     private javax.swing.JLabel edgeLabel;
@@ -335,6 +330,6 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     private javax.swing.ButtonGroup orientationGroup;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider widthSlider;
     // End of variables declaration//GEN-END:variables
-   
-        
+
+
 }

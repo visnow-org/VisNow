@@ -83,8 +83,9 @@ public class DataMappingParams
     public static final int COLORMAPPED = 1;
     public static final int RGB = 2;
     public static final int COLORMAPPED2D = 4;
-    public static final int COLORED = 7;
-    public static final int UVTEXTURED = 8;
+    public static final int CATEGORY_COLORMAPPED = 8;
+    public static final int COLORED = 15;
+    public static final int UVTEXTURED = 16;
     public static final int NO_MAP_MODIFICATION = 0;
     public static final int SAT_MAP_MODIFICATION = 1;
     public static final int VAL_MAP_MODIFICATION = 2;

@@ -67,9 +67,9 @@ import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArraySchema;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
-import org.visnow.vn.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -845,7 +845,7 @@ public class CellSetGeometry extends OpenBranchGroup
                 timeRange = da.getRawIntArray().getData();
                 currentT = dataContainer.getCurrentTime();
             }
-        
+
         int nThreads = useMultipleThreads ? org.visnow.vn.system.main.VisNow.availableProcessors() : 1;
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
@@ -1005,7 +1005,7 @@ public class CellSetGeometry extends OpenBranchGroup
         }
         outObj2DStruct.removeAllChildren();
         outObj2DStruct.setName("irregular geometry");
-        
+
         setDisplayedItemsCount();
         if (nIndices + nEdgeIndices + nPointIndices == 0) {
             if (detach)

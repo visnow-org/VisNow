@@ -152,6 +152,7 @@
                     <source>1.8</source>
                     <target>1.8</target>
                     <debug>true</debug>
+                    <useIncrementalCompilation>false</useIncrementalCompilation>
                 </configuration>
             </plugin>
             <plugin>
@@ -250,7 +251,40 @@
                     <releaseProfiles>release</releaseProfiles>
                     <goals>deploy</goals>
                 </configuration>
-            </plugin>            
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.2.4</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <artifactSet>
+                                <excludes>
+                                    <exclude>junit:junit</exclude>
+                                </excludes>
+                            </artifactSet>
+                            <minimizeJar>true</minimizeJar>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <shadedArtifactAttached>true</shadedArtifactAttached>
+                            <shadedClassifierName>with-dependencies</shadedClassifierName>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>                          
         </plugins>
     </build>
 
@@ -309,42 +343,9 @@
         </profile>  
         
         <profile>
-          <id>add-artifacts</id>  
+          <id>add-artifacts</id> 
           <build>
-              <plugins>
-                  <plugin>
-                      <groupId>org.apache.maven.plugins</groupId>
-                      <artifactId>maven-shade-plugin</artifactId>
-                      <version>3.2.4</version>
-                      <executions>
-                          <execution>
-                              <goals>
-                                  <goal>shade</goal>
-                              </goals>
-                              <configuration>
-                                  <filters>
-                                      <filter>
-                                          <artifact>*:*</artifact>
-                                          <excludes>
-                                              <exclude>META-INF/*.SF</exclude>
-                                              <exclude>META-INF/*.DSA</exclude>
-                                              <exclude>META-INF/*.RSA</exclude>
-                                          </excludes>
-                                      </filter>
-                                  </filters>
-                                  <artifactSet>
-                                      <excludes>
-                                          <exclude>junit:junit</exclude>
-                                      </excludes>
-                                  </artifactSet>
-                                  <minimizeJar>true</minimizeJar>
-                                  <createDependencyReducedPom>false</createDependencyReducedPom>
-                                  <shadedArtifactAttached>true</shadedArtifactAttached>
-                                  <shadedClassifierName>with-dependencies</shadedClassifierName>
-                              </configuration>
-                          </execution>
-                      </executions>
-                  </plugin>            
+              <plugins>          
                   <plugin>
                       <groupId>org.apache.maven.plugins</groupId>
                       <artifactId>maven-source-plugin</artifactId>

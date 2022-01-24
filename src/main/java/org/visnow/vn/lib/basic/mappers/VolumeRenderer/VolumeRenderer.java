@@ -57,7 +57,7 @@ import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.ProjectionEvent;
 import org.visnow.vn.geometries.events.ProjectionListener;
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;

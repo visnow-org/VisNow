@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,14 +38,14 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.parameters;
 
 import java.awt.Color;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 
 /**
  *
@@ -60,7 +60,7 @@ public class ColormapLegendParameters
     protected float w = .3f, l = .08f, x = .16f, y = .16f;
     protected Color color = Color.GRAY;
     protected int fontSize = 16;
-    
+
     public ColormapLegendParameters()
     {
 

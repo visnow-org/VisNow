@@ -61,7 +61,7 @@ import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.ProgressAgent;
 
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
@@ -69,7 +69,6 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificatio
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 
 import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;

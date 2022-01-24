@@ -39,7 +39,7 @@
  *  exception statement from your version.
  */
 
-package org.visnow.vn.geometries.objects;
+package org.visnow.vn.geometries.objects.ColorLegends;
 
 import java.awt.*;
 import java.awt.geom.GeneralPath;
@@ -50,34 +50,25 @@ import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class ColormapLegend extends Geometry2D
+public class ColormapLegend extends Legend
 {
-
-    public static final int NONE = 0;
-    public static final int NORTH = 1;
-    public static final int SOUTH = 2;
-    public static final int EAST = 3;
-    public static final int WEST = 4;
-    protected float low = 0;
-    protected float up = 1;
-    protected float clow = 0;
-    protected float cup = 1;
-    protected ComponentColorMap colormap;
-    protected ColormapLegendParameters params;
-    protected Graphics2D gr;
-    protected DecimalFormat intf;
-    protected Range range;
-    protected Font font;
-    protected Font titleFont;
-    protected int windowHeight;
-    protected int windowWidth;
-    protected String position;
+    private float low = 0;
+    private float up = 1;
+    private float clow = 0;
+    private float cup = 1;
+    private ComponentColorMap colormap;
+    private Graphics2D gr;
+    private DecimalFormat intf;
+    private Range range;
+    private Font font;
+    private Font titleFont;
     /**
      * An array of explicitly set values for range values (used in custom
      * isolines values and isosurface values). If thrTable is not null and
@@ -85,10 +76,13 @@ public class ColormapLegend extends Geometry2D
      * as series of short lines corresponding to selected threshold.
      * Otherwise, a colored rectangle is displayed
      */
-    protected float[] thrTable;
-    protected String thrComponent = "";
-    protected boolean discreteData = false;
-    protected FontMetrics fm;
+    private float[] thrTable;
+    private float[] remappedThr = null;
+    private String thrComponent = "";
+
+    private boolean discreteData = false;
+
+    private FontMetrics fm;
 
     public ColormapLegend()
     {
@@ -96,10 +90,6 @@ public class ColormapLegend extends Geometry2D
         name = "legend";
     }
 
-    public void setParams(ColormapLegendParameters params)
-    {
-        this.params = params;
-    }
 
     public void setThrTable(float[] thrTable, String thrComponent)
     {
@@ -190,8 +180,8 @@ public class ColormapLegend extends Geometry2D
             colorMapLookup = colormap.getRGBColorTable();
         if (discreteData) {
             gr.setStroke(new BasicStroke(2));
-            for (int i = 0; i < thrTable.length; i++) {
-                float v = thrTable[i];
+            for (int i = 0; i < remappedThr.length; i++) {
+                float v = remappedThr[i];
                 int k = (int) (255 * (v - clow) / (cup - clow));
                 if (k < 0)
                     k = 0;
@@ -229,26 +219,40 @@ public class ColormapLegend extends Geometry2D
             gr.drawString(intf.format(t), x, y + l - (int) (l * (t - low) / (up - low)));
     }
 
+
+
+    private float[] remapThresholds(float[] thr, double min, double max, double phMin, double phMax)
+    {
+        float[]remapped = new float[thr.length];
+        double d = (phMax - phMin) / (max - min);
+        for (int i = 0; i < remapped.length; i++)
+            remapped[i] = (float)(d * (thr[i] - min) + phMin);
+        return remapped;
+    }
+
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
         if (!params.isEnabled())
             return;
-        this.windowWidth = windowWidth;
-        this.windowHeight = windowHeight;
+        DataArraySchema daSchema = params.getColormap().getDataComponentSchema();
 
         discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
                        thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
         int l = 100, w = 20;
         int x = 10, y = 20;
-        int fontSize, titleFontSize;
+        int fontSize = 10;
+        int titleFontSize = 10;
 
         String title = params.getName();
         String unit = params.getUnit();
-        if (unit != null && !unit.isEmpty() && !unit.equalsIgnoreCase("SI") && !unit.equalsIgnoreCase("1"))
-            title += " (" + params.getUnit() + ")";
+        if (unit == null || unit.isEmpty() || unit.equalsIgnoreCase("SI") || unit.equalsIgnoreCase("1"))
+            title = params.getName();
+        else
+            title = params.getName() + " (" + params.getUnit() + ")";
         colormap = params.getColormap();
 
+        //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
         gr = (Graphics2D) g;
         if (colormap == null || params.getPosition() == NONE)
             return;
@@ -260,39 +264,37 @@ public class ColormapLegend extends Geometry2D
         } else {
             low = clow;
             up = cup;
+            remappedThr = remapThresholds(thrTable, daSchema.getPreferredMinValue(),     daSchema.getPreferredMaxValue(),
+                                                    daSchema.getPreferredPhysMinValue(), daSchema.getPreferredPhysMaxValue());
             for (int i = 0; i < thrTable.length; i++) {
-                if (up < thrTable[i])
-                    up = thrTable[i];
-                if (low > thrTable[i])
-                    low = thrTable[i];
+                if (up < remappedThr[i])
+                    up = remappedThr[i];
+                if (low > remappedThr[i])
+                    low = remappedThr[i];
             }
         }
         if (low == up || clow == cup)
             return;
         switch (params.getPosition()) {
         case SOUTH:
-            position = "SOUTH";
             x = (int) (windowWidth * params.getX());
             l = (int) (windowWidth * params.getL());
             y = (int) (windowHeight - windowHeight * params.getY());
             w = (int) (windowHeight * params.getW());
             break;
         case NORTH:
-            position = "NORTH";
             x = (int) (windowWidth * params.getX());
             l = (int) (windowWidth * params.getL());
             y = (int) (windowHeight * params.getY());
             w = (int) (windowHeight * params.getW());
             break;
         case WEST:
-            position = "WEST";
             x = (int) (windowWidth * params.getY());
             w = (int) (windowWidth * params.getW());
             y = (int) (windowHeight * params.getX());
             l = (int) (windowHeight * params.getL());
             break;
         case EAST:
-            position = "EAST";
             x = (int) (windowWidth - windowWidth * params.getY());
             w = (int) (windowWidth * params.getW());
             y = (int) (windowHeight * params.getX());
