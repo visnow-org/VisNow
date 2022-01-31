@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.awt.Color;
@@ -54,10 +54,10 @@ import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.LogicLargeArray;
-import static org.visnow.vn.geometries.objects.RegularFieldGeometry.resetGeometry;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.*;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
@@ -103,7 +103,7 @@ public class RegularField1DGeometry extends RegularFieldGeometry
                 }
                 if ((extent & RenderEvent.DATA_MAP) != 0) {
                     validateColorMode();
-                    if (resetGeometry[currentColorMode][cMode])
+                    if (resetGeometry(cMode, currentColorMode))
                         updateShapes();
                     else
                         updateColors();

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import org.jogamp.java3d.IndexedLineStripArray;
@@ -79,17 +79,6 @@ public abstract class RegularFieldGeometry extends FieldGeometry
     protected IndexedLineStripArray boxArr = null;
     protected PresentationParams fieldDisplayParams;
     protected RenderEventListener renderEventListener;
-    protected static final boolean[][] resetGeometry
-            = {{false, true, true, true, true, true, true, true, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, false, false, false, false, false, false, false, true},
-               {true, true, true, true, true, true, true, true, false}
-            };
 
     public RegularFieldGeometry(String name)
     {

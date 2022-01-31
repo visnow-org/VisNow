@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.awt.image.BufferedImage;
@@ -55,6 +55,7 @@ import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 import org.visnow.vn.geometries.parameters.ColorComponentParams;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.*;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.utils.TextureMapper;
@@ -65,12 +66,14 @@ import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
+import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.vn.system.main.VisNow;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
 import static org.visnow.jlargearrays.LargeArrayUtils.*;
 import org.visnow.vn.geometries.parameters.PresentationParams;
+import org.visnow.vn.geometries.utils.CategoryMapper;
 
 /**
  *
@@ -126,7 +129,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 }
                 if (extent == RenderEvent.COLORS || extent == RenderEvent.TRANSPARENCY || extent == RenderEvent.TEXTURE) {
                     validateColorMode();
-                    if (resetGeometry[currentColorMode][cMode])
+                    if (resetGeometry(cMode, currentColorMode))
                         updateShapes();
                     else if (colorMode == DataMappingParams.UVTEXTURED)
                         updateTextureCoords();
@@ -281,9 +284,11 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         generateTriangleIndices();
         if (nTriangleStrips == 0)
             return;
-        if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND || renderingParams.getDisplayMode() == RenderingParams.UNSHADED)
+        if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND ||
+            renderingParams.getDisplayMode() == RenderingParams.UNSHADED)
             triangleArr = new IndexedTriangleStripArray((int) nNodes,
                                                         GeometryArray.COORDINATES |
+                                                        GeometryArray.COLOR_4 |
                                                         GeometryArray.USE_COORD_INDEX_ONLY |
                                                         GeometryArray.BY_REFERENCE,
                                                         (int) nTriangleIndices, triangleStripCounts.getData());
@@ -291,6 +296,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             triangleArr = new IndexedTriangleStripArray((int) nNodes,
                                                         GeometryArray.COORDINATES |
                                                         GeometryArray.NORMALS |
+                                                        GeometryArray.TEXTURE_COORDINATE_2 |
                                                         GeometryArray.USE_COORD_INDEX_ONLY |
                                                         GeometryArray.BY_REFERENCE,
                                                         (int) nTriangleIndices, triangleStripCounts.getData());
@@ -677,10 +683,6 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         {
             int kstart = nNds * iThread / nThreads;
             int kend = nNds * (iThread + 1) / nThreads;
-            //map from kstart to kend (excluding kend)
-            if (iThread == 0) {
-                int a = 1;
-            }
             ColorMapper.map(regularField, dataMappingParams, kstart, kend, kstart, dataMappingParams.getDefaultColor(), colors.getData());
             ColorMapper.mapTransparency(regularField, dataMappingParams.getTransparencyParams(), kstart, kend, colors.getData());
             if (timeRange != null)
@@ -690,6 +692,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 
         }
     }
+
 
     private void updateTextureFromColormap()
     {
@@ -711,11 +714,14 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 
     public void updateColors()
     {
-//        if (canUseTexture())
-//            updateTextureFromColormap();
-//        else
-        {
-            boolean detach = geometry.postdetach();
+        boolean detach = geometry.postdetach();
+        if (dataMappingParams.getColorMode() == DataMappingParams.CATEGORY_COLORMAPPED) {
+            DataArray catDA = field.getComponent(dataMappingParams.getCatColorParams().getDataComponentName());
+            LargeArray in = catDA.getRawArray();
+            colors = CategoryMapper.map(in, dataMappingParams.getCatColorParams().getContent(),
+                     catDA.getValIndex(), colors);
+        }
+        else {
             if (colors == null || colors.length() != 4 * regularField.getNNodes())
                 colors = new ByteLargeArray(4 * regularField.getNNodes(), true);
             timeRange = null;
@@ -738,25 +744,25 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 } catch (InterruptedException e) {
 
                 }
-            if (triangleArr != null && (triangleArr.getVertexFormat() & GeometryArray.COLOR_4) != 0)
-                triangleArr.setColorRefByte(colors.getData());
-            if (edgeArr != null)
-                edgeArr.setColorRefByte(colors.getData());
-            if (nodeArr != null)
-                nodeArr.setColorRefByte(colors.getData());
-
-            if (image2D != null) {
-                image2D.setColors(colors.getData());
-            }
-            if (edges2D != null) {
-                edges2D.setColors(colors.getData());
-            }
-            if (points2D != null) {
-                points2D.setColors(colors.getData());
-            }
-            if (detach)
-                geometry.postattach();
         }
+        if (triangleArr != null && (triangleArr.getVertexFormat() & GeometryArray.COLOR_4) != 0)
+            triangleArr.setColorRefByte(colors.getData());
+        if (edgeArr != null)
+            edgeArr.setColorRefByte(colors.getData());
+        if (nodeArr != null)
+            nodeArr.setColorRefByte(colors.getData());
+
+        if (image2D != null) {
+            image2D.setColors(colors.getData());
+        }
+        if (edges2D != null) {
+            edges2D.setColors(colors.getData());
+        }
+        if (points2D != null) {
+            points2D.setColors(colors.getData());
+        }
+        if (detach)
+            geometry.postattach();
     }
 
     @Override
@@ -767,9 +773,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        else
         {
             boolean detach = geometry.postdetach();
-            if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-                    dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-                    dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+            if ((dataMappingParams.getColorMode() & DataMappingParams.COLORED) != 0)
                 updateColors();
             else if (dataMappingParams.getColorMode() == DataMappingParams.UVTEXTURED)
                 updateTextureCoords();
@@ -947,6 +951,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             switch (cMode) {
                 case DataMappingParams.COLORMAPPED:
                 case DataMappingParams.RGB:
+                case DataMappingParams.CATEGORY_COLORMAPPED:
+                case DataMappingParams.INDIRECT:
                     generateColoredTriangles();
                     appearance.setTexture(null);
                     break;
@@ -965,6 +971,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             switch (dataMappingParams.getColorMode()) {
                 case DataMappingParams.COLORMAPPED:
                 case DataMappingParams.RGB:
+                case DataMappingParams.CATEGORY_COLORMAPPED:
+                case DataMappingParams.INDIRECT:
                     generateColoredEdges();
                     break;
                 case DataMappingParams.UVTEXTURED:
@@ -978,6 +986,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
             switch (dataMappingParams.getColorMode()) {
                 case DataMappingParams.COLORMAPPED:
                 case DataMappingParams.RGB:
+                case DataMappingParams.CATEGORY_COLORMAPPED:
+                case DataMappingParams.INDIRECT:
                     generateColoredNodes();
                     break;
                 case DataMappingParams.UVTEXTURED:
@@ -1118,6 +1128,10 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         switch (dataMappingParams.getColorMode()) {
             case DataMappingParams.COLORMAPPED:
                 if (componentSchemas.contains(dataMappingParams.getColorMap0().getDataComponentSchema()))
+                    return;
+                break;
+            case DataMappingParams.CATEGORY_COLORMAPPED:
+                if (componentSchemas.contains(dataMappingParams.getCatColorParams().getDataComponentSchema()))
                     return;
                 break;
             case DataMappingParams.RGB:

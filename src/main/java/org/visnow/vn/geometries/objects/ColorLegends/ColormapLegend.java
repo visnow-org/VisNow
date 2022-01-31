@@ -46,7 +46,8 @@ import java.awt.geom.GeneralPath;
 import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
 import org.jogamp.java3d.J3DGraphics2D;
-import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
+import org.visnow.vn.geometries.parameters.ColormapLegendParams;
+import static org.visnow.vn.geometries.parameters.LegendParams.Position.*;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -67,8 +68,6 @@ public class ColormapLegend extends Legend
     private Graphics2D gr;
     private DecimalFormat intf;
     private Range range;
-    private Font font;
-    private Font titleFont;
     /**
      * An array of explicitly set values for range values (used in custom
      * isolines values and isosurface values). If thrTable is not null and
@@ -89,7 +88,6 @@ public class ColormapLegend extends Legend
         super();
         name = "legend";
     }
-
 
     public void setThrTable(float[] thrTable, String thrComponent)
     {
@@ -120,8 +118,8 @@ public class ColormapLegend extends Legend
     protected void drawHorizontalLegendRectangle(int x, int y, int l, int w)
     {
         int[] colorMapLookup;
-        if (params != null && params.getColorMapLookup() != null)
-            colorMapLookup = params.getColorMapLookup();
+        if (params != null && ((ColormapLegendParams)params).getColorMapLookup() != null)
+            colorMapLookup = ((ColormapLegendParams)params).getColorMapLookup();
         else
             colorMapLookup = colormap.getRGBColorTable();
         if (discreteData) {
@@ -174,8 +172,8 @@ public class ColormapLegend extends Legend
     protected void drawVerticalLegendRectangle(int x, int y, int l, int w)
     {
         int[] colorMapLookup;
-        if (params != null && params.getColorMapLookup() != null)
-            colorMapLookup = params.getColorMapLookup();
+        if (params != null && ((ColormapLegendParams)params).getColorMapLookup() != null)
+            colorMapLookup = ((ColormapLegendParams)params).getColorMapLookup();
         else
             colorMapLookup = colormap.getRGBColorTable();
         if (discreteData) {
@@ -219,8 +217,6 @@ public class ColormapLegend extends Legend
             gr.drawString(intf.format(t), x, y + l - (int) (l * (t - low) / (up - low)));
     }
 
-
-
     private float[] remapThresholds(float[] thr, double min, double max, double phMin, double phMax)
     {
         float[]remapped = new float[thr.length];
@@ -233,24 +229,25 @@ public class ColormapLegend extends Legend
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
-        if (!params.isEnabled())
+        super.draw2D(g, ltw, windowWidth, windowHeight);
+        if (!((ColormapLegendParams)params).isEnabled())
             return;
-        DataArraySchema daSchema = params.getColormap().getDataComponentSchema();
+        DataArraySchema daSchema = ((ColormapLegendParams)params).getColormap().getDataComponentSchema();
 
         discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
-                       thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
+                       thrComponent.equals(((ColormapLegendParams)params).getColormap().getComponentRange().getComponentName());
         int l = 100, w = 20;
         int x = 10, y = 20;
         int fontSize = 10;
         int titleFontSize = 10;
 
-        String title = params.getName();
-        String unit = params.getUnit();
+        String title = ((ColormapLegendParams)params).getName();
+        String unit = ((ColormapLegendParams)params).getUnit();
         if (unit == null || unit.isEmpty() || unit.equalsIgnoreCase("SI") || unit.equalsIgnoreCase("1"))
-            title = params.getName();
+            title = ((ColormapLegendParams)params).getName();
         else
-            title = params.getName() + " (" + params.getUnit() + ")";
-        colormap = params.getColormap();
+            title = ((ColormapLegendParams)params).getName() + " (" + ((ColormapLegendParams)params).getUnit() + ")";
+        colormap = ((ColormapLegendParams)params).getColormap();
 
         //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
         gr = (Graphics2D) g;
@@ -303,10 +300,7 @@ public class ColormapLegend extends Legend
         }
         range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
         int k = (int) (-log10(range.getStep())) + 1;
-        fontSize = (params.getFontSize() * windowHeight) / 1000;
-        titleFontSize = (int) (1.25 * fontSize);
-        font = new java.awt.Font("Dialog", 0, fontSize);
-        titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
+
         fm = gr.getFontMetrics(font);
         String fString = "####";
         if (k > 0) {
@@ -391,9 +385,15 @@ public class ColormapLegend extends Legend
         this.colormap = colormap;
     }
 
-    public ColormapLegendParameters getParams()
+    public void setParams(ColormapLegendParams params)
     {
-        return params;
+        this.params = params;
+    }
+
+    @Override
+    public ColormapLegendParams getParams()
+    {
+        return (ColormapLegendParams)params;
     }
 }
 

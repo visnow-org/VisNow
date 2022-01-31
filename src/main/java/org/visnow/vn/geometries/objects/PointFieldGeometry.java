@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
 import java.util.Arrays;
@@ -65,6 +65,7 @@ import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
 
 import org.visnow.vn.geometries.parameters.PointFieldRenderingParams;
 import org.visnow.vn.geometries.parameters.PresentationParams;
+import org.visnow.vn.geometries.utils.CategoryMapper;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -208,11 +209,11 @@ public class PointFieldGeometry extends FieldGeometry
                 }
             break;
         case COMPONENT:
-            DataArray da = field.getComponent(dispParams.getValRange().getComponentName());
+            DataArray da = field.getComponent(dispParams.getValSubset().getComponentName());
             int vlen = da.getVectorLength();
             LargeArray data = da.getRawArray();
-            float low = dispParams.getValRange().getLow();
-            float up  = dispParams.getValRange().getUp();
+            float low = dispParams.getValRange()[0];
+            float up  = dispParams.getValRange()[1];
             for (long i = 0; i < nFieldPoints; i++) {
                 float val = 0;
                 if (vlen == 1)
@@ -301,10 +302,18 @@ public class PointFieldGeometry extends FieldGeometry
     public void updateColors()
     {
         boolean detach = geometry.postdetach();
-        if (colors == null || colors.length != 4 * nNodePoints)
-            colors = new byte[4 * nNodePoints];
-        ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, dataMappingParams.getDefaultColor(), colors);
-        ColorMapper.mapTransparencyIndexed(field, dataMappingParams.getTransparencyParams(), indices, colors);
+        if (dataMappingParams.getColorMode() == DataMappingParams.CATEGORY_COLORMAPPED) {
+            DataArray catDA = field.getComponent(dataMappingParams.getCatColorParams().getDataComponentName());
+            LargeArray in = catDA.getRawArray();
+            colors = CategoryMapper.map(in, dataMappingParams.getCatColorParams().getContent(),
+                     catDA.getValIndex(),colors);
+        }
+        else {
+            if (colors == null || colors.length != 4 * nNodePoints)
+                colors = new byte[4 * nNodePoints];
+            ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, dataMappingParams.getDefaultColor(), colors);
+            ColorMapper.mapTransparencyIndexed(field, dataMappingParams.getTransparencyParams(), indices, colors);
+        }
         if (nodeArr != null)
             nodeArr.setColors(0, colors);
         if (detach)

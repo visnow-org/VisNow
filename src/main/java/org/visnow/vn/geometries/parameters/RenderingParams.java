@@ -45,6 +45,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.util.ArrayList;
 import java.util.ConcurrentModificationException;
+import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.Material;
 import org.jogamp.java3d.PolygonAttributes;
 import org.jogamp.java3d.TransparencyAttributes;
@@ -67,6 +68,8 @@ import org.visnow.vn.geometries.objects.generics.OpenMaterial;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import org.visnow.vn.gui.events.BooleanChangeListener;
+import org.visnow.vn.gui.events.BooleanEvent;
 import org.visnow.vn.lib.utils.VisNowCallTrace;
 import org.visnow.vn.system.main.VisNow;
 
@@ -130,6 +133,7 @@ public class RenderingParams
     protected boolean objectHasSurfaceCells = false;
 
     protected boolean silentInheritingStatus = false;
+    private int oldTransparency = TransparencyAttributes.NONE;
 
     protected RenderEventListener transparencyChangeListener = new RenderEventListener()
     {
@@ -157,7 +161,6 @@ public class RenderingParams
                 copyValuesFrom((RenderingParams)e.getSource());
         }
     };
-
 
     /**
      * Creates a new instance of RenderingParams

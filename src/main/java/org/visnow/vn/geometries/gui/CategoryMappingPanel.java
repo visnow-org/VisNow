@@ -47,7 +47,6 @@ import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import static java.awt.image.BufferedImage.TYPE_INT_RGB;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.PrintWriter;
 import javax.swing.ImageIcon;
@@ -66,6 +65,7 @@ import org.visnow.vn.datamaps.ColorMapManager;
 import org.visnow.vn.datamaps.widgets.ColorMapCellRenderer;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import org.visnow.vn.geometries.parameters.CategoryMappingParams;
 import org.visnow.vn.lib.basic.writers.WriteSTL.WriteSTL;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.filechooser.VNFileChooser;
@@ -74,13 +74,14 @@ import org.visnow.vn.system.swing.filechooser.VNFileChooser;
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class CategoryComponentColormappingPanel extends javax.swing.JPanel
+public class CategoryMappingPanel extends javax.swing.JPanel
 {
 
     private final int COLOR_COLUMN_WIDTH = 60;
     private final int ROW_HEIGHT = 20;
     private String path = null;
     private String lastPath = null;
+    private CategoryMappingParams params;
 
     private CategoryDescription[] content;
     private CategoryDescription updatedData;
@@ -147,7 +148,7 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
     /**
      * Creates new form ComponentColormappingPanel
      */
-    public CategoryComponentColormappingPanel()
+    public CategoryMappingPanel()
     {
         initComponents();
         colorMapCombo.setRenderer(comboBoxRenderer);
@@ -209,6 +210,7 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
         colorMapCombo = new javax.swing.JComboBox();
         saveButton = new javax.swing.JButton();
         loadButton = new javax.swing.JButton();
+        categoryComponentUI = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
 
         presentationFrame.getContentPane().setLayout(new java.awt.GridBagLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -282,6 +284,8 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
         presentationFrame.getContentPane().add(jPanel1, gridBagConstraints);
 
         setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        setMinimumSize(new java.awt.Dimension(160, 200));
+        setPreferredSize(new java.awt.Dimension(220, 320));
         setLayout(new java.awt.BorderLayout());
 
         categoryTable.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
@@ -322,6 +326,7 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
         jPanel2.add(loadButton);
 
         add(jPanel2, java.awt.BorderLayout.SOUTH);
+        add(categoryComponentUI, java.awt.BorderLayout.PAGE_START);
 
         getAccessibleContext().setAccessibleName("");
     }// </editor-fold>//GEN-END:initComponents
@@ -336,6 +341,7 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
         updatedData.setColor(finalColor);
         componentTableModel.setValueAt(finalColor, categoryTable.getSelectedRow(), 0);
         categoryTable.repaint();
+        params.fireStateChanged();
     }
 
     private void okButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_okButtonActionPerformed
@@ -379,6 +385,7 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
                 componentTableModel.setValueAt(c, i, 0);
             }
         categoryTable.repaint();
+        params.fireStateChanged();
     }//GEN-LAST:event_colorMapComboItemStateChanged
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_saveButtonActionPerformed
@@ -387,7 +394,7 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
             fileChooser.setCurrentDirectory(new File(lastPath));
         else if (VisNow.get() != null && VisNow.get().getMainConfig() != null)
             fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().
-                        getUsableDataPath(CategoryComponentColormappingPanel.class)));
+                        getUsableDataPath(CategoryMappingPanel.class)));
         FileNameExtensionFilter stlExtensionFilter = new FileNameExtensionFilter("MAP", "map");
         fileChooser.setFileFilter(stlExtensionFilter);
         int returnVal = fileChooser.showDialog(this, "Select");
@@ -409,6 +416,13 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
         }
     }//GEN-LAST:event_saveButtonActionPerformed
 
+    public void setParams(CategoryMappingParams params)
+    {
+        this.params = params;
+        categoryComponentUI.setComponentFeature(params.getCategoryComponent());
+        params.setUI(this);
+    }
+
     public void setContent(CategoryDescription[] content)
     {
         this.content = content;
@@ -418,10 +432,10 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
         categoryTable.setModel(componentTableModel);
     }
 
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton applyButton;
     private javax.swing.JButton cancelButton;
+    private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI categoryComponentUI;
     private javax.swing.JTable categoryTable;
     private org.visnow.vn.gui.widgets.ColorEditor colorEditor;
     private javax.swing.JComboBox colorMapCombo;
@@ -442,7 +456,6 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
 
     public static void main(String[] args)
     {
-
         CategoryDescription[] ds = new CategoryDescription[]
         {
             CategoryDescription.fromString("-1: bgr: 255 255 255 0"),
@@ -465,7 +478,7 @@ public class CategoryComponentColormappingPanel extends javax.swing.JPanel
         };
         JFrame f = new JFrame();
 
-        CategoryComponentColormappingPanel catPanel = new CategoryComponentColormappingPanel();
+        CategoryMappingPanel catPanel = new CategoryMappingPanel();
         catPanel.setContent(ds);
         f.add(catPanel);
         CategoryTableModel mod = catPanel.componentTableModel;

@@ -44,7 +44,11 @@ package org.visnow.vn.geometries.gui;
 import java.awt.GridBagLayout;
 import javax.swing.JComponent;
 import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
-import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
+import org.visnow.vn.geometries.parameters.ColormapLegendParams;
+import org.visnow.vn.geometries.parameters.LegendParams;
+import org.visnow.vn.geometries.parameters.LegendParams.Position;
+import static org.visnow.vn.geometries.parameters.LegendParams.Position.*
+        ;
 
 /**
  *
@@ -53,8 +57,8 @@ import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 public class ColormapLegendGUI extends javax.swing.JPanel
 {
 
-    protected ColormapLegendParameters params = null;
-    protected int direction = ColormapLegend.WEST;
+    protected LegendParams params = null;
+    protected Position direction = WEST;
     protected GridBagLayout stdLayout;
     private JComponent[] permanentWidgets, hideableWidgets;
 
@@ -277,7 +281,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
 
 //    private boolean fireFromHere = false;
 
-    public void setParams(ColormapLegendParameters params)
+    public void setParams(ColormapLegendParams params)
     {
         this.params = params;
     }
@@ -286,7 +290,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     {
         if (enabled) updateParams();
         else {
-            params.setPosition(ColormapLegend.NONE);
+            params.setPosition(NONE);
             params.fireStateChanged();
         }
     }
@@ -301,16 +305,16 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         params.setW(widthSlider.getTopValue() - widthSlider.getBottomValue());
         switch (legendPositionButton.getState()) {
             case 0:
-                params.setPosition(ColormapLegend.WEST);
+                params.setPosition(WEST);
                 break;
             case 1:
-                params.setPosition(ColormapLegend.SOUTH);
+                params.setPosition(SOUTH);
                 break;
             case 2:
-                params.setPosition(ColormapLegend.EAST);
+                params.setPosition(EAST);
                 break;
             case 3:
-                params.setPosition(ColormapLegend.NORTH);
+                params.setPosition(NORTH);
                 break;
         }
         params.setColor(colorEditor.getColor());

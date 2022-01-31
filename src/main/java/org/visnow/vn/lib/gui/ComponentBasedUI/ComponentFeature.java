@@ -42,6 +42,7 @@
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
 import java.util.ArrayList;
+import java.util.function.Predicate;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jscic.DataContainer;
@@ -71,6 +72,9 @@ public class ComponentFeature implements Cloneable
     protected float componentPhysMin, componentPhysMax;
     protected boolean active = true;
     protected boolean lastActive = true;
+
+    protected Predicate<DataArraySchema> schemaAcceptor = daSchema -> true;
+    protected boolean acceptorOnly = false;
 
     /**
      * indicates how the values are set when component preferredMinValue/preferredMaxValue change
@@ -171,6 +175,21 @@ public class ComponentFeature implements Cloneable
         this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
+
+    public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor,
+                            boolean addNull, boolean prefereNull)
+    {
+        this.schemaAcceptor = schemaAcceptor;
+        acceptorOnly = true;
+        this.addNull = addNull;
+        this.prefereNull = prefereNull;
+    }
+
+    public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor)
+    {
+        this(schemaAcceptor, false, false);
+    }
+
 
     public ComponentFeature clone()
     {
@@ -359,7 +378,6 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
-
     public void setUI(ComponentFeatureUI ui)
     {
         if (this.ui == ui)
@@ -395,7 +413,8 @@ public class ComponentFeature implements Cloneable
             da != null &&
             (!numericsOnly || da.isNumeric()) &&
             (!scalarsOnly || da.getVectorLength() == 1) &&
-            (!vectorsOnly || da.getVectorLength() != 1);
+            (!vectorsOnly || da.getVectorLength() != 1) &&
+            schemaAcceptor.test(da.getSchema());
     }
 
     public boolean isSchemaAcceptable(DataArraySchema da)
@@ -409,7 +428,8 @@ public class ComponentFeature implements Cloneable
         return da != null &&
             (!numericsOnly || da.isNumeric()) &&
             (!scalarsOnly || da.getVectorLength() == 1) &&
-            (!vectorsOnly || da.getVectorLength() != 1);
+            (!vectorsOnly || da.getVectorLength() != 1) &&
+            schemaAcceptor.test(da);
     }
 
     public DataContainerSchema getContainerSchema()
@@ -554,10 +574,9 @@ public class ComponentFeature implements Cloneable
             if (isSchemaAcceptable(da))
                 setComponentSchema(da);
         }
-        if (fireOnUpdate) {
-        }
+        fireOnUpdate = true;
+        fireStateChanged();
     }
-
 
     public void setComponentSchema(String componentName) //used from external sources
     {

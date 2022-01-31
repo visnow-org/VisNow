@@ -327,7 +327,6 @@ public class ColorMapper
 
     private static class Map implements Runnable
     {
-
         private int nThreads = 1;
         private int iThread = 0;
         private final int nData;
@@ -1183,7 +1182,7 @@ public class ColorMapper
                 System.arraycopy(cols[vals.getInt(i)], 0, colors, 4 * i, 4);
             return colors;
         }
-        
+
         float low = cMap.getDataMin();
         float d ;
         int vl;

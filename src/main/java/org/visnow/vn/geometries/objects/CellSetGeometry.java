@@ -59,6 +59,7 @@ import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.objects.generics.*;
 import org.visnow.vn.geometries.parameters.*;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.*;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.utils.TextureMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.*;
@@ -81,18 +82,6 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 public class CellSetGeometry extends OpenBranchGroup
 {
 
-    protected static final boolean[][] resetGeometry
-            = {
-                {false, true, true, true, true, true, true, true, true},
-                {true, false, false, false, false, false, false, false, true},
-                {true, false, false, false, false, false, false, false, true},
-                {true, false, false, false, false, false, false, false, true},
-                {true, false, false, false, false, false, false, false, true},
-                {true, false, false, false, false, false, false, false, true},
-                {true, false, false, false, false, false, false, false, true},
-                {true, false, false, false, false, false, false, false, true},
-                {true, true, true, true, true, true, true, true, false}
-            };
     protected String name;
     protected boolean ignoreUpdate = false;
     protected Field inField;
@@ -208,7 +197,7 @@ public class CellSetGeometry extends OpenBranchGroup
                     extent == RenderEvent.TEXTURE ||
                     extent == RenderEvent.DATA_MAP) {
                 validateColorMode();
-                if (resetGeometry[currentColorMode][cMode])
+                if (resetGeometry(cMode, currentColorMode))
                     updateGeometry(true);
                 else if (colorMode == DataMappingParams.UVTEXTURED)
                     updateTexture();

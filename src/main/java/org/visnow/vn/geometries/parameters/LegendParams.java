@@ -52,18 +52,16 @@ import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
  * @author Krzysztof S. Nowinski
  * University of Warsaw, ICM
  */
-public class ColormapLegendParameters
+public class LegendParams
 {
-    protected ComponentColorMap colorMap = null;
-    protected int[] colorMapLookup;
-    protected int Position = ColormapLegend.NONE;
+    public static enum Position {NONE, WEST, EAST, NORTH, SOUTH};
+    protected Position position = Position.NONE;
     protected float w = .3f, l = .08f, x = .16f, y = .16f;
     protected Color color = Color.GRAY;
     protected int fontSize = 16;
 
-    public ColormapLegendParameters()
+    public LegendParams()
     {
-
     }
 
     private boolean enabled = true;
@@ -88,31 +86,15 @@ public class ColormapLegendParameters
         this.color = Color;
     }
 
-    public int getPosition()
+    public Position getPosition()
     {
-        return Position;
+        return position;
     }
 
-    public void setPosition(int Position)
+    public void setPosition(Position position)
     {
-        this.Position = Position;
+        this.position = position;
     }
-
-    public float getColormapLow()
-    {
-        if (colorMap == null)
-            return 0;
-        return colorMap.getComponentRange().getPhysicalLow();
-    }
-
-
-    public float getColormapUp()
-    {
-        if (colorMap == null)
-            return 1;
-        return colorMap.getComponentRange().getUp();
-    }
-
 
     public float getL()
     {
@@ -162,40 +144,6 @@ public class ColormapLegendParameters
     public void setFontSize(int fontSize)
     {
         this.fontSize = fontSize;
-    }
-
-    public ComponentColorMap getColormap()
-    {
-        return colorMap;
-    }
-
-    public void setColorMap(ComponentColorMap colorMap)
-    {
-        this.colorMap = colorMap;
-    }
-
-    public String getName()
-    {
-        if (colorMap.getComponentRange().getComponentSchema() == null)
-            return "";
-        return colorMap.getComponentRange().getComponentSchema().getName();
-    }
-
-    public String getUnit()
-    {
-        if (colorMap.getComponentRange().getComponentSchema() == null)
-            return "";
-        return colorMap.getComponentRange().getComponentSchema().getUnit();
-    }
-
-    public int[] getColorMapLookup()
-    {
-        return colorMap.getARGBColorTable();
-    }
-
-    public void setColorMapLookup(int[] colorMapLookup)
-    {
-        this.colorMapLookup = colorMapLookup;
     }
 
     /**

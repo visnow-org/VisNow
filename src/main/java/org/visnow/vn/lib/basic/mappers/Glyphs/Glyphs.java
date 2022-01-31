@@ -81,6 +81,7 @@ import org.visnow.vn.lib.utils.field.subset.MaskSelector;
 import org.visnow.vn.lib.utils.field.subset.NodeSelector;
 import org.visnow.vn.lib.utils.field.subset.ThresholdMaskSelector;
 import org.visnow.vn.lib.utils.field.subset.ThresholdSelector;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.*;
 
 
 /**
@@ -137,17 +138,6 @@ public class Glyphs extends VisualizationModule
 
     protected Texture2D texture = null;
 
-    protected static final boolean[][] resetGeometry
-        = {{false, true, true, true, true, true, true, true, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, false, false, false, false, false, false, false, true},
-           {true, true, true, true, true, true, true, true, false}
-        };
 
     private boolean fromUI = false;
     private boolean fromIn = false;
@@ -214,7 +204,7 @@ public class Glyphs extends VisualizationModule
                         return;
                     }
                     if (extent == RenderEvent.COLORS || extent == RenderEvent.TRANSPARENCY || extent == RenderEvent.TEXTURE) {
-                        if (resetGeometry[currentColorMode][cMode])
+                        if (resetGeometry(cMode, currentColorMode))
                             updateGeometry();
                         else
                             updateColors();

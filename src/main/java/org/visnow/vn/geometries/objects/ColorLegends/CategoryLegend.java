@@ -44,7 +44,7 @@ package org.visnow.vn.geometries.objects.ColorLegends;
 import java.awt.*;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.jscic.dataarrays.CategoryDescription;
-import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
+import static org.visnow.vn.geometries.parameters.LegendParams.Position.*;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 
 /**
@@ -53,10 +53,6 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
  */
 public class CategoryLegend extends Legend
 {
-
-    private Font font;
-    private Font titleFont;
-    private String   title;
     private int[]    catCodes;
     private String[] catNames;
     private Color[]  catColors;
@@ -71,15 +67,10 @@ public class CategoryLegend extends Legend
         name = "legend";
     }
 
-    public void setParams(ColormapLegendParameters params)
-    {
-        this.params = params;
-    }
-
     public void setData(int[] catCodes, String[] catNames, Color[] catColors, String title)
     {
         nCats = catCodes.length;
-        if (catNames.length != nCats)
+        if (catNames.length != nCats || catColors.length != nCats)
             throw new IllegalArgumentException(title + ": category names and codes mismatch");
         this.catCodes  = catCodes;
         this.catColors = catColors;
@@ -112,8 +103,6 @@ public class CategoryLegend extends Legend
 
     public void draw(Graphics2D gr, int windowWidth, int windowHeight)
     {
-        if (nCats == 0 || params.getPosition() == NORTH || params.getPosition() == SOUTH)
-            return;
         int x = params.getPosition() == WEST ?
                 (int) (windowWidth * params.getY()) :
                 (int) (windowWidth - windowWidth * params.getY());
@@ -122,10 +111,6 @@ public class CategoryLegend extends Legend
         int l = (int) (windowHeight * params.getL());
 
         int n = catCodes.length;
-        int fontSize = 6 + l / (3 * n);
-        int titleFontSize = (int) (1.25 * fontSize);
-        font = new java.awt.Font("Dialog", 0, fontSize);
-        titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
         fm = gr.getFontMetrics(font);
         int maxLabelLength = 0;
         for (String catName : catNames)
@@ -133,7 +118,7 @@ public class CategoryLegend extends Legend
                 maxLabelLength = fm.stringWidth(catName);
         gr.setColor(params.getColor());
         gr.setFont(titleFont);
-        gr.drawString(title, x, y - (int)(1.05 * titleFontSize));
+        gr.drawString(title, x, y - (int)(1.3 * fontSize));
         gr.setFont(font);
         float u = (float)l / catCodes.length;
         int xOff = params.getPosition() == WEST ?
@@ -151,6 +136,9 @@ public class CategoryLegend extends Legend
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
+        if (nCats == 0 || params.getPosition() == NORTH || params.getPosition() == SOUTH)
+            return;
+        super.draw2D(g, ltw, windowWidth, windowHeight);
         draw(g, windowWidth, windowHeight);
     }
 }

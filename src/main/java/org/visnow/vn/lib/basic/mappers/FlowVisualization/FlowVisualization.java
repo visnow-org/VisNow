@@ -62,7 +62,7 @@ import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.ProgressAgent;
 
 import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
-import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
+import org.visnow.vn.geometries.parameters.ColormapLegendParams;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
@@ -193,7 +193,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 setPanel(gui);
             }
         });
-        ColormapLegendParameters legendParams = dataMappingParams.getColormapLegendParameters();
+        ColormapLegendParams legendParams = dataMappingParams.getColormapLegendParameters();
         colormapLegend.setParams(legendParams);
         outObj.addGeometry2D(colormapLegend);
         outObj.setName("Streamlines");

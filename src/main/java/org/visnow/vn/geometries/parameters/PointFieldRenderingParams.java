@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.parameters;
 
 import java.awt.Color;
@@ -49,19 +49,18 @@ import javax.swing.event.ChangeEvent;
 import org.jogamp.vecmath.Color3f;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.UnsignedByteLargeArray;
-import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.dataarrays.ByteDataArray;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
-import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.geometries.gui.PointFieldRenderingGUI;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import org.visnow.vn.lib.gui.ComponentBasedUI.subset.ComponentValueSubset;
 
 /**
  *
@@ -77,10 +76,10 @@ public class PointFieldRenderingParams
     public enum Selection
     {
         INDEX    ("index"),
-        SUBSET   ("subset"),
+        SUBSET   ("category/subset"),
         COMPONENT("component");
 
-         private final String name;
+        private final String name;
 
         private Selection(String name)
         {
@@ -96,43 +95,42 @@ public class PointFieldRenderingParams
 
     protected PointField        inField;
 
-    protected long              nFieldNodes       = 1000;
-    protected double            displayRatio      = 1;
-    protected long              nNodes            = 0;
+    protected long              nFieldNodes          = 1000;
+    protected double            displayRatio         = 1;
+    protected long              nNodes               = 0;
 
-    protected ComponentFeature  byteComponents    = new ComponentFeature();
 
-    protected Selection         selectBy          = Selection.INDEX;
-    protected long              nPreselectedNodes = 1000;
-    protected long              from              = 0;
-    protected long              to                = 100;
-    protected boolean[]         subsetActive      = null;
-    protected ComponentSubrange valRange          = new ComponentSubrange();
+    protected Selection         selectBy             = Selection.INDEX;
+    protected long              nPreselectedNodes    = 1000;
+    protected long              from                 = 0;
+    protected long              to                   = 100;
+    protected boolean[]         subsetActive         = null;
+    protected ComponentValueSubset valSubset         = new ComponentValueSubset();
 
-    protected Selection         lastSelectBy      = Selection.INDEX;
-    protected long              lastFrom          = 0;
-    protected long              lastTo            = 100;
+    protected Selection         lastSelectBy         = Selection.INDEX;
+    protected long              lastFrom             = 0;
+    protected long              lastTo               = 100;
     protected int               lastSubsetComponent = 0;
-    protected boolean[]         lastSubsetActive  = null;
-    protected int               lastComponent     = 0;
-    protected float             lastLow           = 0;
-    protected float             lastUp            = 100;
+    protected boolean[]         lastSubsetActive     = null;
+    protected int               lastComponent        = 0;
+    protected float             lastLow              = 0;
+    protected float             lastUp               = 100;
     protected long              lastPreselectedNodes = 1000;
 
-    protected int[]             reverseIndices    = new int[256];
-    protected String[]          subsetNames       = null;
-    protected long[]            subsetSizes       = new long[0];
-    protected boolean           outline           = false;
+    protected int[]             reverseIndices       = new int[256];
+    protected String[]          subsetNames          = null;
+    protected long[]            subsetSizes          = new long[0];
+    protected boolean           outline              = false;
 
-    protected String            name              = "";
+    protected String            name                 = "";
 
-    protected OpenAppearance    appearance        = new OpenAppearance();
-    protected Color             color             = null;
+    protected OpenAppearance    appearance           = new OpenAppearance();
+    protected Color             color                = null;
 
-    protected boolean           active            = true;
-    protected boolean           silent            = false;
+    protected boolean           active               = true;
+    protected boolean           silent               = false;
 
-    protected PointFieldRenderingGUI gui          = null;
+    protected PointFieldRenderingGUI gui             = null;
 
 
     /**
@@ -140,14 +138,10 @@ public class PointFieldRenderingParams
      */
     public PointFieldRenderingParams()
     {
-        valRange.addChangeListener((ChangeEvent e) -> {
+        valSubset.addChangeListener((ChangeEvent e) -> {
             if (!silent)
                 updatePointSelection();
             fireStateChanged(RenderEvent.GEOMETRY);
-        });
-        byteComponents.addChangeListener((ChangeEvent e) -> {
-            if (!silent)
-                setSubsetComponent();
         });
         appearance.getPointAttributes().setPointSize(1);
     }
@@ -164,19 +158,10 @@ public class PointFieldRenderingParams
     public void setField(Field inField)
     {
         this.inField = (PointField)inField;
-        valRange.setContainer(inField);
+
+        valSubset.setContainer(inField);
         nFieldNodes = inField.getNNodes();
-        DataContainerSchema availableByteComponents = new DataContainerSchema("available");
-        if (inField.getComponent("subsets") != null && inField.getComponent("subsets").
-                                                       getType() == DataArrayType.FIELD_DATA_BYTE)
-            availableByteComponents.addDataArraySchema(inField.getComponent("subsets").getSchema());
-        for (DataArray component : inField.getComponents()) {
-            if (component.getType() == DataArrayType.FIELD_DATA_BYTE &&
-                !component.getName().equalsIgnoreCase("subsets"))
-                availableByteComponents.addDataArraySchema(component.getSchema());
-        }
         nNodes = (long)Math.min(1e6, nFieldNodes);
-        byteComponents.setContainerSchema(availableByteComponents);
         setSubsetComponent();
         if (subsetNames != null)
             setSelectBy(Selection.SUBSET);
@@ -197,14 +182,13 @@ public class PointFieldRenderingParams
         lastSelectBy         = selectBy;
         lastFrom             = from;
         lastTo               = to;
-        lastSubsetComponent  = byteComponents.getComponentIndex();
         if (subsetActive != null)
             lastSubsetActive  = Arrays.copyOf(subsetActive, subsetActive.length);
         else
             lastSubsetActive  = null;
-        lastComponent        = valRange.getComponentIndex();
-        lastLow              = valRange.getLow();
-        lastUp               = valRange.getUp();
+        lastComponent        = valSubset.getComponentIndex();
+        lastLow              = valSubset.getLow();
+        lastUp               = valSubset.getUp();
         lastPreselectedNodes = nPreselectedNodes;
         silent = false;
     }
@@ -215,11 +199,10 @@ public class PointFieldRenderingParams
         selectBy      = lastSelectBy;
         from          = lastFrom;
         to            = lastTo;
-        byteComponents.setComponentSchema(lastSubsetComponent);
         if (lastSubsetActive != null)
             subsetActive  = Arrays.copyOf(lastSubsetActive, subsetActive.length);
-        valRange.setComponentSchema(lastComponent);
-        valRange.setLowUp(lastLow, lastUp);
+        valSubset.setComponentSchema(lastComponent);
+        valSubset.setLowUp(lastLow, lastUp);
         nPreselectedNodes = lastPreselectedNodes;
         silent = false;
     }
@@ -237,12 +220,12 @@ public class PointFieldRenderingParams
                     nPreselectedNodes += subsetSizes[i];
             break;
         case COMPONENT:
-            DataArray da = inField.getComponent(valRange.getComponentName());
+            DataArray da = inField.getComponent(valSubset.getComponentName());
             int vlen = da.getVectorLength();
             nPreselectedNodes = 0;
             LargeArray data = da.getRawArray();
-            float low = valRange.getLow();
-            float up  = valRange.getUp();
+            float low = valSubset.getLow();
+            float up  = valSubset.getUp();
             for (long i = 0; i < nFieldNodes; i++) {
                 float val = 0;
                 if (vlen == 1)
@@ -278,16 +261,10 @@ public class PointFieldRenderingParams
         subsetSizes  = null;
         subsetActive = null;
         Arrays.fill(reverseIndices, -1);
-        DataArraySchema subsetComponentSchema = byteComponents.getComponentSchema();
-        if (subsetComponentSchema == null)
-            return;
         String[] sNames = new String[0];
         int nSubsets = 0;
-        if (subsetComponentSchema.getUserData() != null) {
-            sNames = subsetComponentSchema.getUserData();
-        }
         UnsignedByteLargeArray subsets =
-                inField.getComponent(subsetComponentSchema.getName()).getRawByteArray();
+                inField.getComponent(valSubset.getComponentName()).getRawByteArray();
         long[] sizes = new long[256];
         Arrays.fill(sizes, 0L);
         for (long i = 0; i < nFieldNodes; i++)
@@ -317,20 +294,12 @@ public class PointFieldRenderingParams
     }
 
 /**
- * returns the data about the subset component
- * @return subset component description
- */
-    public ComponentFeature getByteComponentsParam() {
-        return byteComponents;
-    }
-
-/**
  * returns the the subset component
  * @return subset component
  */
     public ByteDataArray getSubsetDataArray()
     {
-        String name = byteComponents.getComponentName();
+        String name = valSubset.getComponentName();
         if (name == null)
             return null;
         return (ByteDataArray)inField.getComponent(name);
@@ -399,6 +368,11 @@ public class PointFieldRenderingParams
         return to;
     }
 
+    public float[] getValRange()
+    {
+        return valSubset.getValRange();
+    }
+
     /**
      * setter for node index range
      * @param from lower index of displayed nodes (as per cent of field size
@@ -431,10 +405,11 @@ public class PointFieldRenderingParams
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-    public ComponentSubrange getValRange()
+    public ComponentValueSubset getValSubset()
     {
-        return valRange;
+        return valSubset;
     }
+
 
     public PointFieldRenderingGUI getGui()
     {
