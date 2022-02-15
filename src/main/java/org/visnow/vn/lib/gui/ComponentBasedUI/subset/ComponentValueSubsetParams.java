@@ -46,51 +46,41 @@ import java.util.function.Predicate;
 import org.visnow.jscic.dataarrays.CategoryDescription;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.gui.events.FloatPairModificationEvent;
-import org.visnow.vn.gui.events.FloatPairModificationListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.KEEP_IF_INSIDE;
 import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredSubrangeBehavior;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredSubrangeBehavior.RESET_LOW_UP;
+import static org.visnow.vn.lib.gui.ComponentBasedUI.subset.ComponentValueSubsetParams.TimeInterpretation.*;
+import static org.visnow.vn.lib.gui.ComponentBasedUI.subset.ComponentValueSubsetParams.RangeInterpretation.*;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class ComponentValueSubset extends ComponentFeature implements Cloneable
+public class ComponentValueSubsetParams extends ComponentFeature implements Cloneable
 {
+    public static enum TimeInterpretation {EVER, SOMETIME, CURRENT};
+    public static enum RangeInterpretation {IN, OUT};
+
     private float physLow = 0, physUp = 1;
-    private double physRange = 1;
-    private double compRange = 1;
     private String[] values = new String[0];
     private boolean[] subset = new boolean[0];
+    private TimeInterpretation timeInterpretation = EVER;
+    private RangeInterpretation rangeInterpretation = IN;
+
     protected ComponentValueSubsetUI subsetUI = null;
     /**
      * indicates how the low / up values are set when component preferredMinValue/preferredMaxValue change
      */
     protected PreferredSubrangeBehavior preferredSubrangeBehavior = RESET_LOW_UP;
 
-    protected FloatPairModificationListener uiValueChangedListener =
-           new FloatPairModificationListener()
-           {
-               @Override
-               public void floatPairValueChanged(FloatPairModificationEvent e)
-               {
-                   if (componentSchema == null || e.isAdjusting() && !continuousUpdate)
-                       return;
-                   physLow = (float) e.getValX();
-                   physUp =  (float) e.getValY();
-                   fireStateChanged();
-               }
-           };
-
-
-    public ComponentValueSubset()
+    public ComponentValueSubsetParams()
     {
        super();
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
 
-    public ComponentValueSubset(Predicate<DataArraySchema> schemaAcceptor,
+    public ComponentValueSubsetParams(Predicate<DataArraySchema> schemaAcceptor,
                             boolean addNull, boolean prefereNull)
     {
         this.schemaAcceptor = schemaAcceptor;
@@ -99,15 +89,20 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
         this.prefereNull = prefereNull;
     }
 
-    public ComponentValueSubset(Predicate<DataArraySchema> schemaAcceptor)
+    public ComponentValueSubsetParams(Predicate<DataArraySchema> schemaAcceptor)
     {
         this(schemaAcceptor, false, false);
     }
 
-    @Override
-    public ComponentValueSubset clone()
+    public void setSubsetUI(ComponentValueSubsetUI subsetUI)
     {
-        ComponentValueSubset cloned = new ComponentValueSubset(this.schemaAcceptor, this.addNull, this.prefereNull);
+        this.subsetUI = subsetUI;
+    }
+
+    @Override
+    public ComponentValueSubsetParams clone()
+    {
+        ComponentValueSubsetParams cloned = new ComponentValueSubsetParams(this.schemaAcceptor, this.addNull, this.prefereNull);
         cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);
@@ -118,30 +113,29 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
         return cloned;
     }
 
-    public void copyValuesFrom(ComponentValueSubset src)
+    public void copyValuesFrom(ComponentValueSubsetParams src)
     {
         super.copyValuesFrom(src);
         updateComponentValueSubset(false);
         setPhysicalLowUp(src.physLow, src.physUp);
         values = Arrays.copyOf(src.values, src.values.length);
         subset = Arrays.copyOf(src.subset, src.subset.length);
-        if (ui != null && ui instanceof ComponentValueSubsetUI) {
-            SwingInstancer.swingRunLater(() -> {
-                ((ComponentValueSubsetUI) ui).updateRange();
-                ((ComponentValueSubsetUI) ui).updateSubrange();
-            });
-        }
     }
 
     @Override
     protected void localUpdateUI()
     {
-        if (ui != null && ui instanceof ComponentValueSubsetUI)
+        if (subsetUI != null)
             SwingInstancer.swingRunLater(new Runnable() {
                 @Override
                 public void run() {
-                    subsetUI = (ComponentValueSubsetUI) ui;
-                    subsetUI.setListener(uiValueChangedListener);
+                    subsetUI.setListener((FloatPairModificationEvent e) -> {
+                        if (componentSchema == null || e.isAdjusting() && !continuousUpdate)
+                            return;
+                        physLow = (float) e.getValX();
+                        physUp =  (float) e.getValY();
+                        fireStateChanged();
+                    });
                 }
             });
     }
@@ -152,14 +146,14 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
             return;
         physLow = (float) componentSchema.dataRawToPhys(low);
         physUp =  (float) componentSchema.dataRawToPhys(up);
-
-        if (subsetUI != null)
-            SwingInstancer.swingRunLater(new Runnable() {
-                @Override
-                public void run() {
-                    subsetUI.updateSubrange();
-                }
-            });
+//
+//        if (subsetUI != null)
+//            SwingInstancer.swingRunLater(new Runnable() {
+//                @Override
+//                public void run() {
+//                    subsetUI.updateSubrange();
+//                }
+//            });
         fireStateChanged();
     }
 
@@ -205,6 +199,15 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
         return physUp;
     }
 
+    public RangeInterpretation getRangeInterpretation() {
+        return rangeInterpretation;
+    }
+
+    public void setRangeInterpretation(RangeInterpretation rangeInterpretation) {
+        this.rangeInterpretation = rangeInterpretation;
+        fireStateChanged();
+    }
+
     public String[] getValues()
     {
         return values;
@@ -215,9 +218,21 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
         return subset;
     }
 
+    public TimeInterpretation getTimeInterpretation()
+    {
+        return timeInterpretation;
+    }
+
+    public void setTimeInterpretation(TimeInterpretation timeInterpretation)
+    {
+        this.timeInterpretation = timeInterpretation;
+        fireStateChanged();
+    }
+
     public void updateComponentValueSubset()
     {
         updateComponentValueSubset(true);
+        fireStateChanged();
     }
 
     public void updateComponentValueSubset(boolean fire)
@@ -241,12 +256,6 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
             else {
                 values = new String[0];
                 subset = new boolean[0];
-                physRange = componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue();
-                compRange = componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue();
-                if (physRange <= 0)
-                    physRange = 1;
-                if (compRange <= 0)
-                    compRange = 1;
                 if (componentSchema.isAutoResetMapRange() || oldComponentNameInvalid) {
                     setPhysicalLowUp(componentPhysMin, componentPhysMax);
                 }
@@ -265,32 +274,15 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
             fireStateChanged();
     }
 
-    @Override
-    public void reset()
+    public void fire()
     {
-        if (componentSchema != null) {
-            physLow = (float)componentSchema.getPhysMinValue();
-            physUp  = (float)componentSchema.getPhysMaxValue();
-            if (subsetUI != null) {
-                SwingInstancer.swingRunLater(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (componentSchema.isCategoryArraySchema())
-                            subsetUI.updateList();
-                        else {
-                            subsetUI.updateRange();
-                            subsetUI.updateSubrange();
-                        }
-                    }
-                });
-            }
-        }
+        if (active)
+            fireStateChanged();
     }
 
     @Override
     public void localUpdateComponent()
     {
-        System.out.println("updating");
         if (componentSchema != null) {
             updateComponentValueSubset();
             if (subsetUI != null) {
@@ -298,10 +290,9 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
                     if (componentSchema.isCategoryArraySchema())
                         subsetUI.updateList();
                     else {
-                        subsetUI.updateRange();
-                        subsetUI.updateSubrange();
+                        subsetUI.updateSubrangeFromParams();
                     }
-                    subsetUI.updateUIToNewComponent(false);
+                    subsetUI.updateUIToNewComponent();
                 });
             }
         }
@@ -355,7 +346,7 @@ public class ComponentValueSubset extends ComponentFeature implements Cloneable
     {
         if (ui == null)
             return false;
-        return ((ComponentValueSubsetUI) ui).isAdjusting();
+        return subsetUI.isAdjusting();
     }
 
     public boolean isUnmodified()

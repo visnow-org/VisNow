@@ -57,7 +57,6 @@ import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.ProjectionEvent;
 import org.visnow.vn.geometries.events.ProjectionListener;
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
@@ -72,6 +71,7 @@ import static org.visnow.jscic.utils.CropDownUtils.*;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.vn.geometries.events.LightDirectionEvent;
+import org.visnow.vn.geometries.objects.ColorLegends.Legend;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.lib.basic.filters.ConvexHull.ConvexHullCore;
 import static org.visnow.vn.lib.basic.mappers.VolumeRenderer.Params.*;
@@ -108,7 +108,7 @@ public class VolumeRenderer extends VisualizationModule
     protected float[][] ia = null;
 
     protected float[][] phys_exts = null;
-    protected ColormapLegend colormapLegend = outObj.getColormapLegend();
+    protected Legend colormapLegend = outObj.getColormapLegend();
     protected RegularField outField = null;
     protected boolean outCroppedField = false;
     protected boolean needPowerOf2Textures = true;

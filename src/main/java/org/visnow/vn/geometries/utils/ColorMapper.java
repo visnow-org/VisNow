@@ -492,7 +492,10 @@ public class ColorMapper
         return colors;
     }
 
-    public static byte[] mapColorsIndexed(DataContainer data, DataMappingParams dataMappingParams, long[] indices, Color3f col, byte[] colors)
+    public static byte[] mapColorsIndexed(DataContainer data,
+                                          DataMappingParams dataMappingParams,
+                                          long[] indices, Color3f col,
+                                          byte[] colors)
     {
         int nInd = indices.length;
         if (colors == null || colors.length != 4 * nInd)
@@ -525,9 +528,14 @@ public class ColorMapper
         return colors;
     }
 
-    private static byte[] mapColorsIndexedColormapped(DataContainer data, DataMappingParams dataMappingParams, int[] indices, Color3f col, byte[] colors)
+    private static byte[] mapColorsIndexedColormapped(DataContainer data,
+                                                      DataMappingParams dataMappingParams,
+                                                      int[] indices, Color3f col,
+                                                      byte[] colors)
     {
         int nInd = indices.length;
+        if (colors == null || colors.length != 4 * nInd)
+            colors = new byte[4 * nInd];
         ComponentColorMap cMap = dataMappingParams.getColorMap0();
         ColorComponentParams modParams = null;
         if (dataMappingParams.getColorMapModification() == DataMappingParams.SAT_MAP_MODIFICATION)
@@ -1926,14 +1934,14 @@ public class ColorMapper
     public static byte[] mapTransparencyIndexed(DataContainer data, TransparencyParams params, long[] indices, byte[] colors)
     {
         DataArray trData = data.getComponent(params.getComponentRange().getComponentName());
+        int nInd = indices.length;
+        if (colors == null || colors.length != 4 * nInd)
+            colors = new byte[4 * nInd];
         if (trData == null) {
             for (int i = 3; i < colors.length; i += 4)
                 colors[i] = (byte) (0xff);
             return colors;
         }
-        int nInd = indices.length;
-        if (colors == null || colors.length != 4 * nInd)
-            colors = new byte[4 * nInd];
         int[] transparencyMap = params.getMap();
         byte[] tMap = new byte[transparencyMap.length];
         for (int i = 0; i < tMap.length; i++)

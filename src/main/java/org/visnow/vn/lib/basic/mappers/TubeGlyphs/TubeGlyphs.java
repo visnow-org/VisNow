@@ -59,6 +59,7 @@ import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.geometryTemplates.Glyph;
 import org.visnow.vn.geometries.geometryTemplates.Templates;
 import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.Legend;
 import org.visnow.vn.geometries.objects.generics.*;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
@@ -94,7 +95,7 @@ public class TubeGlyphs extends VisualizationModule
     protected IndexedGeometryStripArray surf;
     protected OpenAppearance app;
     protected OpenShape3D surfaces;
-    protected ColormapLegend colormapLegend = outObj.getColormapLegend();
+    protected Legend colormapLegend = outObj.getColormapLegend();
     protected Color bgrColor = Color.BLACK;
     protected float[] bgrF = new float[4];
     protected int component = 0;
@@ -127,7 +128,7 @@ public class TubeGlyphs extends VisualizationModule
             {
                 if (surf != null && surfaces != null) {
                     updateColors(parameters);
-                    colormapLegend.getParams().setColorMapLookup(dataMappingParams.getColorMap0().getARGBColorTable());
+                    ((ColormapLegend)colormapLegend).getParams().setColorMapLookup(dataMappingParams.getColorMap0().getARGBColorTable());
                 }
             }
         });

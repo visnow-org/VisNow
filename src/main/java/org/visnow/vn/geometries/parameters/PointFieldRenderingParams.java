@@ -43,24 +43,20 @@ package org.visnow.vn.geometries.parameters;
 
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import javax.swing.event.ChangeEvent;
+import org.apache.commons.math3.util.FastMath;
 import org.jogamp.vecmath.Color3f;
-import org.visnow.jlargearrays.LargeArray;
-import org.visnow.jlargearrays.UnsignedByteLargeArray;
+import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.PointField;
-import org.visnow.jscic.dataarrays.ByteDataArray;
-import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.geometries.gui.PointFieldRenderingGUI;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
-import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
-import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
-import org.visnow.vn.lib.gui.ComponentBasedUI.subset.ComponentValueSubset;
+import org.visnow.vn.lib.gui.ComponentBasedUI.subset.ComponentValueSubsetParams;
+import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
+import static org.visnow.vn.lib.utils.field.subset.LogicSelectionFromComponent.*;
 
 /**
  *
@@ -76,8 +72,7 @@ public class PointFieldRenderingParams
     public enum Selection
     {
         INDEX    ("index"),
-        SUBSET   ("category/subset"),
-        COMPONENT("component");
+        SUBSET   ("category/subset");
 
         private final String name;
 
@@ -95,40 +90,42 @@ public class PointFieldRenderingParams
 
     protected PointField        inField;
 
-    protected long              nFieldNodes          = 1000;
-    protected double            displayRatio         = 1;
-    protected long              nNodes               = 0;
+    protected long                 nFieldNodes          = 1000;
+    protected double               displayRatio         = 1;
+    protected int                  nNodes               = 0;
 
 
-    protected Selection         selectBy             = Selection.INDEX;
-    protected long              nPreselectedNodes    = 1000;
-    protected long              from                 = 0;
-    protected long              to                   = 100;
-    protected boolean[]         subsetActive         = null;
-    protected ComponentValueSubset valSubset         = new ComponentValueSubset();
+    protected Selection            selectBy             = Selection.INDEX;
+    protected long                 nPreselectedNodes    = 1000;
 
-    protected Selection         lastSelectBy         = Selection.INDEX;
-    protected long              lastFrom             = 0;
-    protected long              lastTo               = 100;
-    protected int               lastSubsetComponent = 0;
-    protected boolean[]         lastSubsetActive     = null;
-    protected int               lastComponent        = 0;
-    protected float             lastLow              = 0;
-    protected float             lastUp               = 100;
-    protected long              lastPreselectedNodes = 1000;
+    protected long                 from                 = 0;
+    protected long                 to                   = 100;
+    protected ComponentValueSubsetParams valSubset      = new ComponentValueSubsetParams();
 
-    protected int[]             reverseIndices       = new int[256];
-    protected String[]          subsetNames          = null;
-    protected long[]            subsetSizes          = new long[0];
-    protected boolean           outline              = false;
+    protected Selection            lastSelectBy         = Selection.INDEX;
+    protected long                 lastFrom             = 0;
+    protected long                 lastTo               = 100;
+    protected int                  lastSubsetComponent  = 0;
+    protected boolean[]            lastSubsetActive     = null;
+    protected int                  lastComponent        = 0;
+    protected float                lastLow              = 0;
+    protected float                lastUp               = 100;
+    protected long                 lastPreselectedNodes = 1000;
 
-    protected String            name                 = "";
+    protected boolean              outline              = false;
 
-    protected OpenAppearance    appearance           = new OpenAppearance();
-    protected Color             color                = null;
+    protected String               name                 = "";
 
-    protected boolean           active               = true;
-    protected boolean           silent               = false;
+    protected OpenAppearance       appearance           = new OpenAppearance();
+    protected Color                color                = null;
+
+    protected boolean              active               = true;
+    protected boolean              silent               = false;
+
+    protected LogicLargeArray       preselection;
+    protected long[]               preselectionIndices;
+    protected int sampleStart                           = 0;
+    protected long[]               selection;
 
     protected PointFieldRenderingGUI gui             = null;
 
@@ -140,7 +137,7 @@ public class PointFieldRenderingParams
     {
         valSubset.addChangeListener((ChangeEvent e) -> {
             if (!silent)
-                updatePointSelection();
+                updatePreselection();
             fireStateChanged(RenderEvent.GEOMETRY);
         });
         appearance.getPointAttributes().setPointSize(1);
@@ -158,220 +155,64 @@ public class PointFieldRenderingParams
     public void setField(Field inField)
     {
         this.inField = (PointField)inField;
-
+        nFieldNodes =  inField.getNNodes();
+        preselection =    new LogicLargeArray(nFieldNodes, true);
         valSubset.setContainer(inField);
-        nFieldNodes = inField.getNNodes();
-        nNodes = (long)Math.min(1e6, nFieldNodes);
-        setSubsetComponent();
-        if (subsetNames != null)
-            setSelectBy(Selection.SUBSET);
-        else {
-            setSelectBy(Selection.INDEX);
-            subsetNames  = null;
-            subsetSizes  = null;
-            subsetActive = null;
-        }
+        nNodes = (int)Math.min(1e6, nFieldNodes);
         nPreselectedNodes = inField.getNNodes();
-        if (gui != null) {
-            gui.updateDataValuesFromParams();
-        }
     }
 
-    private void saveSelection()
-    {
-        lastSelectBy         = selectBy;
-        lastFrom             = from;
-        lastTo               = to;
-        if (subsetActive != null)
-            lastSubsetActive  = Arrays.copyOf(subsetActive, subsetActive.length);
-        else
-            lastSubsetActive  = null;
-        lastComponent        = valSubset.getComponentIndex();
-        lastLow              = valSubset.getLow();
-        lastUp               = valSubset.getUp();
-        lastPreselectedNodes = nPreselectedNodes;
-        silent = false;
+    public long[] getSelection() {
+        return selection;
     }
 
-    private void restoreSelection()
-    {
-        silent = true;
-        selectBy      = lastSelectBy;
-        from          = lastFrom;
-        to            = lastTo;
-        if (lastSubsetActive != null)
-            subsetActive  = Arrays.copyOf(lastSubsetActive, subsetActive.length);
-        valSubset.setComponentSchema(lastComponent);
-        valSubset.setLowUp(lastLow, lastUp);
-        nPreselectedNodes = lastPreselectedNodes;
-        silent = false;
-    }
 
-    private void updatePointSelection()
+    private void updatePreselection()
     {
         switch (selectBy) {
         case INDEX:
+            for (long i = 0; i < (from * nFieldNodes) / 100; i++)
+                preselection.setBoolean(i, false);
+            for (long i = (from * nFieldNodes) / 100; i < (to * nFieldNodes) / 100; i++)
+                preselection.setBoolean(i, true);
+            for (long i = (to * nFieldNodes) / 100; i < preselection.length(); i++)
+                preselection.setBoolean(i, false);
             nPreselectedNodes = ((to - from) * nFieldNodes) / 100;
             break;
         case SUBSET:
             nPreselectedNodes = 0;
-            for (int i = 0; i < subsetActive.length; i++)
-                if (subsetActive[i])
-                    nPreselectedNodes += subsetSizes[i];
-            break;
-        case COMPONENT:
-            DataArray da = inField.getComponent(valSubset.getComponentName());
-            int vlen = da.getVectorLength();
-            nPreselectedNodes = 0;
-            LargeArray data = da.getRawArray();
-            float low = valSubset.getLow();
-            float up  = valSubset.getUp();
-            for (long i = 0; i < nFieldNodes; i++) {
-                float val = 0;
-                if (vlen == 1)
-                    val = data.getFloat(i);
-                else {
-                    for (int j = 0; j < vlen; j++)
-                        val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
-                    val = (float)Math.sqrt(val);
-                }
-                if (low <= val && val <= up)
+            preselection =  generateMask(valSubset, inField, preselection);
+            for (long i = 0; i < nFieldNodes; i++)
+                if (preselection.getBoolean(i))
                     nPreselectedNodes += 1;
-            }
+            break;
         }
-        if (nPreselectedNodes > 0) {
-            saveSelection();
-            if (gui != null) {
-                gui.setPreselectedNodes();
-                gui.setWarning(false);
-            }
-        }
-        else {
-            restoreSelection();
-            if (gui != null) {
-                gui.updateDataValuesFromParams();
-                gui.setWarning(true);
-            }
-        }
+        if (gui != null)
+            gui.showPreselection(nPreselectedNodes);
+        preselectionIndices = DownsizeParams.sampleSubset(preselection, nPreselectedNodes, nNodes);
+        updateSelection();
     }
 
-    private void setSubsetComponent()
+    public void updateSelection()
     {
-        subsetNames  = null;
-        subsetSizes  = null;
-        subsetActive = null;
-        Arrays.fill(reverseIndices, -1);
-        String[] sNames = new String[0];
-        int nSubsets = 0;
-        UnsignedByteLargeArray subsets =
-                inField.getComponent(valSubset.getComponentName()).getRawByteArray();
-        long[] sizes = new long[256];
-        Arrays.fill(sizes, 0L);
-        for (long i = 0; i < nFieldNodes; i++)
-            sizes[subsets.getInt(i)] += 1;
-
-        for (int i = 0; i < sizes.length; i++)
-            if (sizes[i] > 0)
-                nSubsets += 1;
-        subsetNames = new String[nSubsets];
-        subsetSizes = new long[nSubsets];
-        subsetActive = new boolean[nSubsets];
-        Arrays.fill(subsetActive, true);
-        for (int i = 0, k = 0; i < sizes.length; i++)
-            if (sizes[i] > 0) {
-                subsetSizes[k] = sizes[i];
-                if (k < sNames.length)
-                    subsetNames[k] = sNames[k];
-                else
-                    subsetNames[k] = "subset" + i;
-                reverseIndices[i] = k;
-                k += 1;
-            }
-        updatePointSelection();
-        if (gui != null)
-            gui.updateDataValuesFromParams();
+        selection = new long[FastMath.min(preselectionIndices.length, nNodes)];
+        for (int i = 0, j = sampleStart; i < selection.length; i++, j++)
+            selection[i] = preselectionIndices[j % preselectionIndices.length];
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-/**
- * returns the the subset component
- * @return subset component
- */
-    public ByteDataArray getSubsetDataArray()
+    public void restartSample()
     {
-        String name = valSubset.getComponentName();
-        if (name == null)
-            return null;
-        return (ByteDataArray)inField.getComponent(name);
+        sampleStart = (int)(FastMath.random() * preselectionIndices.length);
+        updateSelection();
     }
 
-    /**
-     * Names of subsets from the data array user data or default "subset0...n"
-     * @return subset names
-     */
-    public String[] getSubsetNames()
-    {
-        return subsetNames;
-    }
-
-    /**
-     * Sizes of subsets
-     * @return subset sizes
-     */
-    public long[] getSubsetSizes()
-    {
-        return subsetSizes;
-    }
-
-    /**
-     * selection mode
-     * @return selection mode
-     */
-    public Selection getSelectBy()
-    {
-        return selectBy;
-    }
-
-    /**
-     * getter for indices of selected points
-     * @return indices of selected points
-     */
-    public int[] getReverseIndices() {
-        return reverseIndices;
-    }
-
-    /**
-     * sets selection mode (by node index, subset data array or component value range
-     * generates new point selection and fires redisplay
-     * @param selectBy
-     */
     public void setSelectBy(Selection selectBy)
     {
         this.selectBy = selectBy;
-        updatePointSelection();
-        fireStateChanged(RenderEvent.GEOMETRY);
+        updatePreselection();
     }
 
-    /**
-     * getter for lower index of displayed nodes
-     * @return lower index of displayed nodes
-     */
-    public long getFrom() {
-        return from;
-    }
-
-    /**
-     * getter for upper index of displayed nodes
-     * @return upper index of displayed nodes
-     */
-    public long getTo() {
-        return to;
-    }
-
-    public float[] getValRange()
-    {
-        return valSubset.getValRange();
-    }
 
     /**
      * setter for node index range
@@ -382,17 +223,7 @@ public class PointFieldRenderingParams
     public void setFromTo(int from, int to) {
         this.from = from;
         this.to = to;
-        updatePointSelection();
-        fireStateChanged(RenderEvent.GEOMETRY);
-    }
-
-    /**
-     * getter for active subsets array
-     * @return array[i] indicates if i-th set will be displayed
-     */
-    public boolean[] getSubsetActive()
-    {
-        return subsetActive;
+        updatePreselection();
     }
 
     /**
@@ -401,11 +232,10 @@ public class PointFieldRenderingParams
      */
     public void updateSubsetActive()
     {
-        updatePointSelection();
-        fireStateChanged(RenderEvent.GEOMETRY);
+        updatePreselection();
     }
 
-    public ComponentValueSubset getValSubset()
+    public ComponentValueSubsetParams getValSubset()
     {
         return valSubset;
     }
@@ -420,7 +250,6 @@ public class PointFieldRenderingParams
     public void setGui(PointFieldRenderingGUI gui)
     {
         this.gui = gui;
-        gui.updateDataValuesFromParams();
     }
 
     @Override
@@ -476,24 +305,25 @@ public class PointFieldRenderingParams
     }
 
     /**
-     * getter for number of nodes satisfying selection criteria
-     * @return  number of nodes satisfying selection criteria
+     * setting number of nodes selected by the user
+     * @param nNodes
      */
+    public void setNDisplayedNodes(int nNodes)
+    {
+        this.nNodes = nNodes;
+        updateSelection();
+        fireStateChanged(RenderEvent.GEOMETRY);
+    }
+
+    public Selection getSelectBy()
+    {
+        return selectBy;
+    }
+
     public long getNPreselectedNodes()
     {
         return nPreselectedNodes;
     }
-
-    /**
-     * setting number of nodes selected by the user
-     * @param nNodes
-     */
-    public void setNDisplayedNodes(long nNodes)
-    {
-        this.nNodes = nNodes;
-        fireStateChanged(RenderEvent.GEOMETRY);
-    }
-
 
     public OpenAppearance getAppearance()
     {

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,10 +38,11 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.testdata.TestPoints;
 
 import java.util.ArrayList;
+import org.apache.commons.math3.util.FastMath;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jlargearrays.FloatLargeArray;
@@ -133,11 +134,10 @@ public class TestPoints extends OutFieldVisualizationModule
                 vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
-                sArray.setInt(i, Math.min(4, (int)(30 * r)));
+                sArray.setInt(i, FastMath.max(0, 4 - (int)(30 * r)));
         }
-        outPointField.addComponent(DataArray.create(sArray, 1, "subsets", "", 
-                                   new String[] {"core", "layer 1", "layer 2", "layer 3", "extern"}).
-                                   preferredRange(0, 4));
+        outPointField.addComponent(DataArray.create(sArray, 1, "subsets").userData(
+                new String[] {"category","4:core", "3:layer 1", "2:layer 2", "1:layer 3", "0:outside"}));
         }
         ArrayList<Float> timeMoments = new ArrayList<>();
         ArrayList<LargeArray> timeCrds = new ArrayList<>();
@@ -175,7 +175,7 @@ public class TestPoints extends OutFieldVisualizationModule
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
-        
+
         createTestPoints(p);
         prepareOutputGeometry();
         show();

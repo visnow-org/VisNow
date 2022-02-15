@@ -45,7 +45,6 @@ import java.awt.Color;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 
 /**
  *

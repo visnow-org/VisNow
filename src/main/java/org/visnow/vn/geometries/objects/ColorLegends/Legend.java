@@ -29,8 +29,7 @@ public abstract class Legend extends Geometry2D
         this.params = params;
     }
 
-    @Override
-    public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
+    protected void initDraw(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
         fontSize = (params.getFontSize() * windowHeight) / 1000;
         int titleFontSize = (int) (1.25 * fontSize);

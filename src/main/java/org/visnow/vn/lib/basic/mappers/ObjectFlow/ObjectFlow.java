@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.ObjectFlow;
 
 import org.visnow.jscic.Field;
@@ -48,7 +48,6 @@ import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import static org.visnow.vn.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
@@ -84,44 +83,33 @@ public class ObjectFlow extends OutFieldVisualizationModule
     {
 
         outObj.setName("displacement");
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-
-                if (outField == null)
-                    return;
-                outField.setCurrentTime(parameters.get(TIME_FRAME));
-                if (outField.hasMask()) {
-                    show();
-                } else {
-                    if (outField.getCurrentCoords() != null) {
-                        fieldGeometry.updateCoords(outField.getCurrentCoords());
-                    }
-                    fieldGeometry.updateDataMap();
+        parameters.addParameterChangelistener((String name) -> {
+            if (outField == null)
+                return;
+            outField.setCurrentTime(parameters.get(TIME_FRAME));
+            if (outField.hasMask()) {
+                show();
+            } else {
+                if (outField.getCurrentCoords() != null) {
+                    fieldGeometry.updateCoords(outField.getCurrentCoords());
                 }
+                fieldGeometry.updateDataMap();
+            }
 
-                if (outObj.getCurrentViewer() != null) {
-                    outObj.getCurrentViewer().setWaitForExternalTrigger(parameters.get(CONTINUOUS_UPDATE));
-                }
+            if (outObj.getCurrentViewer() != null) {
+                outObj.getCurrentViewer().setWaitForExternalTrigger(parameters.get(CONTINUOUS_UPDATE));
+            }
 
-                if (!parameters.get(ADJUSTING) || parameters.get(CONTINUOUS_UPDATE)) {
+            if (!parameters.get(ADJUSTING) || parameters.get(CONTINUOUS_UPDATE)) {
 
-                    startAction();
-                }
+                startAction();
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new ObjectFlowGUI();
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-                computeUI.setParameters(parameters);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new ObjectFlowGUI();
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
+            computeUI.setParameters(parameters);
         });
 
     }

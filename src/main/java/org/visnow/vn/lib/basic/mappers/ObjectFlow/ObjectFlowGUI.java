@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.ObjectFlow;
 
 import org.apache.log4j.Logger;
@@ -74,7 +74,9 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         {
             public void frameChanged(FrameModificationEvent e)
             {
-                parameters.set(NUMBER_OF_FRAMES, animationPanel.getLastFrame() + 1, ADJUSTING, animationPanel.isAdjusting(), TIME_FRAME, e.getTimeFrame());
+                parameters.set(NUMBER_OF_FRAMES, animationPanel.getLastFrame() + 1,
+                               ADJUSTING,        animationPanel.isAdjusting(),
+                               TIME_FRAME,       e.getTimeFrame());
             }
         });
 
@@ -84,7 +86,8 @@ public class ObjectFlowGUI extends javax.swing.JPanel
             @Override
             public void timeRangeChanged(TimeRangeModificationEvent e)
             {
-                parameters.set(START_TIME, e.getTLow(), END_TIME, e.getTHigh());
+                parameters.set(START_TIME, e.getTLow(),
+                               END_TIME,   e.getTHigh());
             }
         });
     }
@@ -93,13 +96,13 @@ public class ObjectFlowGUI extends javax.swing.JPanel
      * Empty constructor.
      * Used, when RegularFieldSliceGUI is extended to other alternative GUI class
      * (all of the Swing components are replaced - no initComponents() method should be called here - it should be called in subclass).
-     * 
+     *
      * @param overrideComponents Doesn't matter if it's true or false - parameter is used only to differ signature from default constructor
      */
     public ObjectFlowGUI(boolean overrideComponents)
     {
     }
-    
+
     /**
      * This method is called from within the constructor to
      * initialize the form.
@@ -182,8 +185,8 @@ public class ObjectFlowGUI extends javax.swing.JPanel
     {
         animationPanel.setNFrames(p.get(NUMBER_OF_FRAMES));
         animationPanel.setTimeRange(p.get(META_START_TIME), p.get(META_END_TIME), p.get(START_TIME), p.get(END_TIME));
-        animationPanel.setTimeUnit(p.get(META_TIME_UNIT));        
-        animationPanel.setFrame(p.get(TIME_FRAME), true); 
+        animationPanel.setTimeUnit(p.get(META_TIME_UNIT));
+        animationPanel.setFrame(p.get(TIME_FRAME), true);
 
         continuousUpdateBox.setSelected(p.get(CONTINUOUS_UPDATE));
 

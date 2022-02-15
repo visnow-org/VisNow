@@ -46,6 +46,8 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.math3.util.FastMath;
+import org.visnow.jlargearrays.ByteLargeArray;
+import org.visnow.jlargearrays.LogicLargeArray;
 
 /**
  *
@@ -674,4 +676,72 @@ public class DownsizeParams
         return sample;
     }
 
+    /**
+     * delivers randomly shuffled array of indices to preselected (large) data of requested size
+     * @param in large array marking preselected elements as 1
+     * @param nPreselected number of preselected elements
+     * @param size length f the output array
+     * @return array of shuffled <code> size </code> indices to the <code> in </code> array;
+     * if <code> nPreselected </code> is greater than MAX_SHUFFLED_NODES
+     */
+    public static final long[]  sampleSubset(ByteLargeArray in, long nPreselected, int size)
+    {
+        long[] sample = new long[(int)FastMath.min(nPreselected, MAX_SHUFFLED_NODES)];
+        int k = 0;
+        if (nPreselected <= MAX_SHUFFLED_NODES) {
+            for (long i = 0; i < in.length(); i++)
+                if (in.getByte(i) != 0) {
+                    if (k >= sample.length)
+                        break;
+                    sample[k] = i;
+                    k += 1;
+                }
+            ArrayUtils.shuffle(sample);
+        }
+        else {
+            double ratio = (double)MAX_SHUFFLED_NODES / nPreselected;
+            for (long i = 0; i < in.length(); i++)
+                if (in.getByte(i) != 0 && FastMath.random() < ratio) {
+                    if (k >= sample.length)
+                        break;
+                    sample[k] = i;
+                    k += 1;
+                }
+        }
+        return sample;
+    }
+    /**
+     * delivers randomly shuffled array of indices to preselected (large) data of requested size
+     * @param in large array marking preselected elements as 1
+     * @param nPreselected number of preselected elements
+     * @param size length f the output array
+     * @return array of shuffled <code> size </code> indices to the <code> in </code> array;
+     * if <code> nPreselected </code> is greater than MAX_SHUFFLED_NODES
+     */
+    public static final long[]  sampleSubset(LogicLargeArray in, long nPreselected, int size)
+    {
+        long[] sample = new long[(int)FastMath.min(nPreselected, MAX_SHUFFLED_NODES)];
+        int k = 0;
+        if (nPreselected <= MAX_SHUFFLED_NODES) {
+            for (long i = 0; i < in.length(); i++)
+                if (in.getBoolean(i)) {
+                    if (k >= sample.length)
+                        break;
+                    sample[k] = i;
+                    k += 1;
+                }
+            ArrayUtils.shuffle(sample);
+        }
+        else {
+            double ratio = (double)MAX_SHUFFLED_NODES / nPreselected;
+            for (long i = 0; i < in.length(); i++)
+                if (in.getBoolean(i) && FastMath.random() < ratio) {
+                    if (k >= sample.length)
+                        break;
+                    sample[k] = i;
+                    k += 1;
+                }
+        }
+        return sample;
+    }
 }

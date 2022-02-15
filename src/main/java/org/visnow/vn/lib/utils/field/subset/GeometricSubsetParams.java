@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,13 +38,14 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field.subset;
 
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams;
 import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
+import org.visnow.vn.lib.gui.ComponentBasedUI.subset.ComponentValueSubsetParams;
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position.*;
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
 /**
@@ -54,7 +55,7 @@ import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.*
 
 
 public class GeometricSubsetParams {
-    
+
     public static enum Position {FULLY_IN, IN, BOUNDARY, OUT, FULLY_OUT, BOUNDARY_SURFACE};
     public static enum Depth {MASK, CELLS, FULL, INDEX};
     boolean geometricCrop = true;
@@ -62,20 +63,20 @@ public class GeometricSubsetParams {
     private Position  subsetType      = FULLY_IN;
     private Depth     processingDepth = CELLS;
     private InteractiveGlyphParams geometryParams = null;
-    private ComponentSubrange subrange = null;
+    private ComponentValueSubsetParams componentSubsetParams = null;
 
-    public GeometricSubsetParams(boolean geometricCrop, 
-                                 InteractiveGlyphParams geometryParams, 
-                                 ComponentSubrange subrange, 
-                                 Position subsetType, 
+    public GeometricSubsetParams(boolean geometricCrop,
+                                 InteractiveGlyphParams geometryParams,
+                                 ComponentValueSubsetParams componentSubsetParams,
+                                 Position subsetType,
                                  Depth processingDepth)
     {
-        this.geometricCrop   = geometricCrop;
-        this.geometryParams  = geometryParams;
-        this.subrange        = subrange;
-        subsetGeometry       = geometryParams.getGlyphType();
-        this.subsetType      = subsetType;
-        this.processingDepth = processingDepth;
+        this.geometricCrop         = geometricCrop;
+        this.geometryParams        = geometryParams;
+        this.componentSubsetParams = componentSubsetParams;
+        subsetGeometry             = geometryParams.getGlyphType();
+        this.subsetType            = subsetType;
+        this.processingDepth       = processingDepth;
     }
 
     public GlyphType getSubsetGeometry()
@@ -103,11 +104,11 @@ public class GeometricSubsetParams {
         return geometricCrop;
     }
 
-    public ComponentSubrange getSubrange()
+    public ComponentValueSubsetParams getComponentValueSubsetParams()
     {
-        return subrange;
+        return componentSubsetParams;
     }
-    
-    
+
+
 }
 

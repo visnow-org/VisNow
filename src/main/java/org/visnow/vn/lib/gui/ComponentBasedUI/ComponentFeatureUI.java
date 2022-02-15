@@ -101,13 +101,13 @@ public class ComponentFeatureUI extends javax.swing.JPanel
     {
         GridBagConstraints gridBagConstraints;
 
-        jPanel1 = new JPanel();
+        selectorPanel = new JPanel();
         componentSelector = new WidePopupComboBox();
         resetButton = new JButton();
 
         setLayout(new BorderLayout());
 
-        jPanel1.setLayout(new GridBagLayout());
+        selectorPanel.setLayout(new GridBagLayout());
 
         componentSelector.addUserActionListener(new UserActionListener()
         {
@@ -122,7 +122,7 @@ public class ComponentFeatureUI extends javax.swing.JPanel
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        jPanel1.add(componentSelector, gridBagConstraints);
+        selectorPanel.add(componentSelector, gridBagConstraints);
 
         resetButton.setText("reset");
         resetButton.setMargin(new Insets(2, 2, 2, 2));
@@ -133,9 +133,9 @@ public class ComponentFeatureUI extends javax.swing.JPanel
                 resetButtonActionPerformed(evt);
             }
         });
-        jPanel1.add(resetButton, new GridBagConstraints());
+        selectorPanel.add(resetButton, new GridBagConstraints());
 
-        add(jPanel1, BorderLayout.NORTH);
+        add(selectorPanel, BorderLayout.NORTH);
     }// </editor-fold>//GEN-END:initComponents
 
    private void resetButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
@@ -172,6 +172,16 @@ public class ComponentFeatureUI extends javax.swing.JPanel
         componentSelector.setSelectedItem(componentName);
     }
 
+    public boolean isUserUpdate()
+    {
+        return userUpdate;
+    }
+
+    public void setUserUpdate(boolean userUpdate)
+    {
+        this.userUpdate = userUpdate;
+    }
+
     /**
      * used to notify subclasses of component selection change (to enable/disable gui if null component hasbeen selected)
      * @param isNull true if null has been selected
@@ -186,7 +196,7 @@ public class ComponentFeatureUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected WidePopupComboBox componentSelector;
-    protected JPanel jPanel1;
     protected JButton resetButton;
+    protected JPanel selectorPanel;
     // End of variables declaration//GEN-END:variables
 }

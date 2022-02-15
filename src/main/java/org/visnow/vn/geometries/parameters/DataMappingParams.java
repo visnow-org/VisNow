@@ -636,7 +636,7 @@ public class DataMappingParams
             transparencyParams.fireStateChanged();
         }
         this.colorMode = colorMode;
-        colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
+        colormapLegendParameters.setEnabled((colorMode == COLORMAPPED || colorMode == CATEGORY_COLORMAPPED) &&
             colorMapModification == NO_MAP_MODIFICATION &&
             colorMap0.getDataComponentIndex() >= 0);
 

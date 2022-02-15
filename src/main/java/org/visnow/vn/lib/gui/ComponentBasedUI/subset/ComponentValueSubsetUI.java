@@ -1,128 +1,223 @@
 /*
- *    VisNow
- *    Copyright (C) 2006-2019 University of Warsaw, ICM
- *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
- *
- *  This file is part of GNU Classpath.
- *
- *  GNU Classpath is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  GNU Classpath is distributed in the hope that it will be useful, but
- *  WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *  General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with GNU Classpath; see the file COPYING.  If not, write to the
- *  University of Warsaw, Interdisciplinary Centre for Mathematical and
- *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
- *
- *  Linking this library statically or dynamically with other modules is
- *  making a combined work based on this library.  Thus, the terms and
- *  conditions of the GNU General Public License cover the whole
- *  combination.
- *
- *  As a special exception, the copyright holders of this library give you
- *  permission to link this library with independent modules to produce an
- *  executable, regardless of the license terms of these independent
- *  modules, and to copy and distribute the resulting executable under
- *  terms of your choice, provided that you also meet, for each linked
- *  independent module, the terms and conditions of the license of that
- *  module.  An independent module is a module which is not derived from
- *  or based on this library.  If you modify this library, you may extend
- *  this exception to your version of the library, but you are not
- *  obligated to do so.  If you do not wish to do so, delete this
- *  exception statement from your version.
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-
 package org.visnow.vn.lib.gui.ComponentBasedUI.subset;
 
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
+import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.Box;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import javax.swing.event.TableModelEvent;
 import javax.swing.table.DefaultTableModel;
-import org.visnow.vn.gui.components.NumericTextField;
+import javax.swing.table.TableColumn;
+import org.apache.commons.math3.util.FastMath;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.gui.events.BooleanArrayModificationEvent;
 import org.visnow.vn.gui.events.BooleanArrayModificationListener;
-import org.visnow.vn.gui.events.FloatPairModificationEvent;
 import org.visnow.vn.gui.events.FloatPairModificationListener;
-import org.visnow.vn.gui.swingwrappers.UserActionAdapter;
+import org.visnow.vn.gui.swingwrappers.UserActionListener;
 import org.visnow.vn.gui.swingwrappers.UserEvent;
 import org.visnow.vn.gui.widgets.ExtendedSlider;
 import org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI;
+import static org.visnow.vn.lib.gui.ComponentBasedUI.subset.ComponentValueSubsetParams.TimeInterpretation.*;
 
 /**
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ *
+ * @author know
  */
-public class ComponentValueSubsetUI extends ComponentFeatureUI
+public class ComponentValueSubsetUI extends javax.swing.JPanel
 {
 
-    protected static final String RANGE = "range";
-    protected static final String SYM_RANGE = "symmetric range";
-    protected ExtendedFloatSubRangeSlider rangeSlider = new ExtendedFloatSubRangeSlider();
-    protected ExtendedSlider symmetricRangeSlider = new ExtendedSlider();
-    protected JPanel switchPanel = new JPanel();
-    protected JPanel sliderPanel = new JPanel(new CardLayout());
-    protected JCheckBox symmetricBox = new JCheckBox();
-    protected JCheckBox logBox = new JCheckBox();
-    protected ComponentValueSubset params;
-    private JPanel rangeSelectionPanel;
-    private JPanel categorySelectionPanel;
-    private JScrollPane catScrollPane;
-    private JTable selectionTable;
+    private ComponentValueSubsetParams params;
     private boolean[] subset;
-
-
+    private boolean userUpdate = false;
+    private float maxAbsV = 0;
+    /**
+     * Creates new form ByComponentSubsetUI
+     */
     public ComponentValueSubsetUI()
     {
-        super();
-        rangeSelectionPanel = new JPanel();
-        symmetricRangeSlider.setFieldType(NumericTextField.FieldType.FLOAT);
-        symmetricRangeSlider.addUserActionListener(new UserActionAdapter()
-        {
-            @Override
-            public void userChangeAction(UserEvent event)
-            {
-                rangeChanged();
+        initComponents();
+
+        TableColumn column = selectionTable.getColumnModel().getColumn(1);
+        column.setMinWidth(40);
+        column.setMaxWidth(40);
+        column.setPreferredWidth(40);
+
+        selectionTable.getModel().addTableModelListener((TableModelEvent e) -> {
+            if (componentUI.isUserUpdate()) {
+                subset = params.getSubset();
+                for (int i = 0; i < subset.length; i++)
+                    subset[i] = (Boolean)selectionTable.getValueAt(i, 1);
             }
         });
-        symmetricRangeSlider.setVisible(false);
-        rangeSlider.addChangeListener((ChangeEvent e) -> {
-            rangeChanged();
-        });
+    }
 
-        sliderPanel.setSize(200, 60);
-        sliderPanel.add(rangeSlider, RANGE);
-        sliderPanel.add(symmetricRangeSlider, SYM_RANGE);
-        rangeSelectionPanel.add(sliderPanel, BorderLayout.CENTER);
-        symmetricBox.setText("Symmetric");
-        symmetricBox.addActionListener((ActionEvent evt) -> {
-            updateSymmetricUI();
-        });
-        logBox.setText("Logarithmic");
-        logBox.addActionListener((ActionEvent evt) -> {
-            updateLogUI();
-        });
-        switchPanel.setLayout(new java.awt.GridLayout(1, 0));
-        switchPanel.add(symmetricBox);
-        switchPanel.add(logBox);
-        rangeSelectionPanel.add(switchPanel, BorderLayout.SOUTH);
-        rangeSelectionPanel.setSize(200, 100);
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents()
+    {
+        GridBagConstraints gridBagConstraints;
+
+        buttonGroup1 = new ButtonGroup();
+        buttonGroup2 = new ButtonGroup();
+        componentUI = new ComponentFeatureUI(false);
+        selectionPanel = new JPanel();
+        rangeSelectionPanel = new JPanel();
+        rangeSlider = new ExtendedFloatSubRangeSlider();
+        symmetricRangeSlider = new ExtendedSlider();
+        jPanel2 = new JPanel();
+        symmetricBox = new JCheckBox();
+        logBox = new JCheckBox();
+        jPanel3 = new JPanel();
+        jRadioButton1 = new JRadioButton();
+        jRadioButton2 = new JRadioButton();
+        filler2 = new Box.Filler(new Dimension(0, 0), new Dimension(0, 0), new Dimension(0, 32767));
         categorySelectionPanel = new JPanel();
-        catScrollPane = new JScrollPane();
+        jScrollPane1 = new JScrollPane();
         selectionTable = new JTable();
+        applyButton = new JButton();
+        jPanel1 = new JPanel();
+        checkAllButton = new JButton();
+        uncheckAllButton = new JButton();
+        timePolicyPanel = new JPanel();
+        everButton = new JRadioButton();
+        sometimeButton = new JRadioButton();
+        currentButton = new JRadioButton();
+
+        setMinimumSize(new Dimension(150, 150));
+        setPreferredSize(new Dimension(250, 250));
+        setLayout(new GridBagLayout());
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        add(componentUI, gridBagConstraints);
+
+        selectionPanel.setBackground(new Color(51, 255, 51));
+        selectionPanel.setMinimumSize(new Dimension(150, 180));
+        selectionPanel.setPreferredSize(new Dimension(250, 280));
+        selectionPanel.setLayout(new GridBagLayout());
+
+        rangeSelectionPanel.setLayout(new GridBagLayout());
+
+        rangeSlider.addChangeListener(new ChangeListener()
+        {
+            public void stateChanged(ChangeEvent evt)
+            {
+                rangeSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        rangeSelectionPanel.add(rangeSlider, gridBagConstraints);
+
+        symmetricRangeSlider.addUserActionListener(new UserActionListener()
+        {
+            public void userChangeAction(UserEvent evt)
+            {
+            }
+            public void userAction(UserEvent evt)
+            {
+                symmetricRangeSliderUserAction(evt);
+            }
+        });
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        rangeSelectionPanel.add(symmetricRangeSlider, gridBagConstraints);
+
+        jPanel2.setLayout(new GridLayout(1, 0));
+
+        symmetricBox.setText("<html>symmetric<p>linear</html>");
+        symmetricBox.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                symmetricBoxActionPerformed(evt);
+            }
+        });
+        jPanel2.add(symmetricBox);
+
+        logBox.setText("<html>symmetric<p>logarithmic</html>");
+        logBox.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent evt)
+            {
+                logBoxActionPerformed(evt);
+            }
+        });
+        jPanel2.add(logBox);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        rangeSelectionPanel.add(jPanel2, gridBagConstraints);
+
+        jPanel3.setLayout(new GridLayout(1, 0));
+
+        buttonGroup2.add(jRadioButton1);
+        jRadioButton1.setText("inside");
+        jPanel3.add(jRadioButton1);
+
+        buttonGroup2.add(jRadioButton2);
+        jRadioButton2.setText("outside");
+        jPanel3.add(jRadioButton2);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        rangeSelectionPanel.add(jPanel3, gridBagConstraints);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        rangeSelectionPanel.add(filler2, gridBagConstraints);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.anchor = GridBagConstraints.PAGE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        selectionPanel.add(rangeSelectionPanel, gridBagConstraints);
+
+        categorySelectionPanel.setLayout(new GridBagLayout());
+
+        jScrollPane1.setInheritsPopupMenu(true);
+        jScrollPane1.setMinimumSize(new Dimension(150, 200));
+        jScrollPane1.setPreferredSize(new Dimension(240, 300));
+
         selectionTable.setModel(new DefaultTableModel(new Object [][]{}, new String [] {"value", "sel"})
             {
                 Class[] types = new Class [] {String.class, Boolean.class};
@@ -140,160 +235,297 @@ public class ComponentValueSubsetUI extends ComponentFeatureUI
                     return canEdit [columnIndex];
                 }
             });
-        selectionTable.getModel().addTableModelListener((TableModelEvent e) -> {
-            if (userUpdate) {
-                subset = params.getSubset();
-                for (int i = 0; i < subset.length; i++)
-                    subset[i] = (Boolean)selectionTable.getValueAt(i, 1);
-            }
-        });
-        categorySelectionPanel.setMinimumSize(new Dimension(150, 100));
-        categorySelectionPanel.setPreferredSize(new Dimension(250, 200));
-        categorySelectionPanel.setLayout(new BorderLayout());
-        catScrollPane.setViewportView(selectionTable);
-        categorySelectionPanel.add(catScrollPane, BorderLayout.CENTER);
-        add(rangeSelectionPanel, BorderLayout.CENTER);
-        add(categorySelectionPanel, BorderLayout.CENTER);
-        categorySelectionPanel.setVisible(false);
-        rangeSelectionPanel.setVisible(true);
-    }
+            jScrollPane1.setViewportView(selectionTable);
 
-    private void updateLogUI()
-    {
-        if (logBox.isSelected()) {
-            float max = (Float) symmetricRangeSlider.getMax();
-            float val = (Float) symmetricRangeSlider.getValue();
-            symmetricRangeSlider.setScaleType(ExtendedSlider.ScaleType.LOGARITHMIC);
-            symmetricRangeSlider.setAll(max/1000, max, val);
-        }
-        else {
-            float max = (Float) symmetricRangeSlider.getMax();
-            float val = (Float) symmetricRangeSlider.getValue();
-            symmetricRangeSlider.setScaleType(ExtendedSlider.ScaleType.LINEAR);
-            symmetricRangeSlider.setAll(0, max, val);
-        }
-    }
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 0;
+            gridBagConstraints.fill = GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            gridBagConstraints.weighty = 1.0;
+            categorySelectionPanel.add(jScrollPane1, gridBagConstraints);
 
-    private void updateSymmetricUI()
-    {
-        if (symmetricBox.isSelected()) {
-            logBox.setSelected(false);
-            logBox.setEnabled(true);
-            float maxV = Math.max(Math.abs(rangeSlider.getMin()), Math.abs(rangeSlider.getMax()));
-            symmetricRangeSlider.setAll(0, maxV, maxV);
-        } else {
-            logBox.setEnabled(false);
-            logBox.setSelected(false);
-            float bdr = (Float) symmetricRangeSlider.getMax();
-            float val = (Float) symmetricRangeSlider.getValue();
-            rangeSlider.setMinMax(-bdr, bdr);
-            rangeSlider.setLow(-val);
-            rangeSlider.setUp(val);
-        }
-        CardLayout cl = (CardLayout) (sliderPanel.getLayout());
-        cl.show(sliderPanel, symmetricBox.isSelected() ? SYM_RANGE : RANGE);
-        rangeChanged();
-    }
+            applyButton.setText("apply selection");
+            applyButton.addActionListener(new ActionListener()
+            {
+                public void actionPerformed(ActionEvent evt)
+                {
+                    applyButtonActionPerformed(evt);
+                }
+            });
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 2;
+            gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+            gridBagConstraints.weightx = 1.0;
+            categorySelectionPanel.add(applyButton, gridBagConstraints);
 
-    public void setComponentValue(ComponentValueSubset params)
-    {
-        this.params = params;
-        super.setComponentFeature(params);
-        userUpdate = false;
-        params.setUI(this);
-        updateRange();
-        updateSubrange();
+            jPanel1.setDoubleBuffered(false);
+            jPanel1.setMinimumSize(new Dimension(150, 20));
+            jPanel1.setPreferredSize(new Dimension(250, 25));
+            jPanel1.setLayout(new GridLayout(1, 0));
+
+            checkAllButton.setText("check all");
+            checkAllButton.addActionListener(new ActionListener()
+            {
+                public void actionPerformed(ActionEvent evt)
+                {
+                    checkAllButtonActionPerformed(evt);
+                }
+            });
+            jPanel1.add(checkAllButton);
+
+            uncheckAllButton.setText("uncheck all");
+            uncheckAllButton.addActionListener(new ActionListener()
+            {
+                public void actionPerformed(ActionEvent evt)
+                {
+                    uncheckAllButtonActionPerformed(evt);
+                }
+            });
+            jPanel1.add(uncheckAllButton);
+
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 1;
+            gridBagConstraints.fill = GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            categorySelectionPanel.add(jPanel1, gridBagConstraints);
+
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 0;
+            gridBagConstraints.fill = GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            gridBagConstraints.weighty = 1.0;
+            selectionPanel.add(categorySelectionPanel, gridBagConstraints);
+
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 1;
+            gridBagConstraints.fill = GridBagConstraints.BOTH;
+            gridBagConstraints.weightx = 1.0;
+            gridBagConstraints.weighty = 1.0;
+            add(selectionPanel, gridBagConstraints);
+
+            timePolicyPanel.setMinimumSize(new Dimension(150, 20));
+            timePolicyPanel.setPreferredSize(new Dimension(250, 30));
+            timePolicyPanel.setLayout(new GridBagLayout());
+
+            buttonGroup1.add(everButton);
+            everButton.setText("always");
+            everButton.setToolTipText("<html>for all<p>timesteps</html>");
+            everButton.addActionListener(new ActionListener()
+            {
+                public void actionPerformed(ActionEvent evt)
+                {
+                    everButtonActionPerformed(evt);
+                }
+            });
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.weightx = 0.6;
+            timePolicyPanel.add(everButton, gridBagConstraints);
+
+            buttonGroup1.add(sometimeButton);
+            sometimeButton.setText("sometime");
+            sometimeButton.setToolTipText("<html>at least for<p>one timestep</html>");
+            sometimeButton.addActionListener(new ActionListener()
+            {
+                public void actionPerformed(ActionEvent evt)
+                {
+                    sometimeButtonActionPerformed(evt);
+                }
+            });
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.weightx = 1.0;
+            timePolicyPanel.add(sometimeButton, gridBagConstraints);
+
+            buttonGroup1.add(currentButton);
+            currentButton.setSelected(true);
+            currentButton.setText("currently");
+            currentButton.setToolTipText("<html>for current <p>timestep</html>");
+            currentButton.addActionListener(new ActionListener()
+            {
+                public void actionPerformed(ActionEvent evt)
+                {
+                    currentButtonActionPerformed(evt);
+                }
+            });
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.weightx = 1.0;
+            timePolicyPanel.add(currentButton, gridBagConstraints);
+
+            gridBagConstraints = new GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 2;
+            gridBagConstraints.fill = GridBagConstraints.BOTH;
+            add(timePolicyPanel, gridBagConstraints);
+        }// </editor-fold>//GEN-END:initComponents
+
+    private void applyButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_applyButtonActionPerformed
+    {//GEN-HEADEREND:event_applyButtonActionPerformed
+        if (params != null)
+            params.fire();
+    }//GEN-LAST:event_applyButtonActionPerformed
+
+    private void everButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_everButtonActionPerformed
+    {//GEN-HEADEREND:event_everButtonActionPerformed
+        selectTimeAction();
+    }//GEN-LAST:event_everButtonActionPerformed
+
+    private void sometimeButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_sometimeButtonActionPerformed
+    {//GEN-HEADEREND:event_sometimeButtonActionPerformed
+        selectTimeAction();
+    }//GEN-LAST:event_sometimeButtonActionPerformed
+
+    private void currentButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_currentButtonActionPerformed
+    {//GEN-HEADEREND:event_currentButtonActionPerformed
+        selectTimeAction();
+    }//GEN-LAST:event_currentButtonActionPerformed
+
+    private void checkAllButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_checkAllButtonActionPerformed
+    {//GEN-HEADEREND:event_checkAllButtonActionPerformed
+        subset = params.getSubset();
+        for (int i = 0; i < subset.length; i++)
+            subset[i] = true;
         updateList();
-        userUpdate = true;
-    }
+    }//GEN-LAST:event_checkAllButtonActionPerformed
 
-    @Override
-    protected void updateUIToNewComponent(boolean isNull)
-    {
-        if (isNull) {
-            rangeSelectionPanel.setVisible(false);
-            categorySelectionPanel.setVisible(false);
-        }
-        else if (params.getComponentSchema().isCategoryArraySchema()) {
-            updateList();
-            rangeSelectionPanel.setVisible(false);
-            categorySelectionPanel.setVisible(true);
-        }
-        else {
-            rangeSlider.setEnabled(true);
-            symmetricRangeSlider.setEnabled(true);
-            symmetricBox.setEnabled(true);
-            logBox.setEnabled(true);
-            rangeSelectionPanel.setVisible(true);
-            categorySelectionPanel.setVisible(false);
-        }
-    }
+    private void uncheckAllButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_uncheckAllButtonActionPerformed
+    {//GEN-HEADEREND:event_uncheckAllButtonActionPerformed
+        subset = params.getSubset();
+        for (int i = 0; i < subset.length; i++)
+            subset[i] = false;
+        updateList();
+    }//GEN-LAST:event_uncheckAllButtonActionPerformed
 
-    public boolean isAdjusting()
-    {
-        return rangeSlider.isAdjusting() || symmetricRangeSlider.isAdjusting();
-    }
+    private void symmetricBoxActionPerformed(ActionEvent evt)//GEN-FIRST:event_symmetricBoxActionPerformed
+    {//GEN-HEADEREND:event_symmetricBoxActionPerformed
+        if (symmetricBox.isSelected())
+            logBox.setSelected(false);
+        rangeSlider.setVisible(!symmetricBox.isSelected() && !logBox.isSelected());
+        symmetricRangeSlider.setScaleType(logBox.isSelected() ?
+                                          ExtendedSlider.ScaleType.LOGARITHMIC :
+                                          ExtendedSlider.ScaleType.LINEAR);
+        symmetricRangeSlider.setMin(logBox.isSelected() ? maxAbsV / 10000 : 0);
+        symmetricRangeSlider.setVisible(symmetricBox.isSelected() || logBox.isSelected());
+    }//GEN-LAST:event_symmetricBoxActionPerformed
 
-    void setRange(float min, float max)
-    {
-        userUpdate = false;
-        rangeSlider.setMinMax(min, max);
-        float maxV = Math.max(Math.abs(min), Math.abs(max));
-        symmetricRangeSlider.setMax(maxV);
+    private void logBoxActionPerformed(ActionEvent evt)//GEN-FIRST:event_logBoxActionPerformed
+    {//GEN-HEADEREND:event_logBoxActionPerformed
         if (logBox.isSelected())
-            symmetricRangeSlider.setMin(maxV / 1000);
-        else
-            symmetricRangeSlider.setMin(0);
-        userUpdate = true;
+            symmetricBox.setSelected(false);
+        rangeSlider.setVisible(!symmetricBox.isSelected() && !logBox.isSelected());
+        symmetricRangeSlider.setScaleType(logBox.isSelected() ?
+                                          ExtendedSlider.ScaleType.LOGARITHMIC :
+                                          ExtendedSlider.ScaleType.LINEAR);
+        symmetricRangeSlider.setMin(logBox.isSelected() ? maxAbsV / 10000 : 0);
+        symmetricRangeSlider.setVisible(symmetricBox.isSelected() || logBox.isSelected());
+    }//GEN-LAST:event_logBoxActionPerformed
+
+    private void rangeSliderStateChanged(ChangeEvent evt)//GEN-FIRST:event_rangeSliderStateChanged
+    {//GEN-HEADEREND:event_rangeSliderStateChanged
+        if (!rangeSlider.isAdjusting())
+            updateSubrange();
+    }//GEN-LAST:event_rangeSliderStateChanged
+
+    private void symmetricRangeSliderUserAction(UserEvent evt)//GEN-FIRST:event_symmetricRangeSliderUserAction
+    {//GEN-HEADEREND:event_symmetricRangeSliderUserAction
+        if (!symmetricRangeSlider.isAdjusting())
+            updateSymmetricSubrange();
+    }//GEN-LAST:event_symmetricRangeSliderUserAction
+
+    private void selectTimeAction()
+    {
+        if (params == null)
+            return;
+        if (everButton.isSelected())
+            params.setTimeInterpretation(EVER);
+        else if (sometimeButton.isSelected())
+            params.setTimeInterpretation(SOMETIME);
+        else if (currentButton.isSelected())
+            params.setTimeInterpretation(CURRENT);
+        params.fire();
     }
 
-    public void updateRange()
+    public void updateSubrangeFromParams()
+    {
+        DataArraySchema compSchema = params.getComponentSchema();
+        maxAbsV = (float)FastMath.max(FastMath.abs(compSchema.getPhysMinValue()),
+                                      FastMath.abs(compSchema.getPhysMaxValue()));
+        rangeSelectionPanel.setVisible(!compSchema.isCategoryArraySchema());
+        categorySelectionPanel.setVisible(compSchema.isCategoryArraySchema());
+        timePolicyPanel.setVisible(compSchema.getTimeDataSchema().getTimesAsArray().length > 1);
+        rangeSlider.setMinMax(params.getComponentPhysMin(), params.getComponentPhysMax());
+        rangeSlider.setLowUp(params.getPhysicalLow(), params.getPhysicalUp());
+        symmetricRangeSlider.setMax(maxAbsV);
+        symmetricRangeSlider.setMin(logBox.isSelected() ? maxAbsV / 10000 : 0);
+        float maxV = Math.max(Math.abs(params.getPhysicalLow()), Math.abs(params.getPhysicalUp()));
+        symmetricRangeSlider.setValue(maxV);
+    }
+
+    private void updateSymmetricSubrange()
     {
         userUpdate = false;
-        if (params != null) {
-            symmetricBox.setSelected(false);
-            updateSymmetricUI();
-            rangeSlider.setMinMax(params.getComponentPhysMin(), params.getComponentPhysMax());
-            float maxV = Math.max(Math.abs(rangeSlider.getMin()), Math.abs(rangeSlider.getMin()));
-            symmetricRangeSlider.setMax(maxV);
-            if (logBox.isSelected())
-                symmetricRangeSlider.setMin(maxV / 1e-4f);
-            else
-                symmetricRangeSlider.setMin(0);
-        }
+        float val = symmetricRangeSlider.getValue().floatValue();
+        rangeSlider.setLow(Math.max(-val, rangeSlider.getMin()));
+        rangeSlider.setUp(Math.min(val, rangeSlider.getMax()));
+        params.setLowUp(rangeSlider.getLow(), rangeSlider.getUp());
         userUpdate = true;
     }
 
     public void updateSubrange()
     {
-        userUpdate = false;
-
-        if (symmetricBox.isSelected()) {
-            float maxV = Math.max(Math.abs(params.getPhysicalLow()), Math.abs(params.getPhysicalUp()));
-            symmetricRangeSlider.setValue(maxV);
-            rangeSlider.setLow(Math.max(-maxV, rangeSlider.getMin()));
-            rangeSlider.setUp(Math.min(maxV, rangeSlider.getMax()));
-        } else {
-            rangeSlider.setLow(params.getPhysicalLow());
-            rangeSlider.setUp(params.getPhysicalUp());
-        }
-        rangeSelectionPanel.setVisible(true);
-        categorySelectionPanel.setVisible(false);
+        float maxV = Math.max(Math.abs(params.getPhysicalLow()), Math.abs(params.getPhysicalUp()));
+        symmetricRangeSlider.setValue(maxV);
+        params.setLowUp(rangeSlider.getLow(), rangeSlider.getUp());
         userUpdate = true;
     }
 
     public void updateList()
     {
-        userUpdate = false;
+        componentUI.setUserUpdate(false);
         String[] vals = params.getValues();
+        subset = params.getSubset();
         DefaultTableModel model = (DefaultTableModel) selectionTable.getModel();
         model.getDataVector().clear();
         for (int i = 0; i < vals.length; i++)
-            model.addRow(new Object[]{vals[i], true});
+            model.addRow(new Object[]{vals[i], subset[i]});
         selectionTable.repaint();
-        rangeSelectionPanel.setVisible(false);
-        categorySelectionPanel.setVisible(true);
-        userUpdate = true;
+        componentUI.setUserUpdate(true);
+    }
+
+    protected void updateUIToNewComponent()
+    {
+        DataArraySchema compSchema = params.getComponentSchema();
+        maxAbsV = (float)FastMath.max(FastMath.abs(compSchema.getPhysMinValue()),
+                                      FastMath.abs(compSchema.getPhysMaxValue()));
+        rangeSelectionPanel.setVisible(!compSchema.isCategoryArraySchema());
+        categorySelectionPanel.setVisible(compSchema.isCategoryArraySchema());
+        timePolicyPanel.setVisible(compSchema.getTimeDataSchema().getTimesAsArray().length > 1);
+        rangeSlider.setMinMax(params.getComponentPhysMin(), params.getComponentPhysMax());
+        symmetricRangeSlider.setMax(maxAbsV);
+        symmetricRangeSlider.setMin(logBox.isSelected() ? maxAbsV / 10000 : 0);
+    }
+
+    public void setComponentValue(ComponentValueSubsetParams params)
+    {
+        this.params = params;
+        componentUI.setUserUpdate(false);
+        componentUI.setComponentFeature(params);
+        componentUI.setUserUpdate(true);
+        params.setSubsetUI(this);
+        if (params.getComponentSchema() != null) {
+            updateSubrange();
+            updateList();
+            updateUIToNewComponent();
+        }
+        componentUI.setUserUpdate(true);
+    }
+
+    public boolean isAdjusting()
+    {
+        return symmetricRangeSlider.isAdjusting();
     }
 
     FloatPairModificationListener listener = null;
@@ -306,15 +538,6 @@ public class ComponentValueSubsetUI extends ComponentFeatureUI
     public void clearListener()
     {
         listener = null;
-    }
-
-    private void rangeChanged()
-    {
-        if (listener != null && userUpdate) {
-            float low = symmetricBox.isSelected() ? -(Float) symmetricRangeSlider.getValue() : rangeSlider.getLow();
-            float up  = symmetricBox.isSelected() ?  (Float) symmetricRangeSlider.getValue() : rangeSlider.getUp();
-            listener.floatPairValueChanged(new FloatPairModificationEvent(this, low, up, rangeSlider.isAdjusting()));
-        }
     }
 
     BooleanArrayModificationListener subsetListener = null;
@@ -335,4 +558,31 @@ public class ComponentValueSubsetUI extends ComponentFeatureUI
             subsetListener.booleanArrayChanged(new BooleanArrayModificationEvent(this, subset));
         }
     }
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private JButton applyButton;
+    private ButtonGroup buttonGroup1;
+    private ButtonGroup buttonGroup2;
+    private JPanel categorySelectionPanel;
+    private JButton checkAllButton;
+    private ComponentFeatureUI componentUI;
+    private JRadioButton currentButton;
+    private JRadioButton everButton;
+    private Box.Filler filler2;
+    private JPanel jPanel1;
+    private JPanel jPanel2;
+    private JPanel jPanel3;
+    private JRadioButton jRadioButton1;
+    private JRadioButton jRadioButton2;
+    private JScrollPane jScrollPane1;
+    private JCheckBox logBox;
+    private JPanel rangeSelectionPanel;
+    private ExtendedFloatSubRangeSlider rangeSlider;
+    private JPanel selectionPanel;
+    private JTable selectionTable;
+    private JRadioButton sometimeButton;
+    private JCheckBox symmetricBox;
+    private ExtendedSlider symmetricRangeSlider;
+    private JPanel timePolicyPanel;
+    private JButton uncheckAllButton;
+    // End of variables declaration//GEN-END:variables
 }

@@ -229,7 +229,7 @@ public class ColormapLegend extends Legend
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
-        super.draw2D(g, ltw, windowWidth, windowHeight);
+        initDraw(g, ltw, windowWidth, windowHeight);
         if (!((ColormapLegendParams)params).isEnabled())
             return;
         DataArraySchema daSchema = ((ColormapLegendParams)params).getColormap().getDataComponentSchema();

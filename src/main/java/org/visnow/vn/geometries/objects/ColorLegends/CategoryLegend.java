@@ -44,6 +44,7 @@ package org.visnow.vn.geometries.objects.ColorLegends;
 import java.awt.*;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.jscic.dataarrays.CategoryDescription;
+import org.visnow.vn.geometries.parameters.LegendParams.Position;
 import static org.visnow.vn.geometries.parameters.LegendParams.Position.*;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 
@@ -57,6 +58,7 @@ public class CategoryLegend extends Legend
     private String[] catNames;
     private Color[]  catColors;
     private int nCats = 1;
+    private Position pos = WEST;
 
 
     private FontMetrics fm;
@@ -103,7 +105,7 @@ public class CategoryLegend extends Legend
 
     public void draw(Graphics2D gr, int windowWidth, int windowHeight)
     {
-        int x = params.getPosition() == WEST ?
+        int x = pos == WEST ?
                 (int) (windowWidth * params.getY()) :
                 (int) (windowWidth - windowWidth * params.getY());
         int w = (int) (windowWidth *  params.getW());
@@ -136,9 +138,12 @@ public class CategoryLegend extends Legend
     @Override
     public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
     {
-        if (nCats == 0 || params.getPosition() == NORTH || params.getPosition() == SOUTH)
+        if (nCats == 0)
             return;
-        super.draw2D(g, ltw, windowWidth, windowHeight);
+        pos = params.getPosition();
+        if (pos != WEST && pos != EAST)
+            pos = WEST;
+        initDraw(g, ltw, windowWidth, windowHeight);
         draw(g, windowWidth, windowHeight);
     }
 }

@@ -157,9 +157,13 @@ public class DataMappedGeometryObject extends GeometryObject
         return dataMappingParams;
     }
 
-    public ColormapLegend getColormapLegend()
+    public Legend getColormapLegend()
     {
-        return colormapLegend;
+        if (dataMappingParams.getColorMap0().getDataComponentSchema().isCategoryArraySchema())
+            legend = categoryLegend;
+        else
+            legend = colormapLegend;
+        return legend;
     }
 
     public boolean setField(Field inField)

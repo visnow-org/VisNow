@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,30 +38,56 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.GeometricCrop;
 
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
+import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.BOX;
 import org.visnow.vn.gui.widgets.RunButton;
+import static org.visnow.vn.gui.widgets.RunButton.RunState.NO_RUN;
+import org.visnow.vn.lib.gui.ComponentBasedUI.subset.ComponentValueSubsetParams;
 import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.CELLS;
 import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position.FULLY_IN;
 /**
  *
  * @author know
  */
 
 public class GeometricCropShared {
-    
-    public static final String GEOMETRIC_STRING = "geometric crop";
-    public static final String TYPE_STRING = "glyph type";
-    public static final String POSITION_STRING = "position";
-    public static final String DEPTH_STRING = "depth";
 
-    static final ParameterName<Boolean> GEOMETRIC = new ParameterName(GEOMETRIC_STRING);
-    static final ParameterName<GlyphType> TYPE = new ParameterName(TYPE_STRING);
-    static final ParameterName<Position> POSITION = new ParameterName(POSITION_STRING);
-    static final ParameterName<Depth> DEPTH = new ParameterName(DEPTH_STRING);
-    static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
+    public static final String GEOMETRIC_STRING =       "geometric crop";
+    public static final String TYPE_STRING =            "glyph type";
+    public static final String POSITION_STRING =        "position";
+    public static final String DEPTH_STRING =           "depth";
+    public static final String COMPONENT_CROP_STRING =  "component crop";
+    public static final String RUNNING_MESSAGE_STRING = "Running message";
+
+    public static final ParameterName<Boolean> GEOMETRIC =                         new ParameterName(GEOMETRIC_STRING);
+    public static final ParameterName<GlyphType> TYPE =                            new ParameterName(TYPE_STRING);
+    public static final ParameterName<Position> POSITION =                         new ParameterName(POSITION_STRING);
+    public static final ParameterName<Depth> DEPTH =                               new ParameterName(DEPTH_STRING);
+    public static final ParameterName<ComponentValueSubsetParams> COMPONENT_CROP = new ParameterName<>(COMPONENT_CROP_STRING);
+    public static final ParameterName<RunButton.RunState> RUNNING_MESSAGE =        new ParameterName<>(RUNNING_MESSAGE_STRING);
+
+
+    public static final Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(GEOMETRIC, true),
+            new Parameter<>(TYPE, BOX),
+            new Parameter<>(POSITION, FULLY_IN),
+            new Parameter<>(DEPTH, CELLS),
+            new Parameter<>(COMPONENT_CROP, new ComponentValueSubsetParams()),
+            new Parameter<>(RUNNING_MESSAGE, NO_RUN)
+        };
+    }
+
+    private GeometricCropShared()
+    {
+    }
 }
 

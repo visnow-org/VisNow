@@ -41,7 +41,6 @@
 
 package org.visnow.vn.geometries.objects;
 
-import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedLineStripArray;
@@ -53,7 +52,6 @@ import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
-import org.visnow.jlargearrays.UnsignedByteLargeArray;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenShape3D;
@@ -93,8 +91,6 @@ public class PointFieldGeometry extends FieldGeometry
     protected IndexedLineStripArray boxArr = null;
 
     private long nFieldPoints;
-    private int preferredNNodes = 1;
-    private double ratio = 1;
 
     protected PointFieldGeometry(String name)
     {
@@ -167,77 +163,9 @@ public class PointFieldGeometry extends FieldGeometry
     }
 
 
-    private void estimateDisplayRatio()
-    {
-        preferredNNodes = (int)dispParams.getNNodes();
-        ratio = (float)dispParams.getNNodes() / dispParams.getNPreselectedNodes();
-        if (ratio > 1) {
-            ratio = 1;
-            preferredNNodes = (int)dispParams.getNPreselectedNodes();
-        }
-    }
-
-    private void generateNodeIndices()
-    {
-
-        estimateDisplayRatio();
-        if (preferredNNodes <= 0)
-            return;
-        long[] gl = new long[preferredNNodes];
-        nNodePoints = 0;
-        Arrays.fill(gl, -1);
-
-        switch (dispParams.getSelectBy()) {
-        case INDEX:
-            for (long i = (long)(dispParams.getFrom() * nFieldPoints) /100;
-                      i < (long)(dispParams.getTo() * nFieldPoints) / 100 && nNodePoints < gl.length;
-                      i++)
-                if (Math.random() < ratio) {
-                    gl[nNodePoints] = i;
-                    nNodePoints += 1;
-                }
-            break;
-        case SUBSET:
-            UnsignedByteLargeArray sets = dispParams.getSubsetDataArray().getRawByteArray();
-            int[] reverseIndices = dispParams.getReverseIndices();
-            boolean[] activeSubsets = dispParams.getSubsetActive();
-            for (long i = 0; i < sets.length() && nNodePoints < gl.length; i++)
-                if (activeSubsets[reverseIndices[sets.getInt(i)]] &&
-                    Math.random() < ratio) {
-                    gl[nNodePoints] = i;
-                    nNodePoints += 1;
-                }
-            break;
-        case COMPONENT:
-            DataArray da = field.getComponent(dispParams.getValSubset().getComponentName());
-            int vlen = da.getVectorLength();
-            LargeArray data = da.getRawArray();
-            float low = dispParams.getValRange()[0];
-            float up  = dispParams.getValRange()[1];
-            for (long i = 0; i < nFieldPoints; i++) {
-                float val = 0;
-                if (vlen == 1)
-                    val = data.getFloat(i);
-                else {
-                    for (int j = 0; j < vlen; j++)
-                        val += data.getFloat(vlen * i + j) * data.getFloat(vlen * i + j);
-                    val = (float)Math.sqrt(val);
-                }
-                if (val <= up && val >= low && Math.random() < ratio && nNodePoints < gl.length) {
-                    gl[nNodePoints] = i;
-                    nNodePoints += 1;
-                }
-             }
-             break;
-        }
-        indices = new long[nNodePoints];
-        System.arraycopy(gl, 0, indices, 0, nNodePoints);
-    }
-
     public void generateColoredNodes()
     {
         boolean detach = geometry.postdetach();
-        generateNodeIndices();
         if (nNodePoints == 0)
             return;
         nodeArr = new PointArray((int) nNodePoints,
@@ -251,7 +179,6 @@ public class PointFieldGeometry extends FieldGeometry
     public void generateNodes()
     {
         boolean detach = geometry.postdetach();
-        generateNodeIndices();
         if (nNodePoints == 0)
             return;
         nodeArr = new PointArray((int) nFieldPoints,
@@ -302,17 +229,16 @@ public class PointFieldGeometry extends FieldGeometry
     public void updateColors()
     {
         boolean detach = geometry.postdetach();
-        if (dataMappingParams.getColorMode() == DataMappingParams.CATEGORY_COLORMAPPED) {
+        if (dataMappingParams.getColorMode() == DataMappingParams.CATEGORY_COLORMAPPED &&
+            field.getComponent(dataMappingParams.getCatColorParams().getDataComponentName()) != null) {
             DataArray catDA = field.getComponent(dataMappingParams.getCatColorParams().getDataComponentName());
             LargeArray in = catDA.getRawArray();
-            colors = CategoryMapper.map(in, dataMappingParams.getCatColorParams().getContent(),
+            colors = CategoryMapper.mapIndexed(indices, in, dataMappingParams.getCatColorParams().getContent(),
                      catDA.getValIndex(),colors);
         }
         else {
-            if (colors == null || colors.length != 4 * nNodePoints)
-                colors = new byte[4 * nNodePoints];
-            ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, dataMappingParams.getDefaultColor(), colors);
-            ColorMapper.mapTransparencyIndexed(field, dataMappingParams.getTransparencyParams(), indices, colors);
+            colors = ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, dataMappingParams.getDefaultColor(), colors);
+            colors = ColorMapper.mapTransparencyIndexed(field, dataMappingParams.getTransparencyParams(), indices, colors);
         }
         if (nodeArr != null)
             nodeArr.setColors(0, colors);
@@ -385,7 +311,8 @@ public class PointFieldGeometry extends FieldGeometry
             frameShape.removeAllGeometries();
         nodeArr = null;
         boxArr = null;
-
+        indices = dispParams.getSelection();
+        nNodePoints = indices.length;
         switch (dataMappingParams.getColorMode()) {
             case DataMappingParams.COLORMAPPED:
             case DataMappingParams.RGB:
