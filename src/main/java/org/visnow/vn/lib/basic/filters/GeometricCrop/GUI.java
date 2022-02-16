@@ -150,8 +150,8 @@ public class GUI extends javax.swing.JPanel
 
         geometrySubsetPanel.add(selectionTypePanel, java.awt.BorderLayout.NORTH);
 
-        selectionPane.addTab("Geometry", geometrySubsetPanel);
-        selectionPane.addTab("tab2", componentSubsetPanel);
+        selectionPane.addTab("geometric crop", geometrySubsetPanel);
+        selectionPane.addTab("crop by component", componentSubsetPanel);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
@@ -297,12 +297,12 @@ public class GUI extends javax.swing.JPanel
         runButton.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 runButtonUserChangeAction(evt);
+            }
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
