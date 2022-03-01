@@ -2114,6 +2114,11 @@ public class ColorMapper
 
     public static byte[] map(DataContainer data, DataMappingParams dataMappingParams, int nData, Color3f col, byte[] colors)
     {
+        if (dataMappingParams.isCategoryMapped()) {
+            DataArray da = data.getComponent(dataMappingParams.getCatColorParams().getDataComponentName());
+            if (da != null && da.isCategoryArray())
+                return CategoryMapper.map(da.getRawArray(), da.getItems(), da.getValIndex(), colors);
+        }
         return map(data, dataMappingParams, 0, (int) data.getNElements(), col, colors);
     }
 

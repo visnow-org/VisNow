@@ -941,6 +941,9 @@ public final class Display3DPanel
         case 'c':
             moveCamera();
             break;
+        case 'd':
+            printDebugInfo();
+            break;
         case 'o':
             moveScene();
             break;

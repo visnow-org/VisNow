@@ -167,10 +167,10 @@ public class DataMappingParams
         {
             if (!active)
                 return;
-            colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
-                colorMapModification == NO_MAP_MODIFICATION &&
-                colorMap0.getDataComponentIndex() >= 0);
-
+            colormapLegendParameters.setEnabled(
+                (colorMode == COLORMAPPED &&  colorMap0.getDataComponentName() != null ||
+                 colorMode == CATEGORY_COLORMAPPED && catColorParams.getDataComponentName() != null) &&
+                 colorMapModification == NO_MAP_MODIFICATION);
             adjusting = e.isAdjusting();
             if (e.getSource() == uParams ||
                 e.getSource() == vParams) {
@@ -617,6 +617,11 @@ public class DataMappingParams
     public int getColorMode()
     {
         return colorMode;
+    }
+
+    public boolean isCategoryMapped()
+    {
+        return (colorMode & CATEGORY_COLORMAPPED) != 0;
     }
 
     private int lastTrComp = -1;

@@ -468,8 +468,7 @@ public class GeometryObject implements GeometryParent, Comparable
             g.draw2D(vGraphics, localToWindow, w, h);
         drawLocal2D(vGraphics, localToWindow, w, h);
         for (Geometry2D geometry2D : geometries2D)
-            if (geometry2D != null)
-                geometry2D.draw2D(vGraphics, localToWindow, w, h);
+            geometry2D.draw2D(vGraphics, localToWindow, w, h);
         vGraphics.setColor(c);
         vGraphics.setFont(f);
     }
@@ -575,43 +574,43 @@ public class GeometryObject implements GeometryParent, Comparable
         updateExtents();
     }
 
-//    private void printGeomDebugInfo(Node node, int level, int k)
-//    {
-//        for (int l = 0; l < level; l++)
-//            System.out.print("  ");
-//        System.out.print("child " + k + ": ");
-//        if (node instanceof Group) {
-//            Group g = (Group) node;
-//            System.out.println("" + g.getName() + ": " + g);
-//            int n = g.numChildren();
-//            for (int i = 0; i < n; i++)
-//                printGeomDebugInfo(g.getChild(i), level + 1, i);
-//        } else if (node instanceof OpenShape3D)
-//            System.out.println("shape: " + node.getName());
-//        else
-//            System.out.println("other: " + node.getName());
-//    }
-//
-//    private void printGeomDebugInfo(Node node, int level)
-//    {
-//        for (int l = 0; l < level; l++)
-//            System.out.print("  ");
-//        if (node instanceof Group) {
-//            Group g = (Group) node;
-//            System.out.println("" + g.getName() + ": " + g);
-//            int n = g.numChildren();
-//            for (int i = 0; i < n; i++)
-//                printGeomDebugInfo(g.getChild(i), level + 1, i);
-//        } else if (node instanceof OpenShape3D)
-//            System.out.println("shape: " + node.getName());
-//        else
-//            System.out.println("other: " + node.getName());
-//    }
-//
-//    private void printGeomDebugInfo(Node node)
-//    {
-//        printGeomDebugInfo(node, 0);
-//    }
+    private void printGeomDebugInfo(Node node, int level, int k)
+    {
+        for (int l = 0; l < level; l++)
+            System.out.print("  ");
+        System.out.print("child " + k + ": ");
+        if (node instanceof Group) {
+            Group g = (Group) node;
+            System.out.println("" + g.getName() + ": " + g);
+            int n = g.numChildren();
+            for (int i = 0; i < n; i++)
+                printGeomDebugInfo(g.getChild(i), level + 1, i);
+        } else if (node instanceof OpenShape3D)
+            System.out.println("shape: " + node.getName());
+        else
+            System.out.println("other: " + node.getName());
+    }
+
+    private void printGeomDebugInfo(Node node, int level)
+    {
+        for (int l = 0; l < level; l++)
+            System.out.print("  ");
+        if (node instanceof Group) {
+            Group g = (Group) node;
+            System.out.println("" + g.getName() + ": " + g);
+            int n = g.numChildren();
+            for (int i = 0; i < n; i++)
+                printGeomDebugInfo(g.getChild(i), level + 1, i);
+        } else if (node instanceof OpenShape3D)
+            System.out.println("shape: " + node.getName());
+        else
+            System.out.println("other: " + node.getName());
+    }
+
+    private void printGeomDebugInfo(Node node)
+    {
+        printGeomDebugInfo(node, 0);
+    }
 
     @Override
     public void printDebugInfo()
@@ -783,7 +782,10 @@ public class GeometryObject implements GeometryParent, Comparable
 
     public void removeGeometry2D(Geometry2D g)
     {
-        geometries2D.remove(g);
+        try {
+            geometries2D.remove(g);
+        } catch (Exception e) {
+        }
     }
 
     public void clearGeometries2D()

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
@@ -65,12 +65,12 @@ public class Skip
                     in.skipBytes(schema.getCount());
                     return;
                 default:
-                    String line;
-                    do {
-                        line = in.readLine();
+                    String line = in.readLine();
+                    while (line != null) {
                         if (line.matches(schema.getPattern()))
                             return;
-                    } while (line != null);
+                        line = in.readLine();
+                    }
             }
         } catch (Exception e) {
         }
@@ -87,20 +87,22 @@ public class Skip
                         in.readLine();
                     return;
                 case SkipSchema.PATTERN:
-                    do {
+                    line = in.readLine();
+                    while (line != null) {
                         lineNumber = in.getLineNumber();
-                        line = in.readLine();
                         if (line.matches(schema.getPattern())) {
                             in.setLineNumber(lineNumber);
                             return;
                         }
-                    } while (line != null);
-                default:
-                    do {
                         line = in.readLine();
+                    }
+                default:
+                    line = in.readLine();
+                    while (line != null) {
                         if (line.matches(schema.getPattern()))
                             return;
-                    } while (line != null);
+                        line = in.readLine();
+                    }
             }
         } catch (Exception e) {
         }
@@ -108,8 +110,6 @@ public class Skip
 
     public static void skip(SkipSchema schema, Scanner in)
     {
-        String line;
-        int lineNumber;
         try {
             switch (schema.getType()) {
                 case SkipSchema.COUNT:
@@ -121,6 +121,7 @@ public class Skip
                     in.nextLine();
             }
         } catch (Exception e) {
+
         }
     }
 

@@ -48,7 +48,13 @@ import java.awt.image.BufferedImage;
 import static java.awt.image.BufferedImage.TYPE_INT_RGB;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.LineNumberReader;
 import java.io.PrintWriter;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Vector;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -65,6 +71,8 @@ import org.visnow.vn.datamaps.ColorMapManager;
 import org.visnow.vn.datamaps.widgets.ColorMapCellRenderer;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import org.visnow.vn.datamaps.colormap1d.RGBChannelColorMap1D;
+import org.visnow.vn.datamaps.colormap1d.RGBChannelColorMap1D.ColorKnot;
 import org.visnow.vn.geometries.parameters.CategoryMappingParams;
 import org.visnow.vn.lib.basic.writers.WriteSTL.WriteSTL;
 import org.visnow.vn.system.main.VisNow;
@@ -217,6 +225,7 @@ public class CategoryMappingPanel extends javax.swing.JPanel
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weighty = 1.0;
         presentationFrame.getContentPane().add(colorEditor, gridBagConstraints);
 
         transparencySlder.setMaximum(255);
@@ -224,7 +233,9 @@ public class CategoryMappingPanel extends javax.swing.JPanel
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(9, 0, 9, 0);
         presentationFrame.getContentPane().add(transparencySlder, gridBagConstraints);
 
@@ -278,7 +289,7 @@ public class CategoryMappingPanel extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         presentationFrame.getContentPane().add(jPanel1, gridBagConstraints);
@@ -323,6 +334,13 @@ public class CategoryMappingPanel extends javax.swing.JPanel
         jPanel2.add(saveButton);
 
         loadButton.setText("load");
+        loadButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                loadButtonActionPerformed(evt);
+            }
+        });
         jPanel2.add(loadButton);
 
         add(jPanel2, java.awt.BorderLayout.SOUTH);
@@ -367,23 +385,41 @@ public class CategoryMappingPanel extends javax.swing.JPanel
             return;
         currentMapIndex = k;
         map.setMapIndex(k);
-        int[] argbTable = map.getARGBColorTable();
-        if (content == null || content.length < 1)
-            return;
-        if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
-            for (int i = 1; i < content.length; i++) {
-                int j = argbTable[(int)((argbTable.length - 1f) * (i - 1f) / (content.length - 1f))];
-                Color c = new Color(j, true);
-                content[i].setColor(c);
-                componentTableModel.setValueAt(c, i, 0);
-            }
-        else
-            for (int i = 0; i < content.length; i++) {
-                int j = argbTable[(int)(((argbTable.length - 1) * i / (float)content.length))];
-                Color c = new Color(j, true);
-                content[i].setColor(c);
-                componentTableModel.setValueAt(c, i, 0);
-            }
+        if (map.getMap() instanceof RGBChannelColorMap1D) {
+            List<ColorKnot> knots = ((RGBChannelColorMap1D)map.getMap()).getColorKnots();
+            Color[] mapColors = new Color[knots.size()];
+            for (int i = 0; i < mapColors.length; i++)
+                mapColors[i] = new Color(knots.get(i).getColor());
+            if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
+                for (int i = 1; i < content.length; i++) {
+                    content[i].setColor(mapColors[(i - 1) % mapColors.length]);
+                    componentTableModel.setValueAt(content[i].color, i, 0);
+                }
+            else
+                for (int i = 0; i < content.length; i++) {
+                    content[i].setColor(mapColors[i % mapColors.length]);
+                    componentTableModel.setValueAt(content[i].color, i, 0);
+                }
+        }
+        else {
+            int[] argbTable = map.getARGBColorTable();
+            if (content == null || content.length < 1)
+                return;
+            if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
+                for (int i = 1; i < content.length; i++) {
+                    int j = argbTable[(int)((argbTable.length - 1f) * (i - 1f) / (content.length - 1f))];
+                    Color c = new Color(j, true);
+                    content[i].setColor(c);
+                    componentTableModel.setValueAt(c, i, 0);
+                }
+            else
+                for (int i = 0; i < content.length; i++) {
+                    int j = argbTable[(int)(((argbTable.length - 1) * i / (float)content.length))];
+                    Color c = new Color(j, true);
+                    content[i].setColor(c);
+                    componentTableModel.setValueAt(c, i, 0);
+                }
+        }
         categoryTable.repaint();
         params.fireStateChanged();
     }//GEN-LAST:event_colorMapComboItemStateChanged
@@ -411,10 +447,64 @@ public class CategoryMappingPanel extends javax.swing.JPanel
                 contentWriter.printf("%5d:%30s: %3d %3d %3d %3d%n",
                         item.value, item.name,
                         item.color.getRed(), item.color.getGreen(), item.color.getBlue(), item.color.getAlpha());
+            contentWriter.print("user:\"category\";");
+            for (CategoryDescription item : content)
+                contentWriter.printf("\"%d:%s:%d %d %d %d\";",
+                        item.value, item.name,
+                        item.color.getRed(), item.color.getGreen(), item.color.getBlue(), item.color.getAlpha());
+            contentWriter.println();
             contentWriter.close();
         } catch (Exception e) {
         }
     }//GEN-LAST:event_saveButtonActionPerformed
+
+    private void loadButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_loadButtonActionPerformed
+    {//GEN-HEADEREND:event_loadButtonActionPerformed
+        if (lastPath != null)
+            fileChooser.setCurrentDirectory(new File(lastPath));
+        else if (VisNow.get() != null && VisNow.get().getMainConfig() != null)
+            fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().
+                        getUsableDataPath(CategoryMappingPanel.class)));
+        FileNameExtensionFilter stlExtensionFilter = new FileNameExtensionFilter("MAP", "map");
+        fileChooser.setFileFilter(stlExtensionFilter);
+        int returnVal = fileChooser.showDialog(this, "Select");
+        if (returnVal == JFileChooser.APPROVE_OPTION &&
+            fileChooser.getSelectedFile() != null) {
+            path = VNFileChooser.filenameWithExtenstionAddedIfNecessary(fileChooser.getSelectedFile(), stlExtensionFilter);
+            lastPath = path.substring(0, path.lastIndexOf(File.separator));
+            if (VisNow.get() != null && VisNow.get().getMainConfig() != null)
+                VisNow.get().getMainConfig().setLastDataPath(lastPath, WriteSTL.class);
+            Vector<CategoryDescription> inDescriptions = new Vector<>();
+            try {
+                LineNumberReader contentReader = new LineNumberReader(new FileReader(fileChooser.getSelectedFile()));
+                String line = contentReader.readLine();
+                while (line != null && !line.isEmpty() && !line.startsWith("user:")) {
+                    String[] in = line.split(":");
+                    if (in.length < 2 )
+                        continue;
+                    int k = Integer.parseInt(in[0].trim());
+                    String s = in[1].trim();
+                    if (in.length > 2) {
+                        String[] c = in[2].split(" +");
+                        int[]col = new int[4];
+                        Arrays.fill(col, 255);
+                        for (int i = 0; i < c.length; i++)
+                            try {
+                                col[i] = Integer.parseInt(c[i].trim());
+                            }
+                            catch (Exception e) {
+                            }
+                        inDescriptions.add(new CategoryDescription(k, s, new Color(col[0], col[1], col[2], col[3])));
+                    }
+                    line = contentReader.readLine();
+                }
+                contentReader.close();
+            } catch (IOException e) {
+            }
+            for (CategoryDescription item : inDescriptions)
+                System.out.println(item.toString());
+        }
+    }//GEN-LAST:event_loadButtonActionPerformed
 
     public void setParams(CategoryMappingParams params)
     {

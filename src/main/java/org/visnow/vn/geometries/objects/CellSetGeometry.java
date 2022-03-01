@@ -70,6 +70,7 @@ import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
+import org.visnow.vn.geometries.utils.CategoryMapper;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 
 /**
@@ -572,9 +573,9 @@ public class CellSetGeometry extends OpenBranchGroup
         boolean useCoordsIndicesOnly = true;
 
         if (renderingParams.getDisplayMode() != RenderingParams.BACKGROUND &&
-                dataMappingParams.getColorMode() != DataMappingParams.UNCOLORED &&
-                dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED &&
-                dataMappingParams.isCellDataMapped()) {
+            dataMappingParams.getColorMode() != DataMappingParams.UNCOLORED &&
+            dataMappingParams.getColorMode() != DataMappingParams.UVTEXTURED &&
+            dataMappingParams.isCellDataMapped()) {
             colorIndices = cellColorIndices;
             useCoordsIndicesOnly = false;
         } else
@@ -592,7 +593,9 @@ public class CellSetGeometry extends OpenBranchGroup
             vertexFormat |= GeometryArray.NORMALS;
         }
         if (renderingParams.getShadingMode() != RenderingParams.BACKGROUND) {
-            if (colorMode == DataMappingParams.COLORMAPPED || colorMode == DataMappingParams.RGB)
+            if (colorMode == DataMappingParams.COLORMAPPED ||
+                colorMode == DataMappingParams.CATEGORY_COLORMAPPED ||
+                colorMode == DataMappingParams.RGB)
                 vertexFormat |= GeometryArray.COLOR_4;
             if (colorMode == DataMappingParams.UVTEXTURED)
                 vertexFormat |= GeometryArray.TEXTURE_COORDINATE_2;
@@ -834,24 +837,29 @@ public class CellSetGeometry extends OpenBranchGroup
                 timeRange = da.getRawIntArray().getData();
                 currentT = dataContainer.getCurrentTime();
             }
-
-        int nThreads = useMultipleThreads ? org.visnow.vn.system.main.VisNow.availableProcessors() : 1;
-        Thread[] workThreads = new Thread[nThreads];
-        for (int iThread = 0; iThread < nThreads; iThread++) {
-            workThreads[iThread] = new Thread(new MapColors(nThreads, iThread));
-            workThreads[iThread].start();
+        if (dataMappingParams.isCategoryMapped()) {
+            DataArray da = dataContainer.getComponent(dataMappingParams.getCatColorParams().getDataComponentName());
+            colors = CategoryMapper.map(da.getRawArray(), dataMappingParams.getCatColorParams().getContent(), da.getValIndex(), colors);
         }
-        for (Thread workThread : workThreads)
-            try {
-                workThread.join();
-            } catch (InterruptedException e) {
-
+        else {
+            int nThreads = useMultipleThreads ? org.visnow.vn.system.main.VisNow.availableProcessors() : 1;
+            Thread[] workThreads = new Thread[nThreads];
+            for (int iThread = 0; iThread < nThreads; iThread++) {
+                workThreads[iThread] = new Thread(new MapColors(nThreads, iThread));
+                workThreads[iThread].start();
             }
+            for (Thread workThread : workThreads)
+                try {
+                    workThread.join();
+                } catch (InterruptedException e) {
 
+                }
+        }
         if (triangleArr != null &&
                 renderingParams.getShadingMode() != RenderingParams.BACKGROUND &&
                 (colorMode == DataMappingParams.COLORMAPPED ||
-                colorMode == DataMappingParams.RGB)) {
+                 colorMode == DataMappingParams.CATEGORY_COLORMAPPED ||
+                 colorMode == DataMappingParams.RGB)) {
             if ((triangleArr.getVertexFormat() & (GeometryArray.COLOR_3 | GeometryArray.COLOR_4)) == 0)
                 generateTriangles();
             try {
@@ -861,7 +869,8 @@ public class CellSetGeometry extends OpenBranchGroup
         }
         if (edgeArr != null &&
                 (colorMode == DataMappingParams.COLORMAPPED ||
-                colorMode == DataMappingParams.RGB)) {
+                 colorMode == DataMappingParams.CATEGORY_COLORMAPPED ||
+                 colorMode == DataMappingParams.RGB)) {
             // if edges don't have (RGB) or (ARGB), create colored edges
             if ((edgeArr.getVertexFormat() & (GeometryArray.COLOR_3 | GeometryArray.COLOR_4)) == 0) {
                 if (dataMappingParams.isCellDataMapped())
@@ -876,7 +885,8 @@ public class CellSetGeometry extends OpenBranchGroup
         }
         if (pointArr != null &&
                 (colorMode == DataMappingParams.COLORMAPPED ||
-                colorMode == DataMappingParams.RGB) && !dataMappingParams.isCellDataMapped())
+                 colorMode == DataMappingParams.CATEGORY_COLORMAPPED ||
+                 colorMode == DataMappingParams.RGB) && !dataMappingParams.isCellDataMapped())
             pointArr.setColorRefByte(colors);
         if (detach)
             this.postattach();

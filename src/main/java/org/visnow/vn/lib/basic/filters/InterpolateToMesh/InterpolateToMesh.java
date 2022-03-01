@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.InterpolateToMesh;
 
 import org.visnow.jscic.Field;
@@ -47,11 +47,13 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jscic.PointField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
+import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.field.FieldInterpolateToMesh;
 
@@ -187,8 +189,6 @@ public class InterpolateToMesh extends OutFieldVisualizationModule
         if (inField != field) {
             inField = field;
             trueDim = inField.getTrueNSpace();
-            if (trueDim < 3)
-                return;
         }
         Field mesh = ((VNField) getInputFirstValue("inMesh")).getField();
         if (mesh == null || trueDim < mesh.getTrueNSpace())
@@ -197,10 +197,8 @@ public class InterpolateToMesh extends OutFieldVisualizationModule
             inMesh = mesh;
         nMeshNodes = (int) inMesh.getNNodes();
 
-//        valid = new LogicLargeArray((int) outField.getNNodes());
         if (inField.hasCoords()) {
             outField = new FieldInterpolateToMesh(inField, inMesh).interpolate();
-//            interpolateIrregularFieldToMesh();
         } else {
             outField = inMesh.cloneShallow();
             if (inMesh.hasCoords())
@@ -213,21 +211,15 @@ public class InterpolateToMesh extends OutFieldVisualizationModule
             org.visnow.vn.lib.utils.InterpolateToMesh.updateOutField(inRegularField, outField);
         }
 
+        setOutputValue("outPointField", null);
+        setOutputValue("outRegularField", null);
+        setOutputValue("outIrregularField", null);
         if (outField instanceof RegularField)
-            setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
-
-        if (outField != null) {
-            if (outField instanceof RegularField) {
-                setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
-                setOutputValue("outIrregularField", null);
-            } else {
-                setOutputValue("outRegularField", null);
-                setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
-            }
-        } else {
-            setOutputValue("outRegularField", null);
-            setOutputValue("outIrregularField", null);
-        }
+            setOutputValue("outRegularField", new VNRegularField((RegularField)outField));
+        else if (outField instanceof IrregularField)
+            setOutputValue("outIrregularField", new VNIrregularField((IrregularField)outField));
+        else if (outField instanceof PointField)
+            setOutputValue("outPointField", new VNPointField((PointField)outField));
         prepareOutputGeometry();
         show();
     }

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils;
 
 import java.util.Arrays;
@@ -104,7 +104,7 @@ public class InterpolateToMesh
             System.out.println("input field has improper true space field");
             return;
         }
-            
+
         LogicLargeArray valid = new LogicLargeArray((int) outField.getNNodes());
         float[] coords = outField.getCurrentCoords() == null ? null : outField.getCurrentCoords().getData();
         if (coords == null) {
@@ -137,7 +137,8 @@ public class InterpolateToMesh
                     Object bd = inField.getInterpolatedData(inBD, q[0], q[1], q[2]);
                     LargeArrayUtils.arraycopy(bd, 0, outBD, vlen * i, vlen);
                 }
-                outField.addComponent(DataArray.create(outBD, vlen, da.getName()));
+                outField.addComponent(DataArray.create(outBD, vlen, da.getName()).
+                                      unit(da.getUnit()).userData(da.getUserData()));
             }
             int[] dims = inField.getDims();
             for (int i = 0; i < outField.getNNodes(); i++) {

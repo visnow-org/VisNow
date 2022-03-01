@@ -113,10 +113,10 @@ public class CategoryMapper
             int n = indices.length;
             for (int i = (n * iThread) / nThreads; i < (n * (iThread + 1)) / nThreads; i++) {
                 int k = data.getInt(indices[i]);
-                if (k < 0 || k >= index.length)
-                    k = 0;
-                else
+                if (k >= 0 && k < index.length)
                     k = index[k] + 1;
+                else
+                    k = 0;
                 System.arraycopy(dataColors[k], 0, colors, 4 * i, 4);
             }
         }

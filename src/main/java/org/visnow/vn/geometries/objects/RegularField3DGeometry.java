@@ -41,8 +41,6 @@
 
 package org.visnow.vn.geometries.objects;
 
-import java.awt.Color;
-import java.util.Enumeration;
 import java.util.Iterator;
 import org.jogamp.java3d.BranchGroup;
 import org.jogamp.java3d.GeometryArray;
@@ -56,7 +54,6 @@ import org.jogamp.java3d.Transform3D;
 import org.jogamp.java3d.TransparencyAttributes;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Vector3f;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.Field;

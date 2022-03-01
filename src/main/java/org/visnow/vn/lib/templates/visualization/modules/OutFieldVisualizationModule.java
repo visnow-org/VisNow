@@ -160,8 +160,9 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             return;
         }
         fieldGeometry.updateGeometry();
-        for (Geometry2D geom2D : fieldGeometry.getGeometries2D())
-            outObj.addGeometry2D(geom2D);
+        outObj.setGeometries2D(fieldGeometry.getGeometries2D());
+//        for (Geometry2D geom2D : fieldGeometry.getGeometries2D())
+//            outObj.addGeometry2D(geom2D);
         if (fieldGeometry instanceof IrregularFieldGeometry)
             for (CellSetGeometry csGeometry
                 : ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
@@ -266,7 +267,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outPointField = (PointField) outField;
             outIrregularField = null;
             outRegularField = null;
-            pointFieldGeometry = new PointFieldGeometry("", presentationParams);
+            pointFieldGeometry = new PointFieldGeometry(outField.getName(), presentationParams);
             pointFieldGeometry.setIgnoreUpdate(true);
             if (!presentationParamString.isEmpty())
                 presentationParams.restorePassivelyValuesFrom(presentationParamString);

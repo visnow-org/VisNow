@@ -61,7 +61,7 @@ public class FileErrorFrame extends javax.swing.JFrame
 {
 
     private final String fname;
-    private final int lineNumber;
+    private int lineNumber;
     private String vnfName = null;
     private int vnfLineNumber = -1;
     private final Highlighter.HighlightPainter redPainter =
@@ -73,14 +73,8 @@ public class FileErrorFrame extends javax.swing.JFrame
     private FileErrorFrame(String text, String fname, int lineNumber, Exception e)
     {
         initComponents();
-        int lastIndex = 0, count = 2;
-        while (lastIndex != -1) {
-            lastIndex = text.indexOf("<p>",lastIndex);
-            if( lastIndex != -1)
-                count++;
-            lastIndex += 3;
-        }
-        errorLabel.setSize(500, count * (errorLabel.getFont().getSize() + 2));
+        int count = text.split("<p>").length;
+        errorLabel.setSize(500, (count + 1) * (errorLabel.getFont().getSize() + 2));
         errorLabel.setText(lineNumber < 0 ? "<html>" + text + "</html>": "<html>" + text + "<p>in " + fname + ", line " + lineNumber + "</html>");
         this.fname = fname;
         this.lineNumber = lineNumber;
@@ -103,14 +97,16 @@ public class FileErrorFrame extends javax.swing.JFrame
      */
     private FileErrorFrame(VNIOException e)
     {
-        fname = e.fname;
-        lineNumber = e.lineNumber - 1;
-        vnfName = e.vnfName;
-        vnfLineNumber = e.vnfLineNumber - 1;
         initComponents();
-        String txt = e.lineNumber < 0    ? e.text :
-                     e.vnfLineNumber < 0 ? e.text + " in " + fname + ", line " + lineNumber :
-                                           e.text + " in " + fname + ", line " + lineNumber + " from " + vnfName + ", line " + vnfLineNumber;
+        fname = e.fname;
+        lineNumber = e.lineNumber;
+        vnfName = e.vnfName;
+        vnfLineNumber = e.vnfLineNumber;
+        int count = e.text.split("<p>").length;
+        String txt = e.lineNumber < 0    ? e.text  + "</html>":
+                     e.vnfLineNumber < 0 ? e.text + "<p>in " + fname + ", line " + lineNumber :
+                                           e.text + "<p>in " + fname + ", line " + lineNumber + "<p>from " + vnfName + ", line " + vnfLineNumber;
+        errorLabel.setSize(500, (count + 1) * (errorLabel.getFont().getSize() + 2));
         errorLabel.setText("<html>" + txt + "</html>");
         if (e.ex != null) {
             StringWriter sw = new StringWriter();

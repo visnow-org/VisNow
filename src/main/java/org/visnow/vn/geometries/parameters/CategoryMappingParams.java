@@ -58,7 +58,7 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 public class CategoryMappingParams implements Cloneable
 {
     private ComponentFeature categoryComponent =
-            new ComponentFeature(schema -> schema.isCategoryArraySchema());
+            new ComponentFeature(schema -> schema.isCategoryArraySchema()); //new form of ComponentFeature constructor uses lambda checker only
     private CategoryDescription[] content;
     private RenderEventListener listener = null;
     private CategoryMappingPanel ui = null;
@@ -79,8 +79,8 @@ public class CategoryMappingParams implements Cloneable
         CategoryDescription[] inContent = categoryComponent.getComponentSchema().getItems();
         content = new CategoryDescription[inContent.length + 1];
         for (int i = 0; i < inContent.length; i++)
-            content[i + 1] = inContent[i].clone();
-        content[0] = new CategoryDescription(1, "background", new Color(255, 255, 255, 0)); 
+            content[i + 1] = inContent[i];
+        content[0] = new CategoryDescription(1, "background", new Color(255, 255, 255, 0));
         if (ui != null)
             ui.setContent(content);
         }

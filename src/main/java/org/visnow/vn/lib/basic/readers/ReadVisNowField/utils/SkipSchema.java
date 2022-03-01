@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
@@ -56,10 +56,10 @@ public class SkipSchema extends FilePartSchema
     public static final int PATTERN_INCL = 2;
 
     private int type = COUNT;
-    private int count = 0;
+    private long count = 0;
     private String pattern = "";
 
-    public SkipSchema(int n)
+    public SkipSchema(long n)
     {
         type = COUNT;
         count = n;
@@ -77,7 +77,7 @@ public class SkipSchema extends FilePartSchema
         this.pattern = pattern;
     }
 
-    public int getCount()
+    public long getCount()
     {
         return count;
     }

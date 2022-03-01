@@ -495,7 +495,7 @@ abstract public class HeaderParser
     protected SkipSchema parseSkipSection(String[] items)
     {
         try {
-            int k = Integer.parseInt(items[1]);
+            long k = Long.parseLong(items[1]);
             return new SkipSchema(k);
         } catch (NumberFormatException e) {
             if (items.length > 1)
@@ -508,7 +508,7 @@ abstract public class HeaderParser
             throws VNIOException
     {
         TimestepSchema timestep = null;
-        Vector<String[]> res = new Vector<String[]>();
+        Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"timestep"}, new String[]{"file", "end"}, res);
         switch (result) {
             case ACCEPTED:
@@ -572,7 +572,7 @@ abstract public class HeaderParser
     {
         int stride = -1;
         int cOffset = 0;
-        Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
+        Vector<DataElementIOSchema> compSchemas = new Vector<>();
 
         for (int i = 0; i < tokens.size(); i++) {
             String[] strings = tokens.get(i); // parsing i-th item with file part description line
@@ -601,7 +601,7 @@ abstract public class HeaderParser
         String decimalSeparator = "";
         String entrySeparator = "";
         try {
-            Vector<String[]> res = new Vector<String[]>();
+            Vector<String[]> res = new Vector<>();
             ParseResult result = processLine(line, new String[]{"file"}, new String[]{"end"}, res);
             switch (result) {
                 case ACCEPTED:
@@ -751,7 +751,7 @@ abstract public class HeaderParser
         int nData = field.getNComponents();
         if (keyData.length == 1) {
             for (int j = 0; j < names.length; j++)
-                if (keyData[0].replaceAll("\\W", "_").equalsIgnoreCase(names[j]) ||
+                if (keyData[0].equalsIgnoreCase(names[j]) ||
                     j >= nData && keyData[0].startsWith(names[j])) {
                     cmp = j;
                     if (cmp < field.getNComponents() && field.getComponent(cmp).getType() == FIELD_DATA_COMPLEX)
