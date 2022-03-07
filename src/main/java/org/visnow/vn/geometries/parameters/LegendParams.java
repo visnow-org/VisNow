@@ -55,7 +55,7 @@ public class LegendParams
 {
     public static enum Position {NONE, WEST, EAST, NORTH, SOUTH};
     protected Position position = Position.NONE;
-    protected float w = .3f, l = .08f, x = .16f, y = .16f;
+    protected float w = .2f, l = .05f, x = .16f, y = .16f;
     protected Color color = Color.GRAY;
     protected int fontSize = 16;
 

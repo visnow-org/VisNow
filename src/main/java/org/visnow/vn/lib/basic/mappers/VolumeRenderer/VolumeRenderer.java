@@ -108,7 +108,7 @@ public class VolumeRenderer extends VisualizationModule
     protected float[][] ia = null;
 
     protected float[][] phys_exts = null;
-    protected Legend colormapLegend = outObj.getColormapLegend();
+    protected Legend colormapLegend = outObj.getLegend();
     protected RegularField outField = null;
     protected boolean outCroppedField = false;
     protected boolean needPowerOf2Textures = true;
@@ -161,7 +161,6 @@ public class VolumeRenderer extends VisualizationModule
         outObj.setName("VolRender");
         outObj.getRenderingParams().getAppearance().getTransparencyAttributes().setTransparencyMode(TransparencyAttributes.NICEST);
         outObj.setCreator(this);
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         outObj.addGeometry2D(colormapLegend);
         needPowerOf2Textures = VisNow.get().getMainConfig().isPower2TextureNeeded();
 

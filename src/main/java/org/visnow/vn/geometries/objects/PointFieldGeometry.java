@@ -56,7 +56,6 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.vn.geometries.objects.ColorLegends.Legend;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
@@ -90,20 +89,10 @@ public class PointFieldGeometry extends FieldGeometry
     protected float[] coordsArray;
     protected byte[] colorsArray;
     protected PointFieldRenderingParams dispParams;
-    protected RenderEventListener renderEventListener;
     protected PointArray nodeArr = null;
     protected IndexedLineStripArray boxArr = null;
 
-    private long nFieldPoints;
-
-    protected PointFieldGeometry(String name)
-    {
-        super(name);
-        geometries.removeAllChildren();
-        geometries.addChild(pointShape);
-        geometries.addChild(frameShape);
-        transformedGeometries.addChild(geometries);
-        renderEventListener = (RenderEvent e) -> {
+    protected RenderEventListener renderEventListener = (RenderEvent e) -> {
             if (ignoreUpdate)
                 return;
             if (field != dispParams.getInField())
@@ -127,11 +116,28 @@ public class PointFieldGeometry extends FieldGeometry
                 updateShapes();
             currentColorMode = cMode;
         };
+
+
+    private long nFieldPoints;
+
+    protected void init()
+    {
+        geometries.removeAllChildren();
+        geometries.addChild(pointShape);
+        geometries.addChild(frameShape);
+        transformedGeometries.addChild(geometries);
+    }
+
+    protected PointFieldGeometry(String name)
+    {
+        super(name);
+        init();
     }
 
     public PointFieldGeometry(String name, PresentationParams presentationParams)
     {
-        this(name);
+        super(name, presentationParams);
+        init();
         this.dataMappingParams    = presentationParams.getDataMappingParams();
         this.dataMappingParams.addRenderEventListener(renderEventListener);
         this.transformParams      = presentationParams.getTransformParams();
@@ -139,9 +145,8 @@ public class PointFieldGeometry extends FieldGeometry
             transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
         });
         this.dispParams = presentationParams.getPointFieldParams();
-        this.appearance           = dispParams.getAppearance();
+        this.appearance = dispParams.getAppearance();
         this.dispParams.addRenderEventListener(renderEventListener);
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
     }
 
     @Override
@@ -236,8 +241,6 @@ public class PointFieldGeometry extends FieldGeometry
             DataArray catDA = field.getComponent(dataMappingParams.getCatColorParams().getDataComponentName());
             LargeArray in = catDA.getRawArray();
             colorsArray = CategoryMapper.mapIndexed(indices, in, dataMappingParams.getCatColorParams().getContent(), catDA.getValIndex(), colorsArray);
-            categoryLegend.setData(catDA.getItems(), catDA.getName());
-            legend = categoryLegend;
         }
         else {
             colorsArray = ColorMapper.mapColorsIndexed(field, dataMappingParams, indices, dataMappingParams.getDefaultColor(), colorsArray);
@@ -471,11 +474,11 @@ public class PointFieldGeometry extends FieldGeometry
         vGraphics.setColor(getRenderingParams().getColor());
         for (Geometry2D geometry2D : geometries2D)
             if (geometry2D != null) {
-                if (geometry2D instanceof Legend && this instanceof DataMappedGeometryObject)
-                    geometry2D = ((DataMappedGeometryObject)this).legend;
-String l = geometry2D.toString().replaceAll("org.visnow.vn.geometries.objects.ColorLegends.", "");
-System.out.println(this.toString().replaceAll("org.visnow.vn.geometries.objects.", "") +
-                   " drawing " + l + " in " + this.geometries2D.toString());
+//                if (geometry2D instanceof Legend && this instanceof DataMappedGeometryObject)
+//                    geometry2D = ((DataMappedGeometryObject)this).legend;
+//String l = geometry2D.toString().replaceAll("org.visnow.vn.geometries.objects.ColorLegends.", "");
+//System.out.println(this.toString().replaceAll("org.visnow.vn.geometries.objects.", "") +
+//                   " drawing " + l + " in " + this.geometries2D.toString());
                 geometry2D.draw2D(vGraphics, localToWindow, w, h);
             }
         vGraphics.setColor(c);

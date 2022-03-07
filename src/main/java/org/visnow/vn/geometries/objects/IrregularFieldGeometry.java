@@ -55,7 +55,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.Legend;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.PresentationParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
@@ -74,7 +74,6 @@ public class IrregularFieldGeometry extends FieldGeometry
     protected ArrayList<CellSetGeometry> cellSetGeometries = new ArrayList<CellSetGeometry>();
     protected IrregularField field = null;
     static Logger logger = Logger.getLogger(IrregularFieldGeometry.class);
-    protected ColormapLegend fldColormapLegend = colormapLegend;
 
     public IrregularFieldGeometry(String name, PresentationParams presentationParams)
     {
@@ -137,7 +136,6 @@ public class IrregularFieldGeometry extends FieldGeometry
                 cellSetGeometry.getDataMappingParams().clearRenderEventListeners();
             updateCellSetGeometries();
             transformParams = presentationParams.getTransformParams();
-            colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
             presentationParams.getTransformParams().addChangeListener(new ChangeListener()
             {
                 @Override
@@ -147,10 +145,6 @@ public class IrregularFieldGeometry extends FieldGeometry
                 }
             });
             transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
-            if (field.getNCellSets() == 1)
-                colormapLegend = cellSetGeometries.get(0).getColormapLegend();
-            else
-                colormapLegend = fldColormapLegend;
         }
         setIgnoreUpdate(false);
     }
@@ -411,7 +405,6 @@ public class IrregularFieldGeometry extends FieldGeometry
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
-//        System.out.println("IF drawLocal2D");
         for (CellSetGeometry cellSetGeom : cellSetGeometries)
             cellSetGeom.draw2D(vGraphics, ltw, w, h);
     }
@@ -433,13 +426,13 @@ public class IrregularFieldGeometry extends FieldGeometry
         return presentationParams;
     }
 
-    public ColormapLegend getColormapLegend(int i)
+    public Legend getLegend(int i)
     {
         if (cellSetGeometries == null || i < 0 ||
             i >= cellSetGeometries.size() ||
             cellSetGeometries.get(i) == null)
             return null;
-        return cellSetGeometries.get(i).getColormapLegend();
+        return cellSetGeometries.get(i).getLegend();
     }
 
     @Override

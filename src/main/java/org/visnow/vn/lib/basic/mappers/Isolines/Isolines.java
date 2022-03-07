@@ -120,7 +120,7 @@ public class Isolines extends OutFieldVisualizationModule
                         computeUI.updateTimeSlider(new float[]{newRange[0]}, parameters.get(TIME), true);
                     else
                         computeUI.updateTimeSlider(newRange, parameters.get(TIME), true);
-                }                    
+                }
             }
             startAction();
         });
@@ -408,7 +408,7 @@ public class Isolines extends OutFieldVisualizationModule
                 irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().addRenderEventListener(renderEventListener);
                 irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
                 irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().addRenderEventListener(renderEventListener);
-                irregularFieldGeometry.getColormapLegend(0).setThrTable(parameters.get(THRESHOLDS).getPhysicalValues(), da.getName());
+//                irregularFieldGeometry.getColormapLegend(0).setThrTable(parameters.get(THRESHOLDS).getPhysicalValues(), da.getName());
                 GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
                 irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
                 irregularFieldGeometry.getGeometryObj2DStruct().addChild(isolinesStruct);

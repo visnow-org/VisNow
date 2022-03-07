@@ -43,11 +43,9 @@ package org.visnow.vn.lib.templates.visualization.modules;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.util.Vector;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.PickInfo;
-import org.visnow.vn.engine.core.Link;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -169,10 +167,10 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     {
     }
 
-    private void visInitFinished()
+    protected void visInitFinished()
     {
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
-        outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");        
+        outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
         setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
     }
 

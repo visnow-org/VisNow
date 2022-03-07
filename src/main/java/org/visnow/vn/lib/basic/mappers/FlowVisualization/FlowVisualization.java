@@ -135,7 +135,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
     protected GlyphFlowCore glyphFlowCore;
     protected GlyphFlowParams glyphFlowParams = new GlyphFlowParams();
 
-    protected ColormapLegend colormapLegend = new ColormapLegend();
 
     int counter = 0;
 
@@ -193,9 +192,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 setPanel(gui);
             }
         });
-        ColormapLegendParams legendParams = dataMappingParams.getColormapLegendParameters();
-        colormapLegend.setParams(legendParams);
-        outObj.addGeometry2D(colormapLegend);
+//        outObj.addGeometry2D(legend);
         outObj.setName("Streamlines");
         seedPointParams.setPreferredSizes(1, 10000, 100);
         seedPoints.setGUI(gui.getSeedPointsGUI());

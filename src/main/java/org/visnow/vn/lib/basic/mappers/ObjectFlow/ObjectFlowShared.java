@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +38,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.mappers.ObjectFlow;
 
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 
 /**
@@ -50,17 +51,41 @@ import org.visnow.vn.engine.core.ParameterName;
  */
 public class ObjectFlowShared
 {
+    public static final String NUMBER_OF_FRAMES_STRING = "Number of frames";
+    public static final String START_TIME_STRING = "startTime";
+    public static final String END_TIME_STRING = "endTime";
+    public static final String TIME_FRAME_STRING = "timeFrame";
+    public static final String ADJUSTING_STRING = "adjusting";
+    public static final String CONTINUOUS_UPDATE_STRING = "continuous update";
+    public static final String FORMAT_STRING = "time mark format";
     // PARAMETERS
-    public static final ParameterName<Integer> NUMBER_OF_FRAMES = new ParameterName("Number of frames");
-    public static final ParameterName<Float> START_TIME = new ParameterName("startTime");
-    public static final ParameterName<Float> END_TIME = new ParameterName("endTime");
-    public static final ParameterName<Float> TIME_FRAME = new ParameterName("timeFrame");
-    public static final ParameterName<Boolean> ADJUSTING = new ParameterName("adjusting");
-    public static final ParameterName<Boolean> CONTINUOUS_UPDATE = new ParameterName("continuous update");
+    public static final ParameterName<Integer> NUMBER_OF_FRAMES = new ParameterName(NUMBER_OF_FRAMES_STRING);
+    public static final ParameterName<Float> START_TIME = new ParameterName(START_TIME_STRING);
+    public static final ParameterName<Float> END_TIME = new ParameterName(END_TIME_STRING);
+    public static final ParameterName<Float> TIME_FRAME = new ParameterName(TIME_FRAME_STRING);
+    public static final ParameterName<Boolean> ADJUSTING = new ParameterName(ADJUSTING_STRING);
+    public static final ParameterName<Boolean> CONTINUOUS_UPDATE = new ParameterName(CONTINUOUS_UPDATE_STRING);
+    public static final ParameterName<String> FORMAT = new ParameterName(FORMAT_STRING);
 
-    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)    
+    //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)
     static final ParameterName<String> META_TIME_UNIT = new ParameterName("META timeUnit");
-    static final ParameterName<Float> META_START_TIME = new ParameterName("META startTime"); //defined by input field 
+    static final ParameterName<Float> META_START_TIME = new ParameterName("META startTime"); //defined by input field
     static final ParameterName<Float> META_END_TIME = new ParameterName("META endTime");
 
+    public static final Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(NUMBER_OF_FRAMES, 2),
+            new Parameter<>(START_TIME, 0.0f),
+            new Parameter<>(END_TIME, 1.0f),
+            new Parameter<>(TIME_FRAME, 0.0f),
+            new Parameter<>(CONTINUOUS_UPDATE, false),
+            new Parameter<>(ADJUSTING, false),
+            new Parameter<>(FORMAT, "t = %6.2f %s"),
+            new Parameter<>(META_START_TIME, 0.0f),
+            new Parameter<>(META_END_TIME, 1.0f),
+            new Parameter<>(META_TIME_UNIT, "")
+
+        };
+    }
 }

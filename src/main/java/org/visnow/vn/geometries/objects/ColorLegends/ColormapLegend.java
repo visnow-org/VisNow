@@ -45,57 +45,26 @@ import java.awt.*;
 import java.awt.geom.GeneralPath;
 import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
-import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.parameters.ColormapLegendParams;
 import static org.visnow.vn.geometries.parameters.LegendParams.Position.*;
-import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
+import org.visnow.vn.geometries.parameters.DataMappingParams;
+import org.visnow.vn.geometries.parameters.LegendParams;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class ColormapLegend extends Legend
+public class ColormapLegend
 {
-    private float low = 0;
-    private float up = 1;
-    private float clow = 0;
-    private float cup = 1;
     private ComponentColorMap colormap;
-    private Graphics2D gr;
-    private DecimalFormat intf;
-    private Range range;
-    /**
-     * An array of explicitly set values for range values (used in custom
-     * isolines values and isosurface values). If thrTable is not null and
-     * coloring component is equal to the thrComponent, legend is displayed
-     * as series of short lines corresponding to selected threshold.
-     * Otherwise, a colored rectangle is displayed
-     */
-    private float[] thrTable;
-    private float[] remappedThr = null;
-    private String thrComponent = "";
 
-    private boolean discreteData = false;
-
-    private FontMetrics fm;
-
-    public ColormapLegend()
-    {
-        super();
-        name = "legend";
-    }
-
-    public void setThrTable(float[] thrTable, String thrComponent)
-    {
-        this.thrTable = thrTable;
-        this.thrComponent = thrComponent;
-    }
-
-    protected void drawHorizontalLegendTicks(int x, int y, int l, int w)
+    private static final void drawHorizontalLegendTicks(Graphics2D gr, LegendParams params, boolean discreteData,
+                                                        Range range, float low, float up,
+                                                        int x, int y, int l, int w)
     {
         gr.setColor(params.getColor());
         gr.setStroke(new BasicStroke(1));
@@ -115,13 +84,16 @@ public class ColormapLegend extends Legend
         gr.draw(ticks);
     }
 
-    protected void drawHorizontalLegendRectangle(int x, int y, int l, int w)
+    private static final void drawHorizontalLegendRectangle(Graphics2D gr, DataMappingParams mapParams, LegendParams params,
+                                                            boolean discreteData, float[] thrTable,
+                                                            Range range, float low, float up,  float clow, float cup,
+                                                            int x, int y, int l, int w)
     {
         int[] colorMapLookup;
         if (params != null && ((ColormapLegendParams)params).getColorMapLookup() != null)
-            colorMapLookup = ((ColormapLegendParams)params).getColorMapLookup();
+            colorMapLookup =  ((ColormapLegendParams)params).getColorMapLookup();
         else
-            colorMapLookup = colormap.getRGBColorTable();
+            colorMapLookup = mapParams.getColorMap0().getRGBColorTable();
         if (discreteData) {
             gr.setStroke(new BasicStroke(2));
             for (int i = 0; i < thrTable.length; i++) {
@@ -145,11 +117,15 @@ public class ColormapLegend extends Legend
                 pix[i] = pix[i + 256] = colorMapLookup[i];
             img.setRGB(0, 0, 256, 2, pix, 0, 256);
             gr.drawImage(img, x, y, l, w, null);
-            drawHorizontalLegendTicks(x, y, l, w);
+            drawHorizontalLegendTicks(gr, params, discreteData,
+                                      range, low, up, x, y, l, w);
         }
     }
 
-    protected void drawVerticalLegendTicks(int x, int y, int l, int w)
+    private static void drawVerticalLegendTicks(Graphics2D gr, DataMappingParams mapParams, LegendParams params,
+                                                boolean discreteData,
+                                                Range range, float low, float up,
+                                                int x, int y, int l, int w)
     {
         gr.setColor(params.getColor());
         gr.setStroke(new BasicStroke(1));
@@ -169,13 +145,16 @@ public class ColormapLegend extends Legend
         gr.draw(ticks);
     }
 
-    protected void drawVerticalLegendRectangle(int x, int y, int l, int w)
+    private static void drawVerticalLegendRectangle(Graphics2D gr, DataMappingParams mapParams, LegendParams params,
+                                                    boolean discreteData, float[] remappedThr,
+                                                    Range range, float low, float up, float clow, float cup,
+                                                    int x, int y, int l, int w)
     {
         int[] colorMapLookup;
         if (params != null && ((ColormapLegendParams)params).getColorMapLookup() != null)
             colorMapLookup = ((ColormapLegendParams)params).getColorMapLookup();
         else
-            colorMapLookup = colormap.getRGBColorTable();
+            colorMapLookup = mapParams.getColorMap0().getRGBColorTable();
         if (discreteData) {
             gr.setStroke(new BasicStroke(2));
             for (int i = 0; i < remappedThr.length; i++) {
@@ -199,11 +178,14 @@ public class ColormapLegend extends Legend
             }
             img.setRGB(0, 0, 2, 256, pix, 0, 2);
             gr.drawImage(img, x, y, w, l, null);
-            drawVerticalLegendTicks(x, y, l, w);
+            drawVerticalLegendTicks(gr, mapParams, params,
+                                    discreteData, range, low, up, x, y, l, w);
         }
     }
 
-    protected void drawHorizontalLegendLabels(int x, int y, int l)
+    private static void drawHorizontalLegendLabels(Graphics2D gr, Range range,
+                                                   DecimalFormat intf, FontMetrics fm,
+                                                   float low, float up, int x, int y, int l)
     {
         for (float t = range.getLow(); t <= up; t += range.getStep()) {
             String label = intf.format(t);
@@ -211,13 +193,15 @@ public class ColormapLegend extends Legend
         }
     }
 
-    protected void drawVerticalLegendLabels(int x, int y, int l)
+    private static void drawVerticalLegendLabels(Graphics2D gr, Range range,
+                                                 DecimalFormat intf, FontMetrics fm,
+                                                 float low, float up, int x, int y, int l)
     {
         for (float t = range.getLow(); t <= up; t += range.getStep())
             gr.drawString(intf.format(t), x, y + l - (int) (l * (t - low) / (up - low)));
     }
 
-    private float[] remapThresholds(float[] thr, double min, double max, double phMin, double phMax)
+    private static float[] remapThresholds(float[] thr, double min, double max, double phMin, double phMax)
     {
         float[]remapped = new float[thr.length];
         double d = (phMax - phMin) / (max - min);
@@ -226,20 +210,20 @@ public class ColormapLegend extends Legend
         return remapped;
     }
 
-    @Override
-    public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
+    public static final void draw(Graphics2D gr, DataMappingParams mapParams, LegendParams params,
+                                  float[] thrTable, String thrComponent,
+                                  int windowWidth, int windowHeight)
     {
-        initDraw(g, ltw, windowWidth, windowHeight);
+        int fontSize = (params.getFontSize() * windowHeight) / 1000;
+        int titleFontSize = (int) (1.25 * fontSize);
+        Font font = new Font("Dialog", 0, fontSize);
+        Font titleFont = new Font("Dialog", 0, titleFontSize);
         if (!((ColormapLegendParams)params).isEnabled())
             return;
         DataArraySchema daSchema = ((ColormapLegendParams)params).getColormap().getDataComponentSchema();
 
-        discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
-                       thrComponent.equals(((ColormapLegendParams)params).getColormap().getComponentRange().getComponentName());
-        int l = 100, w = 20;
-        int x = 10, y = 20;
-        int fontSize = 10;
-        int titleFontSize = 10;
+        boolean discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
+                               thrComponent.equals(((ColormapLegendParams)params).getColormap().getComponentRange().getComponentName());
 
         String title = ((ColormapLegendParams)params).getName();
         String unit = ((ColormapLegendParams)params).getUnit();
@@ -247,22 +231,24 @@ public class ColormapLegend extends Legend
             title = ((ColormapLegendParams)params).getName();
         else
             title = ((ColormapLegendParams)params).getName() + " (" + ((ColormapLegendParams)params).getUnit() + ")";
-        colormap = ((ColormapLegendParams)params).getColormap();
+        ComponentColorMap colormap = ((ColormapLegendParams)params).getColormap();
 
-        //        System.out.println("drawing legend with params "+params+" "+params.getColormap());
-        gr = (Graphics2D) g;
         if (colormap == null || params.getPosition() == NONE)
             return;
-        clow = colormap.getComponentRange().getPhysicalLow();
-        cup  = colormap.getComponentRange().getPhysicalUp();
+        float clow = colormap.getComponentRange().getPhysicalLow();
+        float cup  = colormap.getComponentRange().getPhysicalUp();
+        float low;
+        float up;
+        float[] remappedThr = new float[0];
         if (!discreteData) {
             low = clow;
             up = cup;
         } else {
             low = clow;
             up = cup;
-            remappedThr = remapThresholds(thrTable, daSchema.getPreferredMinValue(),     daSchema.getPreferredMaxValue(),
-                                                    daSchema.getPreferredPhysMinValue(), daSchema.getPreferredPhysMaxValue());
+            remappedThr = remapThresholds(thrTable,
+                                          daSchema.getPreferredMinValue(),     daSchema.getPreferredMaxValue(),
+                                          daSchema.getPreferredPhysMinValue(), daSchema.getPreferredPhysMaxValue());
             for (int i = 0; i < thrTable.length; i++) {
                 if (up < remappedThr[i])
                     up = remappedThr[i];
@@ -272,6 +258,8 @@ public class ColormapLegend extends Legend
         }
         if (low == up || clow == cup)
             return;
+        int l = 100, w = 100;
+        int x = 100, y = 100;
         switch (params.getPosition()) {
         case SOUTH:
             x = (int) (windowWidth * params.getX());
@@ -298,10 +286,10 @@ public class ColormapLegend extends Legend
             l = (int) (windowHeight * params.getL());
             break;
         }
-        range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
+        Range range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
         int k = (int) (-log10(range.getStep())) + 1;
 
-        fm = gr.getFontMetrics(font);
+        FontMetrics fm = gr.getFontMetrics(font);
         String fString = "####";
         if (k > 0) {
             fString = fString += ".";
@@ -312,7 +300,7 @@ public class ColormapLegend extends Legend
         if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
             range = new Range(low, up, (int) (40 * l / (float) fm.stringWidth(fString)));
 
-        intf = new DecimalFormat(fString);
+        DecimalFormat intf = new DecimalFormat(fString);
         gr.setColor(params.getColor());
         gr.setFont(font);
         if (fm == null)
@@ -323,35 +311,50 @@ public class ColormapLegend extends Legend
         int xOff = 0, yOff = 0;
         switch (params.getPosition()) {
         case SOUTH:
-            drawHorizontalLegendRectangle(x, y - w, l, w);
+            drawHorizontalLegendRectangle(gr, mapParams, params,
+                                          discreteData, thrTable,
+                                          range, low, up, clow, cup,
+                                          x, y - w, l, w);
             if (discreteData) {
-                 drawHorizontalLegendTicks(x, y - w, l, 4);
+                 drawHorizontalLegendTicks(gr, params, discreteData,
+                                           range, low, up, x, y - w, l, 4);
                  gr.drawLine(x, y - w, x + l, y - w);
                  yOff = 5;
             }
-            drawHorizontalLegendLabels(x, y - yOff - w - 3, l);
+            drawHorizontalLegendLabels(gr, range, intf, fm,
+                                       low, up, x, y - yOff - w - 3, l);
             gr.setFont(titleFont);
             gr.drawString(title, x + l + (int) (.6 * fm.stringWidth(fString)), y - w / 2);
             break;
         case NORTH:
-            drawHorizontalLegendRectangle(x, y, l, w);
+            drawHorizontalLegendRectangle(gr, mapParams, params,
+                                          discreteData, thrTable,
+                                          range, low, up, clow, cup,
+                                          x, y, l, w);
             if (discreteData) {
-                 drawHorizontalLegendTicks(x, y + w, l, 4);
+                 drawHorizontalLegendTicks(gr, params, discreteData,
+                                           range, low, up, x, y + w, l, 4);
                  gr.drawLine(x, y + w, x + l, y + w);
                  yOff = 5;
             }
-            drawHorizontalLegendLabels(x, y + w + yOff + fontSize + 3, l);
+            drawHorizontalLegendLabels(gr, range, intf, fm,
+                                       low, up, x, y + w + yOff + fontSize + 3, l);
             gr.setFont(titleFont);
             gr.drawString(title, x + l + (int) (.6 * fm.stringWidth(fString)), y + w / 2);
             break;
         case WEST:
-            drawVerticalLegendRectangle(x, y, l, w);
+            drawVerticalLegendRectangle(gr, mapParams, params,
+                                        discreteData, remappedThr,
+                                        range, low, up, clow, cup, x, y, l, w);
             if (discreteData) {
-                 drawVerticalLegendTicks(x + w, y, l, 4);
+                 drawVerticalLegendTicks(gr, mapParams, params,
+                                         discreteData,
+                                         range, low, up, x + w, y, l, 4);
                  gr.drawLine(x + w, y, x + w, y + l);
                  xOff = 5;
             }
-            drawVerticalLegendLabels(x + w + xOff + 3, (int) (windowHeight * params.getX()), l);
+            drawVerticalLegendLabels(gr, range, intf, fm, low, up,
+                                     x + w + xOff + 3, (int) (windowHeight * params.getX()), l);
             gr.setFont(titleFont);
             gr.drawString(title, x, y - (int)(1.05 * titleFontSize));
             break;
@@ -362,38 +365,22 @@ public class ColormapLegend extends Legend
                 if (fm.stringWidth(s) > maxLabelWidth)
                     maxLabelWidth = fm.stringWidth(s);
             }
-            drawVerticalLegendRectangle(x - w, y, l, w);
+            drawVerticalLegendRectangle(gr, mapParams, params,
+                                        discreteData, remappedThr,
+                                        range, low, up, clow, cup, x - w, y, l, w);
             if (discreteData) {
-                 drawVerticalLegendTicks(x - w, y, l, 4);
+                 drawVerticalLegendTicks(gr, mapParams, params,
+                                         discreteData,
+                                         range, low, up, x - w, y, l, 4);
                  gr.drawLine(x - w, y, x - w, y + l);
                  xOff = 5;
             }
-            drawVerticalLegendLabels(x - w - xOff - 3 - maxLabelWidth, y, l);
+            drawVerticalLegendLabels(gr, range, intf, fm, low, up,
+                                     x - w - xOff - 3 - maxLabelWidth, y, l);
             gr.setFont(titleFont);
             gr.drawString(title, x - fm.stringWidth(title), y - (int)(1.05 * titleFontSize));
             break;
         }
-    }
-
-    public ComponentColorMap getColormap()
-    {
-        return colormap;
-    }
-
-    public void setColormap(ComponentColorMap colormap)
-    {
-        this.colormap = colormap;
-    }
-
-    public void setParams(ColormapLegendParams params)
-    {
-        this.params = params;
-    }
-
-    @Override
-    public ColormapLegendParams getParams()
-    {
-        return (ColormapLegendParams)params;
     }
 }
 

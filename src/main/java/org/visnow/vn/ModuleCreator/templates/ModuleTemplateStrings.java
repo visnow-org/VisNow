@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.ModuleCreator.templates;
 
 /**
@@ -54,6 +54,7 @@ public class ModuleTemplateStrings
         "import org.visnow.jscic.Field;\n" +
         "import org.visnow.jscic.IrregularField;\n" +
         "import org.visnow.jscic.RegularField;\n" +
+        "import org.visnow.jscic.PointField;\n" +
         "import org.visnow.vn.engine.core.InputEgg;\n" +
         "import org.visnow.vn.engine.core.OutputEgg;\n" +
         "import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;\n" +
@@ -74,6 +75,7 @@ public class ModuleTemplateStrings
         "   public static OutputEgg[] outputEggs = null;\n" +
         "   protected Field inField;\n" +
         "   protected RegularField inRegularField;\n" +
+        "   protected PointField inPointField;\n" +
         "   protected IrregularField inIrregularField;\n" +
         "   protected GUI computeUI = null;\n" +
         "   protected boolean fromGUI = false;\n" +
@@ -85,8 +87,7 @@ public class ModuleTemplateStrings
         "   public ___MODULE()\n" +
         "   {\n" +
         "      parameters = params = new Params();\n" +
-        "      SwingInstancer.swingRunAndWait(new Runnable()\n" +
-        "      {\n" +
+        "      SwingInstancer.swingRunAndWait(() -> {\n" +
         "         @Override\n" +
         "         public void run()\n" +
         "         {\n" +
@@ -96,11 +97,7 @@ public class ModuleTemplateStrings
         "            setPanel(ui);\n" +
         "         }\n" +
         "      });\n" +
-        "      outObj.setName(\"___MODULE\");\n" +
-        "      params.addChangeListener(new ChangeListener()\n" +
-        "      {\n" +
-        "         @Override\n" +
-        "         public void stateChanged(ChangeEvent evt)\n" +
+        "      parameters.addParameterChangelistener((String name) -> {\n" +
         "         {\n" +
         "            if (ignoreUI)\n" +
         "            {\n" +
@@ -111,6 +108,7 @@ public class ModuleTemplateStrings
         "            startAction();\n" +
         "         }\n" +
         "      });\n" +
+        "      outObj.setName(\"___MODULE\");\n" +
         "   }";
 
     public static final String updateUI
@@ -158,9 +156,13 @@ public class ModuleTemplateStrings
         "              {\n" +
         "                 inField = null;\n" +
         "                 outField = null;\n" +
+        "                 outPointField = null;\n" +
         "                 outIrregularField = null;\n" +
         "                 return;\n" +
         "              }\n" +
+        "           } else if (inField instanceof PointField)\n" +
+        "           {\n" +
+        "              inPointField = ((PointField) inField);\n" +
         "           } else \n" +
         "           {\n" +
         "              inIrregularField = ((IrregularField)inField);\n" +

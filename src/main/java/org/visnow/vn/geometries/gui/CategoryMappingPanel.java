@@ -43,7 +43,7 @@ package org.visnow.vn.geometries.gui;
 
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Dimension;
+import java.awt.MouseInfo;
 import java.awt.image.BufferedImage;
 import static java.awt.image.BufferedImage.TYPE_INT_RGB;
 import java.io.File;
@@ -161,11 +161,6 @@ public class CategoryMappingPanel extends javax.swing.JPanel
         initComponents();
         colorMapCombo.setRenderer(comboBoxRenderer);
         colorMapCombo.setModel(ColorMapManager.getInstance().getColorMap1DListModel());
-        setTableLAF();
-        Dimension dim = new Dimension(280, 100);
-        presentationFrame.setSize(dim);
-        presentationFrame.setPreferredSize(dim);
-        categoryTable.setRowSelectionAllowed(true);
         categoryTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         categoryTable.getColumnModel().getColumn(0).setCellRenderer(new ComponentRenderer());
         categoryTable.getSelectionModel().addListSelectionListener((ListSelectionEvent lse) -> {
@@ -173,6 +168,9 @@ public class CategoryMappingPanel extends javax.swing.JPanel
                 updatedData = content[categoryTable.getSelectedRow()];
                 colorEditor.setColor(updatedData.getColor());
                 transparencySlder.setValue(updatedData.getColor().getAlpha());
+
+                presentationFrame.setBounds(MouseInfo.getPointerInfo().getLocation().x + 100,
+                                            MouseInfo.getPointerInfo().getLocation().y, 260, 100);
                 presentationFrame.setVisible(true);
             }
         });
@@ -255,6 +253,8 @@ public class CategoryMappingPanel extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 10, 0, 10);
         presentationFrame.getContentPane().add(jLabel10, gridBagConstraints);
 
+        jPanel1.setMinimumSize(new java.awt.Dimension(267, 28));
+        jPanel1.setPreferredSize(new java.awt.Dimension(267, 30));
         jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
         okButton.setText("OK");
@@ -357,9 +357,11 @@ public class CategoryMappingPanel extends javax.swing.JPanel
                                      opaqueColor.getBlue(),
                                      transparencySlder.getValue());
         updatedData.setColor(finalColor);
+        if (categoryTable.getSelectedRow() >= 0 && categoryTable.getSelectedRow() < componentTableModel.getRowCount()) {
         componentTableModel.setValueAt(finalColor, categoryTable.getSelectedRow(), 0);
-        categoryTable.repaint();
-        params.fireStateChanged();
+            categoryTable.repaint();
+            params.fireStateChanged();
+        }
     }
 
     private void okButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_okButtonActionPerformed
@@ -387,39 +389,42 @@ public class CategoryMappingPanel extends javax.swing.JPanel
         map.setMapIndex(k);
         if (map.getMap() instanceof RGBChannelColorMap1D) {
             List<ColorKnot> knots = ((RGBChannelColorMap1D)map.getMap()).getColorKnots();
-            Color[] mapColors = new Color[knots.size()];
-            for (int i = 0; i < mapColors.length; i++)
-                mapColors[i] = new Color(knots.get(i).getColor());
-            if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
-                for (int i = 1; i < content.length; i++) {
-                    content[i].setColor(mapColors[(i - 1) % mapColors.length]);
-                    componentTableModel.setValueAt(content[i].color, i, 0);
-                }
-            else
-                for (int i = 0; i < content.length; i++) {
-                    content[i].setColor(mapColors[i % mapColors.length]);
-                    componentTableModel.setValueAt(content[i].color, i, 0);
-                }
-        }
-        else {
-            int[] argbTable = map.getARGBColorTable();
-            if (content == null || content.length < 1)
+            if (knots.size() >= content.length) {
+                Color[] mapColors = new Color[knots.size()];
+                for (int i = 0; i < mapColors.length; i++)
+                    mapColors[i] = new Color(knots.get(i).getColor());
+                if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
+                    for (int i = 1; i < content.length; i++) {
+                        content[i].setColor(mapColors[(i - 1) % mapColors.length]);
+                        componentTableModel.setValueAt(content[i].color, i, 0);
+                    }
+                else
+                    for (int i = 0; i < content.length; i++) {
+                        content[i].setColor(mapColors[i % mapColors.length]);
+                        componentTableModel.setValueAt(content[i].color, i, 0);
+                    }
+                categoryTable.repaint();
+                params.fireStateChanged();
                 return;
-            if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
-                for (int i = 1; i < content.length; i++) {
-                    int j = argbTable[(int)((argbTable.length - 1f) * (i - 1f) / (content.length - 1f))];
-                    Color c = new Color(j, true);
-                    content[i].setColor(c);
-                    componentTableModel.setValueAt(c, i, 0);
-                }
-            else
-                for (int i = 0; i < content.length; i++) {
-                    int j = argbTable[(int)(((argbTable.length - 1) * i / (float)content.length))];
-                    Color c = new Color(j, true);
-                    content[i].setColor(c);
-                    componentTableModel.setValueAt(c, i, 0);
-                }
+            }
         }
+        int[] argbTable = map.getARGBColorTable();
+        if (content == null || content.length < 1)
+            return;
+        if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
+            for (int i = 1; i < content.length; i++) {
+                int j = argbTable[(int)((argbTable.length - 1f) * (i - 1f) / (content.length - 1f))];
+                Color c = new Color(j, true);
+                content[i].setColor(c);
+                componentTableModel.setValueAt(c, i, 0);
+            }
+        else
+            for (int i = 0; i < content.length; i++) {
+                int j = argbTable[(int)(((argbTable.length - 1) * i / (float)content.length))];
+                Color c = new Color(j, true);
+                content[i].setColor(c);
+                componentTableModel.setValueAt(c, i, 0);
+            }
         categoryTable.repaint();
         params.fireStateChanged();
     }//GEN-LAST:event_colorMapComboItemStateChanged

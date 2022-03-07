@@ -67,16 +67,27 @@ public class ColorMapManager
     public static final int COLORMAP1D_HOT_1 = 6;
     public static final int COLORMAP1D_BLUE_WHITE_RED = 7;
     public static final int COLORMAP1D_BLUE_BLACK_RED = 8;
-    public static final int COLORMAP1D_CT = 9;
+    public static final int COLORMAP1D_MEDICAL_CT = 9;
     public static final int COLORMAP1D_GEOGRAPHICAL_LAND = 10;
-    public static final int COLORMAP1D_GEOGRAPHICAL = 11;
-    public static final int COLORMAP1D_BLUE_RED_YELLOW = 12;
-    public static final int COLORMAP1D_FULLRAINBOW = 13;
-    public static final int COLORMAP1D_RGB = 14;
+    public static final int COLORMAP1D_GEOGRAPHICAL_LAND1 = 11;
+    public static final int COLORMAP1D_GEOGRAPHICAL = 12;
+    public static final int COLORMAP1D_BLUE_RED_YELLOW = 13;
+    public static final int COLORMAP1D_FULLRAINBOW = 14;
+    public static final int COLORMAP1D_RGB = 15;
+    public static final int COLORMAP1D_RANDOM_GRAY = 16;
+    public static final int COLORMAP1D_RANDOM = 17;
     public static final int COLORMAP1D_BLACK_RED = 15;
     public static final int COLORMAP1D_BLACK_GREEN = 16;
     public static final int COLORMAP1D_BLACK_BLUE = 17;
-    public static final int MEDICAL = 18;
+    public static final int COLORMAP1D_MEDICAL = 18;
+    public static final int CAT_MAP_ESRI0 = 18;
+    public static final int CAT_MAP_ESRI1 = 19;
+    public static final int CAT_MAP_ESRI2 = 20;
+    public static final int CAT_MAP_ESRI3 = 21;
+    public static final int CAT_MAP_ESRI4 = 22;
+    public static final int CAT_MAP_ESRI5 = 23;
+    public static final int CAT_MAP_ESRI6 = 24;
+    public static final int CAT_MAP_ESRI7 = 25;
     public final static int PREVIEW_SIZE = 32;
     public final static int SAMPLING_TABLE = 256;
     public final static int SAMPLING = SAMPLING_TABLE - 1;
@@ -197,21 +208,6 @@ public class ColorMapManager
         {
             Color[] colors = {
                 new Color(0.f, 0.f, 1.f),
-                new Color(0.f, 0.f, .5f),
-                new Color(0.f, 0.f, 0.f),
-                new Color(.5f, 0.f, 0.f),
-                new Color(1.f, 0.f, 0.f)
-            };
-            float[] pos = {
-                0.f, .4f, .5f, .6f, 1.f
-            };
-            RGBChannelColorMap1D cm = new RGBChannelColorMap1D("Blue - Black - Red", true, pos, colors).symmetric(true);
-            colorMaps1D.addElement(cm);
-        }
-        // blue - black - red
-        {
-            Color[] colors = {
-                new Color(0.f, 0.f, 1.f),
                 new Color(.5f, .5f, 1.f),
                 new Color(1.f, 1.f, 1.f),
                 new Color(1.f, .5f, .5f),
@@ -221,6 +217,21 @@ public class ColorMapManager
                 0.f, .4f, .5f, .6f, 1.f
             };
             RGBChannelColorMap1D cm = new RGBChannelColorMap1D("Blue - White - Red", true, pos, colors).symmetric(true);
+            colorMaps1D.addElement(cm);
+        }
+        // blue - black - red
+        {
+            Color[] colors = {
+                new Color(0.f, 0.f, 1.f),
+                new Color(0.f, 0.f, .5f),
+                new Color(0.f, 0.f, 0.f),
+                new Color(.5f, 0.f, 0.f),
+                new Color(1.f, 0.f, 0.f)
+            };
+            float[] pos = {
+                0.f, .4f, .5f, .6f, 1.f
+            };
+            RGBChannelColorMap1D cm = new RGBChannelColorMap1D("Blue - Black - Red", true, pos, colors).symmetric(true);
             colorMaps1D.addElement(cm);
         }
         // CT
@@ -385,16 +396,6 @@ public class ColorMapManager
                 0.f, 1.f
             };
             RGBChannelColorMap1D cm = new RGBChannelColorMap1D("Black-green", true, pos, colors);
-            colorMaps1D.addElement(cm);
-        }
-        {
-            Color[] colors = {
-                new Color(0, 0, 0), new Color(0, 0, 255)
-            };
-            float[] pos = {
-                0.f, 1.f
-            };
-            RGBChannelColorMap1D cm = new RGBChannelColorMap1D("Black-blue", true, pos, colors);
             colorMaps1D.addElement(cm);
         }
         {

@@ -45,7 +45,6 @@ import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.Field;
-import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.datamaps.colormap1d.DefaultColorMap1D;
 import org.visnow.vn.geometries.objects.ColorLegends.*;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
@@ -82,9 +81,7 @@ public class DataMappedGeometryObject extends GeometryObject
     protected FloatLargeArray uvData = null;
     protected ByteLargeArray colors = null;
     protected DefaultColorMap1D colorMap = null;
-    protected ColormapLegend colormapLegend = new ColormapLegend();
-    protected CategoryLegend categoryLegend = new CategoryLegend();
-    protected Legend legend = colormapLegend;
+    protected Legend legend;
 
     /**
      * Transient place holder for all geometries created by the module - detached
@@ -98,8 +95,7 @@ public class DataMappedGeometryObject extends GeometryObject
     public DataMappedGeometryObject()
     {
         dataMappingParams = new DataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        categoryLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        legend = new Legend(dataMappingParams);
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(legend);
     }
@@ -107,8 +103,7 @@ public class DataMappedGeometryObject extends GeometryObject
     public DataMappedGeometryObject(DataMappingParams dataMappingParams)
     {
         this.dataMappingParams = dataMappingParams;
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        categoryLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        legend = new Legend(dataMappingParams);
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(legend);
     }
@@ -117,8 +112,7 @@ public class DataMappedGeometryObject extends GeometryObject
     {
         super(name);
         dataMappingParams = new DataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        categoryLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        legend = new Legend(dataMappingParams);
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(legend);
     }
@@ -127,8 +121,7 @@ public class DataMappedGeometryObject extends GeometryObject
     {
         super(name);
         this.dataMappingParams = dataMappingParams;
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        categoryLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        legend = new Legend(dataMappingParams);
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(legend);
     }
@@ -137,8 +130,7 @@ public class DataMappedGeometryObject extends GeometryObject
     {
         super(name, timestamp);
         dataMappingParams = new DataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        categoryLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        legend = new Legend(dataMappingParams);
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(legend);
     }
@@ -147,8 +139,7 @@ public class DataMappedGeometryObject extends GeometryObject
     {
         super(name, timestamp);
         this.dataMappingParams = dataMappingParams;
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        categoryLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        legend = new Legend(dataMappingParams);
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
         addGeometry2D(legend);
     }
@@ -158,20 +149,7 @@ public class DataMappedGeometryObject extends GeometryObject
         return dataMappingParams;
     }
 
-    public void updateLegend()
-    {
-        removeGeometry2D(legend);
-        if (dataMappingParams.getColorMode() == DataMappingParams.CATEGORY_COLORMAPPED && !(legend instanceof CategoryLegend)) {
-            DataArraySchema schema = dataMappingParams.getCatColorParams().getDataComponentSchema();
-            categoryLegend.setData(schema.getItems(), schema.getName());
-            legend = categoryLegend;
-        }
-        else
-            legend = colormapLegend;
-        addGeometry2D(legend);
-    }
-
-    public Legend getColormapLegend()
+    public Legend getLegend()
     {
         return legend;
     }

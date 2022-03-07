@@ -42,90 +42,58 @@
 package org.visnow.vn.geometries.objects.ColorLegends;
 
 import java.awt.*;
-import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.jscic.dataarrays.CategoryDescription;
+import org.visnow.vn.geometries.parameters.DataMappingParams;
+import org.visnow.vn.geometries.parameters.LegendParams;
 import org.visnow.vn.geometries.parameters.LegendParams.Position;
 import static org.visnow.vn.geometries.parameters.LegendParams.Position.*;
-import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class CategoryLegend extends Legend
+public class CategoryLegend
 {
-    private int[]    catCodes;
-    private String[] catNames;
-    private Color[]  catColors;
-    private int nCats = 1;
-    private Position pos = WEST;
 
-
-    private FontMetrics fm;
-
-    public CategoryLegend()
+    public static final void draw(Graphics2D gr, int windowWidth, int windowHeight, LegendParams params, DataMappingParams mapParams)
     {
-        super();
-        name = "legend";
-    }
-
-    public void setData(int[] catCodes, String[] catNames, Color[] catColors, String title)
-    {
-        nCats = catCodes.length;
-        if (catNames.length != nCats || catColors.length != nCats)
-            throw new IllegalArgumentException(title + ": category names and codes mismatch");
-        this.catCodes  = catCodes;
-        this.catColors = catColors;
-        this.catNames  = catNames;
-        this.title     = title;
-    }
-
-    public void setData(CategoryDescription[] descriptions, String title)
-    {
-        if (descriptions == null) {
-            nCats = 0;
-            catCodes = null;
-            catNames = null;
-            catColors = null;
-            title = "";
+        CategoryDescription[] descriptions = mapParams.getCatColorParams().getContent();
+        String title = mapParams.getCatColorParams().getDataComponentName();
+        int nCats = descriptions.length;
+        int[]    catCodes  = new int[nCats];
+        String[] catNames  = new String[nCats];
+        Color[]  catColors= new Color[nCats];
+        for (int i = 0; i < descriptions.length; i++) {
+            catCodes[i]  = descriptions[i].value;
+            catNames[i]  = descriptions[i].name;
+            catColors[i] = descriptions[i].color;
         }
-        else {
-            nCats = descriptions.length;
-            catCodes  = new int[nCats];
-            catNames  = new String[nCats];
-            catColors = new Color[nCats];
-            for (int i = 0; i < descriptions.length; i++) {
-                catCodes[i]  = descriptions[i].value;
-                catNames[i]  = descriptions[i].name;
-                catColors[i] = descriptions[i].color;
-            }
-            this.title     = title;
-        }
-    }
-
-    public void draw(Graphics2D gr, int windowWidth, int windowHeight)
-    {
+        int fontSize = (params.getFontSize() * windowHeight) / 1000;
+        int titleFontSize = (int) (1.25 * fontSize);
+        Font font = new java.awt.Font("Dialog", 0, fontSize);
+        Font titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
+        Position pos = params.getPosition();
         int x = pos == WEST ?
-                (int) (windowWidth * params.getY()) :
+                (int) (windowWidth * params.getY()):
                 (int) (windowWidth - windowWidth * params.getY());
         int w = (int) (windowWidth *  params.getW());
         int y = (int) (windowHeight * params.getX());
         int l = (int) (windowHeight * params.getL());
 
         int n = catCodes.length;
-        fm = gr.getFontMetrics(font);
+        FontMetrics fm = gr.getFontMetrics(font);
         int maxLabelLength = 0;
         for (String catName : catNames)
             if (fm.stringWidth(catName) > maxLabelLength)
                 maxLabelLength = fm.stringWidth(catName);
         gr.setColor(params.getColor());
-        gr.setFont(titleFont);
-        gr.drawString(title, x, y - (int)(1.3 * fontSize));
-        gr.setFont(font);
-        float u = (float)l / catCodes.length;
         int xOff = params.getPosition() == WEST ?
                    x + w + 5 :
                    x - maxLabelLength - 5;
+        gr.setFont(titleFont);
+        gr.drawString(title, xOff, y - (int)(1.3 * fontSize));
+        gr.setFont(font);
+        float u = (float)l / catCodes.length;
         for (int i = 0; i < n; i++) {
             int low = y + l - (int)((i + 1) * u);
             gr.setColor(catColors[i]);
@@ -135,17 +103,10 @@ public class CategoryLegend extends Legend
         }
     }
 
-    @Override
-    public void draw2D(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
+    private CategoryLegend()
     {
-        if (nCats == 0)
-            return;
-        pos = params.getPosition();
-        if (pos != WEST && pos != EAST)
-            pos = WEST;
-        initDraw(g, ltw, windowWidth, windowHeight);
-        draw(g, windowWidth, windowHeight);
     }
+
 }
 
 

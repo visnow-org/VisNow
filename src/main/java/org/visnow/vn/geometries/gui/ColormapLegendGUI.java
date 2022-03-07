@@ -43,7 +43,6 @@ package org.visnow.vn.geometries.gui;
 
 import java.awt.GridBagLayout;
 import javax.swing.JComponent;
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParams;
 import org.visnow.vn.geometries.parameters.LegendParams;
 import org.visnow.vn.geometries.parameters.LegendParams.Position;
@@ -68,8 +67,6 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     public ColormapLegendGUI()
     {
         initComponents();
-        lenPosSlider.setBottomValue(.08f);
-        widthSlider.setBottomValue(.01f);
         legendPositionButton.setTexts(new String[]{"left", "bottom", "right", "top"});
         permanentWidgets = new JComponent[] {
             colorEditor, edgeLabel, edgePanel,
@@ -193,12 +190,15 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         add(edgePanel, gridBagConstraints);
 
         widthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend width and distance from window edge", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        widthSlider.setBottomValue(0.01F);
         widthSlider.setExtent(0.01F);
         widthSlider.setMaximum(0.2F);
         widthSlider.setMinimumSize(new java.awt.Dimension(60, 40));
         widthSlider.setName("widthSlider"); // NOI18N
+        widthSlider.setPaintTicks(true);
         widthSlider.setPreferredSize(new java.awt.Dimension(100, 40));
-        widthSlider.setTopValue(0.03F);
+        widthSlider.setRequestFocusEnabled(false);
+        widthSlider.setTopValue(0.05F);
         widthSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -214,12 +214,14 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         add(widthSlider, gridBagConstraints);
 
         lenPosSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend length and position along edge", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        lenPosSlider.setBottomValue(0.05F);
         lenPosSlider.setExtent(0.1F);
         lenPosSlider.setMaximum(1.0F);
         lenPosSlider.setMinimumSize(new java.awt.Dimension(60, 40));
         lenPosSlider.setName("lenPosSlider"); // NOI18N
+        lenPosSlider.setPaintTicks(true);
         lenPosSlider.setPreferredSize(new java.awt.Dimension(100, 40));
-        lenPosSlider.setTopValue(0.5F);
+        lenPosSlider.setTopValue(0.35F);
         lenPosSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
             public void stateChanged(javax.swing.event.ChangeEvent evt)
@@ -289,10 +291,8 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     public void processEnable(boolean enabled)
     {
         if (enabled) updateParams();
-        else {
-            params.setPosition(NONE);
-            params.fireStateChanged();
-        }
+        params.setEnabled(enabled);
+        params.fireStateChanged();
     }
 
     private void updateParams()

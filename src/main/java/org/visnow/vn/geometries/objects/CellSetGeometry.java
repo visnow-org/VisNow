@@ -68,7 +68,7 @@ import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArraySchema;
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.Legend;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
 import org.visnow.vn.geometries.utils.CategoryMapper;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
@@ -145,7 +145,7 @@ public class CellSetGeometry extends OpenBranchGroup
     protected OpenAppearance boxLineAppearance = new OpenAppearance();
     protected Texture2D texture = null;
     protected TextureAttributes texAtt = new TextureAttributes();
-    protected ColormapLegend colormapLegend = new ColormapLegend();
+    protected Legend legend;
     protected OpenShape3D surfaceShape = new OpenShape3D();
     protected OpenShape3D lineShape = new OpenShape3D();
     protected OpenShape3D pointShape = new OpenShape3D();
@@ -316,6 +316,7 @@ public class CellSetGeometry extends OpenBranchGroup
     {
         this.params = params;
         dataMappingParams = params.getDataMappingParams();
+        legend = new Legend(dataMappingParams);
         renderingParams = params.getRenderingParams();
     }
 
@@ -927,8 +928,9 @@ public class CellSetGeometry extends OpenBranchGroup
     {
         boolean detach = this.postdetach();
         if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
-                dataMappingParams.getColorMode() == DataMappingParams.COLORED)
+            dataMappingParams.getColorMode() == DataMappingParams.CATEGORY_COLORMAPPED ||
+            dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED2D ||
+            dataMappingParams.getColorMode() == DataMappingParams.COLORED)
             updateColors(useMultipleThreads);
         else if (dataMappingParams.getColorMode() == DataMappingParams.UVTEXTURED)
             updateTexture();
@@ -948,6 +950,10 @@ public class CellSetGeometry extends OpenBranchGroup
         switch (dataMappingParams.getColorMode()) {
             case DataMappingParams.COLORMAPPED:
                 if (dataContainer.getComponent(dataMappingParams.getColorMap0().getDataComponentName()) != null)
+                    return;
+                break;
+            case DataMappingParams.CATEGORY_COLORMAPPED:
+                if (dataContainer.getComponent(dataMappingParams.getCatColorParams().getDataComponentName()) != null)
                     return;
                 break;
             case DataMappingParams.RGB:
@@ -1089,6 +1095,7 @@ public class CellSetGeometry extends OpenBranchGroup
                 if (dataMappingParams.isCellDataMapped())
                     switch (colorMode) {
                         case DataMappingParams.COLORMAPPED:
+                        case DataMappingParams.CATEGORY_COLORMAPPED:
                         case DataMappingParams.RGB:
                             generateCellColoredEdges();
                             break;
@@ -1100,6 +1107,7 @@ public class CellSetGeometry extends OpenBranchGroup
                 else
                     switch (colorMode) {
                         case DataMappingParams.COLORMAPPED:
+                        case DataMappingParams.CATEGORY_COLORMAPPED:
                         case DataMappingParams.RGB:
                             generateNodeColoredEdges();
                             break;
@@ -1143,6 +1151,7 @@ public class CellSetGeometry extends OpenBranchGroup
         }
         switch (colorMode) {
             case DataMappingParams.COLORMAPPED:
+            case DataMappingParams.CATEGORY_COLORMAPPED:
             case DataMappingParams.RGB:
                 updateColors(useMultipleThreads);
                 break;
@@ -1162,7 +1171,6 @@ public class CellSetGeometry extends OpenBranchGroup
             return;
         this.params = params;
         dataMappingParams = params.getDataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         renderingParams = params.getRenderingParams();
         transformParams = params.getTransformParams();
         appearance = renderingParams.getAppearance();
@@ -1183,9 +1191,9 @@ public class CellSetGeometry extends OpenBranchGroup
         transformGroup.setTransform(new Transform3D(transformParams.getTransform()));
     }
 
-    public ColormapLegend getColormapLegend()
+    public Legend getLegend()
     {
-        return colormapLegend;
+        return legend;
     }
 
     public void updateExtents()
@@ -1251,7 +1259,8 @@ public class CellSetGeometry extends OpenBranchGroup
         Color c = vGraphics.getColor();
         vGraphics.setColor(renderingParams.getColor());
         localToWindow.update(this);
-        colormapLegend.draw2D(vGraphics, localToWindow, w, h);
+        if (legend != null)
+        legend.draw2D(vGraphics, localToWindow, w, h);
         vGraphics.setColor(c);
         vGraphics.setFont(f);
     }

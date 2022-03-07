@@ -41,6 +41,8 @@
 
 package org.visnow.vn.lib.basic.mappers.ObjectFlow;
 
+import java.awt.Font;
+import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
@@ -48,7 +50,11 @@ import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.objects.Geometry2D;
+import org.visnow.vn.geometries.objects.GeometryObject;
+import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import static org.visnow.vn.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -67,6 +73,18 @@ import org.visnow.vn.lib.utils.SwingInstancer;
  */
 public class ObjectFlow extends OutFieldVisualizationModule
 {
+    class Clock extends Geometry2D
+    {
+
+        @Override
+        public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
+        {
+            int fontSize =  6 + w / 100;
+            vGraphics.setFont(new Font("Dialog", 0, fontSize));
+            vGraphics.drawString(timeString, w / 2, h - 2 * fontSize);
+        }
+
+    }
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
@@ -75,18 +93,22 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected ObjectFlowShared params;
     protected RegularField inRegularField = null;
     protected IrregularField inIrregularField = null;
+    protected boolean fromParams = false;
+    protected String timeString = "clock 0";
+    protected GeometryObject clock = new GeometryObject("clock");
 
     /**
      * Creates a new instance of the module main class
      */
     public ObjectFlow()
     {
-
-        outObj.setName("displacement");
+        outObj.setName("animation");
         parameters.addParameterChangelistener((String name) -> {
+            fromParams = true;
             if (outField == null)
                 return;
             outField.setCurrentTime(parameters.get(TIME_FRAME));
+            timeString = String.format(parameters.get(FORMAT), parameters.get(TIME_FRAME), "" + inField.getTimeUnit());
             if (outField.hasMask()) {
                 show();
             } else {
@@ -101,7 +123,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
             }
 
             if (!parameters.get(ADJUSTING) || parameters.get(CONTINUOUS_UPDATE)) {
-
                 startAction();
             }
         });
@@ -111,24 +132,15 @@ public class ObjectFlow extends OutFieldVisualizationModule
             setPanel(ui);
             computeUI.setParameters(parameters);
         });
-
+        clock.addGeometry2D(new Clock());
+        setOutputValue("outObj", new VNGeometryObject(outObj));
+        setOutputValue("clock", new VNGeometryObject(clock));
     }
 
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        return new Parameter[]{
-            new Parameter<>(NUMBER_OF_FRAMES, 2),
-            new Parameter<>(START_TIME, 0.0f),
-            new Parameter<>(END_TIME, 1.0f),
-            new Parameter<>(TIME_FRAME, 0.0f),
-            new Parameter<>(CONTINUOUS_UPDATE, false),
-            new Parameter<>(ADJUSTING, false),
-            new Parameter<>(META_START_TIME, 0.0f),
-            new Parameter<>(META_END_TIME, 1.0f),
-            new Parameter<>(META_TIME_UNIT, "")
-
-        };
+        return ObjectFlowShared.createDefaultParameters();
     }
 
     private void validateParamsAndSetSmart(boolean resetParameters)
@@ -188,10 +200,18 @@ public class ObjectFlow extends OutFieldVisualizationModule
     }
 
     @Override
+    protected void visInitFinished()
+    {
+        outObj.getGeometryObj().setUserData(new ModuleIdData(this));
+        outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
+        setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
+        setOutputValue("clock",  new VNGeometryObject(clock));
+    }
+
+    @Override
     public void onInitFinishedLocal()
     {
         outObj.setCreator(this);
-        setOutputValue("outObj", new VNGeometryObject(outObj));
     }
 
     @Override
@@ -204,50 +224,58 @@ public class ObjectFlow extends OutFieldVisualizationModule
     public void onActive()
     {
         if (getInputFirstValue("inField") != null) {
+            if (!fromParams) {
+                //1. get new field
+                Field newInField = ((VNField) getInputFirstValue("inField")).getField();
 
-            //1. get new field
-            Field newInField = ((VNField) getInputFirstValue("inField")).getField();
+                //1a. set "different Field" flag
+                boolean isDifferentField = !isFromVNA() && (inField == null || newInField != inField);
+                boolean isNewField = (newInField != inField);
+                inField = newInField;
 
-            //1a. set "different Field" flag
-            boolean isDifferentField = !isFromVNA() && (inField == null || newInField != inField);
-            boolean isNewField = (newInField != inField);
-            inField = newInField;
+                Parameters p;
+                synchronized (parameters) {
+                    //2. validate params
+                    validateParamsAndSetSmart(isDifferentField);
+                    //2b. clone param (local read-only copy)
+                    p = parameters.getReadOnlyClone();
+                }
 
-            Parameters p;
-            synchronized (parameters) {
-                //2. validate params
-                validateParamsAndSetSmart(isDifferentField);
-                //2b. clone param (local read-only copy)
-                p = parameters.getReadOnlyClone();
-            }
+                //3. update gui (ObjectFlowGUI doesn't change parameters !!!!!!!!!!!!! - assuming correct set of parameters)
+                notifyGUIs(p, isDifferentField || isFromVNA(), false);
 
-            //3. update gui (ObjectFlowGUI doesn't change parameters !!!!!!!!!!!!! - assuming correct set of parameters)
-            notifyGUIs(p, isDifferentField || isFromVNA(), false);
+                //4. run computation and propagate
+                if (inField != null) {
+                    if (getInputFirstValue("timeMoment") != null && outField != null) {
 
-            //4. run computation and propagate
-            if (inField != null) {
-
-                if (getInputFirstValue("timeMoment") != null && outField != null) {
-
-                    outField.setCurrentTime(parameters.get(TIME_FRAME));
-                    if (outField.hasMask()) {
-                        show();
-                    } else {
-                        if (outField.getCurrentCoords() != null) {
-                            fieldGeometry.updateCoords(outField.getCurrentCoords());
+                        outField.setCurrentTime(parameters.get(TIME_FRAME));
+                        if (outField.hasMask()) {
+                            show();
+                        } else {
+                            if (outField.getCurrentCoords() != null) {
+                                fieldGeometry.updateCoords(outField.getCurrentCoords());
+                            }
+                            fieldGeometry.updateDataMap();
                         }
-                        fieldGeometry.updateDataMap();
+
+                        if (outObj.getCurrentViewer() != null) {
+                            outObj.getCurrentViewer().setWaitForExternalTrigger(false);
+                        }
                     }
 
-                    if (outObj.getCurrentViewer() != null) {
-                        outObj.getCurrentViewer().setWaitForExternalTrigger(false);
+                    if (isNewField || isFromVNA() || outField == null) {
+                        outField = inField.cloneShallow();
+                        prepareOutputGeometry();
                     }
+
+                } else {
+                    outField = null;
                 }
 
-                if (isNewField || isFromVNA() || outField == null) {
-                    outField = inField.cloneShallow();
-                    prepareOutputGeometry();
-                }
+                //create default presentation of outField
+                show(); //and send it to output
+            }
+            if (outField == null) {
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
                 outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
 
@@ -264,17 +292,15 @@ public class ObjectFlow extends OutFieldVisualizationModule
                     setOutputValue("outIrregularField", null);
                     setOutputValue("outPointField", new VNPointField((PointField)outField));
                 }
-
-            } else {
-                outField = null;
-                setOutputValue("outRegularField", null);
-                setOutputValue("outIrregularField", null);
-                setOutputValue("outPointField", null);
+                else {
+                    setOutputValue("outRegularField", null);
+                    setOutputValue("outIrregularField", null);
+                    setOutputValue("outPointField", null);
+                }
+                timeString = String.format("t = %6.2f %s", parameters.get(TIME_FRAME), inField.getTimeUnit());
+                setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
+                setOutputValue("clock",  new VNGeometryObject(clock));
             }
-
-            //create default presentation of outField
-            show(); //and send it to output
-
         } else {
             this.switchPanelToDummy();
         }
