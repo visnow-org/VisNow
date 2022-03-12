@@ -252,7 +252,7 @@ public class Isosurface extends OutFieldVisualizationModule
             double[] coeff = componentSchema.getPhysicalMappingCoefficients();
             for (int i = 0; i < thrs.length; i++)
                 thrs[i] = (float)((thresholds[i] - coeff[1]) / coeff[0]);
-            irregularFieldGeometry.getColormapLegend(0).setThrTable(thrs, componentSchema.getName());
+//            irregularFieldGeometry.getColormapLegend(0).setThrTable(thrs, componentSchema.getName());
             if (updateRenderingParams) {
                 renderingParams.setDisplayMode(RenderingParams.SURFACE);
             }

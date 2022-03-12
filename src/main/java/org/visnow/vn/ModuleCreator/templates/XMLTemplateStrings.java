@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.ModuleCreator.templates;
 
 /**
@@ -56,6 +56,8 @@ public class XMLTemplateStrings
         "    </inputs>\n" +
         "    <outputs>\n" +
         "        <output name=\"outRegularField\" type=\"org.visnow.vn.lib.types.VNRegularField\">\n" +
+        "        </output>\n" +
+        "        <output name=\"outPointField\" type=\"org.visnow.vn.lib.types.VNPointField\">\n" +
         "        </output>\n" +
         "        <output name=\"outIrregularField\" type=\"org.visnow.vn.lib.types.VNIrregularField\">\n" +
         "        </output>\n" +

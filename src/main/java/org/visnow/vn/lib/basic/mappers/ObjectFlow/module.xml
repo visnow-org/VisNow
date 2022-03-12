@@ -21,12 +21,14 @@
             <schema>
                 <param name="IRREGULAR" value="true"/>
             </schema>
-        </output>        
+        </output>
         <output name="outPointField" type="org.visnow.vn.lib.types.VNPointField">
             <schema>
                 <param name="POINT" value="true"/>
             </schema>
-        </output>       
+        </output>
+        <output name="clock" type="org.visnow.vn.lib.types.VNGeometryObject">
+        </output>
         <geometryOutput/>
     </outputs>
     <description value="Selects a time moment from dtime dependent data, animates time dependent data over time."/>

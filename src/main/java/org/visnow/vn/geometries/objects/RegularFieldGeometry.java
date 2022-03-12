@@ -147,7 +147,6 @@ public abstract class RegularFieldGeometry extends FieldGeometry
         if (renderingParams != null)
             renderingParams.removeRenderEventListener(renderEventListener);
         dataMappingParams = fieldDisplayParams.getDataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         renderingParams = fieldDisplayParams.getRenderingParams();
         transformParams = fieldDisplayParams.getTransformParams();
         appearance = renderingParams.getAppearance();

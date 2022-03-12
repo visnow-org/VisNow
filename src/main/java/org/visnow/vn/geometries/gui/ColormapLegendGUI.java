@@ -43,7 +43,6 @@ package org.visnow.vn.geometries.gui;
 
 import java.awt.GridBagLayout;
 import javax.swing.JComponent;
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParams;
 import org.visnow.vn.geometries.parameters.LegendParams;
 import org.visnow.vn.geometries.parameters.LegendParams.Position;
@@ -60,7 +59,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     protected LegendParams params = null;
     protected Position direction = WEST;
     protected GridBagLayout stdLayout;
-    private JComponent[] permanentWidgets, hideableWidgets;
+    private final JComponent[] permanentWidgets, hideableWidgets;
 
     /**
      * Creates new form ColormapLegendGUI
@@ -68,13 +67,10 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     public ColormapLegendGUI()
     {
         initComponents();
-        lenPosSlider.setBottomValue(.08f);
-        widthSlider.setBottomValue(.01f);
-        legendPositionButton.setTexts(new String[]{"left", "bottom", "right", "top"});
         permanentWidgets = new JComponent[] {
             colorEditor, edgeLabel, edgePanel,
             fontLabel, fontPanel, fontSpinner,
-            legendPositionButton
+            legendPositionCombo
         };
 
         hideableWidgets = new JComponent[] {
@@ -91,18 +87,16 @@ public class ColormapLegendGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        orientationGroup = new javax.swing.ButtonGroup();
         fontPanel = new javax.swing.JPanel();
         fontLabel = new javax.swing.JLabel();
         fontSpinner = new javax.swing.JSpinner();
         colorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         edgePanel = new javax.swing.JPanel();
         edgeLabel = new javax.swing.JLabel();
-        legendPositionButton = new org.visnow.vn.gui.widgets.MultistateButton();
+        legendPositionCombo = new javax.swing.JComboBox<>();
         widthSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         lenPosSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
 
@@ -121,10 +115,8 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         fontSpinner.setModel(new javax.swing.SpinnerNumberModel(16, 10, 40, 2));
         fontSpinner.setToolTipText("<html>label font height<p>(in thousandths of window height)</html>");
         fontSpinner.setName("fontSpinner"); // NOI18N
-        fontSpinner.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        fontSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 fontSpinnerStateChanged(evt);
             }
         });
@@ -134,10 +126,8 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         fontPanel.add(fontSpinner, gridBagConstraints);
 
         colorEditor.setName("colorEditor"); // NOI18N
-        colorEditor.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        colorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 colorEditorStateChanged(evt);
             }
         });
@@ -156,34 +146,20 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         add(fontPanel, gridBagConstraints);
 
         edgePanel.setName("edgePanel"); // NOI18N
-        edgePanel.setLayout(new java.awt.GridBagLayout());
+        edgePanel.setLayout(new java.awt.GridLayout(1, 0));
 
         edgeLabel.setText("Window edge:");
         edgeLabel.setName("edgeLabel"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        edgePanel.add(edgeLabel, gridBagConstraints);
+        edgePanel.add(edgeLabel);
 
-        legendPositionButton.setText("multistateButton1");
-        legendPositionButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        legendPositionButton.setMaximumSize(new java.awt.Dimension(80, 23));
-        legendPositionButton.setMinimumSize(new java.awt.Dimension(50, 23));
-        legendPositionButton.setName("legendPositionButton"); // NOI18N
-        legendPositionButton.setPreferredSize(new java.awt.Dimension(60, 23));
-        legendPositionButton.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                legendPositionButtonStateChanged(evt);
+        legendPositionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "West", "North", "East", "South", "None" }));
+        legendPositionCombo.setName("legendPositionCombo"); // NOI18N
+        legendPositionCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                legendPositionComboItemStateChanged(evt);
             }
         });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
-        edgePanel.add(legendPositionButton, gridBagConstraints);
+        edgePanel.add(legendPositionCombo);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -192,17 +168,19 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(edgePanel, gridBagConstraints);
 
-        widthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend width and distance from window edge", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        widthSlider.setExtent(0.01F);
+        widthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend width and distance from window edge", 0, 0, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        widthSlider.setBottomValue(0.02F);
+        widthSlider.setExtent(0.001F);
         widthSlider.setMaximum(0.2F);
+        widthSlider.setMinimum(0.02F);
         widthSlider.setMinimumSize(new java.awt.Dimension(60, 40));
         widthSlider.setName("widthSlider"); // NOI18N
+        widthSlider.setPaintTicks(true);
         widthSlider.setPreferredSize(new java.awt.Dimension(100, 40));
-        widthSlider.setTopValue(0.03F);
-        widthSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        widthSlider.setRequestFocusEnabled(false);
+        widthSlider.setTopValue(0.04F);
+        widthSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 widthSliderStateChanged(evt);
             }
         });
@@ -213,17 +191,17 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(widthSlider, gridBagConstraints);
 
-        lenPosSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend length and position along edge", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        lenPosSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend length and position along edge", 0, 0, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        lenPosSlider.setBottomValue(0.05F);
         lenPosSlider.setExtent(0.1F);
         lenPosSlider.setMaximum(1.0F);
         lenPosSlider.setMinimumSize(new java.awt.Dimension(60, 40));
         lenPosSlider.setName("lenPosSlider"); // NOI18N
+        lenPosSlider.setPaintTicks(true);
         lenPosSlider.setPreferredSize(new java.awt.Dimension(100, 40));
-        lenPosSlider.setTopValue(0.5F);
-        lenPosSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        lenPosSlider.setTopValue(0.25F);
+        lenPosSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 lenPosSliderStateChanged(evt);
             }
         });
@@ -254,10 +232,10 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         updateParams();
     }//GEN-LAST:event_fontSpinnerStateChanged
 
-    private void legendPositionButtonStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_legendPositionButtonStateChanged
-    {//GEN-HEADEREND:event_legendPositionButtonStateChanged
+    private void legendPositionComboItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_legendPositionComboItemStateChanged
+    {//GEN-HEADEREND:event_legendPositionComboItemStateChanged
         updateParams();
-    }//GEN-LAST:event_legendPositionButtonStateChanged
+    }//GEN-LAST:event_legendPositionComboItemStateChanged
 
     /**
      * Sets enabled state on this widget.
@@ -284,15 +262,15 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     public void setParams(ColormapLegendParams params)
     {
         this.params = params;
+        lenPosSlider.setValues(.02f, params.getX(), params.getX() + params.getL(), .98f);
+        widthSlider.setValues(.02f, params.getY(), params.getL() + params.getW(), .2f);
     }
 
     public void processEnable(boolean enabled)
     {
         if (enabled) updateParams();
-        else {
-            params.setPosition(NONE);
-            params.fireStateChanged();
-        }
+        params.setEnabled(enabled);
+        params.fireStateChanged();
     }
 
     private void updateParams()
@@ -303,18 +281,21 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         params.setL(lenPosSlider.getTopValue() - lenPosSlider.getBottomValue());
         params.setY(widthSlider.getBottomValue());
         params.setW(widthSlider.getTopValue() - widthSlider.getBottomValue());
-        switch (legendPositionButton.getState()) {
+        switch (legendPositionCombo.getSelectedIndex()) {
             case 0:
                 params.setPosition(WEST);
                 break;
             case 1:
-                params.setPosition(SOUTH);
+                params.setPosition(NORTH);
                 break;
             case 2:
                 params.setPosition(EAST);
                 break;
             case 3:
-                params.setPosition(NORTH);
+                params.setPosition(SOUTH);
+                break;
+            case 4:
+                params.setPosition(NONE);
                 break;
         }
         params.setColor(colorEditor.getColor());
@@ -329,9 +310,8 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     private javax.swing.JLabel fontLabel;
     private javax.swing.JPanel fontPanel;
     private javax.swing.JSpinner fontSpinner;
-    private org.visnow.vn.gui.widgets.MultistateButton legendPositionButton;
+    private javax.swing.JComboBox<String> legendPositionCombo;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider lenPosSlider;
-    private javax.swing.ButtonGroup orientationGroup;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider widthSlider;
     // End of variables declaration//GEN-END:variables
 

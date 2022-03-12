@@ -1,39 +1,52 @@
 //</editor-fold>
 package org.visnow.vn.geometries.objects.ColorLegends;
 
-import java.awt.Font;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.objects.Geometry2D;
+import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.parameters.LegendParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 
 /**
- *
- * @author know
+ * Displays data mapping legend of a data mapped object as a Graphics2D object in the vieweer3D window
+ * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public abstract class Legend extends Geometry2D
+
+public class Legend extends Geometry2D
 {
-    protected int fontSize;
-    protected Font font;
-    protected Font titleFont;
-    protected String   title;
-    protected LegendParams params;
+    protected final DataMappingParams dataMappingParams;
+    protected final LegendParams params;
+    protected float[] thrTable = null;
 
-    public LegendParams getParams()
+    /**
+     * creates new legend
+     * @param dataMappingParams parameters of data mapping of the current object
+     */
+    public Legend(DataMappingParams dataMappingParams)
     {
-        return params;
+        this.dataMappingParams = dataMappingParams;
+        params = dataMappingParams.getColormapLegendParameters();
     }
 
-    public void setParams(LegendParams params)
+    /**
+     * For a discrete set of values (for isolines and multi-isosurfaces allows for discrete data legend (lines instead of rectangle)
+     * @param thrTable Array of discrete data values (e.g. isolines thresholds)
+     */
+    public void setThrTable(float[] thrTable)
     {
-        this.params = params;
+        this.thrTable = thrTable;
     }
 
-    protected void initDraw(J3DGraphics2D g, LocalToWindow ltw, int windowWidth, int windowHeight)
+    @Override
+    public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
-        fontSize = (params.getFontSize() * windowHeight) / 1000;
-        int titleFontSize = (int) (1.25 * fontSize);
-        font = new java.awt.Font("Dialog", 0, fontSize);
-        titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
+        if (params.getPosition() != LegendParams.Position.NONE && params.isEnabled()) {
+            if (dataMappingParams.isCategoryMapped())
+                CategoryLegend.draw(vGraphics, w, h, dataMappingParams);
+            else if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED &&
+                     dataMappingParams.getColorMapModification() == DataMappingParams.NO_MAP_MODIFICATION)
+                ColormapLegend.draw(vGraphics, dataMappingParams, thrTable, name, w, h);
+            // further types of legend (blended data, textures etc.) can be inserted here
+        }
     }
 }

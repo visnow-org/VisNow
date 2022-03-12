@@ -163,10 +163,10 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.setGeometries2D(fieldGeometry.getGeometries2D());
 //        for (Geometry2D geom2D : fieldGeometry.getGeometries2D())
 //            outObj.addGeometry2D(geom2D);
-        if (fieldGeometry instanceof IrregularFieldGeometry)
-            for (CellSetGeometry csGeometry
-                : ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
-                outObj.addGeometry2D(csGeometry.getColormapLegend());
+//        if (fieldGeometry instanceof IrregularFieldGeometry)
+//            for (CellSetGeometry csGeometry
+//                : ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
+//                outObj.addGeometry2D(csGeometry.getColormapLegend());
         outObj.setExtents(outField.getPreferredExtents());
     }
 

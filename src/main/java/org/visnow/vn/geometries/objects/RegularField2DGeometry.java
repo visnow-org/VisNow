@@ -773,7 +773,8 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        else
         {
             boolean detach = geometry.postdetach();
-            if ((dataMappingParams.getColorMode() & DataMappingParams.COLORED) != 0)
+            if ((dataMappingParams.getColorMode() & DataMappingParams.COLORED) != 0 ||
+                 dataMappingParams.getColorMode() == DataMappingParams.CATEGORY_COLORMAPPED)
                 updateColors();
             else if (dataMappingParams.getColorMode() == DataMappingParams.UVTEXTURED)
                 updateTextureCoords();

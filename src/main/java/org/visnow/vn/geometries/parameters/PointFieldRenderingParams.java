@@ -122,7 +122,7 @@ public class PointFieldRenderingParams
     protected boolean              active               = true;
     protected boolean              silent               = false;
 
-    protected LogicLargeArray       preselection;
+    protected LogicLargeArray      preselection;
     protected long[]               preselectionIndices;
     protected int sampleStart                           = 0;
     protected long[]               selection;

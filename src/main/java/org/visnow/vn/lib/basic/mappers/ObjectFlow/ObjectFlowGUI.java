@@ -111,12 +111,18 @@ public class ObjectFlowGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         animationPanel = new org.visnow.vn.lib.gui.AnimationPanel();
         jPanel1 = new javax.swing.JPanel();
         continuousUpdateBox = new javax.swing.JCheckBox();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        formatField = new javax.swing.JTextField();
+        clockColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
 
         setPreferredSize(new java.awt.Dimension(220, 300));
         setLayout(new java.awt.GridBagLayout());
@@ -134,7 +140,7 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         jPanel1.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(jPanel1, gridBagConstraints);
@@ -142,16 +148,51 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         continuousUpdateBox.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("org/visnow/vn/lib/basic/mappers/ObjectFlow/Bundle"); // NOI18N
         continuousUpdateBox.setText(bundle.getString("ObjectFlowGUI.continuousUpdateBox.text")); // NOI18N
-        continuousUpdateBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        continuousUpdateBox.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 continuousUpdateBoxActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(continuousUpdateBox, gridBagConstraints);
+
+        jPanel2.setLayout(new java.awt.GridLayout(2, 2));
+
+        jLabel1.setText(bundle.getString("ObjectFlowGUI.jLabel1.text")); // NOI18N
+        jPanel2.add(jLabel1);
+
+        jLabel2.setText(bundle.getString("ObjectFlowGUI.jLabel2.text")); // NOI18N
+        jPanel2.add(jLabel2);
+
+        formatField.setText(bundle.getString("ObjectFlowGUI.formatField.text")); // NOI18N
+        formatField.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                formatFieldActionPerformed(evt);
+            }
+        });
+        jPanel2.add(formatField);
+
+        clockColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
+                clockColorEditorStateChanged(evt);
+            }
+        });
+        jPanel2.add(clockColorEditor);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void continuousUpdateBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_continuousUpdateBoxActionPerformed
@@ -160,10 +201,26 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         parameters.set(CONTINUOUS_UPDATE, continuousUpdateBox.isSelected());
     }//GEN-LAST:event_continuousUpdateBoxActionPerformed
 
+    private void formatFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_formatFieldActionPerformed
+    {//GEN-HEADEREND:event_formatFieldActionPerformed
+        parameters.set(FORMAT, formatField.getText());
+    }//GEN-LAST:event_formatFieldActionPerformed
+
+    private void clockColorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_clockColorEditorStateChanged
+    {//GEN-HEADEREND:event_clockColorEditorStateChanged
+        if (!clockColorEditor.isAdjusting())
+            parameters.set(COLOR, clockColorEditor.getColor());
+    }//GEN-LAST:event_clockColorEditorStateChanged
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private org.visnow.vn.lib.gui.AnimationPanel animationPanel;
+    private org.visnow.vn.gui.widgets.ColorEditor clockColorEditor;
     private javax.swing.JCheckBox continuousUpdateBox;
+    private javax.swing.JTextField formatField;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     // End of variables declaration//GEN-END:variables
     /**
      * Sets new value of parameters

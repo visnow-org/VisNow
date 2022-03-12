@@ -95,9 +95,10 @@ public class TubeGlyphs extends VisualizationModule
     protected IndexedGeometryStripArray surf;
     protected OpenAppearance app;
     protected OpenShape3D surfaces;
-    protected Legend colormapLegend = outObj.getColormapLegend();
+    protected Legend colormapLegend = outObj.getLegend();
     protected Color bgrColor = Color.BLACK;
     protected float[] bgrF = new float[4];
+
     protected int component = 0;
 
     public TubeGlyphs()
@@ -128,7 +129,6 @@ public class TubeGlyphs extends VisualizationModule
             {
                 if (surf != null && surfaces != null) {
                     updateColors(parameters);
-                    ((ColormapLegend)colormapLegend).getParams().setColorMapLookup(dataMappingParams.getColorMap0().getARGBColorTable());
                 }
             }
         });
@@ -143,7 +143,6 @@ public class TubeGlyphs extends VisualizationModule
             }
         };
 
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         outObj.addGeometry2D(colormapLegend);
     }
 

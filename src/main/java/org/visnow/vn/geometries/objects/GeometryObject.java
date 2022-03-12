@@ -207,10 +207,10 @@ public class GeometryObject implements GeometryParent, Comparable
         this("object");
     }
 
-    public String toString()
-    {
-        return name;
-    }
+//    public String toString()
+//    {
+//        return name;
+//    }
 
     public ArrayList<PickListener> getPickListenerList()
     {

@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.ModuleCreator;
 
 import java.awt.GridBagConstraints;
@@ -179,15 +179,9 @@ public class ModuleCreatorFrame extends javax.swing.JFrame
      */
     public static void main(String args[])
     {
-
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                new ModuleCreatorFrame().setVisible(true);
-            }
+        java.awt.EventQueue.invokeLater(() -> {
+            new ModuleCreatorFrame().setVisible(true);
         });
     }
 
