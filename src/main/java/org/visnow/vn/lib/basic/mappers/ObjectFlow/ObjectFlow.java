@@ -51,6 +51,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.objects.Geometry2D;
 import org.visnow.vn.geometries.objects.GeometryObject;
@@ -155,9 +156,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
         String format = parameters.get(FORMAT);
         float t = parameters.get(TIME_FRAME);
         try {
-            if (format.matches(".*%[0-9]*s.*")) 
+            if (format.matches(".*%[0-9]*s.*"))
                 timeString = String.format(format, t, unit);
-            else 
+            else
                 timeString = String.format(format, t);
         } catch (Exception e) {
             timeString = String.format("t = %6.2f", t);
