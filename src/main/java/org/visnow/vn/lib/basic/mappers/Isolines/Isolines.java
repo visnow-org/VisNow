@@ -406,12 +406,14 @@ public class Isolines extends OutFieldVisualizationModule
                 prepareOutputGeometry();
                 irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().removeRenderEventListener(renderEventListener);
                 irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().addRenderEventListener(renderEventListener);
+                irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getLegendParams().setThrTable(parameters.get(THRESHOLDS).getPhysicalValues());
                 irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
                 irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().addRenderEventListener(renderEventListener);
-//                irregularFieldGeometry.getColormapLegend(0).setThrTable(parameters.get(THRESHOLDS).getPhysicalValues(), da.getName());
                 GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
                 irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
                 irregularFieldGeometry.getGeometryObj2DStruct().addChild(isolinesStruct);
+                irregularFieldGeometry.clearGeometries2D();
+                irregularFieldGeometry.addGeometry2D(irregularFieldGeometry.getLegend(0));
                 show();
             }
             else {

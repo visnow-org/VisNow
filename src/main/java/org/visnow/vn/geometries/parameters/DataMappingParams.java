@@ -750,7 +750,7 @@ public class DataMappingParams
         this.parentObjectSize = parentObjectSize;
     }
 
-    public ColormapLegendParams getColormapLegendParameters()
+    public ColormapLegendParams getLegendParams()
     {
         return colormapLegendParameters;
     }

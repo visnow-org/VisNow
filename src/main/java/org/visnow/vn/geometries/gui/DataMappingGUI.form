@@ -708,7 +708,7 @@
 
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
       <SubComponents>
-        <Component class="org.visnow.vn.geometries.gui.ColormapLegendGUI" name="colormapLegendGUI">
+        <Component class="org.visnow.vn.geometries.gui.LegendGUI" name="colormapLegendGUI">
           <Properties>
             <Property name="name" type="java.lang.String" value="colormapLegendGUI" noResource="true"/>
           </Properties>

@@ -85,7 +85,7 @@ public class ColorMappedComponentPanel extends javax.swing.JPanel
         this.params = params;
         map0Panel.setMap(params.getColorMap0());
         blendingAlphaMapPanel.setMap(params.getColorMap1());
-        colormapLegendGUI.setParams(params.getColormapLegendParameters());
+        colormapLegendGUI.setParams(params.getLegendParams());
     }
 
     public void setData(DataContainerSchema schema)
@@ -140,7 +140,7 @@ public class ColorMappedComponentPanel extends javax.swing.JPanel
         blendingSBColorComponentPanel = new org.visnow.vn.geometries.gui.ColorComponentPanel();
         legendSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         legendPanel = new javax.swing.JPanel();
-        colormapLegendGUI = new org.visnow.vn.geometries.gui.ColormapLegendGUI();
+        colormapLegendGUI = new org.visnow.vn.geometries.gui.LegendGUI();
 
         setName(""); // NOI18N
         setVerifyInputWhenFocusTarget(false);
@@ -480,7 +480,7 @@ public class ColorMappedComponentPanel extends javax.swing.JPanel
     private javax.swing.JLabel blendingTypeLabel;
     private javax.swing.JPanel blendingTypePanel;
     private javax.swing.ButtonGroup buttonGroup1;
-    private org.visnow.vn.geometries.gui.ColormapLegendGUI colormapLegendGUI;
+    private org.visnow.vn.geometries.gui.LegendGUI colormapLegendGUI;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JPanel legendPanel;
     private org.visnow.vn.gui.widgets.SectionHeader legendSectionHeader;

@@ -360,7 +360,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         indexedPanel.setMap(params.getColorMap0());
         blendingAlphaMapPanel.setMap(params.getColorMap1());
         categoryPanel.setParams(params.getCatColorParams());
-        colormapLegendGUI.setParams(params.getColormapLegendParameters());
+        colormapLegendGUI.setParams(params.getLegendParams());
         updateDataValuesFromParams();
     }
 
@@ -511,7 +511,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingSBColorComponentPanel = new org.visnow.vn.geometries.gui.ColorComponentPanel();
         legendSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         legendPanel = new javax.swing.JPanel();
-        colormapLegendGUI = new org.visnow.vn.geometries.gui.ColormapLegendGUI();
+        colormapLegendGUI = new org.visnow.vn.geometries.gui.LegendGUI();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         textureFileChooser.setName("textureFileChooser"); // NOI18N
@@ -1268,7 +1268,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected javax.swing.ButtonGroup buttonGroup1;
     protected org.visnow.vn.geometries.gui.CategoryMappingPanel categoryPanel;
     protected javax.swing.JRadioButton cellDataButton;
-    protected org.visnow.vn.geometries.gui.ColormapLegendGUI colormapLegendGUI;
+    protected org.visnow.vn.geometries.gui.LegendGUI colormapLegendGUI;
     protected javax.swing.ButtonGroup colormapTextureGroup;
     protected javax.swing.JPanel dataMappingPanel;
     protected javax.swing.Box.Filler filler1;

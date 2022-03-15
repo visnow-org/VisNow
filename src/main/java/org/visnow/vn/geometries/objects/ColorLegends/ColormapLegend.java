@@ -88,7 +88,7 @@ public class ColormapLegend
                                                       Range range, float low, float up,  float clow, float cup,
                                                       int x, int y, int l, int w)
     {
-        LegendParams params = mapParams.getColormapLegendParameters();
+        LegendParams params = mapParams.getLegendParams();
         int[] colorMapLookup;
         if (params != null && ((ColormapLegendParams)params).getColorMapLookup() != null)
             colorMapLookup =  ((ColormapLegendParams)params).getColorMapLookup();
@@ -127,7 +127,7 @@ public class ColormapLegend
                                                 Range range, float low, float up,
                                                 int x, int y, int l, int w)
     {
-        LegendParams params = mapParams.getColormapLegendParameters();
+        LegendParams params = mapParams.getLegendParams();
         gr.setColor(params.getColor());
         gr.setStroke(new BasicStroke(1));
         GeneralPath ticks = new GeneralPath();
@@ -151,7 +151,7 @@ public class ColormapLegend
                                                     Range range, float low, float up, float clow, float cup,
                                                     int x, int y, int l, int w)
     {
-        LegendParams params = mapParams.getColormapLegendParameters();
+        LegendParams params = mapParams.getLegendParams();
         int[] colorMapLookup;
         if (params != null && ((ColormapLegendParams)params).getColorMapLookup() != null)
             colorMapLookup = ((ColormapLegendParams)params).getColorMapLookup();
@@ -212,10 +212,10 @@ public class ColormapLegend
     }
 
     public static final void draw(Graphics2D gr, DataMappingParams mapParams,
-                                  float[] thrTable, String thrComponent,
+                                  String thrComponent,
                                   int windowWidth, int windowHeight)
     {
-        ColormapLegendParams params = mapParams.getColormapLegendParameters();
+        ColormapLegendParams params = mapParams.getLegendParams();
         int fontSize = (params.getFontSize() * windowHeight) / 1000;
         int titleFontSize = (int) (1.25 * fontSize);
         Font font = new Font("Dialog", 0, fontSize);
@@ -224,6 +224,7 @@ public class ColormapLegend
             return;
         DataArraySchema daSchema = params.getColormap().getDataComponentSchema();
 
+        float[] thrTable = params.getThrTable();
         boolean discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
                                thrComponent.equals(((ColormapLegendParams)params).getColormap().getComponentRange().getComponentName());
 
@@ -382,6 +383,12 @@ public class ColormapLegend
             break;
         }
     }
+
+    private ColormapLegend() 
+    {
+    }
+    
+    
 }
 
 

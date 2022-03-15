@@ -280,14 +280,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             pointFieldGeometry.setIgnoreUpdate(false);
         }
 
-        ui.getPresentationGUI().getDataMappingGUI().setTransparencyControlsVisible(!(outField instanceof PointField));
-        SwingInstancer.swingRunLater(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui.showPresentation();
-            }
+        SwingInstancer.swingRunLater(() -> {
+            ui.showPresentation();
         });
 
         presentationParams.setActive(true);

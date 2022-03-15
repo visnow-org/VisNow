@@ -405,8 +405,8 @@ public class IrregularFieldGeometry extends FieldGeometry
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
-        for (CellSetGeometry cellSetGeom : cellSetGeometries)
-            cellSetGeom.draw2D(vGraphics, ltw, w, h);
+//        for (CellSetGeometry cellSetGeom : cellSetGeometries)
+//            cellSetGeom.draw2D(vGraphics, ltw, w, h);
     }
 
     @Override

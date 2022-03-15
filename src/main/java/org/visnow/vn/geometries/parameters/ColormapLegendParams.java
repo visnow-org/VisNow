@@ -50,6 +50,23 @@ public class ColormapLegendParams extends LegendParams
 {
     protected ComponentColorMap colorMap = null;
     protected int[] colorMapLookup;
+    protected float[] thrTable = null;
+    /**
+     * For a discrete set of values (for isolines and multi-isosurfaces allows for discrete data legend (lines instead of rectangle)
+     * @return  Array of discrete data values (e.g. isolines thresholds)
+     */
+    public float[] getThrTable() {
+        return thrTable;
+    }
+    
+    /**
+     * For a discrete set of values (for isolines and multi-isosurfaces allows for discrete data legend (lines instead of rectangle)
+     * @param thrTable Array of discrete data values (e.g. isolines thresholds)
+     */
+    public void setThrTable(float[] thrTable)
+    {
+        this.thrTable = thrTable;
+    }
 
     public ColormapLegendParams()
     {

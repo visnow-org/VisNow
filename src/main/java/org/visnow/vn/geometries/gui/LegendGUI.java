@@ -53,7 +53,7 @@ import static org.visnow.vn.geometries.parameters.LegendParams.Position.*
  *
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class ColormapLegendGUI extends javax.swing.JPanel
+public class LegendGUI extends javax.swing.JPanel
 {
 
     protected LegendParams params = null;
@@ -64,7 +64,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     /**
      * Creates new form ColormapLegendGUI
      */
-    public ColormapLegendGUI()
+    public LegendGUI()
     {
         initComponents();
         permanentWidgets = new JComponent[] {
@@ -168,7 +168,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         add(edgePanel, gridBagConstraints);
 
-        widthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend width and distance from window edge", 0, 0, new java.awt.Font("Dialog", 0, 10))); // NOI18N
+        widthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend width and distance from window edge", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
         widthSlider.setBottomValue(0.02F);
         widthSlider.setExtent(0.001F);
         widthSlider.setMaximum(0.2F);
@@ -191,8 +191,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(widthSlider, gridBagConstraints);
 
-        lenPosSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend length and position along edge", 0, 0, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        lenPosSlider.setBottomValue(0.05F);
+        lenPosSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "legend length and position along edge", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
         lenPosSlider.setExtent(0.1F);
         lenPosSlider.setMaximum(1.0F);
         lenPosSlider.setMinimumSize(new java.awt.Dimension(60, 40));

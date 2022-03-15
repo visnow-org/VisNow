@@ -167,7 +167,6 @@
             </TitledBorder>
           </Border>
         </Property>
-        <Property name="bottomValue" type="float" value="0.05"/>
         <Property name="extent" type="float" value="0.1"/>
         <Property name="maximum" type="float" value="1.0"/>
         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">

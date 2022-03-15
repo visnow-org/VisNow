@@ -1193,6 +1193,7 @@ public class CellSetGeometry extends OpenBranchGroup
 
     public Legend getLegend()
     {
+        legend = new Legend(dataMappingParams);
         return legend;
     }
 
@@ -1252,18 +1253,18 @@ public class CellSetGeometry extends OpenBranchGroup
         }
     }
 
-    public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
-    {
-        localToWindow = ltw;
-        Font f = vGraphics.getFont();
-        Color c = vGraphics.getColor();
-        vGraphics.setColor(renderingParams.getColor());
-        localToWindow.update(this);
-        if (legend != null)
-        legend.draw2D(vGraphics, localToWindow, w, h);
-        vGraphics.setColor(c);
-        vGraphics.setFont(f);
-    }
+//    public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
+//    {
+//        localToWindow = ltw;
+//        Font f = vGraphics.getFont();
+//        Color c = vGraphics.getColor();
+//        vGraphics.setColor(renderingParams.getColor());
+//        localToWindow.update(this);
+//        if (legend != null)
+//            legend.draw2D(vGraphics, localToWindow, w, h);
+//        vGraphics.setColor(c);
+//        vGraphics.setFont(f);
+//    }
 
     public DataMappingParams getDataMappingParams()
     {

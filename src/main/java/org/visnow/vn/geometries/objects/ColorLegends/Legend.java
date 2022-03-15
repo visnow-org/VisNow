@@ -16,7 +16,6 @@ public class Legend extends Geometry2D
 {
     protected final DataMappingParams dataMappingParams;
     protected final LegendParams params;
-    protected float[] thrTable = null;
 
     /**
      * creates new legend
@@ -25,16 +24,7 @@ public class Legend extends Geometry2D
     public Legend(DataMappingParams dataMappingParams)
     {
         this.dataMappingParams = dataMappingParams;
-        params = dataMappingParams.getColormapLegendParameters();
-    }
-
-    /**
-     * For a discrete set of values (for isolines and multi-isosurfaces allows for discrete data legend (lines instead of rectangle)
-     * @param thrTable Array of discrete data values (e.g. isolines thresholds)
-     */
-    public void setThrTable(float[] thrTable)
-    {
-        this.thrTable = thrTable;
+        params = dataMappingParams.getLegendParams();
     }
 
     @Override
@@ -45,7 +35,7 @@ public class Legend extends Geometry2D
                 CategoryLegend.draw(vGraphics, w, h, dataMappingParams);
             else if (dataMappingParams.getColorMode() == DataMappingParams.COLORMAPPED &&
                      dataMappingParams.getColorMapModification() == DataMappingParams.NO_MAP_MODIFICATION)
-                ColormapLegend.draw(vGraphics, dataMappingParams, thrTable, name, w, h);
+                ColormapLegend.draw(vGraphics, dataMappingParams, name, w, h);
             // further types of legend (blended data, textures etc.) can be inserted here
         }
     }

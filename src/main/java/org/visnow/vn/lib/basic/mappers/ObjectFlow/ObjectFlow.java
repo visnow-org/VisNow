@@ -51,7 +51,6 @@ import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.objects.Geometry2D;
 import org.visnow.vn.geometries.objects.GeometryObject;
@@ -87,7 +86,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
             vGraphics.drawString(timeString, w / 2, h - 2 * fontSize);
             vGraphics.setColor(c);
         }
-
     }
 
 
@@ -100,7 +98,17 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected IrregularField inIrregularField = null;
     protected boolean fromParams = false;
     protected String timeString = "clock 0";
-    protected GeometryObject clock = new GeometryObject("clock");
+    protected Geometry2D clock = new Geometry2D() {
+        @Override
+        public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h) {
+            Color c = vGraphics.getColor();
+            vGraphics.setColor(parameters.get(COLOR));
+            int fontSize =  6 + w / 100;
+            vGraphics.setFont(new Font("Dialog", 0, fontSize));
+            vGraphics.drawString(timeString, w / 2, h - 2 * fontSize);
+            vGraphics.setColor(c);
+        }
+    };
 
     /**
      * Creates a new instance of the module main class
@@ -136,9 +144,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
             setPanel(ui);
             computeUI.setParameters(parameters);
         });
-        clock.addGeometry2D(new Clock());
+        outObj.addGeometry2D(clock);
         setOutputValue("outObj", new VNGeometryObject(outObj));
-        setOutputValue("clock", new VNGeometryObject(clock));
+//        setOutputValue("clock", new VNGeometryObject(clock));
     }
 
     @Override
@@ -223,8 +231,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
     {
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
         outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
+        outObj.addGeometry2D(clock);
         setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
-        setOutputValue("clock",  new VNGeometryObject(clock));
+//        setOutputValue("clock",  new VNGeometryObject(clock));
     }
 
     @Override
@@ -294,7 +303,7 @@ public class ObjectFlow extends OutFieldVisualizationModule
                 //create default presentation of outField
                 show(); //and send it to output
             }
-            if (outField == null) {
+            if (outField != null) {
                 outField.setCurrentTime(parameters.get(TIME_FRAME));
                 outField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
 
@@ -317,8 +326,9 @@ public class ObjectFlow extends OutFieldVisualizationModule
                     setOutputValue("outPointField", null);
                 }
                 updateTimeString();
+        outObj.addGeometry2D(clock);
                 setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
-                setOutputValue("clock",  new VNGeometryObject(clock));
+//                setOutputValue("clock",  new VNGeometryObject(clock));
             }
         } else {
             this.switchPanelToDummy();

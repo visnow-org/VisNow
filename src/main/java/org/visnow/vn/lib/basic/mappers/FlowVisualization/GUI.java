@@ -126,7 +126,7 @@ public class GUI extends javax.swing.JPanel
     {
         this.dataMappingParams = dataMappingParams;
         colormapPanel.setMap(dataMappingParams.getColorMap0());
-        colormapLegendGUI.setParams(dataMappingParams.getColormapLegendParameters());
+        colormapLegendGUI.setParams(dataMappingParams.getLegendParams());
         transparencyEditor.setParams(dataMappingParams.getTransparencyParams());
     }
 
@@ -170,7 +170,7 @@ public class GUI extends javax.swing.JPanel
         colormapPanel = new org.visnow.vn.geometries.gui.ComponentColormappingPanel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         legendSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
-        colormapLegendGUI = new org.visnow.vn.geometries.gui.ColormapLegendGUI();
+        colormapLegendGUI = new org.visnow.vn.geometries.gui.LegendGUI();
         transparencySectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         transparencyEditor = new org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor();
 
@@ -448,7 +448,7 @@ public class GUI extends javax.swing.JPanel
     private org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamGUI animatedStreamGUI;
     private javax.swing.JRadioButton animatedStreamlinesButton;
     private javax.swing.ButtonGroup buttonGroup1;
-    private org.visnow.vn.geometries.gui.ColormapLegendGUI colormapLegendGUI;
+    private org.visnow.vn.geometries.gui.LegendGUI colormapLegendGUI;
     private org.visnow.vn.geometries.gui.ComponentColormappingPanel colormapPanel;
     private javax.swing.JTabbedPane controlsPane;
     private javax.swing.JPanel dataMappingPanel;

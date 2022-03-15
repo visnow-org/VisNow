@@ -58,7 +58,7 @@ public class CategoryLegend
     public static final void draw(Graphics2D gr, int windowWidth, int windowHeight,
                                   DataMappingParams mapParams)
     {
-        LegendParams params = mapParams.getColormapLegendParameters();
+        LegendParams params = mapParams.getLegendParams();
         CategoryDescription[] descriptions = mapParams.getCatColorParams().getContent();
         String title = mapParams.getCatColorParams().getDataComponentName();
         int nCats = descriptions.length;
