@@ -41,8 +41,6 @@
 
 package org.visnow.vn.lib.gui.cropUI;
 
-import java.util.ArrayList;
-import java.util.List;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.engine.core.ParameterProxy;
@@ -67,15 +65,13 @@ public class CropUIShared
     //not null array of integers, length = 1..3, values >=2
     public static final ParameterName<int[]> META_FIELD_DIMENSION_LENGTHS = new ParameterName(NAMESPACE + "META dimension lengths");
 
-    public static List<Parameter> createDefaultParametersAsList()
+    public static Parameter[] createDefaultParameters()
     {
-        return new ArrayList<Parameter>()
+        return new Parameter[]
         {
-            {
-                add(new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{100, 100, 100}));
-                add(new Parameter<>(LOW, new int[]{0, 0, 0}));
-                add(new Parameter<>(HIGH, new int[]{99, 99, 99}));
-            }
+            new Parameter<>(META_FIELD_DIMENSION_LENGTHS, new int[]{100, 100, 100}),
+            new Parameter<>(LOW, new int[]{0, 0, 0}),
+            new Parameter<>(HIGH, new int[]{99, 99, 99})
         };
     }
 

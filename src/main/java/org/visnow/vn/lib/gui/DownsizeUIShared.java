@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.gui;
 
 import java.util.ArrayList;
@@ -77,13 +77,22 @@ public class DownsizeUIShared
         };
     }
 
+    public static Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]
+        {
+            new Parameter<>(DOWNSIZE, new int[]{3, 3, 3}),
+            new Parameter<>(META_DEFAULT_DOWNSIZE, new int[]{3, 3, 3})
+        };
+    }
+
     private static final int PREFERRED_NODE_NUMER = 1000_000;
-    
+
     public static int[] getSmartDefault(int[] fieldDimensions)
     {
         return getSmartDefault(fieldDimensions, PREFERRED_NODE_NUMER);
     }
-    
+
     public static int[] getSmartDefault(int[] fieldDimensions, int preferredNodeNumber)
     {
         long nodeNumber = 1;
