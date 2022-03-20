@@ -71,8 +71,8 @@ public class IsosurfaceGUI extends JPanel
     {
         //putting run button between logic and gui
         parameterProxy = runButton.getPlainProxy(targetParameterProxy, RUNNING_MESSAGE);
-        cropUI.setParameterProxy(parameterProxy);
-        downsizeUI.setParameterProxy(parameterProxy);
+        cropUI.setParameterProxy(parameterProxy.get(CROP_PARAMS));
+        downsizeUI.setParameterProxy(parameterProxy.get(DOWN_PARAMS));
         thresholdsUI.setComponentValuesArray(parameterProxy.get(THRESHOLDS));
         parameterProxy.get(THRESHOLDS).setUI(thresholdsUI);
     }
@@ -95,8 +95,8 @@ public class IsosurfaceGUI extends JPanel
         updateSmoothSpinner();
 
         preprocessingRegularPanel.setVisible(p.get(META_REGULAR_INPUT)); //2nd level of crop visibility is cropPresentationPanel
-        cropUI.updateGUI(p, resetFully);
-        downsizeUI.updateGUI(p);
+        cropUI.updateGUI(p.get(CROP_PARAMS), resetFully);
+        downsizeUI.updateGUI(p.get(DOWN_PARAMS));
         runButton.updateAutoState(p.get(RUNNING_MESSAGE));
         runButton.updatePendingState(setRunButtonPending);
     }

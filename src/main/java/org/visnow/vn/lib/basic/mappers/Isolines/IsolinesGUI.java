@@ -71,7 +71,7 @@ public class IsolinesGUI extends JPanel
     {
         //putting run button between logic and gui
         parameterProxy = runButton.getPlainProxy(targetParameterProxy, RUNNING_MESSAGE);
-        cropUI.setParameterProxy(parameterProxy);
+        cropUI.setParameterProxy(parameterProxy.get(CROP_PARAMS));
         thresholdsUI.setComponentValuesArray(parameterProxy.get(THRESHOLDS));
         parameterProxy.get(THRESHOLDS).setUI(thresholdsUI);
     }
@@ -86,7 +86,7 @@ public class IsolinesGUI extends JPanel
         cellSetScrollPane.setVisible(p.get(META_REGULAR_DIMS) == -1);
         cellSetList.setListData(p.get(META_CELL_SET_NAMES));
         preprocessingRegularPanel.setVisible(p.get(META_REGULAR_DIMS) == 2);
-        cropUI.updateGUI(p, resetFully);
+        cropUI.updateGUI(p.get(CROP_PARAMS), resetFully);
         runButton.updateAutoState(p.get(RUNNING_MESSAGE));
         runButton.updatePendingState(setRunButtonPending);
     }
@@ -317,8 +317,8 @@ public class IsolinesGUI extends JPanel
     private void cellSetListValueChanged(javax.swing.event.ListSelectionEvent evt)//GEN-FIRST:event_cellSetListValueChanged
     {//GEN-HEADEREND:event_cellSetListValueChanged
         if (aCS != null)
-        for (int i = 0; i < aCS.length; i++)
-            aCS[i] = cellSetList.isSelectedIndex(i);
+            for (int i = 0; i < aCS.length; i++)
+                aCS[i] = cellSetList.isSelectedIndex(i);
         parameterProxy.set(SELECTED_CELL_SETS, aCS);
     }//GEN-LAST:event_cellSetListValueChanged
 

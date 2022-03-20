@@ -47,7 +47,6 @@ import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import org.jogamp.java3d.LineAttributes;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -67,6 +66,7 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
 import static org.visnow.vn.lib.basic.mappers.Isolines.IsolinesShared.*;
+import static org.visnow.vn.lib.gui.cropUI.CropUIShared.*;
 import org.visnow.vn.lib.gui.ComponentBasedUI.array.ComponentValuesArray;
 import org.visnow.vn.lib.gui.cropUI.CropUIShared;
 import org.visnow.vn.lib.types.VNIrregularField;
@@ -145,9 +145,7 @@ public class Isolines extends OutFieldVisualizationModule
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        List<Parameter> defaultParameters = createDefaultParametersAsList();
-        defaultParameters.addAll(CropUIShared.createDefaultParametersAsList());
-        return defaultParameters.toArray(new Parameter[defaultParameters.size()]);
+        return IsolinesShared.createDefaultParameters();
     }
 
     public class Isolines2D extends GeometryObject2D implements Cloneable
@@ -453,20 +451,20 @@ public class Isolines extends OutFieldVisualizationModule
 
         if (isRegular) {
             //validate/smart crop
-            int[] previousDims = parameters.get(CropUIShared.META_FIELD_DIMENSION_LENGTHS);
+            int[] previousDims = parameters.get(CROP_PARAMS).get(META_FIELD_DIMENSION_LENGTHS);
             int[] dims = ((RegularField) inField).getDims();
             if (dims.length == 2) {
-                parameters.set(CropUIShared.META_FIELD_DIMENSION_LENGTHS, dims);
+                parameters.get(CROP_PARAMS).set(META_FIELD_DIMENSION_LENGTHS, dims);
                 if (resetFully)
-                    CropUIShared.resetLowHighRange(parameters);
+                    CropUIShared.resetLowHighRange(parameters.get(CROP_PARAMS));
                 else if (differentRegularDims) {
-                    CropUIShared.rescaleAll(parameters, previousDims);
+                    CropUIShared.rescaleAll(parameters.get(CROP_PARAMS), previousDims);
                 }
 
                 //validate/smart downsize
                 if (resetFully || differentRegularDims) {
-                    int[] low = parameters.get(CropUIShared.LOW);
-                    int[] high = parameters.get(CropUIShared.HIGH);
+                    int[] low = parameters.get(CROP_PARAMS).get(CropUIShared.LOW);
+                    int[] high = parameters.get(CROP_PARAMS).get(CropUIShared.HIGH);
                     int[] croppedDims = new int[low.length];
                     for (int i = 0; i < croppedDims.length; i++)
                         croppedDims[i] = high[i] - low[i] + 1;
@@ -530,7 +528,6 @@ public class Isolines extends OutFieldVisualizationModule
                 ((VNField) getInputFirstValue("inField")).getField() == null) {
             inField = null;
             outField = null;
-            return;
         }
     }
 

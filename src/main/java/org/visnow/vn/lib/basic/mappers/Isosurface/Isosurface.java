@@ -46,7 +46,6 @@ import org.visnow.vn.lib.utils.isosurface.IsosurfaceEngine;
 import org.visnow.vn.lib.utils.isosurface.IsosurfaceEngineParams;
 import org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface;
 import java.util.Arrays;
-import java.util.List;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -64,8 +63,10 @@ import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
 import static org.visnow.vn.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
+import static org.visnow.vn.lib.gui.DownsizeUIShared.*;
 import org.visnow.vn.lib.gui.DownsizeUIShared;
 import org.visnow.vn.lib.gui.cropUI.CropUIShared;
+import static org.visnow.vn.lib.gui.cropUI.CropUIShared.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
@@ -155,6 +156,28 @@ public class Isosurface extends OutFieldVisualizationModule
             if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
                 startAction();
         });
+
+        parameters.get(CROP_PARAMS).addParameterChangelistener((String name) -> {
+            if (!parameters.isParameterActive())
+                return;
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                runQueue++;
+                startAction();
+            } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
+        });
+
+
+        parameters.get(DOWN_PARAMS).addParameterChangelistener((String name) -> {
+            if (!parameters.isParameterActive())
+                return;
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                runQueue++;
+                startAction();
+            } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
+        });
+
         renderingParams.setDisplayMode(RenderingParams.SURFACE);
         SwingInstancer.swingRunAndWait(new Runnable()
         {
@@ -168,24 +191,15 @@ public class Isosurface extends OutFieldVisualizationModule
             }
         });
         outObj.setName("isosurface");
-        smoother.addFloatValueModificationListener(
-                new FloatValueModificationListener()
-                {
-                    @Override
-                    public void floatValueChanged(FloatValueModificationEvent e)
-                    {
-                        setProgress(e.getVal() / 10 + .9f);
-                    }
-                });
+        smoother.addFloatValueModificationListener((FloatValueModificationEvent e) -> {
+            setProgress(e.getVal() / 10 + .9f);
+        });
     }
 
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        List<Parameter> defaultParameters = createDefaultParametersAsList();
-        defaultParameters.addAll(CropUIShared.createDefaultParametersAsList());
-        defaultParameters.addAll(DownsizeUIShared.createDefaultParametersAsList());
-        return defaultParameters.toArray(new Parameter[defaultParameters.size()]);
+        return IsosurfaceShared.createDefaultParameters();
     }
 
     //TODO: remove this (may be problem on many threads)
@@ -210,12 +224,12 @@ public class Isosurface extends OutFieldVisualizationModule
         ParameterProxy p = parameterProxy;
         IrregularField tmpField = null;
         float[] thresholds = p.get(THRESHOLDS).getValues();
-        int[] up = p.get(CropUIShared.HIGH);
+        int[] up = p.get(CROP_PARAMS).get(CropUIShared.HIGH);
         for (int j = 0; j < up.length; j++) up[j]++;
 
         IsosurfaceEngineParams engineParams
-                = new IsosurfaceEngineParams(p.get(THRESHOLDS).getComponentIndex(), p.get(DownsizeUIShared.DOWNSIZE),
-                                             p.get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
+                = new IsosurfaceEngineParams(p.get(THRESHOLDS).getComponentIndex(), p.get(DOWN_PARAMS).get(DownsizeUIShared.DOWNSIZE),
+                                             p.get(CROP_PARAMS).get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
                                              p.get(COMPUTE_UNCERTAINTY), p.get(CELLSET_SEPARATION), p.get(GRID), p.get(TIME));
 
         stateStatus = 0;
@@ -283,26 +297,26 @@ public class Isosurface extends OutFieldVisualizationModule
 
         if (isRegular) {
             //validate/smart crop
-            int[] previousDims = parameters.get(CropUIShared.META_FIELD_DIMENSION_LENGTHS);
+            int[] previousDims = parameters.get(CROP_PARAMS).get(META_FIELD_DIMENSION_LENGTHS);
             int[] dims = ((RegularField) inField).getDims();
-            parameters.set(CropUIShared.META_FIELD_DIMENSION_LENGTHS, dims);
+            parameters.get(CROP_PARAMS).set(META_FIELD_DIMENSION_LENGTHS, dims);
             if (resetFully)
-                CropUIShared.resetLowHighRange(parameters);
+                CropUIShared.resetLowHighRange(parameters.get(CROP_PARAMS));
             else if (differentRegularDims) {
-                CropUIShared.rescaleAll(parameters, previousDims);
+                CropUIShared.rescaleAll(parameters.get(CROP_PARAMS), previousDims);
             }
 
             //validate/smart downsize
             if (resetFully || differentRegularDims) {
-                int[] low = parameters.get(CropUIShared.LOW);
-                int[] high = parameters.get(CropUIShared.HIGH);
+                int[] low = parameters.get(CROP_PARAMS).get(CropUIShared.LOW);
+                int[] high = parameters.get(CROP_PARAMS).get(CropUIShared.HIGH);
                 int[] croppedDims = new int[low.length];
                 for (int i = 0; i < croppedDims.length; i++)
                     croppedDims[i] = high[i] - low[i] + 1;
 
                 int[] smartDownsize = DownsizeUIShared.getSmartDefault(croppedDims);
-                parameters.set(DownsizeUIShared.META_DEFAULT_DOWNSIZE, smartDownsize,
-                               DownsizeUIShared.DOWNSIZE, smartDownsize);
+                parameters.get(DOWN_PARAMS).set(META_DEFAULT_DOWNSIZE, smartDownsize,
+                                                DOWNSIZE, smartDownsize);
             }
         }
 
