@@ -212,7 +212,6 @@ public class ColormapLegend
     }
 
     public static final void draw(Graphics2D gr, DataMappingParams mapParams,
-                                  String thrComponent,
                                   int windowWidth, int windowHeight)
     {
         ColormapLegendParams params = mapParams.getLegendParams();
@@ -223,8 +222,9 @@ public class ColormapLegend
         if (!((ColormapLegendParams)params).isEnabled())
             return;
         DataArraySchema daSchema = params.getColormap().getDataComponentSchema();
-
+        
         float[] thrTable = params.getThrTable();
+        String thrComponent = params.getThrComponent();
         boolean discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
                                thrComponent.equals(((ColormapLegendParams)params).getColormap().getComponentRange().getComponentName());
 

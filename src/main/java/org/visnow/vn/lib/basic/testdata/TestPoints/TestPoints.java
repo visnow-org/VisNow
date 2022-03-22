@@ -131,13 +131,14 @@ public class TestPoints extends OutFieldVisualizationModule
                     s += c[j] * t * t;
                 }
                 rData.setFloat(i, 40 * Math.abs(s));
+                data.setFloat(i, s);
                 vData.setFloat(3 * i, -coords.getFloat(3 * i + 1) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 1, -coords.getFloat(3 * i) + (float) random() / 5 - .1f);
                 vData.setFloat(3 * i + 2, -coords.getFloat(3 * i + 2) + (float) random() / 5 - .1f);
                 sArray.setInt(i, FastMath.max(0, 4 - (int)(30 * r)));
         }
-        outPointField.addComponent(DataArray.create(sArray, 1, "subsets").userData(
-                new String[] {"category","4:core", "3:layer 1", "2:layer 2", "1:layer 3", "0:outside"}));
+        outPointField.addComponent(DataArray.create(sArray, 1, "subsets").preferredRanges(0, 5, 0, 5).
+                userData(new String[] {"category","4:core", "3:layer 1", "2:layer 2", "1:layer 3", "0:outside"}));
         }
         ArrayList<Float> timeMoments = new ArrayList<>();
         ArrayList<LargeArray> timeCrds = new ArrayList<>();
@@ -157,7 +158,7 @@ public class TestPoints extends OutFieldVisualizationModule
         TimeData crds = new TimeData(timeMoments, timeCrds, 0);
         outPointField.setCoords(crds);
         outPointField.addComponent(DataArray.create(data, 1, "points"));
-        outPointField.addComponent(DataArray.create(rData, 1, "r"));
+        outPointField.addComponent(DataArray.create(rData, 1, "r").preferredRanges(0, 5, 0, 5));
         outPointField.addComponent(DataArray.create(vData, 3, "vectors"));
     }
 
@@ -175,7 +176,6 @@ public class TestPoints extends OutFieldVisualizationModule
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
-
         createTestPoints(p);
         prepareOutputGeometry();
         show();

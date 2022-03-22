@@ -62,6 +62,9 @@ import org.visnow.vn.lib.utils.geometry2D.GeometryObject2D;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.objects.CellSetGeometry;
+import org.visnow.vn.geometries.parameters.ColormapLegendParams;
+import org.visnow.vn.geometries.parameters.LegendParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
@@ -71,7 +74,6 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.array.ComponentValuesArray;
 import org.visnow.vn.lib.gui.cropUI.CropUIShared;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.field.MergeIrregularField;
-import static org.visnow.vn.lib.utils.field.MergeTimesteps.mergedTimeSteps;
 import org.visnow.vn.lib.utils.field.SliceRegularField;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
 import org.visnow.vn.lib.utils.isolines.RegularFieldIsolines;
@@ -97,6 +99,7 @@ public class Isolines extends OutFieldVisualizationModule
     protected Isolines2D out2D;
     protected int component = -1;
     protected int[] size;
+    protected float cTime = 0;
 
     public Isolines()
     {
@@ -105,6 +108,7 @@ public class Isolines extends OutFieldVisualizationModule
                 return;
             startAction();
         });
+        
         parameters.get(THRESHOLDS).addChangeListener((e) -> {
             if (inField == null || !parameters.isParameterActive())
                 return;
@@ -124,6 +128,14 @@ public class Isolines extends OutFieldVisualizationModule
             }
             startAction();
         });
+        
+        parameters.get(CROP_PARAMS).addParameterChangelistener((String name) -> {
+            if (!parameters.isParameterActive())
+                return;
+            if (name != null)
+                startAction();
+        });
+        
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new IsolinesGUI();
             computeUI.setParameterProxy(parameters);
@@ -402,16 +414,22 @@ public class Isolines extends OutFieldVisualizationModule
                 outField = outIrregularField;
                 outField.setName(inField.getName());
                 prepareOutputGeometry();
-                irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().removeRenderEventListener(renderEventListener);
-                irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().addRenderEventListener(renderEventListener);
-                irregularFieldGeometry.getCellSetGeometry(0).getDataMappingParams().getLegendParams().setThrTable(parameters.get(THRESHOLDS).getPhysicalValues());
-                irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
-                irregularFieldGeometry.getCellSetGeometry(0).getParams().getRenderingParams().addRenderEventListener(renderEventListener);
+                CellSetGeometry lines = irregularFieldGeometry.getCellSetGeometry(0);
+                lines.getDataMappingParams().removeRenderEventListener(renderEventListener);
+                lines.getDataMappingParams().addRenderEventListener(renderEventListener);
+                lines.getDataMappingParams().getLegendParams().setThrData(cName, parameters.get(THRESHOLDS).getPhysicalValues());
+                lines.getParams().getRenderingParams().removeRenderEventListener(renderEventListener);
+                lines.getParams().getRenderingParams().addRenderEventListener(renderEventListener);
                 GeometryObject2DStruct isolinesStruct = new GeometryObject2DStruct(out2D);
                 irregularFieldGeometry.getGeometryObj2DStruct().removeAllChildren();
                 irregularFieldGeometry.getGeometryObj2DStruct().addChild(isolinesStruct);
                 irregularFieldGeometry.clearGeometries2D();
                 irregularFieldGeometry.addGeometry2D(irregularFieldGeometry.getLegend(0));
+                LegendParams legendParams = irregularFieldGeometry.getLegend(0).getParams();
+                if (legendParams instanceof ColormapLegendParams)
+                    ((ColormapLegendParams)legendParams).setThrData(cName, thresholds);
+//                irregularFieldGeometry.getDataMappingParams().getLegendParams().setThrTable(thresholds);
+//                outObj.getDataMappingParams().getLegendParams().setThrTable(thresholds);
                 show();
             }
             else {
@@ -440,18 +458,10 @@ public class Isolines extends OutFieldVisualizationModule
         parameters.set(META_REGULAR_DIMS, inField instanceof RegularField ?
                                           ((RegularField)inField).getDimNum() : -1);
         parameters.get(THRESHOLDS).setContainerSchema(inField.getSchema());
-        float[] mergedTimeSteps =
-                mergedTimeSteps(inField, new String[] {"coords",
-                                                       "mask",
-                                                       parameters.get(THRESHOLDS).getComponentName()});
-        parameters.set(META_TIME_RANGE, new float[]{mergedTimeSteps[0],
-                                                    mergedTimeSteps[mergedTimeSteps.length -1]});
-        parameters.set(TIME, inField.getCurrentTime());
+        parameters.set(META_TIME_RANGE, new float[]{inField.getStartTime(), inField.getEndTime()});
         //validate/smart thresholds
 
-        boolean isRegular = inField instanceof RegularField;
-
-        if (isRegular) {
+        if (inField instanceof RegularField) {
             //validate/smart crop
             int[] previousDims = parameters.get(CROP_PARAMS).get(META_FIELD_DIMENSION_LENGTHS);
             int[] dims = ((RegularField) inField).getDims();
@@ -523,8 +533,11 @@ public class Isolines extends OutFieldVisualizationModule
                 }
                 notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
             }
-
-                update();
+            if (cTime != inField.getCurrentTime()) {
+                cTime = inField.getCurrentTime();
+                parameters.set(TIME, cTime);
+            }
+            update();
         }
         if (getInputFirstValue("inField") == null ||
                 ((VNField) getInputFirstValue("inField")).getField() == null) {

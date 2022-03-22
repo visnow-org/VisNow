@@ -53,7 +53,6 @@ import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.objects.Geometry2D;
-import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import static org.visnow.vn.lib.basic.mappers.ObjectFlow.ObjectFlowShared.*;
@@ -73,22 +72,6 @@ import org.visnow.vn.lib.utils.SwingInstancer;
  */
 public class ObjectFlow extends OutFieldVisualizationModule
 {
-    class Clock extends Geometry2D
-    {
-
-        @Override
-        public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
-        {
-            Color c = vGraphics.getColor();
-            vGraphics.setColor(parameters.get(COLOR));
-            int fontSize =  6 + w / 100;
-            vGraphics.setFont(new Font("Dialog", 0, fontSize));
-            vGraphics.drawString(timeString, w / 2, h - 2 * fontSize);
-            vGraphics.setColor(c);
-        }
-    }
-
-
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     protected Field inField;

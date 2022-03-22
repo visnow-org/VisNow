@@ -116,6 +116,7 @@ public class Isosurface extends OutFieldVisualizationModule
     protected SmoothTriangulation smoother = new SmoothTriangulation();
     protected IsosurfaceEngine isosurfaceEngine;
     protected int stateStatus = 0;
+    protected float cTime = 0;
 
     private int runQueue = 0;
 
@@ -179,17 +180,13 @@ public class Isosurface extends OutFieldVisualizationModule
         });
 
         renderingParams.setDisplayMode(RenderingParams.SURFACE);
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new IsosurfaceGUI();
-                computeUI.setParameterProxy(parameters);
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new IsosurfaceGUI();
+            computeUI.setParameterProxy(parameters);
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
+        
         outObj.setName("isosurface");
         smoother.addFloatValueModificationListener((FloatValueModificationEvent e) -> {
             setProgress(e.getVal() / 10 + .9f);
@@ -228,9 +225,12 @@ public class Isosurface extends OutFieldVisualizationModule
         for (int j = 0; j < up.length; j++) up[j]++;
 
         IsosurfaceEngineParams engineParams
-                = new IsosurfaceEngineParams(p.get(THRESHOLDS).getComponentIndex(), p.get(DOWN_PARAMS).get(DownsizeUIShared.DOWNSIZE),
-                                             p.get(CROP_PARAMS).get(CropUIShared.LOW), up, p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
-                                             p.get(COMPUTE_UNCERTAINTY), p.get(CELLSET_SEPARATION), p.get(GRID), p.get(TIME));
+                = new IsosurfaceEngineParams(p.get(THRESHOLDS).getComponentIndex(), 
+                                             p.get(DOWN_PARAMS).get(DownsizeUIShared.DOWNSIZE),
+                                             p.get(CROP_PARAMS).get(CropUIShared.LOW), up, 
+                                             p.get(SMOOTHING_STEP_COUNT), p.get(SMOOTHING_STEP_COUNT) > 0,
+                                             p.get(COMPUTE_UNCERTAINTY), p.get(CELLSET_SEPARATION), 
+                                             p.get(GRID), p.get(TIME));
 
         stateStatus = 0;
         for (int i = 0; i < thresholds.length; i++, stateStatus++) {
@@ -337,7 +337,6 @@ public class Isosurface extends OutFieldVisualizationModule
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             //1a. set distinction flags
             boolean isNewField = !isFromVNA() && newInField != inField;
-            Parameters p = null;
             if (isNewField) {
                 boolean isNonCompatibleField = !isFromVNA() &&
                         (inField == null ||
@@ -351,18 +350,16 @@ public class Isosurface extends OutFieldVisualizationModule
                 inField = newInField;
                 synchronized (parameters) {
                     validateParamsAndSetSmart(isNonCompatibleField || isNewIrregularField, isDifferentRegularDims);
-                    //2b. clone param (local read-only copy)
-                    p = parameters.getReadOnlyClone();
-                    notifyGUIs(p, isFromVNA() || isNewField, isFromVNA() || isNewField);
+                    notifyGUIs(parameters.getReadOnlyClone(), isFromVNA() || isNewField, isFromVNA() || isNewField);
                 }
             }
 
-            //TODO: handle & test: inField.getNComponents() < 1
-            //4. run computation and propagate
-            p = parameters.getReadOnlyClone();
-            if (p == null)
-                return;
-            if (runQueue > 0 || p.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
+            if (cTime != inField.getCurrentTime()) {
+                cTime = inField.getCurrentTime();
+                parameters.set(TIME, cTime);
+            }
+            
+            if (runQueue > 0 || parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY) {
                 runQueue = Math.max(runQueue - 1, 0); //can be run (-> decreased) in run dynamically mode on input attach or new inField data
                 if (inField instanceof RegularField) {
                     isosurfaceEngine = new RegularFieldIsosurface((RegularField) inField);
@@ -372,7 +369,7 @@ public class Isosurface extends OutFieldVisualizationModule
                     isosurfaceEngine = new IrregularFieldIsosurface((IrregularField) inField);
                     isosurfaceEngine.addFloatValueModificationListener(progressListener);
                 }
-                update(parameters, isNewField);
+                update(parameters.getReadOnlyClone(), isNewField);
             }
         }
     }

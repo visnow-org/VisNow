@@ -346,4 +346,131 @@ public class RegularFieldIsolines
         return outField;
     }
 
+    public static IrregularField create(RegularField inField, DataArray component, float time, float[] thresholds, int[] low, int[] up)
+    {
+        LargeArray data = component.getRawArray(time);
+        FloatLargeArray fData = component.getVectorLength() == 1 ?
+                                ConvertUtils.convertToFloatLargeArray(data) :
+                                LargeArrayMath.vectorNorms(data, component.getVectorLength());
+        int nThresholds = thresholds.length;
+        boolean timeDependentIsoComponent = component.isTimeDependant();
+        
+        int[] dims = inField.getDims();
+        int nThreads = Math.max(1, Math.min(dims[1] / 5, VisNow.availableProcessors()));
+        IsolinesPart[] parts = new IsolinesPart[nThreads];
+        Thread[] threads = new Thread[nThreads];
+        int height = dims[1];
+        for (int iThread = 0; iThread < threads.length; iThread++) {
+            parts[iThread] = new IsolinesPart(dims, (iThread * height) / nThreads,
+                                             ((iThread + 1) * height) / nThreads,
+                                              fData, thresholds);
+            threads[iThread] = new Thread(parts[iThread]);
+            threads[iThread].start();
+        }
+        for (Thread workThread : threads)
+            try {
+                workThread.join();
+            } catch (InterruptedException e) {
+            }
+        int nOutNodes = 0;
+        int nEdges = 0;
+        int[][] offsets = new int[nThresholds][nThreads];
+        for (int iThreshold = 0; iThreshold < nThresholds; iThreshold++)
+            for (int iThread = 0; iThread < nThreads; iThread++) {
+                IsolinesPart part = parts[iThread];
+                offsets[iThreshold][iThread] = nOutNodes;
+                nOutNodes += part.lastNodes[iThreshold];
+                nEdges += part.edges[iThreshold].size();
+            }
+        NewNode[] outNodes = new NewNode[nOutNodes];
+        int[] outEdges = new int[2 * nEdges];
+        int lNode = 0;
+        int lEdge = 0;
+        for (int iThreshold = 0; iThreshold < nThresholds; iThreshold++)
+            for (int iThread = 0; iThread < nThreads; iThread++) {
+                IsolinesPart part = parts[iThread];
+                int off = offsets[iThreshold][iThread];
+                for (int i = 0; i < part.edges[iThreshold].size(); i++) {
+                    int[] edge = part.edges[iThreshold].get(i);
+                    for (int j = 0; j < 2; j++, lEdge++)
+                        outEdges[lEdge] = edge[j] + off;
+                }
+                for (int i = 0; i < part.lastNodes[iThreshold]; i++, lNode++)
+                    outNodes[lNode] = part.newNodes[iThreshold].get(i);
+            }
+        if (nOutNodes < 2)
+            return null;
+        IrregularField outField = new IrregularField(nOutNodes);
+        int nInterpolable = inField.getNComponents();
+        if (inField.hasCoords())
+            nInterpolable += 1;
+        if (inField.hasMask())
+            nInterpolable += 1;
+        ArrayList<TimeData> interpolableData = new ArrayList<>();
+        ArrayList<DataArray> components = new ArrayList<>();
+        int[] vLens = new int[nInterpolable];
+        interpolableData.add(component.getTimeData());
+        components.add(component);
+        vLens[0] = component.getVectorLength();
+        int m = 1;
+        for (int i = 0; i < inField.getNComponents(); i++) {
+            DataArray cmp = inField.getComponent(i);
+            if (!cmp.getName().equals(component.getName())) {
+                interpolableData.add(cmp.getTimeData());
+                components.add(cmp);
+                vLens[m] = cmp.getVectorLength();
+                m += 1;
+            }
+        }
+        if (inField.hasCoords()) {
+            interpolableData.add(inField.getCoords());
+            vLens[m] = 3;
+            m += 1;
+        }
+        if (inField.hasMask()) {
+            interpolableData.add(inField.getMask());
+            vLens[m] = 1;
+        }
+
+        ArrayList<TimeData> interpolatedData =
+                LinearInterpolation.interpolateToNewNodesSet(nOutNodes, interpolableData, vLens,
+                                                             outNodes, timeDependentIsoComponent);
+
+        for (m = 0; m < inField.getNComponents(); m++) {
+            DataArray cmp = components.get(m);
+            outField.addComponent(
+                    DataArray.create(interpolatedData.get(m), vLens[m],
+                                     cmp.getName(), cmp.getUnit(), cmp.getUserData()).
+                                           preferredRanges(cmp.getPreferredMinValue(),
+                                                           cmp.getPreferredMaxValue(),
+                                                           cmp.getPreferredPhysMinValue(),
+                                                           cmp.getPreferredPhysMaxValue()));
+        }
+        if (inField.hasCoords())
+            outField.setCoords(interpolatedData.get(m));
+        else {
+            float[] crds = new float[3 * nOutNodes];
+            float[][] affine = inField.getAffine();
+            for (int i = 0, l = 0; i < nOutNodes; i++) {
+                NewNode p = outNodes[i];
+                int i0 = (int)(p.p0 % dims[0]);
+                int i1 = (int)(p.p0 / dims[0]);
+                int j0 = (int)(p.p1 % dims[0]);
+                int j1 = (int)(p.p1 / dims[0]);
+                float t0 = i0 * (1 - p.ratio) + j0 * p.ratio;
+                float t1 = i1 * (1 - p.ratio) + j1 * p.ratio;
+                for (int j = 0; j < 3; j++, l++)
+                    crds[l] = affine[3][j] + t0 * affine[0][j] + t1 * affine[1][j];
+            }
+            outField.setCoords(new FloatLargeArray(crds), 0);
+        }
+        if (inField.hasMask())
+            outField.setMask(interpolatedData.get(m));
+        CellArray segCellArray = new CellArray(CellType.SEGMENT, outEdges, null, null);
+        CellSet outLines = new CellSet();
+        outLines.addCells(segCellArray);
+        outField.addCellSet(outLines);
+        return outField;
+    }
+
 }
