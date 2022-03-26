@@ -42,6 +42,7 @@
 package org.visnow.vn.lib.basic.mappers.ObjectFlow;
 
 import java.awt.Color;
+import java.awt.Font;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 
@@ -52,6 +53,9 @@ import org.visnow.vn.engine.core.ParameterName;
  */
 public class ObjectFlowShared
 {
+    public static enum VerticalAlignment {TOP, BOTTOM};
+    public static enum HorizontalAlignment {LEFT, CENTER, RIGHT};
+    
     public static final String NUMBER_OF_FRAMES_STRING = "Number of frames";
     public static final String START_TIME_STRING = "startTime";
     public static final String END_TIME_STRING = "endTime";
@@ -60,20 +64,33 @@ public class ObjectFlowShared
     public static final String CONTINUOUS_UPDATE_STRING = "continuous update";
     public static final String FORMAT_STRING = "time mark format";
     public static final String COLOR_STRING = "time mark color";
+    public static final String FONT_STRING = "time mark font";
+    public static final String FONT_SIZE_STRING = "time mark font size";
+    public static final String BOLD_STRING = "time mark bold";
+    public static final String ITALIC_STRING = "time mark italic";
+    public static final String HORIZONTAL_STRING = "time mark horizontal alignment";
+    public static final String VERTICAL_STRING = "time mark vertical alignment";
+    
     // PARAMETERS
-    public static final ParameterName<Integer> NUMBER_OF_FRAMES = new ParameterName(NUMBER_OF_FRAMES_STRING);
-    public static final ParameterName<Float> START_TIME = new ParameterName(START_TIME_STRING);
-    public static final ParameterName<Float> END_TIME = new ParameterName(END_TIME_STRING);
-    public static final ParameterName<Float> TIME_FRAME = new ParameterName(TIME_FRAME_STRING);
-    public static final ParameterName<Boolean> ADJUSTING = new ParameterName(ADJUSTING_STRING);
-    public static final ParameterName<Boolean> CONTINUOUS_UPDATE = new ParameterName(CONTINUOUS_UPDATE_STRING);
-    public static final ParameterName<String> FORMAT = new ParameterName(FORMAT_STRING);
-    public static final ParameterName<Color> COLOR = new ParameterName(COLOR_STRING);
+    public static final ParameterName<Integer> NUMBER_OF_FRAMES =             new ParameterName(NUMBER_OF_FRAMES_STRING);
+    public static final ParameterName<Float> START_TIME =                     new ParameterName(START_TIME_STRING);
+    public static final ParameterName<Float> END_TIME =                       new ParameterName(END_TIME_STRING);
+    public static final ParameterName<Float> TIME_FRAME =                     new ParameterName(TIME_FRAME_STRING);
+    public static final ParameterName<Boolean> ADJUSTING =                    new ParameterName(ADJUSTING_STRING);
+    public static final ParameterName<Boolean> CONTINUOUS_UPDATE =            new ParameterName(CONTINUOUS_UPDATE_STRING);
+    public static final ParameterName<String> FORMAT =                        new ParameterName(FORMAT_STRING);
+    public static final ParameterName<Color> COLOR =                          new ParameterName(COLOR_STRING);
+    public static final ParameterName<String> FONT =                          new ParameterName(FONT_STRING);
+    public static final ParameterName<Integer> FONT_SIZE =                    new ParameterName(FONT_SIZE_STRING);
+    public static final ParameterName<Boolean> BOLD =                         new ParameterName(BOLD_STRING);
+    public static final ParameterName<Boolean> ITALIC =                       new ParameterName(ITALIC_STRING);
+    public static final ParameterName<HorizontalAlignment> HORIZONTAL_ALIGN = new ParameterName(HORIZONTAL_STRING);
+    public static final ParameterName<VerticalAlignment> VERTICAL_ALIGN =     new ParameterName(VERTICAL_STRING);
 
     //META PARAMETERS: (data that should be not set in GUI nor passed from GUI to logic)
     static final ParameterName<String> META_TIME_UNIT = new ParameterName("META timeUnit");
     static final ParameterName<Float> META_START_TIME = new ParameterName("META startTime"); //defined by input field
-    static final ParameterName<Float> META_END_TIME = new ParameterName("META endTime");
+    static final ParameterName<Float> META_END_TIME =   new ParameterName("META endTime");
 
     public static final Parameter[] createDefaultParameters()
     {
@@ -86,6 +103,12 @@ public class ObjectFlowShared
             new Parameter<>(ADJUSTING, false),
             new Parameter<>(FORMAT, "t = %6.2f %s"),
             new Parameter<>(COLOR, Color.LIGHT_GRAY),
+            new Parameter<>(FONT, Font.DIALOG),
+            new Parameter<>(FONT_SIZE, 18),
+            new Parameter<>(BOLD, false),
+            new Parameter<>(ITALIC, false),
+            new Parameter<>(HORIZONTAL_ALIGN, HorizontalAlignment.CENTER),
+            new Parameter<>(VERTICAL_ALIGN, VerticalAlignment.BOTTOM),
             new Parameter<>(META_START_TIME, 0.0f),
             new Parameter<>(META_END_TIME, 1.0f),
             new Parameter<>(META_TIME_UNIT, "")

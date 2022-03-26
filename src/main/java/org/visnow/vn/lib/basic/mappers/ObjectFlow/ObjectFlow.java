@@ -43,6 +43,7 @@ package org.visnow.vn.lib.basic.mappers.ObjectFlow;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -84,12 +85,19 @@ public class ObjectFlow extends OutFieldVisualizationModule
     protected Geometry2D clock = new Geometry2D() {
         @Override
         public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h) {
-            Color c = vGraphics.getColor();
             vGraphics.setColor(parameters.get(COLOR));
-            int fontSize =  6 + w / 100;
-            vGraphics.setFont(new Font("Dialog", 0, fontSize));
-            vGraphics.drawString(timeString, w / 2, h - 2 * fontSize);
-            vGraphics.setColor(c);
+            int fontSize =  (parameters.get(FONT_SIZE) * w) / 1000;
+            Font font = new Font(parameters.get(FONT), 
+                                      (parameters.get(BOLD) ? Font.BOLD : 0) |
+                                      (parameters.get(ITALIC) ? Font.ITALIC : 0), fontSize);
+            vGraphics.setFont(font);
+            FontMetrics fm = vGraphics.getFontMetrics(font);
+            int width = fm.stringWidth(timeString);
+            vGraphics.drawString(timeString, 
+                                 parameters.get(HORIZONTAL_ALIGN) == HorizontalAlignment.LEFT   ? 20 :
+                                 parameters.get(HORIZONTAL_ALIGN) == HorizontalAlignment.CENTER ? (w - width) / 2 :
+                                 w - width - 20,
+                                 parameters.get(VERTICAL_ALIGN) ==   VerticalAlignment.TOP ? 20 : h - 20 - fontSize);
         }
     };
 
@@ -129,7 +137,6 @@ public class ObjectFlow extends OutFieldVisualizationModule
         });
         outObj.addGeometry2D(clock);
         setOutputValue("outObj", new VNGeometryObject(outObj));
-//        setOutputValue("clock", new VNGeometryObject(clock));
     }
 
     @Override
@@ -309,9 +316,8 @@ public class ObjectFlow extends OutFieldVisualizationModule
                     setOutputValue("outPointField", null);
                 }
                 updateTimeString();
-        outObj.addGeometry2D(clock);
+                outObj.addGeometry2D(clock);
                 setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
-//                setOutputValue("clock",  new VNGeometryObject(clock));
             }
         } else {
             this.switchPanelToDummy();

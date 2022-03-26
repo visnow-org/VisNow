@@ -62,7 +62,7 @@ import javax.swing.plaf.basic.BasicComboBoxRenderer;
 public class FontComboBox extends JComboBox
 {
 
-    private int size = 12;
+    private int size = 15;
     private Color foreground = Color.BLACK;
     private Color background = Color.LIGHT_GRAY;
     private List<String> fontNames;

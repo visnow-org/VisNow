@@ -111,10 +111,11 @@ public class ObjectFlowGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        buttonGroup1 = new javax.swing.ButtonGroup();
+        buttonGroup2 = new javax.swing.ButtonGroup();
         animationPanel = new org.visnow.vn.lib.gui.AnimationPanel();
         jPanel1 = new javax.swing.JPanel();
         continuousUpdateBox = new javax.swing.JCheckBox();
@@ -123,10 +124,24 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         jLabel2 = new javax.swing.JLabel();
         formatField = new javax.swing.JTextField();
         clockColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
+        fontComboBox = new org.visnow.vn.gui.widgets.FontComboBox();
+        jLabel3 = new javax.swing.JLabel();
+        jPanel3 = new javax.swing.JPanel();
+        boldBox = new javax.swing.JCheckBox();
+        italicBox = new javax.swing.JCheckBox();
+        sizeSpoinner = new javax.swing.JSpinner();
+        jPanel4 = new javax.swing.JPanel();
+        leftButton = new javax.swing.JRadioButton();
+        centerButton = new javax.swing.JRadioButton();
+        rightButton = new javax.swing.JRadioButton();
+        jPanel5 = new javax.swing.JPanel();
+        topButton = new javax.swing.JRadioButton();
+        bottomButton = new javax.swing.JRadioButton();
 
         setPreferredSize(new java.awt.Dimension(220, 300));
         setLayout(new java.awt.GridBagLayout());
 
+        animationPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         animationPanel.setMaximumSize(new java.awt.Dimension(2147483647, 300));
         animationPanel.setMinimumSize(new java.awt.Dimension(170, 280));
         animationPanel.setPreferredSize(new java.awt.Dimension(220, 285));
@@ -146,12 +161,9 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         add(jPanel1, gridBagConstraints);
 
         continuousUpdateBox.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("org/visnow/vn/lib/basic/mappers/ObjectFlow/Bundle"); // NOI18N
-        continuousUpdateBox.setText(bundle.getString("ObjectFlowGUI.continuousUpdateBox.text")); // NOI18N
-        continuousUpdateBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        continuousUpdateBox.setText("continuous output update");
+        continuousUpdateBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 continuousUpdateBoxActionPerformed(evt);
             }
         });
@@ -161,37 +173,180 @@ public class ObjectFlowGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(continuousUpdateBox, gridBagConstraints);
 
-        jPanel2.setLayout(new java.awt.GridLayout(2, 2));
+        jPanel2.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel2.setLayout(new java.awt.GridBagLayout());
 
-        jLabel1.setText(bundle.getString("ObjectFlowGUI.jLabel1.text")); // NOI18N
-        jPanel2.add(jLabel1);
+        jLabel1.setFont(new java.awt.Font("sansserif", 0, 16)); // NOI18N
+        jLabel1.setText("format  "); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        jPanel2.add(jLabel1, gridBagConstraints);
 
-        jLabel2.setText(bundle.getString("ObjectFlowGUI.jLabel2.text")); // NOI18N
-        jPanel2.add(jLabel2);
+        jLabel2.setFont(new java.awt.Font("sansserif", 0, 16)); // NOI18N
+        jLabel2.setText("color"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        jPanel2.add(jLabel2, gridBagConstraints);
 
-        formatField.setText(bundle.getString("ObjectFlowGUI.formatField.text")); // NOI18N
-        formatField.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        formatField.setText("t = %6.2f %s"); // NOI18N
+        formatField.setMinimumSize(new java.awt.Dimension(80, 28));
+        formatField.setPreferredSize(new java.awt.Dimension(141, 28));
+        formatField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 formatFieldActionPerformed(evt);
             }
         });
-        jPanel2.add(formatField);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel2.add(formatField, gridBagConstraints);
 
-        clockColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        clockColorEditor.setMinimumSize(new java.awt.Dimension(50, 28));
+        clockColorEditor.setPreferredSize(new java.awt.Dimension(50, 28));
+        clockColorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 clockColorEditorStateChanged(evt);
             }
         });
-        jPanel2.add(clockColorEditor);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel2.add(clockColorEditor, gridBagConstraints);
+
+        fontComboBox.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
+        fontComboBox.setMinimumSize(new java.awt.Dimension(168, 28));
+        fontComboBox.setPreferredSize(new java.awt.Dimension(168, 28));
+        fontComboBox.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                fontComboBoxItemStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel2.add(fontComboBox, gridBagConstraints);
+
+        jLabel3.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
+        jLabel3.setText("font"); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        jPanel2.add(jLabel3, gridBagConstraints);
+
+        jPanel3.setLayout(new java.awt.GridLayout());
+
+        boldBox.setFont(new java.awt.Font("Dialog", 1, 16)); // NOI18N
+        boldBox.setText("bold"); // NOI18N
+        boldBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                boldBoxActionPerformed(evt);
+            }
+        });
+        jPanel3.add(boldBox);
+
+        italicBox.setFont(new java.awt.Font("Dialog", 2, 16)); // NOI18N
+        italicBox.setText("italic"); // NOI18N
+        italicBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                italicBoxActionPerformed(evt);
+            }
+        });
+        jPanel3.add(italicBox);
+
+        sizeSpoinner.setModel(new javax.swing.SpinnerNumberModel(18, 10, 30, 1));
+        sizeSpoinner.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                sizeSpoinnerStateChanged(evt);
+            }
+        });
+        jPanel3.add(sizeSpoinner);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        jPanel2.add(jPanel3, gridBagConstraints);
+
+        jPanel4.setLayout(new java.awt.GridLayout());
+
+        buttonGroup1.add(leftButton);
+        leftButton.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
+        leftButton.setText("left"); // NOI18N
+        leftButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                leftButtonActionPerformed(evt);
+            }
+        });
+        jPanel4.add(leftButton);
+
+        buttonGroup1.add(centerButton);
+        centerButton.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
+        centerButton.setSelected(true);
+        centerButton.setText("center"); // NOI18N
+        centerButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                centerButtonActionPerformed(evt);
+            }
+        });
+        jPanel4.add(centerButton);
+
+        buttonGroup1.add(rightButton);
+        rightButton.setText("right"); // NOI18N
+        rightButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                rightButtonActionPerformed(evt);
+            }
+        });
+        jPanel4.add(rightButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        jPanel2.add(jPanel4, gridBagConstraints);
+
+        jPanel5.setLayout(new java.awt.GridLayout());
+
+        buttonGroup2.add(topButton);
+        topButton.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
+        topButton.setText("top\n");
+        topButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                topButtonActionPerformed(evt);
+            }
+        });
+        jPanel5.add(topButton);
+
+        buttonGroup2.add(bottomButton);
+        bottomButton.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
+        bottomButton.setSelected(true);
+        bottomButton.setText("bottom");
+        bottomButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bottomButtonActionPerformed(evt);
+            }
+        });
+        jPanel5.add(bottomButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        jPanel2.add(jPanel5, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
         add(jPanel2, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -212,15 +367,79 @@ public class ObjectFlowGUI extends javax.swing.JPanel
             parameters.set(COLOR, clockColorEditor.getColor());
     }//GEN-LAST:event_clockColorEditorStateChanged
 
+    private void fontComboBoxItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_fontComboBoxItemStateChanged
+        parameters.set(FONT, (String)fontComboBox.getSelectedItem());
+    }//GEN-LAST:event_fontComboBoxItemStateChanged
+
+    private void boldBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_boldBoxActionPerformed
+        parameters.set(BOLD, boldBox.isSelected());
+    }//GEN-LAST:event_boldBoxActionPerformed
+
+    private void italicBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_italicBoxActionPerformed
+        parameters.set(ITALIC, italicBox.isSelected());
+    }//GEN-LAST:event_italicBoxActionPerformed
+
+    private void sizeSpoinnerStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_sizeSpoinnerStateChanged
+        parameters.set(FONT_SIZE, (Integer)sizeSpoinner.getValue());
+    }//GEN-LAST:event_sizeSpoinnerStateChanged
+
+    private void setHorizontalAligment()
+    {
+        parameters.set(HORIZONTAL_ALIGN, leftButton.isSelected() ? HorizontalAlignment.LEFT :
+                                         centerButton.isSelected() ? HorizontalAlignment.CENTER :
+                                         HorizontalAlignment.RIGHT);
+    }
+    
+    private void leftButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_leftButtonActionPerformed
+        setHorizontalAligment();
+    }//GEN-LAST:event_leftButtonActionPerformed
+
+    private void centerButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_centerButtonActionPerformed
+        setHorizontalAligment();
+    }//GEN-LAST:event_centerButtonActionPerformed
+
+    private void rightButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rightButtonActionPerformed
+        setHorizontalAligment();
+    }//GEN-LAST:event_rightButtonActionPerformed
+
+    private void setVerticalAligment()
+    {
+        parameters.set(VERTICAL_ALIGN, topButton.isSelected() ? VerticalAlignment.TOP :
+                                       VerticalAlignment.BOTTOM);
+    }
+    
+    private void topButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_topButtonActionPerformed
+        setVerticalAligment();
+    }//GEN-LAST:event_topButtonActionPerformed
+
+    private void bottomButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bottomButtonActionPerformed
+        setVerticalAligment();
+    }//GEN-LAST:event_bottomButtonActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private org.visnow.vn.lib.gui.AnimationPanel animationPanel;
+    private javax.swing.JCheckBox boldBox;
+    private javax.swing.JRadioButton bottomButton;
+    private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.ButtonGroup buttonGroup2;
+    private javax.swing.JRadioButton centerButton;
     private org.visnow.vn.gui.widgets.ColorEditor clockColorEditor;
     private javax.swing.JCheckBox continuousUpdateBox;
+    private org.visnow.vn.gui.widgets.FontComboBox fontComboBox;
     private javax.swing.JTextField formatField;
+    private javax.swing.JCheckBox italicBox;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JRadioButton leftButton;
+    private javax.swing.JRadioButton rightButton;
+    private javax.swing.JSpinner sizeSpoinner;
+    private javax.swing.JRadioButton topButton;
     // End of variables declaration//GEN-END:variables
     /**
      * Sets new value of parameters
