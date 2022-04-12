@@ -46,7 +46,6 @@ import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Vector;
 import javax.swing.JOptionPane;
 import org.visnow.vn.application.application.Application;
@@ -59,7 +58,7 @@ import org.visnow.vn.system.main.VisNow;
  *
  * @author gacek
  */
-public class ModuleAdder extends InputStream implements Runnable, Transferable
+public class ModuleAdder implements Runnable, Transferable
 {
 
     private int sceneX;
@@ -147,16 +146,19 @@ public class ModuleAdder extends InputStream implements Runnable, Transferable
         System.out.println("MLibrariesPanelMA: \t" + s);
     }
 
+    @Override
     public DataFlavor[] getTransferDataFlavors()
     {
         return new DataFlavor[]{MLibrariesPanel.moduleAdderFlavor};
     }
 
+    @Override
     public boolean isDataFlavorSupported(DataFlavor flavor)
     {
         return (flavor.equals(MLibrariesPanel.moduleAdderFlavor));
     }
 
+    @Override
     public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException, IOException
     {
         return this;
@@ -168,11 +170,6 @@ public class ModuleAdder extends InputStream implements Runnable, Transferable
         sceneY = location.y;
     }
 
-    @Override
-    public int read() throws IOException
-    {
-        return -1;
-    }
 
     /**
      * @param forceFlag the forceFlag to set
