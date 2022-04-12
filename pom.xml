@@ -228,6 +228,7 @@
                 <configuration>
                     <executable>java</executable>
                     <arguments>
+                         <argument>--add-exports=java.desktop/sun.awt=ALL-UNNAMED</argument>
                          <argument>-classpath</argument>
                          <argument>${project.build.directory}/${project.name}-${project.version}.jar</argument>
                          <argument>org.visnow.vn.system.main.VisNow</argument>

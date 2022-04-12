@@ -10,8 +10,11 @@
                 <goal>exec:exec</goal>
             </goals>
             <properties>
-                <exec.args>-Xmx12G -classpath %classpath org.visnow.vn.system.main.VisNow -debug</exec.args>
+                <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
                 <exec.executable>java</exec.executable>
+                <exec.vmArgs>-Xmx12G  --add-exports=java.desktop/sun.awt=ALL-UNNAMED</exec.vmArgs>
+                <exec.appArgs></exec.appArgs>
+                <exec.mainClass>org.visnow.vn.system.main.VisNow</exec.mainClass>
             </properties>
         </action>
         <action>
@@ -24,9 +27,12 @@
                 <goal>exec:exec</goal>
             </goals>
             <properties>
-                <exec.args>-Xdebug -Xrunjdwp:transport=dt_socket,server=n,address=${jpda.address} -Xmx12G -classpath %classpath org.visnow.vn.system.main.VisNow -debug</exec.args>
+                <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
                 <exec.executable>java</exec.executable>
                 <jpda.listen>true</jpda.listen>
+                <exec.vmArgs>-Xmx12G  --add-exports=java.desktop/sun.awt=ALL-UNNAMED -agentlib:jdwp=transport=dt_socket,server=n,address=${jpda.address}</exec.vmArgs>
+                <exec.appArgs></exec.appArgs>
+                <exec.mainClass>org.visnow.vn.system.main.VisNow</exec.mainClass>
             </properties>
         </action>
         <action>
@@ -39,8 +45,11 @@
                 <goal>exec:exec</goal>
             </goals>
             <properties>
-                <exec.args>-Xmx12G -classpath %classpath org.visnow.vn.system.main.VisNow -debug</exec.args>
+                <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
                 <exec.executable>java</exec.executable>
+                <exec.vmArgs>-Xmx12G  --add-exports=java.desktop/sun.awt=ALL-UNNAMED</exec.vmArgs>
+                <exec.appArgs></exec.appArgs>
+                <exec.mainClass>org.visnow.vn.system.main.VisNow</exec.mainClass>
             </properties>
         </action>
     </actions>
