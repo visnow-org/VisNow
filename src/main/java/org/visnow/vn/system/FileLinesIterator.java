@@ -115,11 +115,4 @@ public class FileLinesIterator implements Iterator<String>
         return ret;
     }
 
-    @Override
-    public void remove()
-    {
-        throw new UnsupportedOperationException("Not possible here."); /* TODO */
-
-    }
-
 }
