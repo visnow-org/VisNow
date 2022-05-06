@@ -640,7 +640,7 @@ public class VisNow {
 
     private VisNow() {
         if (VisNow.getOsType() == VisNow.OsType.OS_MAC) {
-            com.apple.eawt.Application.getApplication().setDockIconImage(
+            java.awt.Taskbar.getTaskbar().setIconImage(
                 new ImageIcon(getClass().getResource(VisNow.getIcon512Path())).getImage()
             );
         }
