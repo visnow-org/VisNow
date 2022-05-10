@@ -18,7 +18,7 @@ variables:
 
 
 # Docker image from visnow.org/visnow-deploy-docker project is used.
-image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/openjdk-8-installbuilder:latest"
+image: "$CI_REGISTRY/visnow.org/visnow-deploy-docker/liberica-openjdk-17-installbuilder:latest"
 
 
 # Cache downloaded maven dependencies and plugins between builds.
