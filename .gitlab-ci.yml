@@ -37,13 +37,13 @@ cache:
     - develop
 
 
-# Verify merge requests using JDK8
-verify:jdk8:
+# Verify merge requests using JDK17
+verify:jdk17:
   <<: *verify
   
   
 # For `develop` branch run `mvn deploy` automatically.
-deploy:jdk8:
+deploy:jdk17:
   stage: deploy
   script:
     - if [ ! -f ci_settings.xml ];
@@ -59,7 +59,7 @@ deploy:jdk8:
           - schedules
     
 # For scheduled runs deploy daily build automatically.            
-deploy-daily:jdk8:
+deploy-daily:jdk17:
     stage: deploy
     needs:
         - project: $CI_PROJECT_PATH
