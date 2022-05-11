@@ -30,6 +30,13 @@ else
     mvn versions:set -DremoveSnapshot
     mvn --batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true clean install 
     echo " "
+    echo "Renaming JARs to build version..."
+    VN_NAME=$(mvn help:evaluate -Dexpression=project.name -q -DforceStdout)
+    VN_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
+    VN_BUILD=$(cat target/build.txt)
+    mv target/$VN_NAME-$VN_VERSION.jar target/$VN_NAME-$VN_VERSION-$VN_BUILD.jar
+    mv target/$VN_NAME-$VN_VERSION-help.jar target/$VN_NAME-$VN_VERSION-$VN_BUILD-help.jar
+    echo " "
     echo "Listing target"
     ls -la target
     echo " "
