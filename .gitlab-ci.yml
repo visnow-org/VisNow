@@ -69,7 +69,7 @@ deploy-daily:jdk17:
     script:
         - mvn -version
         - pwd
-        - 'curl -f -o last_daily_build -H "JOB-TOKEN: $CI_JOB_TOKEN" https://gitlab.com/api/v4/projects/379451/jobs/artifacts/develop/raw/last_daily_build?job=deploy-daily:jdk17'
+        - 'curl -L -f -o last_daily_build -H "JOB-TOKEN: $CI_JOB_TOKEN" https://gitlab.com/api/v4/projects/379451/jobs/artifacts/develop/raw/last_daily_build?job=deploy-daily:jdk17 || true'
         - ls -la
         - chmod +x gitlab-ci-deploy.sh
         - ./gitlab-ci-deploy.sh
