@@ -229,9 +229,10 @@ public class DownsizeParams
         if (dims != null && this.dims != null) {
             if (dims.length != this.dims.length)
                 skip = false;
-            for (int i = 0; i < dims.length; i++)
-                if (dims[i] != this.dims[i])
-                    skip = false;
+            else
+                for (int i = 0; i < dims.length; i++)
+                    if (dims[i] != this.dims[i])
+                        skip = false;
         }
         if (skip)
             return;

@@ -397,6 +397,14 @@ public class ExtendedSubRangeSlider extends javax.swing.JPanel implements Serial
         slider.setTopValue(up, false);
     }
 
+    public void setLowUp(int low, int up)
+    {
+        this.low = low;
+        this.up = up;
+        slider.setTopValue(up, false);
+        slider.setBottomValue(low, false);
+    }
+    
     public void setPolicy(int policy)
     {
         slider.setPolicy(policy);

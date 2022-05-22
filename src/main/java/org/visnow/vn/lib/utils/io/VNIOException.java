@@ -116,4 +116,14 @@ public class VNIOException extends Exception
         this.ex = ex;
     }
 
+    public void debug()
+    {
+        System.out.println("text = " + text);
+        System.out.println("file = " + fname);
+        System.out.println("line = " + lineNumber);
+        System.out.println("vnf file = " + vnfName);
+        System.out.println("vnf line = " + vnfLineNumber);
+        if (ex != null)
+            ex.printStackTrace();
+    }
 }

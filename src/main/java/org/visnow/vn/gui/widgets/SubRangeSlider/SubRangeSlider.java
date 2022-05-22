@@ -315,6 +315,12 @@ public class SubRangeSlider extends JComponent implements ChangeListener, Serial
             firePropertyChange("maximum", old, m);
         }
     }
+    
+    public void setMinMax(int min, int max)
+    {
+        setMinimum(min);
+        setMaximum(max);
+    }
 
     public void setInsets(Insets i)
     {

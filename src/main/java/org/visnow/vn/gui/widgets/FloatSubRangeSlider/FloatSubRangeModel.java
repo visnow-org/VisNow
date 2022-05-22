@@ -77,7 +77,7 @@ import javax.swing.event.*;
  *
  * For an example of specifying custom bounded range models used by sliders,
  * see <ahref="http://java.sun.com/docs/books/tutorial/uiswing/overview/anatomy.html">
- * The Anatomy of a Swing-Based Program</a>
+ * The Anatomy of a Swing-Based Program
  * in <em>The Java Tutorial.</em>
  *
  * <p>
@@ -149,14 +149,14 @@ public interface FloatSubRangeModel
     void setMaximum(float newMaximum);
 
     /**
-     * Sets the model's minimum to <I>newMinimum</I> and maximum to <I>newMaximum</I>. The other
-     * three properties may be changed as well, to ensure that
-     * <pre><CODE>
+     * Sets the model's minimum to <I>newMinimum</I> and maximum to <I>newMaximum</I>.The other
+ three properties may be changed as well, to ensure that<pre><CODE>
      * minimum <= value <= value+extent <= maximum
      * </CODE></pre>
      * <p>
      * Notifies any listeners if the model changes.
      * <p>
+     * @param newMinimum the model's new minimum
      * @param newMaximum the model's new maximum
      * <p>
      * @see #getMaximum
@@ -196,7 +196,7 @@ public interface FloatSubRangeModel
     /**
      * Returns the model's current topValue. Note that the upper
      * limit on the model's value is <code>maximum</code>
-     * and the lower limit is <code>minimum</code> + extent</code> .
+     * and the lower limit is <code>minimum + extent</code> .
      *
      * @return the model's topValue
      */
@@ -253,8 +253,7 @@ public interface FloatSubRangeModel
      * <p>
      * Notifies any listeners if the model changes.
      *
-     * @param newPolicy the model's new policy
-     * <p>
+     * @return 
      * @see #getExtent
      * @see #setBottomValue
      * @see #setTopValue
@@ -286,7 +285,7 @@ public interface FloatSubRangeModel
      * <CODE>policy==RESET</CODE>: updating<CODE> minimum</CODE> or <CODE>maximum</CODE> causes setting of
      * <CODE>bottomValue</CODE> to <CODE>minimum</CODE> and <CODE>topValue</CODE> to <CODE>maximum</CODE>
      * <p>
-     * <CODE>policy==IGNORE</CODE>: updating <CODE>minimum or <CODE>maximum</CODE>modifies
+     * <CODE>policy==IGNORE</CODE>: updating <CODE>minimum</CODE> or <CODE>maximum</CODE>modifies
      * <CODE>bottomValue</CODE> or <CODE>topValue</CODE> only in the case of constraints violation
      * <p>
      * <CODE>policy==STRETCH</CODE>: if <CODE>topValue=maximum</CODE> and <CODE>maximum</CODE> is changed,
@@ -324,8 +323,8 @@ public interface FloatSubRangeModel
 
     /**
      * Set true if a series of changes of
-     * BottomValue or TopValue settings is in progress.
-     * Set false when both TopValue and BottomValue are finally set.
+     * BottomValue or TopValue settings is in progress.Set false when both TopValue and BottomValue are finally set.
+     * @param newAdjusting new value of adjusting behavior
      */
     void setAdjusting(boolean newAdjusting);
 

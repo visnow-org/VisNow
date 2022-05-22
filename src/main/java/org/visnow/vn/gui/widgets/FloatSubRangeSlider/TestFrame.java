@@ -64,42 +64,97 @@ public class TestFrame extends javax.swing.JFrame
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        floatSubRangeSlider1 = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
-        subRangeSlider1 = new org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider();
+        iSlider = new org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider();
+        xSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        xiSlider = new org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider();
+        fSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new java.awt.GridBagLayout());
 
-        floatSubRangeSlider1.setFont(new java.awt.Font("Dialog", 0, 8)); // NOI18N
-        floatSubRangeSlider1.setMinimumSize(new java.awt.Dimension(60, 26));
-        floatSubRangeSlider1.setName("floatSubRangeSlider1"); // NOI18N
-        floatSubRangeSlider1.setPaintLabels(true);
-        floatSubRangeSlider1.setPaintTicks(true);
-        floatSubRangeSlider1.setPreferredSize(new java.awt.Dimension(200, 36));
+        iSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("int slider"));
+        iSlider.setFont(new java.awt.Font("Dialog", 0, 8)); // NOI18N
+        iSlider.setMinimumSize(new java.awt.Dimension(120, 55));
+        iSlider.setName("iSlider"); // NOI18N
+        iSlider.setPaintLabels(true);
+        iSlider.setPaintTicks(true);
+        iSlider.setPreferredSize(new java.awt.Dimension(200, 60));
+        iSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                iSliderStateChanged(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        getContentPane().add(floatSubRangeSlider1, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        getContentPane().add(iSlider, gridBagConstraints);
 
-        subRangeSlider1.setFont(new java.awt.Font("Dialog", 0, 8)); // NOI18N
-        subRangeSlider1.setMinimumSize(new java.awt.Dimension(60, 20));
-        subRangeSlider1.setName("subRangeSlider1"); // NOI18N
-        subRangeSlider1.setPaintLabels(true);
-        subRangeSlider1.setPaintTicks(true);
-        subRangeSlider1.setPreferredSize(new java.awt.Dimension(200, 36));
+        xSlider.setName("xSlider"); // NOI18N
+        xSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                xSliderStateChanged(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        getContentPane().add(subRangeSlider1, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        getContentPane().add(xSlider, gridBagConstraints);
+
+        xiSlider.setName("xiSlider"); // NOI18N
+        xiSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                xiSliderStateChanged(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        getContentPane().add(xiSlider, gridBagConstraints);
+
+        fSlider.setName("fSlider"); // NOI18N
+        fSlider.setPaintLabels(true);
+        fSlider.setPaintTicks(true);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        getContentPane().add(fSlider, gridBagConstraints);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void iSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_iSliderStateChanged
+        if (iSlider.isAdjusting())
+            return;
+        xSlider.setLowUp(iSlider.getBottomValue(), iSlider.getTopValue());
+        xiSlider.setLowUp(iSlider.getBottomValue(), iSlider.getTopValue());
+    }//GEN-LAST:event_iSliderStateChanged
+
+    private void xSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_xSliderStateChanged
+        if (xSlider.isAdjusting())
+            return;
+        iSlider.setBottomValue((int)xSlider.getLow());
+        iSlider.setTopValue((int)xSlider.getUp());   
+        fSlider.setBottomValue((int)xSlider.getLow());
+        fSlider.setTopValue((int)xSlider.getUp());                              
+        xiSlider.setLowUp((int)xSlider.getLow(), (int)xSlider.getUp());
+    }//GEN-LAST:event_xSliderStateChanged
+
+    private void xiSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_xiSliderStateChanged
+        if (xiSlider.isAdjusting())
+            return;
+        iSlider.setMinMax(xiSlider.getMin(), xiSlider.getMax());
+        iSlider.setBottomValue((int)xiSlider.getLow());
+        iSlider.setTopValue((int)xiSlider.getUp()); 
+        xSlider.setLowUp(xiSlider.getLow(), xiSlider.getUp());    // TODO add your handling code here:
+    }//GEN-LAST:event_xiSliderStateChanged
 
     /**
      * @param args the command line arguments
@@ -116,8 +171,10 @@ public class TestFrame extends javax.swing.JFrame
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    protected org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider floatSubRangeSlider1;
-    protected org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider subRangeSlider1;
+    protected org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider fSlider;
+    protected org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeSlider iSlider;
+    protected org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider xSlider;
+    protected org.visnow.vn.gui.widgets.SubRangeSlider.ExtendedSubRangeSlider xiSlider;
     // End of variables declaration//GEN-END:variables
 
 }
