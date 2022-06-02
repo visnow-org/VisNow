@@ -152,9 +152,9 @@ public class CheatSheet extends javax.swing.JFrame
             "</td>" +
             "</tr>" +
             "<tr valign=>" +
-            "<td><p>MMB drag</p>" +
+            "<td><p>MMB drag / Alt+LMB drag</p>" +
             "</td>" +
-            "<td><p><br/></p>" +
+            "<td><p>&#8997;+drag</p>" +
             "</td>" +
             "<td><p>translates the scene in the z direction; the results are practically" +
             "	invisible (except from clipping and depth cueing) when the" +

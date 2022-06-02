@@ -619,7 +619,7 @@
         <dependency>
             <groupId>org.jogamp.java3d</groupId>
             <artifactId>j3dutils</artifactId>
-            <version>1.7.1.1</version>
+            <version>1.7.1.2</version>
         </dependency>             
         <dependency>
             <groupId>com.github.mreutegg</groupId>
