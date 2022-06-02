@@ -114,5 +114,8 @@ public class FileLinesIterator implements Iterator<String>
         next = null;
         return ret;
     }
-
+    
+    @Override
+    public void remove() {
+    }    
 }
