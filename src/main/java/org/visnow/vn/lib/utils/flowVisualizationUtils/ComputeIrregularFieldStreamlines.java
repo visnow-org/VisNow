@@ -176,7 +176,7 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
         da.recomputeStatistics(true);
         outField.addComponent(da);
         CellArray streamLines = new CellArray(CellType.SEGMENT, lines, edgeOrientations, null);
-        CellSet cellSet = new CellSet(inField.getName() + " " + inField.getComponent(parameters.get(COMPONENT)).getName() + " streamlines");
+        CellSet cellSet = new CellSet(inField.getName() + " " + parameters.get(COMPONENT).getComponentName() + " streamlines");
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);
         outField.addCellSet(cellSet);

@@ -82,10 +82,8 @@ public class StreamlinesGUI extends javax.swing.JPanel
 
     public void update(ParameterProxy p, boolean setRunButtonPending)
     {
-        vectorComponentSelector.setListData(p.get(META_VECTOR_COMPONENT_NAMES));
-        vectorComponentSelector.setSelectedItem(p.get(COMPONENT));
-        fireComponentNameListeners((String) vectorComponentSelector.getSelectedItem());
-
+        componentSelector.setComponentFeature(p.get(COMPONENT));
+        
         stepSlider.setValue(parameterProxy.get(STEP));
 
         String s = String.format("%d", parameterProxy.get(NUM_STEPS_FORWARD));
@@ -105,11 +103,9 @@ public class StreamlinesGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        vectorComponentSelector = new org.visnow.vn.gui.widgets.WidePopupComboBox();
         stepSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
         runButton = new org.visnow.vn.gui.widgets.RunButton();
         periodicityBox = new javax.swing.JCheckBox();
@@ -120,26 +116,11 @@ public class StreamlinesGUI extends javax.swing.JPanel
         bckStepsCombo = new javax.swing.JComboBox();
         seedPointsGUI = new org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointsGUI();
         jPanel2 = new javax.swing.JPanel();
+        componentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
 
         setMinimumSize(new java.awt.Dimension(200, 860));
         setPreferredSize(new java.awt.Dimension(220, 870));
         setLayout(new java.awt.GridBagLayout());
-
-        vectorComponentSelector.setBorder(javax.swing.BorderFactory.createTitledBorder("Vector component"));
-        vectorComponentSelector.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                vectorComponentSelectorUserChangeAction(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(vectorComponentSelector, gridBagConstraints);
 
         stepSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         stepSlider.setMax(0.1);
@@ -148,14 +129,11 @@ public class StreamlinesGUI extends javax.swing.JPanel
         stepSlider.setSubmitOnAdjusting(false);
         stepSlider.setValue(2e-3);
         stepSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Integration step"));
-        stepSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                stepSliderUserChangeAction(evt);
+        stepSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                stepSliderUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -166,13 +144,10 @@ public class StreamlinesGUI extends javax.swing.JPanel
         add(stepSlider, gridBagConstraints);
 
         runButton.setAutoCB(true);
-        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 runButtonUserChangeAction(evt);
             }
         });
@@ -184,10 +159,8 @@ public class StreamlinesGUI extends javax.swing.JPanel
         add(runButton, gridBagConstraints);
 
         periodicityBox.setText(" compute periodicity index");
-        periodicityBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        periodicityBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 periodicityBoxActionPerformed(evt);
             }
         });
@@ -205,10 +178,8 @@ public class StreamlinesGUI extends javax.swing.JPanel
 
         fwdStepsCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "0", "10", "20", "50", "100", "200", "500", "1000", "2000" }));
         fwdStepsCombo.setSelectedIndex(5);
-        fwdStepsCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
+        fwdStepsCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 fwdStepsComboItemStateChanged(evt);
             }
         });
@@ -218,10 +189,8 @@ public class StreamlinesGUI extends javax.swing.JPanel
         integrationStepsPanel.add(jLabel2);
 
         bckStepsCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "0", "10", "20", "50", "100", "200", "500", "1000", "2000" }));
-        bckStepsCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
+        bckStepsCombo.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
                 bckStepsComboItemStateChanged(evt);
             }
         });
@@ -247,6 +216,9 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 0.6;
         add(jPanel2, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(componentSelector, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void stepSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_stepSliderUserChangeAction
@@ -258,14 +230,6 @@ public class StreamlinesGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_runButtonUserChangeAction
         parameterProxy.set(RUNNING_MESSAGE, (RunButton.RunState) evt.getEventData());
     }//GEN-LAST:event_runButtonUserChangeAction
-
-    private void vectorComponentSelectorUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_vectorComponentSelectorUserChangeAction
-    {//GEN-HEADEREND:event_vectorComponentSelectorUserChangeAction
-//        stepSlider.setValue(parameterProxy.get(META_PREFERRED_STEPS)[vectorComponentSelector.getSelectedIndex()]);
-        parameterProxy.set(COMPONENT, (String) vectorComponentSelector.getSelectedItem(),
-                           STEP, stepSlider.getValue().floatValue());
-        fireComponentNameListeners((String) vectorComponentSelector.getSelectedItem());
-    }//GEN-LAST:event_vectorComponentSelectorUserChangeAction
 
     private void periodicityBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_periodicityBoxActionPerformed
         parameterProxy.set(COMPUTE_PERIODICITY, periodicityBox.isSelected());
@@ -321,6 +285,7 @@ public class StreamlinesGUI extends javax.swing.JPanel
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox bckStepsCombo;
+    private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI componentSelector;
     private javax.swing.JComboBox fwdStepsCombo;
     private javax.swing.JPanel integrationStepsPanel;
     private javax.swing.JLabel jLabel1;
@@ -330,6 +295,5 @@ public class StreamlinesGUI extends javax.swing.JPanel
     private org.visnow.vn.gui.widgets.RunButton runButton;
     private org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointsGUI seedPointsGUI;
     private org.visnow.vn.gui.widgets.ExtendedSlider stepSlider;
-    private org.visnow.vn.gui.widgets.WidePopupComboBox vectorComponentSelector;
     // End of variables declaration//GEN-END:variables
 }

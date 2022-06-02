@@ -134,8 +134,8 @@ abstract public class StreamlinesGeometryCore
 
     public void updateStreamlines()
     {
-        vects = inField.getComponent(parameters.get(COMPONENT)).getRawFloatArray();
-        vlen = inField.getComponent(parameters.get(COMPONENT)).getVectorLength();
+        vects = inField.getComponent(parameters.get(COMPONENT).getComponentName()).getRawFloatArray();
+        vlen = inField.getComponent(parameters.get(COMPONENT).getComponentName()).getVectorLength();
         nBackward = step0     = parameters.get(NUM_STEPS_BACKWARD);
         nSteps    = parameters.get(NUM_STEPS_FORWARD) + step0;
         if (step0 > 0 && parameters.get(NUM_STEPS_FORWARD) > 0)

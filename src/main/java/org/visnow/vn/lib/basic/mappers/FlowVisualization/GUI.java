@@ -45,6 +45,7 @@ import org.visnow.vn.lib.utils.flowVisualizationUtils.GlyphFlowGUI;
 import java.awt.CardLayout;
 import org.visnow.vn.engine.core.ParameterProxy;
 import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.gui.widgets.SectionHeader;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamParams;
@@ -53,7 +54,6 @@ import org.visnow.vn.lib.utils.flowVisualizationUtils.GlyphFlowParams;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointsGUI;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinePresentationParams;
-
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
@@ -66,10 +66,12 @@ public class GUI extends javax.swing.JPanel
     private Parameters parameters = null;
     private DataMappingParams dataMappingParams;
     private boolean streamlinesReady = false;
+    private TransparencyEditor transparencyEditor = new TransparencyEditor();
 
     public GUI()
     {
         initComponents();
+        transparencyEditorPanel.add(transparencyEditor);
         streamlinesGUI.addComponentNameListener(glyphFlowGUI.getVectorComponentChangeListener());
         presentationChoicePanel.setVisible(streamlinesReady);
         ((CardLayout)dynamicPresentationPanel.getLayout()).show(dynamicPresentationPanel, "streamlinePanel");
@@ -143,8 +145,7 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -171,8 +172,7 @@ public class GUI extends javax.swing.JPanel
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         legendSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         colormapLegendGUI = new org.visnow.vn.geometries.gui.ColormapLegendGUI();
-        transparencySectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
-        transparencyEditor = new org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor();
+        transparencyEditorPanel = new javax.swing.JPanel();
 
         setMinimumSize(new java.awt.Dimension(900, 930));
         setName(""); // NOI18N
@@ -186,10 +186,8 @@ public class GUI extends javax.swing.JPanel
 
         controlsPane.setMinimumSize(new java.awt.Dimension(200, 900));
         controlsPane.setPreferredSize(new java.awt.Dimension(230, 950));
-        controlsPane.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        controlsPane.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 controlsPaneStateChanged(evt);
             }
         });
@@ -228,10 +226,8 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1.add(streamlinesButton);
         streamlinesButton.setSelected(true);
         streamlinesButton.setText("static (streamlines)");
-        streamlinesButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        streamlinesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 streamlinesButtonActionPerformed(evt);
             }
         });
@@ -239,10 +235,8 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1.add(animatedStreamlinesButton);
         animatedStreamlinesButton.setText("animated streamlines");
-        animatedStreamlinesButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        animatedStreamlinesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 animatedStreamlinesButtonActionPerformed(evt);
             }
         });
@@ -250,10 +244,8 @@ public class GUI extends javax.swing.JPanel
 
         buttonGroup1.add(glyphFlowButton);
         glyphFlowButton.setText("streamlines and glyph flow");
-        glyphFlowButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        glyphFlowButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 glyphFlowButtonActionPerformed(evt);
             }
         });
@@ -316,20 +308,17 @@ public class GUI extends javax.swing.JPanel
         dataMappingPanel.add(colormapPanel, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
         gridBagConstraints.weighty = 1.0;
         dataMappingPanel.add(filler1, gridBagConstraints);
 
         legendSectionHeader.setExpanded(false);
         legendSectionHeader.setText("Legend");
-        legendSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+        legendSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 legendSectionHeaderUserChangeAction(evt);
             }
         });
@@ -346,30 +335,14 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
         dataMappingPanel.add(colormapLegendGUI, gridBagConstraints);
 
-        transparencySectionHeader.setExpanded(false);
-        transparencySectionHeader.setShowCheckBox(false);
-        transparencySectionHeader.setText("Transparency");
-        transparencySectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                transparencySectionHeaderUserChangeAction(evt);
-            }
-        });
+        transparencyEditorPanel.setMinimumSize(new java.awt.Dimension(212, 420));
+        transparencyEditorPanel.setPreferredSize(new java.awt.Dimension(212, 420));
+        transparencyEditorPanel.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        dataMappingPanel.add(transparencySectionHeader, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(8, 4, 28, 4);
-        dataMappingPanel.add(transparencyEditor, gridBagConstraints);
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        dataMappingPanel.add(transparencyEditorPanel, gridBagConstraints);
 
         controlsPane.addTab("Datamap", dataMappingPanel);
 
@@ -410,17 +383,10 @@ public class GUI extends javax.swing.JPanel
             parameters.set(SETTING_SEED_POINTS, controlsPane.getSelectedIndex() == 0);
     }//GEN-LAST:event_controlsPaneStateChanged
 
-    private void transparencySectionHeaderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_transparencySectionHeaderUserChangeAction
-    {//GEN-HEADEREND:event_transparencySectionHeaderUserChangeAction
-        if (evt.getEventType() == SectionHeader.EVENT_TOGGLE_EXPANDED)
-        panelsUpdate();
-    }//GEN-LAST:event_transparencySectionHeaderUserChangeAction
-
     private void panelsUpdate()
     {
         colormapLegendGUI.setVisible(streamlinesReady && legendSectionHeader.isExpanded());
         colormapLegendGUI.setEnabled(streamlinesReady && legendSectionHeader.isSelected());
-        transparencyEditor.setVisible(transparencySectionHeader.isExpanded() && transparencySectionHeader.isVisible());
     }
 
     private void presentationSelected()
@@ -469,7 +435,6 @@ public class GUI extends javax.swing.JPanel
     private org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinePresentationGUI streamlinePresentationGUI;
     private javax.swing.JRadioButton streamlinesButton;
     private org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinesGUI streamlinesGUI;
-    private org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor transparencyEditor;
-    private org.visnow.vn.gui.widgets.SectionHeader transparencySectionHeader;
+    private javax.swing.JPanel transparencyEditorPanel;
     // End of variables declaration//GEN-END:variables
 }

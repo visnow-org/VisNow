@@ -42,7 +42,6 @@
 package org.visnow.vn.lib.basic.mappers.TextGlyphs;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.vn.engine.core.ParameterEgg;
 import org.visnow.vn.engine.core.ParameterType;
 import org.visnow.vn.engine.core.Parameters;
@@ -63,7 +62,7 @@ public class Params extends Parameters
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
     protected int change = 0;
-    protected ComponentSubrange validComponentRange = new ComponentSubrange(true, false, false, true, true, true);
+    protected ComponentSubrange validComponentRange = new ComponentSubrange(sch -> sch.isNumeric(), true, true, true);
     protected FontParams fontParams = new FontParams();
     protected DownsizeParams downsizeParams = new DownsizeParams(1, 2000, 50, false);
     protected static ParameterEgg[] eggs = new ParameterEgg[]{

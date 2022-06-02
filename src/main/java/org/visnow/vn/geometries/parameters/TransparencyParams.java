@@ -72,7 +72,7 @@ public class TransparencyParams implements Cloneable
     private static final int HISTO_LENGTH = 256;
     private static final float HISTO_DELTA = 1.f / HISTO_LENGTH;
     
-    private final ComponentSubrange componentRange = new ComponentSubrange();
+    private final ComponentSubrange componentRange = new ComponentSubrange(sch -> sch.isNumeric(), false);
 
     private int mapType = RAMP;
     private float exponent = 1;

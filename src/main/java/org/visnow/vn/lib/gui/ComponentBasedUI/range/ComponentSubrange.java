@@ -41,6 +41,8 @@
 
 package org.visnow.vn.lib.gui.ComponentBasedUI.range;
 
+import java.util.function.Predicate;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.gui.events.FloatPairModificationEvent;
 import org.visnow.vn.gui.events.FloatPairModificationListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -86,44 +88,79 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
        super();
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
+    
+    
+    public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
+                             boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(schemaAcceptor, pseudoComponentsAllowed, preferedItemNames, addNull, prefereNull,
+              continuousUpdate, preferredExtentChangeBehavior);
+    }
 
+    public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+    }
+    
+
+    public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+    }
+    
+    public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor, 
+                             boolean continuousUpdate)
+    {
+        this(schemaAcceptor, false, false, continuousUpdate);
+    }
+
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
         super(pseudoComponentsAllowed, preferedItemNames,
               numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull,
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
+    @Deprecated
     public ComponentSubrange(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(false, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate);
     }
-
+  
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
@@ -132,9 +169,17 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     @Override
     public ComponentSubrange clone()
     {
-        ComponentSubrange cloned = new ComponentSubrange(numericsOnly, scalarsOnly, vectorsOnly,
-                                                         addNull, prefereNull, continuousUpdate);
+        ComponentSubrange cloned = new ComponentSubrange();
+        cloned.preferedItemNames = preferedItemNames;
+        cloned.pseudoComponentsAllowed = pseudoComponentsAllowed;
+        cloned.numericsOnly = numericsOnly;
+        cloned.scalarsOnly = scalarsOnly;
+        cloned.vectorsOnly = vectorsOnly;
+        cloned.addNull = addNull;
+        cloned.prefereNull = prefereNull;
+        cloned.continuousUpdate = continuousUpdate;
         cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
+        cloned.schemaAcceptor = schemaAcceptor;
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);
         cloned.physLow = physLow;

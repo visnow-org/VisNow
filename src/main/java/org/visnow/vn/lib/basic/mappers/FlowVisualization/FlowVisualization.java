@@ -43,7 +43,6 @@ package org.visnow.vn.lib.basic.mappers.FlowVisualization;
 
 import java.util.Arrays;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LogicLargeArray;
@@ -51,6 +50,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jscic.utils.MatrixMath;
 
 import org.visnow.vn.engine.core.InputEgg;
@@ -58,20 +58,17 @@ import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.ProgressAgent;
 
 import org.visnow.vn.geometries.objects.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificationEvent;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificationListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 
 import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamCore;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamParams;
@@ -142,57 +139,29 @@ public class FlowVisualization extends OutFieldVisualizationModule
 
     public FlowVisualization()
     {
-        FrameModificationListener frameModificationListener = new FrameModificationListener()
-        {
-            @Override
-            public void frameChanged(FrameModificationEvent e)
-            {
-                if (inField == null)
-                    return;
-                currentTime = e.getTimeFrame();
-                update();
-                if (outField != null) {
-                    outField.setCurrentTime(currentTime);
-                    show();
-                }
-            }
-        };
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (ANIMATION_TYPE.getName().equals(name))
-                    updateVisualization();
-                else if (SETTING_SEED_POINTS.getName().equals(name))
-                    updateGlyphsVisibility();
-                else if (!fromInput && !updating)
-                    startAction();
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            if (ANIMATION_TYPE.getName().equals(name))
+                updateVisualization();
+            else if (SETTING_SEED_POINTS.getName().equals(name))
+                updateGlyphsVisibility();
+            else if (!fromInput && !updating)
+                startAction();
+        });
+        
+        parameters.get(COMPONENT).addChangeListener(e -> startAction());
+
+        seedPoints.addChangeListener(e -> {
+            if (!fromInput && !updating)
+                startAction();
         });
 
-        seedPoints.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                if (!fromInput && !updating)
-                    startAction();
-            }
-        });
-
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                gui = new GUI();
-                gui.setParameterProxy(parameters);
-                gui.setSeedPointParams(seedPointParams);
-                gui.setPresentationParams(streamlinePresentationParams, animatedStreamParams, glyphFlowParams);
-                gui.setDataMappingParams(dataMappingParams);
-                setPanel(gui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            gui = new GUI();
+            gui.setParameterProxy(parameters);
+            gui.setSeedPointParams(seedPointParams);
+            gui.setPresentationParams(streamlinePresentationParams, animatedStreamParams, glyphFlowParams);
+            gui.setDataMappingParams(dataMappingParams);
+            setPanel(gui);
         });
         ColormapLegendParameters legendParams = dataMappingParams.getColormapLegendParameters();
         colormapLegend.setParams(legendParams);
@@ -224,13 +193,12 @@ public class FlowVisualization extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
        return  new Parameter[]{
-            new Parameter<>(COMPONENT, "--------"),
+            new Parameter<>(COMPONENT, new ComponentFeature(sch -> true, false, false, false)),
             new Parameter<>(STEP, 0.002f),
             new Parameter<>(NUM_STEPS_FORWARD, 200),
             new Parameter<>(NUM_STEPS_BACKWARD, 0),
             new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY),
             new Parameter<>(META_IS_START_POINT_FIELD_REGULAR, true),
-            new Parameter<>(META_VECTOR_COMPONENT_NAMES, new String[]{"--------"}),
             new Parameter<>(META_PREFERRED_STEPS, new float[]{1}),
             new Parameter<>(COMPUTE_PERIODICITY, false),
             new Parameter<>(SETTING_SEED_POINTS, true),
@@ -245,17 +213,21 @@ public class FlowVisualization extends OutFieldVisualizationModule
         if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) parameters.set(RUNNING_MESSAGE, NO_RUN);
 
         parameters.set(META_IS_START_POINT_FIELD_REGULAR, auxField instanceof RegularField);
-        String[] vectorComponentNames = inField.getVectorComponentNames();
-        parameters.set(META_VECTOR_COMPONENT_NAMES, vectorComponentNames);
-
-        if (resetAll) {
-            parameters.set(COMPONENT, vectorComponentNames[0]);
-            //calculate preferred steps
+        if (resetAll && inField != null) {
+            /*
+            This is a working example of dynamical update of component selection criteria 
+            set in vector component selector: component veclen must be compatible with the field true 
+            geometric dimension
+            */
+            parameters.get(COMPONENT).setSchemaAcceptor(sch -> sch.isNumeric() &&
+                                                        sch.getType() != DataArrayType.FIELD_DATA_COMPLEX &&
+                                                        sch.getVectorLength() == inField.getTrueNSpace());
             parameters.set(NUM_STEPS_FORWARD, 200);
             parameters.set(NUM_STEPS_BACKWARD, 0);
             parameters.set(COMPUTE_PERIODICITY, false);
             parameters.set(ANIMATION_TYPE, 0);
         }
+        parameters.get(COMPONENT).setContainerSchema(inField.getSchema());
         parameters.setParameterActive(true);
     }
 
@@ -287,7 +259,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             case GLYPH_ANIMATION:
                 outObj.clearAllGeometry();
                 gui.getGlyphFlowGUI().setInData(outIrregularField, startPointsDims);
-                gui.getGlyphFlowGUI().setSelectedVectorComponentName(parameters.get(COMPONENT));
+                gui.getGlyphFlowGUI().setSelectedVectorComponentName(parameters.get(COMPONENT).getComponentName());
                 glyphFlowCore = new GlyphFlowCore(outIrregularField,
                                                   glyphFlowParams,
                                                   dataMappingParams);
@@ -301,8 +273,8 @@ public class FlowVisualization extends OutFieldVisualizationModule
     public synchronized void pullVectors()
     {
         int[] dims = inRegularField.getDims();
-        FloatLargeArray vects = inField.getComponent(parameters.get(COMPONENT)).getRawFloatArray();
-        int vlen = inField.getComponent(parameters.get(COMPONENT)).getVectorLength();
+        FloatLargeArray vects = inField.getComponent(parameters.get(COMPONENT).getComponentName()).getRawFloatArray();
+        int vlen = inField.getComponent(parameters.get(COMPONENT).getComponentName()).getVectorLength();
         FloatLargeArray fldCoords = inRegularField.getCoords(0);
         if (fldCoords == null) {
             pullVects = new FloatLargeArray(vects.length());
@@ -387,7 +359,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 inIrregularField = (IrregularField) inField;
             }
         }
-        DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT));
+        DataArray currentVectors = inField.getComponent(parameters.get(COMPONENT).getComponentName());
         if (currentVectors != vectors || inField.getCurrentTime() != lastTime) {
             if (inField instanceof RegularField) {
                 vectors = currentVectors;
@@ -430,7 +402,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             if (parameters.get(COMPUTE_PERIODICITY))
                 outIrregularField.addComponent(streamlines.computeApproximatePeriodicity());
             dataMappingParams.setNodeData(outIrregularField);
-            dataMappingParams.getColorMap0().getComponentRange().setComponentSchema(parameters.get(COMPONENT));
+            dataMappingParams.getColorMap0().getComponentRange().setComponentSchema(parameters.get(COMPONENT).getComponentName());
             streamlines.setDataMappingParams(dataMappingParams);
             streamlines.createStreamlinesGeometry();
             progressAgent.setProgress(.9);

@@ -200,7 +200,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
             }
         nTrajects = nSrc;
         outField = InterpolationToRegularFieldStreamline.
-                createOutputStreamlines(inField, parameters.get(COMPONENT),
+                createOutputStreamlines(inField, parameters.get(COMPONENT).getComponentName(),
                                         nSrc, nSteps, rawCoords);
     }
 

@@ -174,22 +174,28 @@ public class SeedPoints
             if (params.getSelectionType() != POINT) {
                 if (downsizeParams.isRandom() || unsampledSeedField instanceof IrregularField) {
                     long[] ind = DownsizeSelect.select(unsampledSeedField, params.getDownsizeParams(),
-                                                      (int)downsizeParams.getPreferredSize(),
-                                                       new NodeSelector(), null, null);
+                            (int)downsizeParams.getPreferredSize(),
+                            new NodeSelector(), null, null);
                     FloatLargeArray inCrds = unsampledSeedField.hasCoords() ?
-                                             unsampledSeedField.getCurrentCoords() :
-                                             ((RegularField)unsampledSeedField).getCoordsFromAffine();
+                            unsampledSeedField.getCurrentCoords() :
+                            ((RegularField)unsampledSeedField).getCoordsFromAffine();
                     seedField = new PointField(ind.length);
                     FloatLargeArray crds = new FloatLargeArray(3 * ind.length);
-                    for (int i = 0; i < ind.length; i++)
-                        LargeArrayUtils.arraycopy(inCrds, 3 * ind[i], crds, 3 * i, 3);
+                    for (int i = 0; i < ind.length; i++) {
+                        try {
+                            LargeArrayUtils.arraycopy(inCrds, 3 * ind[i], crds, 3 * i, 3);
+                        } catch (Exception ex) {
+                        }
+                    }
+                    
+                    
                     seedField.setCoords(crds, 0);
                     seedField.addComponent(DataArray.create(ind, 1, "ind"));
                 }
                 else
                     seedField = FieldSample.regularSample((RegularField)unsampledSeedField,
-                                                          downsizeParams.getDown(),
-                                                          downsizeParams.isCentered(), true);
+                            downsizeParams.getDown(),
+                            downsizeParams.isCentered(), true);
             }
             fireStateChanged();
         });
