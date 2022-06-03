@@ -186,6 +186,16 @@ public class ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
     
+    /**
+     * Standard constructor with all behavior definable
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param pseudoComponentsAllowed  true if indices and coordinates are allowed (see e.g. texture coordinates
+     * @param preferedItemNames        some general component names can be preferred as initial selection
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
     public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor,
                             boolean pseudoComponentsAllowed, String[] preferedItemNames,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -200,6 +210,14 @@ public class ComponentFeature implements Cloneable
         this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
     }
 
+    /**
+     * Simplified constructor without preferred component names selection and without pseudocomponents
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
     public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
@@ -207,28 +225,50 @@ public class ComponentFeature implements Cloneable
         this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
     
-
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
     public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
     
+     /**
+     * Simplified constructor with proper components, no null component allowed, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
     public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor, 
                             boolean continuousUpdate)
     {
         this(schemaAcceptor, false, false, false);
     }
 
-    public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor)
+      /**
+     * Simplest constructor setting lambda only; sliders in subclasses will remain silent when dragged
+     * @param schemaAcceptor  lambda schema -> schema acceptable containing all component selection details
+     */
+   public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor)
     {
         this(schemaAcceptor, false);
     }
-
+    
+   /**
+    * dynamically set component schema selection criteria
+    * can be used e.g. for
+    * schema -> schema.getVectorLength() == field.getTrueNSpace()
+    * @param schemaAcceptor new lambda schema -> boolean accepted
+    */
     public void setSchemaAcceptor(Predicate<DataArraySchema> schemaAcceptor) {
         this.schemaAcceptor = schemaAcceptor;
     }
 
+    @Override
     public ComponentFeature clone()
     {
         ComponentFeature cloned = new ComponentFeature();

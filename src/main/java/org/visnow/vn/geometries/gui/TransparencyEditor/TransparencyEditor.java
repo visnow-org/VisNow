@@ -485,9 +485,6 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
                 (daSchema.getPreferredPhysMaxValue() - daSchema.getPreferredPhysMinValue()) + daSchema.getPreferredMinValue());
         float dup = (float) ((cmpMax - daSchema.getPreferredPhysMinValue()) * (daSchema.getPreferredMaxValue() - daSchema.getPreferredMinValue()) /
                 (daSchema.getPreferredPhysMaxValue() - daSchema.getPreferredPhysMinValue()) + daSchema.getPreferredMinValue());
-System.out.println(daSchema.getName() + " in");
-for (String componentName : container.getComponentNames()) 
-    System.out.println(componentName);
         DataArray da = container.getComponent(daSchema.getName());
         histo = da.getCurrentHistogram(dlow, dup, HISTO_LENGTH, false, null);  
         histogramGraphPanel.setBgHist(histo);
