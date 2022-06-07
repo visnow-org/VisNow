@@ -78,20 +78,18 @@ public class TransparencyDisplayPanel extends javax.swing.JPanel
             repaint();
         }
     };
-    private ColorMapChangeListener colorMapChangeListener = new ColorMapChangeListener()
+    private final ColorMapChangeListener colorMapChangeListener = new ColorMapChangeListener()
     {
+        @Override
         public void ColorMapChanged(ColorMapEvent e)
         {
             cMap = e.getCMap();
             repaint();
         }
     };
-    private ChangeListener immediateRepaintListener = new ChangeListener()
-    {
-        public void stateChanged(ChangeEvent e)
-        {
-            repaint();
-        }
+    
+    private final ChangeListener immediateRepaintListener = (ChangeEvent e) -> {
+        repaint();
     };
 
     /**
@@ -144,7 +142,6 @@ public class TransparencyDisplayPanel extends javax.swing.JPanel
         int[] pix = null;
         int red, green, blue;
         float d;
-        Image img = null;
 
         w = this.getWidth() - 10;
         h = 16;
@@ -180,7 +177,7 @@ public class TransparencyDisplayPanel extends javax.swing.JPanel
                     t = 0;
                 if (t > 1)
                     t = 1;
-                t = (float) (sqrt((double) t));
+                t = (float) (sqrt(t));
                 if (renderCheckerboard) {
                     red = (int) (cColor[0] * t + j * (1 - t));
                     green = (int) (cColor[1] * t + j * (1 - t));
@@ -193,8 +190,7 @@ public class TransparencyDisplayPanel extends javax.swing.JPanel
                 pix[index++] = (255 << 24) | (red << 16) | (green << 8) | blue;
             }
         }
-        img = createImage(new MemoryImageSource(w, h, pix, 0, w));
-        return img;
+        return createImage(new MemoryImageSource(w, h, pix, 0, w));
     }
 
     @Override

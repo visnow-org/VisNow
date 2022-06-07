@@ -63,7 +63,6 @@ import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.ColorMapChangeListener;
 import org.visnow.vn.geometries.parameters.TransparencyParams;
-import org.apache.log4j.Logger;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.gui.icons.IconsContainer;
@@ -78,7 +77,6 @@ import org.visnow.vn.lib.utils.SwingInstancer;
 //remap histogramu
 public class TransparencyEditor extends javax.swing.JPanel implements Serializable
 {
-    private static final Logger LOGGER = Logger.getLogger(TransparencyEditor.class);
 
     class IconString
     {
@@ -109,14 +107,15 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         }
     }
 
-    protected IconString[] mapTypeIcons = {
+    final IconString[] mapTypeIcons = {
         new IconString(new ImageIcon(IconsContainer.getRamp()), "v"),
         new IconString(new ImageIcon(IconsContainer.getReverseRamp()), "-v"),
         new IconString(new ImageIcon(IconsContainer.getValley()), "|v|"),
         new IconString(new ImageIcon(IconsContainer.getPeak()), "-|v|"),
         new IconString(new ImageIcon(IconsContainer.getComb1()), "cos v"),
         new IconString(new ImageIcon(IconsContainer.getComb2()), "sin v"),
-        new IconString(new ImageIcon(IconsContainer.getNot0()), "v!=0")};
+        new IconString(new ImageIcon(IconsContainer.getNot0()), "v!=0")
+    };
 
     class ComplexCellRenderer implements ListCellRenderer
     {
@@ -127,16 +126,14 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
                                                       boolean isSelected, boolean cellHasFocus)
         {
             Icon theIcon = null;
-            String theText = null;
-
+            String theText = "";
             JLabel renderer = (JLabel) defaultRenderer.getListCellRendererComponent(list, value, index,
                                                                                     isSelected, cellHasFocus);
 
             if (value instanceof IconString) {
                 theIcon = ((IconString) value).getIcon();
                 theText = ((IconString) value).getString();
-            } else
-                theText = "";
+            } 
             if (theIcon != null)
                 renderer.setIcon(theIcon);
             renderer.setText(theText);
@@ -183,14 +180,9 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         }
         histogramGraphPanel.setTransp(transp);
         transparencyDisplayPanel.setTransp(transp);
-        histogramGraphPanel.setChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                params.setTransparencyManuallyEdited(true);
-                params.setPrototypeMap(transp);
-            }
+        histogramGraphPanel.setChangeListener((ChangeEvent e) -> {
+            params.setTransparencyManuallyEdited(true);
+            params.setPrototypeMap(transp);
         });
         histogramGraphPanel.setImmediateChangeListener(transparencyDisplayPanel.getImmediateRepaintListener());
         nPeriodsSpinner.setVisible(mapType == 4 || mapType == 5);
@@ -211,19 +203,24 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         scaleSlider = new javax.swing.JSlider();
         transparencyDisplayPanel = new org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyDisplayPanel();
         histogramGraphPanel = new org.visnow.vn.geometries.gui.TransparencyEditor.HistogramGraphPanel();
-        bgrRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
+        bgrSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         jPanel2 = new javax.swing.JPanel();
         expSlider = new javax.swing.JSlider();
         predefinedTransparenciesCombo = new javax.swing.JComboBox();
         nPeriodsSpinner = new javax.swing.JSpinner();
 
+        setPreferredSize(new java.awt.Dimension(240, 420));
         setLayout(new java.awt.GridBagLayout());
+
+        componentSubrangeUI.setMinimumSize(new java.awt.Dimension(180, 129));
+        componentSubrangeUI.setPreferredSize(new java.awt.Dimension(200, 129));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
         add(componentSubrangeUI, gridBagConstraints);
 
+        lookupTableEditorPanel.setPreferredSize(new java.awt.Dimension(307, 270));
         lookupTableEditorPanel.setLayout(new java.awt.GridBagLayout());
 
         jPanel1.setLayout(new java.awt.GridBagLayout());
@@ -237,7 +234,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         jPanel1.add(scaleSlider, gridBagConstraints);
 
@@ -251,7 +248,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         transparencyDisplayPanel.setLayout(transparencyDisplayPanelLayout);
         transparencyDisplayPanelLayout.setHorizontalGroup(
             transparencyDisplayPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-            .add(0, 230, Short.MAX_VALUE)
+            .add(0, 267, Short.MAX_VALUE)
         );
         transparencyDisplayPanelLayout.setVerticalGroup(
             transparencyDisplayPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
@@ -260,42 +257,46 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 14);
+        gridBagConstraints.insets = new java.awt.Insets(0, 13, 0, 14);
         jPanel1.add(transparencyDisplayPanel, gridBagConstraints);
+
+        histogramGraphPanel.setPreferredSize(new java.awt.Dimension(180, 150));
 
         org.jdesktop.layout.GroupLayout histogramGraphPanelLayout = new org.jdesktop.layout.GroupLayout(histogramGraphPanel);
         histogramGraphPanel.setLayout(histogramGraphPanelLayout);
         histogramGraphPanelLayout.setHorizontalGroup(
             histogramGraphPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-            .add(0, 228, Short.MAX_VALUE)
+            .add(0, 267, Short.MAX_VALUE)
         );
         histogramGraphPanelLayout.setVerticalGroup(
             histogramGraphPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-            .add(0, 130, Short.MAX_VALUE)
+            .add(0, 102, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 16);
+        gridBagConstraints.insets = new java.awt.Insets(0, 13, 0, 14);
         jPanel1.add(histogramGraphPanel, gridBagConstraints);
 
-        bgrRangeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+        bgrSlider.setPaintLabels(true);
+        bgrSlider.setPaintTicks(true);
+        bgrSlider.setPreferredSize(new java.awt.Dimension(180, 55));
+        bgrSlider.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                bgrRangeSliderStateChanged(evt);
+                bgrSliderStateChanged(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        jPanel1.add(bgrRangeSlider, gridBagConstraints);
+        jPanel1.add(bgrSlider, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -306,13 +307,15 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         lookupTableEditorPanel.add(jPanel1, gridBagConstraints);
 
         jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Predefined maps"));
+        jPanel2.setPreferredSize(new java.awt.Dimension(200, 69));
         jPanel2.setRequestFocusEnabled(false);
         jPanel2.setLayout(new java.awt.GridBagLayout());
 
-        expSlider.setMaximum(10);
+        expSlider.setMaximum(20);
         expSlider.setMinimum(1);
-        expSlider.setValue(1);
-        expSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("exponent"));
+        expSlider.setPaintTrack(false);
+        expSlider.setValue(2);
+        expSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "exponent", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 12))); // NOI18N
         expSlider.setMinimumSize(new java.awt.Dimension(40, 40));
         expSlider.setPreferredSize(new java.awt.Dimension(100, 40));
         expSlider.addChangeListener(new javax.swing.event.ChangeListener() {
@@ -321,8 +324,9 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         jPanel2.add(expSlider, gridBagConstraints);
@@ -340,10 +344,11 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         jPanel2.add(predefinedTransparenciesCombo, gridBagConstraints);
 
         nPeriodsSpinner.setModel(new javax.swing.SpinnerNumberModel(3, 1, 9, 1));
-        nPeriodsSpinner.setBorder(javax.swing.BorderFactory.createTitledBorder("periods"));
+        nPeriodsSpinner.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "periods", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 12))); // NOI18N
         nPeriodsSpinner.setMinimumSize(new java.awt.Dimension(28, 35));
         nPeriodsSpinner.setPreferredSize(new java.awt.Dimension(45, 40));
         nPeriodsSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
@@ -352,8 +357,11 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         jPanel2.add(nPeriodsSpinner, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -383,21 +391,24 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
 
     private void nPeriodsSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_nPeriodsSpinnerStateChanged
     {//GEN-HEADEREND:event_nPeriodsSpinnerStateChanged
-        if (active)
+        if (active) {
             params.setNPeriods((Integer) nPeriodsSpinner.getValue());
+            transparencyDisplayPanel.setTransp(params.getPrototypeMap());
+        }
     }//GEN-LAST:event_nPeriodsSpinnerStateChanged
 
     private void expSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_expSliderStateChanged
     {//GEN-HEADEREND:event_expSliderStateChanged
-        if (!active || expSlider.getValueIsAdjusting())
-            return;
-        params.setExponent((float) (1 + expSlider.getValue() / 3));
+        if (active || !expSlider.getValueIsAdjusting()) {
+            params.setExponent(expSlider.getValue() / 2f);
+            transparencyDisplayPanel.setTransp(params.getPrototypeMap());
+        }
     }//GEN-LAST:event_expSliderStateChanged
 
 
     private void transparencyDisplayPanelMouseClicked(java.awt.event.MouseEvent evt)//GEN-FIRST:event_transparencyDisplayPanelMouseClicked
     {//GEN-HEADEREND:event_transparencyDisplayPanelMouseClicked
-        if (evt.getClickCount() == 2 || (evt.getModifiers() & MouseEvent.BUTTON3) != 0) {
+        if (evt.getClickCount() == 2 || (evt.getModifiersEx() & MouseEvent.BUTTON3) != 0) {
             mapType = predefinedTransparenciesCombo.getSelectedIndex();
             nPeriodsSpinner.setVisible(mapType == 4 || mapType == 5);
             expSlider.setVisible(mapType < mapTypeIcons.length - 1);
@@ -413,20 +424,20 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
             return;
         mapType = predefinedTransparenciesCombo.getSelectedIndex();
         nPeriodsSpinner.setVisible(mapType == 4 || mapType == 5);
-        expSlider.setVisible(mapType < 4);
+        expSlider.setVisible(mapType < 6);
         params.setMapType(mapType);
     }//GEN-LAST:event_predefinedTransparenciesComboActionPerformed
 
-    private void bgrRangeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_bgrRangeSliderStateChanged
-    {//GEN-HEADEREND:event_bgrRangeSliderStateChanged
-        if (!bgrRangeSlider.isAdjusting() && params != null) {
-            float min = bgrRangeSlider.getMin();
-            float max = bgrRangeSlider.getMax();
-            params.setBgrRange(new int[] {(int)(255 * (bgrRangeSlider.getLow() - min) / (max - min)),
-                                          (int)(255 * (bgrRangeSlider.getUp()  - min) / (max - min)) });
+    private void bgrSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_bgrSliderStateChanged
+                                                        
+        if (!bgrSlider.isAdjusting() && params != null) {
+            float min = bgrSlider.getMinimum();
+            float max = bgrSlider.getMaximum();
+            params.setBgrRange(new int[] {(int)(255 * (bgrSlider.getBottomValue() - min) / (max - min)),
+                                          (int)(255 * (bgrSlider.getTopValue()    - min) / (max - min)) });
             histogramGraphPanel.setBgrRange(params.getBgrRange());
         }
-    }//GEN-LAST:event_bgrRangeSliderStateChanged
+    }//GEN-LAST:event_bgrSliderStateChanged
 
     public void setDataRange(float dmin, float dmax)
     {
@@ -495,16 +506,10 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         histogramGraphPanel.setTransp(transp);
         transparencyDisplayPanel.setTransp(transp);
         componentSubrangeUI.setComponentValue(params.getComponentRange());
-        componentRangeChangeListener = new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                SwingInstancer.swingRunLater(() -> {
-                    updateComponent();
-                });
-
-            }
+        componentRangeChangeListener = (ChangeEvent e) -> {
+            SwingInstancer.swingRunLater(() -> {
+                updateComponent();
+            });
         };
         params.getComponentRange().addChangeListener(componentRangeChangeListener);
     }
@@ -540,8 +545,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
             cmpMax = params.getComponentRange().getPhysicalUp();
             histogramGraphPanel.setCompName(daSchema.getName());
             histogramGraphPanel.setMinMax(cmpMin, cmpMax);
-            bgrRangeSlider.setMinMax(cmpMin, cmpMax);
-            bgrRangeSlider.setLowUp(cmpMin, cmpMax);
+            bgrSlider.setParams(cmpMin, cmpMax);
             updateBgHistogram();
             repaint();
         }
@@ -557,7 +561,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         componentSubrangeUI.setComponentValue(params.getComponentRange());
         daSchema = params.getComponentRange().getComponentSchema();
         predefinedTransparenciesCombo.setSelectedIndex(params.getMapType());
-        expSlider.setValue((int)(3 * (params.getExponent() - 1)));
+        expSlider.setValue((int)(2 * params.getExponent()));
         nPeriodsSpinner.setValue(params.getnPeriods());
         scaleSlider.setValue((int)(100 * params.getMultiplier()));
         cmpMin = params.getComponentRange().getPhysicalLow();
@@ -565,10 +569,10 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         if (daSchema != null)
             histogramGraphPanel.setCompName(daSchema.getName());
         histogramGraphPanel.setMinMax(cmpMin, cmpMax);
-        bgrRangeSlider.setMinMax(cmpMin, cmpMax);
+        bgrSlider.setMinMax(cmpMin, cmpMax);
         int[] bgRange = params.getBgrRange();
-        bgrRangeSlider.setLowUp(cmpMin + bgRange[0] * (cmpMax - cmpMin) / 255.f, 
-                                cmpMin + bgRange[1] * (cmpMax - cmpMin) / 255.f);
+        bgrSlider.setLowUp(cmpMin + bgRange[0] * (cmpMax - cmpMin) / 255.f, 
+                           cmpMin + bgRange[1] * (cmpMax - cmpMin) / 255.f);
         transp = params.getPrototypeMap();
         histogramGraphPanel.repaint();
         active = true;
@@ -577,7 +581,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider bgrRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider bgrSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrangeUI componentSubrangeUI;
     private javax.swing.JSlider expSlider;
     private org.visnow.vn.geometries.gui.TransparencyEditor.HistogramGraphPanel histogramGraphPanel;

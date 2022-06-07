@@ -72,7 +72,7 @@ public class TransparencyParams implements Cloneable
     private static final int HISTO_LENGTH = 256;
     private static final float HISTO_DELTA = 1.f / HISTO_LENGTH;
     
-    private ComponentSubrange componentRange = new ComponentSubrange();
+    private final ComponentSubrange componentRange = new ComponentSubrange();
 
     private int mapType = RAMP;
     private float exponent = 1;
@@ -80,7 +80,7 @@ public class TransparencyParams implements Cloneable
     private float[] prototypeMap = new float[256];
     private float multiplier = .5f;
     private int[] bgrRange = new int[]{0, 255};
-    private int[] map = new int[HISTO_LENGTH];
+    private final int[] map = new int[HISTO_LENGTH];
     protected boolean active = true;
     protected boolean lastActive = true;
     protected RenderEventListener listener = null;
@@ -159,7 +159,7 @@ public class TransparencyParams implements Cloneable
                 try {
                     mapType = Integer.parseInt(saved[i].trim().split(" *:* +")[1]);
                     createPrototypeMap();
-                } catch (Exception e) {
+                } catch (NumberFormatException e) {
                 }
                 continue;
             }
@@ -167,7 +167,7 @@ public class TransparencyParams implements Cloneable
                 try {
                     exponent = Float.parseFloat(saved[i].trim().split(" *:* +")[1]);
                     createPrototypeMap();
-                } catch (Exception e) {
+                } catch (NumberFormatException e) {
                 }
                 continue;
             }
@@ -175,7 +175,7 @@ public class TransparencyParams implements Cloneable
                 try {
                     nPeriods = Integer.parseInt(saved[i].trim().split(" *:* +")[1]);
                     createPrototypeMap();
-                } catch (Exception e) {
+                } catch (NumberFormatException e) {
                 }
                 continue;
             }
@@ -183,7 +183,7 @@ public class TransparencyParams implements Cloneable
                 try {
                     multiplier = Float.parseFloat(saved[i].trim().split(" *:* +")[1]);
                     updateMap();
-                } catch (Exception e) {
+                } catch (NumberFormatException e) {
                 }
                 continue;
             }
@@ -193,7 +193,7 @@ public class TransparencyParams implements Cloneable
                     bgrRange[0] = Integer.parseInt(sp[1]);
                     bgrRange[1] = Integer.parseInt(sp[2]);
                     updateMap();
-                } catch (Exception e) {
+                } catch (NumberFormatException e) {
                 }
                 continue;
             }
@@ -319,14 +319,14 @@ public class TransparencyParams implements Cloneable
                 double d = 2 * nPeriods * PI / (prototypeMap.length - 1.);
                 for (int i = 0; i < prototypeMap.length; i++) {
                     double u = ((1 + cos(i * d)) / 2);
-                    prototypeMap[i] = (float) Math.pow(u, exponent + 2);
+                    prototypeMap[i] = (float) Math.pow(u, exponent);
                 }
                 break;
             case 5:
                 d = 2 * nPeriods * PI / (prototypeMap.length - 1.);
                 for (int i = 0; i < prototypeMap.length; i++) {
                     double u = ((1 + sin(i * d)) / 2);
-                    prototypeMap[i] = (float) Math.pow(u, exponent + 2);
+                    prototypeMap[i] = (float) Math.pow(u, exponent);
                 }
                 break;
             case 6:

@@ -135,6 +135,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #setValue
      * @see BoundedRangeModel#getValue
      */
+    @Override
     public float getBottomValue()
     {
         return bottomValue;
@@ -148,6 +149,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #setValue
      * @see BoundedRangeModel#getValue
      */
+    @Override
     public float getTopValue()
     {
         return topValue;
@@ -161,6 +163,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #setExtent
      * @see BoundedRangeModel#getExtent
      */
+    @Override
     public float getExtent()
     {
         return extent;
@@ -173,6 +176,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * <p>
      * @see #setPolicy
      */
+    @Override
     public int getPolicy()
     {
         return policy;
@@ -186,6 +190,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #setMinimum
      * @see BoundedRangeModel#getMinimum
      */
+    @Override
     public float getMinimum()
     {
         return min;
@@ -199,11 +204,13 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #setMaximum
      * @see BoundedRangeModel#getMaximum
      */
+    @Override
     public float getMaximum()
     {
         return max;
     }
 
+    @Override
     public void setPolicy(int n)
     {
         if (n >= STOP && n <= PUSH)
@@ -221,9 +228,10 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      *
      * @see BoundedRangeModel#setValue
      */
-    public void setTopValue(float n)
+    @Override
+    public void setTopValue(float newValue)
     {
-        float newTopValue = min(n, max);
+        float newTopValue = min(newValue, max);
         float newBottomValue = bottomValue;
         if (newTopValue - extent < bottomValue) {
             if (policy == STOP)
@@ -250,9 +258,10 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      *
      * @see BoundedRangeModel#setValue
      */
-    public void setBottomValue(float newVal)
+    @Override
+    public void setBottomValue(float newValue)
     {
-        float newBottomValue = max(newVal, min);
+        float newBottomValue = max(newValue, min);
         float newTopValue = topValue;
         if (newBottomValue + extent > topValue) {
             if (policy == STOP) {
@@ -276,8 +285,10 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * <pre>
      *     minimum <= value <= value+extent <= maximum
      * </pre>
+     * @param n new extent value
      * @see BoundedRangeModel#setExtent
      */
+    @Override
     public void setExtent(float n)
     {
         float newExtent = min(max - min, max(0, n));
@@ -301,11 +312,12 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #getMinimum
      * @see BoundedRangeModel#setMinimum
      */
-    public void setMinimum(float n)
+    @Override
+    public void setMinimum(float newMinimum)
     {
         float newBottomValue;
         float newTopValue = topValue;
-        float newMin = n;
+        float newMin = newMinimum;
         float newMax = max(newMin, max);
         float newExtent = min(newMax - newMin, extent);
         //      if (newExtent < (newMax-newMin)/1000)
@@ -365,11 +377,12 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * </pre>
      * @see BoundedRangeModel#setMaximum
      */
-    public void setMaximum(float n)
+    @Override
+    public void setMaximum(float newMaximum)
     {
         float newTopValue;
         float newBottomValue = bottomValue;
-        float newMax = n;
+        float newMax = newMaximum;
         float newMin = min(newMax, min);
         float newExtent = min(newMax - newMin, extent);
         //      if (newExtent < (newMax-newMin)/1000)
@@ -419,14 +432,17 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
                            newMin, newMax, adjusting);
     }
 
-    public void setMinMax(float m, float n)
+    @Override
+    public void setMinMax(float newMinimum, float newMaximum)
     {
-        if (m > n)
+        if (newMinimum == min && newMaximum == max)
+            return;
+        if (newMinimum > newMaximum)
             return;
         float newBottomValue;
         float newTopValue;
-        float newMin = m;
-        float newMax = n;
+        float newMin = newMinimum;
+        float newMax = newMaximum;
         if (bottomValue == min)
             newBottomValue = newMin;
         else
@@ -483,6 +499,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #setMaximum
      * @see #setValueIsAdjusting
      */
+    @Override
     public void setRangeProperties(float newBottomValue, float newTopValue,
                                    float newExtent, int newPolicy, int newExtensionPolicy, float newMin, float newMax,
                                    boolean newAdjusting)
@@ -525,6 +542,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #removeChangeListener
      * @see BoundedRangeModel#addChangeListener
      */
+    @Override
     public void addChangeListener(ChangeListener l)
     {
         listenerList.add(ChangeListener.class, l);
@@ -538,6 +556,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #addChangeListener
      * @see BoundedRangeModel#removeChangeListener
      */
+    @Override
     public void removeChangeListener(ChangeListener l)
     {
         listenerList.remove(ChangeListener.class, l);
@@ -587,11 +606,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
     @Override
     public String toString()
     {
-        String strPol = null;
-        if (policy == STOP)
-            strPol = "STOP";
-        else
-            strPol = "PUSH";
+        String strPol = policy == STOP ? "STOP": "PUSH";
         String strExtPol = null;
 
         String modelString
@@ -611,10 +626,8 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * Returns an array of all the objects currently registered as
      * <code><em>Foo</em>Listener</code>s
      * upon this model.
-     * <code><em>Foo</em>Listener</code>s
-     * are registered using the <code>add<em>Foo</em>Listener</code> method.
-     * <p>
-     * You can specify the <code>listenerType</code> argument
+     * <<code><em>Foo</em>Listener</code>s
+ are registered using the <code>add<em>Foo</em>Listener</code> method.code><em* You can specify the <code>listenerType</code> argument
      * with a class literal, such as <code><em>Foo</em>Listener.class</code>.
      * For example, you can query a <code>DefaultBoundedRangeModel</code>
      * instance <code>m</code>
@@ -626,7 +639,8 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * If no such listeners exist,
      * this method returns an empty array.
      *
-     * @param listenerType the type of listeners requested;
+     * @param li
+     * @param <T>stenerType the type of listeners requested;
      *                     this parameter should specify an interface
      *                     that descends from <code>java.util.EventListener</code>
      * <p>
@@ -644,6 +658,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      *
      * @since 1.3
      */
+
     public <T extends EventListener> T[] getListeners(Class<T> listenerType)
     {
         return listenerList.getListeners(listenerType);
@@ -658,6 +673,7 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
      * @see #setValue
      * @see BoundedRangeModel#getValueIsAdjusting
      */
+    @Override
     public boolean isAdjusting()
     {
         return adjusting;
@@ -666,20 +682,24 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
     /**
      * Sets the <code>adjusting</code> property.
      *
+     * @param b
      * @see #getValueIsAdjusting
      * @see #setValue
      * @see BoundedRangeModel#setValueIsAdjusting
      */
+    @Override
     public void setAdjusting(boolean b)
     {
         setRangeProperties(bottomValue, topValue, extent, policy, extensionPolicy, min, max, b);
     }
 
+    @Override
     public boolean isBottomValueChanged()
     {
         return bottomValueChanged;
     }
 
+    @Override
     public boolean isTopValueChanged()
     {
         return topValueChanged;
@@ -695,11 +715,13 @@ public class DefaultFloatSubRangeModel implements FloatSubRangeModel, Serializab
         return lastTopValue;
     }
 
+    @Override
     public int getExtensionPolicy()
     {
         return extensionPolicy;
     }
 
+    @Override
     public void setExtensionPolicy(int n)
     {
         if (n >= RESET && n <= PULL)

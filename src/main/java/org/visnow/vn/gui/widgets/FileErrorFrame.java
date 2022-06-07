@@ -67,21 +67,16 @@ public class FileErrorFrame extends javax.swing.JFrame
     private final Highlighter.HighlightPainter redPainter =
             new DefaultHighlighter.DefaultHighlightPainter(new Color(1.f, .5f, .5f, .5f));
 
-    /**
+     /**
      * Creates new form FileErrorFrame
      */
-    private FileErrorFrame(String text, String fname, int lineNumber, Exception e)
+    private FileErrorFrame(String text, String fname, int lineNumber, String vnfName, int vnfLineNumber, Exception e)
     {
         initComponents();
-        int lastIndex = 0, count = 2;
-        while (lastIndex != -1) {
-            lastIndex = text.indexOf("<p>",lastIndex);
-            if( lastIndex != -1)
-                count++;
-            lastIndex += 3;
-        }
+        String[] lines = text.split("<p>");
+        int count = lines.length;
         errorLabel.setSize(500, count * (errorLabel.getFont().getSize() + 2));
-        errorLabel.setText(lineNumber < 0 ? "<html>" + text + "</html>": "<html>" + text + "<p>in " + fname + ", line " + lineNumber + "</html>");
+        errorLabel.setText("<html>" + text + "</html>");
         this.fname = fname;
         this.lineNumber = lineNumber;
         if (e != null) {
@@ -95,7 +90,19 @@ public class FileErrorFrame extends javax.swing.JFrame
             badFilePanel.setDataFromFile(fname, lineNumber);
         else
             tabbedPane.remove(badFilePanel);
+        if (vnfLineNumber >= 0)
+            vnfFilePanel.setDataFromFile(vnfName, vnfLineNumber);
+        else
+            tabbedPane.remove(vnfFilePanel);
         setVisible(true);
+    }
+    
+    /**
+     * Creates new form FileErrorFrame
+     */
+    private FileErrorFrame(String text, String fname, int lineNumber, Exception e)
+    {
+        this(text, fname, lineNumber, "", 0, e);
     }
 
     /**
@@ -103,31 +110,11 @@ public class FileErrorFrame extends javax.swing.JFrame
      */
     private FileErrorFrame(VNIOException e)
     {
-        fname = e.fname;
-        lineNumber = e.lineNumber - 1;
-        vnfName = e.vnfName;
-        vnfLineNumber = e.vnfLineNumber - 1;
-        initComponents();
-        String txt = e.lineNumber < 0    ? e.text :
-                     e.vnfLineNumber < 0 ? e.text + " in " + fname + ", line " + lineNumber :
-                                           e.text + " in " + fname + ", line " + lineNumber + " from " + vnfName + ", line " + vnfLineNumber;
-        errorLabel.setText("<html>" + txt + "</html>");
-        if (e.ex != null) {
-            StringWriter sw = new StringWriter();
-            e.ex.printStackTrace(new PrintWriter(sw));
-            exceptionTextArea.setText(sw.toString());
-        }
-        else
-            tabbedPane.remove(exceptionPane);
-        if (lineNumber >= 0)
-            badFilePanel.setDataFromFile(fname, lineNumber);
-        else
-            tabbedPane.remove(badFilePanel);
-        if (vnfLineNumber >= 0)
-            vnfFilePanel.setDataFromFile(vnfName, vnfLineNumber);
-        else
-            tabbedPane.remove(vnfFilePanel);
-        setVisible(true);
+        this(e.lineNumber < 0    ? e.text :
+             e.vnfLineNumber < 0 ? e.text + " in " + e.fname + ", line " + e.lineNumber :
+                                   e.text + " in " + e.fname + ", line " + e.lineNumber + 
+                                            " from " + e.vnfName + ", line " + e.vnfLineNumber, 
+             e.fname, e.lineNumber, e.vnfName, e.vnfLineNumber, e);
     }
 
     /**
@@ -238,12 +225,13 @@ public class FileErrorFrame extends javax.swing.JFrame
      */
     public static void display(VNIOException e)
     {
-        new FileErrorFrame(e);
+        new FileErrorFrame(e).setVisible(true);
     }
 
     public static void main(String[] args)
     {
-        display("xxxx<p>yyyyyyy", "/home/know/.tcshrc", 5, null);
+        VNIOException e = new VNIOException("error ", "/etc/fstab", 2, "", -1, null);
+        display(e);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -336,6 +336,22 @@ public class FloatSubRangeSlider extends JComponent implements ChangeListener, S
         model.setMinMax(min, max);
     }
 
+    public void setParams(float min, float max, float low, float up)
+    {
+        setValues(min, low, up, max);
+    }    
+    
+    public void setParams(float min, float max)
+    {
+        setValues(min, min, max, max);
+    }
+    
+    public void setLowUp(float min, float max)
+    {
+        setBottomValue(min, false);
+        setTopValue(max, false);
+    }
+
     public void setInsets(Insets i)
     {
         insets = i;

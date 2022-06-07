@@ -419,6 +419,13 @@ public class ExtendedFloatSubRangeSlider extends javax.swing.JPanel implements S
         this.max = max;
         updateMinMax();
     }
+    
+    public void setParams(float min, float max)
+    {
+        this.min = this.low = min;
+        this.max = this.up = max;
+        updateMinMax();
+    }
 
     public void setParams(float min, float max, float low, float up)
     {

@@ -343,7 +343,7 @@ public class HistogramGraphPanel extends javax.swing.JPanel
         float dx = w / 255.f;
         Graphics2D gr = (Graphics2D) g;
 
-        gr.setColor(Color.white);
+        gr.setColor(Color.WHITE);
         gr.fillRect(0, 0, getWidth(), getHeight());
 
         //background histogram
@@ -372,19 +372,19 @@ public class HistogramGraphPanel extends javax.swing.JPanel
         gr.drawString(compName, w - fm.stringWidth(compName) - 3, h);
         float d = delta * w / (sMax - sMin);
         float off = (sMin - min) * w / (sMax - sMin);
-        for (int i = 0; i + lScale <= u; i += ld) {
-            gr.setColor(Color.darkGray);
-            String s = String.format(lform, sMin + i * delta).trim();
-            int labelLength = fm.stringWidth(s);
-            float x = i * d - labelLength / 2 + off;
-            if (x < 0)
-                x = 0;
-            if (x > w - labelLength)
-                continue;
-            gr.drawString(s, x, h + 9);
-            gr.setColor(new Color(240, 240, 240));
-            gr.drawLine((int) (i * d + off), 0, (int) (i * d + off), h);
-        }
+//        for (int i = 0; i + lScale <= u; i += ld) {
+//            gr.setColor(Color.darkGray);
+//            String s = String.format(lform, sMin + i * delta).trim();
+//            int labelLength = fm.stringWidth(s);
+//            float x = i * d - labelLength / 2 + off;
+//            if (x < 0)
+//                x = 0;
+//            if (x > w - labelLength)
+//                continue;
+//            gr.drawString(s, x, h + 9);
+//            gr.setColor(new Color(240, 240, 240));
+//            gr.drawLine((int) (i * d + off), 0, (int) (i * d + off), h);
+//        }
         gr.setColor(new Color(200, 0, 0));
         GeneralPath p = new GeneralPath();
         p.moveTo(0, h - h * transp[0]);
