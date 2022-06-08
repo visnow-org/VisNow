@@ -429,11 +429,11 @@ public class VNPlugin
         }
 
         if (jarWithDependenciesFound) {
-            String pluginName = pluginJarWithDependenciesPath.substring(pluginJarPath.lastIndexOf(File.separator) + 1);
+            String pluginName = pluginJarWithDependenciesPath.substring(pluginJarWithDependenciesPath.lastIndexOf(File.separator) + 1);
             if (pluginName.endsWith("-with-dependencies.jar") || pluginName.endsWith("-with-dependencies.JAR")) {
                 pluginName = pluginName.substring(0, pluginName.length() - 4);
             }
-            return new VNPlugin(pluginName, pluginJarPath, pluginLibs, pluginNativeLibsDir);
+            return new VNPlugin(pluginName, pluginJarWithDependenciesPath, pluginLibs, pluginNativeLibsDir);
         } else if (jarFound) {
             String pluginName = pluginJarPath.substring(pluginJarPath.lastIndexOf(File.separator) + 1);
             if (pluginName.endsWith(".jar") || pluginName.endsWith(".JAR")) {
