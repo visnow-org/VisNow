@@ -84,9 +84,9 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private static final int BGR_IMAGE = 2;
     private static final long serialVersionUID = 4600073246148982408L;
     private Display3DPanel display3DPanel = null;
+    private JFrame display3DFrame = null;
     private final JFileChooser saveChooser = new JFileChooser();
     private final JFileChooser bgrImageFileChooser = new JFileChooser();
-    //   private JFileChooser sceneChooser                           = new JFileChooser();
     private boolean active = true;
     private final FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files", "jpg", "jpeg", "gif", "png", "JPG", "JPEG", "GIF", "PNG");
     private final FileNameExtensionFilter jpegImagesFilter = new FileNameExtensionFilter("JPEG images (*.jpg, *.jpeg)", "jpg", "jpeg", "JPG", "JPEG");
@@ -159,6 +159,10 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         });
     }
 
+    public void setDisplay3DFrame(JFrame display3DFrame) {
+        this.display3DFrame = display3DFrame;
+    }
+
     /**
      * This method is called from within the constructor to
      * initialize the form.
@@ -167,8 +171,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -208,6 +211,11 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         orientationGlyphControls = new javax.swing.JPanel();
         axesSizeSlider = new javax.swing.JSlider();
         orientGlyphType = new javax.swing.JComboBox();
+        jPanel3 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        widthField = new javax.swing.JTextField();
+        jLabel3 = new javax.swing.JLabel();
+        heightField = new javax.swing.JTextField();
         titleAnnoPanel = new javax.swing.JPanel();
         titleEditor = new org.visnow.vn.geometries.viewer3d.controls.TitleEditorPanel();
         lightEditorPanel = new javax.swing.JPanel();
@@ -256,17 +264,20 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         isTrajectoryClosedCheckbox = new javax.swing.JCheckBox();
         knotsNumberSlider = new org.visnow.vn.gui.widgets.EnhancedIntSlider();
 
-        setMinimumSize(new java.awt.Dimension(220, 500));
+        setMinimumSize(new java.awt.Dimension(220, 670));
+        setName(""); // NOI18N
         setOpaque(false);
-        setPreferredSize(new java.awt.Dimension(280, 580));
+        setPreferredSize(new java.awt.Dimension(280, 7000));
         setLayout(new java.awt.BorderLayout());
 
         editorsPane.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        editorsPane.setMinimumSize(new java.awt.Dimension(220, 520));
+        editorsPane.setMinimumSize(new java.awt.Dimension(220, 630));
         editorsPane.setName("editorsPane"); // NOI18N
-        editorsPane.setPreferredSize(new java.awt.Dimension(240, 520));
+        editorsPane.setPreferredSize(new java.awt.Dimension(240, 670));
 
+        appearanceControlPanel.setMinimumSize(new java.awt.Dimension(200, 620));
         appearanceControlPanel.setName("appearanceControlPanel"); // NOI18N
+        appearanceControlPanel.setPreferredSize(new java.awt.Dimension(254, 630));
         appearanceControlPanel.setLayout(new java.awt.GridBagLayout());
 
         jPanel7.setMinimumSize(new java.awt.Dimension(100, 420));
@@ -277,17 +288,16 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         moveCameraButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         moveCameraButton.setText("move camera");
         moveCameraButton.setName("moveCameraButton"); // NOI18N
-        moveCameraButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        moveCameraButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 moveCameraButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
         jPanel7.add(moveCameraButton, gridBagConstraints);
 
         backgroundControls.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "background", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
@@ -298,10 +308,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         backgroundColorEditor.setMinimumSize(new java.awt.Dimension(60, 19));
         backgroundColorEditor.setName("backgroundColorEditor"); // NOI18N
         backgroundColorEditor.setPreferredSize(new java.awt.Dimension(100, 20));
-        backgroundColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        backgroundColorEditor.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 backgroundColorEditorStateChanged(evt);
             }
         });
@@ -319,10 +327,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         bgrColorButton.setText("color");
         bgrColorButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
         bgrColorButton.setName("bgrColorButton"); // NOI18N
-        bgrColorButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        bgrColorButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 bgrColorButtonActionPerformed(evt);
             }
         });
@@ -337,10 +343,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         bgrGradButton.setText("grad");
         bgrGradButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
         bgrGradButton.setName("bgrGradButton"); // NOI18N
-        bgrGradButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        bgrGradButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 bgrGradButtonActionPerformed(evt);
             }
         });
@@ -355,10 +359,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         bgrImageButton.setText("image");
         bgrImageButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
         bgrImageButton.setName("bgrImageButton"); // NOI18N
-        bgrImageButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        bgrImageButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 bgrImageButtonActionPerformed(evt);
             }
         });
@@ -372,10 +374,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         backgroundColorEditor1.setMinimumSize(new java.awt.Dimension(60, 19));
         backgroundColorEditor1.setName("backgroundColorEditor1"); // NOI18N
         backgroundColorEditor1.setPreferredSize(new java.awt.Dimension(100, 20));
-        backgroundColorEditor1.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        backgroundColorEditor1.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 backgroundColorEditor1StateChanged(evt);
             }
         });
@@ -394,10 +394,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         bgrImageReadButton.setMinimumSize(new java.awt.Dimension(35, 19));
         bgrImageReadButton.setName("bgrImageReadButton"); // NOI18N
         bgrImageReadButton.setPreferredSize(new java.awt.Dimension(35, 19));
-        bgrImageReadButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        bgrImageReadButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 bgrImageReadButtonActionPerformed(evt);
             }
         });
@@ -412,10 +410,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         backgroundColorEditor2.setMinimumSize(new java.awt.Dimension(60, 19));
         backgroundColorEditor2.setName("backgroundColorEditor2"); // NOI18N
         backgroundColorEditor2.setPreferredSize(new java.awt.Dimension(100, 20));
-        backgroundColorEditor2.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        backgroundColorEditor2.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 backgroundColorEditor2StateChanged(evt);
             }
         });
@@ -434,6 +430,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         jPanel7.add(backgroundControls, gridBagConstraints);
 
         resetButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
@@ -442,102 +439,96 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         resetButton.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         resetButton.setName("resetButton"); // NOI18N
         resetButton.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-        resetButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        resetButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 resetButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
         jPanel7.add(resetButton, gridBagConstraints);
 
         dispToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         dispToggle.setSelected(true);
         dispToggle.setText("perspective");
         dispToggle.setName("dispToggle"); // NOI18N
-        dispToggle.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        dispToggle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 dispToggleActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
         jPanel7.add(dispToggle, gridBagConstraints);
 
         lockViewButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         lockViewButton.setText("lock view");
         lockViewButton.setName("lockViewButton"); // NOI18N
-        lockViewButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        lockViewButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 lockViewButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
         jPanel7.add(lockViewButton, gridBagConstraints);
 
         fullScreenToggle.setText("full screen");
         fullScreenToggle.setName("fullScreenToggle"); // NOI18N
-        fullScreenToggle.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        fullScreenToggle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 fullScreenToggleActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
         jPanel7.add(fullScreenToggle, gridBagConstraints);
 
         pick3DBox.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         pick3DBox.setText("pick 3D active");
         pick3DBox.setName("pick3DBox"); // NOI18N
-        pick3DBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        pick3DBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 pick3DBoxActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 7;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
         jPanel7.add(pick3DBox, gridBagConstraints);
 
         fullResetButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         fullResetButton.setText("full reset");
         fullResetButton.setName("fullResetButton"); // NOI18N
-        fullResetButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        fullResetButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 fullResetButtonActionPerformed(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
         jPanel7.add(fullResetButton, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
@@ -556,10 +547,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         fovSlider.setPaintTicks(true);
         fovSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "field of view", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
         fovSlider.setName("fovSlider"); // NOI18N
-        fovSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        fovSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 fovSliderStateChanged(evt);
             }
         });
@@ -576,10 +565,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         fogRangeSlider.setMinimum(0.5F);
         fogRangeSlider.setName("fogRangeSlider"); // NOI18N
         fogRangeSlider.setPaintTicks(true);
-        fogRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        fogRangeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 fogRangeSliderStateChanged(evt);
             }
         });
@@ -592,10 +579,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         depthCueBox.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         depthCueBox.setName("depthCueBox"); // NOI18N
-        depthCueBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        depthCueBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 depthCueBoxActionPerformed(evt);
             }
         });
@@ -610,10 +595,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         clipRangeSlider.setMinimumSize(new java.awt.Dimension(96, 68));
         clipRangeSlider.setName("clipRangeSlider"); // NOI18N
         clipRangeSlider.setPreferredSize(new java.awt.Dimension(216, 70));
-        clipRangeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        clipRangeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 clipRangeSliderStateChanged(evt);
             }
         });
@@ -625,10 +608,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         jPanel9.add(clipRangeSlider, gridBagConstraints);
 
         clipBox.setName("clipBox"); // NOI18N
-        clipBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        clipBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 clipBoxActionPerformed(evt);
             }
         });
@@ -640,7 +621,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         appearanceControlPanel.add(jPanel9, gridBagConstraints);
@@ -660,10 +641,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         mouseWheelSensitivitySlider.setMinimumSize(new java.awt.Dimension(40, 39));
         mouseWheelSensitivitySlider.setName("mouseWheelSensitivitySlider"); // NOI18N
         mouseWheelSensitivitySlider.setPreferredSize(new java.awt.Dimension(70, 55));
-        mouseWheelSensitivitySlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        mouseWheelSensitivitySlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 mouseWheelSensitivitySliderStateChanged(evt);
             }
         });
@@ -677,10 +656,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         mouseTranslationSensitivitySlider.setMinimumSize(new java.awt.Dimension(40, 39));
         mouseTranslationSensitivitySlider.setName("mouseTranslationSensitivitySlider"); // NOI18N
         mouseTranslationSensitivitySlider.setPreferredSize(new java.awt.Dimension(70, 55));
-        mouseTranslationSensitivitySlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        mouseTranslationSensitivitySlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 mouseTranslationSensitivitySliderStateChanged(evt);
             }
         });
@@ -694,10 +671,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         mouseRotationSensitivitySlider.setMinimumSize(new java.awt.Dimension(40, 39));
         mouseRotationSensitivitySlider.setName("mouseRotationSensitivitySlider"); // NOI18N
         mouseRotationSensitivitySlider.setPreferredSize(new java.awt.Dimension(70, 55));
-        mouseRotationSensitivitySlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        mouseRotationSensitivitySlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 mouseRotationSensitivitySliderStateChanged(evt);
             }
         });
@@ -705,9 +680,10 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         jPanel15.add(mouseControls, gridBagConstraints);
 
         stereoControls.setMinimumSize(new java.awt.Dimension(200, 78));
@@ -718,10 +694,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         stereoToggle.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         stereoToggle.setText("stereo");
         stereoToggle.setName("stereoToggle"); // NOI18N
-        stereoToggle.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        stereoToggle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 stereoToggleActionPerformed(evt);
             }
         });
@@ -741,10 +715,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         stereoSeparationSlider.setValue(200);
         stereoSeparationSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "stereo eye separation", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
         stereoSeparationSlider.setName("stereoSeparationSlider"); // NOI18N
-        stereoSeparationSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        stereoSeparationSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 stereoSeparationSliderStateChanged(evt);
             }
         });
@@ -757,9 +729,10 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         jPanel15.add(stereoControls, gridBagConstraints);
 
         orientationGlyphControls.setMinimumSize(new java.awt.Dimension(200, 100));
@@ -776,10 +749,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         axesSizeSlider.setMinimumSize(new java.awt.Dimension(36, 39));
         axesSizeSlider.setName("axesSizeSlider"); // NOI18N
         axesSizeSlider.setPreferredSize(new java.awt.Dimension(200, 55));
-        axesSizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        axesSizeSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 axesSizeSliderStateChanged(evt);
             }
         });
@@ -797,10 +768,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         orientGlyphType.setMinimumSize(new java.awt.Dimension(68, 46));
         orientGlyphType.setName("orientGlyphType"); // NOI18N
         orientGlyphType.setPreferredSize(new java.awt.Dimension(68, 46));
-        orientGlyphType.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        orientGlyphType.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 orientGlyphTypeActionPerformed(evt);
             }
         });
@@ -812,19 +781,60 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.PAGE_START;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         jPanel15.add(orientationGlyphControls, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         appearanceControlPanel.add(jPanel15, gridBagConstraints);
+
+        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "window dimensions", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 14))); // NOI18N
+        jPanel3.setMinimumSize(new java.awt.Dimension(180, 70));
+        jPanel3.setName("jPanel3"); // NOI18N
+        jPanel3.setPreferredSize(new java.awt.Dimension(240, 70));
+        jPanel3.setLayout(new java.awt.GridLayout());
+
+        jLabel1.setText("width");
+        jLabel1.setName("jLabel1"); // NOI18N
+        jPanel3.add(jLabel1);
+
+        widthField.setText("1000");
+        widthField.setName("widthField"); // NOI18N
+        widthField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                widthFieldActionPerformed(evt);
+            }
+        });
+        jPanel3.add(widthField);
+
+        jLabel3.setText("height");
+        jLabel3.setName("jLabel3"); // NOI18N
+        jPanel3.add(jLabel3);
+
+        heightField.setText("1000");
+        heightField.setName("heightField"); // NOI18N
+        heightField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                heightFieldActionPerformed(evt);
+            }
+        });
+        jPanel3.add(heightField);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weighty = 1.0;
+        appearanceControlPanel.add(jPanel3, gridBagConstraints);
 
         editorsPane.addTab("general", appearanceControlPanel);
 
@@ -857,10 +867,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         animateToggle.setMinimumSize(new java.awt.Dimension(84, 20));
         animateToggle.setName("animateToggle"); // NOI18N
         animateToggle.setPreferredSize(new java.awt.Dimension(84, 20));
-        animateToggle.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        animateToggle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 animateToggleActionPerformed(evt);
             }
         });
@@ -877,10 +885,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         allReset.setMinimumSize(new java.awt.Dimension(20, 20));
         allReset.setName("allReset"); // NOI18N
         allReset.setPreferredSize(new java.awt.Dimension(20, 20));
-        allReset.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        allReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 allResetActionPerformed(evt);
             }
         });
@@ -989,10 +995,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         zRotReset.setMinimumSize(new java.awt.Dimension(20, 20));
         zRotReset.setName("zRotReset"); // NOI18N
         zRotReset.setPreferredSize(new java.awt.Dimension(20, 20));
-        zRotReset.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        zRotReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 zRotResetActionPerformed(evt);
             }
         });
@@ -1007,10 +1011,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         zTransReset.setMinimumSize(new java.awt.Dimension(20, 20));
         zTransReset.setName("zTransReset"); // NOI18N
         zTransReset.setPreferredSize(new java.awt.Dimension(20, 20));
-        zTransReset.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        zTransReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 zTransResetActionPerformed(evt);
             }
         });
@@ -1025,10 +1027,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         scaleReset.setMinimumSize(new java.awt.Dimension(20, 20));
         scaleReset.setName("scaleReset"); // NOI18N
         scaleReset.setPreferredSize(new java.awt.Dimension(20, 20));
-        scaleReset.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        scaleReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 scaleResetActionPerformed(evt);
             }
         });
@@ -1048,10 +1048,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         resetRotationButton.setText("reset");
         resetRotationButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
         resetRotationButton.setName("resetRotationButton"); // NOI18N
-        resetRotationButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        resetRotationButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 resetRotationButtonActionPerformed(evt);
             }
         });
@@ -1065,10 +1063,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         resetTranslationButton.setText("reset");
         resetTranslationButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
         resetTranslationButton.setName("resetTranslationButton"); // NOI18N
-        resetTranslationButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        resetTranslationButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 resetTranslationButtonActionPerformed(evt);
             }
         });
@@ -1087,10 +1083,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         saveButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         saveButton.setText("save as...");
         saveButton.setName("saveButton"); // NOI18N
-        saveButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        saveButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 saveButtonActionPerformed(evt);
             }
         });
@@ -1149,10 +1143,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         useWindowSizeCB.setSelected(true);
         useWindowSizeCB.setText("use window size");
         useWindowSizeCB.setName("useWindowSizeCB"); // NOI18N
-        useWindowSizeCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        useWindowSizeCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 useWindowSizeCBActionPerformed(evt);
             }
         });
@@ -1220,10 +1212,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         createCameraButton.setText("Create Camera");
         createCameraButton.setName("createCameraButton"); // NOI18N
-        createCameraButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        createCameraButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 createCameraButtonActionPerformed(evt);
             }
         });
@@ -1239,10 +1229,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         cameraFoVSlider.setMin(10);
         cameraFoVSlider.setName("cameraFoVSlider"); // NOI18N
         cameraFoVSlider.setShowingFields(false);
-        cameraFoVSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        cameraFoVSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 cameraFoVSliderStateChanged(evt);
             }
         });
@@ -1257,10 +1245,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         cameraLight.setText("Light");
         cameraLight.setEnabled(false);
         cameraLight.setName("cameraLight"); // NOI18N
-        cameraLight.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        cameraLight.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cameraLightActionPerformed(evt);
             }
         });
@@ -1273,10 +1259,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         grabFrameButton.setText("Grab Frame");
         grabFrameButton.setEnabled(false);
         grabFrameButton.setName("grabFrameButton"); // NOI18N
-        grabFrameButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        grabFrameButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 grabFrameButtonActionPerformed(evt);
             }
         });
@@ -1288,8 +1272,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         jScrollPane2.setName("jScrollPane2"); // NOI18N
 
-        keyFrameList.setModel(new javax.swing.AbstractListModel()
-        {
+        keyFrameList.setModel(new javax.swing.AbstractListModel() {
             String[] strings = { "none" };
             public int getSize() { return strings.length; }
             public Object getElementAt(int i) { return strings[i]; }
@@ -1308,10 +1291,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         removeSelectedFramesButton.setText("Remove selected frames ");
         removeSelectedFramesButton.setName("removeSelectedFramesButton"); // NOI18N
-        removeSelectedFramesButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        removeSelectedFramesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 removeSelectedFramesButtonActionPerformed(evt);
             }
         });
@@ -1324,10 +1305,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
         createCameraTrajectorieButton.setText("Create camera trajectorie");
         createCameraTrajectorieButton.setName("createCameraTrajectorieButton"); // NOI18N
-        createCameraTrajectorieButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        createCameraTrajectorieButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 createCameraTrajectorieButtonActionPerformed(evt);
             }
         });
@@ -1557,6 +1536,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     {
         windowHeight = height;
         windowWidth = width;
+        widthField.setText(String.format("%d", width));
+        heightField.setText(String.format("%d", height));
     }
 
     private void useWindowSizeCBActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_useWindowSizeCBActionPerformed
@@ -1776,6 +1757,26 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             display3DPanel.fullReset();
     }//GEN-LAST:event_fullResetButtonActionPerformed
 
+    private void widthFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_widthFieldActionPerformed
+        try {
+            if (display3DFrame != null) {
+                int hCorrection = display3DFrame.getWidth() - display3DPanel.getWidth();
+                display3DFrame.setSize(Integer.parseInt(widthField.getText()) + hCorrection, display3DFrame.getHeight());
+            }
+        } catch (Exception e) {
+        }
+    }//GEN-LAST:event_widthFieldActionPerformed
+
+    private void heightFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_heightFieldActionPerformed
+        try {
+            if (display3DFrame != null) {
+                int vCorrection = display3DFrame.getHeight() - display3DPanel.getHeight();
+                display3DFrame.setSize(display3DFrame.getWidth(), Integer.parseInt(heightField.getText()) + vCorrection);
+            }
+        } catch (Exception e) {
+        }
+    }//GEN-LAST:event_heightFieldActionPerformed
+
     /**
      * updates the display of the key frames list
      * @param keyFrames key frames list to be displayed
@@ -1888,18 +1889,22 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JButton fullResetButton;
     private javax.swing.JToggleButton fullScreenToggle;
     private javax.swing.JButton grabFrameButton;
+    private javax.swing.JTextField heightField;
     private javax.swing.JLabel heightLabel;
     private javax.swing.JTextField heightTF;
     private javax.swing.JPanel imageMoviePanel;
     private javax.swing.JCheckBox isTrajectoryClosedCheckbox;
     private javax.swing.JPanel j3dDebugPanel;
     private javax.swing.JTree j3dTree;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel12;
     private javax.swing.JPanel jPanel15;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
@@ -1932,6 +1937,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private javax.swing.JPanel titleAnnoPanel;
     private org.visnow.vn.geometries.viewer3d.controls.TitleEditorPanel titleEditor;
     private javax.swing.JCheckBox useWindowSizeCB;
+    private javax.swing.JTextField widthField;
     private javax.swing.JLabel widthLabel;
     private javax.swing.JTextField widthTF;
     private org.visnow.vn.gui.widgets.DoubleSlider xyRotSlider;

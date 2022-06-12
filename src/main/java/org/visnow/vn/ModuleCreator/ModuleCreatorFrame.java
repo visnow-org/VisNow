@@ -41,6 +41,7 @@
  
 package org.visnow.vn.ModuleCreator;
 
+import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -86,8 +87,7 @@ public class ModuleCreatorFrame extends javax.swing.JFrame
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         GridBagConstraints gridBagConstraints;
 
         projectDirectoryChooser = new JFileChooser();
@@ -97,6 +97,7 @@ public class ModuleCreatorFrame extends javax.swing.JFrame
         jPanel2 = new JPanel();
         jPanel3 = new JPanel();
         jPanel4 = new JPanel();
+        parametersPanel1 = new ParametersPanel();
         finishButton = new JButton();
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -106,40 +107,28 @@ public class ModuleCreatorFrame extends javax.swing.JFrame
 
         GroupLayout jPanel2Layout = new GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-                jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addGap(0, 395, Short.MAX_VALUE)
-                );
-        jPanel2Layout.setVerticalGroup(
-                jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addGap(0, 423, Short.MAX_VALUE)
-                );
+        jPanel2Layout.setHorizontalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 452, Short.MAX_VALUE)
+        );
+        jPanel2Layout.setVerticalGroup(jPanel2Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 423, Short.MAX_VALUE)
+        );
 
         jTabbedPane1.addTab("input", jPanel2);
 
         GroupLayout jPanel3Layout = new GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-                jPanel3Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addGap(0, 395, Short.MAX_VALUE)
-                );
-        jPanel3Layout.setVerticalGroup(
-                jPanel3Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addGap(0, 423, Short.MAX_VALUE)
-                );
+        jPanel3Layout.setHorizontalGroup(jPanel3Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 452, Short.MAX_VALUE)
+        );
+        jPanel3Layout.setVerticalGroup(jPanel3Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGap(0, 423, Short.MAX_VALUE)
+        );
 
         jTabbedPane1.addTab("output", jPanel3);
 
-        GroupLayout jPanel4Layout = new GroupLayout(jPanel4);
-        jPanel4.setLayout(jPanel4Layout);
-        jPanel4Layout.setHorizontalGroup(
-                jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addGap(0, 395, Short.MAX_VALUE)
-                );
-        jPanel4Layout.setVerticalGroup(
-                jPanel4Layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addGap(0, 423, Short.MAX_VALUE)
-                );
+        jPanel4.setLayout(new BorderLayout());
+        jPanel4.add(parametersPanel1, BorderLayout.CENTER);
 
         jTabbedPane1.addTab("parameters", jPanel4);
 
@@ -150,10 +139,8 @@ public class ModuleCreatorFrame extends javax.swing.JFrame
         getContentPane().add(jTabbedPane1, gridBagConstraints);
 
         finishButton.setText("finish: generate module");
-        finishButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        finishButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
                 finishButtonActionPerformed(evt);
             }
         });
@@ -259,6 +246,7 @@ public class ModuleCreatorFrame extends javax.swing.JFrame
     private JPanel jPanel4;
     private JTabbedPane jTabbedPane1;
     private JFileChooser packageDirectoryChooser;
+    private ParametersPanel parametersPanel1;
     private JFileChooser projectDirectoryChooser;
     // End of variables declaration//GEN-END:variables
 }

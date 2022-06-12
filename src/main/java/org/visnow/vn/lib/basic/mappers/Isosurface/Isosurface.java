@@ -64,6 +64,7 @@ import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
 import static org.visnow.vn.lib.basic.mappers.Isosurface.IsosurfaceShared.*;
+import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
 import org.visnow.vn.lib.gui.DownsizeUIShared;
 import org.visnow.vn.lib.gui.cropUI.CropUIShared;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
@@ -336,6 +337,10 @@ public class Isosurface extends OutFieldVisualizationModule
                         !Arrays.toString(((RegularField) inField).getDims()).equals(Arrays.toString(((RegularField) newInField).getDims()));
                 inField = newInField;
                 synchronized (parameters) {
+                    parameters.get(THRESHOLDS).setPreferredExtentChangeBehavior(
+                        parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY ? 
+                                PreferredExtentChangeBehavior.ALWAYS_KEEP :
+                                PreferredExtentChangeBehavior.ALWAYS_RESET);
                     validateParamsAndSetSmart(isNonCompatibleField || isNewIrregularField, isDifferentRegularDims);
                     //2b. clone param (local read-only copy)
                     p = parameters.getReadOnlyClone();

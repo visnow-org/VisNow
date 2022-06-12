@@ -39,7 +39,7 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.geometries.viewer3d;
+package org.visnow.vn.geometries.Interfaces;
 
 import org.jogamp.java3d.Canvas3D;
 import org.visnow.vn.geometries.events.ColorListener;

@@ -208,6 +208,6 @@ public class OpenBranchGroup extends BranchGroup implements Debuggable
         if (transparent)
             a.getTransparencyAttributes().setTransparencyMode(TransparencyAttributes.NICEST);
         return a;
-
     }
+    
 }

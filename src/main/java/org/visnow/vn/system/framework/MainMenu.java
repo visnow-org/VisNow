@@ -347,6 +347,10 @@ public class MainMenu
             @Override
             public void run()
             {
+                boolean autoconnectViewer =      VisNow.get().getMainConfig().isAutoconnectViewer();
+                boolean autoconnectOrthoViewer = VisNow.get().getMainConfig().isAutoconnectOrthoViewer3D();
+                VisNow.get().getMainConfig().setAutoconnectViewer(false);
+                VisNow.get().getMainConfig().setAutoconnectOrthoViewer3D(false);
                 final Application application = VNReader.readApplication(file);
                 if (application != null) {
                     VisNow.get().getMainConfig().setLastApplicationsPath(file.getAbsolutePath());
@@ -356,6 +360,8 @@ public class MainMenu
                 } else {
                     JOptionPane.showMessageDialog(window, "ERROR: cannot load VNA application\n" + file.getAbsolutePath(), "Error", JOptionPane.ERROR_MESSAGE);
                 }
+                VisNow.get().getMainConfig().setAutoconnectViewer(autoconnectViewer);
+                VisNow.get().getMainConfig().setAutoconnectOrthoViewer3D(autoconnectOrthoViewer);
             }
         },"VN-READ-APPLICATION-B").start();
     }

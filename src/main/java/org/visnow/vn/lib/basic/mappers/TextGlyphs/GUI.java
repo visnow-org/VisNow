@@ -336,6 +336,10 @@ public class GUI extends javax.swing.JPanel
         });
     }
 
+    public void setStringComponentPriority(boolean val)
+    {
+        mapComboBox.setStringComponentPriority(val);
+    }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;

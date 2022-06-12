@@ -39,77 +39,34 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.types;
+package org.visnow.vn.ModuleCreator.templates;
 
 /**
- *
- * @author Hubert Orlik-Grzesik, University of Warsaw, ICM
+ ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class IntImage
+public class ModuleSharedTemplateStrings
 {
 
-    private int width;
+    public static final String header
+        = "\n" +
+        "package ___PACKAGE;\n" +
+        "/**\n" +
+        " * @author  \n" +
+        " */\n" +
+        "\n" + "import java.util.ArrayList;" +
+        "import java.util.List;" +
+        "import org.visnow.vn.engine.core.Parameter;" +
+        "import org.visnow.vn.engine.core.ParameterName;" +
+        "\n" +
+        "public class ___MODULEShared\n" +
+        "   {\n";
 
-    public int getWidth()
+    public static String getHeader(String packageName, String moduleName)
     {
-        return width;
+        return header.replaceAll("___PACKAGE", packageName).replaceAll("___MODULE", moduleName);
     }
 
-    private int height;
-
-    public int getHeight()
+    private ModuleSharedTemplateStrings()
     {
-        return height;
-    }
-
-    private Integer[][] tab;
-
-    public int getCell(int x, int y)
-    {
-        //System.out.println(x%width);
-        //System.out.println(y%height);
-        return tab[(x + width) % width][(y + height) % height];
-    }
-
-    public Integer[][] getContent()
-    {
-        return tab;
-    }
-
-    public void setValueAt(int x, int y, int value)
-    {
-        tab[(x + width) % width][(y + height) % height] = value;
-    }
-
-    public IntImage(IntImage from)
-    {
-        this(from.getWidth(), from.getHeight());
-        for (int i = 0; i < width; ++i)
-            for (int j = 0; j < height; ++j)
-                tab[i][j] = from.getCell(i, j);
-    }
-
-    /**
-     * Creates a new instance of IntImage
-     */
-    public IntImage()
-    {
-        this(32, 32);
-    }
-
-    public IntImage(int width, int height)
-    {
-        this.width = width;
-        this.height = height;
-        tab = new Integer[width][height];
-        for (int i = 0; i < width; ++i)
-            for (int j = 0; j < height; ++j)
-                tab[i][j] = 0;
-    }
-
-    @Override
-    public String toString()
-    {
-        return "IntImage[" + width + "," + height + "]" + "((" + super.toString() + "))\n";
     }
 }

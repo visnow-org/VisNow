@@ -4,8 +4,6 @@
   <NonVisualComponents>
     <Component class="javax.swing.ButtonGroup" name="buttonGroup1">
     </Component>
-    <Component class="javax.swing.ButtonGroup" name="buttonGroup2">
-    </Component>
     <Component class="javax.swing.ButtonGroup" name="mainWindowSizeBG">
     </Component>
     <Component class="javax.swing.ButtonGroup" name="viewer3DWindowSizeBG">
@@ -295,21 +293,28 @@
         <Component class="javax.swing.JCheckBox" name="autoconnectViewerCB">
           <Properties>
             <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
-              <ComponentRef name="buttonGroup2"/>
+              <ComponentRef name="default"/>
             </Property>
+            <Property name="selected" type="boolean" value="true"/>
             <Property name="text" type="java.lang.String" value="To latest Viewer 2D/3D"/>
             <Property name="toolTipText" type="java.lang.String" value="Automatically connect module geometry output to Viewer 3D"/>
             <Property name="name" type="java.lang.String" value="autoconnectViewerCB" noResource="true"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="autoconnectViewerCBActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JCheckBox" name="autoconnectOrthoViewer3DCB">
           <Properties>
             <Property name="buttonGroup" type="javax.swing.ButtonGroup" editor="org.netbeans.modules.form.RADComponent$ButtonGroupPropertyEditor">
-              <ComponentRef name="buttonGroup2"/>
+              <ComponentRef name="default"/>
             </Property>
             <Property name="text" type="java.lang.String" value="To Orthoviewer 3D"/>
             <Property name="name" type="java.lang.String" value="autoconnectOrthoViewer3DCB" noResource="true"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="autoconnectOrthoViewer3DCBActionPerformed"/>
+          </Events>
         </Component>
       </SubComponents>
     </Container>

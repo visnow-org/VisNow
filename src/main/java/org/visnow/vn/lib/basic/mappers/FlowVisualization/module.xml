@@ -13,6 +13,9 @@
                 <param name="DATA_VECLEN" value="2"/>
             </acceptor>
         </input>
+        <input name="iauxField" type="org.visnow.vn.lib.types.VNField" modifiers="TRIGGERING">
+            <description value="seed points for streamlines"/>
+        </input>
     </inputs>
     <outputs>
         <output name="streamlinesField" type="org.visnow.vn.lib.types.VNIrregularField">

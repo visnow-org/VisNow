@@ -57,9 +57,6 @@ import org.visnow.vn.lib.utils.Range;
  */
 public class ComponentValuesArray extends ComponentFeature
 {
-    public static final int ALWAYS_RESET = 0;
-    public static final int KEEP_IF_INSIDE = 1;
-    public static final int ALWAYS_KEEP = 2;
 
     protected float[] physicalValues = {0};
     protected int preferredCount = 1;

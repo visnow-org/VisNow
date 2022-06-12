@@ -106,70 +106,31 @@ public class StreamlinesGUI extends javax.swing.JPanel
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        stepSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
-        runButton = new org.visnow.vn.gui.widgets.RunButton();
-        periodicityBox = new javax.swing.JCheckBox();
+        seedPointsGUI = new org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointsGUI();
+        componentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
+        jPanel1 = new javax.swing.JPanel();
         integrationStepsPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         fwdStepsCombo = new javax.swing.JComboBox();
         jLabel2 = new javax.swing.JLabel();
         bckStepsCombo = new javax.swing.JComboBox();
-        seedPointsGUI = new org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointsGUI();
-        jPanel2 = new javax.swing.JPanel();
-        componentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
+        runButton = new org.visnow.vn.gui.widgets.RunButton();
+        stepSlider = new org.visnow.vn.gui.widgets.ExtendedSlider();
+        periodicityBox = new javax.swing.JCheckBox();
 
-        setMinimumSize(new java.awt.Dimension(200, 860));
-        setPreferredSize(new java.awt.Dimension(220, 870));
-        setLayout(new java.awt.GridBagLayout());
+        setMinimumSize(new java.awt.Dimension(200, 960));
+        setOpaque(false);
+        setPreferredSize(new java.awt.Dimension(220, 1000));
+        setLayout(new java.awt.BorderLayout());
 
-        stepSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
-        stepSlider.setMax(0.1);
-        stepSlider.setMin(1e-4);
-        stepSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
-        stepSlider.setSubmitOnAdjusting(false);
-        stepSlider.setValue(2e-3);
-        stepSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Integration step"));
-        stepSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-            }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-                stepSliderUserChangeAction(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(stepSlider, gridBagConstraints);
+        seedPointsGUI.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        seedPointsGUI.setMinimumSize(new java.awt.Dimension(180, 800));
+        seedPointsGUI.setOpaque(false);
+        seedPointsGUI.setPreferredSize(new java.awt.Dimension(200, 850));
+        add(seedPointsGUI, java.awt.BorderLayout.CENTER);
+        add(componentSelector, java.awt.BorderLayout.NORTH);
 
-        runButton.setAutoCB(true);
-        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-            }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
-                runButtonUserChangeAction(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
-        add(runButton, gridBagConstraints);
-
-        periodicityBox.setText(" compute periodicity index");
-        periodicityBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                periodicityBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 0);
-        add(periodicityBox, gridBagConstraints);
+        jPanel1.setLayout(new java.awt.GridBagLayout());
 
         integrationStepsPanel.setLayout(new java.awt.GridLayout(2, 2));
 
@@ -200,25 +161,58 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(integrationStepsPanel, gridBagConstraints);
+        jPanel1.add(integrationStepsPanel, gridBagConstraints);
 
-        seedPointsGUI.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        seedPointsGUI.setMinimumSize(new java.awt.Dimension(180, 580));
-        seedPointsGUI.setPreferredSize(new java.awt.Dimension(200, 720));
+        runButton.setAutoCB(true);
+        runButton.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+            }
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                runButtonUserChangeAction(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(seedPointsGUI, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        jPanel1.add(runButton, gridBagConstraints);
+
+        stepSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Integration step"));
+        stepSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
+        stepSlider.setMax(0.1);
+        stepSlider.setMin(1e-4);
+        stepSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
+        stepSlider.setSubmitOnAdjusting(false);
+        stepSlider.setValue(2e-3);
+        stepSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+            }
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                stepSliderUserChangeAction(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 0.6;
-        add(jPanel2, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(componentSelector, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        jPanel1.add(stepSlider, gridBagConstraints);
+
+        periodicityBox.setText(" compute periodicity index");
+        periodicityBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                periodicityBoxActionPerformed(evt);
+            }
+        });
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 3, 0, 0);
+        jPanel1.add(periodicityBox, gridBagConstraints);
+
+        add(jPanel1, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     private void stepSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_stepSliderUserChangeAction
@@ -290,7 +284,7 @@ public class StreamlinesGUI extends javax.swing.JPanel
     private javax.swing.JPanel integrationStepsPanel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JCheckBox periodicityBox;
     private org.visnow.vn.gui.widgets.RunButton runButton;
     private org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointsGUI seedPointsGUI;

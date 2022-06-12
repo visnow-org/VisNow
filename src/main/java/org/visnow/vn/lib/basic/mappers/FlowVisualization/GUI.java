@@ -149,11 +149,9 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new javax.swing.ButtonGroup();
-        filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
         controlsPane = new javax.swing.JTabbedPane();
         streamlineControlPanel = new javax.swing.JPanel();
         streamlinesGUI = new org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinesGUI();
-        jPanel5 = new javax.swing.JPanel();
         presentationPanel = new javax.swing.JPanel();
         presentationChoicePanel = new javax.swing.JPanel();
         streamlinesButton = new javax.swing.JRadioButton();
@@ -174,30 +172,26 @@ public class GUI extends javax.swing.JPanel
         colormapLegendGUI = new org.visnow.vn.geometries.gui.ColormapLegendGUI();
         transparencyEditorPanel = new javax.swing.JPanel();
 
-        setMinimumSize(new java.awt.Dimension(900, 930));
+        setMinimumSize(new java.awt.Dimension(190, 1100));
         setName(""); // NOI18N
-        setPreferredSize(new java.awt.Dimension(730, 950));
-        setLayout(new java.awt.GridBagLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.weighty = 1.0;
-        add(filler, gridBagConstraints);
+        setPreferredSize(new java.awt.Dimension(250, 1200));
+        setLayout(new java.awt.BorderLayout());
 
-        controlsPane.setMinimumSize(new java.awt.Dimension(200, 900));
-        controlsPane.setPreferredSize(new java.awt.Dimension(230, 950));
+        controlsPane.setMinimumSize(new java.awt.Dimension(200, 930));
+        controlsPane.setPreferredSize(new java.awt.Dimension(230, 960));
         controlsPane.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 controlsPaneStateChanged(evt);
             }
         });
 
-        streamlineControlPanel.setMinimumSize(new java.awt.Dimension(200, 550));
+        streamlineControlPanel.setMinimumSize(new java.awt.Dimension(200, 900));
+        streamlineControlPanel.setName(""); // NOI18N
         streamlineControlPanel.setOpaque(false);
-        streamlineControlPanel.setPreferredSize(new java.awt.Dimension(230, 595));
+        streamlineControlPanel.setPreferredSize(new java.awt.Dimension(230, 955));
         streamlineControlPanel.setLayout(new java.awt.GridBagLayout());
 
-        streamlinesGUI.setMinimumSize(new java.awt.Dimension(200, 950));
+        streamlinesGUI.setMinimumSize(new java.awt.Dimension(200, 900));
         streamlinesGUI.setOpaque(false);
         streamlinesGUI.setParameterProxy(null);
         streamlinesGUI.setPreferredSize(new java.awt.Dimension(230, 950));
@@ -208,12 +202,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
         gridBagConstraints.weightx = 1.0;
         streamlineControlPanel.add(streamlinesGUI, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        streamlineControlPanel.add(jPanel5, gridBagConstraints);
 
         controlsPane.addTab("Computation", streamlineControlPanel);
 
@@ -346,10 +334,7 @@ public class GUI extends javax.swing.JPanel
 
         controlsPane.addTab("Datamap", dataMappingPanel);
 
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(controlsPane, gridBagConstraints);
+        add(controlsPane, java.awt.BorderLayout.PAGE_START);
     }// </editor-fold>//GEN-END:initComponents
 
     private void streamlinesButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_streamlinesButtonActionPerformed
@@ -419,7 +404,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JTabbedPane controlsPane;
     private javax.swing.JPanel dataMappingPanel;
     private javax.swing.JPanel dynamicPresentationPanel;
-    private javax.swing.Box.Filler filler;
     private javax.swing.Box.Filler filler1;
     private javax.swing.JRadioButton glyphFlowButton;
     private org.visnow.vn.lib.utils.flowVisualizationUtils.GlyphFlowGUI glyphFlowGUI;
@@ -427,7 +411,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
     private org.visnow.vn.gui.widgets.SectionHeader legendSectionHeader;
     private javax.swing.JPanel presentationChoicePanel;
     private javax.swing.JPanel presentationPanel;

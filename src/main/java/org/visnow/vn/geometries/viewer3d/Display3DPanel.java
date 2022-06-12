@@ -41,6 +41,7 @@
 
 package org.visnow.vn.geometries.viewer3d;
 
+import org.visnow.vn.geometries.Interfaces.RenderingWindowInterface;
 import org.jogamp.java3d.utils.behaviors.mouse.*;
 import org.jogamp.java3d.utils.scenegraph.io.*;
 import org.jogamp.java3d.utils.universe.SimpleUniverse;
@@ -907,11 +908,11 @@ public final class Display3DPanel
         switch (evt.getKeyChar()) {
         case ' ':
             if (controlsFrame != null) {
-                controlsFrame.setBounds(30, 30, 260, 540);
+                controlsFrame.setBounds(30, 30, 260, 700);
                 controlsFrame.setVisible(true);
                 controlsFrame.setExtendedState(Frame.NORMAL);
             } else if (transientControlsFrame != null) {
-                transientControlsFrame.setBounds(30, 30, 260, 540);
+                transientControlsFrame.setBounds(30, 30, 260, 700);
                 transientControlsFrame.setVisible(true);
                 transientControlsFrame.setExtendedState(Frame.NORMAL);
             } else if (application != null) {

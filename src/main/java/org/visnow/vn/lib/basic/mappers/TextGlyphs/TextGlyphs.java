@@ -92,6 +92,7 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
             {
                 ui = new GUI();
                 ui.setParams(params);
+                ui.setStringComponentPriority(true);
                 setPanel(ui);
             }
         });

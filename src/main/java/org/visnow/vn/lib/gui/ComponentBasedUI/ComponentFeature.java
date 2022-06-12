@@ -758,6 +758,10 @@ public class ComponentFeature implements Cloneable
         return v;
     }
 
+    public void setPreferredExtentChangeBehavior(PreferredExtentChangeBehavior preferredExtentChangeBehavior) {
+        this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
+    }
+
     protected void reset()
     {
 

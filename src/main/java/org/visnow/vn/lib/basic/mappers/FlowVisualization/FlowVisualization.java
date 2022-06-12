@@ -42,12 +42,12 @@
 package org.visnow.vn.lib.basic.mappers.FlowVisualization;
 
 import java.util.Arrays;
-import javax.swing.event.ChangeEvent;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.Field;
+import org.visnow.jscic.FieldSchema;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
@@ -211,7 +211,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
         parameters.setParameterActive(false);
 
         if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) parameters.set(RUNNING_MESSAGE, NO_RUN);
-
+        seedPointParams.setAuxField(auxField);
         parameters.set(META_IS_START_POINT_FIELD_REGULAR, auxField instanceof RegularField);
         if (resetAll && inField != null) {
             /*
@@ -222,8 +222,8 @@ public class FlowVisualization extends OutFieldVisualizationModule
             parameters.get(COMPONENT).setSchemaAcceptor(sch -> sch.isNumeric() &&
                                                         sch.getType() != DataArrayType.FIELD_DATA_COMPLEX &&
                                                         sch.getVectorLength() == inField.getTrueNSpace());
-            parameters.set(NUM_STEPS_FORWARD, 200);
-            parameters.set(NUM_STEPS_BACKWARD, 0);
+//            parameters.set(NUM_STEPS_FORWARD, 200);
+//            parameters.set(NUM_STEPS_BACKWARD, 0);
             parameters.set(COMPUTE_PERIODICITY, false);
             parameters.set(ANIMATION_TYPE, 0);
         }
@@ -384,6 +384,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                                                                parameters, streamlinePresentationParams,
                                                                startField, progressAgent);
         streamlines.updateStreamlines();
+        FieldSchema old = outIrregularField == null ? null : outIrregularField.getSchema();
         outIrregularField = streamlines.getOutField();
         if (outIrregularField != null) {
             if (startField instanceof RegularField) {
@@ -401,8 +402,10 @@ public class FlowVisualization extends OutFieldVisualizationModule
             outIrregularField.getComponent("steps").setAutoResetMapRange(true);
             if (parameters.get(COMPUTE_PERIODICITY))
                 outIrregularField.addComponent(streamlines.computeApproximatePeriodicity());
-            dataMappingParams.setNodeData(outIrregularField);
-            dataMappingParams.getColorMap0().getComponentRange().setComponentSchema(parameters.get(COMPONENT).getComponentName());
+            if (old == null || !old.isCompatibleWith(outIrregularField.getSchema(), (s1, s2) -> s1.isNumeric() == s2.isNumeric())) {
+                dataMappingParams.setNodeData(outIrregularField);
+                dataMappingParams.getColorMap0().getComponentRange().setComponentSchema(parameters.get(COMPONENT).getComponentName());
+            }
             streamlines.setDataMappingParams(dataMappingParams);
             streamlines.createStreamlinesGeometry();
             progressAgent.setProgress(.9);
@@ -436,10 +439,10 @@ public class FlowVisualization extends OutFieldVisualizationModule
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             if (newInField == null)
                 return;
-//            Field newAuxField = null;
+            Field newAuxField = null;
 //            int newPickCoords = -1;
-//            if (getInputFirstValue("startPoints") != null)
-//                newAuxField = ((VNField) getInputFirstValue("startPoints")).getField();
+            if (getInputFirstValue("startPoints") != null)
+                newAuxField = ((VNField) getInputFirstValue("startPoints")).getField();
 //            if (getInputFirstValue("pick coords") != null)
 //                newPickCoords = (Integer)getInputFirstValue("pick coords");
 //            else
@@ -447,12 +450,12 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //            if (getInputFirstValue("time") != null)
 //                currentTime = (Float)getInputFirstValue("time");
             boolean isDifferentInField = !isFromVNA() && newInField != inField;
-//            boolean isDifferentAuxField =
-//                    !isFromVNA() &&  newAuxField != auxField;
+            boolean isDifferentAuxField =
+                    !isFromVNA() &&  newAuxField != auxField;
 //            boolean isNewPick =
 //                    !isFromVNA() &&  newPickCoords != pickCoords;
             inField = newInField;
-//            auxField = newAuxField;
+            auxField = newAuxField;
             if (isDifferentInField) {
                 seedPointParams.setInputField(inField);
                 progressAgent.setProgress(.25);
@@ -462,6 +465,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 if (inField instanceof RegularField)
                     inRegularField = (RegularField) inField;
             }
+            
 //            pickCoords = newPickCoords;
 //            if (isDifferentAuxField) {
 //                seedPointParams.setAuxField(auxField);

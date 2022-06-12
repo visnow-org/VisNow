@@ -233,7 +233,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     //<editor-fold defaultstate="collapsed" desc=" Write XML ">
     public String writeXML()
     {
-        String ret = "";
+        StringBuilder encodeBuilder = new StringBuilder();
         XStream xstream = new XStream();
         xstream.allowTypesByRegExp(new String[] { ".*" });
 
@@ -262,11 +262,17 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
 ////        xstream.omitField(DataMappingParams.class, "colormapLegendParameters");
 ////        xstream.omitField(DataMappingParams.class, "colorCompChangeListener");
         for (Parameter parameter : this) {
-            ret += "<parameter name=\"" + parameter.getName() + "\">\n";
-            ret += encode(xstream.toXML(parameter.getValue()));
-            ret += "</parameter>\n";
+            String ret;
+            try {
+                ret = "<parameter name=\"" + parameter.getName() + "\">\n" + 
+                      encode(xstream.toXML(parameter.getValue())) +
+                      "</parameter>\n";
+                encodeBuilder.append(ret);
+            } catch (Exception e) {
+                LOGGER.error("Cannot encode parameter: " + parameter.getName(), e);
+            }
         }
-        return ret;
+        return encodeBuilder.toString();
     }
 
     public boolean readXML(String str)

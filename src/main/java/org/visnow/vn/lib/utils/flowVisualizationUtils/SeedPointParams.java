@@ -65,7 +65,8 @@ public class SeedPointParams extends Parameters
                                      PLANE_SLICE, LINE_SLICE,
                                      POINT,
                                      LINEAR_SLICE,
-                                     PLANAR_SLICE};
+                                     PLANAR_SLICE,
+                                     AUX_FIELD};
 
     public static final int PREFERRED_NUMBER_OF_START_POINTS = 100;
 
@@ -78,11 +79,11 @@ public class SeedPointParams extends Parameters
     public static final String PREFERRED_SIZE = "preferred size";
 
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Boolean>(SOURCE,           ParameterType.dependent, true),
-        new ParameterEgg<SeedPointsSelection>(TYPE, ParameterType.dependent, SeedPointsSelection.WHOLE),
-        new ParameterEgg<Integer>(TRUE_DIM,         ParameterType.independent, 3),
-        new ParameterEgg<Integer>(PREFERRED_SIZE,   ParameterType.independent, PREFERRED_NUMBER_OF_START_POINTS),
-        new ParameterEgg<float[]>(COORDS,           ParameterType.dependent, new float[] {0, 0, 0})};
+        new ParameterEgg<>(SOURCE,           ParameterType.dependent, true),
+        new ParameterEgg<>(TYPE, ParameterType.dependent, SeedPointsSelection.WHOLE),
+        new ParameterEgg<>(TRUE_DIM,         ParameterType.independent, 3),
+        new ParameterEgg<>(PREFERRED_SIZE,   ParameterType.independent, PREFERRED_NUMBER_OF_START_POINTS),
+        new ParameterEgg<>(COORDS,           ParameterType.dependent, new float[] {0, 0, 0})};
 
     protected Field inputField = null;
     protected Field auxField = null;

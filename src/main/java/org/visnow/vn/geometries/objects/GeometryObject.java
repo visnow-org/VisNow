@@ -74,7 +74,7 @@ import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
-import org.visnow.vn.geometries.viewer3d.RenderingWindowInterface;
+import org.visnow.vn.geometries.Interfaces.RenderingWindowInterface;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickListener;
 import org.visnow.vn.lib.templates.visualization.modules.RenderWindowListeningModule;
@@ -207,6 +207,20 @@ public class GeometryObject implements GeometryParent, Comparable
         this("object");
     }
 
+    public GeometryObject(TransformListener currentTransformListener, LightDirectionListener lightDirectionListener, ChangeListener renderingListener) {
+        this.currentTransformListener = currentTransformListener;
+        this.lightDirectionListener = lightDirectionListener;
+        this.renderingListener = renderingListener;
+    }
+
+    public GeometryObject clone()
+    {
+        GeometryObject clone = new GeometryObject(this.name);
+        clone.geometries2D = geometries2D;
+        clone.geometryObj = (OpenBranchGroup)geometryObj.cloneNode(true);
+        return clone;        
+    }
+    
     public String toString()
     {
         return name;

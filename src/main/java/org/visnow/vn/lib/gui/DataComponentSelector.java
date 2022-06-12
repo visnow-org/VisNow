@@ -48,6 +48,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.dataarrays.DataArraySchema;
+import org.visnow.jscic.dataarrays.DataArrayType;
 
 /**
  *
@@ -62,6 +63,7 @@ public class DataComponentSelector extends javax.swing.JPanel
     protected boolean symmetricMatrixComponentsOnly = false;
     protected boolean addNullComponent = false;
     protected boolean numericComponentsOnly = true;
+    protected boolean stringComponentPriority = false;
     protected int nScalarComps = 0;
     protected int nSymmetricMatrixComps = 0;
     protected int nVectorComps = 0;
@@ -192,9 +194,17 @@ public class DataComponentSelector extends javax.swing.JPanel
             compNames.add("null");
             compIndices[nItems] = -1;
         }
+        int firstStringComponent = -1;
+        for (int i = 0; i < components.size(); i++) 
+            if (components.get(i).getType() == DataArrayType.FIELD_DATA_STRING) {
+            ;
+                firstStringComponent = i;
+                break;
+            }
         cmpComboBox.setModel(new javax.swing.DefaultComboBoxModel(compNames));
-        //      System.out.println("startNull="+startNull);
-        if (compNames.isEmpty() || startNull)
+        if (stringComponentPriority && firstStringComponent >= 0)
+            cmpComboBox.setSelectedIndex(firstStringComponent);
+        else if (compNames.isEmpty() || startNull)
             cmpComboBox.setSelectedIndex(cmpComboBox.getItemCount() - 1);
         else
             cmpComboBox.setSelectedIndex(0);
@@ -238,20 +248,31 @@ public class DataComponentSelector extends javax.swing.JPanel
         }
     }
 
+    public void setStringComponentPriority(boolean stringComponentPriority) {
+        this.stringComponentPriority = stringComponentPriority;
+    }
+    
     public void setDataSchema(DataContainerSchema schema)
     {
         if (schema == null || schema.isCompatibleWith(dataSchema))
             return;
         updateComponentNames(schema);
         dataSchema = schema;
-        if (startNull && addNullComponent)
+        ArrayList<DataArraySchema> components = schema.getComponentSchemas();
+        int firstStringComponent = -1;
+        for (int i = 0; i < components.size(); i++) 
+            if (components.get(i).getType() == DataArrayType.FIELD_DATA_STRING) {
+            ;
+                firstStringComponent = i;
+                break;
+            }
+        cmpComboBox.setModel(new javax.swing.DefaultComboBoxModel(compNames));
+        if (stringComponentPriority && firstStringComponent >= 0)
+            cmpComboBox.setSelectedIndex(firstStringComponent);
+        else if (compNames.isEmpty() || startNull)
             cmpComboBox.setSelectedIndex(cmpComboBox.getItemCount() - 1);
-        else {
-            if (cmpComboBox.getModel().getSize() > 0)
-                cmpComboBox.setSelectedIndex(0);
-            else
-                cmpComboBox.setSelectedIndex(-1);
-        }
+        else
+            cmpComboBox.setSelectedIndex(0);
     }
 
     public void setSelectedIndex(int n)
