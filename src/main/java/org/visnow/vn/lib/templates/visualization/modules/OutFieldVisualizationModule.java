@@ -178,21 +178,15 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
         fieldGeometry = null;
-        boolean smallField = false;
-        if (outField == null ||
-            outField.getNNodes() > 100000000 ||
-            (smallField = (outField instanceof RegularField && (FieldUtils.atLeastOneDimensionIsOne(((RegularField) outField).getLDims()))))) {
-            if (smallField) {
+        if (outField == null)
+            return;
+        if (outField.getNNodes() > 100000000 && outField instanceof IrregularField ||
+            outField instanceof RegularField && (FieldUtils.atLeastOneDimensionIsOne(((RegularField) outField).getLDims()))) {
+            if (outField instanceof RegularField) 
                 VisNow.get().userMessageSend(this, "At least one dimension of the output field is too small to create a geometry object", "", Level.WARNING);
-            }
-            SwingInstancer.swingRunLater(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    ui.hidePresentation();
-                }
-            });
+            else if (outField.getNNodes() > 100000000)
+                VisNow.get().userMessageSend(this, "Field is too large to be displayed", "", Level.WARNING);
+            SwingInstancer.swingRunLater(() -> { ui.hidePresentation(); });
             return;
         }
         presentationParams.setActive(false);

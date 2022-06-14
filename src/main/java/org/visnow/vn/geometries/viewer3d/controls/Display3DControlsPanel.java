@@ -70,7 +70,9 @@ import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.MovieFrame;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
+import static org.visnow.vn.geometries.viewer3d.Viewer3DShared.*;
 
 /**
  *
@@ -95,7 +97,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private final FileNameExtensionFilter tiffImagesFilter = new FileNameExtensionFilter("TIFF images (*.tif, *.tiff)", "tif", "TIF", "tiff", "TIFF");
     private final FileNameExtensionFilter bmpImagesFilter = new FileNameExtensionFilter("BMP images (*.bmp)", "bmp", "BMP");
     private final FileNameExtensionFilter pcxImagesFilter = new FileNameExtensionFilter("PCX images (*.pcx)", "pcx", "PCX");
-
+    private Parameters parameters;
     private LightsEditor lightsEditorPanel;
     private JInternalFrame viewFrame = null;
     private JFrame fullScreenFrame = null;
@@ -161,6 +163,11 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
     public void setDisplay3DFrame(JFrame display3DFrame) {
         this.display3DFrame = display3DFrame;
+    }
+
+    public void setParameters(Parameters parameters)
+    {
+        this.parameters = parameters;
     }
 
     /**
@@ -800,7 +807,7 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         jPanel3.setMinimumSize(new java.awt.Dimension(180, 70));
         jPanel3.setName("jPanel3"); // NOI18N
         jPanel3.setPreferredSize(new java.awt.Dimension(240, 70));
-        jPanel3.setLayout(new java.awt.GridLayout());
+        jPanel3.setLayout(new java.awt.GridLayout(1, 0));
 
         jLabel1.setText("width");
         jLabel1.setName("jLabel1"); // NOI18N
@@ -1342,22 +1349,23 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
     private void mouseRotationSensitivitySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mouseRotationSensitivitySliderStateChanged
     {//GEN-HEADEREND:event_mouseRotationSensitivitySliderStateChanged
-        if (display3DPanel != null && !mouseRotationSensitivitySlider.getValueIsAdjusting()) {
+        if (mouseRotationSensitivitySlider.getValueIsAdjusting())
+            return;
+        if (parameters != null)
+            parameters.set(MOUSE_ROT_SENSITIVITY, mouseRotationSensitivitySlider.getValue());
+        if (display3DPanel != null) {
             double f = pow(10., mouseRotationSensitivitySlider.getValue() / 20. - 3);
             display3DPanel.setMouseRotateSensitivity(f);
         }
+            
     }//GEN-LAST:event_mouseRotationSensitivitySliderStateChanged
-
-    private void mouseTranslationSensitivitySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mouseTranslationSensitivitySliderStateChanged
-    {//GEN-HEADEREND:event_mouseTranslationSensitivitySliderStateChanged
-        if (display3DPanel != null && !mouseTranslationSensitivitySlider.getValueIsAdjusting()) {
-            double f = pow(10., mouseTranslationSensitivitySlider.getValue() / 20. - 3);
-            display3DPanel.setMouseTranslateSensitivity(f);
-        }
-    }//GEN-LAST:event_mouseTranslationSensitivitySliderStateChanged
 
     private void mouseWheelSensitivitySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_mouseWheelSensitivitySliderStateChanged
     {//GEN-HEADEREND:event_mouseWheelSensitivitySliderStateChanged
+        if (mouseWheelSensitivitySlider.getValueIsAdjusting())
+            return;
+        if (parameters != null)
+            parameters.set(MOUSE_WHEEL_SENSITIVITY, mouseWheelSensitivitySlider.getValue());
         if (display3DPanel != null)
             display3DPanel.setMouseWheelSensitivity(pow(1.05, mouseWheelSensitivitySlider.getValue() / 30.));
     }//GEN-LAST:event_mouseWheelSensitivitySliderStateChanged
@@ -1759,6 +1767,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
     private void widthFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_widthFieldActionPerformed
         try {
+            if (parameters != null)
+                parameters.get(DISPLAY_DIMENSIONS)[0] = Integer.parseInt(widthField.getText());
             if (display3DFrame != null) {
                 int hCorrection = display3DFrame.getWidth() - display3DPanel.getWidth();
                 display3DFrame.setSize(Integer.parseInt(widthField.getText()) + hCorrection, display3DFrame.getHeight());
@@ -1769,6 +1779,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
     private void heightFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_heightFieldActionPerformed
         try {
+            if (parameters != null)
+                parameters.get(DISPLAY_DIMENSIONS)[1] = Integer.parseInt(heightField.getText());
             if (display3DFrame != null) {
                 int vCorrection = display3DFrame.getHeight() - display3DPanel.getHeight();
                 display3DFrame.setSize(display3DFrame.getWidth(), Integer.parseInt(heightField.getText()) + vCorrection);
@@ -1776,6 +1788,17 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         } catch (Exception e) {
         }
     }//GEN-LAST:event_heightFieldActionPerformed
+
+    private void mouseTranslationSensitivitySliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_mouseTranslationSensitivitySliderStateChanged
+        if (mouseTranslationSensitivitySlider.getValueIsAdjusting())
+            return;
+        if (parameters != null)
+            parameters.set(MOUSE_TRANS_SENSITIVITY, mouseTranslationSensitivitySlider.getValue());
+        if (display3DPanel != null) {
+            double f = pow(10., mouseTranslationSensitivitySlider.getValue() / 20. - 3);
+            display3DPanel.setMouseTranslateSensitivity(f);
+        }
+    }//GEN-LAST:event_mouseTranslationSensitivitySliderStateChanged
 
     /**
      * updates the display of the key frames list

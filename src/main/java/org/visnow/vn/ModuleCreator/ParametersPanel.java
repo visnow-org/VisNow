@@ -205,6 +205,8 @@ public class ParametersPanel extends javax.swing.JPanel
 
     private void doneButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_doneButtonActionPerformed
     {//GEN-HEADEREND:event_doneButtonActionPerformed
+        
+        
         for (int i = 0; i < paramTable.getRowCount(); i++) {
             String name = (String)paramTable.getValueAt(i, 0);
             System.out.printf("    public static final String %s%" + (30 - name.length()) + "s = \"%s\";%n",
@@ -214,16 +216,26 @@ public class ParametersPanel extends javax.swing.JPanel
         for (int i = 0; i < paramTable.getRowCount(); i++) {
             String name = ((String)paramTable.getValueAt(i, 0)).toUpperCase().replaceAll(" ", "_");
             String type = ((String)paramTable.getValueAt(i, 1));
-            System.out.printf("    static final ParameterName<%s> %" + (15 -type.length()) +"s = new ParameterName<>(%s_STRING);%n",
-                              type, name, name);
+            System.out.printf("    static final ParameterName<%s> %s %" + (25 - type.length() - name.length()) +"s = new ParameterName<>(%s_STRING);%n",
+                              type, name, " ", name);
         }
+        
         System.out.println("");
+        System.out.println("    public static Parameter[] createDefaultParameters()");
+        System.out.println("    {");
+        System.out.println("        return new Parameter[]");
+
+        System.out.println("{");
         for (int i = 0; i < paramTable.getRowCount(); i++) {
             String name = ((String)paramTable.getValueAt(i, 0)).toUpperCase().replaceAll(" ", "_");
-            System.out.printf("                add(new Parameter<>(%s, %s));%n", name, (String)paramTable.getValueAt(i, 2));
+            System.out.printf("            new Parameter<>(%s, %" + (20 - name.length()) +"s %s),%n", name, (String)paramTable.getValueAt(i, 2));
         }
+        System.out.println("        };");
+        System.out.println("   }");
     }//GEN-LAST:event_doneButtonActionPerformed
 
+
+ 
     private void addButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_addButtonActionPerformed
         paramTableModel.addRow(new Object[]{paramNameField.getText(), (String)typeCombo.getSelectedItem(), initValueField.getText()});                                       
         paramNameField.setText("");

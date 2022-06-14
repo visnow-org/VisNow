@@ -253,7 +253,8 @@ public class TestField extends OutFieldVisualizationModule
         Parameters p;
         synchronized (parameters) {
             validateParamsAndSetSmart(!isFromVNA());
-            p = parameters.getReadOnlyClone();
+            p = parameters;
+//            p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, isFromVNA(), false);
 

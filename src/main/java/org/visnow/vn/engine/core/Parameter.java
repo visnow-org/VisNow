@@ -61,6 +61,7 @@ public class Parameter<E> implements Cloneable
     protected String name;
     protected E value;
     protected ParameterType type;
+    protected boolean userChanged = false;
     private final Class valueClass;
 
     //XXX: apparently not used in VN
@@ -168,6 +169,7 @@ public class Parameter<E> implements Cloneable
     public void setValue(E value)
     {
         this.value = value;
+        userChanged = true;
 //
 //        for (Widget<E> widget : widgets) {
 //            widget.lock(true);
@@ -193,6 +195,10 @@ public class Parameter<E> implements Cloneable
         if (valueClass == null)
             throw new NullPointerException("This parameter has null valueClass. Use Parameter(valueClass, name, value, type) to create parameter with non-null valueClass.");
         return valueClass;
+    }
+
+    public boolean isUserChanged() {
+        return userChanged;
     }
 
     /**

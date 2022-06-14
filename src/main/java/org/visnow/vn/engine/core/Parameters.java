@@ -262,6 +262,8 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
 ////        xstream.omitField(DataMappingParams.class, "colormapLegendParameters");
 ////        xstream.omitField(DataMappingParams.class, "colorCompChangeListener");
         for (Parameter parameter : this) {
+//            if (!parameter.userChanged)
+//                continue;
             String ret;
             try {
                 ret = "<parameter name=\"" + parameter.getName() + "\">\n" + 

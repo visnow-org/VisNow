@@ -44,16 +44,13 @@ package org.visnow.vn.geometries.viewer3d;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski
  */
 import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.json.JettisonMappedXmlDriver;
 import com.thoughtworks.xstream.security.ArrayTypePermission;
 import com.thoughtworks.xstream.security.NoTypePermission;
 import com.thoughtworks.xstream.security.NullPermission;
 import com.thoughtworks.xstream.security.PrimitiveTypePermission;
-import java.util.ArrayList;
-import java.util.List;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
     
@@ -96,74 +93,91 @@ public class Viewer3DShared
     public static final String DEPTH_CUE_RANGE_STRING         = "sdepth cue range";
     
     public static final String FIELD_OF_VIEW_STRING           = "field of view";
-    
 
+    public static final String VIEW_LOCKED_STRING             = "view locked";
+    
+    public static final String BACKGROUND_COLOR_STRING        = "background color";
+    public static final String BACKGROUND_COLOR_1_STRING      = "background color 1";
+    public static final String BACKGROUND_COLOR_2_STRING      = "background color 2";
+    
+    public static final String FULL_SCREEN_STRING             = "full screen";
     
 //general panel variables
     
-    static final ParameterName<int[]>   DISPLAY_DIMENSIONS       = new ParameterName<>(DISPLAY_DIMENSIONS_STRING);
+    public static final ParameterName<int[]>   DISPLAY_DIMENSIONS       = new ParameterName<>(DISPLAY_DIMENSIONS_STRING);
 
-    static final ParameterName<Integer> MOUSE_ROT_SENSITIVITY    = new ParameterName<>(MOUSE_ROT_SENSITIVITY_STRING);
-    static final ParameterName<Integer> MOUSE_TRANS_SENSITIVITY  = new ParameterName<>(MOUSE_TRANS_SENSITIVITY_STRING);
-    static final ParameterName<Integer> MOUSE_WHEEL_SENSITIVITY  = new ParameterName<>(MOUSE_WHEEL_SENSITIVITY_STRING);
+    public static final ParameterName<Integer> MOUSE_ROT_SENSITIVITY    = new ParameterName<>(MOUSE_ROT_SENSITIVITY_STRING);
+    public static final ParameterName<Integer> MOUSE_TRANS_SENSITIVITY  = new ParameterName<>(MOUSE_TRANS_SENSITIVITY_STRING);
+    public static final ParameterName<Integer> MOUSE_WHEEL_SENSITIVITY  = new ParameterName<>(MOUSE_WHEEL_SENSITIVITY_STRING);
     
-    static final ParameterName<Integer> TRANSFORM_MODE           = new ParameterName<>(TRANSFORM_MODE_STRING);
+    public static final ParameterName<Integer> TRANSFORM_MODE           = new ParameterName<>(TRANSFORM_MODE_STRING);
     
-    static final ParameterName<Boolean> PERSPECTIVE_MODE         = new ParameterName<>(PERSPECTIVE_MODE_STRING);
+    public static final ParameterName<Boolean> PERSPECTIVE_MODE         = new ParameterName<>(PERSPECTIVE_MODE_STRING);
     
-    static final ParameterName<Boolean> PICK3D_MODE              = new ParameterName<>(PICK3D_MODE_STRING);
+    public static final ParameterName<Boolean> PICK3D_MODE              = new ParameterName<>(PICK3D_MODE_STRING);
     
-    static final ParameterName<Boolean> STEREO_MODE              = new ParameterName<>(STEREO_MODE_STRING);
-    static final ParameterName<Float>   STEREO_SEPARATION        = new ParameterName<>(STEREO_SEPARATION_STRING);
+    public static final ParameterName<Boolean> STEREO_MODE              = new ParameterName<>(STEREO_MODE_STRING);
+    public static final ParameterName<Float>   STEREO_SEPARATION        = new ParameterName<>(STEREO_SEPARATION_STRING);
     
-    static final ParameterName<Boolean> CAMERA_CLIP              = new ParameterName<>(CAMERA_CLIP_STRING);
-    static final ParameterName<float[]> CAMERA_CLIP_RANGE        = new ParameterName<>(CAMERA_CLIP_RANGE_STRING);
+    public static final ParameterName<Boolean> CAMERA_CLIP              = new ParameterName<>(CAMERA_CLIP_STRING);
+    public static final ParameterName<float[]> CAMERA_CLIP_RANGE        = new ParameterName<>(CAMERA_CLIP_RANGE_STRING);
     
-    static final ParameterName<Boolean> DEPTH_CUE                = new ParameterName<>(DEPTH_CUE_STRING);
-    static final ParameterName<float[]> DEPTH_CUE_RANGE          = new ParameterName<>(DEPTH_CUE_RANGE_STRING);
+    public static final ParameterName<Boolean> DEPTH_CUE                = new ParameterName<>(DEPTH_CUE_STRING);
+    public static final ParameterName<float[]> DEPTH_CUE_RANGE          = new ParameterName<>(DEPTH_CUE_RANGE_STRING);
     
-    static final ParameterName<Integer> FIELD_OF_VIEW            = new ParameterName<>(FIELD_OF_VIEW_STRING);
+    public static final ParameterName<Integer> FIELD_OF_VIEW            = new ParameterName<>(FIELD_OF_VIEW_STRING);
     
+    public static final ParameterName<Boolean> VIEW_LOCKED              = new ParameterName<>(VIEW_LOCKED_STRING);
+    
+    public static final ParameterName<float[]> BACKGROUND_COLOR         = new ParameterName<>(BACKGROUND_COLOR_STRING);
+    public static final ParameterName<float[]> BACKGROUND_COLOR_1       = new ParameterName<>(BACKGROUND_COLOR_1_STRING);
+    public static final ParameterName<float[]> BACKGROUND_COLOR_2       = new ParameterName<>(BACKGROUND_COLOR_2_STRING);
+    
+    public static final ParameterName<Boolean> FULL_SCREEN             = new ParameterName<>(FULL_SCREEN_STRING);
 
-    public static List<Parameter> createDefaultParametersAsList()
+    public static Parameter[] createDefaultParameters()
     {
-        return new ArrayList<Parameter>()
+        return new Parameter[]
         {
-            {
     
 //general panel variables
     
-                add(new Parameter<>(DISPLAY_DIMENSIONS, new int[]{100,100,1000,1000}));
-//                        decodeIntArray(VisNow.get().getMainConfig().getViewer3DWindowBounds())));
+            new Parameter<>(DISPLAY_DIMENSIONS, 
+                        new int[]{100,100,1000,1000}),
+//                  decodeIntArray(VisNow.get().getMainConfig().getViewer3DWindowBounds())),
+
+            new Parameter<>(MOUSE_ROT_SENSITIVITY, 30),
+            new Parameter<>(MOUSE_TRANS_SENSITIVITY, 60),
+            new Parameter<>(MOUSE_WHEEL_SENSITIVITY, 60),
+
+            new Parameter<>(TRANSFORM_MODE, Display3DPanel.TRANSFORMED_OBJECT),
+
+            new Parameter<>(PERSPECTIVE_MODE, true),
+
+            new Parameter<>(PICK3D_MODE, false),
+
+            new Parameter<>(STEREO_MODE, false),
+            new Parameter<>(STEREO_SEPARATION, .5f),
+
+            new Parameter<>(CAMERA_CLIP, false),
+            new Parameter<>(CAMERA_CLIP_RANGE, new float[]{.0f, .5f}),
+
+            new Parameter<>(DEPTH_CUE, false),
+            new Parameter<>(DEPTH_CUE_RANGE, new float[]{.5f, 1.5f}),
+
+            new Parameter<>(FIELD_OF_VIEW, 50),
                 
-                add(new Parameter<>(MOUSE_ROT_SENSITIVITY, 30));
-                add(new Parameter<>(MOUSE_TRANS_SENSITIVITY, 60));
-                add(new Parameter<>(MOUSE_WHEEL_SENSITIVITY, 60));
-                
-                add(new Parameter<>(TRANSFORM_MODE, Display3DPanel.TRANSFORMED_OBJECT));
-                
-                add(new Parameter<>(PERSPECTIVE_MODE, true));
-                
-                add(new Parameter<>(PICK3D_MODE, false));
-                
-                add(new Parameter<>(STEREO_MODE, false));
-                add(new Parameter<>(STEREO_SEPARATION, .5f));
-                
-                add(new Parameter<>(CAMERA_CLIP, false));
-                add(new Parameter<>(CAMERA_CLIP_RANGE, new float[]{.0f, .5f}));
-                
-                add(new Parameter<>(DEPTH_CUE, false));
-                add(new Parameter<>(DEPTH_CUE_RANGE, new float[]{.5f, 1.5f}));
-                
-                add(new Parameter<>(FIELD_OF_VIEW, 50));
-                
-            }
+            new Parameter<>(VIEW_LOCKED, false),
+            new Parameter<>(BACKGROUND_COLOR, new float[] {0, 0, 0}),
+            new Parameter<>(BACKGROUND_COLOR_1, new float[] {.5f, .5f, .5f}),
+            new Parameter<>(BACKGROUND_COLOR_2, new float[] {0, 0, 0}),
+            new Parameter<>(FULL_SCREEN, false),
         };
     }
     
     public static void main(String[] args) {
-//        XStream xstream = new XStream();
-        XStream xstream = new XStream(new JettisonMappedXmlDriver());
+        XStream xstream = new XStream();
+//        XStream xstream = new XStream(new JettisonMappedXmlDriver());
         xstream .addPermission(NoTypePermission.NONE); //forbid everything
         xstream .addPermission(NullPermission.NULL);   // allow "null"
         xstream .addPermission(PrimitiveTypePermission.PRIMITIVES); // allow primitive types
@@ -173,12 +187,11 @@ public class Viewer3DShared
         });
 
         xstream.alias("param", Parameter.class);
-        List<Parameter> p = createDefaultParametersAsList();
+        Parameter[] p = createDefaultParameters();
         for (Parameter parameter : p) {
             String s = xstream.toXML(parameter).replaceAll("\\n", " ");
             System.out.println(s);
             Parameter pr = (Parameter)xstream.fromXML(s);
-            System.out.println(pr.getName());
         }
     }
     

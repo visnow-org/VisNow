@@ -51,8 +51,10 @@ import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.LinkFace;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.OutputEgg;
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.viewer3d.Display3DInternalFrame;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
+import org.visnow.vn.geometries.viewer3d.Viewer3DShared;
 import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel;
 import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.types.VNGeometryObject;
@@ -110,6 +112,7 @@ public class Viewer3D extends ModuleCore
             displayPanel.setControlsFrame(null);
             displayPanel.setControlsPanel(controlsPanel);
             controlsPanel.setDisplay3DFrame(frame);
+            controlsPanel.setParameters(parameters);
             internalFrame.setVisible(true);
             MainWindow mainWindow = VisNow.get().getMainWindow();
             frame.setBounds(VisNow.getPreferredViewerWindowBounds(mainWindow.getGraphicsConfiguration().getBounds(),
@@ -125,6 +128,12 @@ public class Viewer3D extends ModuleCore
         displayPanel.setApplication(application);
     }
 
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return Viewer3DShared.createDefaultParameters();
+    }
+    
     @Override
     public boolean isViewer()
     {

@@ -429,11 +429,11 @@ public final class Display3DPanel
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
                     if (getControlsFrame() != null) {
-                        getControlsFrame().setBounds(evt.getXOnScreen() - 130, evt.getYOnScreen(), 260, 540);
+                        getControlsFrame().setBounds(evt.getXOnScreen() - 130, evt.getYOnScreen(), 260, 700);
                         getControlsFrame().setVisible(true);
                         getControlsFrame().setExtendedState(Frame.NORMAL);
                     } else if (getTransientControlsFrame() != null) {
-                        getTransientControlsFrame().setBounds(evt.getXOnScreen() - 130, evt.getYOnScreen(), 260, 540);
+                        getTransientControlsFrame().setBounds(evt.getXOnScreen() - 130, evt.getYOnScreen(), 260, 700);
                         getTransientControlsFrame().setVisible(true);
                         getTransientControlsFrame().setExtendedState(Frame.NORMAL);
                     } else if (application != null) {
