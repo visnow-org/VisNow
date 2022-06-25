@@ -110,10 +110,20 @@ public class EditableDirectionalLight extends EditableLight
     public final void setLightDirection(Vector3f lightDir)
     {
         lightDirection = lightDir;
-        Vector3f backDirection = new Vector3f(lightDir);
-        backDirection.scale(-1);
+        Vector3f backDir = new Vector3f(lightDir);
+        backDir.scale(-1);
         ((DirectionalLight)light).setDirection(lightDirection);
-        backLight.setDirection(backDirection);
+        backLight.setDirection(backDir);
+    }
+      
+    public final float[] getLightDirection()
+    {
+        return new float[] {lightDirection.x, lightDirection.y, lightDirection.z};
+    }
+    
+    public final void setLightDirection(float[] lightDir)
+    {
+        setLightDirection(new Vector3f(lightDir));
     }
 
     public DirectionalLight getBackLight()

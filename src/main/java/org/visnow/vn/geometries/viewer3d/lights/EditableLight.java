@@ -72,11 +72,19 @@ abstract public class EditableLight
         return enabled;
     }
 
-    public void setLightColor(Color3f lightCol)
+    public float[] getLightColorParams()
     {
-        lightCol.scale(.4f);
-        lightColor = new Color3f(lightCol);
-        light.setColor(lightColor);
+        return new float[] {lightColor.x, lightColor.y, lightColor.z};
+    }
+
+    public void setLightColorParams(float[] params)
+    {
+        light.setColor(new Color3f(params));
+    }
+
+    public String getLightName()
+    {
+        return lightName;
     }
 
     public Color3f getLightColor()
@@ -84,9 +92,11 @@ abstract public class EditableLight
         return lightColor;
     }
 
-    public String getLightName()
+    public void setLightColor(Color3f lightCol)
     {
-        return lightName;
+        lightCol.scale(.4f);
+        lightColor = new Color3f(lightCol);
+        light.setColor(lightColor);
     }
 
     public LightType getType()

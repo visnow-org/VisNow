@@ -43,6 +43,7 @@ package org.visnow.vn.lib.gui.ComponentBasedUI.range;
 
 import java.util.function.Predicate;
 import org.visnow.jscic.dataarrays.DataArraySchema;
+import org.visnow.vn.engine.utils.StringUpdatable;
 import org.visnow.vn.gui.events.FloatPairModificationEvent;
 import org.visnow.vn.gui.events.FloatPairModificationListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -56,7 +57,7 @@ import org.visnow.vn.lib.utils.SwingInstancer;
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class ComponentSubrange extends ComponentFeature implements Cloneable
+public class ComponentSubrange extends ComponentFeature implements Cloneable, StringUpdatable
 {
     private float physLow = 0, physUp = 1;
     private double physRange = 1;
@@ -374,8 +375,7 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     {
         if (componentSchema == null)
             return "";
-        return componentSchema.getName() +
-            String.format(": %7.3f %7.3f", physLow, physUp);
+        return  String.format("%s:%7.3f:%7.3f",componentSchema.getName(), physLow, physUp);
     }
 
     @Override

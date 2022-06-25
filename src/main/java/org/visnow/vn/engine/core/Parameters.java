@@ -67,6 +67,7 @@ import org.xml.sax.SAXException;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 import org.visnow.vn.datamaps.DefaultColorMap;
 import org.visnow.vn.engine.exception.VNRuntimeException;
+import org.visnow.vn.engine.utils.StringUpdatable;
 import org.visnow.vn.geometries.parameters.ColorComponentParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 
@@ -238,40 +239,24 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
         xstream.allowTypesByRegExp(new String[] { ".*" });
 
         xstream.omitField(ColorComponentParams.class, "listener");
-//        xstream.omitField(CustomizableColorMap.class, "map");
         xstream.omitField(ComponentColorMap.class, "renderEventListeners");
         xstream.omitField(DefaultColorMap.class, "propertyChangeSupport");
 
-//        xstream.omitField(ColorComponentParams.class, "map");
-        //XXX: trying to save presentation parameters (following hack saves parameters but doesn't restore them)
-//        
-//        xstream.omitField(DataMappingParams.class, "set");
-//        xstream.omitField(DataMappingParams.class, "field");
-////        xstream.omitField(DataMappingParams.class, "colorMap0Params");
-////        xstream.omitField(DataMappingParams.class, "colorMap1Params");
-////        xstream.omitField(DataMappingParams.class, "redParams");
-////        xstream.omitField(DataMappingParams.class, "greenParams");
-////        xstream.omitField(DataMappingParams.class, "blueParams");
-////        xstream.omitField(DataMappingParams.class, "satParams");
-////        xstream.omitField(DataMappingParams.class, "valParams");
-////        xstream.omitField(DataMappingParams.class, "uParams");
-////        xstream.omitField(DataMappingParams.class, "vParams");
-//        xstream.omitField(DataMappingParams.class, "transparencyParams");
-////        xstream.omitField(DataMappingParams.class, "textureImage");
-////        xstream.omitField(DataMappingParams.class, "texture");
-////        xstream.omitField(DataMappingParams.class, "colormapLegendParameters");
-////        xstream.omitField(DataMappingParams.class, "colorCompChangeListener");
         for (Parameter parameter : this) {
-//            if (!parameter.userChanged)
-//                continue;
-            String ret;
-            try {
-                ret = "<parameter name=\"" + parameter.getName() + "\">\n" + 
-                      encode(xstream.toXML(parameter.getValue())) +
-                      "</parameter>\n";
-                encodeBuilder.append(ret);
-            } catch (Exception e) {
-                LOGGER.error("Cannot encode parameter: " + parameter.getName(), e);
+            if (!parameter.userChanged || parameter.name.startsWith("META ") || parameter.type == ParameterType.transientVal)
+                continue;
+            if (parameter.getValue() instanceof StringUpdatable) 
+                encodeBuilder.append("<parameter name=\"" + parameter.getName() + "\">" + parameter.getValue().toString() + "</parameter>\n");
+            else {
+                String ret;
+                try {
+                    ret = "<parameter name=\"" + parameter.getName() + "\">\n" + 
+                          encode(xstream.toXML(parameter.getValue())) +
+                          "</parameter>\n";
+                    encodeBuilder.append(ret);
+                } catch (Exception e) {
+                    LOGGER.error("Cannot encode parameter: " + parameter.getName(), e);
+                }
             }
         }
         return encodeBuilder.toString();
@@ -297,6 +282,7 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
         LOGGER.debug("READING!!!");
         XStream xstream = new XStream(new DomDriver());
         xstream.allowTypesByRegExp(new String[] { ".*" });
+        xstream.allowTypesByRegExp(new String[] { ".*" });
         String xml = "<?xml version=\'1.0\' encoding=\'utf-8\'?>\n<everything>" + str + "</everything>";
 
         Node main = DocumentBuilderFactory.newInstance().
@@ -319,18 +305,25 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
             LOGGER.debug("getting node - [" + pn.getAttributes().getNamedItem("name").getNodeValue() + "]");
             String par = pn.getAttributes().getNamedItem("name").getNodeValue();
             String val = decode(pn.getTextContent());
-            try {
-                Object value = xstream.fromXML(val);
-                LOGGER.debug("  val=[" + val + "]");
-                if (value != null) {
-                    LOGGER.debug("  val=[" + value.toString() + "]");
-                    if (parameters.containsKey(par)) setValue(par, value);
-                    else LOGGER.warn("Parameter: " + par + " does not exists! Value: " + value);
-                }
-            } catch (Exception e) {
-                //XXX: should be moved to XStream 1.3 and XStreamException
-                LOGGER.error("Cannot decode parameter: " + par, e);
+            if (parameters.containsKey(par) && 
+                parameters.get(par) != null && 
+                parameters.get(par).getValue() != null && 
+                parameters.get(par).getValue() instanceof StringUpdatable) {
+                ((StringUpdatable)parameters.get(par).getValue()).updateFromString(val);
             }
+            else
+                try {
+                    Object value = xstream.fromXML(val);
+                    LOGGER.debug("  val=[" + val + "]");
+                    if (value != null) {
+                        LOGGER.debug("  val=[" + value.toString() + "]");
+                        if (parameters.containsKey(par)) setValue(par, value);
+                        else LOGGER.warn("Parameter: " + par + " does not exists! Value: " + value);
+                    }
+                } catch (Exception e) {
+                    //XXX: should be moved to XStream 1.3 and XStreamException
+                    LOGGER.error("Cannot decode parameter: " + par, e);
+                }
         }
 
         LOGGER.debug("");
@@ -599,8 +592,8 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
         return new Parameters()
         {
             {
-                for (Map.Entry<String, Parameter> entry : Parameters.this.parameters.entrySet())
-                    parameters.put(entry.getKey(), entry.getValue().clone());
+                for (Map.Entry<String, Parameter> entry : Parameters.this.parameters.entrySet()) 
+                        parameters.put(entry.getKey(), entry.getValue().clone());
             }
 
             @Override
@@ -619,9 +612,11 @@ public class Parameters implements Iterable<Parameter>, Cloneable, ParameterProx
     synchronized public Parameters getPassiveClone()
     {
         List<Parameter> clonedParameters = new ArrayList<>(parameters.size());
-        for (Parameter parameter : parameters.values())
-            clonedParameters.add(new Parameter(parameter.getName(), Parameter.cloneValue(parameter.getValue())));
-
+        for (Parameter parameter : parameters.values()) {
+            Parameter cloned = new Parameter(parameter.getName(), Parameter.cloneValue(parameter.getValue()));
+            cloned.userChanged = parameter.isUserChanged();
+            clonedParameters.add(cloned);
+        }
         return new Parameters(clonedParameters.toArray(new Parameter[clonedParameters.size()]));
     }
 }

@@ -55,6 +55,7 @@ import javax.swing.UIManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import static org.apache.commons.math3.util.FastMath.*;
+import static org.visnow.vn.lib.utils.numeric.FloatCompare.*;
 
 //import org.visnow.vn.system.main.VisNow;
 /**
@@ -171,7 +172,7 @@ public class FloatSubRangeSlider extends JComponent implements ChangeListener, S
     public void setBottomValue(float v, boolean silent)
     {
         float old = getBottomValue();
-        if (v != old) {
+        if (!promilleEqual(old, v)) {
             model.setBottomValue(v);
             if (!silent) {
                 firePropertyChange("bottomValue", old, v);
@@ -183,7 +184,7 @@ public class FloatSubRangeSlider extends JComponent implements ChangeListener, S
     public void setBottomValue(float v, boolean silent, boolean force)
     {
         float old = getBottomValue();
-        if (v != old || force) {
+        if (!promilleEqual(old, v) || force) {
             model.setBottomValue(v);
             if (!silent) {
                 firePropertyChange("bottomValue", old, v);
@@ -205,7 +206,7 @@ public class FloatSubRangeSlider extends JComponent implements ChangeListener, S
     public void setTopValue(float v, boolean silent)
     {
         float old = getTopValue();
-        if (v != old) {
+        if (!promilleEqual(old, v)) {
             model.setTopValue(v);
             if (!silent) {
                 firePropertyChange("topValue", old, v);
@@ -217,7 +218,7 @@ public class FloatSubRangeSlider extends JComponent implements ChangeListener, S
     public void setTopValue(float v, boolean silent, boolean force)
     {
         float old = getTopValue();
-        if (v != old || force) {
+        if (!promilleEqual(old, v) || force) {
             model.setTopValue(v);
             if (!silent) {
                 firePropertyChange("topValue", old, v);
@@ -309,7 +310,7 @@ public class FloatSubRangeSlider extends JComponent implements ChangeListener, S
     public void setMinimum(float m)
     {
         float old = getMinimum();
-        if (m != old) {
+        if (!promilleEqual(old, m)) {
             model.setMinimum(m);
             insets.left = 3 + 3 * (int) log(abs(m) + 1.);
             firePropertyChange("minimum", old, m);
@@ -324,7 +325,7 @@ public class FloatSubRangeSlider extends JComponent implements ChangeListener, S
     public void setMaximum(float m)
     {
         float old = getMaximum();
-        if (m != old) {
+        if (!promilleEqual(old, m)) {
             model.setMaximum(m);
             insets.right = 3 + 3 * (int) log(abs(m) + 1.);
             firePropertyChange("maximum", old, m);

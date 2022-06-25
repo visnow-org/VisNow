@@ -42,7 +42,6 @@
 package org.visnow.vn.geometries.viewer3d.controls.light_editor;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import org.visnow.vn.geometries.viewer3d.lights.DirectionalLightObject;

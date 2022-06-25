@@ -86,7 +86,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private static final int BGR_IMAGE = 2;
     private static final long serialVersionUID = 4600073246148982408L;
     private Display3DPanel display3DPanel = null;
-    private JFrame display3DFrame = null;
     private final JFileChooser saveChooser = new JFileChooser();
     private final JFileChooser bgrImageFileChooser = new JFileChooser();
     private boolean active = true;
@@ -159,10 +158,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             }
             lightsEditorPanel.changeEditorDisplay(enable);
         });
-    }
-
-    public void setDisplay3DFrame(JFrame display3DFrame) {
-        this.display3DFrame = display3DFrame;
     }
 
     public void setParameters(Parameters parameters)
@@ -1351,8 +1346,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_mouseRotationSensitivitySliderStateChanged
         if (mouseRotationSensitivitySlider.getValueIsAdjusting())
             return;
-        if (parameters != null)
-            parameters.set(MOUSE_ROT_SENSITIVITY, mouseRotationSensitivitySlider.getValue());
         if (display3DPanel != null) {
             double f = pow(10., mouseRotationSensitivitySlider.getValue() / 20. - 3);
             display3DPanel.setMouseRotateSensitivity(f);
@@ -1364,8 +1357,6 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_mouseWheelSensitivitySliderStateChanged
         if (mouseWheelSensitivitySlider.getValueIsAdjusting())
             return;
-        if (parameters != null)
-            parameters.set(MOUSE_WHEEL_SENSITIVITY, mouseWheelSensitivitySlider.getValue());
         if (display3DPanel != null)
             display3DPanel.setMouseWheelSensitivity(pow(1.05, mouseWheelSensitivitySlider.getValue() / 30.));
     }//GEN-LAST:event_mouseWheelSensitivitySliderStateChanged
@@ -1395,8 +1386,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
     private void dispToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_dispToggleActionPerformed
     {//GEN-HEADEREND:event_dispToggleActionPerformed
-        if (display3DPanel != null)
-            display3DPanel.setDisplayMode(dispToggle.isSelected());
+        if (parameters != null)
+            parameters.set(PERSPECTIVE_MODE, dispToggle.isSelected());
     }//GEN-LAST:event_dispToggleActionPerformed
 
     private void stereoToggleActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_stereoToggleActionPerformed
@@ -1514,10 +1505,10 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         return active;
     }
 
-    public void togglePerspective()
-    {
-        boolean p = dispToggle.isSelected();
-        dispToggle.setSelected(!p);
+    public void updatePerspective()
+    {                    
+        if (parameters != null)
+            dispToggle.setSelected(parameters.get(PERSPECTIVE_MODE));
     }
 
     public void toggleStereo()
@@ -1610,12 +1601,18 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         switch (bgrType) {
             case BGR_COLOR:
                 display3DPanel.setBackgroundColor(backgroundColorEditor.getColor());
+                if (parameters != null) 
+                    parameters.set(BACKGROUND_COLOR, backgroundColorEditor.getColorComponents());
                 titleEditor.setBgrColor(display3DPanel.getBackgroundColor());
                 break;
             case BGR_GRADIENT:
                 display3DPanel.setBackgroundGradient(backgroundColorEditor.getColor(),
                                                      backgroundColorEditor1.getColor(),
                                                      backgroundColorEditor2.getColor());
+                if (parameters != null) 
+                    parameters.set(BACKGROUND_COLOR, backgroundColorEditor.getColorComponents(), 
+                                   BACKGROUND_COLOR_1, backgroundColorEditor1.getColorComponents(), 
+                                   BACKGROUND_COLOR_2, backgroundColorEditor2.getColorComponents());
                 titleEditor.setBgrColor(display3DPanel.getBackgroundColor());
                 break;
             case BGR_IMAGE:
@@ -1767,33 +1764,29 @@ public class Display3DControlsPanel extends javax.swing.JPanel
 
     private void widthFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_widthFieldActionPerformed
         try {
-            if (parameters != null)
-                parameters.get(DISPLAY_DIMENSIONS)[0] = Integer.parseInt(widthField.getText());
-            if (display3DFrame != null) {
-                int hCorrection = display3DFrame.getWidth() - display3DPanel.getWidth();
-                display3DFrame.setSize(Integer.parseInt(widthField.getText()) + hCorrection, display3DFrame.getHeight());
+            if (parameters != null) {
+                int[] dims = parameters.get(DISPLAY_DIMENSIONS);
+                dims[2] = Integer.parseInt(widthField.getText());
+                parameters.set(DISPLAY_DIMENSIONS, dims);
             }
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
         }
     }//GEN-LAST:event_widthFieldActionPerformed
 
     private void heightFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_heightFieldActionPerformed
         try {
-            if (parameters != null)
-                parameters.get(DISPLAY_DIMENSIONS)[1] = Integer.parseInt(heightField.getText());
-            if (display3DFrame != null) {
-                int vCorrection = display3DFrame.getHeight() - display3DPanel.getHeight();
-                display3DFrame.setSize(display3DFrame.getWidth(), Integer.parseInt(heightField.getText()) + vCorrection);
+            if (parameters != null) {
+                int[] dims = parameters.get(DISPLAY_DIMENSIONS);
+                dims[3] = Integer.parseInt(heightField.getText());
+                parameters.set(DISPLAY_DIMENSIONS, dims);
             }
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
         }
     }//GEN-LAST:event_heightFieldActionPerformed
 
     private void mouseTranslationSensitivitySliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_mouseTranslationSensitivitySliderStateChanged
         if (mouseTranslationSensitivitySlider.getValueIsAdjusting())
             return;
-        if (parameters != null)
-            parameters.set(MOUSE_TRANS_SENSITIVITY, mouseTranslationSensitivitySlider.getValue());
         if (display3DPanel != null) {
             double f = pow(10., mouseTranslationSensitivitySlider.getValue() / 20. - 3);
             display3DPanel.setMouseTranslateSensitivity(f);

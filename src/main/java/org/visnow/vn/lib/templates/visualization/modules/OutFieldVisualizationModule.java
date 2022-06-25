@@ -80,6 +80,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 {
 
     private static final Logger LOGGER = Logger.getLogger(OutFieldVisualizationModule.class);
+    private static int MAX_RENDERABLE_NODES = 100000000;
 
     protected Field outField = null;
     protected FieldSchema lastOutFieldSchema = null;
@@ -178,14 +179,19 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         outObj.clearAllGeometry();
         outObj.clearGeometries2D();
         fieldGeometry = null;
-        if (outField == null)
+       if (outField == null)
             return;
-        if (outField.getNNodes() > 100000000 && outField instanceof IrregularField ||
-            outField instanceof RegularField && (FieldUtils.atLeastOneDimensionIsOne(((RegularField) outField).getLDims()))) {
-            if (outField instanceof RegularField) 
-                VisNow.get().userMessageSend(this, "At least one dimension of the output field is too small to create a geometry object", "", Level.WARNING);
-            else if (outField.getNNodes() > 100000000)
-                VisNow.get().userMessageSend(this, "Field is too large to be displayed", "", Level.WARNING);
+        if (outField.getNNodes() > MAX_RENDERABLE_NODES && 
+           (outField instanceof IrregularField ||
+            outField instanceof RegularField && ((RegularField)outField).getDimNum() == 2)) {
+            VisNow.get().userMessageSend(this, "Field is too large to be displayed", "", Level.WARNING);
+            SwingInstancer.swingRunLater(() -> { ui.hidePresentation(); });
+            return;
+        }
+        if (outField instanceof RegularField && (FieldUtils.atLeastOneDimensionIsOne(((RegularField) outField).getLDims()))) {
+            VisNow.get().userMessageSend(this, 
+                                         "At least one dimension of the output field is too small to create a geometry object", 
+                                         "", Level.WARNING);
             SwingInstancer.swingRunLater(() -> { ui.hidePresentation(); });
             return;
         }

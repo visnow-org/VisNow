@@ -51,11 +51,12 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.KEEP_IF_INSIDE;
 import org.visnow.vn.lib.utils.Range;
+import org.visnow.vn.engine.utils.StringUpdatable;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class ComponentValuesArray extends ComponentFeature
+public class ComponentValuesArray extends ComponentFeature implements StringUpdatable
 {
 
     protected float[] physicalValues = {0};
@@ -68,6 +69,7 @@ public class ComponentValuesArray extends ComponentFeature
         super();
     }
 
+    @Deprecated
     public ComponentValuesArray(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -78,6 +80,7 @@ public class ComponentValuesArray extends ComponentFeature
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    @Deprecated
     public ComponentValuesArray(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -86,7 +89,7 @@ public class ComponentValuesArray extends ComponentFeature
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
-    
+
     public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
                                 boolean pseudoComponentsAllowed, String[] preferedItemNames,
                                 boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -170,6 +173,8 @@ public class ComponentValuesArray extends ComponentFeature
         this.physicalValues = physicalValues;
         if (valUI != null)
             valUI.updateValue();
+        if (parent != null)
+            parent.userChanged();
         fireStateChanged();
     }
 
@@ -178,6 +183,8 @@ public class ComponentValuesArray extends ComponentFeature
         if (componentSchema == null)
             return;
         physicalValues = values;
+        if (parent != null)
+            parent.userChanged();
         fireStateChanged();
     }
 
@@ -200,6 +207,8 @@ public class ComponentValuesArray extends ComponentFeature
         fireOnUpdate = false;
         super.setContainerSchema(containerSchema);
         fireOnUpdate = true;
+        if (!deferredParametersString.isEmpty())
+            updateFromString(deferredParametersString);
         if (componentSchema != null)
             fireStateChanged();
     }
@@ -288,27 +297,35 @@ public class ComponentValuesArray extends ComponentFeature
     public String toString()
     {
         if (componentSchema == null)
-            return "[componentArray][/componentArray]";
-        StringBuilder strB = new StringBuilder("[componentArray] "+componentSchema.getName() + ":");
+            return "";
+        StringBuilder strB = new StringBuilder(componentSchema.getName() + ":");
         for (int i = 0; i < physicalValues.length; i++)
             strB.append(String.format(" %7.3f", physicalValues[i]));
-        return strB.toString() +
-               " [/componentArray]";
+        return strB.toString();
     }
 
     @Override
     public void updateFromString(String s)
     {
-        s = s.trim();
-        if (s == null || s.isEmpty() ||
-           !s.startsWith("[componentArray]") || !s.endsWith("[/componentArray]"))
+        if (s == null || s.trim().isEmpty())
             return;
-        String[] c = s.substring("[componentArray]".length(), s.length() - "[/componentArray]".length()).trim().split(" *:* +");
-        setComponentSchema(c[0]);
-        float[] vals = new float[c.length - 1];
-        for (int i = 0; i < vals.length; i++)
-            vals[i] = Float.parseFloat(c[i + 1]);
-        setPhysicalValues(vals);
+        String[] c = s.trim().split(":");
+        if (c.length < 2)
+            return;
+        if (containerSchema != null) {
+            setComponentSchema(c[0]);
+            String[] v = c[1].trim().split(" +");
+            float[] vals = new float[v.length];
+            for (int i = 0; i < vals.length; i++) {
+                try {
+                    vals[i] = Float.parseFloat(v[i]);
+                } catch (NumberFormatException e) {
+                }
+            }
+            setPhysicalValues(vals);
+        }
+        else
+            deferredParametersString = s;
     }
 
 }

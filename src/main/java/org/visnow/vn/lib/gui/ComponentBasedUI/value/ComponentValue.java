@@ -41,8 +41,10 @@
 
 package org.visnow.vn.lib.gui.ComponentBasedUI.value;
 
+import java.util.function.Predicate;
 import org.visnow.jscic.DataContainer;
-import org.visnow.vn.gui.events.FloatValueModificationEvent;
+import org.visnow.jscic.dataarrays.DataArraySchema;
+import org.visnow.vn.engine.utils.StringUpdatable;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
@@ -53,22 +55,17 @@ import org.visnow.vn.lib.utils.SwingInstancer;
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class ComponentValue extends ComponentFeature
+public class ComponentValue extends ComponentFeature implements StringUpdatable
 {
     protected float physicalValue = 0;
     protected ComponentValueUI valUI = null;
-    protected FloatValueModificationListener uiValueChangedListener =
-           new FloatValueModificationListener()
-           {
-              @Override
-              public void floatValueChanged(FloatValueModificationEvent e)
-              {
+    protected FloatValueModificationListener uiValueChangedListener = 
+              e -> {
                  if (componentSchema == null || e.isAdjusting() && !continuousUpdate)
                     return;
                  physicalValue = e.getVal();
                  fireStateChanged();
-              }
-           };
+              };
 
     public ComponentValue()
     {
@@ -76,6 +73,7 @@ public class ComponentValue extends ComponentFeature
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
 
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull,
@@ -87,6 +85,7 @@ public class ComponentValue extends ComponentFeature
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    @Deprecated
     public ComponentValue(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
@@ -94,6 +93,7 @@ public class ComponentValue extends ComponentFeature
              addNull, prefereNull, continuousUpdate, KEEP_IF_INSIDE);
     }
 
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -104,31 +104,103 @@ public class ComponentValue extends ComponentFeature
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
+    /**
+     * Standard constructor with all behavior definable
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param pseudoComponentsAllowed  true if indices and coordinates are allowed (see e.g. texture coordinates
+     * @param preferedItemNames        some general component names can be preferred as initial selection
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
+    public ComponentValue(Predicate<DataArraySchema> schemaAcceptor,
+                          boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(schemaAcceptor, 
+              pseudoComponentsAllowed, preferedItemNames, 
+              addNull, prefereNull, continuousUpdate, 
+              preferredExtentChangeBehavior);
+    }
+
+    /**
+     * Simplified constructor without preferred component names selection and without pseudocomponents
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
+    public ComponentValue(Predicate<DataArraySchema> schemaAcceptor,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+    }
+    
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentValue(Predicate<DataArraySchema> schemaAcceptor,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+    }
+    
+     /**
+     * Simplified constructor with proper components, no null component allowed, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentValue(Predicate<DataArraySchema> schemaAcceptor, 
+                          boolean continuousUpdate)
+    {
+        this(schemaAcceptor, false, false, false);
+    }
+
+      /**
+     * Simplest constructor setting lambda only; sliders in subclasses will remain silent when dragged
+     * @param schemaAcceptor  lambda schema -> schema acceptable containing all component selection details
+     */
+   public ComponentValue(Predicate<DataArraySchema> schemaAcceptor)
+    {
+        this(schemaAcceptor, false);
+    }
+  
 
     public void setValue(float value)
     {
@@ -235,7 +307,11 @@ public class ComponentValue extends ComponentFeature
     {
         if (componentSchema == null)
             return;
-        if (oldComponentNameInvalid ||
+        if (deferredParametersString != null && !deferredParametersString.isEmpty()) {
+            updateFromString(deferredParametersString);
+            deferredParametersString = "";
+        }
+        else if (oldComponentNameInvalid ||
             physicalValue < componentPhysMin ||
             physicalValue > componentPhysMax)
             setPhysicalValue((componentPhysMin + componentPhysMax) / 2);
@@ -252,21 +328,21 @@ public class ComponentValue extends ComponentFeature
     public String toString()
     {
         if (componentSchema == null)
-            return "[componentValue][/componentValue]";
-        return "[componentValue]"+componentSchema.getName()+
-                String.format(": %7.3f", physicalValue) +
-               "[/componentValue]";
+            return "";
+        return String.format("%s: %7.3f", componentSchema.getName(), physicalValue);
     }
 
     @Override
     public void updateFromString(String s)
     {
-        s = s.trim();
-        if (s == null || s.isEmpty() ||
-           !s.startsWith("[componentValue]") || !s.endsWith("[/componentValue]"))
-            return;
-        String[] c = s.substring("[componentValue]".length(), s.length() - "[/componentValue]".length()).trim().split(" *:* +");
-        setComponentSchema(c[0]);
-        setPhysicalValue(Float.parseFloat(c[1]));
+        if (containerSchema != null)
+        try {
+            String[] c = s.trim().split(" *:* *");
+            setComponentSchema(c[0]);
+            setPhysicalValue(Float.parseFloat(c[1]));
+        } catch (Exception e) {
+        }
+        else
+            deferredParametersString = s;
     }
 }

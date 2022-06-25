@@ -85,10 +85,14 @@ import org.visnow.vn.lib.utils.events.MouseRestingEvent;
 import org.visnow.vn.lib.utils.events.MouseRestingListener;
 import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.vn.engine.core.ParameterChangeListener;
+import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
 import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
 import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
+import static org.visnow.vn.geometries.viewer3d.Viewer3DShared.*;
+import org.visnow.vn.geometries.viewer3d.controls.SavedTransforms;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 
@@ -105,16 +109,13 @@ public final class Display3DPanel
     protected static Logger LOGGER = Logger.getLogger(Display3DPanel.class);
 
     protected boolean debug = VisNow.isDebug();
-    // Constants for type of light to use
-    protected static final int DIRECTIONAL_LIGHT = 0;
-    protected static final int POINT_LIGHT = 1;
-    protected static final int SPOT_LIGHT = 2;
     protected static final int TRANSFORMED_OBJECT = 0;
     protected static final int TRANSFORMED_CAMERA = 1;
     protected static final int TRANSFORMED_LIGHT = 2;
     protected static final int TRANSFORMED_CURRENT_OBJECT = 3;
+    
+    protected Parameters parameters;
     protected View view = null;
-    protected static int lightType = POINT_LIGHT;
     protected SimpleUniverse universe = null;
     //
     /*
@@ -188,6 +189,7 @@ public final class Display3DPanel
     protected Vector3d sceneCenter = new Vector3d(0., 0., 0.);
 
 
+    protected SavedTransforms savedTransforms = null;
     /**
      * Temporary transform used locally in many methods
      */
@@ -629,6 +631,10 @@ public final class Display3DPanel
         setLightsVisible(false);
     }
 
+    public void setParameters(Parameters parameters) {
+        this.parameters = parameters;
+        parameters.addParameterChangelistener(paramListener);
+    }
 
     @Override
     public void setName(String name)
@@ -868,9 +874,7 @@ public final class Display3DPanel
         transformObjCamera.removeAllChildren();
         enableCameraLight(false);
     }
-
-
-
+    
     private class MouseObserver implements Runnable
     {
 
@@ -926,9 +930,9 @@ public final class Display3DPanel
             break;
         case 'p':
             {
-                boolean p = perspective;
-                controlsPanel.togglePerspective();
-                setDisplayMode(!p);
+                if (parameters != null)
+                    parameters.set(PERSPECTIVE_MODE, !parameters.get(PERSPECTIVE_MODE));
+                controlsPanel.updatePerspective();
                 break;
             }
         case 's':
@@ -2862,9 +2866,230 @@ public final class Display3DPanel
     private synchronized void fireResize()
     {
         Point pt = getLocationOnScreen();
+        if (parameters != null) {
+            int[] d = parameters.get(DISPLAY_DIMENSIONS);
+            d[0] = pt.x;
+            d[1] = pt.y;
+            d[2] = getWidth();
+            d[3] = getHeight();
+        }
         ResizeEvent e = new ResizeEvent(this, getWidth(), getHeight());
         for (ResizeListener listener : resizeListenerList) {
             listener.resized(e);
         }
     }
+    
+    public void saveTransforms()
+    {
+        Transform3D rotTransform = new Transform3D();
+        objRotate.getTransform(rotTransform);
+        Transform3D trTransform = new Transform3D();
+        objTranslate.getTransform(trTransform);
+        Transform3D scTransform = new Transform3D();
+        objScale.getTransform(scTransform);
+        Transform3D univTransform = new Transform3D();
+        universe.getViewingPlatform().getViewPlatformTransform().getTransform(univTransform);
+        savedTransforms = new SavedTransforms(rotTransform, trTransform, scTransform, univTransform);
+    }
+    
+    private void saveTransformParams()
+    {
+        
+        Transform3D rotTransform = new Transform3D();
+        objRotate.getTransform(rotTransform);
+        Quat4f q = new Quat4f();
+        rotTransform.get(q);
+        
+        Transform3D trTransform = new Transform3D();
+        objTranslate.getTransform(trTransform);
+        Vector3f trans = new Vector3f();
+        trTransform.get(trans);
+        
+        Transform3D scTransform = new Transform3D();
+        objScale.getTransform(scTransform);
+        
+        parameters.set(TRANSFORM, String.format("Rot quat:%7.4f %7.4f %7.4f %7.4f;", q.x, q.y, q.z, q.w) +
+                                  String.format("Trans vect:%7.4f %7.4f %7.4f;", trans.x, trans.y, trans.z) +
+                                  String.format("Scale:%7.4f",  (float)scTransform.getScale()));
+    }
+    
+    private void saveLightParams()
+    {
+        Color3f amb = ambientLight.getLightColor();
+        parameters.set(AMBIENT_LIGHT, new float[] {amb.x, amb.y, amb.z});
+        
+        int nDirLights = 0;
+        for (DirectionalLightObject directionalLight : directionalLights) 
+            if (directionalLight.getLight().isEnabled())
+                nDirLights += 1;
+        float[][] dirLightParams = new float[nDirLights][];
+        int i = 0;
+        for (DirectionalLightObject directionalLight : directionalLights) 
+            if (directionalLight.getLight().isEnabled()) {
+                float[] dlc = directionalLight.getLight().getLightColorParams();
+                float[] dld = directionalLight.getLight().getLightDirection();
+                dirLightParams[i] = new float[6];
+                System.arraycopy(dlc, 0, dirLightParams[i], 0, 3);
+                System.arraycopy(dld, 0, dirLightParams[i], 3, 3);
+                i += 1;
+            }
+        parameters.set(DIRECTIONAL_LIGHTS, dirLightParams);
+        
+        int nPointLights = 0;
+        for (PointLightObject pointLight : pointLights) 
+            if (pointLight.getLight().isEnabled())
+                nPointLights += 1;
+        float[][] pointLightParams = new float[nPointLights][];
+        i = 0;
+        for (PointLightObject pointLight : pointLights) 
+            if (pointLight.getLight().isEnabled()) {
+                float[] dlc = pointLight.getLight().getLightColorParams();
+                float[] dlp = pointLight.getLight().getLightPosition();
+                float[] dla = pointLight.getLight().getAttenuation();
+                pointLightParams[i] = new float[9];
+                System.arraycopy(dlc, 0, pointLightParams[i], 0, 3);
+                System.arraycopy(dlp, 0, pointLightParams[i], 3, 3);
+                System.arraycopy(dla, 0, pointLightParams[i], 6, 3);
+            }
+        parameters.set(POINT_LIGHTS, pointLightParams);
+    }
+
+    public void updateParams()
+    {
+        boolean active = parameters.isActive();
+        parameters.setActive(false);
+        saveTransformParams();
+        saveLightParams();
+        parameters.setActive(active);
+    }
+    
+    private void setBgrColorFromParams()
+    {
+        float[] bgr = parameters.get(BACKGROUND_COLOR);
+        setBackgroundColor(new Color(bgr[0], bgr[1], bgr[2]));
+    }
+    
+    private void setTransformFromParams()
+    {
+        String[] trParams = parameters.get(TRANSFORM).split(";");
+        if (trParams == null || trParams.length < 3)
+            return;
+        try {
+            String[] rotParams = trParams[0].split(":")[1].trim().split(" +");
+            float[] rotQuat = new float[4];
+            for (int i = 0; i < rotQuat.length; i++)
+                rotQuat[i] = Float.parseFloat(rotParams[i].trim());
+            Transform3D rotTransform = new Transform3D();
+            rotTransform.set(new Quat4f(rotQuat));
+            objRotate.setTransform(rotTransform);
+            String[] transParams = trParams[1].split(":")[1].trim().split(" +");
+            float[] transVect = new float[3];
+            for (int i = 0; i < transVect.length; i++)
+                transVect[i] = Float.parseFloat(transParams[i].trim());
+            Transform3D transTransform = new Transform3D();
+            transTransform.set(new Vector3f(transVect));
+            objTranslate.setTransform(transTransform);
+            String scaleParam = trParams[2].split(":")[1].trim();
+            Transform3D scTransform = new Transform3D();
+            scTransform.set(Float.parseFloat(scaleParam));
+            objScale.setTransform(scTransform);
+        } catch (Exception e) {
+        }
+    }
+    
+    private void setLightsFromParams()
+    {
+        ambientLight.setLightColorParams(parameters.get(AMBIENT_LIGHT));
+        directionalLights.clear();
+        for (int i = 0; i < parameters.get(DIRECTIONAL_LIGHTS).length; i++) {
+            float[] dlp = parameters.get(DIRECTIONAL_LIGHTS)[i];
+            float[] dlc = new float[3];
+            System.arraycopy(dlp, 0, dlc, 0, 3);
+            float[] dld = new float[3];
+            System.arraycopy(dlp, 3, dld, 0, 3);
+            Vector3f axis = new Vector3f();
+            Vector3f init = new Vector3f(0, 0, -1);
+            Vector3f dir  = new Vector3f(dld);
+            float angle = (float)dir.angle(init);
+            axis.cross(dir,init);
+            AxisAngle4f rotationAngle = new AxisAngle4f(axis.x, axis.y, axis.z, angle);
+            Transform3D transform = new Transform3D();
+            transform.setRotation(rotationAngle);
+            DirectionalLightObject dl = 
+                    new DirectionalLightObject(
+                            new EditableDirectionalLight(bounds,"directional light " + i),
+                            transform);
+            dl.setLightColor(new Color3f(dlc));
+            directionalLights.add(dl);
+        }
+    }
+    
+    public void updateFromParams()
+    {
+        setDisplayMode(parameters.get(PERSPECTIVE_MODE));
+        
+        setBgrColorFromParams();
+        
+        setTransformFromParams();
+        
+        setLightsFromParams();
+    }
+    
+    ParameterChangeListener paramListener = (String paramName) -> 
+    {
+        switch (paramName) {
+        case DISPLAY_DIMENSIONS_STRING:
+//            setDimsFromParams();
+            break;
+        case TRANSFORM_MODE_STRING:
+            break;
+        case PERSPECTIVE_MODE_STRING:
+            Display3DPanel.this.setDisplayMode(parameters.get(PERSPECTIVE_MODE));
+            break;
+        case PICK3D_MODE_STRING:
+            Display3DPanel.this.setPick3DActive(parameters.get(PICK3D_MODE));
+            break;
+        case STEREO_MODE_STRING:
+            Display3DPanel.this.setStereoEnable(parameters.get(STEREO_MODE));
+            break;
+        case STEREO_SEPARATION_STRING:
+            Display3DPanel.this.setStereoSeparation(parameters.get(STEREO_SEPARATION));
+            break;
+        case CAMERA_CLIP_STRING:
+            break;
+        case CAMERA_CLIP_RANGE_STRING:
+            break;
+        case DEPTH_CUE_STRING:
+            break;
+        case DEPTH_CUE_RANGE_STRING:
+            break;
+        case FIELD_OF_VIEW_STRING:
+            break;
+        case VIEW_LOCKED_STRING:
+            break;
+        case BACKGROUND_COLOR_STRING:
+            setBgrColorFromParams();
+            break;
+        case BACKGROUND_COLOR_1_STRING:
+            break;
+        case BACKGROUND_COLOR_2_STRING:
+            break;
+        case FULL_SCREEN_STRING:
+            break;
+//        case ROTATION_STRING:
+//            Transform3D rotTransform = new Transform3D(parameters.get(ROTATION));
+//            objRotate.setTransform(rotTransform);
+//        case TRANSLATION_STRING:
+//            Transform3D trTransform = new Transform3D(parameters.get(TRANSLATION));
+//            objTranslate.setTransform(trTransform);
+//        case SCALE_STRING:
+//            Transform3D scTransform = new Transform3D(parameters.get(SCALE));
+//            objScale.setTransform(scTransform);
+        }
+    };
+
+    public ParameterChangeListener getParamListener() {
+        return paramListener;
+    }
+    
 }

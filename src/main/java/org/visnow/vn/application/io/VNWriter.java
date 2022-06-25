@@ -57,6 +57,7 @@ import org.visnow.vn.engine.main.ModuleBox;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.parameters.PresentationParams;
+import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 
 /**
@@ -156,7 +157,9 @@ public class VNWriter
             }
         }
         writeln(0, writer, "@params");
-
+        
+        if (module.getCore() instanceof Viewer3D)
+            ((Viewer3D)module.getCore()).updateParameters();
         Parameters passiveParameters = module.getParameters().getPassiveClone();
         if (module.getCore() instanceof VisualizationModule){
             if (passiveParameters.getParameter(PresentationParams.VNA_PARAMETER_NAME.getName()) == null)

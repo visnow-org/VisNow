@@ -130,6 +130,7 @@ public class Isolines extends OutFieldVisualizationModule
             ui.addComputeGUI(computeUI);
             setPanel(ui);
         });
+        parameters.get(THRESHOLDS).setParent(parameters.getParameter(THRESHOLDS_STRING));
         outObj.setName("isolines");
     }
 

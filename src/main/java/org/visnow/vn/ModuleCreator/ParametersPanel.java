@@ -43,32 +43,17 @@ package org.visnow.vn.ModuleCreator;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseEvent;
-import java.util.Vector;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
-import javax.swing.AbstractListModel;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
-import javax.swing.JList;
-import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
-import org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation;
-import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation.GRADIENT;
-import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation.GRADIENT_COMPONENTS;
-import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation.GRADIENT_NORM;
-import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation.HESSIAN;
-import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation.HESSIAN_EIGEN;
-import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation.LAPLACIAN;
-import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.ScalarOperation.NORMALIZED_GRADIENT;
 
 /**
  *
@@ -85,7 +70,7 @@ public class ParametersPanel extends javax.swing.JPanel
     {
         initComponents();
         paramTableModel = (DefaultTableModel) paramTable.getModel();
-        typeCombo.setEditable(true);
+        classBox.setEditable(true);
     }
 
     /**
@@ -107,7 +92,9 @@ public class ParametersPanel extends javax.swing.JPanel
         jLabel1 = new JLabel();
         jScrollPane2 = new JScrollPane();
         paramTable = new JTable();
-        typeCombo = new JComboBox<String>();
+        classBox = new JComboBox<String>();
+        jLabel3 = new JLabel();
+        typeBox = new JComboBox<>();
 
         setLayout(new GridBagLayout());
 
@@ -117,6 +104,7 @@ public class ParametersPanel extends javax.swing.JPanel
         gridBagConstraints.insets = new Insets(0, 0, 2, 0);
         add(jLabel2, gridBagConstraints);
         gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new Insets(0, 0, 2, 0);
@@ -124,6 +112,7 @@ public class ParametersPanel extends javax.swing.JPanel
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(initValueField, gridBagConstraints);
 
@@ -140,7 +129,7 @@ public class ParametersPanel extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(doneButton, gridBagConstraints);
 
-        jLabel4.setText("parameter type");
+        jLabel4.setText("parameter class");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -157,6 +146,7 @@ public class ParametersPanel extends javax.swing.JPanel
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(addButton, gridBagConstraints);
 
@@ -172,15 +162,22 @@ public class ParametersPanel extends javax.swing.JPanel
 
             },
             new String [] {
-                "name", "type", "initial value"
+                "name", "class", "initial value", "type"
             }
         ) {
             Class[] types = new Class [] {
-                String.class, String.class, String.class
+                String.class, String.class, String.class, String.class
+            };
+            boolean[] canEdit = new boolean [] {
+                true, true, true, false
             };
 
             public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
             }
         });
         jScrollPane2.setViewportView(paramTable);
@@ -188,36 +185,62 @@ public class ParametersPanel extends javax.swing.JPanel
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridwidth = 4;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         add(jScrollPane2, gridBagConstraints);
 
-        typeCombo.setModel(new DefaultComboBoxModel<>(new String[] { "Boolean", "Integer", "Float", "Double", "String", "int[]", "float[]", "double[]", "String[]", " " }));
-        typeCombo.setSelectedItem("");
+        classBox.setModel(new DefaultComboBoxModel<>(new String[] { "Boolean", "Integer", "Float", "Double", "String", "int[]", "float[]", "double[]", "String[]", " " }));
+        classBox.setSelectedItem("");
+        classBox.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                classBoxActionPerformed(evt);
+            }
+        });
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        add(typeCombo, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        add(classBox, gridBagConstraints);
+
+        jLabel3.setText("parameter type");
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 1;
+        add(jLabel3, gridBagConstraints);
+
+        typeBox.setModel(new DefaultComboBoxModel<>(new String[] { "independent", "dependent", "filename", "transient" }));
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridy = 1;
+        add(typeBox, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     private void doneButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_doneButtonActionPerformed
     {//GEN-HEADEREND:event_doneButtonActionPerformed
-        
-        
+        int naxDeclaratiomLength = 0, maxNameLength = 0;
+        for (int i = 0; i < paramTable.getRowCount(); i++) {
+            int nameLength = ((String)paramTable.getValueAt(i, 0)).length();
+            int typeLength = ((String)paramTable.getValueAt(i, 1)).length();
+            if (naxDeclaratiomLength < nameLength + typeLength)
+                naxDeclaratiomLength = nameLength + typeLength;
+            if (maxNameLength < nameLength)
+                maxNameLength = nameLength;
+        }
+        naxDeclaratiomLength += 2;
         for (int i = 0; i < paramTable.getRowCount(); i++) {
             String name = (String)paramTable.getValueAt(i, 0);
-            System.out.printf("    public static final String %s%" + (30 - name.length()) + "s = \"%s\";%n",
+            System.out.printf("    public static final String %s%" + (maxNameLength - name.length() + 1) + "s = \"%s\";%n",
                                name.toUpperCase().replaceAll(" ", "_") + "_STRING", " ", name);   
         }
         System.out.println("");
         for (int i = 0; i < paramTable.getRowCount(); i++) {
             String name = ((String)paramTable.getValueAt(i, 0)).toUpperCase().replaceAll(" ", "_");
-            String type = ((String)paramTable.getValueAt(i, 1));
-            System.out.printf("    static final ParameterName<%s> %s %" + (25 - type.length() - name.length()) +"s = new ParameterName<>(%s_STRING);%n",
-                              type, name, " ", name);
+            String className = ((String)paramTable.getValueAt(i, 1));
+            System.out.printf("    static final ParameterName<%s> %s %" + (naxDeclaratiomLength - className.length() - name.length() + 1) +"s = new ParameterName<>(%s_STRING);%n",
+                              className, name, " ", name);
         }
         
         System.out.println("");
@@ -225,35 +248,79 @@ public class ParametersPanel extends javax.swing.JPanel
         System.out.println("    {");
         System.out.println("        return new Parameter[]");
 
-        System.out.println("{");
+        System.out.println("        {");
         for (int i = 0; i < paramTable.getRowCount(); i++) {
             String name = ((String)paramTable.getValueAt(i, 0)).toUpperCase().replaceAll(" ", "_");
-            System.out.printf("            new Parameter<>(%s, %" + (20 - name.length()) +"s %s),%n", name, (String)paramTable.getValueAt(i, 2));
+            String type = (String)paramTable.getValueAt(i, 3);
+            if (type.equals("independent"))
+                System.out.printf("            new Parameter<>(%s, %" + (maxNameLength - name.length() + 1) +"s %s),%n", 
+                                  name, " ", (String)paramTable.getValueAt(i, 2));
+            else {
+                if (type.equals("transient"))
+                    type = "transientVal";
+                 System.out.printf("            new Parameter<>(%s, %" + (maxNameLength - name.length() + 1) +"s %s, ParameterType.%s),%n", 
+                                   name, " ", (String)paramTable.getValueAt(i, 2), type);       
+            }
         }
         System.out.println("        };");
         System.out.println("   }");
     }//GEN-LAST:event_doneButtonActionPerformed
 
-
- 
     private void addButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_addButtonActionPerformed
-        paramTableModel.addRow(new Object[]{paramNameField.getText(), (String)typeCombo.getSelectedItem(), initValueField.getText()});                                       
+        String initVal = initValueField.getText().replaceAll("\\n", " ").replaceAll(" +", " ");
+        paramTableModel.addRow(new Object[]{paramNameField.getText(), (String)classBox.getSelectedItem(), 
+                                            initVal,                  (String)typeBox.getSelectedItem()});                                       
         paramNameField.setText("");
-        typeCombo.setSelectedItem("");
+        classBox.setSelectedItem("");
         initValueField.setText("");
         paramTable.repaint();
     }//GEN-LAST:event_addButtonActionPerformed
 
+    private void classBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_classBoxActionPerformed
+        String init = "";
+        switch ((String)classBox.getSelectedItem()) {
+        case "Boolean": 
+            init = "false";
+            break;
+        case "Integer": 
+            init = "0";
+            break;
+        case "Float": 
+            init = "0f";
+            break;
+        case "Double": 
+            init = "0d";
+            break;
+        case "String": 
+            break;
+        case "int[]": 
+            init = "new int[] {}";
+            break;
+        case "float[]": 
+            init = "new float[] {}";
+            break;
+        case "double[]": 
+            init = "new double[] {}";
+            break;    
+        default:
+            init = "new " + (String)classBox.getSelectedItem() + "()";
+            break;    
+        }        
+        initValueField.setText(init);
+    }//GEN-LAST:event_classBoxActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private JButton addButton;
-    private JButton doneButton;
-    private JTextField initValueField;
-    private JLabel jLabel1;
-    private JLabel jLabel2;
-    private JLabel jLabel4;
-    private JScrollPane jScrollPane2;
-    private JTextField paramNameField;
-    private JTable paramTable;
-    private JComboBox<String> typeCombo;
+    private javax.swing.JButton addButton;
+    private javax.swing.JComboBox<String> classBox;
+    private javax.swing.JButton doneButton;
+    private javax.swing.JTextField initValueField;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTextField paramNameField;
+    private javax.swing.JTable paramTable;
+    private javax.swing.JComboBox<String> typeBox;
     // End of variables declaration//GEN-END:variables
 }

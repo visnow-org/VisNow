@@ -83,6 +83,28 @@ public class EditablePointLight extends EditableLight
         this(DEFAULT_LIGHT_COLOR, bounds, new Point3f(), name, true);
     }
 
+    public final float[] getLightPosition()
+    {
+        return new float[] {position.x, position.y, position.z};
+    }
+    
+    public final void setLightPosition(float[] lightPos)
+    {
+        position = new Point3f(lightPos);
+    }
+    
+    public final float[] getAttenuation()
+    {
+        Point3f attenuation = new Point3f();
+        ((PointLight)light).getAttenuation(attenuation);
+        return new float[] {attenuation.x, attenuation.y, attenuation.z};
+    }
+    
+    public void setAttenuation(float[] attenuation)
+    {
+        ((PointLight)light).setAttenuation(new Point3f(attenuation));
+    }
+
     public void setAttenuation(Point3f attenuation)
     {
         ((PointLight)light).setAttenuation(attenuation);

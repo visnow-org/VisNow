@@ -42,6 +42,8 @@
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Predicate;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -49,10 +51,12 @@ import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArraySchema;
+import org.visnow.vn.engine.core.Parameter;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.engine.utils.StringUpdatable;
 
-public class ComponentFeature implements Cloneable
+public class ComponentFeature implements Cloneable, StringUpdatable
 {
 
     public enum PreferredRangesChangePolicy
@@ -77,11 +81,13 @@ public class ComponentFeature implements Cloneable
     protected Predicate<DataArraySchema> schemaAcceptor = defaultSchemaAcceptor;
 
     protected boolean acceptorOnly = false;
+    
+    protected Parameter parent = null;
 
     /**
      * indicates how the values are set when component preferredMinValue/preferredMaxValue change
      */
-    protected PreferredExtentChangeBehavior preferredExtentChangeBehavior = ALWAYS_RESET;
+    protected PreferredExtentChangeBehavior preferredExtentChangeBehavior = PreferredExtentChangeBehavior.ALWAYS_RESET;
     /**
      * indicates if field pseudo-components (coordinates, indices etc.) are allowed
      */
@@ -125,6 +131,8 @@ public class ComponentFeature implements Cloneable
      * set
      */
     protected boolean oldComponentNameInvalid = true;
+    
+    protected String deferredParametersString = "";
 
     public ComponentFeature()
     {
@@ -268,25 +276,6 @@ public class ComponentFeature implements Cloneable
         this.schemaAcceptor = schemaAcceptor;
     }
 
-    @Override
-    public ComponentFeature clone()
-    {
-        ComponentFeature cloned = new ComponentFeature();
-        cloned.preferedItemNames = preferedItemNames;
-        cloned.pseudoComponentsAllowed = pseudoComponentsAllowed;
-        cloned.numericsOnly = numericsOnly;
-        cloned.scalarsOnly = scalarsOnly;
-        cloned.vectorsOnly = vectorsOnly;
-        cloned.addNull = addNull;
-        cloned.prefereNull = prefereNull;
-        cloned.continuousUpdate = continuousUpdate;
-        cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
-        cloned.schemaAcceptor = schemaAcceptor;
-        cloned.setContainerSchema(containerSchema);
-        cloned.setComponentSchema(componentSchema);
-        return cloned;
-    }
-
     public void copyValuesFrom(ComponentFeature src)
     {
         setActive(false);
@@ -310,6 +299,11 @@ public class ComponentFeature implements Cloneable
         restoreActive();
     }
 
+    public void setParent(Parameter parent) {
+        this.parent = parent;
+    }
+
+    
     public boolean isPseudoComponentsAllowed()
     {
         return pseudoComponentsAllowed;
@@ -464,14 +458,7 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
-
-    public void setUI(ComponentFeatureUI ui)
-    {
-        if (this.ui == ui)
-            return;
-        this.ui = ui;
-        localUpdateUI();
-    }
+    
     public void setFireOnUpdate(boolean fireOnUpdate)
     {
         this.fireOnUpdate = fireOnUpdate;
@@ -588,10 +575,15 @@ public class ComponentFeature implements Cloneable
                 acceptableComponentNames.length > 0)
                 newName = acceptableComponentNames[0];
         }
-        if (newName.equalsIgnoreCase("null"))
-            setComponentSchema((DataArraySchema) null);
-        else
-            setComponentSchema(newName);
+        
+        if (!deferredParametersString.isEmpty())
+            setComponentSchema(deferredParametersString);
+        if (componentSchema == null) {
+            if (newName.equalsIgnoreCase("null"))
+                setComponentSchema((DataArraySchema) null);
+            else
+                setComponentSchema(newName);
+        }
 
         localUpdateComponent();
         if (ui != null) {
@@ -609,7 +601,7 @@ public class ComponentFeature implements Cloneable
         setContainerSchema(container.getSchema());
     }
 
-    private float physToValCoeff, physToValShift;
+    protected float physToValCoeff, physToValShift;
 
     public void setComponentSchema(DataArraySchema daSchema)
     {
@@ -642,6 +634,8 @@ public class ComponentFeature implements Cloneable
         }
         if (componentSchema != null)
             componentSchema = daSchema;
+        if (parent != null)
+            parent.userChanged();
         localUpdateComponent();
     }
 
@@ -863,16 +857,44 @@ public class ComponentFeature implements Cloneable
     @Override
     public String toString()
     {
-        if (componentSchema == null)
-            return "[component][/component]";
-        return "[component]" + componentSchema.getName() + "[/component]";
+        return componentSchema == null ? "" :componentSchema.getName();
     }
 
+    @Override
     public void updateFromString(String s)
     {
-        if (s == null || s.isEmpty() || s.length() < 24 ||
-            !s.startsWith("[component]") || !s.endsWith("[/component]"))
+        if (s == null || s.isEmpty())
             return;
-        setComponentSchema(s.substring(11, s.length() - 12).trim());
+        if (containerSchema != null) 
+            setComponentSchema(s);
+        else
+            deferredParametersString = s;
+    }
+
+    @Override
+    public ComponentFeature clone()
+    {
+        ComponentFeature cloned = new ComponentFeature();
+        cloned.preferedItemNames = preferedItemNames;
+        cloned.pseudoComponentsAllowed = pseudoComponentsAllowed;
+        cloned.numericsOnly = numericsOnly;
+        cloned.scalarsOnly = scalarsOnly;
+        cloned.vectorsOnly = vectorsOnly;
+        cloned.addNull = addNull;
+        cloned.prefereNull = prefereNull;
+        cloned.continuousUpdate = continuousUpdate;
+        cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
+        cloned.schemaAcceptor = schemaAcceptor;
+        cloned.setContainerSchema(containerSchema);
+        cloned.setComponentSchema(componentSchema);
+        return cloned;
+    }
+
+    public void setUI(ComponentFeatureUI ui)
+    {
+        if (this.ui == ui)
+            return;
+        this.ui = ui;
+        localUpdateUI();
     }
 }

@@ -98,13 +98,14 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
             fromParams = true;
             startAction();
         });
+        parameters.get(COMPONENT).setParent(parameters.getParameter(COMPONENT_STRING));
     }
 
     @Override
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(COMPONENT,    new ComponentFeature(true, false, false, false, false, true)),
+            new Parameter<>(COMPONENT,    new ComponentFeature(sch -> sch.isNumeric(), true)),
             new Parameter<>(SCALE,        .3f),
             new Parameter<>(GLOBAL_RANGE, false),
             new Parameter<>(ZERO_BASED,   true),

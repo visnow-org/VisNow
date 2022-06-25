@@ -143,22 +143,23 @@ public class Parameter<E> implements Cloneable
     {
         this.name = signature.getName();
         this.value = value;
-        //TODO: this should be removed
         this.type = ParameterType.independent;
-        //XXX: try to find out if this is really necessary
         this.valueClass = valueClass;
         if (valueClass == null)
             throw new NullPointerException("null valueClass is not allowed here. Use old Parameter(name, value, type) instead.");
     }
 
-    public Parameter(ParameterName<E> signature, E value)
+    public Parameter(ParameterName<E> signature, E value, ParameterType type)
     {
         this.name = signature.getName();
         this.value = value;
-//        this.valueClass = null;
-        //TODO: this should be removed
-        this.type = ParameterType.independent;
+        this.type = type;
         this.valueClass = null;
+    }
+    
+    public Parameter(ParameterName<E> signature, E value)
+    {
+        this(signature, value, ParameterType.independent);
     }
 
     public E getValue()
@@ -166,30 +167,17 @@ public class Parameter<E> implements Cloneable
         return value;
     }
 
+    public void userChanged() 
+    {
+        this.userChanged = true;
+    }
+    
     public void setValue(E value)
     {
         this.value = value;
         userChanged = true;
-//
-//        for (Widget<E> widget : widgets) {
-//            widget.lock(true);
-//            widget.setValue(value);
-//            widget.lock(false);
-//        }
     }
 
-//    private void setValue(E value, Widget w)
-//    {
-//        this.value = value;
-//
-//        for (Widget<E> widget : widgets) {
-//            if (widget.equals(w))
-//                continue;
-//            widget.lock(true);
-//            widget.setValue(value);
-//            widget.lock(false);
-//        }
-//    }
     public Class getValueClass()
     {
         if (valueClass == null)
@@ -241,9 +229,9 @@ public class Parameter<E> implements Cloneable
     {
         try {
             Parameter<E> p = (Parameter<E>) super.clone();
-            //FIXME: there should be no null parameters
             if (p.value != null)
                 p.value = cloneValue(p.value);
+            p.userChanged = userChanged;
             return p;
         } catch (CloneNotSupportedException ex) {
             throw new IllegalStateException("Should never occur");

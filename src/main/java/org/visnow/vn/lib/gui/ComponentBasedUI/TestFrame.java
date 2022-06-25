@@ -108,7 +108,7 @@ public class TestFrame extends javax.swing.JFrame
         for (int i = 0; i < names.length; i++)
             names[i] = outField0.getComponent(i).getName();
         flds = new RegularField[]{outField0, outField1, outField2};
-        cv.addNull();
+        cv.setAddNull();
         cv.addChangeListener(new ChangeListener()
         {
             @Override
@@ -117,7 +117,7 @@ public class TestFrame extends javax.swing.JFrame
                 System.out.println(cv.getComponentName() + " value: " + cv.getValue());
             }
         });
-        cr.addNull();
+        cr.setAddNull();
         cr.addChangeListener(new ChangeListener()
         {
             @Override
@@ -126,7 +126,7 @@ public class TestFrame extends javax.swing.JFrame
                 System.out.println(cr.getComponentName() + " range: " + cr.getLow() + " " + cr.getUp());
             }
         });
-        ca.addNull();
+        ca.setAddNull();
         ca.setPreferredCount(10);
         ca.addChangeListener(new ChangeListener()
         {

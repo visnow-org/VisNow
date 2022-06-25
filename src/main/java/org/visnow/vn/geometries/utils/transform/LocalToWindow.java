@@ -163,21 +163,25 @@ public class LocalToWindow
             return;
         }
 
-        localToImagePlate.mul(vworldToImagePlate, localToVworld);
-        imagePlateToLocal.invert(localToImagePlate);
-        canvas.getCenterEyeInImagePlate(eyePos);
-        projType = canvas.getView().getProjectionPolicy();
-        if(canvas instanceof WrappedCanvas3D)
-            canvasScr = ((WrappedCanvas3D)canvas).getWrappedLocationOnScreen();
-        else
-            canvasScr = canvas.getLocationOnScreen();
-        screenSize = canvas.getScreen3D().getSize();
-        double physicalScreenWidth
-                = canvas.getScreen3D().getPhysicalScreenWidth();
-        double physicalScreenHeight
-                = canvas.getScreen3D().getPhysicalScreenHeight();
-        metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
-        metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
+        try {
+            localToImagePlate.mul(vworldToImagePlate, localToVworld);
+            imagePlateToLocal.invert(localToImagePlate);
+            canvas.getCenterEyeInImagePlate(eyePos);
+            projType = canvas.getView().getProjectionPolicy();
+            if(canvas instanceof WrappedCanvas3D)
+                canvasScr = ((WrappedCanvas3D)canvas).getWrappedLocationOnScreen();
+            else
+                canvasScr = canvas.getLocationOnScreen();
+            screenSize = canvas.getScreen3D().getSize();
+            double physicalScreenWidth
+                    = canvas.getScreen3D().getPhysicalScreenWidth();
+            double physicalScreenHeight
+                    = canvas.getScreen3D().getPhysicalScreenHeight();
+            metersPerPixelX = physicalScreenWidth / (double) screenSize.width;
+            metersPerPixelY = physicalScreenHeight / (double) screenSize.height;
+        } catch (Exception e) {
+            System.out.println("singular matrix");
+        }
     }
 
 

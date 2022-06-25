@@ -47,7 +47,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -59,6 +58,8 @@ import org.visnow.vn.engine.commands.LinkAddCommand;
 import org.visnow.vn.engine.commands.ModuleAddCommand;
 import org.visnow.vn.engine.core.LinkName;
 import org.visnow.vn.engine.core.ModuleCore;
+import org.visnow.vn.engine.main.ModuleBox;
+import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
 
 /**
  *
@@ -187,9 +188,12 @@ public class VNReader
                             dat += lin + "\n";
                             lin = reader.readLine();
                         }
-                        application.getEngine().getModule(module).getParameters().setParameterActive(false);
-                        application.getEngine().getModule(module).getParameters().readXML(dat);
-                        application.getEngine().getModule(module).getParameters().setParameterActive(true);
+                        ModuleBox mod = application.getEngine().getModule(module);
+                        mod.getParameters().setParameterActive(false);
+                        mod.getParameters().readXML(dat);
+                        mod.getParameters().setParameterActive(true);
+                        if (mod.getCore() instanceof Viewer3D)
+                            ((Viewer3D)mod.getCore()).updateFromParameters();
                         break;
                     default:
                         break;

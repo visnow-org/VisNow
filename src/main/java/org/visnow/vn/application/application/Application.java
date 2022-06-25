@@ -44,9 +44,6 @@ package org.visnow.vn.application.application;
 import java.awt.Point;
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import javax.swing.SwingUtilities;
@@ -319,20 +316,16 @@ public class Application
         final RequestReceiver thisReceiver = this.receiver;
         
         if (!isLockupBusy())
-            new Thread(new Runnable()
-            {
-                public void run()
-                {
-                    ModuleBox module;
-                    for (int i = 0; i < modules.size(); i++) {
-                        module = modules.get(i);
-                        thisReceiver.receive(new ModuleDeleteCommand(
-                                module.getName(),
-                                module.getCore().getCoreName(),
-                                null, false));
-                    }
+            new Thread(() -> {
+                ModuleBox module;
+                for (int i = 0; i < modules.size(); i++) {
+                    module = modules.get(i);
+                    thisReceiver.receive(new ModuleDeleteCommand(
+                            module.getName(),
+                            module.getCore().getCoreName(),
+                            null, false));
                 }
-            }).start();
+        }).start();
     }
 
     public void doTheMainReset()

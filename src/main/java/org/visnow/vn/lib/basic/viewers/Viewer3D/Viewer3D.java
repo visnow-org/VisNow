@@ -55,6 +55,8 @@ import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.viewer3d.Display3DInternalFrame;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.geometries.viewer3d.Viewer3DShared;
+import static org.visnow.vn.geometries.viewer3d.Viewer3DShared.DISPLAY_DIMENSIONS;
+import static org.visnow.vn.geometries.viewer3d.Viewer3DShared.DISPLAY_DIMENSIONS_STRING;
 import org.visnow.vn.geometries.viewer3d.controls.Display3DControlsPanel;
 import org.visnow.vn.gui.widgets.VisNowFrame;
 import org.visnow.vn.lib.types.VNGeometryObject;
@@ -111,13 +113,21 @@ public class Viewer3D extends ModuleCore
             ui.setControlsPanel(controlsPanel);
             displayPanel.setControlsFrame(null);
             displayPanel.setControlsPanel(controlsPanel);
-            controlsPanel.setDisplay3DFrame(frame);
+            displayPanel.setParameters(parameters);
             controlsPanel.setParameters(parameters);
             internalFrame.setVisible(true);
             MainWindow mainWindow = VisNow.get().getMainWindow();
             frame.setBounds(VisNow.getPreferredViewerWindowBounds(mainWindow.getGraphicsConfiguration().getBounds(),
                                                                   mainWindow.getBounds()));
             frame.setVisible(true);
+            
+            parameters.addParameterChangelistener((String paramName) -> {
+                switch (paramName) {
+                case DISPLAY_DIMENSIONS_STRING:
+                    updateFrameDims();
+                    break;
+                }
+            });
         });
     }
 
@@ -188,9 +198,34 @@ public class Viewer3D extends ModuleCore
     {
         onActive();
     }
+    
+    private void updateFrameDims()
+    {
+        int[] newDims = parameters.get(DISPLAY_DIMENSIONS);
+        if (frame != null) {
+            int hCorrection = frame.getWidth() - displayPanel.getWidth();
+            int vCorrection = frame.getHeight() - displayPanel.getHeight();
+            frame.setSize(newDims[2] + hCorrection, newDims[3] + vCorrection);
+        }
+    }
 
     public void setShowFrameOnActive(boolean showFrameOnActive) {
         this.showFrameOnActive = showFrameOnActive;
+    }
+    
+    public void updateParameters()
+    {
+        if (displayPanel != null) {
+            displayPanel.updateParams();
+        }
+    }
+    
+    public void updateFromParameters()
+    {
+        if (displayPanel != null) {
+            updateFrameDims();
+            displayPanel.updateFromParams();
+        }
     }
 
     @Override

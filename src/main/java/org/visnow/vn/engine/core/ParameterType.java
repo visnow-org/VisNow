@@ -47,6 +47,5 @@ package org.visnow.vn.engine.core;
  */
 public enum ParameterType
 {
-
-    independent, dependent, filename
+    independent, dependent, filename, transientVal
 }

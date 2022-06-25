@@ -319,11 +319,12 @@ public class Isosurface extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        if (getInputFirstValue("inField") != null) {
+        if (getInputFirstValue("inField") != null && ((VNField) getInputFirstValue("inField")).getField() != null) {
             //1. get new field
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             //1a. set distinction flags
-            boolean isNewField = !isFromVNA() && newInField != inField;
+            boolean isNewField = newInField != inField;
+//            boolean isNewField = !isFromVNA() && newInField != inField;
             Parameters p = null;
             if (isNewField) {
                 boolean isNonCompatibleField = !isFromVNA() &&
@@ -359,7 +360,7 @@ public class Isosurface extends OutFieldVisualizationModule
                     isosurfaceEngine = new RegularFieldIsosurface((RegularField) inField);
                     ((RegularFieldIsosurface)isosurfaceEngine).setSliceRemap(new SliceRemap());
                     isosurfaceEngine.addFloatValueModificationListener(progressListener);
-                } else {
+                } else if (inField instanceof IrregularField) {
                     isosurfaceEngine = new IrregularFieldIsosurface((IrregularField) inField);
                     isosurfaceEngine.addFloatValueModificationListener(progressListener);
                 }
