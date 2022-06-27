@@ -1588,6 +1588,8 @@ public class Display3DControlsPanel extends javax.swing.JPanel
             backgroundColorEditor.setBrightness(100);
             bgrType = BGR_IMAGE;
         }
+        if (parameters != null)
+            parameters.set(BACKGROUND_MODE, bgrType);
         updateBackground();
     }
 
@@ -1601,18 +1603,25 @@ public class Display3DControlsPanel extends javax.swing.JPanel
         switch (bgrType) {
             case BGR_COLOR:
                 display3DPanel.setBackgroundColor(backgroundColorEditor.getColor());
-                if (parameters != null) 
-                    parameters.set(BACKGROUND_COLOR, backgroundColorEditor.getColorComponents());
+                if (parameters != null) {
+                    float[] bgr = backgroundColorEditor.getColorComponents();
+                    parameters.set(BACKGROUND_COLOR, String.format("color: %6.3f %6.3f %6.3f", bgr[0], bgr[1], bgr[2]));
+                }
                 titleEditor.setBgrColor(display3DPanel.getBackgroundColor());
                 break;
             case BGR_GRADIENT:
                 display3DPanel.setBackgroundGradient(backgroundColorEditor.getColor(),
                                                      backgroundColorEditor1.getColor(),
                                                      backgroundColorEditor2.getColor());
-                if (parameters != null) 
-                    parameters.set(BACKGROUND_COLOR, backgroundColorEditor.getColorComponents(), 
-                                   BACKGROUND_COLOR_1, backgroundColorEditor1.getColorComponents(), 
-                                   BACKGROUND_COLOR_2, backgroundColorEditor2.getColorComponents());
+                if (parameters != null) {
+                    float[] bgr0 = backgroundColorEditor.getColorComponents();
+                    float[] bgr1 = backgroundColorEditor.getColorComponents();
+                    float[] bgr2 = backgroundColorEditor.getColorComponents();
+                    parameters.set(BACKGROUND_GRADIENT, 
+                            String.format("color0: %6.3f %6.3f %6.3f;", bgr0[0], bgr0[1], bgr0[2]) +
+                            String.format("color1: %6.3f %6.3f %6.3f;", bgr1[0], bgr1[1], bgr1[2]) +
+                            String.format("color2: %6.3f %6.3f %6.3f",  bgr2[0], bgr2[1], bgr2[2]));
+                }
                 titleEditor.setBgrColor(display3DPanel.getBackgroundColor());
                 break;
             case BGR_IMAGE:
@@ -1765,9 +1774,9 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private void widthFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_widthFieldActionPerformed
         try {
             if (parameters != null) {
-                int[] dims = parameters.get(DISPLAY_DIMENSIONS);
-                dims[2] = Integer.parseInt(widthField.getText());
-                parameters.set(DISPLAY_DIMENSIONS, dims);
+                String[] dims  = parameters.get(DISPLAY_DIMENSIONS).trim().split(" ");
+                dims[2] = String.format("%d ", Integer.parseInt(widthField.getText()));
+                parameters.set(DISPLAY_DIMENSIONS, dims[0] + dims[1] + dims[2] + dims[3]);
             }
         } catch (NumberFormatException e) {
         }
@@ -1776,9 +1785,9 @@ public class Display3DControlsPanel extends javax.swing.JPanel
     private void heightFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_heightFieldActionPerformed
         try {
             if (parameters != null) {
-                int[] dims = parameters.get(DISPLAY_DIMENSIONS);
-                dims[3] = Integer.parseInt(heightField.getText());
-                parameters.set(DISPLAY_DIMENSIONS, dims);
+                String[] dims  = parameters.get(DISPLAY_DIMENSIONS).trim().split(" ");
+                dims[3] = String.format("%d ", Integer.parseInt(widthField.getText()));
+                parameters.set(DISPLAY_DIMENSIONS, dims[0] + dims[1] + dims[2] + dims[3]);
             }
         } catch (NumberFormatException e) {
         }

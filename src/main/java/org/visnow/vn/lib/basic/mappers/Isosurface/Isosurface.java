@@ -156,6 +156,7 @@ public class Isosurface extends OutFieldVisualizationModule
             if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
                 startAction();
         });
+        parameters.get(THRESHOLDS).setParent(parameters.getParameter(THRESHOLDS_STRING));
         renderingParams.setDisplayMode(RenderingParams.SURFACE);
         SwingInstancer.swingRunAndWait(new Runnable()
         {

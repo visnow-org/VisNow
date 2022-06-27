@@ -52,17 +52,15 @@ import org.visnow.vn.system.main.VisNow;
     
 public class Viewer3DShared 
 {
-    private static int[] decodeIntArray(String s)
+    private static String decodeArray(String s)
     {
-        int[] bds = new int[] {0, 0, 1000, 1000};
         if (s != null)
             try {
                 String[] items = s.split(",");
-                for (int i = 0; i < bds.length; i++) 
-                    bds[i] = Integer.parseInt(items[i]);
+                return items[0] + " " + items[1] + " " + items[2] + " " + items[3];
             } catch (Exception e) {
             }
-        return bds;
+        return "";
     }
     
 //general panel variables
@@ -88,9 +86,9 @@ public class Viewer3DShared
 
     public static final String VIEW_LOCKED_STRING         = "view locked";
     
+    public static final String BACKGROUND_MODE_STRING     = "background mode";
     public static final String BACKGROUND_COLOR_STRING    = "background color";
-    public static final String BACKGROUND_COLOR_1_STRING  = "background color 1";
-    public static final String BACKGROUND_COLOR_2_STRING  = "background color 2";
+    public static final String BACKGROUND_GRADIENT_STRING = "background gradient";
     
     public static final String FULL_SCREEN_STRING         = "full screen";
     
@@ -102,7 +100,7 @@ public class Viewer3DShared
     
 //general panel variables
     
-    public static final ParameterName<int[]>   DISPLAY_DIMENSIONS  = new ParameterName<>(DISPLAY_DIMENSIONS_STRING);
+    public static final ParameterName<String>   DISPLAY_DIMENSIONS  = new ParameterName<>(DISPLAY_DIMENSIONS_STRING);
     
     public static final ParameterName<Integer> TRANSFORM_MODE      = new ParameterName<>(TRANSFORM_MODE_STRING);
     
@@ -123,9 +121,9 @@ public class Viewer3DShared
     
     public static final ParameterName<Boolean> VIEW_LOCKED         = new ParameterName<>(VIEW_LOCKED_STRING);
     
-    public static final ParameterName<float[]> BACKGROUND_COLOR    = new ParameterName<>(BACKGROUND_COLOR_STRING);
-    public static final ParameterName<float[]> BACKGROUND_COLOR_1  = new ParameterName<>(BACKGROUND_COLOR_1_STRING);
-    public static final ParameterName<float[]> BACKGROUND_COLOR_2  = new ParameterName<>(BACKGROUND_COLOR_2_STRING);
+    public static final ParameterName<Integer> BACKGROUND_MODE     = new ParameterName<>(BACKGROUND_MODE_STRING);
+    public static final ParameterName<String> BACKGROUND_COLOR     = new ParameterName<>(BACKGROUND_COLOR_STRING);
+    public static final ParameterName<String> BACKGROUND_GRADIENT  = new ParameterName<>(BACKGROUND_GRADIENT_STRING);
     
     public static final ParameterName<Boolean> FULL_SCREEN         = new ParameterName<>(FULL_SCREEN_STRING);
     
@@ -135,9 +133,9 @@ public class Viewer3DShared
     
     // lights
 
-    static final ParameterName<float[]> AMBIENT_LIGHT              = new ParameterName<>(AMBIENT_LIGHT_STRING);
-    static final ParameterName<float[][]> DIRECTIONAL_LIGHTS       = new ParameterName<>(DIRECTIONAL_LIGHTS_STRING);
-    static final ParameterName<float[][]> POINT_LIGHTS             = new ParameterName<>(POINT_LIGHTS_STRING);
+    static final ParameterName<String> AMBIENT_LIGHT              = new ParameterName<>(AMBIENT_LIGHT_STRING);
+    static final ParameterName<String[]> DIRECTIONAL_LIGHTS       = new ParameterName<>(DIRECTIONAL_LIGHTS_STRING);
+    static final ParameterName<String[]> POINT_LIGHTS             = new ParameterName<>(POINT_LIGHTS_STRING);
 
     public static Parameter[] createDefaultParameters()
     {
@@ -146,8 +144,7 @@ public class Viewer3DShared
     
 //general panel variables
     
-            new Parameter<>(DISPLAY_DIMENSIONS, 
-                  decodeIntArray(VisNow.get().getMainConfig().getViewer3DWindowBounds())),
+            new Parameter<>(DISPLAY_DIMENSIONS, decodeArray(VisNow.get().getMainConfig().getViewer3DWindowBounds())),
 
             new Parameter<>(TRANSFORM_MODE,    Display3DPanel.TRANSFORMED_OBJECT),
 
@@ -167,16 +164,17 @@ public class Viewer3DShared
             new Parameter<>(FIELD_OF_VIEW,      50),
                 
             new Parameter<>(VIEW_LOCKED,        false),
-            new Parameter<>(BACKGROUND_COLOR,   new float[] {0, 0, 0}),
-            new Parameter<>(BACKGROUND_COLOR_1, new float[] {.5f, .5f, .5f}),
-            new Parameter<>(BACKGROUND_COLOR_2, new float[] {0, 0, 0}),
+            
+            new Parameter<>(BACKGROUND_MODE,    0),
+            new Parameter<>(BACKGROUND_COLOR,   "color: 0, 0, 0"),
+            new Parameter<>(BACKGROUND_GRADIENT,"color0: 0, 0, 0; color1: 0, 0, 0; color2: 0, 0, 0"),
             new Parameter<>(FULL_SCREEN,        false),
             
             new Parameter<>(TRANSFORM,          ""),
             
-            new Parameter<>(AMBIENT_LIGHT,      new float[]   {1, 1, 1}),
-            new Parameter<>(DIRECTIONAL_LIGHTS, new float[][] {{0, 0, -1, 1, 1, 1}, {1, 1, 1, 0, 0, 1}}),
-            new Parameter<>(POINT_LIGHTS,       new float[][] {{0,0,0,1,1,1,1,1,1}})
+            new Parameter<>(AMBIENT_LIGHT,      "color: .4, .4, .4"),
+            new Parameter<>(DIRECTIONAL_LIGHTS, new String[] {"color: .4, .4, .4; direction: 0, 0, -1"}),
+            new Parameter<>(POINT_LIGHTS,       new String[]{"color: .4, .4, .4; position: 0, 0, 0; attenuation: 1,1,1"})
         };
     }
     

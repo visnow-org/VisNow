@@ -240,6 +240,8 @@ public class ComponentValuesArray extends ComponentFeature implements StringUpda
                         if (componentSchema == null || valUI == null || valUI.isAdjusting() && !continuousUpdate)
                             return;
                         physicalValues = valUI.getValues();
+                        if (parent != null)
+                            parent.userChanged();
                         fireStateChanged();
                     });
             valUI.setStartSingle(startSingle);

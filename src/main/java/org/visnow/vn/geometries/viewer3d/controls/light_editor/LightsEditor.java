@@ -285,13 +285,4 @@ public class LightsEditor extends javax.swing.JPanel
     private JPanel lightTypeEditorsPanel;
     // End of variables declaration//GEN-END:variables
 
-    public static void main(String[] args)
-    {
-        JFrame f = new JFrame();
-        LightsEditor panel = new LightsEditor(null);
-        f.add(panel);
-        f.pack();
-        f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        f.setVisible(true);
-    }
 }

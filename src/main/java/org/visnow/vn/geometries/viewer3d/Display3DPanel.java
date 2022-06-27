@@ -213,7 +213,9 @@ public final class Display3DPanel
     /**
      * Scene properties
      */
-    protected Color3f bgColor = new Color3f(0.f, 0.f, 0.f);
+    protected int       bgMode      = 0;
+    protected Color3f   bgColor     = new Color3f(0.f, 0.f, 0.f);
+    protected Color[] bgGradient   = new Color[] {new Color(.8f, .8f, .8f), new Color(.5f, .5f, .5f), new Color(0.f, 0.f, 0.f)};
     protected LinearFog myFog = new LinearFog();
     protected BoundingSphere bounds
         = new BoundingSphere(new Point3d(0., 0., 0.), 100.0);
@@ -1268,6 +1270,11 @@ public final class Display3DPanel
         bg.setColor(bgColor);
         myFog.setColor(bgColor);
         fireBgrColorChanged();
+    }
+    
+    public void setBackgroundGradient(Color[] c)
+    {
+        setBackgroundGradient(c[0], c[1], c[2]);
     }
 
     public void setBackgroundGradient(Color c0, Color c1, Color c2)
@@ -2866,13 +2873,8 @@ public final class Display3DPanel
     private synchronized void fireResize()
     {
         Point pt = getLocationOnScreen();
-        if (parameters != null) {
-            int[] d = parameters.get(DISPLAY_DIMENSIONS);
-            d[0] = pt.x;
-            d[1] = pt.y;
-            d[2] = getWidth();
-            d[3] = getHeight();
-        }
+        if (parameters != null)
+            parameters.set(DISPLAY_DIMENSIONS, "" + pt.x + " " + pt.y + " " + getWidth() + " " +  getHeight());
         ResizeEvent e = new ResizeEvent(this, getWidth(), getHeight());
         for (ResizeListener listener : resizeListenerList) {
             listener.resized(e);
@@ -2891,6 +2893,8 @@ public final class Display3DPanel
         universe.getViewingPlatform().getViewPlatformTransform().getTransform(univTransform);
         savedTransforms = new SavedTransforms(rotTransform, trTransform, scTransform, univTransform);
     }
+    
+    
     
     private void saveTransformParams()
     {
@@ -2916,21 +2920,20 @@ public final class Display3DPanel
     private void saveLightParams()
     {
         Color3f amb = ambientLight.getLightColor();
-        parameters.set(AMBIENT_LIGHT, new float[] {amb.x, amb.y, amb.z});
+        parameters.set(AMBIENT_LIGHT, String.format("color: %6.3f %6.3f %6.3f", amb.x, amb.y, amb.z));
         
         int nDirLights = 0;
         for (DirectionalLightObject directionalLight : directionalLights) 
             if (directionalLight.getLight().isEnabled())
                 nDirLights += 1;
-        float[][] dirLightParams = new float[nDirLights][];
+        String[] dirLightParams = new String[nDirLights];
         int i = 0;
         for (DirectionalLightObject directionalLight : directionalLights) 
             if (directionalLight.getLight().isEnabled()) {
                 float[] dlc = directionalLight.getLight().getLightColorParams();
                 float[] dld = directionalLight.getLight().getLightDirection();
-                dirLightParams[i] = new float[6];
-                System.arraycopy(dlc, 0, dirLightParams[i], 0, 3);
-                System.arraycopy(dld, 0, dirLightParams[i], 3, 3);
+                dirLightParams[i] = String.format("color: %6.3f %6.3f %6.3f;",    dlc[0], dlc[1], dlc[2]) +
+                                    String.format("direction: %6.3f %6.3f %6.3f", dld[0], dld[1], dld[2]);
                 i += 1;
             }
         parameters.set(DIRECTIONAL_LIGHTS, dirLightParams);
@@ -2939,17 +2942,16 @@ public final class Display3DPanel
         for (PointLightObject pointLight : pointLights) 
             if (pointLight.getLight().isEnabled())
                 nPointLights += 1;
-        float[][] pointLightParams = new float[nPointLights][];
+        String[]  pointLightParams = new String[nPointLights];
         i = 0;
         for (PointLightObject pointLight : pointLights) 
             if (pointLight.getLight().isEnabled()) {
                 float[] dlc = pointLight.getLight().getLightColorParams();
                 float[] dlp = pointLight.getLight().getLightPosition();
                 float[] dla = pointLight.getLight().getAttenuation();
-                pointLightParams[i] = new float[9];
-                System.arraycopy(dlc, 0, pointLightParams[i], 0, 3);
-                System.arraycopy(dlp, 0, pointLightParams[i], 3, 3);
-                System.arraycopy(dla, 0, pointLightParams[i], 6, 3);
+                pointLightParams[i] = String.format("color: %6.3f %6.3f %6.3f;",      dlc[0], dlc[1], dlc[2]) +
+                                      String.format("direction: %6.3f %6.3f %6.3f;",  dlp[0], dlp[1], dlp[2]) +
+                                      String.format("attenuation: %6.3f %6.3f %6.3f", dla[0], dla[1], dla[2]);
             }
         parameters.set(POINT_LIGHTS, pointLightParams);
     }
@@ -2965,8 +2967,39 @@ public final class Display3DPanel
     
     private void setBgrColorFromParams()
     {
-        float[] bgr = parameters.get(BACKGROUND_COLOR);
-        setBackgroundColor(new Color(bgr[0], bgr[1], bgr[2]));
+        try {
+            String[] bgrColorStrings = parameters.get(BACKGROUND_COLOR).trim().split(":")[1].trim().split(" +");
+            float[] bgr = new float[3];
+            for (int i = 0; i < bgr.length; i++)
+                bgr[i] = Float.parseFloat(bgrColorStrings[i]);
+            bgColor = new Color3f(bgr);
+            setBackgroundColor(bgColor);
+        } catch (Exception e) {
+        }
+    }
+    
+    private void setBgrGradientFromParams()
+    {
+        try {
+            String[] parString = parameters.get(BACKGROUND_GRADIENT).trim().split(";");
+            float[] c0 = new float[3];
+            String[] c0Strings = parString[0].trim().split(":")[1].trim().split(" +");
+            for (int j = 0; j < c0.length; j++)
+                c0[j] = Float.parseFloat(c0Strings[j]);
+            float[] c1 = new float[3];
+            String[] c1Strings = parString[1].trim().split(":")[1].trim().split(" +");
+            for (int j = 0; j < c1.length; j++)
+                c1[j] = Float.parseFloat(c1Strings[j]);
+            float[] c2 = new float[3];
+            String[] c2Strings = parString[2].trim().split(":")[1].trim().split(" +");
+            for (int j = 0; j < c2.length; j++)
+                c2[j] = Float.parseFloat(c2Strings[j]);
+            bgGradient[0] = new Color(c0[0], c0[1], c0[2]);
+            bgGradient[1] = new Color(c1[0], c1[1], c1[2]);
+            bgGradient[2] = new Color(c2[0], c2[1], c2[2]);
+            setBackgroundGradient(bgGradient);
+        } catch (Exception e) {
+        }
     }
     
     private void setTransformFromParams()
@@ -2999,36 +3032,72 @@ public final class Display3DPanel
     
     private void setLightsFromParams()
     {
-        ambientLight.setLightColorParams(parameters.get(AMBIENT_LIGHT));
-        directionalLights.clear();
-        for (int i = 0; i < parameters.get(DIRECTIONAL_LIGHTS).length; i++) {
-            float[] dlp = parameters.get(DIRECTIONAL_LIGHTS)[i];
-            float[] dlc = new float[3];
-            System.arraycopy(dlp, 0, dlc, 0, 3);
-            float[] dld = new float[3];
-            System.arraycopy(dlp, 3, dld, 0, 3);
-            Vector3f axis = new Vector3f();
-            Vector3f init = new Vector3f(0, 0, -1);
-            Vector3f dir  = new Vector3f(dld);
-            float angle = (float)dir.angle(init);
-            axis.cross(dir,init);
-            AxisAngle4f rotationAngle = new AxisAngle4f(axis.x, axis.y, axis.z, angle);
-            Transform3D transform = new Transform3D();
-            transform.setRotation(rotationAngle);
-            DirectionalLightObject dl = 
-                    new DirectionalLightObject(
-                            new EditableDirectionalLight(bounds,"directional light " + i),
-                            transform);
-            dl.setLightColor(new Color3f(dlc));
-            directionalLights.add(dl);
+        try {
+            String[] ambientLightString = parameters.get(AMBIENT_LIGHT).trim().split(":")[1].trim().split(" +");
+            float[] alc = new float[3];
+            for (int i = 0; i < alc.length; i++)
+                alc[i] = Float.parseFloat(ambientLightString[i]);
+            ambientLight.setLightColorParams(alc);
+            
+            directionalLights.clear();
+            for (int i = 0; i < parameters.get(DIRECTIONAL_LIGHTS).length; i++) {
+                String[] parString = parameters.get(DIRECTIONAL_LIGHTS)[i].trim().split(";");
+                float[] dlc = new float[3];
+                String[] dlColorStrings = parString[0].trim().split(":")[1].trim().split(" +");
+                for (int j = 0; j < dlc.length; j++)
+                    dlc[j] = Float.parseFloat(dlColorStrings[j]);
+                float[] dld = new float[3];
+                String[] dlDirStrings = parString[1].trim().split(":")[1].trim().split(" +");
+                for (int j = 0; j < dld.length; j++)
+                    dld[j] = Float.parseFloat(dlDirStrings[j]);
+                Vector3f axis = new Vector3f();
+                Vector3f init = new Vector3f(0, 0, -1);
+                Vector3f dir  = new Vector3f(dld);
+                float angle = (float)dir.angle(init);
+                axis.cross(dir,init);
+                AxisAngle4f rotationAngle = new AxisAngle4f(axis.x, axis.y, axis.z, angle);
+                Transform3D transform = new Transform3D();
+                transform.setRotation(rotationAngle);
+                DirectionalLightObject dl = 
+                        new DirectionalLightObject(
+                                new EditableDirectionalLight(bounds,"directional light " + i),
+                                transform);
+                dl.setLightColor(new Color3f(dlc));
+                directionalLights.add(dl);
+                }
+            
+            pointLights.clear();
+            for (int i = 0; i < parameters.get(POINT_LIGHTS).length; i++) {
+                String[] parString = parameters.get(POINT_LIGHTS)[i].trim().split(";");
+                float[] plc = new float[3];
+                String[] plColorStrings = parString[0].trim().split(":")[1].trim().split(" +");
+                for (int j = 0; j < plc.length; j++)
+                    plc[j] = Float.parseFloat(plColorStrings[j]);
+                float[] plp = new float[3];
+                String[] plPosStrings = parString[1].trim().split(":")[1].trim().split(" +");
+                for (int j = 0; j < plp.length; j++)
+                    plp[j] = Float.parseFloat(plPosStrings[j]);
+                float[] pla = new float[3];
+                String[] plAttStrings = parString[2].trim().split(":")[1].trim().split(" +");
+                for (int j = 0; j < pla.length; j++)
+                    pla[j] = Float.parseFloat(plAttStrings[j]);
+                PointLightObject pl = 
+                        new PointLightObject(
+                                new EditablePointLight(new Color3f(plc), bounds,new Point3f(plp),"directional light " + i,true));
+                pointLights.add(pl);
+                }
+            } catch (Exception e) {
         }
+         
     }
     
     public void updateFromParams()
     {
         setDisplayMode(parameters.get(PERSPECTIVE_MODE));
         
+        bgMode = parameters.get(BACKGROUND_MODE);
         setBgrColorFromParams();
+        setBgrGradientFromParams();
         
         setTransformFromParams();
         
@@ -3039,7 +3108,6 @@ public final class Display3DPanel
     {
         switch (paramName) {
         case DISPLAY_DIMENSIONS_STRING:
-//            setDimsFromParams();
             break;
         case TRANSFORM_MODE_STRING:
             break;
@@ -3070,21 +3138,22 @@ public final class Display3DPanel
         case BACKGROUND_COLOR_STRING:
             setBgrColorFromParams();
             break;
-        case BACKGROUND_COLOR_1_STRING:
+        case BACKGROUND_MODE_STRING:
+            bgMode = parameters.get(BACKGROUND_MODE);
+            switch (bgMode) {
+            case 0:
+                setBackgroundColor(bgColor);
+                break;
+            case 1:
+                setBackgroundGradient(bgGradient);
+                break;
+            }
             break;
-        case BACKGROUND_COLOR_2_STRING:
+        case BACKGROUND_GRADIENT_STRING:
+            setBgrGradientFromParams();
             break;
         case FULL_SCREEN_STRING:
             break;
-//        case ROTATION_STRING:
-//            Transform3D rotTransform = new Transform3D(parameters.get(ROTATION));
-//            objRotate.setTransform(rotTransform);
-//        case TRANSLATION_STRING:
-//            Transform3D trTransform = new Transform3D(parameters.get(TRANSLATION));
-//            objTranslate.setTransform(trTransform);
-//        case SCALE_STRING:
-//            Transform3D scTransform = new Transform3D(parameters.get(SCALE));
-//            objScale.setTransform(scTransform);
         }
     };
 

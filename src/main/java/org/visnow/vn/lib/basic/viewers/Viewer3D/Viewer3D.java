@@ -201,7 +201,10 @@ public class Viewer3D extends ModuleCore
     
     private void updateFrameDims()
     {
-        int[] newDims = parameters.get(DISPLAY_DIMENSIONS);
+        int[] newDims = new int[4];
+        String[] dimParams = parameters.get(DISPLAY_DIMENSIONS).split(" ");
+        for (int i = 0; i < dimParams.length; i++)
+            newDims[i] = Integer.parseInt(dimParams[i]);
         if (frame != null) {
             int hCorrection = frame.getWidth() - displayPanel.getWidth();
             int vCorrection = frame.getHeight() - displayPanel.getHeight();
