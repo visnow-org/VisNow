@@ -60,7 +60,7 @@ public class VolumeShadingParams
     public static final String SHADING_INTENSITY = "shading intensity";
     
     private ShadingType type = ShadingType.NO_SHADING;
-    private ComponentFeature component = new ComponentFeature(true, false, false,false, false, false);
+    private ComponentFeature component = new ComponentFeature(sch -> sch.isNumeric(), false);
     private float[] shadingRange = new float[] {.1f,2};
     private float shadingIntensity = .3f;
     private boolean active = true;

@@ -69,27 +69,6 @@ public class ComponentValuesArray extends ComponentFeature implements StringUpda
         super();
     }
 
-    @Deprecated
-    public ComponentValuesArray(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        super(pseudoComponentsAllowed, preferedItemNames,
-              numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull,
-              continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    @Deprecated
-    public ComponentValuesArray(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
-    }
-
     public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
                                 boolean pseudoComponentsAllowed, String[] preferedItemNames,
                                 boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -207,8 +186,10 @@ public class ComponentValuesArray extends ComponentFeature implements StringUpda
         fireOnUpdate = false;
         super.setContainerSchema(containerSchema);
         fireOnUpdate = true;
-        if (!deferredParametersString.isEmpty())
+        if (!deferredParametersString.isEmpty()) {
             updateFromString(deferredParametersString);
+            deferredParametersString = "";
+        }
         if (componentSchema != null)
             fireStateChanged();
     }
@@ -309,12 +290,12 @@ public class ComponentValuesArray extends ComponentFeature implements StringUpda
     @Override
     public void updateFromString(String s)
     {
-        if (s == null || s.trim().isEmpty())
+        if (s == null || s.trim().isEmpty() || s.trim().split(":").length < 2) {
+            deferredParametersString = "";
             return;
-        String[] c = s.trim().split(":");
-        if (c.length < 2)
-            return;
+        }
         if (containerSchema != null) {
+            String[] c = s.trim().split(":");
             setComponentSchema(c[0]);
             String[] v = c[1].trim().split(" +");
             float[] vals = new float[v.length];

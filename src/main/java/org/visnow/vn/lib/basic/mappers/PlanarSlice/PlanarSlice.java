@@ -103,7 +103,7 @@ public class PlanarSlice extends OutFieldVisualizationModule
     
     protected GUI computeUI = null;
     
-    ComponentFeature isoComponent = new ComponentFeature(true, false, false, false, false, false);
+    ComponentFeature isoComponent = new ComponentFeature(sch -> sch.isNumeric());
 
     protected Probe currentProbe = null;
     protected BasicPlanarSlice geometricProbe;

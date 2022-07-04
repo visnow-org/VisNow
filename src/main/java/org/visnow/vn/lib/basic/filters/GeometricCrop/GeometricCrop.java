@@ -50,9 +50,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.events.ColorEvent;
-import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.utils.SwingInstancer;
@@ -93,74 +91,56 @@ public class GeometricCrop extends OutFieldVisualizationModule
     protected InteractiveGlyph glyph;
     protected InteractiveGlyphParams glyphParams;
     protected InteractiveGlyphGUI glyphUI;
-    protected ComponentSubrange subrange = new ComponentSubrange();
+    protected ComponentSubrange subrange = new ComponentSubrange(sch -> sch.isNumeric(), false);
     protected GUI computeUI = new GUI();
     
     
     public GeometricCrop()
     {
-        backGroundColorListener = new ColorListener()
-        {
-            @Override
-            public void colorChoosen(ColorEvent e) {
-                Color bgr = e.getSelectedColor();
-                float[] bgrF = new float[4];
-                bgr.getColorComponents(bgrF);
-                if (glyph != null)
-                    glyph.setColors(bgrF[0] + bgrF[1] + bgrF[2] > 1.5);
-            }
+        backGroundColorListener = (ColorEvent e) -> {
+            Color bgr = e.getSelectedColor();
+            float[] bgrF = new float[4];
+            bgr.getColorComponents(bgrF);
+            if (glyph != null)
+                glyph.setColors(bgrF[0] + bgrF[1] + bgrF[2] > 1.5);
         };
         type        = BOX;
         glyph       = new InteractiveGlyph(type);
         glyphParams = glyph.getParams();
         glyphUI     = glyph.getComputeUI();
         glyphUI.setParams(glyphParams);
-        subrange.setNumericsOnly(true);
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (name != null && name.equals(RUNNING_MESSAGE.getName()) && 
-                                    parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
-                    startAction();
-                    return;
-                }
-                switch (name) {
-                case GEOMETRIC_STRING:
-                    glyphParams.setShow(parameters.get(GEOMETRIC));
-                    if (outObj.getCurrentViewer() != null)
-                        outObj.getCurrentViewer().refresh();
-                    break;
-                case TYPE_STRING:
-                    type        = parameters.get(TYPE);
-                    glyph.setType(type);
-                    break;
-                }
-                if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
-                    startAction();
+        parameters.addParameterChangelistener((String name) -> {
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) &&
+                    parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                startAction();
+                return;
             }
+            switch (name) {
+            case GEOMETRIC_STRING:
+                glyphParams.setShow(parameters.get(GEOMETRIC));
+                if (outObj.getCurrentViewer() != null)
+                    outObj.getCurrentViewer().refresh();
+                break;
+            case TYPE_STRING:
+                type        = parameters.get(TYPE);
+                glyph.setType(type);
+                break;
+            }
+            if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
         });
-        glyphParams.addParameterChangelistener(new ParameterChangeListener() {
-            @Override
-            public void parameterChanged(String name) {
-                if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
-                    startAction();
-                else    
-                    computeUI.armRunButton();
-            }
+        glyphParams.addParameterChangelistener((String name) -> {
+            if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
+            else
+                computeUI.armRunButton();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI.setParameters(parameters);
-                computeUI.setRange(subrange);
-                computeUI.addUI(glyphUI);
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI.setParameters(parameters);
+            computeUI.setRange(subrange);
+            computeUI.addUI(glyphUI);
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
         outObj.addNode(glyph);
     }   

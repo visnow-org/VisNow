@@ -504,7 +504,8 @@ public class Isolines extends OutFieldVisualizationModule
             //1. get new field
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             //1a. set distinction flags
-            boolean isNewField = !isFromVNA() && newInField != inField;
+            boolean isNewField = newInField != inField;
+//            boolean isNewField = !isFromVNA() && newInField != inField;
             if (isNewField) {
                 boolean isNonCompatibleField = !isFromVNA() &&
                         (inField == null ||

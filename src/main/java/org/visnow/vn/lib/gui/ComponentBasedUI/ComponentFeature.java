@@ -42,8 +42,6 @@
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.function.Predicate;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -68,6 +66,17 @@ public class ComponentFeature implements Cloneable, StringUpdatable
         ALWAYS_KEEP
     }
 
+    /**
+     * trivial acceptor (accepts any DataArray object) used as default
+     */
+    protected Predicate<DataArraySchema> defaultSchemaAcceptor = daSchema -> true;
+    
+    /**
+     * a lambda predicate used to select components; 
+     * usually set in constructor but may be changed dynamically with the setter
+     */
+    protected Predicate<DataArraySchema> schemaAcceptor = defaultSchemaAcceptor;
+
     protected DataContainerSchema containerSchema = null;
     protected DataArraySchema componentSchema = null;
     protected ComponentFeatureUI ui = null;
@@ -76,9 +85,6 @@ public class ComponentFeature implements Cloneable, StringUpdatable
     protected float componentPhysMin, componentPhysMax;
     protected boolean active = true;
     protected boolean lastActive = true;
-
-    protected Predicate<DataArraySchema> defaultSchemaAcceptor = daSchema -> true;
-    protected Predicate<DataArraySchema> schemaAcceptor = defaultSchemaAcceptor;
 
     protected boolean acceptorOnly = false;
     
@@ -92,18 +98,7 @@ public class ComponentFeature implements Cloneable, StringUpdatable
      * indicates if field pseudo-components (coordinates, indices etc.) are allowed
      */
     protected boolean pseudoComponentsAllowed = false;
-    /**
-     * indicates if only simple numeric components are allowed
-     */
-    protected boolean numericsOnly = false;
-    /**
-     * indicates if only scalar components are allowed
-     */
-    protected boolean scalarsOnly = false;
-    /**
-     * indicates if only vector (non-scalar) components are allowed
-     */
-    protected boolean vectorsOnly = false;
+
     /**
      * indicates if null component choice is added
      */
@@ -138,62 +133,6 @@ public class ComponentFeature implements Cloneable, StringUpdatable
     {
     }
 
-    @Deprecated
-    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        this.preferedItemNames = preferedItemNames;
-        this.pseudoComponentsAllowed = pseudoComponentsAllowed;
-        schemaAcceptor = schema -> (schema.isNumeric() == numericsOnly) &&
-                                   ((schema.getVectorLength() == 1) ==  scalarsOnly) &&
-                                   ((schema.getVectorLength() > 1) ==  vectorsOnly);
-        this.numericsOnly = numericsOnly;
-        this.scalarsOnly = scalarsOnly;
-        this.vectorsOnly = vectorsOnly;
-        this.addNull = addNull;
-        this.prefereNull = prefereNull;
-        this.continuousUpdate = continuousUpdate;
-        this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
-    }
-
-    @Deprecated
-    public ComponentFeature(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    @Deprecated
-    public ComponentFeature(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-
-    @Deprecated
-    public ComponentFeature(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(false, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate);
-    }
-
-    @Deprecated
-    public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-    
     /**
      * Standard constructor with all behavior definable
      * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
@@ -280,9 +219,6 @@ public class ComponentFeature implements Cloneable, StringUpdatable
     {
         setActive(false);
         schemaAcceptor = src.schemaAcceptor;
-        numericsOnly = src.numericsOnly;
-        scalarsOnly = src.scalarsOnly;
-        vectorsOnly = src.vectorsOnly;
         addNull = src.addNull;
         prefereNull = src.prefereNull;
         continuousUpdate = src.continuousUpdate;
@@ -302,7 +238,6 @@ public class ComponentFeature implements Cloneable, StringUpdatable
     public void setParent(Parameter parent) {
         this.parent = parent;
     }
-
     
     public boolean isPseudoComponentsAllowed()
     {
@@ -322,72 +257,6 @@ public class ComponentFeature implements Cloneable, StringUpdatable
     public ComponentFeature pseudoComponentsAllowed()
     {
         this.pseudoComponentsAllowed = true;
-        return this;
-    }
-
-    public boolean isNumericsOnly()
-    {
-        return numericsOnly;
-    }
-
-    public void setNumericsOnly(boolean numericsOnly)
-    {
-        this.numericsOnly = numericsOnly;
-    }
-
-    public ComponentFeature numericsOnly(boolean numericsOnly)
-    {
-        this.numericsOnly = numericsOnly;
-        return this;
-    }
-
-    public ComponentFeature numericsOnly()
-    {
-        this.numericsOnly = true;
-        return this;
-    }
-
-    public boolean isScalarsOnly()
-    {
-        return scalarsOnly;
-    }
-
-    public void setScalarsOnly(boolean scalarsOnly)
-    {
-        this.scalarsOnly = scalarsOnly;
-    }
-
-    public ComponentFeature scalarsOnly(boolean scalarsOnly)
-    {
-        this.scalarsOnly = scalarsOnly;
-        return this;
-    }
-
-    public ComponentFeature scalarsOnly()
-    {
-        this.scalarsOnly = true;
-        return this;
-    }
-
-    public boolean isVectorsOnly()
-    {
-        return vectorsOnly;
-    }
-
-    public void setVectorsOnly(boolean vectorsOnly)
-    {
-        this.vectorsOnly = vectorsOnly;
-    }
-
-    public ComponentFeature vectorsOnly(boolean vectorsOnly)
-    {
-        this.vectorsOnly = vectorsOnly;
-        return this;
-    }
-
-    public ComponentFeature vectorsOnly()
-    {
-        this.vectorsOnly = true;
         return this;
     }
 
@@ -877,9 +746,6 @@ public class ComponentFeature implements Cloneable, StringUpdatable
         ComponentFeature cloned = new ComponentFeature();
         cloned.preferedItemNames = preferedItemNames;
         cloned.pseudoComponentsAllowed = pseudoComponentsAllowed;
-        cloned.numericsOnly = numericsOnly;
-        cloned.scalarsOnly = scalarsOnly;
-        cloned.vectorsOnly = vectorsOnly;
         cloned.addNull = addNull;
         cloned.prefereNull = prefereNull;
         cloned.continuousUpdate = continuousUpdate;

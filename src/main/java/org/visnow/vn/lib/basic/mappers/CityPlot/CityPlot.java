@@ -366,9 +366,9 @@ public class CityPlot extends AbstractGraph3D
     {
         Parameter[] generalParams = super.createDefaultParameters();
         Parameter[] currentParams = new Parameter[]{
-            new Parameter<>(X_COMPONENT,  new ComponentFeature(true, false, false, true, true, true)),
+            new Parameter<>(X_COMPONENT,  new ComponentFeature(sch -> sch.isNumeric())),
             new Parameter<>(X_RANGE,      new float[]{0, 1}),
-            new Parameter<>(Y_COMPONENT,  new ComponentFeature(true, false, false, true, true, true)),
+            new Parameter<>(Y_COMPONENT,  new ComponentFeature(sch -> sch.isNumeric())),
             new Parameter<>(Y_RANGE,      new float[]{0, 1})
         };
         Parameter[] params = new Parameter[generalParams.length + currentParams.length];

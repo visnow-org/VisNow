@@ -79,6 +79,8 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable, St
                        return;
                    physLow = (float) e.getValX();
                    physUp =  (float) e.getValY();
+                   if (parent != null)
+                       parent.userChanged();
                    fireStateChanged();
                }
            };
@@ -120,62 +122,12 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable, St
         this(schemaAcceptor, false, false, continuousUpdate);
     }
 
-    @Deprecated
-    public ComponentSubrange(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        super(pseudoComponentsAllowed, preferedItemNames,
-              numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull,
-              continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    @Deprecated
-    public ComponentSubrange(boolean pseudoComponentsAllowed,
-                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    @Deprecated
-    public ComponentSubrange(boolean pseudoComponentsAllowed,
-                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-
-    @Deprecated
-    public ComponentSubrange(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(false, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate);
-    }
-  
-    @Deprecated
-    public ComponentSubrange(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-
     @Override
     public ComponentSubrange clone()
     {
         ComponentSubrange cloned = new ComponentSubrange();
         cloned.preferedItemNames = preferedItemNames;
         cloned.pseudoComponentsAllowed = pseudoComponentsAllowed;
-        cloned.numericsOnly = numericsOnly;
-        cloned.scalarsOnly = scalarsOnly;
-        cloned.vectorsOnly = vectorsOnly;
         cloned.addNull = addNull;
         cloned.prefereNull = prefereNull;
         cloned.continuousUpdate = continuousUpdate;

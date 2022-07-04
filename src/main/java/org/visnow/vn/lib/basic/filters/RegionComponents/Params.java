@@ -52,7 +52,8 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
  */
 public class Params extends Parameters
 {
-    private ComponentSubrange range = new ComponentSubrange();
+    private ComponentSubrange range = 
+            new ComponentSubrange(sch -> sch.isNumeric() && sch.getVectorLength() == 1, false);
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
         new ParameterEgg<Integer>("maxComponents", ParameterType.dependent, 20)
@@ -61,7 +62,6 @@ public class Params extends Parameters
     public Params()
     {
         super(eggs);
-        range.numericsOnly(true).scalarsOnly(true);
     }
 
     public ComponentSubrange getComponentRange()

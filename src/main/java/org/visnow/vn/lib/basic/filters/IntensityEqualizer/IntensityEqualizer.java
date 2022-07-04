@@ -109,7 +109,8 @@ public class IntensityEqualizer extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(COMPONENT, new ComponentFeature(true, true, false, false, false, true)),
+            new Parameter<>(COMPONENT, new ComponentFeature(sch -> sch.isNumeric() &&
+                                                            sch.getVectorLength() == 1, true)),
             new Parameter<>(GAIN, 1.0f),
             new Parameter<>(WEIGHTS, new float[]{1.f}),
             new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY)

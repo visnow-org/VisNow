@@ -42,14 +42,10 @@
 package org.visnow.vn.lib.gui.NewCropUI;
 
 import java.util.ArrayList;
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.apache.log4j.Logger;
 import org.visnow.vn.geometries.objects.CroppedRegularFieldOutline;
 import org.visnow.vn.gui.widgets.SubRangeSlider.SubRangeModel;
-import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -58,7 +54,6 @@ import org.visnow.vn.system.main.VisNow;
 public class CropUI extends javax.swing.JPanel
 {
 
-    private static final Logger LOGGER = Logger.getLogger(CropUI.class);
     protected CropParams params = null;
     protected CroppedRegularFieldOutline outline = new CroppedRegularFieldOutline();
 
@@ -151,6 +146,21 @@ public class CropUI extends javax.swing.JPanel
         add(zCropSlider, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void updateParams()
+    {
+        params.low[0] = xCropSlider.getLow();
+        params.up[0]  = xCropSlider.getUp();
+        if (params.dims.length > 1) {
+            params.low[1] = yCropSlider.getLow();
+            params.up[1]  = yCropSlider.getUp();
+        }
+        if (params.dims.length > 2) {
+            params.low[2] = zCropSlider.getLow();
+            params.up[2]  = zCropSlider.getUp();
+        }
+            
+    }
+    
     private void xCropSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_xCropSliderStateChanged
     {//GEN-HEADEREND:event_xCropSliderStateChanged
         fireStateChanged();

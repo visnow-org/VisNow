@@ -44,6 +44,7 @@ package org.visnow.vn.lib.utils.flowVisualizationUtils;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -55,6 +56,7 @@ import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.border.TitledBorder;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphGUI;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI;
 import org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
@@ -93,20 +95,12 @@ public class SeedPointsGUI extends javax.swing.JPanel
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        GridBagConstraints gridBagConstraints;
 
         buttonGroup1 = new ButtonGroup();
         buttonGroup2 = new ButtonGroup();
         buttonGroup3 = new ButtonGroup();
         buttonGroup4 = new ButtonGroup();
-        typePanel = new JPanel();
-        pointButton = new JRadioButton();
-        wholeFieldButton = new JRadioButton();
-        lineButton = new JRadioButton();
-        lineSliceButton = new JRadioButton();
-        planeButton = new JRadioButton();
-        planarSliceButton = new JRadioButton();
-        auxButton = new JRadioButton();
+        buttonGroup5 = new ButtonGroup();
         selectorPanel = new JPanel();
         nullPanel = new JPanel();
         planarSliceControlPanel = new JPanel();
@@ -114,83 +108,22 @@ public class SeedPointsGUI extends javax.swing.JPanel
         indexSubsetPanel = new JPanel();
         pointProbeControlPanel = new JPanel();
         downsizeUI1 = new DownsizeUI();
+        jPanel2 = new JPanel();
+        typePanel = new JPanel();
+        pointButton = new JRadioButton();
+        wholeFieldButton = new JRadioButton();
+        lineButton = new JRadioButton();
+        lineSliceButton = new JRadioButton();
+        planeButton = new JRadioButton();
+        planarSliceButton = new JRadioButton();
+        jPanel1 = new JPanel();
+        inButton = new JRadioButton();
+        auxButton = new JRadioButton();
 
-        setMinimumSize(new Dimension(200, 800));
-        setPreferredSize(new Dimension(240, 850));
+        setMinimumSize(new Dimension(200, 600));
+        setPreferredSize(new Dimension(240, 700));
         setVerifyInputWhenFocusTarget(false);
         setLayout(new BorderLayout());
-
-        typePanel.setBorder(BorderFactory.createTitledBorder("seed points selection mode"));
-        typePanel.setMinimumSize(new Dimension(200, 150));
-        typePanel.setOpaque(false);
-        typePanel.setPreferredSize(new Dimension(200, 180));
-        typePanel.setLayout(new GridLayout(0, 2));
-
-        buttonGroup1.add(pointButton);
-        pointButton.setText("point");
-        pointButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
-                pointButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(pointButton);
-
-        buttonGroup1.add(wholeFieldButton);
-        wholeFieldButton.setSelected(true);
-        wholeFieldButton.setText("whole field"); // NOI18N
-        wholeFieldButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
-                wholeFieldButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(wholeFieldButton);
-
-        buttonGroup1.add(lineButton);
-        lineButton.setText("line"); // NOI18N
-        lineButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
-                lineButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(lineButton);
-
-        buttonGroup1.add(lineSliceButton);
-        lineSliceButton.setText("line probe");
-        lineSliceButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
-                lineSliceButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(lineSliceButton);
-
-        buttonGroup1.add(planeButton);
-        planeButton.setText("plane"); // NOI18N
-        planeButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
-                planeButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(planeButton);
-
-        buttonGroup1.add(planarSliceButton);
-        planarSliceButton.setText("planar slice");
-        planarSliceButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
-                planarSliceButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(planarSliceButton);
-
-        buttonGroup1.add(auxButton);
-        auxButton.setText("auxilliary input");
-        auxButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent evt) {
-                auxButtonActionPerformed(evt);
-            }
-        });
-        typePanel.add(auxButton);
-
-        add(typePanel, BorderLayout.NORTH);
 
         selectorPanel.setBorder(BorderFactory.createEtchedBorder());
         selectorPanel.setMinimumSize(new Dimension(200, 300));
@@ -206,10 +139,10 @@ public class SeedPointsGUI extends javax.swing.JPanel
         GroupLayout nullPanelLayout = new GroupLayout(nullPanel);
         nullPanel.setLayout(nullPanelLayout);
         nullPanelLayout.setHorizontalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 343, Short.MAX_VALUE)
+            .addGap(0, 281, Short.MAX_VALUE)
         );
         nullPanelLayout.setVerticalGroup(nullPanelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 446, Short.MAX_VALUE)
+            .addGap(0, 476, Short.MAX_VALUE)
         );
 
         selectorPanel.add(nullPanel, "null card");
@@ -232,6 +165,99 @@ public class SeedPointsGUI extends javax.swing.JPanel
 
         add(selectorPanel, BorderLayout.CENTER);
         add(downsizeUI1, BorderLayout.SOUTH);
+
+        jPanel2.setBorder(BorderFactory.createEtchedBorder());
+        jPanel2.setLayout(new BorderLayout());
+
+        typePanel.setBorder(BorderFactory.createTitledBorder(null, "seed points selection mode", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("SansSerif.plain", 0, 12))); // NOI18N
+        typePanel.setFont(new Font("SansSerif.plain", 0, 14)); // NOI18N
+        typePanel.setMinimumSize(new Dimension(200, 80));
+        typePanel.setOpaque(false);
+        typePanel.setPreferredSize(new Dimension(200, 110));
+        typePanel.setLayout(new GridLayout(0, 2));
+
+        buttonGroup1.add(pointButton);
+        pointButton.setFont(new Font("Dialog", 0, 16)); // NOI18N
+        pointButton.setText("point");
+        pointButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                pointButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(pointButton);
+
+        buttonGroup1.add(wholeFieldButton);
+        wholeFieldButton.setFont(new Font("Dialog", 0, 16)); // NOI18N
+        wholeFieldButton.setSelected(true);
+        wholeFieldButton.setText("whole field"); // NOI18N
+        wholeFieldButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                wholeFieldButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(wholeFieldButton);
+
+        buttonGroup1.add(lineButton);
+        lineButton.setFont(new Font("Dialog", 0, 16)); // NOI18N
+        lineButton.setText("line"); // NOI18N
+        lineButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                lineButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(lineButton);
+
+        buttonGroup1.add(lineSliceButton);
+        lineSliceButton.setFont(new Font("Dialog", 0, 16)); // NOI18N
+        lineSliceButton.setText("line probe");
+        lineSliceButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                lineSliceButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(lineSliceButton);
+
+        buttonGroup1.add(planeButton);
+        planeButton.setFont(new Font("Dialog", 0, 16)); // NOI18N
+        planeButton.setText("plane"); // NOI18N
+        planeButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                planeButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(planeButton);
+
+        buttonGroup1.add(planarSliceButton);
+        planarSliceButton.setFont(new Font("Dialog", 0, 16)); // NOI18N
+        planarSliceButton.setText("planar slice");
+        planarSliceButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                planarSliceButtonActionPerformed(evt);
+            }
+        });
+        typePanel.add(planarSliceButton);
+
+        jPanel2.add(typePanel, BorderLayout.CENTER);
+
+        jPanel1.setLayout(new GridLayout(1, 0));
+
+        buttonGroup5.add(inButton);
+        inButton.setSelected(true);
+        inButton.setText("input");
+        jPanel1.add(inButton);
+
+        buttonGroup5.add(auxButton);
+        auxButton.setText("aux input");
+        auxButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                auxButtonActionPerformed(evt);
+            }
+        });
+        jPanel1.add(auxButton);
+
+        jPanel2.add(jPanel1, BorderLayout.NORTH);
+
+        add(jPanel2, BorderLayout.PAGE_START);
     }// </editor-fold>//GEN-END:initComponents
 
     private void lineButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_lineButtonActionPerformed
@@ -468,8 +494,12 @@ public class SeedPointsGUI extends javax.swing.JPanel
     protected ButtonGroup buttonGroup2;
     protected ButtonGroup buttonGroup3;
     protected ButtonGroup buttonGroup4;
+    protected ButtonGroup buttonGroup5;
     protected DownsizeUI downsizeUI1;
+    protected JRadioButton inButton;
     protected JPanel indexSubsetPanel;
+    protected JPanel jPanel1;
+    protected JPanel jPanel2;
     protected JRadioButton lineButton;
     protected JRadioButton lineSliceButton;
     protected JPanel linearSliceControlPanel;

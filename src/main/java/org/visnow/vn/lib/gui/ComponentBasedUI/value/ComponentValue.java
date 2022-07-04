@@ -73,65 +73,6 @@ public class ComponentValue extends ComponentFeature implements StringUpdatable
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
 
-    @Deprecated
-    public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                          boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull,
-                          boolean continuousUpdate,
-                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        super(pseudoComponentsAllowed, preferedItemNames, true,
-              scalarsOnly, vectorsOnly, addNull, prefereNull,
-              continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    @Deprecated
-    public ComponentValue(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(false, new String[]{}, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, KEEP_IF_INSIDE);
-    }
-
-    @Deprecated
-    public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        super(pseudoComponentsAllowed, preferedItemNames,
-              numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull,
-              continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    @Deprecated
-    public ComponentValue(boolean pseudoComponentsAllowed,
-                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
-    }
-
-    @Deprecated
-    public ComponentValue(boolean pseudoComponentsAllowed,
-                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-
-    @Deprecated
-    public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
-    {
-        this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
-             addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
-    }
-
     /**
      * Standard constructor with all behavior definable
      * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
