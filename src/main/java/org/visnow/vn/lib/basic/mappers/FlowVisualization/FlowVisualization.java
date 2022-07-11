@@ -449,7 +449,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
 //                newPickCoords = -1;
 //            if (getInputFirstValue("time") != null)
 //                currentTime = (Float)getInputFirstValue("time");
-            boolean isDifferentInField = !isFromVNA() && newInField != inField;
+            boolean isDifferentInField = newInField != inField;
             boolean isDifferentAuxField =
                     !isFromVNA() &&  newAuxField != auxField;
 //            boolean isNewPick =

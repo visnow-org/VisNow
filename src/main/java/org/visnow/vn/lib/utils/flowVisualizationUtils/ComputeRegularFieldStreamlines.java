@@ -151,7 +151,6 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
         else
             tmpStartCoords = startField.getCoords(0).getData();
         nTrajects = nSrc = (int) startField.getNNodes();
-        int k = inField.getTrueNSpace();
         startCoords = new float[trueNSpace * nSrc];
         if (inField.hasCoords()) {
             if (trueNSpace == 2) 
@@ -176,7 +175,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
                 float[] v = new float[trueNSpace];
                 Arrays.fill(v, 0);
                 for (int j = 0; j < trueNSpace; j++)
-                    for (k = 0; k < trueNSpace; k++) 
+                    for (int k = 0; k < trueNSpace; k++) 
                         v[j] += invAffine[j][k] * crd[k];
                 System.arraycopy(v, 0, startCoords, i * trueNSpace, trueNSpace);
             }

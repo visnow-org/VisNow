@@ -290,6 +290,7 @@ public class SeedPointsGUI extends javax.swing.JPanel
     }//GEN-LAST:event_pointButtonActionPerformed
 
     private void auxButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_auxButtonActionPerformed
+        typePanel.setVisible(!auxButton.isSelected());
         seedTypeChanged();
     }//GEN-LAST:event_auxButtonActionPerformed
 

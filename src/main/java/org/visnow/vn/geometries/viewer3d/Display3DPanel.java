@@ -177,9 +177,6 @@ public final class Display3DPanel
      * For zooming the scene by mouse
      */
 
-    /**
-     * For moving camera around the path
-     */
     protected MouseZoom mouseZoom = new MouseZoom();
     protected double mouseScale = 1.;
     protected double externScale = 1.;
@@ -187,8 +184,6 @@ public final class Display3DPanel
     protected double mouseZoomFactor = mouseZoom.getFactor();
     //
     protected Vector3d sceneCenter = new Vector3d(0., 0., 0.);
-
-
     protected SavedTransforms savedTransforms = null;
     /**
      * Temporary transform used locally in many methods
@@ -2894,15 +2889,16 @@ public final class Display3DPanel
         savedTransforms = new SavedTransforms(rotTransform, trTransform, scTransform, univTransform);
     }
     
-    
-    
     private void saveTransformParams()
     {
+        parameters.set(SCENE_CENTER, String.format("display center:%7.4f %7.4f %7.4f;", (float)sceneCenter.x, (float)sceneCenter.y, (float)sceneCenter.z));
         
         Transform3D rotTransform = new Transform3D();
         objRotate.getTransform(rotTransform);
         Quat4f q = new Quat4f();
         rotTransform.get(q);
+        Vector3f rTrans = new Vector3f();
+        rotTransform.get(rTrans);
         
         Transform3D trTransform = new Transform3D();
         objTranslate.getTransform(trTransform);
@@ -2912,9 +2908,23 @@ public final class Display3DPanel
         Transform3D scTransform = new Transform3D();
         objScale.getTransform(scTransform);
         
+        Transform3D univTransform = new Transform3D();
+        universe.getViewingPlatform().getViewPlatformTransform().getTransform(univTransform);
+        float[] m = new float[16];
+        univTransform.get(m);   
+        
         parameters.set(TRANSFORM, String.format("Rot quat:%7.4f %7.4f %7.4f %7.4f;", q.x, q.y, q.z, q.w) +
+                                  String.format("Rot vect:%7.4f %7.4f %7.4f;", rTrans.x, rTrans.y, rTrans.z) +
                                   String.format("Trans vect:%7.4f %7.4f %7.4f;", trans.x, trans.y, trans.z) +
-                                  String.format("Scale:%7.4f",  (float)scTransform.getScale()));
+                                  String.format("Scale:%7.4f;",  (float)scTransform.getScale()) +
+                                  String.format("Z shift:%7.4f", m[11]));
+        
+        Transform3D cTr = camera.getCameraTransform();
+        cTr.get(m);   
+        StringBuilder strB = new StringBuilder("Camera transform:");
+        for (int i = 0; i < m.length; i++) 
+            strB.append(String.format("%7.3f", m[i]));
+        parameters.set(CAMERA_TRANSFORM, strB.toString());
     }
     
     private void saveLightParams()
@@ -3004,28 +3014,51 @@ public final class Display3DPanel
     
     private void setTransformFromParams()
     {
-        String[] trParams = parameters.get(TRANSFORM).split(";");
-        if (trParams == null || trParams.length < 3)
-            return;
         try {
-            String[] rotParams = trParams[0].split(":")[1].trim().split(" +");
+            String[] trParams = parameters.get(TRANSFORM).split(";");
+            if (trParams == null || trParams.length < 3)
+                return;
+            String[] rotQuatParams = trParams[0].split(":")[1].trim().split(" +");
             float[] rotQuat = new float[4];
             for (int i = 0; i < rotQuat.length; i++)
-                rotQuat[i] = Float.parseFloat(rotParams[i].trim());
-            Transform3D rotTransform = new Transform3D();
-            rotTransform.set(new Quat4f(rotQuat));
+                rotQuat[i] = Float.parseFloat(rotQuatParams[i].trim());
+            String[] rotTransParams = trParams[1].split(":")[1].trim().split(" +");
+            float[] rotTransVect = new float[3];
+            for (int i = 0; i < rotTransVect.length; i++)
+                rotTransVect[i] = Float.parseFloat(rotTransParams[i].trim());
+            Transform3D rotTransform = new Transform3D(new Quat4f(rotQuat), new Vector3f(rotTransVect), 1);
             objRotate.setTransform(rotTransform);
-            String[] transParams = trParams[1].split(":")[1].trim().split(" +");
+            String[] transParams = trParams[2].split(":")[1].trim().split(" +");
             float[] transVect = new float[3];
             for (int i = 0; i < transVect.length; i++)
                 transVect[i] = Float.parseFloat(transParams[i].trim());
             Transform3D transTransform = new Transform3D();
             transTransform.set(new Vector3f(transVect));
             objTranslate.setTransform(transTransform);
-            String scaleParam = trParams[2].split(":")[1].trim();
+            String scaleParam = trParams[3].split(":")[1].trim();
             Transform3D scTransform = new Transform3D();
             scTransform.set(Float.parseFloat(scaleParam));
             objScale.setTransform(scTransform);
+            String zShiftParam = trParams[4].split(":")[1].trim();
+            Transform3D zShiftTransform = new Transform3D();
+            zShiftTransform.set(new Vector3f(new float[] {0, 0, Float.parseFloat(zShiftParam)}));
+            universe.getViewingPlatform().getViewPlatformTransform().setTransform(zShiftTransform);
+        } catch (Exception e) {
+        }
+        try {
+            String[] cTrParams = parameters.get(CAMERA_TRANSFORM).split(";")[1].trim().split(" +");
+            float[] cTrMat = new float[16];
+            for (int i = 0; i < cTrMat.length; i++) 
+                cTrMat[i] = Float.parseFloat(cTrParams[i]);
+            camera.setCameraTransform(new Transform3D(cTrMat));
+        } catch (Exception e) {
+        }
+        try {
+            String[] centerParams = parameters.get(SCENE_CENTER).split(":")[1].trim().split(" +");
+            double[] centVect = new double[3];
+            for (int i = 0; i < centVect.length; i++)
+                centVect[i] = Double.parseDouble(centerParams[i].trim());
+            sceneCenter = new Vector3d(centVect);
         } catch (Exception e) {
         }
     }

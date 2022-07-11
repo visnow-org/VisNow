@@ -43,7 +43,7 @@
 //</editor-fold>
 
 
-package org.visnow.vn.lib.gui.ComponentBasedUI;
+package org.visnow.vn.lib.gui.ComponentBasedUI.list;
 
 /**
  *
@@ -93,7 +93,7 @@ public class ComponentListUI extends javax.swing.JPanel
         add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
         jPanel1.setMinimumSize(new java.awt.Dimension(200, 25));
-        jPanel1.setLayout(new java.awt.GridLayout());
+        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
 
         selectAllButton.setText("select all");
         selectAllButton.addActionListener(new java.awt.event.ActionListener() {

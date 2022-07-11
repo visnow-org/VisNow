@@ -93,6 +93,8 @@ public class Viewer3DShared
     public static final String FULL_SCREEN_STRING         = "full screen";
     
     public static final String TRANSFORM_STRING           = "transform"; 
+    public static final String SCENE_CENTER_STRING        = "display center"; 
+    public static final String CAMERA_TRANSFORM_STRING    = "camera transform"; 
     
     public static final String AMBIENT_LIGHT_STRING       = "ambient light";
     public static final String DIRECTIONAL_LIGHTS_STRING  = "directional lights";
@@ -122,14 +124,16 @@ public class Viewer3DShared
     public static final ParameterName<Boolean> VIEW_LOCKED         = new ParameterName<>(VIEW_LOCKED_STRING);
     
     public static final ParameterName<Integer> BACKGROUND_MODE     = new ParameterName<>(BACKGROUND_MODE_STRING);
-    public static final ParameterName<String> BACKGROUND_COLOR     = new ParameterName<>(BACKGROUND_COLOR_STRING);
-    public static final ParameterName<String> BACKGROUND_GRADIENT  = new ParameterName<>(BACKGROUND_GRADIENT_STRING);
+    public static final ParameterName<String>  BACKGROUND_COLOR    = new ParameterName<>(BACKGROUND_COLOR_STRING);
+    public static final ParameterName<String>  BACKGROUND_GRADIENT = new ParameterName<>(BACKGROUND_GRADIENT_STRING);
     
     public static final ParameterName<Boolean> FULL_SCREEN         = new ParameterName<>(FULL_SCREEN_STRING);
     
     // root object transform
     
     static final ParameterName<String> TRANSFORM                   = new ParameterName<>(TRANSFORM_STRING);
+    static final ParameterName<String> SCENE_CENTER                = new ParameterName<>(SCENE_CENTER_STRING);
+    static final ParameterName<String> CAMERA_TRANSFORM            = new ParameterName<>(CAMERA_TRANSFORM_STRING);
     
     // lights
 
@@ -171,6 +175,8 @@ public class Viewer3DShared
             new Parameter<>(FULL_SCREEN,        false),
             
             new Parameter<>(TRANSFORM,          ""),
+            new Parameter<>(SCENE_CENTER,       ""),
+            new Parameter<>(CAMERA_TRANSFORM,   ""),
             
             new Parameter<>(AMBIENT_LIGHT,      "color: .4, .4, .4"),
             new Parameter<>(DIRECTIONAL_LIGHTS, new String[] {"color: .4, .4, .4; direction: 0, 0, -1"}),

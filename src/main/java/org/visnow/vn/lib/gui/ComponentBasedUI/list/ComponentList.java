@@ -42,7 +42,7 @@
  */
 //</editor-fold>
 
-package org.visnow.vn.lib.gui.ComponentBasedUI;
+package org.visnow.vn.lib.gui.ComponentBasedUI.list;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
