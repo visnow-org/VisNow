@@ -38,7 +38,6 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
 package org.visnow.vn.system.config;
 
 import java.io.File;
@@ -367,12 +366,13 @@ public class VNPlugin
         }
         String pluginPath = pluginDir.getAbsolutePath();
 
-        //String pluginName = pluginPath.substring(pluginPath.lastIndexOf(File.separator) + 1);
+        String pluginJarWithDependenciesPath = null;
         String pluginJarPath = null;
         String[] pluginLibs = null;
         String pluginNativeLibsDir = null;
 
-        boolean firstJar = false;
+        boolean jarWithDependenciesFound = false;
+        boolean jarFound = false;
         String[] ls = pluginDir.list();
         Arrays.sort(ls);
         for (String l : ls) {
@@ -419,39 +419,50 @@ public class VNPlugin
                         pluginNativeLibsDir = nativeLibDirPath;
                     }
                 }
-            } else if ((l.endsWith(".jar") || l.endsWith(".JAR")) && !firstJar) {
-                pluginJarPath = pluginPath + File.separator + l;
-                firstJar = true;
+            } else if ((l.endsWith(".jar") || l.endsWith(".JAR")) && l.contains("-with-dependencies.") && !jarWithDependenciesFound) {
+                    pluginJarWithDependenciesPath = pluginPath + File.separator + l;
+                    jarWithDependenciesFound = true;
+            } else if ((l.endsWith(".jar") || l.endsWith(".JAR")) && !l.contains("-with-dependencies.") && !l.contains("-javadoc.") && !l.contains("-sources.") && !jarFound) {
+                    pluginJarPath = pluginPath + File.separator + l;
+                    jarFound = true;
             }
         }
 
-        if (firstJar) {
-            String pluginName = pluginJarPath.substring(pluginJarPath.lastIndexOf(File.separator) + 1);
-            if (pluginName.endsWith(".jar"))
+        if (jarWithDependenciesFound) {
+            String pluginName = pluginJarWithDependenciesPath.substring(pluginJarWithDependenciesPath.lastIndexOf(File.separator) + 1);
+            if (pluginName.endsWith("-with-dependencies.jar") || pluginName.endsWith("-with-dependencies.JAR")) {
                 pluginName = pluginName.substring(0, pluginName.length() - 4);
+            }
+            return new VNPlugin(pluginName, pluginJarWithDependenciesPath, pluginLibs, pluginNativeLibsDir);
+        } else if (jarFound) {
+            String pluginName = pluginJarPath.substring(pluginJarPath.lastIndexOf(File.separator) + 1);
+            if (pluginName.endsWith(".jar") || pluginName.endsWith(".JAR")) {
+                pluginName = pluginName.substring(0, pluginName.length() - 4);
+            }
             return new VNPlugin(pluginName, pluginJarPath, pluginLibs, pluginNativeLibsDir);
         } else {
             return null;
         }
     }
 
-    public static boolean testPluginFolder(String pluginPath) {
+    public static boolean testPluginFolder(String pluginPath)
+    {
         File pluginDir = new File(pluginPath);
-        if(!pluginDir.exists())
+        if (!pluginDir.exists())
             return false;
-  
+
         String[] ls = pluginDir.list();
         Arrays.sort(ls);
         for (String l : ls) {
             if (l.toLowerCase().endsWith(".jar")) {
                 //found first jar, test it
-                return testJar(pluginPath+File.separator+l);
+                return testJar(pluginPath + File.separator + l);
             }
         }
         //no jar found in dir
         return false;
     }
-    
+
     public static boolean testJar(String jarPath)
     {
         try {
