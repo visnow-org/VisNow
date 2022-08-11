@@ -48,7 +48,7 @@ import org.visnow.vn.lib.utils.field.MergeTimesteps.Action;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class AccumulateTimestepsShared
 {

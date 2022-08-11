@@ -49,7 +49,7 @@ import org.visnow.jscic.RegularFieldSchema;
 
 /**
  *
- * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
@@ -79,6 +79,7 @@ public class IndexSliceParams
             up[i]  = dims[i] = (int)lDims[i];
             position[i] = .5f * dims[i];
         }
+        
         if (type == Type.PLANE && nDims <= 2)
             setType(Type.WHOLE);
         if (gui != null)

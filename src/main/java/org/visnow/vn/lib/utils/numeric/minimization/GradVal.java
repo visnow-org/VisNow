@@ -43,7 +43,7 @@ package org.visnow.vn.lib.utils.numeric.minimization;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public interface GradVal
 {

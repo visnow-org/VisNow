@@ -56,7 +56,6 @@ import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 import org.visnow.vn.geometries.objects.CroppedRegularFieldOutline;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
@@ -70,6 +69,7 @@ import org.visnow.vn.lib.utils.field.IndexSliceCodim0;
 import org.visnow.vn.lib.utils.field.subset.DownsizeSelect;
 import org.visnow.vn.lib.utils.field.subset.FieldSample;
 import org.visnow.vn.lib.utils.field.subset.NodeSelector;
+import org.visnow.vn.lib.utils.field.subset.TrivialNodeSelector;
 import static org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.*;
 import org.visnow.vn.lib.utils.lineProbe.BasicLineProbe;
@@ -78,7 +78,7 @@ import org.visnow.vn.lib.utils.slicing.BasicPlanarSlice;
 
 /**
  *
- * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
@@ -129,6 +129,10 @@ public class SeedPoints
     /**
      * final subset of seed field after random or regular sampling
      */
+    protected PointField pointUnsampledSeedField;
+    /**
+     * final subset of seed field after random or regular sampling
+     */
     protected Field seedField;
     protected int nSeedNodes;
     /**
@@ -166,7 +170,7 @@ public class SeedPoints
         this.presentationParams = presentationParams;
         dataMappingParams = presentationParams.getDataMappingParams();
         downsizeParams = params.getDownsizeParams();
-        downsizeParams.addChangeListener((ChangeEvent e) -> {
+        downsizeParams.addChangeListener(e -> {
             if (unsampledSeedField == null)
                 updateSelection();
             if (unsampledSeedField == null)
@@ -175,7 +179,7 @@ public class SeedPoints
                 if (downsizeParams.isRandom() || unsampledSeedField instanceof IrregularField) {
                     long[] ind = DownsizeSelect.select(unsampledSeedField, params.getDownsizeParams(),
                             (int)downsizeParams.getPreferredSize(),
-                            new NodeSelector(), null, null);
+                            new TrivialNodeSelector(), null, null);
                     FloatLargeArray inCrds = unsampledSeedField.hasCoords() ?
                             unsampledSeedField.getCurrentCoords() :
                             ((RegularField)unsampledSeedField).getCoordsFromAffine();
@@ -200,7 +204,7 @@ public class SeedPoints
             fireStateChanged();
         });
         indexSliceParams = params.getIndexSliceParams();
-        indexSliceParams.addChangeListener((ChangeEvent e) -> {
+        indexSliceParams.addChangeListener(e -> {
             if (currentRawSeedField instanceof RegularField) {
                 outline.setPosition(indexSliceParams.getPosition(),
                         indexSliceParams.getFixed(),
@@ -499,7 +503,7 @@ public class SeedPoints
         prepareSampling();
         long[] indices = DownsizeSelect.select(unsampledSeedField, params.getDownsizeParams(),
                                               (int)params.getDownsizeParams().getPreferredSize(),
-                                               new NodeSelector(),
+                                               new TrivialNodeSelector(),
                                                indexSliceParams.getLow(), indexSliceParams.getUp());
         seedField = new PointField(indices.length);
         FloatLargeArray crds = new FloatLargeArray(3 * indices.length);
@@ -526,7 +530,27 @@ public class SeedPoints
             fireStateChanged();
             return;
         }
-        if (currentRawSeedField instanceof RegularField &&
+        if (params.getSelectionType() == AUX_FIELD && auxField != null) {
+            switch (auxField.getType()) {
+            case FIELD_REGULAR:
+                unsampledSeedField = regularUnsampledSeedField   = (RegularField)auxField.cloneShallow();
+                irregularUnsampledSeedField = null;
+                pointUnsampledSeedField =     null;
+                break;
+            case FIELD_IRREGULAR:
+                unsampledSeedField = irregularUnsampledSeedField = (IrregularField)auxField.cloneShallow();
+                regularUnsampledSeedField = null;
+                pointUnsampledSeedField =   null;
+                break;
+            case FIELD_POINT:
+                unsampledSeedField = pointUnsampledSeedField =     (PointField)auxField.cloneShallow();
+                irregularUnsampledSeedField = null;
+                regularUnsampledSeedField =   null;
+                break;
+            }
+            currentRawSeedField = unsampledSeedField;
+        }
+        else if (currentRawSeedField instanceof RegularField &&
            (params.getSelectionType() == PLANE_SLICE ||
             params.getSelectionType() == LINE_SLICE ||
             params.getSelectionType() == WHOLE))
@@ -583,7 +607,7 @@ public class SeedPoints
 
     private void prepareSampling()
     {
-        downsizeParams.setFieldData(nNodes,
+        downsizeParams.setFieldData(unsampledSeedField.getNNodes(),
                                     unsampledSeedField instanceof RegularField ?
                                     unsampledSeedDims :
                                     null);

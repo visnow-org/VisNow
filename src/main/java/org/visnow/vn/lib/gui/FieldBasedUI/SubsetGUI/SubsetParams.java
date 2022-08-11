@@ -50,7 +50,7 @@ import org.visnow.vn.engine.core.Parameters;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

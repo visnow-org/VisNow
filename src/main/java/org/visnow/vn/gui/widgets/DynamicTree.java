@@ -59,7 +59,7 @@ import javax.swing.tree.TreeSelectionModel;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

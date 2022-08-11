@@ -47,7 +47,7 @@ import javax.swing.SpinnerNumberModel;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class RollSpinner extends JSpinner {
     

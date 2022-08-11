@@ -45,7 +45,7 @@ import java.util.*;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public interface FrameWrittenListener extends EventListener
 {

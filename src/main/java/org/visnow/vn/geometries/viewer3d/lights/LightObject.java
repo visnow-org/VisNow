@@ -48,7 +48,7 @@ import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 abstract public class LightObject extends OpenBranchGroup
 {

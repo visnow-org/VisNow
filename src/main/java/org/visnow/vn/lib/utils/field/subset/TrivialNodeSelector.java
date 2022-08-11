@@ -39,20 +39,16 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.lib.utils.field.subset.subvolume;
-
-import org.visnow.vn.lib.utils.field.subset.*;
+package org.visnow.vn.lib.utils.field.subset;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski (knowpl@gmail.com)
  */
 
 
-public class TrivialSelector extends NodeSelector
-{
-
-    @Override
+public class TrivialNodeSelector implements NodeSelector
+{ 
     public boolean isValid(long i)
     {
         return true;

@@ -53,7 +53,7 @@ import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

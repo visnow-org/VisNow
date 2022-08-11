@@ -49,7 +49,7 @@ import org.visnow.vn.system.utils.usermessage.Level;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class ErrorMessage
 {

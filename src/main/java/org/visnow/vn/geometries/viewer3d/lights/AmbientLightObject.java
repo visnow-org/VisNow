@@ -44,7 +44,7 @@ package org.visnow.vn.geometries.viewer3d.lights;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class AmbientLightObject extends LightObject
 {

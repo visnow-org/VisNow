@@ -51,7 +51,7 @@ import org.visnow.vn.gui.swingwrappers.UserEvent;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

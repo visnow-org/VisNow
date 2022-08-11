@@ -58,7 +58,7 @@ import org.visnow.vn.engine.utils.StringUpdatable;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 public class CropParams implements StringUpdatable

@@ -43,7 +43,7 @@ package org.visnow.vn.geometries.objects.generics;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

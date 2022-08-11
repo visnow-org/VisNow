@@ -50,7 +50,7 @@ import org.visnow.vn.lib.gui.FloatArrayEditor;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class ComponentValuesArrayUI extends ComponentFeatureUI
 {

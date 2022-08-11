@@ -68,7 +68,6 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedLis
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 
 import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
-import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamCore;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamParams;
@@ -83,6 +82,7 @@ import org.visnow.vn.lib.utils.flowVisualizationUtils.ComputeIrregularFieldStrea
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinePresentationParams;
+import org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinesShared;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -192,18 +192,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
     @Override
     protected Parameter[] createDefaultParameters()
     {
-       return  new Parameter[]{
-            new Parameter<>(COMPONENT, new ComponentFeature(sch -> true, false, false, false)),
-            new Parameter<>(STEP, 0.002f),
-            new Parameter<>(NUM_STEPS_FORWARD, 200),
-            new Parameter<>(NUM_STEPS_BACKWARD, 0),
-            new Parameter<>(RUNNING_MESSAGE, RUN_DYNAMICALLY),
-            new Parameter<>(META_IS_START_POINT_FIELD_REGULAR, true),
-            new Parameter<>(META_PREFERRED_STEPS, new float[]{1}),
-            new Parameter<>(COMPUTE_PERIODICITY, false),
-            new Parameter<>(SETTING_SEED_POINTS, true),
-            new Parameter<>(ANIMATION_TYPE, 0)
-        };
+       return StreamlinesShared.createDefaultParameters();
     }
 
     protected void validateParametersAndSetSmart(boolean resetAll)
@@ -212,7 +201,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
 
         if (parameters.get(RUNNING_MESSAGE) == RUN_ONCE) parameters.set(RUNNING_MESSAGE, NO_RUN);
         seedPointParams.setAuxField(auxField);
-        parameters.set(META_IS_START_POINT_FIELD_REGULAR, auxField instanceof RegularField);
         if (resetAll && inField != null) {
             /*
             This is a working example of dynamical update of component selection criteria 
@@ -222,8 +210,6 @@ public class FlowVisualization extends OutFieldVisualizationModule
             parameters.get(COMPONENT).setSchemaAcceptor(sch -> sch.isNumeric() &&
                                                         sch.getType() != DataArrayType.FIELD_DATA_COMPLEX &&
                                                         sch.getVectorLength() == inField.getTrueNSpace());
-//            parameters.set(NUM_STEPS_FORWARD, 200);
-//            parameters.set(NUM_STEPS_BACKWARD, 0);
             parameters.set(COMPUTE_PERIODICITY, false);
             parameters.set(ANIMATION_TYPE, 0);
         }
@@ -441,17 +427,16 @@ public class FlowVisualization extends OutFieldVisualizationModule
                 return;
             Field newAuxField = null;
 //            int newPickCoords = -1;
-            if (getInputFirstValue("startPoints") != null)
-                newAuxField = ((VNField) getInputFirstValue("startPoints")).getField();
+            if (getInputFirstValue("auxField") != null)
+                newAuxField = ((VNField) getInputFirstValue("auxField")).getField();
 //            if (getInputFirstValue("pick coords") != null)
 //                newPickCoords = (Integer)getInputFirstValue("pick coords");
 //            else
 //                newPickCoords = -1;
 //            if (getInputFirstValue("time") != null)
 //                currentTime = (Float)getInputFirstValue("time");
-            boolean isDifferentInField = newInField != inField;
-            boolean isDifferentAuxField =
-                    !isFromVNA() &&  newAuxField != auxField;
+            boolean isDifferentInField  = !isFromVNA() && newInField != inField;
+            boolean isDifferentAuxField = !isFromVNA() && newAuxField != auxField;
 //            boolean isNewPick =
 //                    !isFromVNA() &&  newPickCoords != pickCoords;
             inField = newInField;
@@ -467,10 +452,10 @@ public class FlowVisualization extends OutFieldVisualizationModule
             }
             
 //            pickCoords = newPickCoords;
-//            if (isDifferentAuxField) {
-//                seedPointParams.setAuxField(auxField);
-//                seedPoints.setAuxField(auxField);
-//            }
+            if (isDifferentAuxField) {
+                seedPointParams.setAuxField(auxField);
+                seedPoints.setAuxField(auxField);
+            }
 //            if (isNewPick)
 //                seedPointParams.setPick(pickCoords);
 //            if (isDifferentInField || isDifferentAuxField  || isNewPick)

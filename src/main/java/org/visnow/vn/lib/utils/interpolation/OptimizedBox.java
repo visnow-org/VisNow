@@ -47,7 +47,7 @@ import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

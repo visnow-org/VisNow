@@ -46,7 +46,7 @@ import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphT
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

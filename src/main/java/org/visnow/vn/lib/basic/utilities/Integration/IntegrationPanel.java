@@ -80,6 +80,7 @@ public class IntegrationPanel extends javax.swing.JPanel
         cellSetsTable.setModel(new javax.swing.table.DefaultTableModel(
             entries, cellSetsTableHeader)
             {
+                @Override
                 public Class getColumnClass(int columnIndex)
                 {
                     return tableTypes[columnIndex];
@@ -111,28 +112,28 @@ public class IntegrationPanel extends javax.swing.JPanel
         add(displayButton, gridBagConstraints);
 
         cellSetsTable.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[][] {
+            new Object [][] {
 
-                },
-                new String[] {
-                        "cell set name", "area", "volume"
-                }
-                ) {
-                    Class[] types = new Class[] {
-                            java.lang.String.class, java.lang.String.class, java.lang.String.class
-                    };
-                    boolean[] canEdit = new boolean[] {
-                            false, false, false
-                    };
+            },
+            new String [] {
+                "cell set name", "area", "volume"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.String.class, java.lang.String.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
 
-                    public Class getColumnClass(int columnIndex) {
-                        return types[columnIndex];
-                    }
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
 
-                    public boolean isCellEditable(int rowIndex, int columnIndex) {
-                        return canEdit[columnIndex];
-                    }
-                });
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(cellSetsTable);
 
         gridBagConstraints = new java.awt.GridBagConstraints();

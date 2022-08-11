@@ -51,7 +51,7 @@ import org.visnow.vn.lib.utils.FastLongQueue;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 public class FloodFill

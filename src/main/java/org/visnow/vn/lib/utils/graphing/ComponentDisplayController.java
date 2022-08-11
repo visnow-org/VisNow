@@ -75,7 +75,7 @@ import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.NOD
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 public class ComponentDisplayController extends javax.swing.JPanel {

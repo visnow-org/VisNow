@@ -46,7 +46,7 @@ import org.visnow.jscic.dataarrays.DataArraySchema;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 abstract public class ComponentSchemaAcceptor
 {

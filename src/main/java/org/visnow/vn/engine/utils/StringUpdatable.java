@@ -47,7 +47,7 @@ package org.visnow.vn.engine.utils;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public interface StringUpdatable {
     

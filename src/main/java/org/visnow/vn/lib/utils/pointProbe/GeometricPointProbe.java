@@ -64,7 +64,7 @@ import org.visnow.vn.lib.utils.interpolation.FieldPosition;
 import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.INDEX_COORDS;
 /**
  *
- * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */

@@ -46,7 +46,7 @@ import org.jogamp.java3d.IndexedGeometryArray;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 public class ObjectCapabilities

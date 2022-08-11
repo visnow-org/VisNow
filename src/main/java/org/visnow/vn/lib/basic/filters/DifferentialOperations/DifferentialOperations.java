@@ -273,7 +273,7 @@ public class DifferentialOperations extends OutFieldVisualizationModule
                 ProgressAgent progressAgent = getProgressAgent(totalSteps);
 
                 outField = computeDifferentialOperators(inField, scalarOps, vectorOps, timeOps, compute_Fully,
-                                                   progressAgent, VisNow.availableProcessors());
+                                                        progressAgent, VisNow.availableProcessors());
                 if (outField != null && outField instanceof RegularField) {
                     setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
                     setOutputValue("outIrregularField", null);

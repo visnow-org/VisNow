@@ -74,7 +74,7 @@ import org.visnow.vn.lib.utils.probeInterfaces.Probe;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

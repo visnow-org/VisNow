@@ -42,7 +42,7 @@
 package org.visnow.vn.lib.utils;
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
     //This is a java program to find a points in convex hull using quick hull method
     //source: Alexander Hrishov's website

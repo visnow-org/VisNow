@@ -54,7 +54,7 @@ import org.visnow.jscic.dataarrays.DataArrayType;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class CellToNode
 {

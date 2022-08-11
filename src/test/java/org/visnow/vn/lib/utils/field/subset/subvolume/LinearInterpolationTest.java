@@ -60,7 +60,7 @@ import org.visnow.jscic.TimeData;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

@@ -44,7 +44,7 @@ package org.visnow.vn.lib.utils.sort;
 /**
  * abstract comparator 
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public interface IndirectComparator 
 {

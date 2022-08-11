@@ -51,7 +51,7 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class ComponentScaleUI extends ComponentFeatureUI
 {

@@ -51,7 +51,7 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.array.ComponentValuesArray;
 
 /**
  *
- * @author know, University of Warsaw, ICM
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM, University of Warsaw, ICM
  */
 public class IsolinesShared
 {

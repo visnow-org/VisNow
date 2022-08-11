@@ -51,7 +51,7 @@ import org.visnow.vn.lib.utils.SwingInstancer;
 
 /**
  *
- * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
@@ -334,14 +334,9 @@ public class InteractiveGlyphParams
             return;
         updateMinMax();
         if (gui != null)
-            SwingInstancer.swingRunAndWait(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    gui.updateSliderBounds(true);
-                }
-            });
+//            SwingInstancer.swingRunAndWait(() -> {
+                gui.updateSliderBounds(true);
+//        });
         glyph.update();
     }
 

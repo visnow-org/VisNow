@@ -57,7 +57,7 @@ import javax.swing.text.Element;
 
 /**
  * An extension to a standard JTextPane with line numbers and highlighting of a program selected line
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class EditorPanel extends javax.swing.JPanel
 {

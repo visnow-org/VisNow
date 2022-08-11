@@ -49,7 +49,7 @@ import org.apache.commons.math3.util.FastMath;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

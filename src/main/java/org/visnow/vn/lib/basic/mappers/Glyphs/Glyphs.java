@@ -81,6 +81,7 @@ import org.visnow.vn.lib.utils.field.subset.MaskSelector;
 import org.visnow.vn.lib.utils.field.subset.NodeSelector;
 import org.visnow.vn.lib.utils.field.subset.ThresholdMaskSelector;
 import org.visnow.vn.lib.utils.field.subset.ThresholdSelector;
+import org.visnow.vn.lib.utils.field.subset.TrivialNodeSelector;
 
 
 /**
@@ -299,21 +300,22 @@ public class Glyphs extends VisualizationModule
         glyphDataArray = inField.getComponent(params.getComponent());
         if (glyphDataArray != null && glyphDataArray.getVectorLength() > 3)
             return;
-        NodeSelector nodeSelector = new NodeSelector();
         DataArray thresholdDataArray = inField.getComponent(params.getValidComponentRange().getComponentName());
-        if (thresholdDataArray != null && inField.hasMask())
-            nodeSelector = new ThresholdMaskSelector(inField.getCurrentMask(),
+        NodeSelector nodeSelector = 
+            thresholdDataArray != null && inField.hasMask() ?
+                           new ThresholdMaskSelector(inField.getCurrentMask(),
                                                      thresholdDataArray,
                                                      params.getValidComponentRange().getLow(),
                                                      params.getValidComponentRange().getUp(),
-                                                     params.isInsideRange());
-        else if (thresholdDataArray != null)
-            nodeSelector = new ThresholdSelector(thresholdDataArray,
+                                                     params.isInsideRange()) :
+            thresholdDataArray != null ?
+                           new ThresholdSelector(thresholdDataArray,
                                                  params.getValidComponentRange().getLow(),
                                                  params.getValidComponentRange().getUp(),
-                                                 params.isInsideRange());
-        else if (inField.hasMask())
-            nodeSelector = new MaskSelector(inField.getCurrentMask());
+                                                 params.isInsideRange()):
+            inField.hasMask() ?
+                           new MaskSelector(inField.getCurrentMask()):
+                           new TrivialNodeSelector();
 
         int maxNGlyphs = 1;
         if (inField instanceof RegularField) {

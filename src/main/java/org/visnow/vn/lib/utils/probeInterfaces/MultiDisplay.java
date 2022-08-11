@@ -55,7 +55,7 @@ import org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import static org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 /**
  *
- * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */

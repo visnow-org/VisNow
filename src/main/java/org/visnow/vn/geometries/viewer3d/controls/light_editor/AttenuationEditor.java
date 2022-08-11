@@ -58,7 +58,7 @@ import org.visnow.vn.geometries.viewer3d.lights.PointLightObject;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class AttenuationEditor extends javax.swing.JPanel
 {

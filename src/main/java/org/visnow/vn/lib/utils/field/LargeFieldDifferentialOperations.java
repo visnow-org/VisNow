@@ -59,6 +59,7 @@ import static org.visnow.vn.lib.basic.filters.DifferentialOperations.Differentia
 import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.VectorOperation.*;
 import static org.visnow.vn.lib.basic.filters.DifferentialOperations.DifferentialOperationsShared.TimeOperation.*;
 import static org.visnow.vn.lib.utils.numeric.FiniteDifferences.Derivatives.*;
+import static org.visnow.vn.lib.utils.numeric.ParallelVectorOperations.*;
 import org.visnow.vn.lib.utils.numeric.FiniteDifferences.InvertedJacobian;
 import org.visnow.vn.lib.utils.numeric.PointwiseLinearAlgebra2D;
 import org.visnow.vn.lib.utils.numeric.PointwiseLinearAlgebra3D;
@@ -187,35 +188,21 @@ public class LargeFieldDifferentialOperations
                                 progressAgent.increase();
                             if (outGrad != null)
                                 outGrad.addRawArray(grad, time);
-
+                            
+                            FloatLargeArray gnorm = null;
                             if (outGradNorm != null) {
-                                FloatLargeArray gnorm = new FloatLargeArray(nData);
-                                for (long k = 0, l = 0; k < nData; k++) {
-                                    double s = 0;
-                                    for (int m = 0; m < dim; m++, l++)
-                                        s += grad.getFloat(l) * grad.getFloat(l);
-                                    gnorm.setFloat(k,(float) sqrt(s));
-                                }
+                                gnorm = vectorNorms(dim, grad, null);
                                 outGradNorm.addRawArray(gnorm, time);
                                 if (progressAgent != null)
                                     progressAgent.increase();
                             }
 
+                            FloatLargeArray normg = null;
                             if (outNormalizedGradient != null) {
-                                FloatLargeArray normg = new FloatLargeArray(dim * nData);
-                                for (long k = 0, l = 0, n = 0; k < nData; k++) {
-                                    float s = 0;
-                                    for (int m = 0; m < dim; m++, l++)
-                                        s += grad.getFloat(l) * grad.getFloat(l);
-                                    if (s == 0)
-                                        for (int m = 0; m < dim; m++, n++)
-                                            normg.setFloat(n, 0);
-                                    else {
-                                        s = 1 / (float) sqrt(s);
-                                        for (int m = 0; m < dim; m++, n++)
-                                            normg.setFloat(n, grad.getFloat(n) * s);
-                                    }
-                                }
+                                if (gnorm == null)
+                                    normg = vectorNormalize(dim, grad, null);
+                                else
+                                    normg = vectorNormalize(dim, grad, gnorm, null);
                                 outNormalizedGradient.addRawArray(normg, time);
                                 if (progressAgent != null)
                                     progressAgent.increase();

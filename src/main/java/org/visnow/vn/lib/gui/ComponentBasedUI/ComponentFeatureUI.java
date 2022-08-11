@@ -57,7 +57,7 @@ import org.visnow.vn.gui.widgets.WidePopupComboBox;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class ComponentFeatureUI extends javax.swing.JPanel
 {

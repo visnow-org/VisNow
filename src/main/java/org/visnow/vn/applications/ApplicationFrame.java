@@ -66,7 +66,7 @@ import org.visnow.vn.system.main.VisNow;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

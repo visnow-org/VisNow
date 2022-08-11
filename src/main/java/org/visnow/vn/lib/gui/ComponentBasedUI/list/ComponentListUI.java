@@ -47,7 +47,7 @@ package org.visnow.vn.lib.gui.ComponentBasedUI.list;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class ComponentListUI extends javax.swing.JPanel 
 {

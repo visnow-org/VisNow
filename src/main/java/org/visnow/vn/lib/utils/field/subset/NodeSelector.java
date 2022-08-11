@@ -47,10 +47,11 @@ package org.visnow.vn.lib.utils.field.subset;
  */
 
 
-public class NodeSelector
+abstract public interface NodeSelector
 { 
-    public boolean isValid(long i)
-    {
-        return true;
-    }
+    abstract public boolean isValid(long i);
+//    public boolean isValid(long i)
+//    {
+//        return true;
+//    }
 }

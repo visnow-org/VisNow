@@ -49,7 +49,7 @@ import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class PointLightObject extends LightObject
 {

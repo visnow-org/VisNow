@@ -49,7 +49,7 @@ import javax.swing.JSlider;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

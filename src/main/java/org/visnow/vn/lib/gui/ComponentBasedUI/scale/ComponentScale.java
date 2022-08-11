@@ -1,8 +1,10 @@
+
+//<editor-fold defaultstate="collapsed" desc=" license ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +40,14 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
+//</editor-fold>
+
+
  
 package org.visnow.vn.lib.gui.ComponentBasedUI.scale;
 
+import java.util.HashMap;
+import java.util.Map;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.FieldSchema;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
@@ -58,7 +65,38 @@ import org.visnow.vn.lib.utils.SwingInstancer;
  */
 public class ComponentScale extends ComponentFeature
 {
-    public enum ScaleAlgorithm {SCALE_BY_AVG, SCALE_BY_EXT, SCALE_BY_RMS, SCALE_BY_MAX, SCALE_BY_SIGMA};
+    public enum ScaleAlgorithm {
+        SCALE_BY_AVG("scale from component average"), 
+        SCALE_BY_EXT("scale by component extenmt"), 
+        SCALE_BY_RMS("scale by component RMS"), 
+        SCALE_BY_MAX("scale by component maximum"), 
+        SCALE_BY_SIGMA("scale by component std dev");
+        
+        private final String name;
+
+        public String getName() {
+            return name;
+        }
+        
+        public static ScaleAlgorithm decode(String s)
+        {
+            return decode.get(s);
+        }
+        
+        private ScaleAlgorithm(String name)
+        {
+            this.name = name;
+        }
+        
+        private static final Map <String, ScaleAlgorithm> decode = new HashMap<>();
+        
+        static 
+        {
+            for (ScaleAlgorithm alg : ScaleAlgorithm.values()) {
+                decode.put(alg.getName(), alg);
+            }
+        }
+    };
     
     protected float value = 1;
     
@@ -279,6 +317,35 @@ public class ComponentScale extends ComponentFeature
             valUI.updateValue();
         });
 
+    }
+
+    @Override
+    public String toString()
+    {
+        if (componentSchema == null)
+            return "";
+        return componentSchema.getName() + ":" + scaleBy.getName() + String.format("%10.5f", value);
+    }
+
+    @Override
+    public void updateFromString(String s)
+    {
+        if (s == null || s.trim().isEmpty() || s.trim().split(":").length < 2) {
+            deferredParametersString = "";
+            return;
+        }
+        if (containerSchema != null) {
+            String[] c = s.trim().split(":");
+            try {
+                setComponentSchema(c[0]);
+                String[] v = c[1].trim().split(" +");
+                scaleBy = ScaleAlgorithm.decode(v[0]);
+                value = Float.parseFloat(v[1]);
+            } catch (Exception e) {
+            }
+        }
+        else
+            deferredParametersString = s;
     }
 
 }

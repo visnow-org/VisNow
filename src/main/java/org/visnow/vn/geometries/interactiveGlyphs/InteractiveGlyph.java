@@ -52,7 +52,7 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickType;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

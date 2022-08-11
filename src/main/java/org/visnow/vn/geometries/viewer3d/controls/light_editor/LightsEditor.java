@@ -69,7 +69,7 @@ import org.visnow.vn.gui.widgets.SinglePanelColorEditor;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class LightsEditor extends javax.swing.JPanel
 {

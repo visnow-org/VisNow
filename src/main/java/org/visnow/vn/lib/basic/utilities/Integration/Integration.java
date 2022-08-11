@@ -65,12 +65,8 @@ public class Integration extends ModuleCore
 
     public Integration()
     {
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                outPanel = new IntegrationPanel();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            outPanel = new IntegrationPanel();
         });
         setPanel(outPanel);
         //WTF-MUI:addModuleUI(outPanel);

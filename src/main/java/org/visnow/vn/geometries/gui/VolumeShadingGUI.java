@@ -63,7 +63,7 @@ import org.visnow.vn.lib.gui.DataComponentSelector;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

@@ -57,7 +57,7 @@ import org.visnow.jscic.dataarrays.DataArray;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class VectorComponentCombiner
 {

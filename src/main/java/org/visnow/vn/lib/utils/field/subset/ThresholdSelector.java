@@ -46,11 +46,11 @@ import org.visnow.jscic.dataarrays.DataArray;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 
-public class ThresholdSelector extends NodeSelector
+public class ThresholdSelector implements NodeSelector
 {
     private final LargeArray thresholdArray;
     private final int vLen;

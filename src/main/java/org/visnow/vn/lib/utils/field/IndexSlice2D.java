@@ -51,7 +51,7 @@ import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.*;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 
@@ -87,6 +87,7 @@ public class IndexSlice2D extends IndexSlice
     }
     
     
+    @Override
     void computeSlicedData()
     {
         int slice = (int)fSlice[0];
@@ -134,6 +135,7 @@ public class IndexSlice2D extends IndexSlice
         }
     }
     
+    @Override
     void addIndexCoords()
     {
         float[] indexCoords= new float[3 * nOutNodes];

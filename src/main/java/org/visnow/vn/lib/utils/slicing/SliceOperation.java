@@ -43,7 +43,7 @@ package org.visnow.vn.lib.utils.slicing;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

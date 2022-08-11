@@ -45,7 +45,7 @@ package org.visnow.vn.lib.basic.readers.ReadVisNowField.utils;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public enum FileType
 {

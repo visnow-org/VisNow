@@ -52,7 +52,7 @@ import javax.swing.SwingConstants;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class CheatSheet extends javax.swing.JFrame
 {

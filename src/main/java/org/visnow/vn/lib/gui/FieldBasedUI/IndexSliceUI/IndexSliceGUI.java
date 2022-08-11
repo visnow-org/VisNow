@@ -63,7 +63,7 @@ import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPoints
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class IndexSliceGUI extends javax.swing.JPanel
 {

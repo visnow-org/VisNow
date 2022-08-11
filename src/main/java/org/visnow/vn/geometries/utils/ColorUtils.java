@@ -47,7 +47,7 @@ import org.jogamp.vecmath.Color3f;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class ColorUtils
 {

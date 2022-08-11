@@ -45,7 +45,7 @@ import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

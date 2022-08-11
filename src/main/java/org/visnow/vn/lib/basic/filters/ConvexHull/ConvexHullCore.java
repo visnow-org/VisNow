@@ -63,7 +63,7 @@ import org.visnow.vn.lib.utils.quickhull3d.QuickHull3D;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class ConvexHullCore
 {

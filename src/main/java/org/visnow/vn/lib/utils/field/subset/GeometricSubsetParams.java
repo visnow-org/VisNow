@@ -49,7 +49,7 @@ import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Positio
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

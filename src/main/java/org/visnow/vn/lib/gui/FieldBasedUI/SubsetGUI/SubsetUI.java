@@ -87,10 +87,10 @@ public class SubsetUI extends javax.swing.JPanel
         preferredSizeSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         preferredSizeSlider.setSubmitOnAdjusting(false);
         preferredSizeSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 preferredSizeSliderUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

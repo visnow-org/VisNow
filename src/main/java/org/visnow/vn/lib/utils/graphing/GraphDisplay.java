@@ -53,7 +53,7 @@ import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.LIN
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
     
 public class GraphDisplay extends ProbeDisplay

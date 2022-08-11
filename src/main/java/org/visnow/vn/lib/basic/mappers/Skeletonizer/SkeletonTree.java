@@ -52,7 +52,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

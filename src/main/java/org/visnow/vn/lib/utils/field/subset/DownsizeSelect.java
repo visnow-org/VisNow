@@ -49,7 +49,7 @@ import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

@@ -51,7 +51,7 @@ import static org.visnow.vn.lib.basic.filters.CellToNode.CellToNodeShared.DROP;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class GUI extends javax.swing.JPanel
 {

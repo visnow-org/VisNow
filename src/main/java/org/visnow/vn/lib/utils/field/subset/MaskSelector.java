@@ -45,11 +45,11 @@ import org.visnow.jlargearrays.LogicLargeArray;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 
-public class MaskSelector extends NodeSelector
+public class MaskSelector implements NodeSelector
 {
     private final LogicLargeArray mask;
 

@@ -45,13 +45,10 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
 import javax.swing.JPanel;
@@ -65,7 +62,7 @@ import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPoints
 import static org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams.SeedPointsSelection.*;
 
 /**
- * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */
@@ -244,6 +241,11 @@ public class SeedPointsGUI extends javax.swing.JPanel
         buttonGroup5.add(inButton);
         inButton.setSelected(true);
         inButton.setText("input");
+        inButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                inButtonActionPerformed(evt);
+            }
+        });
         jPanel1.add(inButton);
 
         buttonGroup5.add(auxButton);
@@ -290,9 +292,16 @@ public class SeedPointsGUI extends javax.swing.JPanel
     }//GEN-LAST:event_pointButtonActionPerformed
 
     private void auxButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_auxButtonActionPerformed
-        typePanel.setVisible(!auxButton.isSelected());
+        typePanel.setVisible(!auxButton.isSelected());                                    
+        selectorPanel.setVisible(!auxButton.isSelected());
         seedTypeChanged();
     }//GEN-LAST:event_auxButtonActionPerformed
+
+    private void inButtonActionPerformed(ActionEvent evt) {//GEN-FIRST:event_inButtonActionPerformed
+        typePanel.setVisible(inButton.isSelected());                                    
+        selectorPanel.setVisible(inButton.isSelected());
+        seedTypeChanged();// TODO add your handling code here:
+    }//GEN-LAST:event_inButtonActionPerformed
 
     public void setSeedParams(SeedPointParams seedParams)
     {
@@ -444,8 +453,12 @@ public class SeedPointsGUI extends javax.swing.JPanel
                     indexSubsetParams.setType(IndexSliceParams.Type.POINT, false);
                     cl.show(selectorPanel, "index subset panel");
                 }
+            } 
+            if (auxButton.isSelected()) {
+                seedParams.setSeedPointsType(AUX_FIELD);
+                cl.show(selectorPanel, "null card");
             }
-            if (lineButton.isSelected() && lineButton.isEnabled()) {
+            else if (lineButton.isSelected() && lineButton.isEnabled()) {
                 cl.show(selectorPanel, "index subset panel");
                 seedParams.setSeedPointsType(LINE_SLICE);
                 indexSubsetParams.setType(IndexSliceParams.Type.LINE);

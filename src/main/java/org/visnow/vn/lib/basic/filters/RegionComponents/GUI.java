@@ -45,7 +45,7 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 public class GUI extends javax.swing.JPanel
 {

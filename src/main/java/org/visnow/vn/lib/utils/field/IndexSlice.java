@@ -53,7 +53,7 @@ import org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 
 /**
  *
- * @author know (Krzysztof S. Nowinski (know@icm.edu.pl)
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM (Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling)
  */

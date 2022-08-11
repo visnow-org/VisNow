@@ -48,7 +48,7 @@ import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth;
 import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position;
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 public class GeometricCropShared {

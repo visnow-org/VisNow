@@ -89,7 +89,7 @@ import javax.swing.event.ChangeListener;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

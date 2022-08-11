@@ -52,7 +52,7 @@ import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.*;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 

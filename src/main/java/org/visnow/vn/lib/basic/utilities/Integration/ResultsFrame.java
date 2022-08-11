@@ -81,9 +81,6 @@ public class ResultsFrame extends javax.swing.JFrame
         vSDLabel = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         valHistoPanel = new javax.swing.JPanel();
-        jPanel2 = new javax.swing.JPanel();
-        fieldNameLabel = new javax.swing.JLabel();
-        dSDLabel = new javax.swing.JLabel();
         dMeanLabel = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -101,9 +98,8 @@ public class ResultsFrame extends javax.swing.JFrame
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.gridheight = 2;
         gridBagConstraints.ipadx = 75;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(5, 1, 0, 0);
@@ -121,7 +117,7 @@ public class ResultsFrame extends javax.swing.JFrame
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(9, 23, 0, 0);
         jPanel1.add(logBox, gridBagConstraints);
@@ -131,7 +127,7 @@ public class ResultsFrame extends javax.swing.JFrame
         valLabel.setName("valLabel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.ipadx = 34;
         gridBagConstraints.ipady = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -143,19 +139,19 @@ public class ResultsFrame extends javax.swing.JFrame
         valMinLabel.setName("valMinLabel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.ipadx = 57;
         gridBagConstraints.ipady = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(7, 0, 0, 0);
         jPanel1.add(valMinLabel, gridBagConstraints);
 
-        valMaxLabel.setFont(new java.awt.Font("Dialog", 0, 10));
+        valMaxLabel.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         valMaxLabel.setText("max");
         valMaxLabel.setName("valMaxLabel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.ipadx = 54;
         gridBagConstraints.ipady = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -166,7 +162,7 @@ public class ResultsFrame extends javax.swing.JFrame
         valALabel.setName("valALabel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.ipadx = 48;
         gridBagConstraints.ipady = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -177,7 +173,7 @@ public class ResultsFrame extends javax.swing.JFrame
         valSDLabel.setName("valSDLabel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.ipadx = 34;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         jPanel1.add(valSDLabel, gridBagConstraints);
@@ -190,14 +186,14 @@ public class ResultsFrame extends javax.swing.JFrame
         vMinLabel.setPreferredSize(new java.awt.Dimension(80, 15));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.ipadx = 61;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(7, 0, 0, 74);
         jPanel1.add(vMinLabel, gridBagConstraints);
 
-        vMaxLabel.setFont(new java.awt.Font("Dialog", 0, 10));
+        vMaxLabel.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         vMaxLabel.setText(" ");
         vMaxLabel.setMaximumSize(new java.awt.Dimension(100, 15));
         vMaxLabel.setMinimumSize(new java.awt.Dimension(50, 15));
@@ -205,7 +201,7 @@ public class ResultsFrame extends javax.swing.JFrame
         vMaxLabel.setPreferredSize(new java.awt.Dimension(80, 15));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.ipadx = 61;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -220,7 +216,7 @@ public class ResultsFrame extends javax.swing.JFrame
         vMeanLabel.setPreferredSize(new java.awt.Dimension(80, 15));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.ipadx = 61;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -232,7 +228,7 @@ public class ResultsFrame extends javax.swing.JFrame
         vSDLabel.setName("vSDLabel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.ipadx = 108;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -244,7 +240,7 @@ public class ResultsFrame extends javax.swing.JFrame
         jLabel7.setName("jLabel7"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.ipadx = 62;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -258,54 +254,19 @@ public class ResultsFrame extends javax.swing.JFrame
         valHistoPanel.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 10;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.gridwidth = 4;
-        gridBagConstraints.ipadx = 71;
-        gridBagConstraints.ipady = 248;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(1, 1, 0, 74);
+        gridBagConstraints.insets = new java.awt.Insets(1, 1, 0, 0);
         jPanel1.add(valHistoPanel, gridBagConstraints);
 
-        jPanel2.setMinimumSize(new java.awt.Dimension(100, 60));
-        jPanel2.setName("jPanel2"); // NOI18N
-        jPanel2.setPreferredSize(new java.awt.Dimension(100, 75));
-        jPanel2.setLayout(new java.awt.GridBagLayout());
-
-        fieldNameLabel.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        fieldNameLabel.setName("fieldNameLabel"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 5, 0);
-        jPanel2.add(fieldNameLabel, gridBagConstraints);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 4;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.ipadx = 151;
-        gridBagConstraints.ipady = 15;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 1, 0, 74);
-        jPanel1.add(jPanel2, gridBagConstraints);
-
-        dSDLabel.setFont(new java.awt.Font("Dialog", 0, 10));
-        dSDLabel.setName("dSDLabel"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        jPanel1.add(dSDLabel, gridBagConstraints);
-
-        dMeanLabel.setFont(new java.awt.Font("Dialog", 0, 10));
+        dMeanLabel.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         dMeanLabel.setText(" ");
         dMeanLabel.setName("dMeanLabel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.ipadx = 108;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
@@ -345,11 +306,8 @@ public class ResultsFrame extends javax.swing.JFrame
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox componentsBox;
     private javax.swing.JLabel dMeanLabel;
-    private javax.swing.JLabel dSDLabel;
-    private javax.swing.JLabel fieldNameLabel;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
     private javax.swing.JCheckBox logBox;
     private javax.swing.JLabel vMaxLabel;
     private javax.swing.JLabel vMeanLabel;

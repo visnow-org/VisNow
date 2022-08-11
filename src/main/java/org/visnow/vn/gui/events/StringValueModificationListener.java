@@ -45,7 +45,7 @@ import java.util.EventListener;
 
 /**
  *
- * @author know
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
 
 public interface StringValueModificationListener extends EventListener
