@@ -93,74 +93,44 @@ public class SeedPoints
     /**
      * main input field (i.e. field containing streamline vector components)
      */
-    protected Field inField;
+    Field inField;
     /**
      * auxiliary input field containing streamline start points
      */
-    protected Field auxField;
+    Field auxField;
     /**
      * field selected by inField/auxField UI selector widget
      */
-    protected Field currentRawSeedField;
+    Field currentRawSeedField;
     /**
      * currentRawSeedField interpreted as regular field
      */
-    protected RegularField regularCurrentRawSeedField;
-    protected int[] currentRawSeedDims;
+    RegularField regularCurrentRawSeedField;
     /**
      * currentRawSeedField interpreted as irregular field
      */
-    protected IrregularField irregularCurrentRawSeedField;
+    IrregularField irregularCurrentRawSeedField;
     /**
      * field selected by slice/probe/whole UI selector widget
      */
-    protected Field unsampledSeedField;
-    protected long unsampledFieldNNodes;
-    /**
-     *  unsampledSeedField interpreted as regular field
-     */
-    protected RegularField regularUnsampledSeedField;
-    protected int[] unsampledSeedDims;
-    /**
-     * unsampledSeedField interpreted as irregular field
-     */
-    protected IrregularField irregularUnsampledSeedField;
+    Field unsampledSeedField;
+    long unsampledFieldNNodes;
     /**
      * final subset of seed field after random or regular sampling
      */
-    protected PointField pointUnsampledSeedField;
-    /**
-     * final subset of seed field after random or regular sampling
-     */
-    protected Field seedField;
-    protected int nSeedNodes;
-    /**
-     * regularly sampled (downsized) seedField
-     */
-    protected RegularField regularSeedField;
-    protected int[] seedDims;
-    /**
-     * irregularly sampled (downsized) seedField
-     */
-    protected IrregularField irregularSeedField;
+    Field seedField;
     /**
      * necessary for interactive glyph presentation
      */
-    protected PresentationParams presentationParams = null;
-    protected DataMappingParams dataMappingParams;
-    protected BasicPlanarSlice simplePlanarSlice;
-    protected BasicLineProbe simpleLineProbe;
-    protected GeometricPointProbe simplePointProbe;
-    protected long[] seedIndices;
-    protected float[] currentSeedCoords;
-    protected float[] rawSeedCoords;
-    protected FloatLargeArray seedCoords;
-    protected float[] fieldSeedCoords;
-    protected boolean probeActive = true;
-    protected final CroppedRegularFieldOutline outline = new CroppedRegularFieldOutline();
+    private PresentationParams presentationParams = null;
+    private DataMappingParams dataMappingParams;
+    private BasicPlanarSlice simplePlanarSlice;
+    private BasicLineProbe simpleLineProbe;
+    private GeometricPointProbe simplePointProbe;
+    private final CroppedRegularFieldOutline outline = new CroppedRegularFieldOutline();
 
-    protected OpenBranchGroup seedPointsGroup = new OpenBranchGroup();
-    protected boolean indexGlyphVisible =  true;
+    private OpenBranchGroup seedPointsGroup = new OpenBranchGroup();
+    private boolean indexGlyphVisible =  true;
 
     public SeedPoints(PresentationParams presentationParams)
     {
@@ -246,7 +216,7 @@ public class SeedPoints
             if (params.selectionType == PLANAR_SLICE && simplePlanarSlice != null &&
                     simplePlanarSlice.getSliceAreaField() != null) {
                 IrregularField tmpField = simplePlanarSlice.getSliceAreaField();
-                unsampledSeedField = irregularUnsampledSeedField = tmpField.cloneShallow();
+                unsampledSeedField = tmpField.cloneShallow();
                 unsampledSeedField.removeComponents();
                 addIndexCoordsToUnsampledSeedField(tmpField);
                 sampleSeedField();
@@ -258,7 +228,7 @@ public class SeedPoints
             if (params.selectionType == LINEAR_SLICE && simpleLineProbe != null &&
                     simpleLineProbe.getSliceField() != null)  {
                 IrregularField tmpField = simpleLineProbe.getSliceAreaField();
-                unsampledSeedField = irregularUnsampledSeedField = tmpField.cloneShallow();
+                unsampledSeedField = tmpField.cloneShallow();
                 unsampledSeedField.removeComponents();
                 addIndexCoordsToUnsampledSeedField(tmpField);
                 sampleSeedField();
@@ -268,7 +238,7 @@ public class SeedPoints
         simplePointProbe = new GeometricPointProbe();
         simplePointProbe.addChangeListener(e -> {
             if (params.selectionType == POINT && simplePointProbe.getSliceField() != null) {
-                seedField = irregularSeedField = simplePointProbe.getSliceField();
+                seedField = simplePointProbe.getSliceField();
                 unsampledFieldNNodes = 1;
                 fireStateChanged();
             }
@@ -355,24 +325,17 @@ public class SeedPoints
         if (currentRawSeedField instanceof RegularField) {
             regularCurrentRawSeedField   = (RegularField)currentRawSeedField;
             irregularCurrentRawSeedField = null;
-            currentRawSeedDims = regularCurrentRawSeedField.getDims();
             indexSliceParams.setFieldSchema(regularCurrentRawSeedField.getSchema());
             outline.setField(regularCurrentRawSeedField);
         }
         else {
             regularCurrentRawSeedField   = null;
             irregularCurrentRawSeedField = (IrregularField)currentRawSeedField;
-            currentRawSeedDims = null;
         }
-        probeActive = false;
         if (currentRawSeedField.getTrueNSpace() > 2)
             simplePlanarSlice.setInData(currentRawSeedField, dataMappingParams);
         simpleLineProbe.setInData(currentRawSeedField, dataMappingParams);
         simplePointProbe.setInData(currentRawSeedField, dataMappingParams);
-//        params.setSeedPointsType(WHOLE);
-//        if (gui != null)
-//            gui.updateFromParams();
-        probeActive = true;
     }
 
     private DataArray computeIndexCoords(RegularField regularTmpField)
@@ -442,24 +405,21 @@ public class SeedPoints
 
     private void updateRegularSelection()
     {
-        regularUnsampledSeedField   = null;
-        irregularUnsampledSeedField = null;
-        unsampledSeedDims = null;
         if (currentRawSeedField instanceof RegularField) {
             switch (params.selectionType) {
             case PLANE_SLICE:
-                unsampledSeedField = regularUnsampledSeedField = IndexSlice2D.slice(regularCurrentRawSeedField, indexSliceParams);
+                unsampledSeedField = IndexSlice2D.slice(regularCurrentRawSeedField, indexSliceParams);
                 break;
             case LINE_SLICE:
-                unsampledSeedField = regularUnsampledSeedField = IndexSlice1D.slice(regularCurrentRawSeedField, indexSliceParams);
+                unsampledSeedField = IndexSlice1D.slice(regularCurrentRawSeedField, indexSliceParams);
                 break;
             case INDEX_BOX:
-                unsampledSeedField = regularUnsampledSeedField = IndexSliceCodim0.slice(regularCurrentRawSeedField, indexSliceParams);
+                unsampledSeedField = IndexSliceCodim0.slice(regularCurrentRawSeedField, indexSliceParams);
                 break;
             case POINT:
-                seedField = irregularSeedField = createPointSeedField(indexSliceParams.getPosition());
+                seedField = createPointSeedField(indexSliceParams.getPosition());
                 if (seedField.getComponent(INDEX_COORDS) == null)
-                    seedField.addComponent(computeIndexCoords(regularUnsampledSeedField));
+                    seedField.addComponent(computeIndexCoords((RegularField)unsampledSeedField));
                 DataArray indexCoords = seedField.getComponent(INDEX_COORDS);
                 seedField.removeComponents();
                 seedField.addComponent(indexCoords);
@@ -468,14 +428,14 @@ public class SeedPoints
             }
         }
         if (unsampledSeedField.getComponent(INDEX_COORDS) == null)
-            unsampledSeedField.addComponent(computeIndexCoords(regularUnsampledSeedField));
+            unsampledSeedField.addComponent(computeIndexCoords((RegularField)unsampledSeedField));
         DataArray indexCoords = unsampledSeedField.getComponent(INDEX_COORDS);
         unsampledSeedField.removeComponents();
         unsampledSeedField.addComponent(indexCoords);
         unsampledFieldNNodes = unsampledSeedField.getNNodes();
-        if (regularUnsampledSeedField != null) {
-            params.rawSeedNNodes = regularUnsampledSeedField.getNNodes();
-            params.rawSeedDims   = regularUnsampledSeedField.getDims();
+        if (unsampledSeedField != null && unsampledSeedField instanceof RegularField) {
+            params.rawSeedNNodes = unsampledSeedField.getNNodes();
+            params.rawSeedDims   = ((RegularField)unsampledSeedField).getDims();
             params.initDownsize();
         }
     }
@@ -496,7 +456,7 @@ public class SeedPoints
         }
         if (tmpField == null)
             return;
-        unsampledSeedField = irregularUnsampledSeedField = tmpField.cloneShallow();
+        unsampledSeedField = tmpField.cloneShallow();
         unsampledSeedField.removeComponents();
         addIndexCoordsToUnsampledSeedField(tmpField);
     }
@@ -534,23 +494,7 @@ public class SeedPoints
             return;
         }
         if (params.selectionType == AUX_FIELD && auxField != null) {
-            switch (auxField.getType()) {
-            case FIELD_REGULAR:
-                unsampledSeedField = regularUnsampledSeedField   = (RegularField)auxField.cloneShallow();
-                irregularUnsampledSeedField = null;
-                pointUnsampledSeedField =     null;
-                break;
-            case FIELD_IRREGULAR:
-                unsampledSeedField = irregularUnsampledSeedField = (IrregularField)auxField.cloneShallow();
-                regularUnsampledSeedField = null;
-                pointUnsampledSeedField =   null;
-                break;
-            case FIELD_POINT:
-                unsampledSeedField = pointUnsampledSeedField =     (PointField)auxField.cloneShallow();
-                irregularUnsampledSeedField = null;
-                regularUnsampledSeedField =   null;
-                break;
-            }
+            unsampledSeedField = auxField.cloneShallow();
             currentRawSeedField = unsampledSeedField;
         }
         else if (currentRawSeedField instanceof RegularField &&
