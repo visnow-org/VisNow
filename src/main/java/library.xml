@@ -112,6 +112,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.RegularFieldSlice"/>
         <core package="org.visnow.vn.lib.basic.mappers.InterpolatedSlice"/>
         <core package="org.visnow.vn.lib.basic.mappers.FlowVisualization"/>
+        <core package="org.visnow.vn.lib.basic.mappers.StationaryVectorFielsVisualization"/>
         <core package="org.visnow.vn.lib.basic.mappers.VectorFieldDisplacement"/>
         <core package="org.visnow.vn.lib.basic.mappers.ObjectFlow"/>
         <core package="org.visnow.vn.lib.basic.mappers.ScaleCells"/>

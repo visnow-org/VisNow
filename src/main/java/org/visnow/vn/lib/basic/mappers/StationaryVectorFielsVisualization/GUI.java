@@ -52,8 +52,7 @@ import org.visnow.vn.gui.widgets.SectionHeader;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamParams;
 import static org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinesShared.*;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.GlyphFlowParams;
-import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointParams;
-import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointsGUI;
+import org.visnow.vn.lib.utils.flowVisualizationUtils.SeedPointUtils.SeedPointsGUI;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinePresentationParams;
 /**
  *
@@ -85,13 +84,13 @@ public class GUI extends javax.swing.JPanel
      */
     public void setParameterProxy(Parameters parameters)
     {
-        streamlinesGUI.setParameterProxy(parameters);
+        streamlinesGUI.setParameters(parameters);
         this.parameters = parameters;
     }
 
     void update(ParameterProxy p, boolean setRunButtonPending)
     {
-        streamlinesGUI.update(p, setRunButtonPending);
+//        streamlinesGUI.update(p, setRunButtonPending);
 
         switch (p.get(ANIMATION_TYPE)) {
         case 0:
@@ -133,9 +132,9 @@ public class GUI extends javax.swing.JPanel
         transparencyEditor.setParams(dataMappingParams.getTransparencyParams());
     }
 
-    public void setSeedPointParams(SeedPointParams seedPointParams)
+    public void addSeedPointsGui(SeedPointsGUI spGUI)
     {
-        streamlinesGUI.setSeedPointParams(seedPointParams);
+        streamlinesGUI.addSeedPointsGui(spGUI);
     }
 
     /**
@@ -152,7 +151,7 @@ public class GUI extends javax.swing.JPanel
         buttonGroup1 = new javax.swing.ButtonGroup();
         controlsPane = new javax.swing.JTabbedPane();
         streamlineControlPanel = new javax.swing.JPanel();
-        streamlinesGUI = new org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinesGUI();
+        streamlinesGUI = new org.visnow.vn.lib.basic.mappers.StationaryVectorFielsVisualization.StreamlinesGUI();
         presentationPanel = new javax.swing.JPanel();
         presentationChoicePanel = new javax.swing.JPanel();
         streamlinesButton = new javax.swing.JRadioButton();
@@ -190,19 +189,8 @@ public class GUI extends javax.swing.JPanel
         streamlineControlPanel.setName(""); // NOI18N
         streamlineControlPanel.setOpaque(false);
         streamlineControlPanel.setPreferredSize(new java.awt.Dimension(230, 955));
-        streamlineControlPanel.setLayout(new java.awt.GridBagLayout());
-
-        streamlinesGUI.setMinimumSize(new java.awt.Dimension(200, 900));
-        streamlinesGUI.setOpaque(false);
-        streamlinesGUI.setParameterProxy(null);
-        streamlinesGUI.setPreferredSize(new java.awt.Dimension(230, 950));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        streamlineControlPanel.add(streamlinesGUI, gridBagConstraints);
+        streamlineControlPanel.setLayout(new java.awt.BorderLayout());
+        streamlineControlPanel.add(streamlinesGUI, java.awt.BorderLayout.CENTER);
 
         controlsPane.addTab("Computation", streamlineControlPanel);
 
@@ -391,10 +379,10 @@ public class GUI extends javax.swing.JPanel
         return glyphFlowGUI;
     }
 
-    public SeedPointsGUI getSeedPointsGUI()
-    {
-        return streamlinesGUI.getSeedPointsGUI();
-    }
+//    public SeedPointsGUI getSeedPointsGUI()
+//    {
+//        return streamlinesGUI.getSeedPointsGUI();
+//    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamGUI animatedStreamGUI;
@@ -418,7 +406,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel streamlineControlPanel;
     private org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinePresentationGUI streamlinePresentationGUI;
     private javax.swing.JRadioButton streamlinesButton;
-    private org.visnow.vn.lib.utils.flowVisualizationUtils.StreamlinesGUI streamlinesGUI;
+    private org.visnow.vn.lib.basic.mappers.StationaryVectorFielsVisualization.StreamlinesGUI streamlinesGUI;
     private javax.swing.JPanel transparencyEditorPanel;
     // End of variables declaration//GEN-END:variables
 }

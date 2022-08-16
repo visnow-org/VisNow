@@ -116,8 +116,8 @@ public class StationaryVectorFieldVisualization extends OutFieldVisualizationMod
 
     protected Field inField = null;
     protected Field auxField;
-    protected SeedPointParams seedPointParams = new SeedPointParams();
     protected SeedPoints seedPoints = new SeedPoints(presentationParams);
+    protected SeedPointParams seedPointParams = seedPoints.getParams();
 
     protected StreamlinesGeometryCore streamlines;
 
@@ -161,10 +161,12 @@ public class StationaryVectorFieldVisualization extends OutFieldVisualizationMod
             gui.setParameterProxy(parameters);
             gui.setPresentationParams(streamlinePresentationParams, animatedStreamParams, glyphFlowParams);
             gui.setDataMappingParams(dataMappingParams);
+            gui.addSeedPointsGui(seedPoints.getGui());
             setPanel(gui);
         });
         ColormapLegendParameters legendParams = dataMappingParams.getColormapLegendParameters();
         colormapLegend.setParams(legendParams);
+        outObj.addNode(seedPoints.getSeedPointsGroup());
         outObj.addGeometry2D(colormapLegend);
         outObj.setName("Streamlines");
     }
@@ -424,21 +426,13 @@ public class StationaryVectorFieldVisualization extends OutFieldVisualizationMod
             if (newInField == null)
                 return;
             Field newAuxField = null;
-//            int newPickCoords = -1;
             if (getInputFirstValue("auxField") != null)
                 newAuxField = ((VNField) getInputFirstValue("auxField")).getField();
-//            if (getInputFirstValue("pick coords") != null)
-//                newPickCoords = (Integer)getInputFirstValue("pick coords");
-//            else
-//                newPickCoords = -1;
-//            if (getInputFirstValue("time") != null)
-//                currentTime = (Float)getInputFirstValue("time");
             boolean isDifferentInField  = !isFromVNA() && newInField != inField;
             boolean isDifferentAuxField = !isFromVNA() && newAuxField != auxField;
-//            boolean isNewPick =
-//                    !isFromVNA() &&  newPickCoords != pickCoords;
             inField = newInField;
             auxField = newAuxField;
+            
             if (isDifferentInField) {
                 seedPointParams.setInputField(inField);
                 progressAgent.setProgress(.25);
@@ -449,16 +443,10 @@ public class StationaryVectorFieldVisualization extends OutFieldVisualizationMod
                     inRegularField = (RegularField) inField;
             }
             
-//            pickCoords = newPickCoords;
             if (isDifferentAuxField) {
-                seedPointParams.setAuxField(auxField);
                 seedPoints.setAuxField(auxField);
             }
-//            if (isNewPick)
-//                seedPointParams.setPick(pickCoords);
-//            if (isDifferentInField || isDifferentAuxField  || isNewPick)
-//            if (isDifferentInField)
-//                seedPoints.setInField(inField);
+            
             validateParametersAndSetSmart(isDifferentInField);
             gui.update(parameters, false);
             gui.streamlinesStatus(false);

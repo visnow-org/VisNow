@@ -45,16 +45,12 @@ import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.apache.commons.lang3.ArrayUtils;
-import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
-import org.visnow.jscic.CellArray;
-import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
 import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
 import org.visnow.vn.geometries.objects.CroppedRegularFieldOutline;
@@ -245,48 +241,6 @@ public class SeedPoints
         });
         
         
-
-//        params.addParameterChangelistener((String name) -> {
-//            if (currentRawSeedField == null)
-//                return;
-//            switch (name) {
-//                case SeedPointParams.TYPE:
-//                    seedPointsGroup.removeAllChildren();
-//                    switch (params.selectionType) {
-//                        case POINT:
-//                            if (inField instanceof RegularField) {
-//                                seedPointsGroup.addChild(outline);
-//                                indexGlyphVisible = true;
-//                            }
-//                            else
-//                                seedPointsGroup.addChild(simplePointProbe.getGlyph());
-//                            break;
-//                        case PLANAR_SLICE:
-//                            seedPointsGroup.addChild(simplePlanarSlice.getGlyph());
-//                            break;
-//                        case LINEAR_SLICE:
-//                            seedPointsGroup.addChild(simpleLineProbe.getGlyph());
-//                            break;
-//                        case LINE_SLICE:
-//                        case PLANE_SLICE:
-//                            seedPointsGroup.addChild(outline);
-//                            indexGlyphVisible = true;
-//                            break;
-//                        case WHOLE:
-//                            if (currentRawSeedField instanceof RegularField) {
-//                                seedPointsGroup.addChild(outline);
-//                                indexGlyphVisible = true;
-//                            }
-//                            break;
-//                    }
-//                    updateSelection();
-//                    break;
-//                case SeedPointParams.COORDS:
-//                    updateSelection();
-//                    break;
-//            }
-//        });
-
         int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
                              U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS |
                              U_RANGE_VIS | V_RANGE_VIS |
@@ -378,9 +332,9 @@ public class SeedPoints
         }
     }
 
-    private IrregularField createPointSeedField(float[] position)
+    private PointField createPointSeedField(float[] position)
     {
-        IrregularField pointSeedField = new IrregularField(1);
+        PointField pointSeedField = new PointField(1);
         pointSeedField.addComponent(DataArray.create(ArrayUtils.clone(position), 3, INDEX_COORDS));
         float[] coords = new float[3];
         if (!regularCurrentRawSeedField.hasCoords()) {
@@ -396,10 +350,6 @@ public class SeedPoints
             System.arraycopy(regularCurrentRawSeedField.getCurrentCoords().getData(), 3 * k, coords, 0, 3);
         }
         pointSeedField.setCurrentCoords(new FloatLargeArray(coords));
-        CellArray pt = new CellArray(CellType.POINT, new int[]{0}, new byte[]{0}, null);
-        CellSet cs = new CellSet("pt");
-        cs.addCells(pt);
-        pointSeedField.addCellSet(cs);
         return pointSeedField;
     }
 
@@ -426,6 +376,10 @@ public class SeedPoints
                 unsampledFieldNNodes = 1;
                 return;
             }
+            if (outline != null) {
+                outline.detach();
+                seedPointsGroup.addChild(outline);
+            }
         }
         if (unsampledSeedField.getComponent(INDEX_COORDS) == null)
             unsampledSeedField.addComponent(computeIndexCoords((RegularField)unsampledSeedField));
@@ -443,11 +397,14 @@ public class SeedPoints
     private void updateIrregularSelection()
     {
         IrregularField tmpField = null;
+        seedPointsGroup.removeAllChildren();
         switch (params.selectionType) {
         case PLANAR_SLICE:
+            seedPointsGroup.addChild(simplePlanarSlice.getGlyph());
             tmpField = simplePlanarSlice.getSliceAreaField();
             break;
         case LINEAR_SLICE:
+            seedPointsGroup.addChild(simpleLineProbe.getGlyph());
             tmpField = simpleLineProbe.getSliceField();
             break;
         case INDEX_BOX:
@@ -487,13 +444,15 @@ public class SeedPoints
      */
     void updateSelection()
     {
+        if (seedPointsGroup.getAllChildren().hasNext())
+            seedPointsGroup.removeAllChildren();
         if (inField == null)
             return;
         if (params.selectionType == POINT) {
             fireStateChanged();
             return;
         }
-        if (params.selectionType == AUX_FIELD && auxField != null) {
+        else if (params.selectionType == AUX_FIELD && auxField != null) {
             unsampledSeedField = auxField.cloneShallow();
             currentRawSeedField = unsampledSeedField;
         }
@@ -505,41 +464,6 @@ public class SeedPoints
         else
             updateIrregularSelection();
         sampleSeedField();
-    }
-
-    private static ByteLargeArray sampleMask(ByteLargeArray mask, int sampleSize)
-    {
-        long nNodes = mask.length();
-        if (sampleSize >= nNodes) {
-            for (long i = 0; i < nNodes; i++)
-                mask.setByte(i, (byte)1);
-            return mask;
-        }
-        long done = 0;
-        if (sampleSize < nNodes / 2) {
-            for (long i = 0; i < nNodes; i++)
-                mask.setByte(i, (byte)0);
-            double rLimit = (double)sampleSize / nNodes;
-            while (done < sampleSize)
-                for (long i = 0; i < mask.length() && done < sampleSize; i++)
-                    if (Math.random() < rLimit && mask.getByte(i) == 0) {
-                        mask.setByte(i, (byte)1);
-                        done += 1;
-                    }
-        }
-        else {
-            long sSize = nNodes - sampleSize;
-            for (long i = 0; i < nNodes; i++)
-                mask.setByte(i, (byte)1);
-            double rLimit = (double)sSize / nNodes;
-            while (done < sSize)
-                for (long i = 0; i < mask.length() && done < sampleSize; i++)
-                    if (Math.random() < rLimit && mask.getByte(i) == 1) {
-                        mask.setByte(i, (byte)0);
-                        done += 1;
-                    }
-        }
-        return mask;
     }
 
     public int getNNodes()
@@ -599,7 +523,6 @@ public class SeedPoints
     public void fireStateChanged()
     {
         if (
-//                !params.isAdjusting() &&
             !downsizeParams.isAdjusting() &&
             !indexSliceParams.isAdjusting() ||
              seedField.getNNodes() < 32) {

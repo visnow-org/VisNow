@@ -103,6 +103,7 @@ public class SeedPointParams implements StringUpdatable
     IndexSliceParams  indexSliceParams = new IndexSliceParams();
     DownsizeParams    downsizeParams   = new DownsizeParams(1, 10000, 100, true);
     
+    SeedSelection[] selections = {};
     EnumSet<SeedPointsSelection> allowedSelections = EnumSet.of (SeedPointsSelection.INDEX_BOX, SeedPointsSelection.POINT);
 
     public  IndexSliceParams.Type getIndexedType()
@@ -125,17 +126,6 @@ public class SeedPointParams implements StringUpdatable
     public SeedPointParams()
     {
         gui.setSeedParams(this);
-    }
-
-    private void updateCrdsParams()
-    {
-        float[] crds = new float[selDims.length];
-        float[] lcrds = new float[selDims.length];
-        for (int i = 0; i < selDims.length; i++)
-            lcrds[i] = crds[i] = .5f * selDims[i];
-        updateSelectionParams();
-        if (gui != null)
-            gui.updateFromParams();
     }
 
     public void setInputField(Field field)
@@ -237,6 +227,7 @@ public class SeedPointParams implements StringUpdatable
             selectedFieldType = inputFieldSchema instanceof RegularFieldSchema ? 
                                 SelectedFieldType.REGULAR_FIELD : 
                                 SelectedFieldType.FIELD;
+        core.updateSelection();
     }
 
     public void setSelectionType(SeedPointsSelection selectionType) {
@@ -263,8 +254,7 @@ public class SeedPointParams implements StringUpdatable
     {
         if (allowedSelections.contains(type)) {
             selectionType = type;
-//            if (gui != null)
-//                gui.selectorPanelUpdate();
+            core.updateSelection();
         }
     }
 
