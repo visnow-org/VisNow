@@ -1,8 +1,10 @@
+
+//<editor-fold defaultstate="collapsed" desc=" license ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +40,10 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+//</editor-fold>
+
+
+
 package org.visnow.vn.lib.basic.utilities.Clipboard;
 
 import java.util.ArrayList;
@@ -80,25 +85,37 @@ public class Clipboard extends OutFieldVisualizationModule
             @Override
             public void parameterChanged(String name)
             {
-                String sel = parameters.get(SELECTED_FIELD_NAME);
-                if (name.equals(SELECTED_FIELD_NAME.getName()) && sel != null && !sel.isEmpty() && !sel.equals(lastSel)) {
-                    lastSel = sel;
-                    startAction();
-                } else if (name.equals(REMOVE.getName()) && sel != null && !sel.isEmpty()) {
-                    clipboard.remove(sel);
-                    if (sel.equals(lastSel)) {
+                String sel = parameters.get(FIELD_NAME);
+                switch (name) {
+                    case FIELD_NAME_STRING:
+                        if (sel != null && !sel.isEmpty() && !sel.equals(lastSel)){
+                            lastSel = sel;
+                            startAction();
+                        }
+                        break;
+                    case REMOVE_STRING:
+                        clipboard.remove(sel);
+                        if (sel.equals(lastSel)) {
+                            lastSel = null;
+                        }
+                        updateGUIs();
+                        startAction();
+                        break;
+                    case CLEAR_STRING:
+                        clipboard.clear();
                         lastSel = null;
-                    }
-                    updateGUIs();
-                    startAction();
-                } else if (name.equals(CLEAR.getName())) {
-                    clipboard.clear();
-                    lastSel = null;
-                    updateGUIs();
-                    startAction();
-                } else if (name.equals(CREATE_GEOMETRIES.getName())) {
-                    startAction();
-                }
+                        updateGUIs();
+                        startAction();
+                        break;
+                    case COMPACT_STRING:
+                        compactClipboard();
+                        updateGUIs();
+                        startAction();
+                        break;
+                    case CREATE_GEOMETRIES_STRING:
+                        startAction();
+                        break;
+                } 
             }
         });
         SwingInstancer.swingRunAndWait(new Runnable()
@@ -131,11 +148,7 @@ public class Clipboard extends OutFieldVisualizationModule
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        return new Parameter[]{
-            new Parameter<>(SELECTED_FIELD_NAME, ""),
-            new Parameter<>(REMOVE, false),
-            new Parameter<>(CLEAR, false),
-            new Parameter<>(CREATE_GEOMETRIES, true)};
+        return createDefaultParameters();
     }
 
     @Override
@@ -227,13 +240,18 @@ public class Clipboard extends OutFieldVisualizationModule
     {
         return clipboard.get(name);
     }
+    
+    private static void compactClipboard()
+    {
+        
+    }
 
     @Override
     public void onActive()
     {
         Parameters p = parameters.getReadOnlyClone();
         notifyGUIs(p, false, false);
-        Field tmpField = get(p.get(SELECTED_FIELD_NAME));
+        Field tmpField = get(p.get(FIELD_NAME));
         outField = null;
         outRegularField = null;
         outIrregularField = null;

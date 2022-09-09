@@ -1,8 +1,10 @@
+
+//<editor-fold defaultstate="collapsed" desc=" license ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,9 +40,12 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
+//</editor-fold>
+
  
 package org.visnow.vn.lib.basic.utilities.Clipboard;
 
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 
 /**
@@ -49,14 +54,27 @@ import org.visnow.vn.engine.core.ParameterName;
  */
 public class ClipboardShared
 {
+    public static final String FIELD_NAME_STRING =        "field name";
+    public static final String REMOVE_STRING =            "remove";
+    public static final String CLEAR_STRING =             "clear";
+    public static final String COMPACT_STRING =           "compact";
+    public static final String CREATE_GEOMETRIES_STRING = "create geometries";
 
-    static final ParameterName<String> SELECTED_FIELD_NAME = new ParameterName("Selected field name");
-
-    static final ParameterName<Boolean> REMOVE = new ParameterName("Remove");
-
-    static final ParameterName<Boolean> CLEAR = new ParameterName("Clear");
-
-    static final ParameterName<Boolean> CREATE_GEOMETRIES = new ParameterName("Create geometries");
+    static final ParameterName<String> FIELD_NAME =         new ParameterName(FIELD_NAME_STRING);
+    static final ParameterName<Boolean> REMOVE =            new ParameterName(REMOVE_STRING);
+    static final ParameterName<Boolean> CLEAR =             new ParameterName(CLEAR_STRING);
+    static final ParameterName<Boolean> COMPACT =           new ParameterName(COMPACT_STRING);
+    static final ParameterName<Boolean> CREATE_GEOMETRIES = new ParameterName(CREATE_GEOMETRIES_STRING);
+    
+    public static  Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(FIELD_NAME, ""),
+            new Parameter<>(REMOVE, false),
+            new Parameter<>(CLEAR, false),
+            new Parameter<>(COMPACT, false),
+            new Parameter<>(CREATE_GEOMETRIES, true)};
+    }
 
 }
 
