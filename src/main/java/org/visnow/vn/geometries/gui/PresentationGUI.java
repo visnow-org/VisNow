@@ -48,7 +48,6 @@ import java.io.LineNumberReader;
 import java.io.PrintWriter;
 import java.util.Vector;
 import javax.swing.JFileChooser;
-import org.visnow.vn.geometries.objects.SignalingTransform3D;
 import javax.swing.JTree;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -451,10 +450,6 @@ public class PresentationGUI extends javax.swing.JPanel
         cellSetPanel.setVisible(params.getChildrenParams() != null && params.getChildrenParams().size() > 1);
     }
 
-    public void setSignalingTransform(SignalingTransform3D sigTrans)
-    {
-        transformGUI.setSigTrans(sigTrans);
-    }
     
     public void hideTransformPanel()
     {

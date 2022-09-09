@@ -55,6 +55,7 @@ public class TransformParams
 
     protected double[] transform; 
     protected boolean adjusting;
+    protected boolean internalize;
 
     
     public TransformParams() {
@@ -121,6 +122,15 @@ public class TransformParams
     public void copy(TransformParams src)
     {
         transform = src.transform;
+    }
+
+    public void setInternalize(boolean internalize) {
+        this.internalize = internalize;
+        fireStateChanged();
+    }
+
+    public boolean isInternalize() {
+        return internalize;
     }
 
     /**

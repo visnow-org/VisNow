@@ -221,10 +221,6 @@ public class RegularFieldPresentationGUI extends javax.swing.JPanel
         setInField(inField);
     }
 
-    public void setSignalingTransform(SignalingTransform3D sigTrans)
-    {
-        transformGUI.setSigTrans(sigTrans);
-    }
 
     public void setTransSensitivity(float s)
     {

@@ -57,7 +57,6 @@ public class TransformPanel extends javax.swing.JPanel
 {
 
     private TransformParams transformParams = new TransformParams();
-    private SignalingTransform3D sigTrans = null;
     private Transform3D trans = null;
     private Matrix3f rotMatrix = new Matrix3f(1, 0, 0, 0, 1, 0, 0, 0, 1);
     private Vector3f transVector = new Vector3f();
@@ -73,7 +72,6 @@ public class TransformPanel extends javax.swing.JPanel
     public TransformPanel()
     {
         initComponents();
-        exportTransformButton.setVisible(false); //awaiting further development (norkap)
     }
 
     public void updateGUI(float[] rotValues, float[] transValues, float[] scaleValues, float scale)
@@ -132,8 +130,7 @@ public class TransformPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         transformResetButton = new javax.swing.JButton();
@@ -157,10 +154,8 @@ public class TransformPanel extends javax.swing.JPanel
         transformResetButton.setText("reset/inherit");
         transformResetButton.setMargin(new java.awt.Insets(2, 1, 2, 1));
         transformResetButton.setName("transformResetButton"); // NOI18N
-        transformResetButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        transformResetButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 transformResetButtonActionPerformed(evt);
             }
         });
@@ -173,10 +168,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         xRotRoller.setLabel("rotate yz");
         xRotRoller.setName("xRotRoller"); // NOI18N
-        xRotRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        xRotRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 xRotRollerStateChanged(evt);
             }
         });
@@ -188,10 +181,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         yRotRoller.setLabel("rotate xz");
         yRotRoller.setName("yRotRoller"); // NOI18N
-        yRotRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        yRotRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 yRotRollerStateChanged(evt);
             }
         });
@@ -203,10 +194,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         zRotRoller.setLabel("rotate xy");
         zRotRoller.setName("zRotRoller"); // NOI18N
-        zRotRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        zRotRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 zRotRollerStateChanged(evt);
             }
         });
@@ -218,10 +207,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         xTransRoller.setLabel("translate x");
         xTransRoller.setName("xTransRoller"); // NOI18N
-        xTransRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        xTransRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 xTransRollerStateChanged(evt);
             }
         });
@@ -234,10 +221,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         yTransRoller.setLabel("translate y");
         yTransRoller.setName("yTransRoller"); // NOI18N
-        yTransRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        yTransRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 yTransRollerStateChanged(evt);
             }
         });
@@ -249,10 +234,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         zTransRoller.setLabel("translate z");
         zTransRoller.setName("zTransRoller"); // NOI18N
-        zTransRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        zTransRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 zTransRollerStateChanged(evt);
             }
         });
@@ -264,10 +247,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         scaleRoller.setLabel("scale");
         scaleRoller.setName("scaleRoller"); // NOI18N
-        scaleRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        scaleRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 scaleRollerStateChanged(evt);
             }
         });
@@ -280,10 +261,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         xScaleRoller.setLabel("scale x");
         xScaleRoller.setName("xScaleRoller"); // NOI18N
-        xScaleRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        xScaleRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 xScaleRollerStateChanged(evt);
             }
         });
@@ -296,10 +275,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         yScaleRoller.setLabel("scale y");
         yScaleRoller.setName("yScaleRoller"); // NOI18N
-        yScaleRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        yScaleRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 yScaleRollerStateChanged(evt);
             }
         });
@@ -311,10 +288,8 @@ public class TransformPanel extends javax.swing.JPanel
 
         zScaleRoller.setLabel("scale z");
         zScaleRoller.setName("zScaleRoller"); // NOI18N
-        zScaleRoller.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        zScaleRoller.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 zScaleRollerStateChanged(evt);
             }
         });
@@ -326,13 +301,14 @@ public class TransformPanel extends javax.swing.JPanel
         add(zScaleRoller, gridBagConstraints);
 
         exportTransformButton.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        exportTransformButton.setText("export transformation");
+        exportTransformButton.setText("<html>modify field internal geometry<p>to the transformed one</html>");
+        exportTransformButton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         exportTransformButton.setMargin(new java.awt.Insets(2, 1, 2, 1));
+        exportTransformButton.setMinimumSize(new java.awt.Dimension(240, 40));
         exportTransformButton.setName("exportTransformButton"); // NOI18N
-        exportTransformButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        exportTransformButton.setPreferredSize(new java.awt.Dimension(250, 40));
+        exportTransformButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 exportTransformButtonActionPerformed(evt);
             }
         });
@@ -408,10 +384,6 @@ public class TransformPanel extends javax.swing.JPanel
         if (!active)
             return;
         makeRotMatrix();
-        //       transformParams.setAdjusting(xTransRoller.isAdjusting());
-        //       transformParams.setTransform(trans);
-        //       if (sigTrans != null)
-        //          sigTrans.setTransform(trans);
 
     }//GEN-LAST:event_xTransRollerStateChanged
 
@@ -422,10 +394,6 @@ public class TransformPanel extends javax.swing.JPanel
         if (!active)
             return;
         makeRotMatrix();
-        //       transformParams.setAdjusting(yTransRoller.isAdjusting());
-        //       transformParams.setTransform(trans);
-        //       if (sigTrans != null)
-        //          sigTrans.setTransform(trans);
 
     }//GEN-LAST:event_yTransRollerStateChanged
 
@@ -436,16 +404,11 @@ public class TransformPanel extends javax.swing.JPanel
         if (!active)
             return;
         makeRotMatrix();
-        //       transformParams.setAdjusting(zTransRoller.isAdjusting());
-        //       transformParams.setTransform(trans);
-        //       if (sigTrans != null)
-        //          sigTrans.setTransform(trans);
-
     }//GEN-LAST:event_zTransRollerStateChanged
 
     private void exportTransformButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_exportTransformButtonActionPerformed
     {//GEN-HEADEREND:event_exportTransformButtonActionPerformed
-        sigTrans.fireTransformChanged();
+        transformParams.setInternalize(true);
     }//GEN-LAST:event_exportTransformButtonActionPerformed
 
     private void xScaleRollerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_xScaleRollerStateChanged
@@ -494,8 +457,6 @@ public class TransformPanel extends javax.swing.JPanel
         double[] matrix = new double[16];
         trans.get(matrix);
         transformParams.setTransform(matrix);
-        if (sigTrans != null)
-            sigTrans.setTransform(trans);
     }
 
     public void setTransformParams(TransformParams transformParams)
@@ -503,10 +464,6 @@ public class TransformPanel extends javax.swing.JPanel
         this.transformParams = transformParams;
     }
 
-    public void setSigTrans(SignalingTransform3D sigTrans)
-    {
-        this.sigTrans = sigTrans;
-    }
 
     public void resetTransform()
     {
