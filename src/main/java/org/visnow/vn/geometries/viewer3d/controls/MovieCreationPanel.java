@@ -473,22 +473,10 @@ public class MovieCreationPanel extends javax.swing.JPanel
     {//GEN-HEADEREND:event_storeToggleActionPerformed
         if (storeToggle.isSelected()) {
             currentFrame = 0;
-            Dimension size = new Dimension(width, height);
-            panel.setMinimumSize(size);
-            panel.setMaximumSize(size);
-            panel.setPreferredSize(size);
-            panel.setSize(size);
-            Container p = panel.getParent();
-            while (!(p instanceof Window)) {
-                p = p.getParent();
-            };
-            ((Window) p).pack();
-            panel.newOffScreen();
-            panel.setStoringFrames(true);
             panel.setStoringJPEG(jpegToggle.isSelected());
             panel.setStoringPNG(pngToggle.isSelected());
+            panel.setStoringFrames(true);
         } else {
-            panel.clearOffScreen();
             panel.setStoringFrames(false);
         }
     }//GEN-LAST:event_storeToggleActionPerformed

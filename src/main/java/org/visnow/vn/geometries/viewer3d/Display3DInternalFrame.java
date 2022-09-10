@@ -263,8 +263,7 @@ public class Display3DInternalFrame extends JInternalFrame
         chooser.addChoosableFileFilter(tiffImagesFilter);
         chooser.addChoosableFileFilter(bmpImagesFilter);
         chooser.addChoosableFileFilter(pcxImagesFilter);
-        displayPanel.newOffScreen();
-        //   chooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getLastApplicationsPath()));
+
         int returnVal = chooser.showSaveDialog(null);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             displayPanel.writeImage(VNFileChooser.fileWithExtensionAddedIfNecessary(chooser.getSelectedFile(), (FileNameExtensionFilter) chooser.getFileFilter()));

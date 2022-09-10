@@ -234,10 +234,10 @@ public final class Display3DPanel
     protected boolean renderDone = false;
     protected boolean offScreenRenderDone = false;
     protected LocalToWindow locToWin = null;
-    protected BufferedImage im = null;
-    protected ImageComponent2D imC = null;
+    protected BufferedImage offScreenBufferImage = null;
+    
     /*
-     * used for proper on- anf offscreen rendering of titles and other window space elements
+     * used for proper on- and offscreen rendering of titles and other window space elements
      */
     protected int effectiveHeight = 512;
     protected int effectiveWidth = 512;
@@ -247,7 +247,6 @@ public final class Display3DPanel
      */
     protected Canvas3D offScreenCanvas = null;
     protected View offScreenView = null;
-    protected Screen3D offScreen = null;
     protected LocalToWindow offScreenLocToWin = null;
     protected boolean storingJPEG = false;
     protected boolean storingPNG = false;
@@ -1461,75 +1460,126 @@ public final class Display3DPanel
                                         externScale * mouseScale);
         objScale.setTransform(tempTransform);
     }
-
-    public void newOffScreen()
-    {
-        newOffScreen(this.getWidth(), this.getHeight());
-    }
-
-    public Dimension getOffScreenSize()
-    {
-        if (this.offScreenCanvas == null)
-            return null;
-        return offScreenCanvas.getSize();
-    }
-
-    public void newOffScreen(int w, int h)
-    {
-        if (w * h == 0) {
-            LOGGER.error("bad window size");
-            return;
-        }
-        im = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-        imC = new ImageComponent2D(ImageComponent2D.FORMAT_RGB, im, true, false);
-        imC.setCapability(ImageComponent2D.ALLOW_IMAGE_READ);
-
-        if (offScreenCanvas != null)
-            universe.getViewer().getView().removeCanvas3D(offScreenCanvas);
-
-        offScreenCanvas = new Canvas3D(SimpleUniverse.getPreferredConfiguration(), true)
-        {
+    
+    public void createOffScreen() {
+        offScreenCanvas = new Canvas3D(SimpleUniverse.getPreferredConfiguration(), true) {
             @Override
-            public void postRender()
-            {
-                int stdEffectiveWidth = effectiveWidth;
-                int stdEffectiveHeight = effectiveHeight;
-                effectiveWidth = offScreenCanvas.getWidth();
-                effectiveHeight = offScreenCanvas.getHeight();
+            public void postRender() {
                 J3DGraphics2D vGraphics = getGraphics2D();
                 vGraphics.setFont(new Font("sans-serif", Font.PLAIN, 10));
                 vGraphics.setColor(Color.YELLOW);
+                //offScreenCanvas.setOffScreenLocation(canvas.getLocationOnScreen().x, canvas.getLocationOnScreen().y);
+                //offScreenCanvas.setLocation(canvas.getLocationOnScreen());
                 offScreenLocToWin = new LocalToWindow(objScene, offScreenCanvas);
-                offScreenLocToWin.update();
-                draw2D(vGraphics, offScreenLocToWin, effectiveWidth, effectiveHeight);
+                draw2D(vGraphics, offScreenLocToWin, offScreenCanvas.getOffScreenBuffer().getWidth(),  offScreenCanvas.getOffScreenBuffer().getHeight());
                 vGraphics.flush(false);
-                effectiveWidth = stdEffectiveWidth;
-                effectiveHeight = stdEffectiveHeight;
                 offScreenRenderDone = true;
             }
         };
         offScreenView = offScreenCanvas.getView();
-        offScreen = offScreenCanvas.getScreen3D();
-        offScreenCanvas.setOffScreenLocation(0, 0);
-        offScreenCanvas.setOffScreenBuffer(imC);
-        offScreen.setSize(w, h);
-        double width = 0.0254 / 90.0 * w;
-        double height = 0.0254 / 90.0 * h;
-        offScreen.setPhysicalScreenWidth(width);
-        offScreen.setPhysicalScreenHeight(height);
-        universe.getViewer().getView().addCanvas3D(offScreenCanvas);
-        if (offScreenView != null)
-            if (perspective)
+        if (offScreenView != null) {
+            if (perspective) {
                 offScreenView.setProjectionPolicy(View.PERSPECTIVE_PROJECTION);
-            else
+            } else {
                 offScreenView.setProjectionPolicy(View.PARALLEL_PROJECTION);
+            }
+        }
+        offScreenCanvas.setOffScreenLocation(0, 0);
+        Screen3D onScreen = canvas.getCanvas3D().getScreen3D();
+        Screen3D offScreen = offScreenCanvas.getScreen3D();
+        offScreen.setSize(onScreen.getSize());
+        offScreen.setPhysicalScreenWidth(onScreen.getPhysicalScreenWidth());
+        offScreen.setPhysicalScreenHeight(onScreen.getPhysicalScreenHeight());
+        
+        //universe.getViewer().getView().addCanvas3D(offScreenCanvas);
+        
+        setOffScreenSize(this.getWidth(),this.getHeight());
     }
-
-    public void clearOffScreen()
+    
+    public void setOffScreenSize(int w, int h)
     {
-        if (offScreenCanvas != null)
-            universe.getViewer().getView().removeCanvas3D(offScreenCanvas);
-        offScreenCanvas = null;
+        if (w * h == 0 || w < 0 || h < 0) {
+            return;
+        }
+
+        if(offScreenCanvas == null)
+            createOffScreen();
+        
+        if(offScreenCanvas.getOffScreenBuffer() != null && offScreenCanvas.getOffScreenBuffer().getWidth() == w && 
+                offScreenCanvas.getOffScreenBuffer().getHeight() == h) {
+            return;
+        }
+        
+        universe.getViewer().getView().removeCanvas3D(offScreenCanvas);
+        
+        offScreenBufferImage = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        ImageComponent2D imC = new ImageComponent2D(ImageComponent2D.FORMAT_RGB, offScreenBufferImage, true, false);
+        imC.setCapability(ImageComponent2D.ALLOW_IMAGE_READ);
+        offScreenCanvas.setOffScreenBuffer(imC);
+        //offScreenCanvas.setSize(new Dimension(w,h));
+        
+        universe.getViewer().getView().addCanvas3D(offScreenCanvas);
+    }
+    
+    public void writeImage(File file) {
+        writeImage(file, this.getWidth(), this.getHeight());
+    }
+    
+    public void writeImage(File file, int w, int h)
+    {
+        if (offScreenCanvas == null)
+            createOffScreen();
+        
+        setOffScreenSize(w, h);
+        offScreenRenderDone = false;
+        try {
+            offScreenCanvas.renderOffScreenBuffer();
+        } catch (NullPointerException c) {
+            LOGGER.error("Null pointer in offC.renderOffScreenBuffer()");
+            fireFrameRendered();
+            return;
+        }
+        if (!storingFrames)
+            offScreenCanvas.waitForOffScreenRendering();
+        while (!offScreenRenderDone)
+            try {
+                wait(10);
+            } catch (InterruptedException ex) {
+                java.util.logging.Logger.getLogger(Display3DPanel.class.getName()).log(Level.SEVERE, null, ex);
+            }
+
+        String ext = FilenameUtils.getExtension(file.getAbsolutePath()).toLowerCase();
+        if (ext == null)
+            return;
+        try {
+            BufferedImage img = new BufferedImage(offScreenBufferImage.getWidth(), offScreenBufferImage.getHeight(), BufferedImage.TYPE_INT_RGB);
+            img.createGraphics().drawImage(offScreenBufferImage, null, null);
+            switch (ext.toLowerCase()) {
+                case "jpg":
+                case "jpeg":
+                    ImageUtils.writeImageJPEG(offScreenBufferImage, file, 1.0f);
+                    break;
+                case "png":
+                    ImageUtils.writeImagePNG(offScreenBufferImage, file);
+                    break;
+                case "gif":
+                    ImageUtils.writeImageGIF(offScreenBufferImage, file);
+                    break;
+                case "tif":
+                case "tiff":
+                    ImageUtils.writeImageTIFF(offScreenBufferImage, file, "None");
+                    break;
+                case "bmp":
+                    ImageUtils.writeImageBMP(offScreenBufferImage, file);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Invalid file extension " + ext);
+            }
+        } catch (IOException e) {
+            LOGGER.error("I/O exception for " + file.getAbsolutePath());
+        }
+
+        fireFrameRendered();
     }
 
     public void writeScene(String sceneFile)
@@ -1552,65 +1602,7 @@ public final class Display3DPanel
             LOGGER.error("unsupported read operation");
         }
     }
-
-    public void writeImage(File file)
-    {
-        if (offScreenCanvas == null) {
-            fireFrameRendered();
-            return;
-        }
-        offScreenRenderDone = false;
-        try {
-            offScreenCanvas.renderOffScreenBuffer();
-        } catch (NullPointerException c) {
-            LOGGER.error("Null pointer in offC.renderOffScreenBuffer()");
-            fireFrameRendered();
-            return;
-        }
-        if (!storingFrames)
-            offScreenCanvas.waitForOffScreenRendering();
-        while (!offScreenRenderDone)
-            try {
-                wait(10);
-            } catch (InterruptedException ex) {
-                java.util.logging.Logger.getLogger(Display3DPanel.class.getName()).log(Level.SEVERE, null, ex);
-            }
-
-
-        String ext = FilenameUtils.getExtension(file.getAbsolutePath()).toLowerCase();
-        if (ext == null)
-            return;
-        try {
-            BufferedImage img = new BufferedImage(im.getWidth(), im.getHeight(), BufferedImage.TYPE_INT_RGB);
-            img.createGraphics().drawImage(im, null, null);
-            switch (ext.toLowerCase()) {
-                case "jpg":
-                case "jpeg":
-                    ImageUtils.writeImageJPEG(img, file, 1.0f);
-                    break;
-                case "png":
-                    ImageUtils.writeImagePNG(img, file);
-                    break;
-                case "gif":
-                    ImageUtils.writeImageGIF(img, file);
-                    break;
-                case "tif":
-                case "tiff":
-                    ImageUtils.writeImageTIFF(img, file, "None");
-                    break;
-                case "bmp":
-                    ImageUtils.writeImageBMP(img, file);
-                    break;
-                default:
-                    throw new IllegalArgumentException("Invalid file extension " + ext);
-            }
-        } catch (IOException e) {
-            LOGGER.error("I/O exception for " + file.getAbsolutePath());
-        }
-
-        fireFrameRendered();
-    }
-
+    
     public void setFogActive(boolean active)
     {
         if (active) {
@@ -1817,6 +1809,9 @@ public final class Display3DPanel
 
     public void setStoringFrames(boolean storingFrames)
     {
+        if(storingFrames && offScreenCanvas == null)
+            createOffScreen();
+        
         this.storingFrames = storingFrames;
         if (!storingFrames) {
             this.storingJPEG = false;
