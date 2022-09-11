@@ -47,6 +47,7 @@
 package org.visnow.vn.lib.basic.utilities.Clipboard;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +66,7 @@ import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static org.visnow.vn.lib.basic.utilities.Clipboard.ClipboardShared.*;
+import static org.visnow.vn.lib.utils.field.FieldStructureCompatible.*;
 
 /**
  *
@@ -148,7 +150,7 @@ public class Clipboard extends OutFieldVisualizationModule
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        return createDefaultParameters();
+        return ClipboardShared.createDefaultParameters();
     }
 
     @Override
@@ -241,9 +243,92 @@ public class Clipboard extends OutFieldVisualizationModule
         return clipboard.get(name);
     }
     
+    private static void compactNames(String[] in, String[] newComponentNames)
+    {
+        Arrays.sort(in);
+        String[] properComponentNames = new String[in.length];
+        int[]    componentIndices =     new int[in.length];
+        String lastProperName = "";
+        int currentIndex = 0;
+        for (int i = 0; i < in.length; i++) {
+            String s = in[i];
+            String[] split = s.split("__");
+            String componentName = split[0];
+            properComponentNames[i] = "";
+            componentIndices[i] = -1;
+            int last_ = componentName.lastIndexOf("_");
+            try {
+                properComponentNames[i] = componentName.substring(0, last_);
+                componentIndices[i] = Integer.parseInt(componentName.substring(last_ + 1));
+            } catch (Exception e) {
+                properComponentNames[i] = componentName;
+            }
+            if (properComponentNames[i].equals(lastProperName)) 
+                currentIndex += 1;
+            else {
+                currentIndex = 0;
+                lastProperName = properComponentNames[i];
+            }
+            newComponentNames[i] = properComponentNames[i] + "_" + currentIndex;
+        }
+        System.out.println("");
+        for (int i = 0; i < in.length; i++) 
+            if ((i == in.length - 1 || newComponentNames[i + 1].endsWith("_0")) &&
+                newComponentNames[i].endsWith("_0")) 
+                newComponentNames[i] = newComponentNames[i].substring(0, newComponentNames[i].length() - 2);
+    }
+    
+    private static Field compactComponents(ArrayList<Field> inFields)
+    {
+        Field out = inFields.get(0).cloneShallow();
+        int nComp = 0;
+        for (Field inField : inFields) 
+            nComp += inField.getNComponents();
+        String[] in =        new String[nComp];
+        String[] outNames =  new String[nComp];
+        for (int i = 0, l = 0; i < inFields.size(); i++) 
+            for (String cmpName : inFields.get(i).getComponentNames()) {
+                in[l] = cmpName + "__" + i;
+                l += 1;
+            }
+        compactNames(in, outNames);
+        out.removeComponents();
+        for (int i = 0; i < outNames.length; i++) {
+            String outName = outNames[i];
+            String[] cmp = in[i].split("__");
+            int iFld = Integer.parseInt(cmp[1]);
+            DataArray outDA = inFields.get(iFld).getComponent(cmp[0]).cloneShallow();
+            outDA.setName(outName);
+            out.addComponent(outDA);
+        }
+        return out;
+    }
+    
     private static void compactClipboard()
     {
-        
+        int nFields = clipboard.size();
+        Map<String, Field> tmpClipboard = new HashMap<>();
+        Field[] flds = new Field[nFields];
+        boolean[] processed = new boolean[nFields];
+        int i = 0;
+        for (Field fld : clipboard.values()) {
+            flds[i] = fld;
+            i += 1;
+        }
+        for (int iFld = 0; iFld < flds.length; iFld++) {
+            if (processed[iFld])
+                continue;
+            ArrayList<Field>processedFields = new ArrayList<>();
+            processedFields.add(flds[iFld]);
+            for (int j = iFld + 1; j < processed.length; j++) 
+                if (!processed[j] && isStructureCompatible(flds[iFld], flds[j])) {
+                    processedFields.add(flds[j]);
+                    processed[j] = true;
+                }
+            tmpClipboard.put(flds[iFld].getName() + iFld, compactComponents(processedFields));
+        }
+        clipboard.clear();
+        clipboard.putAll(tmpClipboard);
     }
 
     @Override
@@ -276,5 +361,12 @@ public class Clipboard extends OutFieldVisualizationModule
 
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
+    
+    public static void main(String[] args) {
+        String[] in = {"aqq__aa", "aqq_1__ab", "aqq_x__aa", "cqq_3__aa", "aqq_1__ab", "bqq__ab", "aqq_1__ab", "bqq_5__ab"};
+        String[] newComponentNames =    new String[in.length];
+        String[] fieldNames =           new String[in.length];
+        compactNames(in, newComponentNames);
+    }
 
 }

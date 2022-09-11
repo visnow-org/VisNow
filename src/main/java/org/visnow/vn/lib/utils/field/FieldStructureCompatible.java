@@ -46,6 +46,7 @@
 package org.visnow.vn.lib.utils.field;
 
 import java.util.Arrays;
+import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -61,10 +62,22 @@ public class FieldStructureCompatible
     {
         if (s1.getNCells() != s2.getNCells())
             return false;
-        for (int i = 0; i < s1.getCellArrays().length; i++) 
-            if (!Arrays.equals(s1.getCellArrays()[i].getNodes(), 
-                               s2.getCellArrays()[i].getNodes()))
+        for (int i = 0; i < s1.getCellArrays().length; i++) {
+            CellArray ca1 = s1.getCellArrays()[i];
+            CellArray ca2 = s2.getCellArrays()[i];
+            if (ca1 == null && ca2 == null)
+                continue;
+            if (ca1 == null && ca2 != null || ca1 != null && ca2 == null)
                 return false;
+            int[] na1 = ca1.getNodes();
+            int[] na2 = ca2.getNodes();
+            if (na1 == null && na2 == null)
+                continue;
+            if (na1 == null && na2 != null || na1 != null && na2 == null)
+                return false;
+            if (!Arrays.equals(na1, na2))
+                return false;
+        }
         return true;
     }
     
