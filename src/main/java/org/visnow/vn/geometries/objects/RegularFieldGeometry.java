@@ -46,7 +46,6 @@ import org.jogamp.java3d.IndexedPointArray;
 import org.jogamp.java3d.IndexedTriangleStripArray;
 import org.jogamp.java3d.Transform3D;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.Field;
@@ -119,7 +118,6 @@ public abstract class RegularFieldGeometry extends FieldGeometry
     {
         if (inField == null)
             return false;
-//        fieldDisplayParams.updateFieldSchema(inField.getSchema(), true);
         structureChanged = (regularField == null || !inField.isStructureCompatibleWith(regularField));
         dataChanged = (regularField == null || structureChanged || !inField.isDataCompatibleWith(regularField));
         rangeChanged = !dataChanged && !inField.isFullyCompatibleWith(regularField);
@@ -131,8 +129,8 @@ public abstract class RegularFieldGeometry extends FieldGeometry
         if (structureChanged || dataChanged)
         {
             clearAllGeometry();
-            fieldDisplayParams.getTransformParams().addChangeListener(
-                evt -> updateFromTransformParams(evt));
+//            fieldDisplayParams.getTransformParams().addChangeListener(
+//                evt -> updateFromTransformParams(evt));
             transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
         }
         return true;
@@ -225,45 +223,6 @@ public abstract class RegularFieldGeometry extends FieldGeometry
         return regularField.getDimNum();
     }
     
-    protected void updateFromTransformParams(ChangeEvent evt)
-    {
-        if (transformParams.isInternalize()) {
-            float[][] mat = transformParams.getMatrix();
-            if (regularField.hasCoords()) 
-                for (long node = 0; node < regularField.getNNodes(); node++) {
-                    float[] u = new float[3];
-                    LargeArrayUtils.arraycopy(regularField.getCurrentCoords(), 3 * node, u, 0, 3);
-                    float[] v = new float[3];
-                    for (int i = 0; i < v.length; i++) {
-                        v[i] = mat[i][3];
-                        for (int j = 0; j < v.length; j++) 
-                            v[i] += mat[i][j] * u[j];
-                    }
-                    LargeArrayUtils.arraycopy(v, 0, regularField.getCurrentCoords(), 3 * node, 3);    
-                }
-            else {
-                float[][] inAffine =  regularField.getAffine();
-                float[][] outAffine = new float[4][3];
-                for (int i = 0; i < outAffine.length; i++) {
-                    float[] fs = outAffine[i];
-                    if (i == 3)
-                        for (int j = 0; j < fs.length; j++)
-                            fs[j] = inAffine[3][j] + mat[j][3];
-                    else
-                        for (int j = 0; j < fs.length; j++) 
-                            for (int k = 0; k < fs.length; k++)
-                                fs[j] += inAffine[k][j] * mat[i][k];
-                }
-                for (int i = 0; i < 4; i++) 
-                    for (int j = 0; j < 3; j++) 
-                        inAffine[i][j] = outAffine[i][j];
-            }    
-            transformParams.setInternalize(false);
-            transformParams.resetTransform();
-        }
-        transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
-    }
-
     public static final RegularFieldGeometry create(RegularField field,
                                                     PresentationParams presentationParams)
     {

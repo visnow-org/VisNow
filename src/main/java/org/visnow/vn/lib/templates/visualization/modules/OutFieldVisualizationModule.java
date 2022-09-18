@@ -163,8 +163,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         for (Geometry2D geom2D : fieldGeometry.getGeometries2D())
             outObj.addGeometry2D(geom2D);
         if (fieldGeometry instanceof IrregularFieldGeometry)
-            for (CellSetGeometry csGeometry
-                : ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
+            for (CellSetGeometry csGeometry :
+                 ((IrregularFieldGeometry) fieldGeometry).getCellSetGeometries())
                 outObj.addGeometry2D(csGeometry.getColormapLegend());
         outObj.setExtents(outField.getPreferredExtents());
     }
@@ -182,17 +182,9 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         if (outField == null ||
             outField.getNNodes() > 100000000 ||
             (smallField = (outField instanceof RegularField && (FieldUtils.atLeastOneDimensionIsOne(((RegularField) outField).getLDims()))))) {
-            if (smallField) {
+            if (smallField) 
                 VisNow.get().userMessageSend(this, "At least one dimension of the output field is too small to create a geometry object", "", Level.WARNING);
-            }
-            SwingInstancer.swingRunLater(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    ui.hidePresentation();
-                }
-            });
+            SwingInstancer.swingRunLater(() -> ui.hidePresentation());
             return;
         }
         presentationParams.setActive(false);
@@ -204,6 +196,8 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             outObj.removeBgrColorListener(irregularFieldGeometry.getBackgroundColorListener());
         if (regularFieldGeometry != null)
             outObj.removeBgrColorListener(regularFieldGeometry.getBackgroundColorListener());
+        if (pointFieldGeometry != null)
+            outObj.removeBgrColorListener(pointFieldGeometry.getBackgroundColorListener());
         if (outField instanceof IrregularField) {
             outIrregularField = (IrregularField) outField;
             outRegularField = null;
@@ -257,8 +251,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
             regularFieldGeometry.setField(outRegularField);
             regularFieldGeometry.setIgnoreUpdate(false);
             if (isVolumeRenderable && regularFieldGeometry instanceof RegularField3DGeometry)
-                lightDirectionListener
-                    = ((RegularField3DGeometry) regularFieldGeometry).getLightDirectionListener();
+                lightDirectionListener = ((RegularField3DGeometry) regularFieldGeometry).getLightDirectionListener();
             fieldGeometry = regularFieldGeometry;
         }
 

@@ -42,8 +42,12 @@
 package org.visnow.vn.geometries.objects;
 
 import java.awt.Color;
+import javax.swing.event.ChangeEvent;
+import org.jogamp.java3d.Transform3D;
 import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.Field;
+import org.visnow.jscic.RegularField;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
@@ -88,6 +92,8 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
     {
         super(name, presentationParams.getDataMappingParams());
         transformParams = presentationParams.getTransformParams();
+        transformParams.addChangeListener(
+            evt -> updateFromTransformParams(evt));
         debug = VisNow.isDebug();
     }
 
@@ -133,4 +139,45 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
     {
         this.ignoreUpdate = ignoreUpdate;
     }
+    
+    protected void updateFromTransformParams(ChangeEvent evt)
+    {
+        if (transformParams.isInternalize()) {
+            float[][] mat = transformParams.getMatrix();
+            if (field.hasCoords()) 
+                for (long node = 0; node < field.getNNodes(); node++) {
+                    float[] u = new float[3];
+                    LargeArrayUtils.arraycopy(field.getCurrentCoords(), 3 * node, u, 0, 3);
+                    float[] v = new float[3];
+                    for (int i = 0; i < v.length; i++) {
+                        v[i] = mat[i][3];
+                        for (int j = 0; j < v.length; j++) 
+                            v[i] += mat[i][j] * u[j];
+                    }
+                    LargeArrayUtils.arraycopy(v, 0, field.getCurrentCoords(), 3 * node, 3);    
+                }
+            else {
+                float[][] inAffine =  ((RegularField)field).getAffine();
+                float[][] outAffine = new float[4][3];
+                for (int i = 0; i < outAffine.length; i++) {
+                    float[] fs = outAffine[i];
+                    if (i == 3)
+                        for (int j = 0; j < fs.length; j++)
+                            fs[j] = inAffine[3][j] + mat[j][3];
+                    else
+                        for (int j = 0; j < fs.length; j++) 
+                            for (int k = 0; k < fs.length; k++)
+                                fs[j] += inAffine[k][j] * mat[i][k];
+                }
+                for (int i = 0; i < 4; i++) 
+                    System.arraycopy(outAffine[i], 0, inAffine[i], 0, 3);
+            }    
+            transformParams.setInternalize(false);
+            transformParams.resetTransform();
+            updateExtents();
+        }
+        transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
+    }
+
+    
 }

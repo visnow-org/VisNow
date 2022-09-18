@@ -124,12 +124,14 @@ public class TransformParams
         transform = src.transform;
     }
 
-    public void setInternalize(boolean internalize) {
+    public void setInternalize(boolean internalize) 
+    {
         this.internalize = internalize;
         fireStateChanged();
     }
 
-    public boolean isInternalize() {
+    public boolean isInternalize() 
+    {
         return internalize;
     }
 

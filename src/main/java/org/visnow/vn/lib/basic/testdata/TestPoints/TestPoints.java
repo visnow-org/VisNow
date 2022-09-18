@@ -112,8 +112,8 @@ public class TestPoints extends OutFieldVisualizationModule
     public void createTestPoints(Parameters p)
     {
         long nPoints = p.get(POINT_COUNT);
-        outField = new PointField(nPoints);
-        outPointField = (PointField) outField;
+        outPointField = new PointField(nPoints);
+        outField = outPointField;
         FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
         FloatLargeArray data   = new FloatLargeArray(nPoints, false);
         UnsignedByteLargeArray rData  = new UnsignedByteLargeArray(nPoints, false);
@@ -175,7 +175,6 @@ public class TestPoints extends OutFieldVisualizationModule
             p = parameters.getReadOnlyClone();
         }
         notifyGUIs(p, false, false);
-        
         createTestPoints(p);
         prepareOutputGeometry();
         show();
