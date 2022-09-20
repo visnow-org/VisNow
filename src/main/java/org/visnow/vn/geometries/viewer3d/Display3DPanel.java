@@ -236,11 +236,6 @@ public final class Display3DPanel
     protected LocalToWindow locToWin = null;
     protected BufferedImage offScreenBufferImage = null;
     
-    /*
-     * used for proper on- and offscreen rendering of titles and other window space elements
-     */
-    protected int effectiveHeight = 512;
-    protected int effectiveWidth = 512;
     /**
      * Object used for output view content (images and movies)
      * An off-screen canvas, used for making screenshots only.
@@ -358,8 +353,6 @@ public final class Display3DPanel
     public Display3DPanel()
     {
         initComponents();
-        effectiveHeight = getHeight();
-        effectiveWidth = getWidth();
         this.setMinimumSize(new Dimension(200, 200));
         this.setPreferredSize(new Dimension(800, 600));
 
@@ -379,7 +372,7 @@ public final class Display3DPanel
                 vGraphics.setColor(Color.YELLOW);
                 locToWin.update();
                 fireProjectionChanged(new ProjectionEvent(this, locToWin));
-                draw2D(vGraphics, locToWin, effectiveWidth, effectiveHeight);
+                draw2D(vGraphics, locToWin, this.getWidth(), this.getHeight());
                 vGraphics.flush(false);
             }
 
@@ -420,7 +413,7 @@ public final class Display3DPanel
                 if (evt.getButton() == MouseEvent.BUTTON1) {
                     if (evt.getClickCount() > 1)
                         reset();
-                    else if (((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0))
+                    else if (((evt.getModifiersEx()& MouseEvent.CTRL_DOWN_MASK) != 0))
                         pickObject.consume2DSelectModule(evt);
                     if (pick3DActive)
                         pickObject.consumeEmulated3DPick(evt);
@@ -439,7 +432,7 @@ public final class Display3DPanel
                     }
                 }
                 if (evt.getButton() == MouseEvent.BUTTON2) {
-                    if (evt.getModifiers() == 10)
+                    if (evt.getModifiersEx() == 10)
                         fullReset();
                     else
                         reset();
@@ -615,7 +608,7 @@ public final class Display3DPanel
             @Override
             protected void handlePick3D(Pick3DEvent e)
             {
-                if (e.getEvt().getModifiers() == 26) {
+                if (e.getEvt().getModifiersEx() == 26) {
                     sceneCenter = new Vector3d(-e.getPoint()[0], -e.getPoint()[1], -e.getPoint()[2]);
                     Transform3D tr = new Transform3D();
                     tr.setTranslation(sceneCenter);
@@ -980,7 +973,7 @@ public final class Display3DPanel
 
     private void formKeyReleased(KeyEvent evt) {
 
-        if (evt.getModifiers() == 0) {
+        if (evt.getModifiersEx() == 0) {
             switch (evt.getKeyCode()) {
             case CAMERA_UP_KEY:
                 cameraUpKeyPressed = false;
@@ -1012,7 +1005,7 @@ public final class Display3DPanel
             default:
                 break;
             }
-        } else if ((evt.getModifiers() & KeyEvent.CTRL_MASK) != 0)
+        } else if ((evt.getModifiersEx() & KeyEvent.CTRL_DOWN_MASK) != 0)
             switch (evt.getKeyCode()) {
             case KeyEvent.VK_F:
                 showFPS = !showFPS;
@@ -1038,10 +1031,10 @@ public final class Display3DPanel
             dAngle = PI / 360;
             dScale = 513. / 512.;
         }
-        if ((evt.getModifiers() & KeyEvent.CTRL_MASK) != 0) {
+        if ((evt.getModifiersEx() & KeyEvent.CTRL_DOWN_MASK) != 0) {
             dAngle = PI / 2;
         }
-        if ((evt.getModifiers() & KeyEvent.SHIFT_MASK) != 0) {
+        if ((evt.getModifiersEx() & KeyEvent.SHIFT_DOWN_MASK) != 0) {
             dAngle = PI / 6;
         }
         objRotate.getTransform(tempTransform);
@@ -1161,7 +1154,7 @@ public final class Display3DPanel
             dAngle = PI / 360;
             dScale = 513. / 512.;
         }
-        if ((evt.getModifiers() & KeyEvent.CTRL_MASK) != 0) {
+        if ((evt.getModifiersEx() & KeyEvent.CTRL_DOWN_MASK) != 0) {
             dAngle = PI / 2;
         }
 
@@ -1489,10 +1482,7 @@ public final class Display3DPanel
         Screen3D offScreen = offScreenCanvas.getScreen3D();
         offScreen.setSize(onScreen.getSize());
         offScreen.setPhysicalScreenWidth(onScreen.getPhysicalScreenWidth());
-        offScreen.setPhysicalScreenHeight(onScreen.getPhysicalScreenHeight());
-        
-        //universe.getViewer().getView().addCanvas3D(offScreenCanvas);
-        
+        offScreen.setPhysicalScreenHeight(onScreen.getPhysicalScreenHeight());        
         setOffScreenSize(this.getWidth(),this.getHeight());
     }
     
@@ -1516,7 +1506,6 @@ public final class Display3DPanel
         ImageComponent2D imC = new ImageComponent2D(ImageComponent2D.FORMAT_RGB, offScreenBufferImage, true, false);
         imC.setCapability(ImageComponent2D.ALLOW_IMAGE_READ);
         offScreenCanvas.setOffScreenBuffer(imC);
-        //offScreenCanvas.setSize(new Dimension(w,h));
         
         universe.getViewer().getView().addCanvas3D(offScreenCanvas);
     }
@@ -1640,7 +1629,7 @@ public final class Display3DPanel
     @Override
     public int getAreaHeight()
     {
-        return effectiveHeight;
+        return this.getHeight();
     }
 
     @Override
@@ -1654,6 +1643,9 @@ public final class Display3DPanel
         }
 
         try {
+            drawLocal2D(vGraphics, ltw, w, h);
+            rootObject.draw2D(vGraphics, ltw, w, h);            
+            
             Font f = vGraphics.getFont();
             Color c = vGraphics.getColor();
             if (titles != null)
@@ -1675,7 +1667,7 @@ public final class Display3DPanel
                         xPos = w - strWidth - getWidth() / 50;
                     }
                     vGraphics.drawString(title.getTitle(), xPos,
-                                         (int) (effectiveHeight * title.getVerticalPosition()) + actualFont.getSize());
+                                         (int) (this.getHeight() * title.getVerticalPosition()) + actualFont.getSize());
                 }
 
 
@@ -1709,8 +1701,6 @@ public final class Display3DPanel
 
             vGraphics.setFont(f);
             vGraphics.setColor(c);
-            drawLocal2D(vGraphics, ltw, w, h);
-            rootObject.draw2D(vGraphics, ltw, w, h);
         } catch (Exception e) {
         }
     }
@@ -2466,8 +2456,6 @@ public final class Display3DPanel
 
     private void formComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentResized
         controlsPanel.setWindowDimensions(this.getWidth(), this.getHeight());
-        effectiveHeight = getHeight();
-        effectiveWidth = getWidth();
         resizeAxesGlyph();
         fireResize();
     }//GEN-LAST:event_formComponentResized
