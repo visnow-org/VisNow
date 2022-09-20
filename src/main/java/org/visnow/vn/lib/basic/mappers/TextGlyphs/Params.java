@@ -42,7 +42,6 @@
 package org.visnow.vn.lib.basic.mappers.TextGlyphs;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.vn.engine.core.ParameterEgg;
 import org.visnow.vn.engine.core.ParameterType;
 import org.visnow.vn.engine.core.Parameters;
