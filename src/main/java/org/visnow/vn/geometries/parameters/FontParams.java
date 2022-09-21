@@ -409,6 +409,17 @@ public class FontParams
     }
     
     /**
+     * Set the value of position
+     *
+     * @param position new value of position
+     */
+    public FontParams position(Position position)
+    {
+        this.position = position;
+        return this;
+    }
+    
+    /**
      * Get the value of decoration
      *
      * @return the value of decoration
