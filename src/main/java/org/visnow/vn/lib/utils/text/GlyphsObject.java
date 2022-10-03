@@ -252,23 +252,23 @@ public class GlyphsObject extends DataMappedGeometryObject
         default:             // real numeric data
             texts = new String[nGlyphs][1];
             format = format.trim();
-            float[] fData;
             for (int i = 0; i < texts.length; i++) {
-                fData = glyphDataArray.getFloatElement(glyphIn[i]);
                 if (format.endsWith("d")) {
+                    long[] lData = glyphDataArray.getLongElement(glyphIn[i]);
                     StringBuilder b = new StringBuilder();
-                    if (fData.length > 1)
+                    if (lData.length > 1)
                         b.append("[");
-                    for (int j = 0; j < fData.length; j++) {
+                    for (int j = 0; j < lData.length; j++) {
                         if (j > 0)
                             b.append(",");
-                        b.append(String.format(format, (int)fData[j]));
+                        b.append(String.format(format, lData[j]));
                     }
-                    if (fData.length > 1)
+                    if (lData.length > 1)
                         b.append("]");
                     texts[i][0] = b.toString();
                 }
                 else{
+                    double[] fData = glyphDataArray.getPhysicalDoubleElement(glyphIn[i]);
                     StringBuilder b = new StringBuilder();
                     if (fData.length > 1)
                         b.append("[");
