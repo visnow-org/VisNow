@@ -59,25 +59,25 @@ public class Params extends Parameters
     public static final int GEOMETRY_CHANGED = 3;
     public static final int GLYPHS_CHANGED = 2;
     public static final int COORDS_CHANGED = 1;
-    protected ComponentSubrange validComponentRange = new ComponentSubrange(true, false, false, true, true, true);
+    protected ComponentSubrange validComponentRange = new ComponentSubrange(sch -> sch.isNumeric(), true, true, true);
     protected int change = 0;
     protected DownsizeParams downsizeParams = new DownsizeParams(10, 100000, false);
     protected static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>("component", ParameterType.dependent, 0),
+        new ParameterEgg<>("component", ParameterType.dependent, 0),
         new ParameterEgg<int[]>("lowCrop", ParameterType.dependent, null),
         new ParameterEgg<int[]>("upCrop", ParameterType.dependent, null),
-        new ParameterEgg<Integer>("type", ParameterType.independent, 0),
-        new ParameterEgg<Boolean>("constant diam", ParameterType.dependent, false),
-        new ParameterEgg<Boolean>("constant thickness", ParameterType.dependent, false),
-        new ParameterEgg<Float>("scale", ParameterType.dependent, .1f),
-        new ParameterEgg<Float>("thickness", ParameterType.dependent, .1f),
-        new ParameterEgg<Float>("line thickness", ParameterType.dependent, .1f),
-        new ParameterEgg<Float>("transparency", ParameterType.dependent, 0f),
-        new ParameterEgg<Float>("smax", ParameterType.dependent, .1f),
-        new ParameterEgg<Integer>("lod", ParameterType.independent, 1),
-        new ParameterEgg<Boolean>("useAbs", ParameterType.independent, true),
-        new ParameterEgg<Boolean>("useSqrt", ParameterType.independent, false),
-        new ParameterEgg<Boolean>("insideRange", ParameterType.dependent, true)};
+        new ParameterEgg<>("type", ParameterType.independent, 0),
+        new ParameterEgg<>("constant diam", ParameterType.dependent, false),
+        new ParameterEgg<>("constant thickness", ParameterType.dependent, false),
+        new ParameterEgg<>("scale", ParameterType.dependent, .1f),
+        new ParameterEgg<>("thickness", ParameterType.dependent, .1f),
+        new ParameterEgg<>("line thickness", ParameterType.dependent, .1f),
+        new ParameterEgg<>("transparency", ParameterType.dependent, 0f),
+        new ParameterEgg<>("smax", ParameterType.dependent, .1f),
+        new ParameterEgg<>("lod", ParameterType.independent, 1),
+        new ParameterEgg<>("useAbs", ParameterType.independent, true),
+        new ParameterEgg<>("useSqrt", ParameterType.independent, false),
+        new ParameterEgg<>("insideRange", ParameterType.dependent, true)};
     
     protected ChangeListener listener = new ChangeListener() {
         @Override

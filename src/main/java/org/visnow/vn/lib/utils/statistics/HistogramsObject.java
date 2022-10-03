@@ -395,7 +395,7 @@ public class HistogramsObject extends DataMappedGeometryObject
             return;
         this.inField = inField;
         this.params = params;
-        histogramsArray = inField.getComponent(params.get(META_COMPONENTS).getComponentName());
+        histogramsArray = inField.getComponent(params.get(COMPONENT).getComponentName());
         if (histogramsArray == null)
             return;
         histoLength = histogramsArray.getVectorLength();

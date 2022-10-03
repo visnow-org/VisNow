@@ -201,10 +201,13 @@ public class PointFieldGeometry extends FieldGeometry
             int[] reverseIndices = dispParams.getReverseIndices();
             boolean[] activeSubsets = dispParams.getSubsetActive();
             for (long i = 0; i < sets.length() && nNodePoints < gl.length; i++)
-                if (activeSubsets[reverseIndices[sets.getInt(i)]] &&
-                    Math.random() < ratio) {
-                    gl[nNodePoints] = i;
-                    nNodePoints += 1;
+                try {
+                    if (activeSubsets[reverseIndices[sets.getInt(i)]] &&
+                        Math.random() < ratio) {
+                        gl[nNodePoints] = i;
+                        nNodePoints += 1;
+                    }
+                } catch (Exception e) {
                 }
             break;
         case COMPONENT:

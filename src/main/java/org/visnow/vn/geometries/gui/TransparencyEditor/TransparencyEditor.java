@@ -307,13 +307,14 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         jPanel2.setRequestFocusEnabled(false);
         jPanel2.setLayout(new java.awt.GridBagLayout());
 
-        expSlider.setMaximum(20);
+        expSlider.setMaximum(7);
         expSlider.setMinimum(1);
-        expSlider.setPaintTrack(false);
+        expSlider.setPaintTicks(true);
         expSlider.setValue(2);
         expSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "exponent", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 12))); // NOI18N
-        expSlider.setMinimumSize(new java.awt.Dimension(40, 40));
-        expSlider.setPreferredSize(new java.awt.Dimension(100, 40));
+        expSlider.setMaximumSize(new java.awt.Dimension(32767, 100));
+        expSlider.setMinimumSize(new java.awt.Dimension(40, 45));
+        expSlider.setPreferredSize(new java.awt.Dimension(100, 50));
         expSlider.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 expSliderStateChanged(evt);
@@ -391,7 +392,8 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
     private void expSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_expSliderStateChanged
     {//GEN-HEADEREND:event_expSliderStateChanged
         if (active || !expSlider.getValueIsAdjusting()) {
-            params.setExponent(expSlider.getValue() / 2f);
+            int val = expSlider.getValue();
+            params.setExponent(val < 3 ? 1 / (4f - val) : val - 2);
             transparencyDisplayPanel.setTransp(params.getPrototypeMap());
         }
     }//GEN-LAST:event_expSliderStateChanged
@@ -474,7 +476,6 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
                 (daSchema.getPreferredPhysMaxValue() - daSchema.getPreferredPhysMinValue()) + daSchema.getPreferredMinValue());
         float dup = (float) ((cmpMax - daSchema.getPreferredPhysMinValue()) * (daSchema.getPreferredMaxValue() - daSchema.getPreferredMinValue()) /
                 (daSchema.getPreferredPhysMaxValue() - daSchema.getPreferredPhysMinValue()) + daSchema.getPreferredMinValue());
-
         DataArray da = container.getComponent(daSchema.getName());
         histo = da.getCurrentHistogram(dlow, dup, HISTO_LENGTH, false, null);  
         histogramGraphPanel.setBgHist(histo);
@@ -497,11 +498,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         histogramGraphPanel.setTransp(transp);
         transparencyDisplayPanel.setTransp(transp);
         componentSubrangeUI.setComponentValue(params.getComponentRange());
-        componentRangeChangeListener = (ChangeEvent e) -> {
-            SwingInstancer.swingRunLater(() -> {
-                updateComponent();
-            });
-        };
+        componentRangeChangeListener = e -> updateComponent();
         params.getComponentRange().addChangeListener(componentRangeChangeListener);
     }
 
@@ -552,7 +549,8 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         componentSubrangeUI.setComponentValue(params.getComponentRange());
         daSchema = params.getComponentRange().getComponentSchema();
         predefinedTransparenciesCombo.setSelectedIndex(params.getMapType());
-        expSlider.setValue((int)(2 * params.getExponent()));
+        float exp = params.getExponent();
+        expSlider.setValue((int)(exp < 1 ? 1 / exp : exp + 2));
         nPeriodsSpinner.setValue(params.getnPeriods());
         scaleSlider.setValue((int)(100 * params.getMultiplier()));
         cmpMin = params.getComponentRange().getPhysicalLow();

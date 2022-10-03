@@ -81,7 +81,8 @@ public class IsolinesShared
         return new ArrayList<Parameter>()
         {
             {
-                add(new Parameter<>(THRESHOLDS, new ComponentValuesArray().preferredCount(3).startSingle(false)));
+                add(new Parameter<>(THRESHOLDS, new ComponentValuesArray(sch -> sch.isNumeric(), false).
+                                                    preferredCount(3).startSingle(false)));
                 add(new Parameter<>(COMPUTE_UNCERTAINTY, false));
                 add(new Parameter<>(TIME, 0f));
                 add(new Parameter<>(SELECTED_CELL_SETS, new boolean[] {}));

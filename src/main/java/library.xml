@@ -72,6 +72,7 @@
         <core package="org.visnow.vn.lib.basic.filters.GeometricCrop"/>
         <core package="org.visnow.vn.lib.basic.filters.MergeCellSets"/>
         <core package="org.visnow.vn.lib.basic.filters.SelectCellSets"/>
+        <core package="org.visnow.vn.lib.basic.filters.CompactPointFields"/>
     </folder>
     <folder name="data filters" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_data.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.ComponentCalculator"/>
@@ -87,6 +88,7 @@
         <core package="org.visnow.vn.lib.basic.filters.CellToNode"/>
         <core package="org.visnow.vn.lib.basic.filters.Canny"/>
         <core package="org.visnow.vn.lib.basic.filters.InterpolateToMesh"/>
+        <core package="org.visnow.vn.lib.basic.filters.AreaStatistics"/>
     </folder>
     <folder name="smoothing and denoising" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_smoothing.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.SplineInterpolation"/>
@@ -100,7 +102,9 @@
     <folder name="3D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_3d.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.mappers.FieldMapper"/>
         <core package="org.visnow.vn.lib.basic.mappers.Axes3D"/>
+        <core package="org.visnow.vn.lib.basic.mappers.BoxPlot"/>
         <core package="org.visnow.vn.lib.basic.mappers.Glyphs"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Histograms"/>
         <core package="org.visnow.vn.lib.basic.mappers.TextGlyphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.TubeGlyphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.Isosurface"/>

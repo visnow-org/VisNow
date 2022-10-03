@@ -41,9 +41,11 @@
 
 package org.visnow.vn.lib.gui.ComponentBasedUI.array;
 
+import java.util.function.Predicate;
 import javax.swing.event.ChangeEvent;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.DataContainerSchema;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
@@ -87,6 +89,39 @@ public class ComponentValuesArray extends ComponentFeature
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
+    
+    public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
+                                boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                                boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                                PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(schemaAcceptor, pseudoComponentsAllowed, preferedItemNames, addNull, prefereNull,
+              continuousUpdate, preferredExtentChangeBehavior);
+    }
+    
+    public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
+                                boolean pseudoComponentsAllowed, 
+                                boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                                PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(schemaAcceptor, pseudoComponentsAllowed, null, addNull, prefereNull,
+              continuousUpdate, preferredExtentChangeBehavior);
+    }
+    
+    public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
+                                boolean pseudoComponentsAllowed, boolean continuousUpdate,
+                                PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(schemaAcceptor, pseudoComponentsAllowed, null, false, false,
+              continuousUpdate, preferredExtentChangeBehavior);
+    }
+    
+    public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor, boolean continuousUpdate)
+    {
+        super(schemaAcceptor, false, null, false, false,
+              continuousUpdate, PreferredExtentChangeBehavior.ALWAYS_RESET);
+    }
+
 
     public int getPreferredCount()
     {

@@ -42,11 +42,8 @@
 package org.visnow.vn.lib.utils.statistics;
 
 import java.awt.Color;
-import org.visnow.jscic.dataarrays.DataArraySchema;
-import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -109,7 +106,7 @@ public class HistogramsShared
     public static final ParameterName<ColormapLegendParameters> LEGEND_PARAMS =   new ParameterName<>(LEGEND_PARAMS_STRING);
     public static final ParameterName<Float>FONT_SIZE  =                          new ParameterName<>(FONT_SIZE_STRING);
     public static final ParameterName<Boolean> UPDATING =                         new ParameterName<>(UPDATING_STRING);
-    public static final ParameterName<ComponentFeature> META_COMPONENTS =         new ParameterName<>(META_COMPONENTS_STRING);
+    public static final ParameterName<ComponentFeature> COMPONENT =         new ParameterName<>(META_COMPONENTS_STRING);
 
 
     public static Parameter[] createDefaultParameters()
@@ -130,22 +127,14 @@ public class HistogramsShared
             new Parameter<>(BOX_COLOR, Color.WHITE),
             new Parameter<>(FILL_COLOR, Color.LIGHT_GRAY),
             new Parameter<>(FONT_PARAMS, new FontParams().position(FontParams.Position.N)),
-            new Parameter<>(LEGEND_PARAMS, new ColormapLegendParameters().
-                                               dims(.2f, .03f).xy(.6f,.02f).
-                                               color(Color.LIGHT_GRAY).
-                                               position(ColormapLegend.WEST)),
+            new Parameter<>(LEGEND_PARAMS, new ColormapLegendParameters()),
             new Parameter<>(DRAW_VALS, true),
             new Parameter<>(ORIENTATION, Orientation.VERTICAL),
             new Parameter<>(LINE_WIDTH, 1f),
             new Parameter<>(FORMAT, "%4.1f"),
             new Parameter<>(FONT_SIZE, .01f),
             new Parameter<>(UPDATING, false),
-            new Parameter<>(META_COMPONENTS, new ComponentFeature(true, false, true, false, false, false).
-                    withSchemaAcceptor((DataArraySchema component) ->
-                            component.getVectorLength() > 1 &&
-                            component.isNumeric() &&
-                            component.getType() != DataArrayType.FIELD_DATA_COMPLEX &&
-                            component.getName().toLowerCase().contains("_hist")))
+            new Parameter<>(COMPONENT, new ComponentFeature(sch -> sch.isCumulatedCategoryArraySchema()))
         };
     }
 }

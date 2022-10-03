@@ -59,7 +59,7 @@ import org.visnow.vn.gui.widgets.WidePopupComboBox;
  *
  * @author know
  */
-public class ComponentFeatureUI extends javax.swing.JPanel
+public class ComponentFeatureUI extends javax.swing.JPanel implements FeatureUI
 {
     protected boolean userUpdate = true;
     protected ComponentFeature componentFeature = null;
@@ -151,6 +151,7 @@ public class ComponentFeatureUI extends javax.swing.JPanel
         updateUIToNewComponent("null".equals(componentSelector.getSelectedItem()));
     }//GEN-LAST:event_componentSelectorUserChangeAction
 
+    @Override
     public void setComponentFeature(ComponentFeature componentFeature)
     {
         this.componentFeature = componentFeature;
@@ -162,11 +163,13 @@ public class ComponentFeatureUI extends javax.swing.JPanel
             componentSelector.setSelectedItem("null");
     }
 
+    @Override
     public void setComponentNames(String[] componentNames)
     {
         componentSelector.setListData(componentNames);
     }
 
+    @Override
     public void setSelectedName(String componentName)
     {
         componentSelector.setSelectedItem(componentName);
