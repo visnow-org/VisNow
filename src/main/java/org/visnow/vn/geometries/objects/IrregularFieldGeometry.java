@@ -40,6 +40,7 @@
  */
 package org.visnow.vn.geometries.objects;
 
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import java.util.ArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;

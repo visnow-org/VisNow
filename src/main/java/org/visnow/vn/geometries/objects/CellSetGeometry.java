@@ -41,6 +41,7 @@
 
 package org.visnow.vn.geometries.objects;
 
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import java.awt.Color;
 import java.awt.Font;
 import java.util.ArrayList;

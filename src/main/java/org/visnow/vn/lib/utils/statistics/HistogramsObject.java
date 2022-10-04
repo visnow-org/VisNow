@@ -67,7 +67,7 @@ import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.utils.VectorMath;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
-import org.visnow.vn.geometries.objects.ColorLegends.CategoryLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.objects.DataMappedGeometryObject;
 import org.visnow.vn.geometries.parameters.FontParams.Position;
 import org.visnow.vn.lib.utils.field.subset.DownsizeSelect;
@@ -99,7 +99,7 @@ public class HistogramsObject extends DataMappedGeometryObject
     protected int histoLength = 1;
     protected boolean stats = false;
     protected double[] globalPlotData;
-    protected CategoryLegend legend = new CategoryLegend();
+    protected ColormapLegend legend = new ColormapLegend();
 
     //for normalization of histo heights
     protected double[][] maxHistoTimeVals; //[time][node]
@@ -193,21 +193,11 @@ public class HistogramsObject extends DataMappedGeometryObject
             if (maxSumTimeVals[timeMoment] > globalMaxSumCount)
                 globalMaxSumCount = maxSumTimeVals[timeMoment];
         }
-//
-//
-//        for (int i = 0; i < histogramsTimeData.getNSteps(); i++) {
-//            System.out.printf("%7.0f    ", maxSumTimeVals[i]);
-//            for (int j = 0; j < histoLength; j++)
-//                System.out.printf("%7.0f ",sumHistoTimeVals[i][j]);
-//            System.out.println("");
-//        }
-//        System.out.println("");
     }
 
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
-        Graphics2D gr = (Graphics2D)vGraphics;
         scale = params.get(SCALE) / (float)maxBinCount;
         hscale = params.get(HSCALE);
         if (histograms == null || ltw == null || params == null)
@@ -226,10 +216,10 @@ public class HistogramsObject extends DataMappedGeometryObject
                                                0, false);
         for (int i = 0; i < sorted.length; i++) {
             float[] icrds = windowCrds[sorted[i]];
-            histograms.get(sorted[i]).draw2D(gr, height, (int)icrds[0], (int)icrds[1], null);
+            histograms.get(sorted[i]).draw2D(vGraphics, height, (int)icrds[0], (int)icrds[1], null);
         }
-        globalHistogram.draw2D((Graphics2D)vGraphics, height, 50, height - 50, Position.AT_POINT);
-        legend.draw(gr, width, height);
+        globalHistogram.draw2D(vGraphics, height, 50, height - 50, Position.AT_POINT);
+        legend.draw2D(vGraphics, null, width, height);
     }
 
     private void updateCoords()

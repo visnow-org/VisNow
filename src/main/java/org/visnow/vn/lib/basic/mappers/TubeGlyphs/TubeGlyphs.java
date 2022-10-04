@@ -59,7 +59,7 @@ import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.geometryTemplates.Glyph;
 import static org.visnow.vn.geometries.geometryTemplates.ScalarGlyphTemplates.glyph;
 import org.visnow.vn.geometries.geometryTemplates.Templates;
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.objects.generics.*;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;

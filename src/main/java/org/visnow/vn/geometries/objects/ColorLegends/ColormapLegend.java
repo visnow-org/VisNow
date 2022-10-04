@@ -41,7 +41,6 @@
 
 package org.visnow.vn.geometries.objects.ColorLegends;
 
-import org.visnow.vn.geometries.objects.*;
 import java.awt.*;
 import java.awt.geom.GeneralPath;
 import java.awt.image.BufferedImage;
@@ -51,13 +50,15 @@ import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.jscic.dataarrays.CategoryDescription;
+import org.visnow.vn.geometries.objects.Geometry2D;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
  * Interdisciplinary Centre for Mathematical and Computational Modelling
  */
-public class ColormapLegend extends Legend
+public class ColormapLegend extends Geometry2D
 {
 
     public static final int NONE = 0;
@@ -90,6 +91,11 @@ public class ColormapLegend extends Legend
     protected String thrComponent = "";
     protected boolean discreteData = false;
     protected FontMetrics fm;
+    private String   title;
+    private int[]    catCodes;
+    private String[] catNames;
+    private Color[]  catColors;
+    private int nCats = 1;    
 
     public ColormapLegend()
     {
@@ -237,6 +243,12 @@ public class ColormapLegend extends Legend
             return;
         this.windowWidth = windowWidth;
         this.windowHeight = windowHeight;      
+        
+        if (params.getColormap().getDataComponentSchema().isCategoryArraySchema()) {
+            setData(params.getColormap().getDataComponentSchema().getItems(), params.getColormap().getDataComponentSchema().getName());
+            drawCategoryLegend(g, windowWidth, windowHeight);
+            return;
+        }
 
         discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
                        thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
@@ -394,6 +406,69 @@ public class ColormapLegend extends Legend
     {
         return params;
     }
+    
+    
+    public void setData(CategoryDescription[] descriptions, String title)
+    {
+        if (descriptions == null) {
+            nCats = 0;
+            catCodes = null;
+            catNames = null;
+            catColors = null;
+            title = "";
+        }
+        else {
+            nCats = descriptions.length;
+            catCodes  = new int[nCats];
+            catNames  = new String[nCats];
+            catColors = new Color[nCats];
+            for (int i = 0; i < descriptions.length; i++) {
+                catCodes[i]  = descriptions[i].value;
+                catNames[i]  = descriptions[i].name;
+                catColors[i] = descriptions[i].color;
+            }
+            this.title     = title;
+        }
+    }
+
+    public void drawCategoryLegend(Graphics2D gr, int windowWidth, int windowHeight)
+    {
+        if (nCats == 0 || params.getPosition() == NORTH || params.getPosition() == SOUTH)
+            return;
+        int x = params.getPosition() == WEST ?
+                (int) (windowWidth * params.getY()) :
+                (int) (windowWidth - windowWidth * params.getY());
+        int w = (int) (windowWidth *  params.getW());
+        int y = (int) (windowHeight * params.getX());
+        int l = (int) (windowHeight * params.getL());
+
+        int n = catCodes.length;
+        int fontSize = 6 + l / (3 * n);
+        int titleFontSize = (int) (1.25 * fontSize);
+        font = new java.awt.Font("Dialog", 0, fontSize);
+        titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
+        fm = gr.getFontMetrics(font);
+        int maxLabelLength = 0;
+        for (String catName : catNames)
+            if (fm.stringWidth(catName) > maxLabelLength)
+                maxLabelLength = fm.stringWidth(catName);
+        gr.setColor(params.getColor());
+        gr.setFont(titleFont);
+        gr.drawString(title, x, y - (int)(1.05 * titleFontSize));
+        gr.setFont(font);
+        float u = (float)l / catCodes.length;
+        int xOff = params.getPosition() == WEST ?
+                   x + w + 5 :
+                   x - maxLabelLength - 5;
+        for (int i = 0; i < n; i++) {
+            int low = y + l - (int)((i + 1) * u);
+            gr.setColor(catColors[i]);
+            gr.fillRect(x, low, w, (int)(u - 3));
+            gr.setColor(params.getColor());
+            gr.drawString(catNames[i], xOff, low + (int)u - 5);
+        }
+    }
+
 }
 
 

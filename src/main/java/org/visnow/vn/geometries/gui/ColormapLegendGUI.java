@@ -43,7 +43,7 @@ package org.visnow.vn.geometries.gui;
 
 import java.awt.GridBagLayout;
 import javax.swing.JComponent;
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 
 /**

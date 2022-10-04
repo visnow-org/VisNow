@@ -41,6 +41,7 @@
  
 package org.visnow.vn.geometries.objects;
 
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;

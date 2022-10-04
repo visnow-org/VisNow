@@ -83,7 +83,7 @@ public class HistogramsShared
     public static final String FONT_SIZE_STRING =                "font size";
     public static final String LEGEND_PARAMS_STRING =            "legend params";
     public static final String UPDATING_STRING =                 "updating";
-    public static final String META_COMPONENTS_STRING =          "components";
+    public static final String COMPONENT_STRING =          "components";
 
     public static final ParameterName<Float> TIME =                               new ParameterName<>(TIME_STRING);
     public static final ParameterName<DownsizeParams> DOWNSIZE =                  new ParameterName<>(DOWNSIZE_STRING);
@@ -106,7 +106,7 @@ public class HistogramsShared
     public static final ParameterName<ColormapLegendParameters> LEGEND_PARAMS =   new ParameterName<>(LEGEND_PARAMS_STRING);
     public static final ParameterName<Float>FONT_SIZE  =                          new ParameterName<>(FONT_SIZE_STRING);
     public static final ParameterName<Boolean> UPDATING =                         new ParameterName<>(UPDATING_STRING);
-    public static final ParameterName<ComponentFeature> COMPONENT =         new ParameterName<>(META_COMPONENTS_STRING);
+    public static final ParameterName<ComponentFeature> COMPONENT =         new ParameterName<>(COMPONENT_STRING);
 
 
     public static Parameter[] createDefaultParameters()

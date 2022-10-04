@@ -60,7 +60,7 @@ import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ProgressAgent;
 
-import org.visnow.vn.geometries.objects.ColormapLegend;
+import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
