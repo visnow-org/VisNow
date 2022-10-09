@@ -51,7 +51,6 @@ import org.jogamp.java3d.ImageComponent2D;
 import org.jogamp.java3d.Texture;
 import org.jogamp.java3d.Texture2D;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
 import org.visnow.jscic.DataContainer;
@@ -74,17 +73,15 @@ import org.visnow.vn.system.main.VisNow;
  */
 public class DataMappingParams
 {
-    public static final String[] colorTypes = new String[]{
-        "UNCOLORED", "COLORMAPPED", "RGB", "HSV", "COLORMAPPED2D", "UVTEXTURED"
-    };
     private static final Logger LOGGER = Logger.getLogger(DataMappingParams.class);
     public static final int NULL = -1;
     public static final int UNCOLORED = 0;
-    public static final int COLORMAPPED = 1;
-    public static final int RGB = 2;
-    public static final int COLORMAPPED2D = 4;
-    public static final int COLORED = 7;
-    public static final int UVTEXTURED = 8;
+    public static final int CATEGORY_MAPPED = 1;
+    public static final int COLORMAPPED = 2;
+    public static final int RGB = 4;
+    public static final int COLORMAPPED2D = 8;
+    public static final int COLORED = 15;
+    public static final int UVTEXTURED = 16;
     public static final int NO_MAP_MODIFICATION = 0;
     public static final int SAT_MAP_MODIFICATION = 1;
     public static final int VAL_MAP_MODIFICATION = 2;
@@ -195,13 +192,8 @@ public class DataMappingParams
         vParams.usePseudocomponents();
         transparencyParams.addListener(colorCompChangeListener);
         colormapLegendParameters.setColorMap(colorMap0);
-        colormapLegendParameters.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                fireStateChanged(RenderEvent.COLORS);
-            }
+        colormapLegendParameters.addChangeListener((ChangeEvent e) -> {
+            fireStateChanged(RenderEvent.COLORS);
         });
     }
 

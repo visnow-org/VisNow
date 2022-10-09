@@ -62,4 +62,55 @@ public class ColorUtils
         c.getComponents(fc);
         return new Color3f(fc);
     }
+    
+    
+    public static void hsvtorgb(byte[] colors)
+    {
+        float hue, sat, val, f, p, q, t;
+        int m;
+        for (int i = 0; i < colors.length; i += 3) {
+            hue = (0xff & colors[i]) / 42.6f;
+            sat = (0xff & colors[i + 1]) / 255f;
+            val = (0xff & colors[i + 2]) / 255f;
+            m = (int)Math.floor(hue);
+            f = hue - m;
+            p = val * (1 - sat);
+            q = val * (1 - (sat * f));
+            t = val * (1 - (sat * (1 - f)));
+            switch (m) {
+                case 0:
+                    colors[i] = (byte) (0xff & (int) (255 * val));
+                    colors[i + 1] = (byte) (0xff & (int) (255 * t));
+                    colors[i + 2] = (byte) (0xff & (int) (255 * p));
+                    break;
+                case 1:
+                    colors[i] = (byte) (0xff & (int) (255 * q));
+                    colors[i + 1] = (byte) (0xff & (int) (255 * val));
+                    colors[i + 2] = (byte) (0xff & (int) (255 * p));
+                    break;
+                case 2:
+                    colors[i] = (byte) (0xff & (int) (255 * p));
+                    colors[i + 1] = (byte) (0xff & (int) (255 * val));
+                    colors[i + 2] = (byte) (0xff & (int) (255 * t));
+                    break;
+                case 3:
+                    colors[i] = (byte) (0xff & (int) (255 * p));
+                    colors[i + 1] = (byte) (0xff & (int) (255 * q));
+                    colors[i + 2] = (byte) (0xff & (int) (255 * val));
+                    break;
+                case 4:
+                    colors[i] = (byte) (0xff & (int) (255 * t));
+                    colors[i + 1] = (byte) (0xff & (int) (255 * p));
+                    colors[i + 2] = (byte) (0xff & (int) (255 * val));
+                    break;
+                case 5:
+                    colors[i] = (byte) (0xff & (int) (255 * val));
+                    colors[i + 1] = (byte) (0xff & (int) (255 * p));
+                    colors[i + 2] = (byte) (0xff & (int) (255 * q));
+                    break;
+            }
+        }
+    }
+
+
 }

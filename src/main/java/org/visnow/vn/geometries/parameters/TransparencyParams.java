@@ -345,7 +345,8 @@ public class TransparencyParams implements Cloneable
             map[i] = (int)(255 * multiplier * prototypeMap[i]);
         if (ui != null)
             ui.updateDataValuesFromParams();
-        fireStateChanged();
+        if (active)
+            fireStateChanged();
     }
 
     public int[] getMap()

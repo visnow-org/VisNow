@@ -63,6 +63,7 @@ import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 import org.visnow.vn.geometries.parameters.ComponentColorMap;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.utils.ColorMapper;
+import org.visnow.vn.geometries.utils.ColorUtils;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceGUI;
@@ -202,7 +203,7 @@ public class IndexProbe1D extends Probe
                 colors[3 * i + 1] = (byte)(0xff & 255);
                 colors[3 * i + 2] = (byte)(0xff & 255);
             }
-            ColorMapper.hsvtorgb(colors);
+            ColorUtils.hsvtorgb(colors);
         }
     }
     
