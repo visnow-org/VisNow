@@ -234,20 +234,14 @@ public final class Display3DPanel
     protected boolean renderDone = false;
     protected boolean offScreenRenderDone = false;
     protected LocalToWindow locToWin = null;
-    protected BufferedImage im = null;
-    protected ImageComponent2D imC = null;
-    /*
-     * used for proper on- anf offscreen rendering of titles and other window space elements
-     */
-    protected int effectiveHeight = 512;
-    protected int effectiveWidth = 512;
+    protected BufferedImage offScreenBufferImage = null;
+    
     /**
      * Object used for output view content (images and movies)
      * An off-screen canvas, used for making screenshots only.
      */
     protected Canvas3D offScreenCanvas = null;
     protected View offScreenView = null;
-    protected Screen3D offScreen = null;
     protected LocalToWindow offScreenLocToWin = null;
     protected boolean storingJPEG = false;
     protected boolean storingPNG = false;
@@ -359,8 +353,6 @@ public final class Display3DPanel
     public Display3DPanel()
     {
         initComponents();
-        effectiveHeight = getHeight();
-        effectiveWidth = getWidth();
         this.setMinimumSize(new Dimension(200, 200));
         this.setPreferredSize(new Dimension(800, 600));
 
@@ -380,7 +372,7 @@ public final class Display3DPanel
                 vGraphics.setColor(Color.YELLOW);
                 locToWin.update();
                 fireProjectionChanged(new ProjectionEvent(this, locToWin));
-                draw2D(vGraphics, locToWin, effectiveWidth, effectiveHeight);
+                draw2D(vGraphics, locToWin, this.getWidth(), this.getHeight());
                 vGraphics.flush(false);
             }
 
@@ -421,7 +413,7 @@ public final class Display3DPanel
                 if (evt.getButton() == MouseEvent.BUTTON1) {
                     if (evt.getClickCount() > 1)
                         reset();
-                    else if (((evt.getModifiers() & MouseEvent.CTRL_MASK) != 0))
+                    else if (((evt.getModifiersEx()& MouseEvent.CTRL_DOWN_MASK) != 0))
                         pickObject.consume2DSelectModule(evt);
                     if (pick3DActive)
                         pickObject.consumeEmulated3DPick(evt);
@@ -440,7 +432,7 @@ public final class Display3DPanel
                     }
                 }
                 if (evt.getButton() == MouseEvent.BUTTON2) {
-                    if (evt.getModifiers() == 10)
+                    if (evt.getModifiersEx() == 10)
                         fullReset();
                     else
                         reset();
@@ -616,7 +608,7 @@ public final class Display3DPanel
             @Override
             protected void handlePick3D(Pick3DEvent e)
             {
-                if (e.getEvt().getModifiers() == 26) {
+                if (e.getEvt().getModifiersEx() == 26) {
                     sceneCenter = new Vector3d(-e.getPoint()[0], -e.getPoint()[1], -e.getPoint()[2]);
                     Transform3D tr = new Transform3D();
                     tr.setTranslation(sceneCenter);
@@ -981,7 +973,7 @@ public final class Display3DPanel
 
     private void formKeyReleased(KeyEvent evt) {
 
-        if (evt.getModifiers() == 0) {
+        if (evt.getModifiersEx() == 0) {
             switch (evt.getKeyCode()) {
             case CAMERA_UP_KEY:
                 cameraUpKeyPressed = false;
@@ -1013,7 +1005,7 @@ public final class Display3DPanel
             default:
                 break;
             }
-        } else if ((evt.getModifiers() & KeyEvent.CTRL_MASK) != 0)
+        } else if ((evt.getModifiersEx() & KeyEvent.CTRL_DOWN_MASK) != 0)
             switch (evt.getKeyCode()) {
             case KeyEvent.VK_F:
                 showFPS = !showFPS;
@@ -1039,10 +1031,10 @@ public final class Display3DPanel
             dAngle = PI / 360;
             dScale = 513. / 512.;
         }
-        if ((evt.getModifiers() & KeyEvent.CTRL_MASK) != 0) {
+        if ((evt.getModifiersEx() & KeyEvent.CTRL_DOWN_MASK) != 0) {
             dAngle = PI / 2;
         }
-        if ((evt.getModifiers() & KeyEvent.SHIFT_MASK) != 0) {
+        if ((evt.getModifiersEx() & KeyEvent.SHIFT_DOWN_MASK) != 0) {
             dAngle = PI / 6;
         }
         objRotate.getTransform(tempTransform);
@@ -1162,7 +1154,7 @@ public final class Display3DPanel
             dAngle = PI / 360;
             dScale = 513. / 512.;
         }
-        if ((evt.getModifiers() & KeyEvent.CTRL_MASK) != 0) {
+        if ((evt.getModifiersEx() & KeyEvent.CTRL_DOWN_MASK) != 0) {
             dAngle = PI / 2;
         }
 
@@ -1461,75 +1453,122 @@ public final class Display3DPanel
                                         externScale * mouseScale);
         objScale.setTransform(tempTransform);
     }
-
-    public void newOffScreen()
-    {
-        newOffScreen(this.getWidth(), this.getHeight());
-    }
-
-    public Dimension getOffScreenSize()
-    {
-        if (this.offScreenCanvas == null)
-            return null;
-        return offScreenCanvas.getSize();
-    }
-
-    public void newOffScreen(int w, int h)
-    {
-        if (w * h == 0) {
-            LOGGER.error("bad window size");
-            return;
-        }
-        im = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-        imC = new ImageComponent2D(ImageComponent2D.FORMAT_RGB, im, true, false);
-        imC.setCapability(ImageComponent2D.ALLOW_IMAGE_READ);
-
-        if (offScreenCanvas != null)
-            universe.getViewer().getView().removeCanvas3D(offScreenCanvas);
-
-        offScreenCanvas = new Canvas3D(SimpleUniverse.getPreferredConfiguration(), true)
-        {
+    
+    public void createOffScreen() {
+        offScreenCanvas = new Canvas3D(SimpleUniverse.getPreferredConfiguration(), true) {
             @Override
-            public void postRender()
-            {
-                int stdEffectiveWidth = effectiveWidth;
-                int stdEffectiveHeight = effectiveHeight;
-                effectiveWidth = offScreenCanvas.getWidth();
-                effectiveHeight = offScreenCanvas.getHeight();
+            public void postRender() {
                 J3DGraphics2D vGraphics = getGraphics2D();
                 vGraphics.setFont(new Font("sans-serif", Font.PLAIN, 10));
                 vGraphics.setColor(Color.YELLOW);
+                //offScreenCanvas.setOffScreenLocation(canvas.getLocationOnScreen().x, canvas.getLocationOnScreen().y);
+                //offScreenCanvas.setLocation(canvas.getLocationOnScreen());
                 offScreenLocToWin = new LocalToWindow(objScene, offScreenCanvas);
-                offScreenLocToWin.update();
-                draw2D(vGraphics, offScreenLocToWin, effectiveWidth, effectiveHeight);
+                draw2D(vGraphics, offScreenLocToWin, offScreenCanvas.getOffScreenBuffer().getWidth(),  offScreenCanvas.getOffScreenBuffer().getHeight());
                 vGraphics.flush(false);
-                effectiveWidth = stdEffectiveWidth;
-                effectiveHeight = stdEffectiveHeight;
                 offScreenRenderDone = true;
             }
         };
         offScreenView = offScreenCanvas.getView();
-        offScreen = offScreenCanvas.getScreen3D();
-        offScreenCanvas.setOffScreenLocation(0, 0);
-        offScreenCanvas.setOffScreenBuffer(imC);
-        offScreen.setSize(w, h);
-        double width = 0.0254 / 90.0 * w;
-        double height = 0.0254 / 90.0 * h;
-        offScreen.setPhysicalScreenWidth(width);
-        offScreen.setPhysicalScreenHeight(height);
-        universe.getViewer().getView().addCanvas3D(offScreenCanvas);
-        if (offScreenView != null)
-            if (perspective)
+        if (offScreenView != null) {
+            if (perspective) {
                 offScreenView.setProjectionPolicy(View.PERSPECTIVE_PROJECTION);
-            else
+            } else {
                 offScreenView.setProjectionPolicy(View.PARALLEL_PROJECTION);
+            }
+        }
+        offScreenCanvas.setOffScreenLocation(0, 0);
+        Screen3D onScreen = canvas.getCanvas3D().getScreen3D();
+        Screen3D offScreen = offScreenCanvas.getScreen3D();
+        offScreen.setSize(onScreen.getSize());
+        offScreen.setPhysicalScreenWidth(onScreen.getPhysicalScreenWidth());
+        offScreen.setPhysicalScreenHeight(onScreen.getPhysicalScreenHeight());        
+        setOffScreenSize(this.getWidth(),this.getHeight());
     }
-
-    public void clearOffScreen()
+    
+    public void setOffScreenSize(int w, int h)
     {
-        if (offScreenCanvas != null)
-            universe.getViewer().getView().removeCanvas3D(offScreenCanvas);
-        offScreenCanvas = null;
+        if (w * h == 0 || w < 0 || h < 0) {
+            return;
+        }
+
+        if(offScreenCanvas == null)
+            createOffScreen();
+        
+        if(offScreenCanvas.getOffScreenBuffer() != null && offScreenCanvas.getOffScreenBuffer().getWidth() == w && 
+                offScreenCanvas.getOffScreenBuffer().getHeight() == h) {
+            return;
+        }
+        
+        universe.getViewer().getView().removeCanvas3D(offScreenCanvas);
+        
+        offScreenBufferImage = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        ImageComponent2D imC = new ImageComponent2D(ImageComponent2D.FORMAT_RGB, offScreenBufferImage, true, false);
+        imC.setCapability(ImageComponent2D.ALLOW_IMAGE_READ);
+        offScreenCanvas.setOffScreenBuffer(imC);
+        
+        universe.getViewer().getView().addCanvas3D(offScreenCanvas);
+    }
+    
+    public void writeImage(File file) {
+        writeImage(file, this.getWidth(), this.getHeight());
+    }
+    
+    public void writeImage(File file, int w, int h)
+    {
+        if (offScreenCanvas == null)
+            createOffScreen();
+        
+        setOffScreenSize(w, h);
+        offScreenRenderDone = false;
+        try {
+            offScreenCanvas.renderOffScreenBuffer();
+        } catch (NullPointerException c) {
+            LOGGER.error("Null pointer in offC.renderOffScreenBuffer()");
+            fireFrameRendered();
+            return;
+        }
+        if (!storingFrames)
+            offScreenCanvas.waitForOffScreenRendering();
+        while (!offScreenRenderDone)
+            try {
+                wait(10);
+            } catch (InterruptedException ex) {
+                java.util.logging.Logger.getLogger(Display3DPanel.class.getName()).log(Level.SEVERE, null, ex);
+            }
+
+        String ext = FilenameUtils.getExtension(file.getAbsolutePath()).toLowerCase();
+        if (ext == null)
+            return;
+        try {
+            BufferedImage img = new BufferedImage(offScreenBufferImage.getWidth(), offScreenBufferImage.getHeight(), BufferedImage.TYPE_INT_RGB);
+            img.createGraphics().drawImage(offScreenBufferImage, null, null);
+            switch (ext.toLowerCase()) {
+                case "jpg":
+                case "jpeg":
+                    ImageUtils.writeImageJPEG(offScreenBufferImage, file, 1.0f);
+                    break;
+                case "png":
+                    ImageUtils.writeImagePNG(offScreenBufferImage, file);
+                    break;
+                case "gif":
+                    ImageUtils.writeImageGIF(offScreenBufferImage, file);
+                    break;
+                case "tif":
+                case "tiff":
+                    ImageUtils.writeImageTIFF(offScreenBufferImage, file, "None");
+                    break;
+                case "bmp":
+                    ImageUtils.writeImageBMP(offScreenBufferImage, file);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Invalid file extension " + ext);
+            }
+        } catch (IOException e) {
+            LOGGER.error("I/O exception for " + file.getAbsolutePath());
+        }
+
+        fireFrameRendered();
     }
 
     public void writeScene(String sceneFile)
@@ -1552,65 +1591,7 @@ public final class Display3DPanel
             LOGGER.error("unsupported read operation");
         }
     }
-
-    public void writeImage(File file)
-    {
-        if (offScreenCanvas == null) {
-            fireFrameRendered();
-            return;
-        }
-        offScreenRenderDone = false;
-        try {
-            offScreenCanvas.renderOffScreenBuffer();
-        } catch (NullPointerException c) {
-            LOGGER.error("Null pointer in offC.renderOffScreenBuffer()");
-            fireFrameRendered();
-            return;
-        }
-        if (!storingFrames)
-            offScreenCanvas.waitForOffScreenRendering();
-        while (!offScreenRenderDone)
-            try {
-                wait(10);
-            } catch (InterruptedException ex) {
-                java.util.logging.Logger.getLogger(Display3DPanel.class.getName()).log(Level.SEVERE, null, ex);
-            }
-
-
-        String ext = FilenameUtils.getExtension(file.getAbsolutePath()).toLowerCase();
-        if (ext == null)
-            return;
-        try {
-            BufferedImage img = new BufferedImage(im.getWidth(), im.getHeight(), BufferedImage.TYPE_INT_RGB);
-            img.createGraphics().drawImage(im, null, null);
-            switch (ext.toLowerCase()) {
-                case "jpg":
-                case "jpeg":
-                    ImageUtils.writeImageJPEG(img, file, 1.0f);
-                    break;
-                case "png":
-                    ImageUtils.writeImagePNG(img, file);
-                    break;
-                case "gif":
-                    ImageUtils.writeImageGIF(img, file);
-                    break;
-                case "tif":
-                case "tiff":
-                    ImageUtils.writeImageTIFF(img, file, "None");
-                    break;
-                case "bmp":
-                    ImageUtils.writeImageBMP(img, file);
-                    break;
-                default:
-                    throw new IllegalArgumentException("Invalid file extension " + ext);
-            }
-        } catch (IOException e) {
-            LOGGER.error("I/O exception for " + file.getAbsolutePath());
-        }
-
-        fireFrameRendered();
-    }
-
+    
     public void setFogActive(boolean active)
     {
         if (active) {
@@ -1648,7 +1629,7 @@ public final class Display3DPanel
     @Override
     public int getAreaHeight()
     {
-        return effectiveHeight;
+        return this.getHeight();
     }
 
     @Override
@@ -1662,6 +1643,9 @@ public final class Display3DPanel
         }
 
         try {
+            drawLocal2D(vGraphics, ltw, w, h);
+            rootObject.draw2D(vGraphics, ltw, w, h);            
+            
             Font f = vGraphics.getFont();
             Color c = vGraphics.getColor();
             if (titles != null)
@@ -1683,7 +1667,7 @@ public final class Display3DPanel
                         xPos = w - strWidth - getWidth() / 50;
                     }
                     vGraphics.drawString(title.getTitle(), xPos,
-                                         (int) (effectiveHeight * title.getVerticalPosition()) + actualFont.getSize());
+                                         (int) (this.getHeight() * title.getVerticalPosition()) + actualFont.getSize());
                 }
 
 
@@ -1717,8 +1701,6 @@ public final class Display3DPanel
 
             vGraphics.setFont(f);
             vGraphics.setColor(c);
-            drawLocal2D(vGraphics, ltw, w, h);
-            rootObject.draw2D(vGraphics, ltw, w, h);
         } catch (Exception e) {
         }
     }
@@ -1817,6 +1799,9 @@ public final class Display3DPanel
 
     public void setStoringFrames(boolean storingFrames)
     {
+        if(storingFrames && offScreenCanvas == null)
+            createOffScreen();
+        
         this.storingFrames = storingFrames;
         if (!storingFrames) {
             this.storingJPEG = false;
@@ -2471,8 +2456,6 @@ public final class Display3DPanel
 
     private void formComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentResized
         controlsPanel.setWindowDimensions(this.getWidth(), this.getHeight());
-        effectiveHeight = getHeight();
-        effectiveWidth = getWidth();
         resizeAxesGlyph();
         fireResize();
     }//GEN-LAST:event_formComponentResized
