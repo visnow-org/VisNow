@@ -1164,7 +1164,7 @@ public class CellSetGeometry extends OpenBranchGroup
             return;
         this.params = params;
         dataMappingParams = params.getDataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+        colormapLegend.setParams(dataMappingParams.getLegendParams());
         renderingParams = params.getRenderingParams();
         transformParams = params.getTransformParams();
         appearance = renderingParams.getAppearance();

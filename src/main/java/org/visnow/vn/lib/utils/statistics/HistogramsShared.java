@@ -106,7 +106,7 @@ public class HistogramsShared
     public static final ParameterName<ColormapLegendParameters> LEGEND_PARAMS =   new ParameterName<>(LEGEND_PARAMS_STRING);
     public static final ParameterName<Float>FONT_SIZE  =                          new ParameterName<>(FONT_SIZE_STRING);
     public static final ParameterName<Boolean> UPDATING =                         new ParameterName<>(UPDATING_STRING);
-    public static final ParameterName<ComponentFeature> COMPONENT =         new ParameterName<>(COMPONENT_STRING);
+    public static final ParameterName<ComponentFeature> COMPONENT =               new ParameterName<>(COMPONENT_STRING);
 
 
     public static Parameter[] createDefaultParameters()

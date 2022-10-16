@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,15 +38,15 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.geometries.objects;
 
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.jlargearrays.ByteLargeArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.vn.datamaps.colormap1d.DefaultColorMap1D;
+import org.visnow.vn.geometries.objects.ColorLegends.*;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 
@@ -81,7 +81,7 @@ public class DataMappedGeometryObject extends GeometryObject
     protected FloatLargeArray uvData = null;
     protected ByteLargeArray colors = null;
     protected DefaultColorMap1D colorMap = null;
-    protected ColormapLegend colormapLegend = new ColormapLegend();
+    protected ColormapLegend legend;
 
     /**
      * Transient place holder for all geometries created by the module - detached
@@ -92,70 +92,57 @@ public class DataMappedGeometryObject extends GeometryObject
     /**
      * Creates a new instance of DataMappedGeometryObject
      */
-    public DataMappedGeometryObject()
-    {
-        dataMappingParams = new DataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
-        addGeometry2D(colormapLegend);
-    }
-
-    public DataMappedGeometryObject(DataMappingParams dataMappingParams)
-    {
-        this.dataMappingParams = dataMappingParams;
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
-        addGeometry2D(colormapLegend);
-    }
-
-    public DataMappedGeometryObject(String name)
-    {
-        super(name);
-        dataMappingParams = new DataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
-        addGeometry2D(colormapLegend);
-    }
-    
-    public DataMappedGeometryObject(String name, DataMappingParams dataMappingParams)
-    {
-        super(name);
-        this.dataMappingParams = dataMappingParams;
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
-        addGeometry2D(colormapLegend);
-    }
-
-    public DataMappedGeometryObject(String name, int timestamp)
-    {
-        super(name, timestamp);
-        dataMappingParams = new DataMappingParams();
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
-        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
-        addGeometry2D(colormapLegend);
-    }
-
     public DataMappedGeometryObject(String name, int timestamp, DataMappingParams dataMappingParams)
     {
         super(name, timestamp);
         this.dataMappingParams = dataMappingParams;
-        colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
-        addGeometry2D(colormapLegend);
+        legend = new ColormapLegend(dataMappingParams.getLegendParams());
+        addGeometry2D(legend);
+    }
+    
+    public DataMappedGeometryObject(String name, DataMappingParams dataMappingParams)
+    {
+        this(name, 0, dataMappingParams);
     }
 
+
+    public DataMappedGeometryObject(DataMappingParams dataMappingParams)
+    {
+        this("", dataMappingParams);
+    }
+    
+    public DataMappedGeometryObject(String name, int timestamp)
+    {
+        
+        this(name, timestamp, new DataMappingParams());
+    }
+    
+    public DataMappedGeometryObject(String name)
+    {
+        this(name, 0);
+    }
+
+    public DataMappedGeometryObject()
+    {
+        
+        this("");
+    }
+    
     public DataMappingParams getDataMappingParams()
     {
         return dataMappingParams;
     }
 
-    public ColormapLegend getColormapLegend()
+    public ColormapLegend getLegend()
     {
-        return colormapLegend;
+        return legend;
     }
 
     public boolean setField(Field inField)
     {
         return false;
     }
+
+
 }

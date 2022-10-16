@@ -423,7 +423,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
 
     private void bgrSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_bgrSliderStateChanged
                                                         
-        if (!bgrSlider.isAdjusting() && params != null) {
+        if (!bgrSlider.isAdjusting() && params != null && params.isActive()) {
             float min = bgrSlider.getMinimum();
             float max = bgrSlider.getMaximum();
             params.setBgrRange(new int[] {(int)(255 * (bgrSlider.getBottomValue() - min) / (max - min)),

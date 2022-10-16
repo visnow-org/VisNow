@@ -64,6 +64,7 @@ import org.visnow.vn.geometries.parameters.ColorComponentParams;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.parameters.TransparencyParams;
 import org.visnow.vn.system.main.VisNow;
+import static org.visnow.vn.geometries.utils.ModifyColors.*;
 
 /**
  *
@@ -71,7 +72,8 @@ import org.visnow.vn.system.main.VisNow;
  */
 public class ColorMapper
 {
-    private static double getVal(float[] data)
+    
+    public static double getVal(float[] data)
     {
         if (data.length == 1)
             return data[0];
@@ -104,69 +106,6 @@ public class ColorMapper
         return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
     }
 
-    public static byte[] modByteColorSaturationValue(float[] data, float low, float mlow, float mup, float d, boolean modSat, byte[] color)
-    {
-        byte[] colors = new byte[4];
-        colors[3] = (byte) 0xff;
-        double u;
-        int vl = data.length;
-        if (vl == 1)
-            u = data[0] - low;
-        else {
-            u = 0;
-            for (int j = 0; j < vl; j++)
-                u += data[j] * data[j];
-            u = mlow + d * sqrt(u);
-        }
-        u = max(mlow, min(mup, u));
-
-        int[] c = new int[]{0xff & color[0], 0xff & color[1], 0xff & color[2]};
-        if (modSat) {
-            int m = 0;
-            for (int i = 0; i < 3; i++)
-                if (m < c[i])
-                    m = c[i];
-            for (int i = 0; i < 3; i++)
-                colors[i] = (byte) (0xff & (int) (m - u * (m - c[i])));
-        } else if (u <= 1)
-            for (int i = 0; i < 3; i++)
-                colors[i] = (byte) (0xff & (int) (u * c[i]));
-        else {
-            double w = Math.min(1, Math.max(0, 2 - u));
-            for (int i = 0; i < 3; i++)
-                colors[i] = (byte) (0xff & (int) (255 - w * (255 - c[i])));
-        }
-        return colors;
-    }
-
-    public static int modIntColorSaturationValue(float[] data, float low, float mlow, float mup, float d, boolean modSat, int intColor)
-    {
-        byte[] bc0 = new byte[]{(byte) (0xff & (intColor >> 16)),
-                                (byte) (0xff & (intColor >> 8)),
-                                (byte) (0xff & intColor),
-                                (byte) 0xff};
-        byte[] bc = modByteColorSaturationValue(data, low, mlow, mup, d, modSat, bc0);
-        return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
-    }
-
-    public static byte[] blendColors(float[] data, ComponentColorMap cMap, byte[] col, float blendRatio)
-    {
-        byte[] colorMapLUT = cMap.getRGBByteColorTable();
-        int nColors = ColorMapManager.SAMPLING_TABLE - 1;
-        float low = cMap.getDataMin();
-        float d = nColors / (cMap.getDataMax() - low);
-        double v = getVal(data);
-        int cIndex = cMap.isWrap() ?
-                     3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors) :
-                     max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
-        byte[] colors = new byte[4];
-        for (int j = 0; j < 3; j++)
-            colors[j] = (byte) (0xff & (int) ((1 - blendRatio) * (0xff & col[j]) +
-                blendRatio * (0xff & colorMapLUT[cIndex + j])));
-        colors[3] = (byte) 0xff;
-        return colors;
-    }
-
     public static byte mapTransparency(float[] data, float d, float low, byte[] tMap)
     {
         double v = getVal(data);
@@ -183,7 +122,7 @@ public class ColorMapper
         return mlow + d * (sqrt(v) - low);
     }
 
-    public static void mapArrayPart(float[] colorMappedData, int colorMappedDataVlen, float[] colorModData, int colorModDataVlen, float[] transpData, int transpDataVlen,
+    private static void mapArrayPart(float[] colorMappedData, int colorMappedDataVlen, float[] colorModData, int colorModDataVlen, float[] transpData, int transpDataVlen,
                                     byte[] mask, DataMappingParams dataMappingParams, int start, int end, byte[] colors)
     {
         ComponentColorMap cMap = dataMappingParams.getColorMap0();
@@ -279,7 +218,6 @@ public class ColorMapper
 
     private static class Map implements Runnable
     {
-
         private int nThreads = 1;
         private int iThread = 0;
         private final int nData;
@@ -1362,7 +1300,7 @@ public class ColorMapper
             case DataMappingParams.RGB:
                 colors = mapRGB(data, dataMappingParams, col, colors);
                 break;
-            case DataMappingParams.CATEGORY_MAPPED:
+            case DataMappingParams.CATEGORY_COLORMAPPED:
 //                colors = mapCategories(data.getComponent(dataMappingParams.getMappingParams().))
         }
         if (data instanceof Field && ((Field) data).hasMask()) {
@@ -2091,22 +2029,6 @@ public class ColorMapper
         return mapTransparency(data, params, (int) data.getNElements(), colors);
     }
 
-    public static void categoryMapArrayPart(LargeArray mappedData,
-                                            byte[][] categoryColors, int[] valIndex,
-                                            int start, int end, byte[] colors)
-    {
-        for (int i = start; i < end; i++) {
-            int cIndex = valIndex[mappedData.getInt(i)];
-            if (cIndex < 0) {
-                for (int j = 0; j < 3; j++)
-                    colors[4 * i + j] = 0;
-                colors[4 * i + 3] = (byte) 0xff;
-            }
-            else
-                System.arraycopy(categoryColors[cIndex], 0, colors, 4 * i, 4);
-        }
-    }
-
     private static class MapByCategory implements Runnable
     {
 
@@ -2134,8 +2056,16 @@ public class ColorMapper
         public void run()
         {
             int nData = (int)mappedData.length();
-            categoryMapArrayPart(mappedData, categoryColors, valIndex,
-                         (iThread * nData) / nThreads, ((iThread + 1) * nData) / nThreads, colors);
+            for (int i = (iThread * nData) / nThreads; i < ((iThread + 1) * nData) / nThreads; i++) {
+                int cIndex = valIndex[mappedData.getInt(i)];
+                if (cIndex < 0) {
+                    for (int j = 0; j < 3; j++)
+                        colors[4 * i + j] = 0;
+                    colors[4 * i + 3] = (byte) 0xff;
+                }
+                else
+                    System.arraycopy(categoryColors[cIndex], 0, colors, 4 * i, 4);
+            }
         }
     }
 
@@ -2171,27 +2101,8 @@ public class ColorMapper
         return colors;
     }
 
-    public static void indexedCategoryMapArrayPart(LargeArray mappedData, long[] indices,
-                                                   byte[][] categoryColors, int[] valIndex,
-                                                   int start, int end, byte[] colors)
-    {
-        byte[] defColor = {0, 0, 0, (byte) 0xff};
-        for (int i = start; i < end; i++) {
-            int cIndex = valIndex[mappedData.getInt(indices[i])];
-            if (cIndex < 0) {
-                for (int j = 0; j < 3; j++)
-                    colors[4 * i + j] = 0;
-                colors[4 * i + 3] = (byte) 0xff;
-            }
-            else
-                System.arraycopy(cIndex < 0 ? defColor :
-                                 categoryColors[cIndex], 0, colors, 4 * i, 4);
-        }
-    }
-
     private static class IndexedMapByCategory implements Runnable
     {
-
         private final int nThreads;
         private final int iThread;
         private final LargeArray mappedData;
@@ -2199,6 +2110,7 @@ public class ColorMapper
         private final int[] valIndex;
         private final byte[][] categoryColors;
         private final byte[] colors;
+        private final byte[] defColor = {0, 0, 0, (byte) 0xff};
 
         public IndexedMapByCategory(int nThreads, int iThread,
                              LargeArray mappedData, long[] indices,
@@ -2214,13 +2126,21 @@ public class ColorMapper
             this.colors = colors;
         }
 
-
         @Override
         public void run()
         {
             int nData = indices.length;
-            indexedCategoryMapArrayPart(mappedData, indices, categoryColors, valIndex,
-                                        (iThread * nData) / nThreads, ((iThread + 1) * nData) / nThreads, colors);
+            
+            for (int i = (iThread * nData) / nThreads; i < ((iThread + 1) * nData) / nThreads; i++) {
+                int cIndex = valIndex[mappedData.getInt(indices[i])];
+                if (cIndex < 0) {
+                    for (int j = 0; j < 3; j++)
+                        colors[4 * i + j] = 0;
+                    colors[4 * i + 3] = (byte) 0xff;
+                }
+                else
+                    System.arraycopy(cIndex < 0 ? defColor : categoryColors[cIndex], 0, colors, 4 * i, 4);
+            }
         }
     }
 
@@ -2255,7 +2175,6 @@ public class ColorMapper
             }
         return colors;
     }
-
 
     private ColorMapper()
     {

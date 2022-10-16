@@ -47,6 +47,7 @@ import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
+import org.visnow.vn.geometries.parameters.ColormapLegendParameters.Position;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.Range;
 import static org.apache.commons.math3.util.FastMath.*;
@@ -60,12 +61,6 @@ import org.visnow.vn.geometries.parameters.ComponentColorMap;
  */
 public class ColormapLegend extends Geometry2D
 {
-
-    public static final int NONE = 0;
-    public static final int NORTH = 1;
-    public static final int SOUTH = 2;
-    public static final int EAST = 3;
-    public static final int WEST = 4;
     protected float low = 0;
     protected float up = 1;
     protected float clow = 0;
@@ -101,6 +96,13 @@ public class ColormapLegend extends Geometry2D
     {
         super();
         name = "legend";
+    }
+
+    public ColormapLegend(ColormapLegendParameters params)
+    {
+        super();
+        name = "legend";
+        this.params = params;
     }
 
     public void setParams(ColormapLegendParameters params)
@@ -263,7 +265,7 @@ public class ColormapLegend extends Geometry2D
         colormap = params.getColormap();
 
         gr = (Graphics2D) g;
-        if (colormap == null || params.getPosition() == NONE)
+        if (colormap == null || params.getPosition() == Position.NONE)
             return;
         clow = colormap.getComponentRange().getPhysicalLow();
         cup  = colormap.getComponentRange().getPhysicalUp();
@@ -326,7 +328,7 @@ public class ColormapLegend extends Geometry2D
             for (int i = 0; i < k; i++)
                 fString = fString += "#";
         }
-        if (params.getPosition() == NORTH || params.getPosition() == SOUTH) 
+        if (params.getPosition() == Position.NORTH || params.getPosition() == Position.SOUTH) 
             range = new Range(low, up, (int) (30 * l / (float) fm.stringWidth(fString)));
 
         intf = new DecimalFormat(fString);
@@ -433,9 +435,9 @@ public class ColormapLegend extends Geometry2D
 
     public void drawCategoryLegend(Graphics2D gr, int windowWidth, int windowHeight)
     {
-        if (nCats == 0 || params.getPosition() == NORTH || params.getPosition() == SOUTH)
+        if (nCats == 0 || params.getPosition() == Position.NORTH || params.getPosition() == Position.SOUTH)
             return;
-        int x = params.getPosition() == WEST ?
+        int x = params.getPosition() == Position.WEST ?
                 (int) (windowWidth * params.getY()) :
                 (int) (windowWidth - windowWidth * params.getY());
         int w = (int) (windowWidth *  params.getW());
@@ -457,7 +459,7 @@ public class ColormapLegend extends Geometry2D
         gr.drawString(title, x, y - (int)(1.05 * titleFontSize));
         gr.setFont(font);
         float u = (float)l / catCodes.length;
-        int xOff = params.getPosition() == WEST ?
+        int xOff = params.getPosition() == Position.WEST ?
                    x + w + 5 :
                    x - maxLabelLength - 5;
         for (int i = 0; i < n; i++) {

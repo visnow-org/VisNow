@@ -71,6 +71,7 @@ import org.visnow.vn.system.main.VisNow;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
 import static org.visnow.jlargearrays.LargeArrayUtils.*;
 import org.visnow.vn.geometries.parameters.PresentationParams;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.resetGeometry;
 
 /**
  *
@@ -126,7 +127,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 }
                 if (extent == RenderEvent.COLORS || extent == RenderEvent.TRANSPARENCY || extent == RenderEvent.TEXTURE) {
                     validateColorMode();
-                    if (resetGeometry[currentColorMode][cMode])
+                    if (resetGeometry(currentColorMode, cMode))
                         updateShapes();
                     else if (colorMode == DataMappingParams.UVTEXTURED)
                         updateTextureCoords();
@@ -142,7 +143,6 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 currentColorMode = cMode;
             }
         };
-
     }
 
     public RegularField2DGeometry(String name)
@@ -677,10 +677,6 @@ public class RegularField2DGeometry extends RegularFieldGeometry
         {
             int kstart = nNds * iThread / nThreads;
             int kend = nNds * (iThread + 1) / nThreads;
-            //map from kstart to kend (excluding kend)
-            if (iThread == 0) {
-                int a = 1;
-            }
             ColorMapper.map(regularField, dataMappingParams, kstart, kend, kstart, dataMappingParams.getDefaultColor(), colors.getData());
             ColorMapper.mapTransparency(regularField, dataMappingParams.getTransparencyParams(), kstart, kend, colors.getData());
             if (timeRange != null)
@@ -716,6 +712,29 @@ public class RegularField2DGeometry extends RegularFieldGeometry
 //        else
         {
             boolean detach = geometry.postdetach();
+            if (dataMappingParams.isCategoryMapped()) {
+                DataArray da = regularField.getComponent(dataMappingParams.getCatColorParams().getCategoryComponent().getComponentName());
+                byte[] col = ColorMapper.mapCategories(da);
+                if (triangleArr != null && (triangleArr.getVertexFormat() & GeometryArray.COLOR_4) != 0)
+                    triangleArr.setColorRefByte(col);
+                if (edgeArr != null)
+                    edgeArr.setColorRefByte(col);
+                if (nodeArr != null)
+                    nodeArr.setColorRefByte(col);
+
+                if (image2D != null) {
+                    image2D.setColors(col);
+                }
+                if (edges2D != null) {
+                    edges2D.setColors(col);
+                }
+                if (points2D != null) {
+                    points2D.setColors(col);
+                }
+                if (detach)
+                    geometry.postattach();
+                return;
+            }
             if (colors == null || colors.length() != 4 * regularField.getNNodes())
                 colors = new ByteLargeArray(4 * regularField.getNNodes(), true);
             timeRange = null;

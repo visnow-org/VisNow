@@ -79,6 +79,7 @@ public class TestField2DCore
     private FloatLargeArray fImData, fReData;
     private StringLargeArray dataStringGaussians;
     private LogicLargeArray dataLogicGaussians;
+    private ShortLargeArray map;
 
     private boolean gaussiansQ;
     private boolean gaussiansSwirls;
@@ -92,6 +93,7 @@ public class TestField2DCore
     private boolean logicGaussiansQ;
     private boolean timeFieldQ;
     private boolean vectorTimeFieldQ;
+    private boolean mapQ;
 
     private TestField2DCore(ProgressAgent progressAgent)
     {
@@ -180,6 +182,18 @@ public class TestField2DCore
                                                              .5 * Math.exp(-10 * ((u - x) * (u - x) + (v - y) * (v - y)))));
                         }
                     }
+                    if (mapQ) {
+                        int kmin = -1;
+                        double rmin = Double.MAX_VALUE;
+                        for (int k = 0; k < 20; k++) {
+                            double r = (u - randoms[k][0]) * (u - randoms[k][0]) + (v - randoms[k][1]) * (v - randoms[k][1]);
+                            if (r < rmin) {
+                                rmin = r;
+                                kmin = k;
+                            }
+                        }
+                        map.setInt(l, kmin + 1);
+                    }
                 }
             }
         }
@@ -235,6 +249,9 @@ public class TestField2DCore
                 case TIME_VECTOR_FIELD:
                     vectorTimeFieldQ = true;
                     break;
+                case MAP:
+                    mapQ = true;
+                    break;
                 default:
                     throw new IllegalStateException("Incorrect field component: " + componentName);
             }
@@ -263,8 +280,10 @@ public class TestField2DCore
         if (vectorTimeFieldQ)
             for (int i = 0; i < vectorDataTime.length; i++)
                 vectorDataTime[i] = new FloatLargeArray(2 * n, false);
+        if (mapQ)
+            map = new ShortLargeArray(n, false);
 
-        // 20/150
+        // 20/15
         progressAgent.increase((int) dims[1] / 10);
 
 
@@ -302,6 +321,15 @@ public class TestField2DCore
         if (longGaussiansQ) dataArrays.add(DataArray.create(dataLongGaussians, 1, LONG_GAUSSIANS));
         if (complexGaussiansQ) dataArrays.add(DataArray.create(dataComplexGaussians, 1, COMPLEX_GAUSSIANS));
         if (stringGaussiansQ) dataArrays.add(DataArray.create(dataStringGaussians, 1, STRING_GAUSSIANS));
+        if (mapQ) {
+            DataArray mapDA = DataArray.create(map, 1, MAP);
+            String[] user = new String[21];
+            user[0] = "map";
+            for (int i = 0; i < 20; i++) 
+                user[i + 1] = "" + (i + 1) + ":" + " area" + (i + 1);
+            mapDA.setUserData(user);
+            dataArrays.add(mapDA);
+        }
         if (logicGaussiansQ) {
             DataArray lda = DataArray.create(dataLogicGaussians, 1, LOGIC_GAUSSIANS);
             lda.setPreferredRanges(0, 1, 0, 1);

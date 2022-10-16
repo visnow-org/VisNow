@@ -47,21 +47,21 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import org.jogamp.java3d.ImageComponent2D;
 import org.jogamp.java3d.Texture;
 import org.jogamp.java3d.Texture2D;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.vecmath.Color3f;
 import org.apache.log4j.Logger;
+import org.jogamp.java3d.ImageComponent2D;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.datamaps.ColorMapManager;
 import org.visnow.vn.geometries.gui.DataMappingGUI;
-import org.visnow.vn.geometries.gui.DataMappingGUI.MappingType;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.utils.ImageUtils;
 import org.visnow.vn.lib.utils.StringUtils;
 import org.visnow.vn.lib.utils.SwingInstancer;
@@ -73,19 +73,63 @@ import org.visnow.vn.system.main.VisNow;
  */
 public class DataMappingParams
 {
+    
+    /**
+     * 
+     */
+    public static enum MappingType
+    {
+        INDEXED("Indexed"), RGB("RGB"), TEXTURED("Textured"), CATEGORY("category"), AUTO("(a)rgb vector"), INT_AUTO("(a)rgb vector");
+
+        private String text;
+
+        private MappingType(String text)
+        {
+            this.text = text;
+        }
+
+        @Override
+        public String toString()
+        {
+            return text;
+        }
+    }
+
+    
+    public static final String[] colorTypes = new String[]{
+        "UNCOLORED", "COLORMAPPED", "RGB", "HSV", "COLORMAPPED2D", "UVTEXTURED"
+    };
     private static final Logger LOGGER = Logger.getLogger(DataMappingParams.class);
     public static final int NULL = -1;
     public static final int UNCOLORED = 0;
-    public static final int CATEGORY_MAPPED = 1;
-    public static final int COLORMAPPED = 2;
-    public static final int RGB = 4;
-    public static final int COLORMAPPED2D = 8;
-    public static final int COLORED = 15;
-    public static final int UVTEXTURED = 16;
+    public static final int COLORMAPPED = 1;
+    public static final int RGB = 2;
+    public static final int COLORMAPPED2D = 4;
+    public static final int CATEGORY_COLORMAPPED = 8;
+    public static final int INDIRECT = 16;
+    public static final int COLORED = 31;
+    public static final int UVTEXTURED = 32;
     public static final int NO_MAP_MODIFICATION = 0;
     public static final int SAT_MAP_MODIFICATION = 1;
     public static final int VAL_MAP_MODIFICATION = 2;
     public static final int BLEND_MAP_MODIFICATION = 3;
+
+    public static final boolean resetGeometry(int former, int current)
+    {
+        if (former == UNCOLORED && current != UNCOLORED ||
+            former != UNCOLORED && current == UNCOLORED)
+            return true;
+        if (former == UVTEXTURED && current != UVTEXTURED ||
+            former != UVTEXTURED && current == UVTEXTURED)
+            return true;
+        if (former == CATEGORY_COLORMAPPED && current != CATEGORY_COLORMAPPED ||
+            former != CATEGORY_COLORMAPPED && current == CATEGORY_COLORMAPPED)
+            return true;
+        return false;
+    }
+
+    protected static MappingType[] fullList =  {MappingType.INDEXED, MappingType.RGB, MappingType.TEXTURED, MappingType.CATEGORY};
+    protected static MappingType[] shortList = {MappingType.INDEXED, MappingType.RGB, MappingType.TEXTURED};
 
     protected String name = "";
     protected String id = "";
@@ -96,19 +140,28 @@ public class DataMappingParams
     protected DataContainerSchema nodeDataSchema = null;
     protected DataContainerSchema cellDataSchema = null;
     protected DataContainerSchema dataContainerSchema = null;
+    protected boolean isCategoryComponent = false;
+    
     protected ComponentColorMap colorMap0 = new ComponentColorMap();
     protected ComponentColorMap colorMap1 = new ComponentColorMap();
+    
     protected ColorComponentParams redParams = new ColorComponentParams();
     protected ColorComponentParams greenParams = new ColorComponentParams();
     protected ColorComponentParams blueParams = new ColorComponentParams();
+    
     protected ColorComponentParams satParams = new ColorComponentParams();
     protected ColorComponentParams valParams = new ColorComponentParams();
+    
     protected ColorComponentParams uParams = new ColorComponentParams();
     protected ColorComponentParams vParams = new ColorComponentParams();
+    
+    protected CategoryMappingParams categoryMappingParams =  new CategoryMappingParams();
+    
+    protected ComponentColorMap indirectColorMap = new ComponentColorMap();
     protected TransparencyParams transparencyParams = new TransparencyParams();
 
-    protected ComponentColorMap[] colorMaps = {colorMap0, colorMap1};
-    protected String[] colorMapNames = {"colorMap0", "colorMap1"};
+    protected ComponentColorMap[] colorMaps = {colorMap0, colorMap1, indirectColorMap};
+    protected String[] colorMapNames = {"colorMap0", "colorMap1", "indirectColorMap"};
     protected ColorComponentParams[] mapParams = {redParams, greenParams, blueParams,
                                                   satParams, valParams, uParams, vParams};
     protected String[] mapParamNames = {"redParams", "greenParams", "blueParams",
@@ -131,7 +184,7 @@ public class DataMappingParams
     protected boolean useColormap2D = false;
     protected String textureFileName = null;
     protected BufferedImage textureImage;
-    boolean textureImageFlipX = false, textureImageFlipY = false;
+    protected boolean textureImageFlipX = false, textureImageFlipY = false;
     protected Texture2D texture = null;
     protected int colorMap2DIndex = 0;
     protected int modeChanged = 0;
@@ -146,10 +199,7 @@ public class DataMappingParams
         {
             if (!active)
                 return;
-            colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
-                colorMapModification == NO_MAP_MODIFICATION &&
-                colorMap0.getDataComponentIndex() >= 0);
-
+            updateColormapDisplay();
             adjusting = e.isAdjusting();
             if (e.getSource() == uParams ||
                 e.getSource() == vParams) {
@@ -183,6 +233,7 @@ public class DataMappingParams
         }
         for (ColorComponentParams cParams : mapParams)
             cParams.setListener(colorCompChangeListener);
+        categoryMappingParams.setListener(colorCompChangeListener);
         if (VisNow.get() == null)
             colorMap0.setMapIndex(0);
         else
@@ -261,9 +312,7 @@ public class DataMappingParams
         if (cellData != null)
             cellDataSchema = cellData.getSchema();
         updateContainer();
-        colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
-                                            colorMapModification == NO_MAP_MODIFICATION &&
-                                            colorMap0.getDataComponentIndex() > -1);
+        updateColormapDisplay();
         if (gui != null)
             SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
@@ -280,9 +329,7 @@ public class DataMappingParams
             dataContainerSchema = this.nodeDataSchema = nodeData.getSchema();
         this.cellDataSchema = cellDataSchema;
         updateContainer();
-        colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
-                                            colorMapModification == NO_MAP_MODIFICATION &&
-                                            colorMap0.getDataComponentIndex() > -1);
+        updateColormapDisplay();
         if (gui != null)
             SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
@@ -297,9 +344,7 @@ public class DataMappingParams
         dataContainerSchema = this.nodeDataSchema = nodeDataSchema;
         this.cellDataSchema = cellDataSchema;
         updateContainer();
-        colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
-                                            colorMapModification == NO_MAP_MODIFICATION &&
-                                            colorMap0.getDataComponentIndex() >= 0);
+        updateColormapDisplay();
         if (gui != null)
             SwingInstancer.swingRunLater(() -> {
                 gui.setNodeCellData(nodeDataSchema != null && !nodeDataSchema.isEmpty(),
@@ -321,6 +366,11 @@ public class DataMappingParams
             else if (dataContainerSchema != null)
                 cParams.setDataContainerSchema(dataContainerSchema);
             cParams.setActive(true);
+        }
+        categoryMappingParams.setDataContainerSchema(dataContainerSchema);
+        if (isCategoryComponent != dataContainerSchema.hasCategoryComponent()) {
+            isCategoryComponent= dataContainerSchema.hasCategoryComponent();
+            gui.updateAllowedDataMappingList(isCategoryComponent ? fullList : shortList);
         }
         transparencyParams.setActive(false);
         boolean volRenderPossible = dataContainer instanceof RegularField &&
@@ -360,7 +410,6 @@ public class DataMappingParams
                 }
             setActive(true);
         }
-
     }
 
     public String[] valuesToStringArray()
@@ -510,13 +559,6 @@ public class DataMappingParams
         fireStateChanged(RenderEvent.GEOMETRY);
     }
 
-
-    public ColorComponentParams getBlueParams()
-    {
-        return blueParams;
-    }
-
-
     public ComponentColorMap getColorMap0()
     {
         return colorMap0;
@@ -532,36 +574,40 @@ public class DataMappingParams
         return colorMap1;
     }
 
+    public ColorComponentParams getRedParams()
+    {
+        return redParams;
+    }
 
     public ColorComponentParams getGreenParams()
     {
         return greenParams;
     }
 
-
-    public ColorComponentParams getRedParams()
+    public ColorComponentParams getBlueParams()
     {
-        return redParams;
+        return blueParams;
     }
-
 
     public ColorComponentParams getValParams()
     {
         return valParams;
     }
 
+    public CategoryMappingParams getCatColorParams()
+    {
+        return categoryMappingParams;
+    }
 
     public ColorComponentParams getSatParams()
     {
         return satParams;
     }
 
-
     public ColorComponentParams getUParams()
     {
         return uParams;
     }
-
 
     public ColorComponentParams getVParams()
     {
@@ -584,39 +630,49 @@ public class DataMappingParams
         return colorMapModification;
     }
 
-
     public void setColorMapModification(int colorMapModification)
     {
         this.colorMapModification = colorMapModification;
-        colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
-            colorMapModification == NO_MAP_MODIFICATION &&
-            colorMap0.getDataComponentIndex() >= 0);
+        updateColormapDisplay();
         if (colorMode == COLORMAPPED)
             fireStateChanged(RenderEvent.COLORS);
     }
-
 
     public int getColorMode()
     {
         return colorMode;
     }
 
+    public boolean isCategoryMapped()
+    {
+        return (colorMode & CATEGORY_COLORMAPPED) != 0;
+    }
+
+    private int lastTrComp = -1;
 
     public void setColorMode(int colorMode)
     {
+        // category colormapping implicitly sets object transparency on, other types of colormapping
+        // switch transparency to user mode
+        if ((colorMode & CATEGORY_COLORMAPPED) != (this.colorMode & CATEGORY_COLORMAPPED)) {
+            ComponentFeature trComp = transparencyParams.getComponentRange();
+            if ((colorMode & CATEGORY_COLORMAPPED) != 0) {
+                lastTrComp = trComp.getComponentIndex();
+                trComp.setComponentSchema(colorMap0.getDataComponentIndex());
+            }
+            else
+                trComp.setComponentSchema(lastTrComp);
+            transparencyParams.fireStateChanged();
+        }
         this.colorMode = colorMode;
-        colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
-            colorMapModification == NO_MAP_MODIFICATION &&
-            colorMap0.getDataComponentIndex() >= 0);
+        updateColormapDisplay();
         fireStateChanged(RenderEvent.COLORS);
     }
-
 
     public float getBlendRatio()
     {
         return blendRatio;
     }
-
 
     public void setBlendRatio(float blendRatio)
     {
@@ -659,7 +715,7 @@ public class DataMappingParams
         try {
             textureImage = ImageUtils.readImage(textureFileName);
         } catch (IOException ex) {
-            throw new IllegalArgumentException(ex);
+            return;
         }
         if (image == null) {
             texture = null;
@@ -673,7 +729,6 @@ public class DataMappingParams
     {
         return texture;
     }
-
 
     public void setTexture(Texture2D texture)
     {
@@ -715,11 +770,10 @@ public class DataMappingParams
         this.parentObjectSize = parentObjectSize;
     }
 
-    public ColormapLegendParameters getColormapLegendParameters()
+    public ColormapLegendParameters getLegendParams()
     {
         return colormapLegendParameters;
     }
-
 
     public void setActive(boolean active)
     {
@@ -777,7 +831,7 @@ public class DataMappingParams
 
     public void fireStateChanged(int change)
     {
-        if (!active)
+          if (!active)
             return;
         boolean adj = adjusting ||
         colorMap0.isAdjusting() || colorMap1.isAdjusting() ||
@@ -793,6 +847,7 @@ public class DataMappingParams
             parentPresentationParams.spreadMappingParams();
         }
     }
+
 
     /**
      * @param useColormap2D the useColormap2D to set
@@ -826,7 +881,6 @@ public class DataMappingParams
     {
         return colorMap2DIndex;
     }
-
 
     public void setColorMap2DIndex(int colorMap2DIndex)
     {
@@ -888,5 +942,11 @@ public class DataMappingParams
     {
         this.id = id;
     }
-
+    
+    private void updateColormapDisplay()
+    {
+        colormapLegendParameters.setEnabled((colorMode == COLORMAPPED &&  colorMap0.getDataComponentName() != null ||
+                 colorMode == CATEGORY_COLORMAPPED && categoryMappingParams.getDataComponentName() != null) &&
+                 colorMapModification == NO_MAP_MODIFICATION);
+    }
 }

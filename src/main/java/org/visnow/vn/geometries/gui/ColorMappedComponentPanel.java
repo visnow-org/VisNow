@@ -85,7 +85,7 @@ public class ColorMappedComponentPanel extends javax.swing.JPanel
         this.params = params;
         map0Panel.setMap(params.getColorMap0());
         blendingAlphaMapPanel.setMap(params.getColorMap1());
-        colormapLegendGUI.setParams(params.getColormapLegendParameters());
+        colormapLegendGUI.setParams(params.getLegendParams());
     }
 
     public void setData(DataContainerSchema schema)

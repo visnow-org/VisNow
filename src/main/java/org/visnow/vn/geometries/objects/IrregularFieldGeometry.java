@@ -74,7 +74,7 @@ public class IrregularFieldGeometry extends FieldGeometry
     protected ArrayList<CellSetGeometry> cellSetGeometries = new ArrayList<CellSetGeometry>();
     protected IrregularField field = null;
     static Logger logger = Logger.getLogger(IrregularFieldGeometry.class);
-    protected ColormapLegend fldColormapLegend = colormapLegend;
+    protected ColormapLegend fldColormapLegend = legend;
 
     public IrregularFieldGeometry(String name, PresentationParams presentationParams)
     {
@@ -137,7 +137,7 @@ public class IrregularFieldGeometry extends FieldGeometry
                 cellSetGeometry.getDataMappingParams().clearRenderEventListeners();
             updateCellSetGeometries();
             transformParams = presentationParams.getTransformParams();
-            colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
+            legend.setParams(dataMappingParams.getLegendParams());
             presentationParams.getTransformParams().addChangeListener(new ChangeListener()
             {
                 @Override
@@ -148,9 +148,9 @@ public class IrregularFieldGeometry extends FieldGeometry
             });
             transformedGeometries.setTransform(new Transform3D(transformParams.getTransform()));
             if (field.getNCellSets() == 1)
-                colormapLegend = cellSetGeometries.get(0).getColormapLegend();
+                legend = cellSetGeometries.get(0).getColormapLegend();
             else
-                colormapLegend = fldColormapLegend;
+                legend = fldColormapLegend;
         }
         setIgnoreUpdate(false);
     }

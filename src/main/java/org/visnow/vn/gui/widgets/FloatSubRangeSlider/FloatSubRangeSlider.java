@@ -348,6 +348,8 @@ public class FloatSubRangeSlider extends JComponent implements ChangeListener, S
     
     public void setLowUp(float min, float max)
     {
+        if (min == getBottomValue() && max == getTopValue())
+            return;
         setBottomValue(min, false);
         setTopValue(max, false);
     }

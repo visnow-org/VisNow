@@ -45,6 +45,7 @@ import java.awt.GridBagLayout;
 import javax.swing.JComponent;
 import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 import org.visnow.vn.geometries.parameters.ColormapLegendParameters;
+import org.visnow.vn.geometries.parameters.ColormapLegendParameters.Position;
 
 /**
  *
@@ -54,7 +55,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
 {
 
     protected ColormapLegendParameters params = null;
-    protected int direction = ColormapLegend.WEST;
+    protected Position direction = Position.WEST;
     protected GridBagLayout stdLayout;
 
     /**
@@ -214,7 +215,7 @@ public class ColormapLegendGUI extends javax.swing.JPanel
     {        
         if (enabled) updateParams();
         else {
-            params.setPosition(ColormapLegend.NONE);
+            params.setPosition(Position.NONE);
             params.fireStateChanged();
         }  
     }
@@ -229,16 +230,16 @@ public class ColormapLegendGUI extends javax.swing.JPanel
         params.setW(widthSlider.getTopValue() - widthSlider.getBottomValue());
         switch (legendPositionButton.getState()) {
             case 0:
-                params.setPosition(ColormapLegend.WEST);
+                params.setPosition(Position.WEST);
                 break;
             case 1:
-                params.setPosition(ColormapLegend.SOUTH);
+                params.setPosition(Position.SOUTH);
                 break;
             case 2:
-                params.setPosition(ColormapLegend.EAST);
+                params.setPosition(Position.EAST);
                 break;
             case 3:
-                params.setPosition(ColormapLegend.NORTH);
+                params.setPosition(Position.NORTH);
                 break;
         }
         params.setColor(colorEditor.getColor());

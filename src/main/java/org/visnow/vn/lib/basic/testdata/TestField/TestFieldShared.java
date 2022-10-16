@@ -94,6 +94,7 @@ public class TestFieldShared
     public final static String COMPLEX_GAUSSIANS = "Complex gaussians";
     public final static String STRING_GAUSSIANS = "String gaussians";
     public final static String LOGIC_GAUSSIANS = "Logic gaussians";
+    public final static String MAP = "Map";
 
     //outfield component names 1D
     final static String VECTOR_TRIG = "Vector trig";
@@ -129,6 +130,7 @@ public class TestFieldShared
     public static final String[] FIELD_NAMES_2D = {
         GAUSSIANS,
         GAUSSIANS_SWIRLS,
+        MAP,
         GAUSSIANS_GRADIENT,
         BYTE_GAUSSIANS,
         SHORT_GAUSSIANS,
@@ -138,7 +140,7 @@ public class TestFieldShared
         STRING_GAUSSIANS,
         LOGIC_GAUSSIANS,
         TIME_VECTOR_FIELD,
-        TIME_FIELD
+        TIME_FIELD,
     };
 
     public static final String[] FIELD_NAMES_1D = {

@@ -128,7 +128,7 @@ public class GUI extends javax.swing.JPanel
     {
         this.dataMappingParams = dataMappingParams;
         colormapPanel.setMap(dataMappingParams.getColorMap0());
-        colormapLegendGUI.setParams(dataMappingParams.getColormapLegendParameters());
+        colormapLegendGUI.setParams(dataMappingParams.getLegendParams());
         transparencyEditor.setParams(dataMappingParams.getTransparencyParams());
     }
 

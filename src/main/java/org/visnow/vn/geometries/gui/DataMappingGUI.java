@@ -51,10 +51,14 @@ import org.visnow.jscic.CellSet;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
-import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
+import org.visnow.vn.geometries.parameters.DataMappingParams.MappingType;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.MappingType.CATEGORY;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.MappingType.INDEXED;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.MappingType.TEXTURED;
+import static org.visnow.vn.geometries.parameters.DataMappingParams.MappingType.RGB;
 import org.visnow.vn.system.main.VisNow;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.gui.widgets.SectionHeader;
@@ -65,24 +69,6 @@ import org.visnow.vn.gui.widgets.SectionHeader;
  */
 public class DataMappingGUI extends javax.swing.JPanel
 {
-
-    public static enum MappingType
-    {
-        INDEXED("Indexed"), RGB("RGB"), TEXTURED("Textured"), CATEGORY("category");
-
-        private String text;
-
-        private MappingType(String text)
-        {
-            this.text = text;
-        }
-
-        @Override
-        public String toString()
-        {
-            return text;
-        }
-    }
 
     
     protected Field inField = null;
@@ -102,8 +88,6 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected BufferedImage image = null;
     
     protected boolean isCatagoryData = false;
-    protected MappingType[] fullList =  {MappingType.INDEXED, MappingType.RGB, MappingType.TEXTURED, MappingType.CATEGORY};
-    protected MappingType[] shortList = {MappingType.INDEXED, MappingType.RGB, MappingType.TEXTURED};
 
     protected boolean showNodeCellPanel = true;
     private static final String TEXTURE_FILE_PROPERTY = "visnow.paths.data.last.org.visnow.vn.geometries.gui.DataMappingGUI";
@@ -163,7 +147,7 @@ public class DataMappingGUI extends javax.swing.JPanel
 
 
     //<editor-fold defaultstate="collapsed" desc="PANELS: visible/hidden, collapse/expand, option switching, cross relation">
-    public void panelsUpdate()
+    public final void panelsUpdate()
     {
         panelsUpdateSelectedOption();
         panelsUpdateEnabledState();
@@ -202,7 +186,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         indexedPanel.setVisible(mapping_type == MappingType.INDEXED);
         rgbPanel.setVisible(mapping_type == MappingType.RGB);
         texturePanel.setVisible(mapping_type == MappingType.TEXTURED);
-        categoryMappingPanel.setVisible(mapping_type == MappingType.CATEGORY);
+        catMappingPanel.setVisible(mapping_type == MappingType.CATEGORY);
     }
 
     private void panelsUpdateMappingTypeSelection()
@@ -211,7 +195,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         indexedPanel.setVisible(mapping_type == MappingType.INDEXED);
         rgbPanel.setVisible(mapping_type == MappingType.RGB);
         texturePanel.setVisible(mapping_type == MappingType.TEXTURED);
-        categoryMappingPanel.setVisible(mapping_type == MappingType.CATEGORY);
+        catMappingPanel.setVisible(mapping_type == MappingType.CATEGORY);
     }
 
     private void panelsUpdateBlendingSelection()
@@ -358,6 +342,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     {
         this.params = params;
         params.setGUI(this);
+        categoryMappingPanel.setParams(params.getCatColorParams());
         redComponentPanel.setParams(params.getRedParams());
         greenComponentPanel.setParams(params.getGreenParams());
         blueComponentPanel.setParams(params.getBlueParams());
@@ -366,7 +351,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         transparencyEditor.setParams(params.getTransparencyParams());
         indexedPanel.setMap(params.getColorMap0());
         blendingAlphaMapPanel.setMap(params.getColorMap1());
-        colormapLegendGUI.setParams(params.getColormapLegendParameters());
+        colormapLegendGUI.setParams(params.getLegendParams());
         updateDataValuesFromParams();
     }
 
@@ -387,16 +372,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         inCellSet = null;
         this.inField = inField;
         setParams(params);
-        if (!inField.getSchema().getComponentSchemas().isEmpty()) {
-            params.setCellDataMapped(false);
-            boolean isCatComponent = false;
-            for (DataArray component : inField.getComponents())
-                if (component.isCategoryArray())
-                    isCatComponent = true;
-            mappingTypeComboBox.setListData(isCatComponent? fullList : shortList);
-        }
-        else
-             params.setCellDataMapped(hasCellData);
+        params.setCellDataMapped(hasCellData);
         if (lastFieldDataSchema != null && inField.getSchema().isCompatibleWith(lastFieldDataSchema, true))
             return;
         lastFieldDataSchema = inField.getSchema();
@@ -449,6 +425,11 @@ public class DataMappingGUI extends javax.swing.JPanel
             }
         }
     }
+    
+    public void updateAllowedDataMappingList(MappingType[] currentList)
+    {
+        mappingTypeComboBox.setListData(currentList);
+    }
 
     public TransparencyEditor getTransparencyEditor()
     {
@@ -498,8 +479,8 @@ public class DataMappingGUI extends javax.swing.JPanel
         textureImageFlipYCB = new javax.swing.JCheckBox();
         textureImagePanel = new javax.swing.JPanel();
         imagePanel = new org.visnow.vn.gui.widgets.ImagePanel();
-        categoryMappingPanel = new javax.swing.JPanel();
-        categorySelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
+        catMappingPanel = new javax.swing.JPanel();
+        categoryMappingPanel = new org.visnow.vn.geometries.gui.CategoryMappingPanel();
         transparencySectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         transparencyPanel = new javax.swing.JPanel();
         blendingSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
@@ -579,6 +560,7 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 4);
@@ -608,6 +590,7 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 4, 4);
@@ -617,6 +600,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         indexedPanel.setName("indexedPanel"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 28, 4);
@@ -660,6 +644,7 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 28, 4);
@@ -789,22 +774,23 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 28, 4);
         dataMappingPanel.add(texturePanel, gridBagConstraints);
 
-        categoryMappingPanel.setName("categoryMappingPanel"); // NOI18N
-        categoryMappingPanel.setLayout(new java.awt.BorderLayout());
+        catMappingPanel.setName("catMappingPanel"); // NOI18N
+        catMappingPanel.setLayout(new java.awt.BorderLayout());
 
-        categorySelector.setName("categorySelector"); // NOI18N
-        categoryMappingPanel.add(categorySelector, java.awt.BorderLayout.CENTER);
+        categoryMappingPanel.setName("categoryMappingPanel"); // NOI18N
+        catMappingPanel.add(categoryMappingPanel, java.awt.BorderLayout.CENTER);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        dataMappingPanel.add(categoryMappingPanel, gridBagConstraints);
+        dataMappingPanel.add(catMappingPanel, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -1087,8 +1073,8 @@ public class DataMappingGUI extends javax.swing.JPanel
                         params.setColorMode(DataMappingParams.UVTEXTURED);
                     break;
                 case CATEGORY:
-                    if (params.getColorMode() != DataMappingParams.CATEGORY_MAPPED)
-                        params.setColorMode(DataMappingParams.CATEGORY_MAPPED);
+                    if (params.getColorMode() != DataMappingParams.CATEGORY_COLORMAPPED)
+                        params.setColorMode(DataMappingParams.CATEGORY_COLORMAPPED);
                     break;
                 default:
                     throw new IllegalStateException("Mapping type: " + mappingTypeComboBox.getSelectedItem() + " not supported");
@@ -1237,8 +1223,8 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected javax.swing.JPanel blendingTypePanel;
     protected org.visnow.vn.geometries.gui.ColorComponentPanel blueComponentPanel;
     protected javax.swing.ButtonGroup buttonGroup1;
-    protected javax.swing.JPanel categoryMappingPanel;
-    protected org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI categorySelector;
+    protected javax.swing.JPanel catMappingPanel;
+    protected org.visnow.vn.geometries.gui.CategoryMappingPanel categoryMappingPanel;
     protected javax.swing.JRadioButton cellDataButton;
     protected org.visnow.vn.geometries.gui.ColormapLegendGUI colormapLegendGUI;
     protected javax.swing.ButtonGroup colormapTextureGroup;

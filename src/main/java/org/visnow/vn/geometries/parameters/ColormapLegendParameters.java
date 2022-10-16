@@ -45,7 +45,6 @@ import java.awt.Color;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
 
 /**
  *
@@ -54,9 +53,11 @@ import org.visnow.vn.geometries.objects.ColorLegends.ColormapLegend;
  */
 public class ColormapLegendParameters
 {
+    public enum Position {NONE, WEST, SOUTH, EAST, NORTH};
+    
     protected ComponentColorMap colorMap = null;
     protected int[] colorMapLookup;
-    protected int Position = ColormapLegend.NONE;
+    protected Position position = Position.NONE;
     protected float w = .3f, l = .08f, x = .16f, y = .16f;
     protected Color color = Color.GRAY;
     protected int fontSize = 16;
@@ -88,14 +89,14 @@ public class ColormapLegendParameters
         this.color = Color;
     }
 
-    public int getPosition()
+    public Position getPosition()
     {
-        return Position;
+        return position;
     }
 
-    public void setPosition(int Position)
+    public void setPosition(Position position)
     {
-        this.Position = Position;
+        this.position = position;
     }
 
     public float getColormapLow()

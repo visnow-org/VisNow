@@ -163,7 +163,7 @@ public class FlowVisualization extends OutFieldVisualizationModule
             gui.setDataMappingParams(dataMappingParams);
             setPanel(gui);
         });
-        ColormapLegendParameters legendParams = dataMappingParams.getColormapLegendParameters();
+        ColormapLegendParameters legendParams = dataMappingParams.getLegendParams();
         colormapLegend.setParams(legendParams);
         outObj.addGeometry2D(colormapLegend);
         outObj.setName("Streamlines");

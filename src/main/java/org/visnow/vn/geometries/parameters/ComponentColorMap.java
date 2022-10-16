@@ -44,7 +44,6 @@ package org.visnow.vn.geometries.parameters;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.jogamp.vecmath.Color3f;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jscic.DataContainerSchema;
@@ -131,22 +130,13 @@ public class ComponentColorMap implements ColorMap
         //e.g. it is called by classes inheriting from ComponentFeature in fireStateChanged() method,
         //A general question is how to make thread-aware listeners?
 
-        componentRange.addChangeListener(new ChangeListener(){
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                ComponentSubrange componentRange = (ComponentSubrange)e.getSource();
-                if (ui != null)
-                {
-                     SwingInstancer.swingRunLater(() -> {
-                         ui.setComponentRange(componentRange);
-                     });
-                }
-                updateColorTables();
-                fireStateChanged(componentRange.isAdjusting() ? 
-                                 Active.CONTINUOUS : 
-                                 Active.ONETIME, RenderEvent.COLORS);
+        componentRange.addChangeListener((ChangeEvent e) -> {
+            ComponentSubrange componentRange1 = (ComponentSubrange)e.getSource();
+            if (ui != null) {
+                SwingInstancer.swingRunLater(() ->  ui.setComponentRange(componentRange1) );
             }
+            updateColorTables();
+            fireStateChanged(componentRange1.isAdjusting() ? Active.CONTINUOUS : Active.ONETIME, RenderEvent.COLORS);
         });
         updateColorTables();
     }
@@ -240,11 +230,9 @@ public class ComponentColorMap implements ColorMap
         float low = step * (int)(Math.ceil(cLow/step));
         int m = (int)(Math.floor((cUp - cLow) / step));
         float toInd = n / (cUp - cLow);
-//        System.out.printf("%3d %6.2f %6.2f %3d %6.2f %6.2f %3d  %6.2f%n", nSteps, cLow, cUp, n, low, d, m, toInd);
         for (int i = -1; i <= m; i++) {
             int k = Math.max(0, (int) ((i * step + low - cLow) * toInd));
             int l = Math.min((int) (((i + 1) * step + low - cLow) * toInd), n);
-//            System.out.printf("%3d %3d %3d %n", i,k,l);
             for (int j = k; j < l; j++)
                 argbColorTable[j] = originalARGBTable[k];
         }
@@ -619,13 +607,13 @@ public class ComponentColorMap implements ColorMap
             if (saved[i].trim().startsWith("mapIndex")) {
                 try {
                    mapIndex  = Integer.parseInt(saved[i].trim().split(" *:* +")[1]);
-                } catch (Exception e) {}
+                } catch (NumberFormatException e) {}
                 continue;
             }
             if (saved[i].trim().startsWith("brightness")) {
                 try {
                     brightness  = Float.parseFloat(saved[i].trim().split(" *:* +")[1]);
-                } catch (Exception e) {}
+                } catch (NumberFormatException e) {}
                 continue;
             }
             if (saved[i].trim().startsWith("continuous")) {
@@ -635,7 +623,7 @@ public class ComponentColorMap implements ColorMap
             if (saved[i].trim().startsWith("step")) {
                 try {
                     step  = Float.parseFloat(saved[i].trim().split(" *:* +")[1]);
-                } catch (Exception e) {}
+                } catch (NumberFormatException e) {}
                 continue;
             }
             if (saved[i].trim().startsWith("reverse")) {
@@ -648,7 +636,7 @@ public class ComponentColorMap implements ColorMap
                     for (int k = 0; k < 3; k++) 
                         try {
                             colors[j][k] = Float.parseFloat(v[k + 1]);
-                        } catch (Exception e) {} 
+                        } catch (NumberFormatException e) {} 
                     continue itemLoop;  
                 }
             if (saved[i].trim().startsWith("wrap")) {

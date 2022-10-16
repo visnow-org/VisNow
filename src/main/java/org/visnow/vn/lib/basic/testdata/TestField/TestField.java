@@ -45,7 +45,6 @@ import org.visnow.vn.engine.core.ProgressAgent;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import org.apache.log4j.Logger;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -72,12 +71,23 @@ import org.visnow.jscic.utils.FieldUtils;
  */
 public class TestField extends OutFieldVisualizationModule
 {
-    private static final Logger LOGGER = Logger.getLogger(TestField.class);
-    //module elements
     public static OutputEgg[] outputEggs = null;
+    public static final double[][] randoms = new double[256][5];
+    
+    static
+    {
+        Random random = new Random(1234);
+
+        for (int i = 0; i < randoms.length; i++) {
+            randoms[i][0] = 2 * random.nextDouble() - 1;
+            randoms[i][1] = 2 * random.nextDouble() - 1;
+            randoms[i][2] = 20 * (random.nextDouble() + .1) / (i + 50);
+            randoms[i][3] = 20 * (random.nextDouble() + .1) / (i + 50);
+            randoms[i][4] = 100 * (random.nextDouble() - .5) / (i + 50);
+        }
+    }
+    
     protected GUI computeUI = null;
-    protected long randomSeed = 0;
-    protected double[][] randoms = new double[256][5];
 
     public TestField()
     {
@@ -102,16 +112,6 @@ public class TestField extends OutFieldVisualizationModule
             }
         });
 
-        Random random = new Random(randomSeed);
-
-        for (int i = 0; i < randoms.length; i++) {
-            randoms[i][0] = 2 * random.nextDouble() - 1;
-            randoms[i][1] = 2 * random.nextDouble() - 1;
-            randoms[i][2] = 20 * (random.nextDouble() + .1) / (i + 50);
-            randoms[i][3] = 20 * (random.nextDouble() + .1) / (i + 50);
-            randoms[i][4] = 100 * (random.nextDouble() - .5) / (i + 50);
-
-        }
     }
 
     @Override
@@ -121,7 +121,7 @@ public class TestField extends OutFieldVisualizationModule
             new Parameter<>(NUMBER_OF_DIMENSIONS, 2),
             new Parameter<>(STRUCT_TYPE, StructureType.REGULAR),
             new Parameter<>(DIMENSION_LENGTH, 50),
-            new Parameter<>(SELECTED_COMPONENTS, new int[]{0, 1}),
+            new Parameter<>(SELECTED_COMPONENTS, new int[]{0, 1, 2}),
             new Parameter<>(GEOMETRY, GeometryType.UNIFORM_RECT_GEOM),
             new Parameter<>(CREATE_COORDS, false),
             new Parameter<>(META_RANDOM_SEED, System.currentTimeMillis())
@@ -248,8 +248,6 @@ public class TestField extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
-        LOGGER.debug("isFromVNA = " + isFromVNA());
-
         Parameters p;
         synchronized (parameters) {
             validateParamsAndSetSmart(!isFromVNA());
