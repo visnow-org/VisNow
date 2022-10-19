@@ -443,8 +443,12 @@ public class TransparencyParams implements Cloneable
     {
         if (active) {
             RenderEvent e = new RenderEvent(this, RenderEvent.TRANSPARENCY);
-            for (RenderEventListener renderEventListenerList1 : renderEventListenerList)
-                renderEventListenerList1.renderExtentChanged(e);
+            try {
+                for (RenderEventListener renderEventListenerList1 : renderEventListenerList)
+                    renderEventListenerList1.renderExtentChanged(e);
+            } catch (Exception x) {
+            }
+            
         }
     }
 

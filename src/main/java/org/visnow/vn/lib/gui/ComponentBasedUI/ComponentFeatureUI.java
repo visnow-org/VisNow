@@ -59,7 +59,7 @@ import org.visnow.vn.gui.widgets.WidePopupComboBox;
  *
  * @author know
  */
-public class ComponentFeatureUI extends javax.swing.JPanel
+public class ComponentFeatureUI extends javax.swing.JPanel implements FeatureUI
 {
     protected boolean userUpdate = true;
     protected ComponentFeature componentFeature = null;
@@ -97,45 +97,39 @@ public class ComponentFeatureUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
-        GridBagConstraints gridBagConstraints;
+    private void initComponents() {
+        java.awt.GridBagConstraints gridBagConstraints;
 
-        jPanel1 = new JPanel();
-        componentSelector = new WidePopupComboBox();
-        resetButton = new JButton();
+        jPanel1 = new javax.swing.JPanel();
+        componentSelector = new org.visnow.vn.gui.widgets.WidePopupComboBox();
+        resetButton = new javax.swing.JButton();
 
-        setLayout(new BorderLayout());
+        setLayout(new java.awt.BorderLayout());
 
-        jPanel1.setLayout(new GridBagLayout());
+        jPanel1.setLayout(new java.awt.GridBagLayout());
 
-        componentSelector.addUserActionListener(new UserActionListener()
-        {
-            public void userAction(UserEvent evt)
-            {
+        componentSelector.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userChangeAction(UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
                 componentSelectorUserChangeAction(evt);
             }
         });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         jPanel1.add(componentSelector, gridBagConstraints);
 
         resetButton.setText("reset");
-        resetButton.setMargin(new Insets(2, 2, 2, 2));
-        resetButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
+        resetButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
+        resetButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 resetButtonActionPerformed(evt);
             }
         });
-        jPanel1.add(resetButton, new GridBagConstraints());
+        jPanel1.add(resetButton, new java.awt.GridBagConstraints());
 
-        add(jPanel1, BorderLayout.NORTH);
+        add(jPanel1, java.awt.BorderLayout.NORTH);
     }// </editor-fold>//GEN-END:initComponents
 
    private void resetButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_resetButtonActionPerformed
@@ -151,6 +145,7 @@ public class ComponentFeatureUI extends javax.swing.JPanel
         updateUIToNewComponent("null".equals(componentSelector.getSelectedItem()));
     }//GEN-LAST:event_componentSelectorUserChangeAction
 
+    @Override
     public void setComponentFeature(ComponentFeature componentFeature)
     {
         this.componentFeature = componentFeature;
@@ -162,11 +157,13 @@ public class ComponentFeatureUI extends javax.swing.JPanel
             componentSelector.setSelectedItem("null");
     }
 
+    @Override
     public void setComponentNames(String[] componentNames)
     {
         componentSelector.setListData(componentNames);
     }
 
+    @Override
     public void setSelectedName(String componentName)
     {
         componentSelector.setSelectedItem(componentName);
@@ -185,8 +182,8 @@ public class ComponentFeatureUI extends javax.swing.JPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    protected WidePopupComboBox componentSelector;
-    protected JPanel jPanel1;
-    protected JButton resetButton;
+    protected org.visnow.vn.gui.widgets.WidePopupComboBox componentSelector;
+    protected javax.swing.JPanel jPanel1;
+    protected javax.swing.JButton resetButton;
     // End of variables declaration//GEN-END:variables
 }
