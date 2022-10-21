@@ -41,6 +41,8 @@
 
 package org.visnow.vn.lib.utils.graph3d;
 
+import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 
@@ -65,5 +67,16 @@ public class GenericGraph3DShared
     public static final ParameterName<Boolean> UPDATING =             new ParameterName<>(UPDATING_STRING);
 
 
+    public static final Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(COMPONENT,    new ComponentFeature(sch -> sch.isNumeric() && sch.getType() != DataArrayType.FIELD_DATA_COMPLEX)),
+            new Parameter<>(SCALE,        .3f),
+            new Parameter<>(GLOBAL_RANGE, false),
+            new Parameter<>(ZERO_BASED,   true),
+            new Parameter<>(ADJUSTING,    false),
+            new Parameter<>(UPDATING,     false),
+        };
+    }
 
 }
