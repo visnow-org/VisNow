@@ -191,12 +191,12 @@ public class AttachWizard
             } catch(ClassNotFoundException ex) {
             }
             
-            if(c1 == null) {
-                System.out.println("Class not found: [" + e.getValue() + "] in core [" + core.getName() + "]");                
-            } 
-            if(c2 == null) {
-                System.out.println("Class not found: [" + classname + "] in core [" + core.getName() + "]");                
-            } 
+//            if(c1 == null) {
+//                System.out.println("Class not found: [" + e.getValue() + "] in core [" + core.getName() + "]");                
+//            } 
+//            if(c2 == null) {
+//                System.out.println("Class not found: [" + classname + "] in core [" + core.getName() + "]");                
+//            } 
             
             if (c1 != null && c2 != null && c1.isAssignableFrom(c2)) {
                 anything = true;
