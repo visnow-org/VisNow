@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,15 +38,18 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.utils.field.subset;
 
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.*;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams;
+import org.visnow.vn.lib.gui.ComponentBasedUI.categorySubset.CategorySubset;
 import org.visnow.vn.lib.gui.ComponentBasedUI.range.ComponentSubrange;
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position.*;
 import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.*;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.TimeDepth.*;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Selection.*;
 /**
  *
  * @author know
@@ -54,28 +57,37 @@ import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.*
 
 
 public class GeometricSubsetParams {
-    
+
     public static enum Position {FULLY_IN, IN, BOUNDARY, OUT, FULLY_OUT, BOUNDARY_SURFACE};
     public static enum Depth {MASK, CELLS, FULL, INDEX};
-    boolean geometricCrop = true;
+    public static enum Selection {GEOMETRIC, COMPONENT, CATEGORY};
+    public static enum TimeDepth {CURRENT, PERMANENT, MOMENTARILY};
+
+    private Selection selectionMode   = GEOMETRIC;
     private GlyphType subsetGeometry  = BOX;
     private Position  subsetType      = FULLY_IN;
     private Depth     processingDepth = CELLS;
+    private TimeDepth timeDepth       = CURRENT;
     private InteractiveGlyphParams geometryParams = null;
-    private ComponentSubrange subrange = null;
+    private ComponentSubrange subrange =            null;
+    private CategorySubset selectedCategories =     null;
 
-    public GeometricSubsetParams(boolean geometricCrop, 
-                                 InteractiveGlyphParams geometryParams, 
-                                 ComponentSubrange subrange, 
-                                 Position subsetType, 
-                                 Depth processingDepth)
+    public GeometricSubsetParams(Position subsetType,
+                                 Depth processingDepth,
+                                 TimeDepth timeDepth,
+                                 Selection selectionMode,
+                                 InteractiveGlyphParams geometryParams,
+                                 ComponentSubrange subrange,
+                                 CategorySubset selectedCategories)
     {
-        this.geometricCrop   = geometricCrop;
-        this.geometryParams  = geometryParams;
-        this.subrange        = subrange;
-        subsetGeometry       = geometryParams.getGlyphType();
-        this.subsetType      = subsetType;
-        this.processingDepth = processingDepth;
+        this.selectionMode      = selectionMode;
+        this.geometryParams     = geometryParams;
+        this.subrange           = subrange;
+        subsetGeometry          = geometryParams.getGlyphType();
+        this.subsetType         = subsetType;
+        this.processingDepth    = processingDepth;
+        this.timeDepth          = timeDepth;
+        this.selectedCategories = selectedCategories;
     }
 
     public GlyphType getSubsetGeometry()
@@ -93,21 +105,35 @@ public class GeometricSubsetParams {
         return processingDepth;
     }
 
+    public TimeDepth getTimeDepth()
+    {
+        return timeDepth;
+    }
+    
+    public boolean isGeometricCrop()
+    {
+        return selectionMode  == GEOMETRIC;
+    }
+
     public InteractiveGlyphParams getGeometryParams()
     {
         return geometryParams;
     }
 
-    public boolean isGeometricCrop()
+    public Selection getSelectionMode()
     {
-        return geometricCrop;
+        return selectionMode;
     }
 
     public ComponentSubrange getSubrange()
     {
         return subrange;
     }
-    
+
+    public CategorySubset getSelectedCategories()
+    {
+        return selectedCategories;
+    }
     
 }
 

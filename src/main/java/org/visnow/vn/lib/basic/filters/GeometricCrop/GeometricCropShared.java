@@ -2,7 +2,7 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
+ *    All rights reserved.
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,7 +38,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+
 package org.visnow.vn.lib.basic.filters.GeometricCrop;
 
 import org.visnow.vn.engine.core.ParameterName;
@@ -46,22 +46,46 @@ import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType;
 import org.visnow.vn.gui.widgets.RunButton;
 import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth;
 import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position;
+import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.TimeDepth;
+import org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Selection;
+import org.visnow.vn.engine.core.Parameter;
+import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph.GlyphType.BOX;
+import static org.visnow.vn.gui.widgets.RunButton.RunState.NO_RUN;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Selection.GEOMETRIC;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Depth.CELLS;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.Position.FULLY_IN;
+import static org.visnow.vn.lib.utils.field.subset.GeometricSubsetParams.TimeDepth.CURRENT;
 /**
  *
  * @author know
  */
 
 public class GeometricCropShared {
-    
-    public static final String GEOMETRIC_STRING = "geometric crop";
-    public static final String TYPE_STRING = "glyph type";
-    public static final String POSITION_STRING = "position";
-    public static final String DEPTH_STRING = "depth";
 
-    static final ParameterName<Boolean> GEOMETRIC = new ParameterName(GEOMETRIC_STRING);
+    public static final String SELECTION_STRING =  "selection mode";
+    public static final String TYPE_STRING =       "glyph type";
+    public static final String POSITION_STRING =   "position";
+    public static final String DEPTH_STRING =      "depth";
+    public static final String TIME_DEPTH_STRING = "time depth";
+
+    static final ParameterName<Selection> SELECTION = new ParameterName(SELECTION_STRING);
     static final ParameterName<GlyphType> TYPE = new ParameterName(TYPE_STRING);
     static final ParameterName<Position> POSITION = new ParameterName(POSITION_STRING);
     static final ParameterName<Depth> DEPTH = new ParameterName(DEPTH_STRING);
+    static final ParameterName<TimeDepth> TIME_DEPTH = new ParameterName(TIME_DEPTH_STRING);
     static final ParameterName<RunButton.RunState> RUNNING_MESSAGE = new ParameterName<>("Running message");
+
+
+    public static Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(SELECTION, GEOMETRIC),
+            new Parameter<>(TYPE, BOX),
+            new Parameter<>(POSITION, FULLY_IN),
+            new Parameter<>(DEPTH, CELLS),
+            new Parameter<>(TIME_DEPTH, CURRENT),
+            new Parameter<>(RUNNING_MESSAGE, NO_RUN)
+        };
+    }
 }
 

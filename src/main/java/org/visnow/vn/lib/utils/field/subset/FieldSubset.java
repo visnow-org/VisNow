@@ -546,7 +546,7 @@ public class FieldSubset
     private static Field createSubset(PointField inField, GeometricSubsetParams params)
     {
         return createSubset(inField, 
-                            params.geometricCrop ? 
+                            params.isGeometricCrop() ? 
                                     generateMask(params, inField.getNNodes(), inField.getCoords(0)) :
                                     generateMask(params, inField), 
                             params.getSubsetType(), params.getProcessingDepth());

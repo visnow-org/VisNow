@@ -344,7 +344,7 @@ public class CategoryMappingPanel extends javax.swing.JPanel
                 Color[] mapColors = new Color[knots.size()];
                 for (int i = 0; i < mapColors.length; i++)
                     mapColors[i] = new Color(knots.get(i).getColor());
-                if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
+                if (content[0].isBgr())
                     for (int i = 1; i < content.length; i++) {
                         content[i].setColor(mapColors[(i - 1) % mapColors.length]);
                         componentTableModel.setValueAt(content[i].color, i, 0);
@@ -362,7 +362,7 @@ public class CategoryMappingPanel extends javax.swing.JPanel
         int[] argbTable = map.getARGBColorTable();
         if (content == null || content.length < 1)
             return;
-        if (content[0].name.toLowerCase().startsWith("back") || content[0].name.toLowerCase().startsWith("bgr"))
+        if ( content[0].isBgr())
             for (int i = 1; i < content.length; i++) {
                 int j = argbTable[(int)((argbTable.length - 1f) * (i - 1f) / (content.length - 1f))];
                 Color c = new Color(j, true);

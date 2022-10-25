@@ -89,6 +89,7 @@
         <core package="org.visnow.vn.lib.basic.filters.Canny"/>
         <core package="org.visnow.vn.lib.basic.filters.InterpolateToMesh"/>
         <core package="org.visnow.vn.lib.basic.filters.AreaStatistics"/>
+        <core package="org.visnow.vn.lib.basic.filters.ThresholdCategorization"/>
     </folder>
     <folder name="smoothing and denoising" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_smoothing.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.SplineInterpolation"/>

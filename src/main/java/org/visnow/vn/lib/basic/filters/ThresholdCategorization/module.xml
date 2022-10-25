@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="threshold categorization" class="ThresholdCategorization">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        </input>
+    </inputs>
+    <outputs>
+        <output name="pointField" type="org.visnow.vn.lib.types.VNPointField">
+        </output>
+        <output name="regularField" type="org.visnow.vn.lib.types.VNRegularField">
+        </output>
+        <output name="irregularField" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
+        <geometryOutput/>
+    </outputs>
+
+    <description value="For a given mcomponent a new category component is added grouping in categories nodes with data values from specified intervals"/>
+</module>

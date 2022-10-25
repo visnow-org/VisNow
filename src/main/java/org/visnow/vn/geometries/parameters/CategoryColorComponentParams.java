@@ -81,8 +81,7 @@ public class CategoryColorComponentParams implements Cloneable
         cloned.descriptions = new CategoryDescription[descriptions.length];
         for (int i = 0; i < descriptions.length; i++) {
             CategoryDescription old = descriptions[i];
-            cloned.descriptions[i] =
-                    new CategoryDescription(old.value, old.name, old.color);
+            cloned.descriptions[i] = old.clone();
         }
         cloned.setActive(true);
         return cloned;
