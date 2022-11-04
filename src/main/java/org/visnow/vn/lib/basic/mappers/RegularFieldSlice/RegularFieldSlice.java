@@ -75,37 +75,28 @@ public class RegularFieldSlice extends OutFieldVisualizationModule
 
     public RegularFieldSlice()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                if (parameters.get(ADJUSTING)) {
-                    SliceRegularField.sliceUpdate(inField, parameters.get(SELECTED_AXIS), parameters.get(SLICE_INDEX), !parameters.get(RECALCULATE_MIN_MAX), outRegularField);
-                    updateMinMax();
-                    if (parameters.get(RECALCULATE_MIN_MAX)) {
-                        String componentName = dataMappingParams.getColorMap0().getDataComponentName();
-                        if (outRegularField.getComponent(componentName) != null) {
-                            dataMappingParams.getColorMap0().getComponentRange().setActive(false);
-                            dataMappingParams.getColorMap0().getComponentRange().setLowUp(
-                                    (float) outRegularField.getComponent(componentName).getPreferredMinValue(),
-                                    (float) outRegularField.getComponent(componentName).getPreferredMaxValue());
-                            dataMappingParams.getColorMap0().getComponentRange().restoreActive();
-                        }
+        outObj.setName("regular slice");
+        parameters.addParameterChangelistener((String name) -> {
+            if (parameters.get(ADJUSTING)) {
+                SliceRegularField.sliceUpdate(inField, parameters.get(SELECTED_AXIS), parameters.get(SLICE_INDEX), !parameters.get(RECALCULATE_MIN_MAX), outRegularField);
+                updateMinMax();
+                if (parameters.get(RECALCULATE_MIN_MAX)) {
+                    String componentName = dataMappingParams.getColorMap0().getDataComponentName();
+                    if (outRegularField.getComponent(componentName) != null) {
+                        dataMappingParams.getColorMap0().getComponentRange().setActive(false);
+                        dataMappingParams.getColorMap0().getComponentRange().setLowUp(
+                                (float) outRegularField.getComponent(componentName).getPreferredMinValue(),
+                                (float) outRegularField.getComponent(componentName).getPreferredMaxValue());
+                        dataMappingParams.getColorMap0().getComponentRange().restoreActive();
                     }
-                    regularFieldGeometry.updateDataMap();
-                    regularFieldGeometry.updateCoords();
-                } else
-                    startAction();
-            }
+                }
+                regularFieldGeometry.updateDataMap();
+                regularFieldGeometry.updateCoords();
+            } else
+                startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new RegularFieldSliceGUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new RegularFieldSliceGUI();
         });
         computeUI.setParameters(parameters);
         ui.addComputeGUI(computeUI);

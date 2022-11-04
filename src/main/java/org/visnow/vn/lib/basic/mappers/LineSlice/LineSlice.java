@@ -77,6 +77,7 @@ public class LineSlice extends OutFieldVisualizationModule
 
     public LineSlice()
     {
+        outObj.setName("line slice");
         parameters.addParameterChangelistener((String name) -> {
             fromParams = true;
             startAction();

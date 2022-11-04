@@ -99,6 +99,8 @@ public class ColorMapper
             colors[j] = colorMapLUT[cIndex + j];
         return colors;
     }
+    
+    
 
     public static int mapIntColor(float[] data, ComponentColorMap cMap)
     {

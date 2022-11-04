@@ -83,177 +83,147 @@ public class ParallelCoordinates extends VisualizationModule
 
     public ParallelCoordinates()
     {
+        outObj.setName("parallel coords");
         parameters = params = new ParallelCoordinatesParams();
-        params.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                fromGUI = true;
-
-                if ("geometryType".equals(name)) {
-                    params.reset(inField, params.getGeometryType());
-                    ui.updateGUI();
-                    update();
-                }
-
-                if ("nVariables".equals(name) && (geometry3D != null || geometry2D != null)) {
+        params.addParameterChangelistener((String name) -> {
+            fromGUI = true;
+            switch (name) {
+            case "geometryType":
+                params.reset(inField, params.getGeometryType());
+                ui.updateGUI();
+                update();
+                break;
+            case "nVariables":
+                if (geometry3D != null || geometry2D != null) 
                     updateNVariables();
-                }
-
-                if ("variables".equals(name) && (geometry3D != null || geometry2D != null)) {
+                break;
+            case "variables":
+                if (geometry3D != null || geometry2D != null) {
                     ArrayList<PCVariable> variables = params.getVariables();
-                    if (variables.size() != params.getNVariables() || inField == null) {
-                        return;
+                    if (variables.size() == params.getNVariables() && inField != null) {
+                        ui.updateVariablesGUI();
+                        update();
                     }
-                    ui.updateVariablesGUI();
+                }
+                break;
+            case "downsize":
+                if (geometry3D != null || geometry2D != null) 
                     update();
-                }
-
-                if ("downsize".equals(name) && (geometry3D != null || geometry2D != null)) {
-                    update();
-                }
-
-                if ("selectionLogic".equals(name)) {
-                    update();
-                }
-
-                if ("selectionType".equals(name) && geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
-                    ((ParallelCoordinatesObject2D) geometry2D).setSelectionType(params.getSelectionType());
-                }
-
-                if ("axesColor".equals(name) && geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
-                    ((ParallelCoordinatesObject2D) geometry2D).setAxesColor(params.getAxesColor());
-                }
-
-                if ("lineColor".equals(name) && geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
-                    ((ParallelCoordinatesObject2D) geometry2D).setLineColor(params.getLineColor());
-                }
-
-                if ("selectionColor".equals(name) && geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
-                    ((ParallelCoordinatesObject2D) geometry2D).setSelectionColor(params.getSelectionColor());
-                }
-
-                if ("scale".equals(name) && geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
-                    ((ParallelCoordinatesObject2D) geometry2D).setDistanceScale(params.getScale());
-                }
-
-                if ("dataMapping".equals(name) && geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
-                    ((ParallelCoordinatesObject2D) geometry2D).setDataMappingType(params.getDataMapping());
-                }
-
-                if ("selectionDim".equals(name) && geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
-                    ((ParallelCoordinatesObject2D) geometry2D).setSelectionDim(params.getSelectionDim());
-                }
-
-                if ("selectionType".equals(name) && geometry3D != null) {
+                break;
+            case "selectionLogic":
+                update();
+                break;
+            }
+            
+            if (geometry3D != null)
+                switch (name) {
+                case "selectionType":
                     geometry3D.setSelectionType(params.getSelectionType());
-                }
-
-                if ("axesColor".equals(name) && geometry3D != null) {
+                    break;
+                case "axesColor":
                     geometry3D.setAxesColor(params.getAxesColor());
-                }
-
-                if ("lineColor".equals(name) && geometry3D != null) {
+                    break;
+                case "lineColor":
                     geometry3D.setLineColor(params.getLineColor());
-                }
-
-                if ("selectionColor".equals(name) && geometry3D != null) {
+                    break;
+                case "selectionColor":
                     geometry3D.setSelectionColor(params.getSelectionColor());
-                }
-
-                if ("scale".equals(name) && geometry3D != null) {
+                    break;
+                case "scale":
                     geometry3D.setDistanceScale(params.getScale());
-                }
-
-                if ("dataMapping".equals(name) && geometry3D != null) {
+                    break;
+                case "dataMapping":
                     geometry3D.setDataMappingType(params.getDataMapping());
-                }
-
-                if ("selectionDim".equals(name) && geometry3D != null) {
+                    break;
+                case "selectionDim":
                     geometry3D.setSelectionDim(params.getSelectionDim());
-                }
-
-                if ("planesTransparency".equals(name) && geometry3D != null) {
+                    break;
+                case "planesTransparency":
                     geometry3D.setPlaneTransparency(params.getPlanesTransparency());
-                }
-
-                if ("selectionAreaTransparency".equals(name) && geometry3D != null) {
+                    break;
+                case "selectionAreaTransparency":
                     geometry3D.setSelectionAreaTransparency(params.getSelectionAreaTransparency());
-                }
-
-                if ("lines3DType".equals(name) && geometry3D != null) {
+                    break;
+                case "lines3DType":
                     geometry3D.setLinesType(params.getLines3DType());
-                }
-
-                if ("lineWidth".equals(name) && geometry3D != null) {
+                    break;
+                case "lineWidth":
                     geometry3D.setLineWidth(params.getLineWidth());
+                    break;
                 }
-
-                //                if ("clipColorRange".equals(name) && outObj != null && outObj instanceof ParallelCoordinatesObject2D) {
-                //                    int colorComponent = dataMappingParams.getColorMap0Params().getDataComponent();
-                //                    if(params.isClipColorRange()) {
-                //                        int iVar = -1;
-                //                        ArrayList<PCVariable> variables = params.getVariables();
-                //                        for (int i = 0; i < variables.size(); i++) {
-                //                            if(variables.get(i).isSelected() && variables.get(i).getComponent() == colorComponent) {
-                //                                iVar = i;
-                //                                break;
-                //                            }                                
-                //                        }
-                //                        if(iVar != -1) {
-                //                            dataMappingParams.getColorMap0Params().setDataMinMax(variables.get(iVar).getLow(), variables.get(iVar).getUp());                
-                //                        }
-                //                    } else {
-                //                        dataMappingParams.getColorMap0Params().setDataMinMax(inField.getData(colorComponent).getMin(), inField.getData(colorComponent).getPreferredMaxValue());                                        
-                //                    }
-                //                    ui.setColormapRangeSliderEnabled(params.isClipColorRange());
-                //                    update();
-                //                }
-                fromGUI = false;
+            
+            if (geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D)
+                switch (name) {
+                case "selectionType":
+                    ((ParallelCoordinatesObject2D) geometry2D).setSelectionType(params.getSelectionType());
+                    break;
+                case "axesColor":
+                    ((ParallelCoordinatesObject2D) geometry2D).setAxesColor(params.getAxesColor());
+                    break;
+                case "lineColor":
+                    ((ParallelCoordinatesObject2D) geometry2D).setLineColor(params.getLineColor());
+                    break;
+                case "selectionColor":
+                    ((ParallelCoordinatesObject2D) geometry2D).setSelectionColor(params.getSelectionColor());
+                    break;
+                case "scale":
+                    ((ParallelCoordinatesObject2D) geometry2D).setDistanceScale(params.getScale());
+                    break;
+                case "dataMapping":
+                    ((ParallelCoordinatesObject2D) geometry2D).setDataMappingType(params.getDataMapping());
+                    break;
+                case "selectionDim":
+                    ((ParallelCoordinatesObject2D) geometry2D).setSelectionDim(params.getSelectionDim());
+                    break;
+            }
+            
+            //                if ("clipColorRange".equals(name) && outObj != null && outObj instanceof ParallelCoordinatesObject2D) {
+            //                    int colorComponent = dataMappingParams.getColorMap0Params().getDataComponent();
+            //                    if(params.isClipColorRange()) {
+            //                        int iVar = -1;
+            //                        ArrayList<PCVariable> variables = params.getVariables();
+            //                        for (int i = 0; i < variables.size(); i++) {
+            //                            if(variables.get(i).isSelected() && variables.get(i).getComponent() == colorComponent) {
+            //                                iVar = i;
+            //                                break;
+            //                            }
+            //                        }
+            //                        if(iVar != -1) {
+            //                            dataMappingParams.getColorMap0Params().setDataMinMax(variables.get(iVar).getLow(), variables.get(iVar).getUp());
+            //                        }
+            //                    } else {
+            //                        dataMappingParams.getColorMap0Params().setDataMinMax(inField.getData(colorComponent).getMin(), inField.getData(colorComponent).getPreferredMaxValue());
+            //                    }
+            //                    ui.setColormapRangeSliderEnabled(params.isClipColorRange());
+            //                    update();
+            //                }
+            fromGUI = false;
+        });
+        params.getFontParams().addChangeListener((ChangeEvent e) -> {
+            if (geometry3D != null) {
+                geometry3D.setFontParams(params.getFontParams());
             }
         });
-        params.getFontParams().addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                if (geometry3D != null) {
-                    geometry3D.setFontParams(params.getFontParams());
-                }
-            }
-        });
-        dataMappingParams.addRenderEventListener(new RenderEventListener()
-        {
-            @Override
-            public void renderExtentChanged(RenderEvent e)
-            {
-                if ((e.getUpdateExtent() & (RenderEvent.COLORS | RenderEvent.TRANSPARENCY | RenderEvent.TEXTURE)) != 0) {
-                    if (geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
-                        byte[] colors = ((ParallelCoordinatesObject2D) geometry2D).getColors();
-                        colors = ColorMapper.map(inField, dataMappingParams, colors);
-                        ((ParallelCoordinatesObject2D) geometry2D).setColors(colors);
-                    }
-                }
-
-                if (geometry3D != null) {
-                    byte[] colors = geometry3D.getColors();
+        dataMappingParams.addRenderEventListener((RenderEvent e) -> {
+            if ((e.getUpdateExtent() & (RenderEvent.COLORS | RenderEvent.TRANSPARENCY | RenderEvent.TEXTURE)) != 0) {
+                if (geometry2D != null && geometry2D instanceof ParallelCoordinatesObject2D) {
+                    byte[] colors = ((ParallelCoordinatesObject2D) geometry2D).getColors();
                     colors = ColorMapper.map(inField, dataMappingParams, colors);
-                    geometry3D.setColors(colors);
+                    ((ParallelCoordinatesObject2D) geometry2D).setColors(colors);
                 }
-
+            }
+            
+            if (geometry3D != null) {
+                byte[] colors = geometry3D.getColors();
+                colors = ColorMapper.map(inField, dataMappingParams, colors);
+                geometry3D.setColors(colors);
             }
         });
 
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new ParallelCoordinatesGUI();
-                ui.setParams(params, dataMappingParams);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new ParallelCoordinatesGUI();
+            ui.setParams(params, dataMappingParams);
+            setPanel(ui);
         });
     }
 

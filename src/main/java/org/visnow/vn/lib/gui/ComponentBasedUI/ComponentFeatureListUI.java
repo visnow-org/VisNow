@@ -78,6 +78,7 @@ public class ComponentFeatureListUI extends javax.swing.JPanel implements Featur
     public ComponentFeatureListUI()
     {
         initComponents();
+        componentList.addListSelectionListener(evt -> componentFeature.uiSetComponentSchema((String) componentList.getSelectedValue()));
     }
 
     /**

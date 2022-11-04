@@ -80,6 +80,7 @@ public class BoxPlot extends VisualizationModule //implements RenderWindowListen
 
     public BoxPlot()
     {
+        outObj.setName("box plot");
         parameters.addParameterChangelistener((String name) -> {
             switch (name) {
                 case ADJUSTING_STRING:

@@ -89,6 +89,7 @@ public class Isovolume extends OutFieldVisualizationModule {
     protected boolean ignoreUI = false;
 
     public Isovolume() {
+        outObj.setName("isovolume");
         parameters = params = new Params();
         threshold = params.getThreshold();
         SwingInstancer.swingRunAndWait(() -> {

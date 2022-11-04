@@ -208,6 +208,7 @@ public class LineProbe extends OutFieldVisualizationModule
 
     public LineProbe()
     {
+        outObj.setName("line probe");
         backGroundColorListener = new ColorListener()
         {
             @Override

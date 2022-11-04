@@ -96,6 +96,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
      */
     public ReadVisNowField()
     {
+        outObj.setName("VN field read");
         parameters.addParameterChangelistener((String name) -> {
             startAction();
         });

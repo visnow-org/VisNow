@@ -83,7 +83,7 @@ public class HistogramsShared
     public static final String FONT_SIZE_STRING =                "font size";
     public static final String LEGEND_PARAMS_STRING =            "legend params";
     public static final String UPDATING_STRING =                 "updating";
-    public static final String COMPONENT_STRING =          "components";
+    public static final String COMPONENT_STRING =                "components";
 
     public static final ParameterName<Float> TIME =                               new ParameterName<>(TIME_STRING);
     public static final ParameterName<DownsizeParams> DOWNSIZE =                  new ParameterName<>(DOWNSIZE_STRING);
