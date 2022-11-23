@@ -60,6 +60,7 @@ import java.util.concurrent.ThreadFactory;
 import java.util.jar.Attributes;
 import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.help.HelpBroker;
 import javax.help.HelpSet;
@@ -75,6 +76,7 @@ import static jcuda.driver.JCudaDriver.*;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.apache.log4j.PropertyConfigurator;
+import org.apache.commons.io.FilenameUtils;
 import org.visnow.jlargearrays.ConcurrencyUtils;
 import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.ModuleCore;
@@ -179,18 +181,11 @@ public class VisNow {
             return (getMemoryJVM() - getMemoryUsed());
         }
     }
-
-    /**
-     *
-     * @return project directory when running from NetBeans, VisNow.jar directory otherwise
-     */
-    private static String findOperatingFolder() {
-        URL url;
-        try {
-            url = Class.forName(MAIN_CLASS_NAME).getProtectionDomain().getCodeSource().getLocation();
-        } catch (ClassNotFoundException ex) {
-            throw new RuntimeException("Main class not found. How is everything working?");
-        }
+    
+    
+    
+    private static String URLToPath(URL url)
+    {
         String runningPath = url.toString();
 
         try {
@@ -199,59 +194,67 @@ public class VisNow {
             runningPath = runningPath.replaceAll("%20", " ");
         }
 
-        if (runningPath.startsWith("file:/")) {
-            runningPath = runningPath.substring(5);
+        String fileStr = "file:/";
+        if (runningPath.startsWith(fileStr)) {
+            runningPath = runningPath.substring(fileStr.length());
         }
         if (runningPath.startsWith(":")) {
             runningPath = runningPath.substring(1);
         }
-
-        if (runningPath.endsWith("target/classes/")) { //RUNNING FROM NETBEANS
-            runningPath = runningPath.substring(0, runningPath.length() - "target/classes/".length());
-        } else { //RUNNING FROM JAR
-            if (runningPath.endsWith(".jar")) {
-                String jarFileName = runningPath.substring(runningPath.lastIndexOf("/")+1);
-                runningPath = runningPath.substring(0, runningPath.length() - jarFileName.length());
-            } else {
-                LOGGER.error("Incorrect running path. Continue anyway");
-            }
-        }
-
-        boolean isWindows = (getOsType() == OsType.OS_WINDOWS);
-        if (isWindows) {
-            runningPath = runningPath.substring(1);
-            runningPath = runningPath.replaceAll("/", "\\\\");
-        }
+        
         return runningPath;
     }
+    
+    private static String replaceFileSeparatorOnWindows(String path) {
+        String out = path; 
+        if (getOsType() == OsType.OS_WINDOWS) {
+            out = out.replaceAll("/", Matcher.quoteReplacement(File.separator));
+        }
+        return out;
+    }
 
-    private static String findJarPath() {
+    /**
+     *
+     * @return project directory when running from NetBeans, VisNow.jar directory otherwise
+     */
+    private static String findOperatingFolder()
+    {
         URL url;
         try {
             url = Class.forName(MAIN_CLASS_NAME).getProtectionDomain().getCodeSource().getLocation();
         } catch (ClassNotFoundException ex) {
             throw new RuntimeException("Main class not found. How is everything working?");
         }
-        String jarPath = url.toString();
+        String runningPath = URLToPath(url);
 
         try {
-            jarPath = URLDecoder.decode(jarPath, Charset.defaultCharset().name());
-        } catch (UnsupportedEncodingException ex) {
-            jarPath = jarPath.replaceAll("%20", " ");
+            if (runningPath.endsWith("target/classes/")) { //RUNNING FROM NETBEANS
+                runningPath = new File(runningPath).getParentFile().getParentFile().getCanonicalPath();
+            } else if (runningPath.endsWith(".jar")) { //RUNNING FROM JAR
+                runningPath = new File(runningPath).getParentFile().getCanonicalPath();
+            } else {
+                LOGGER.error("Incorrect running path. Continue anyway");
+            }
+        } catch (IOException ex) {
+            LOGGER.error("Incorrect running path. Continue anyway");
         }
+        
+        return replaceFileSeparatorOnWindows(runningPath);
+    }
 
-        if (jarPath.startsWith("file:/")) {
-            jarPath = jarPath.substring(5);
+    private static String findJarPath()
+    {
+        URL url;
+        try {
+            url = Class.forName(MAIN_CLASS_NAME).getProtectionDomain().getCodeSource().getLocation();
+        } catch (ClassNotFoundException ex) {
+            throw new RuntimeException("Main class not found. How is everything working?");
         }
-        if (jarPath.startsWith(":")) {
-            jarPath = jarPath.substring(1);
-        }
+        String jarPath = URLToPath(url);
 
-        //String fileStr;
         if (jarPath.endsWith("target/classes/")) { //RUNNING FROM NETBEANS
             devel = true;
-            jarPath = jarPath.substring(0, jarPath.length() - "target/classes/".length());
-            File dir = new File(jarPath + "target/");
+            File dir = new File(jarPath).getParentFile();
             File[] matches = dir.listFiles(new FilenameFilter()
             {
                 @Override
@@ -262,7 +265,7 @@ public class VisNow {
             });
             if (matches != null && matches.length > 0) {
                 try {
-                    return matches[0].getCanonicalPath();
+                    return replaceFileSeparatorOnWindows(matches[0].getCanonicalPath());
                 } catch (IOException ex) {
                     return null;
                 }
@@ -387,10 +390,14 @@ public class VisNow {
         if (jarPath == null) {
             return;
         }
-        String jarDir = jarPath.substring(0, jarPath.lastIndexOf(File.separator));
-        String jarName = jarPath.substring(jarDir.length()+File.separator.length(), jarPath.lastIndexOf(".jar"));
-        String helpJarPath =  jarDir + File.separator + jarName + "-help.jar";
-        File helpJarFile = new File(helpJarPath);
+        
+        File jarDir = new File(jarPath).getParentFile();
+        String jarName =  FilenameUtils.getBaseName(jarPath);
+        String withDependencies = "-with-dependencies";
+        if(jarName.endsWith(withDependencies)) {
+            jarName = jarName.substring(0, jarName.indexOf(withDependencies));
+        }
+        File helpJarFile = new File(jarDir + File.separator + jarName + "-help.jar");
 
         String helpHS = "vnhelp_HS.hs";
         try {
