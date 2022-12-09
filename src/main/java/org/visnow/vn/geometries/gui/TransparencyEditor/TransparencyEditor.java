@@ -544,13 +544,16 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         params.fireStateChanged();
     }
     
-    public void updateDataValuesFromParams()
+    
+    public void updateDataValuesFromParams(boolean setSubrangeUI)
     {
         boolean oldActive = params.isActive();
         params.setActive(false);
         active = false;
-        componentSubrangeUI.setComponentValue(params.getComponentRange());
-        daSchema = params.getComponentRange().getComponentSchema();
+        if (setSubrangeUI) {
+            componentSubrangeUI.setComponentValue(params.getComponentRange());
+            daSchema = params.getComponentRange().getComponentSchema();
+        }
         predefinedTransparenciesCombo.setSelectedIndex(params.getMapType());
         expSlider.setValue((int)(2 * params.getExponent()));
         nPeriodsSpinner.setValue(params.getnPeriods());
@@ -562,8 +565,9 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         histogramGraphPanel.setMinMax(cmpMin, cmpMax);
         bgrSlider.setMinMax(cmpMin, cmpMax);
         int[] bgRange = params.getBgrRange();
-        bgrSlider.setLowUp(cmpMin + bgRange[0] * (cmpMax - cmpMin) / 255.f, 
-                           cmpMin + bgRange[1] * (cmpMax - cmpMin) / 255.f);
+        if (setSubrangeUI)
+            bgrSlider.setLowUp(cmpMin + bgRange[0] * (cmpMax - cmpMin) / 255.f, 
+                               cmpMin + bgRange[1] * (cmpMax - cmpMin) / 255.f);
         transp = params.getPrototypeMap();
         histogramGraphPanel.repaint();
         active = true;

@@ -39,40 +39,76 @@
  *  exception statement from your version.
  */
  
-package org.visnow.vn.ModuleCreator.templates;
+package org.visnow.vn.lib.utils.numeric.splines;
+
 
 /**
- ** @author Krzysztof S. Nowinski, University of Warsaw ICM
+ *
+ * @author Krzysztof S. Nowinski
+ * <p>
+ * University of Warsaw, ICM
  */
-public class XMLTemplateStrings
+public class SplinePolyUtils
 {
-
-    public static final String header
-        = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-        "<module name=\"___MODULE_NAME\" class=\"___MODULE\">\n" +
-        "    <inputs>\n" +
-        "       <input name=\"inField\" type=\"org.visnow.vn.lib.types.VNField\" modifiers=\"NECESSARY:TRIGGERING\">\n" +
-        "       </input>\n" +
-        "    </inputs>\n" +
-        "    <outputs>\n" +
-        "        <output name=\"outRegularField\" type=\"org.visnow.vn.lib.types.VNRegularField\">\n" +
-        "        </output>\n" +
-        "        <output name=\"outIrregularField\" type=\"org.visnow.vn.lib.types.VNIrregularField\">\n" +
-        "        </output>\n" +
-        "        <geometryOutput/>\n" +
-        "    </outputs>\n" +
-        "    <description value=\"___DESCRIPTION\"/>\n" +
-        "</module>\n" +
-        "\n";
-
-    public static String getHeader(String displayedName, String moduleName, String description)
+    
+    public static double splinePolyVal(double x, int k)
     {
-        return header.replaceAll("___MODULE_NAME", displayedName).
-            replaceAll("___MODULE", moduleName).
-            replaceAll("___DESCRIPTION", description);
+        switch (k) {
+            case -1:
+                return ((-.5 * x + 1.0) * x - .5) * x;
+            case 0:
+                return (1.5 * x - 2.5) * x * x + 1.;
+            case 1:
+                return ((-1.5 * x + 2.) * x + .5) * x;
+            case 2:
+                return (.5 * x - .5) * x * x;
+        }
+        return 0;
     }
-
-    private XMLTemplateStrings()
+    
+    public static double splinePolyDif(double x, int k)
     {
+        switch (k) {
+            case -1:
+                return (-1.5 * x + 2.0) * x - .5;
+            case 0:
+                return (4.5 * x - 5.0) * x;
+            case 1:
+                return (-4.5 * x + 4.) * x + .5;
+            case 2:
+                return (1.5 * x - 1.) * x;
+        }
+        return 0;
     }
+    
+    public static float splinePolyValf(float x, int k)
+    {
+        switch (k) {
+            case -1:
+                return (float)((-.5 * x + 1.0) * x - .5) * x;
+            case 0:
+                return (float)(1.5 * x - 2.5) * x * x + 1;
+            case 1:
+                return (float)((-1.5 * x + 2.) * x + .5) * x;
+            case 2:
+                return (float)(.5 * x - .5) * x * x;
+        }
+        return 0;
+    }
+    
+    public static float splinePolydDiff(float x, int k)
+    {
+        switch (k) {
+            case -1:
+                return (float)(-1.5 * x + 2.0) * x - .5f;
+            case 0:
+                return (float)(4.5 * x - 5.0) * x;
+            case 1:
+                return (float)(-4.5 * x + 4.) * x + .5f;
+            case 2:
+                return (float)(1.5 * x - 1.) * x;
+        }
+        return 0;
+    }
+    
 }
