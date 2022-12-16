@@ -194,11 +194,15 @@ public class VisNow {
             runningPath = runningPath.replaceAll("%20", " ");
         }
 
-        String fileStr = "file:/";
+        String fileStr = "file:";
         if (runningPath.startsWith(fileStr)) {
             runningPath = runningPath.substring(fileStr.length());
         }
         if (runningPath.startsWith(":")) {
+            runningPath = runningPath.substring(1);
+        }
+        
+        if (runningPath.startsWith("/") && getOsType() == OsType.OS_WINDOWS) {
             runningPath = runningPath.substring(1);
         }
         
@@ -226,12 +230,12 @@ public class VisNow {
             throw new RuntimeException("Main class not found. How is everything working?");
         }
         String runningPath = URLToPath(url);
-
+        File f = new File(runningPath);    
         try {
             if (runningPath.endsWith("target/classes/")) { //RUNNING FROM NETBEANS
-                runningPath = new File(runningPath).getParentFile().getParentFile().getCanonicalPath();
+                runningPath = f.getParentFile().getParentFile().getCanonicalPath();
             } else if (runningPath.endsWith(".jar")) { //RUNNING FROM JAR
-                runningPath = new File(runningPath).getParentFile().getCanonicalPath();
+                runningPath = f.getParentFile().getCanonicalPath();
             } else {
                 LOGGER.error("Incorrect running path. Continue anyway");
             }
