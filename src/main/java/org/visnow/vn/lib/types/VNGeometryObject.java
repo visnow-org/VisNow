@@ -79,7 +79,7 @@ public class VNGeometryObject implements VNGeometryTransform
         geoObj = inObject;
         outObj = geoObj;
         geoObj2D = inObject2D;
-        outObj2D = outObj2D;
+        outObj2D = geoObj2D;
     }
 
     public VNGeometryObject(GeometryObject2DStruct inObject2D)
@@ -102,7 +102,7 @@ public class VNGeometryObject implements VNGeometryTransform
     {
         if (show) {
             outObj = geoObj;
-            outObj2D = outObj2D;
+            outObj2D = geoObj2D;
         }
         else {
             outObj = null;
