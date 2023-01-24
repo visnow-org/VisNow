@@ -50,7 +50,12 @@ package org.visnow.vn.lib.utils.numeric.splines;
  */
 public class SplinePolyUtils
 {
-    
+    /**
+     * spline base polynomials evaluated in Horner form
+     * @param x from 0 : 1 interval argument
+     * @param k from -1 : 2 interval segment index
+     * @return spline base polynomial value
+     */
     public static double splinePolyVal(double x, int k)
     {
         switch (k) {
@@ -66,6 +71,12 @@ public class SplinePolyUtils
         return 0;
     }
     
+    /**
+     * spline base polynomial derivativess evaluated in Horner form
+     * @param x from 0 : 1 interval argument
+     * @param k from -1 : 2 interval segment index
+     * @return  spline base polynomial derivative
+     */
     public static double splinePolyDif(double x, int k)
     {
         switch (k) {
@@ -81,6 +92,12 @@ public class SplinePolyUtils
         return 0;
     }
     
+    /**
+     * spline base polynomials evaluated in Horner form
+     * @param x from 0 : 1 interval argument
+     * @param k from -1 : 2 interval segment index
+     * @return  spline base polynomial value
+     */
     public static float splinePolyValf(float x, int k)
     {
         switch (k) {
@@ -96,6 +113,12 @@ public class SplinePolyUtils
         return 0;
     }
     
+    /**
+     * spline base polynomial derivativess evaluated in Horner form
+     * @param x from 0 : 1 interval argument
+     * @param k from -1 : 2 interval segment index
+     * @return  spline base polynomial derivative
+     */
     public static float splinePolydDiff(float x, int k)
     {
         switch (k) {
@@ -109,6 +132,56 @@ public class SplinePolyUtils
                 return (float)(1.5 * x - 1.) * x;
         }
         return 0;
+    }
+    
+    /**
+     * spline base piecewise polynomial evaluated in Horner form
+     * @param t from -1 : 2 spline argument
+     * @return  spline base piecewise polynomial value
+     */
+    public static float splinePolyValf(float t)
+    {
+        float x = 1 - t + (float)Math.floor(t);
+        switch ((int)Math.floor(t)) {
+            case -1:
+                return (float)((-.5 * x + 1.0) * x - .5) * x;
+            case 0:
+                return (float)(1.5 * x - 2.5) * x * x + 1;
+            case 1:
+                return (float)((-1.5 * x + 2.) * x + .5) * x;
+            case 2:
+                return (float)(.5 * x - .5) * x * x;
+        }
+        return 0;
+    }
+    
+    /**
+     * spline base piecewise polynomial derivative evaluated in Horner form
+     * @param t from -1 : 2 spline argument
+     * @return spline base piecewise polynomial derivative 
+     */
+    public static float splinePolydDiff(float t)
+    {
+        float x = 1 - t + (float)Math.floor(t);
+        switch ((int)Math.floor(t)) {
+            case -1:
+                return (float)(-1.5 * x + 2.0) * x - .5f;
+            case 0:
+                return (float)(4.5 * x - 5.0) * x;
+            case 1:
+                return (float)(-4.5 * x + 4.) * x + .5f;
+            case 2:
+                return (float)(1.5 * x - 1.) * x;
+        }
+        return 0;
+    } 
+    
+    public static void main(String[] args)
+    {
+        for (int i = 0; i < 401; i++) {
+            float x = (i / 100.f) - 1;
+            System.out.printf("%8.4f %8.4f %8.4f %n", x, splinePolyValf(x), splinePolydDiff(x));
+        }
     }
     
 }

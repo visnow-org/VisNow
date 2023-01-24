@@ -421,12 +421,12 @@ public final class Display3DPanel
             {
                 rootObject.firePickChanged(evt, locToWin);
                 if (evt.getButton() == MouseEvent.BUTTON1) {
-                    if (evt.getClickCount() > 1)
-                        reset();
-                    else if (((evt.getModifiersEx() & MouseEvent.CTRL_MASK) != 0))
+                    if (evt.isControlDown())
                         pickObject.consume2DSelectModule(evt);
-                    if (pick3DActive)
+                    else if (pick3DActive)
                         pickObject.consumeEmulated3DPick(evt);
+                    else if (evt.getClickCount() > 1)
+                        reset();
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
                     if ((evt.getModifiersEx() & MouseEvent.CTRL_DOWN_MASK) != 0)
@@ -621,7 +621,8 @@ public final class Display3DPanel
             @Override
             protected void handlePick3D(Pick3DEvent e)
             {
-                if (e.getEvt().getModifiers() == 26) {
+                InputEvent inE = e.getEvt();
+                if ((inE.isAltDown() || inE.isAltGraphDown()) && inE.isControlDown()) {
                     sceneCenter = new Vector3d(-e.getPoint()[0], -e.getPoint()[1], -e.getPoint()[2]);
                     Transform3D tr = new Transform3D();
                     tr.setTranslation(sceneCenter);
@@ -2547,7 +2548,8 @@ public final class Display3DPanel
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
 
         resetViewPopup = new javax.swing.JPopupMenu();
         topButton = new javax.swing.JMenuItem();
@@ -2581,8 +2583,10 @@ public final class Display3DPanel
         rightButton.setText("right");
         resetViewPopup.add(rightButton);
 
-        addComponentListener(new java.awt.event.ComponentAdapter() {
-            public void componentResized(java.awt.event.ComponentEvent evt) {
+        addComponentListener(new java.awt.event.ComponentAdapter()
+        {
+            public void componentResized(java.awt.event.ComponentEvent evt)
+            {
                 formComponentResized(evt);
             }
         });
