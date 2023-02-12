@@ -12,6 +12,11 @@
 
     <licenses>
         <license>
+            <name>GNU GENERAL PUBLIC LICENSE Version 3</name>
+            <url>https://www.gnu.org/licenses/gpl-3.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+        <license>
             <name>GNU Classpath</name>
             <url>https://www.gnu.org/software/classpath/license.html</url>
             <distribution>repo</distribution>
@@ -106,8 +111,6 @@
                 <filtering>true</filtering>
                 <includes>
                     <include>**/LICENSE</include>
-                    <include>**/LICENSE-Java3D</include>
-                    <include>**/COPYING</include>
                 </includes>                
             </resource>  
             <resource>
