@@ -1,8 +1,9 @@
 #!/bin/bash
 
-PROJECT_DIR=/home/babor/java/projects/VNe4
-LICENSE_FILE=$PROJECT_DIR/license/VisNow
-FILES=`find . -name "*.java"`
+PROJECT_DIR=/Users/babor/Work/Java/projects/tmp/license/VisNow
+LICENSE_PLATE=./LICENSE_PLATE.txt
+SRC_DIR=$PROJECT_DIR/src/main/java
+FILES=`find $SRC_DIR -name "*.java"`
 
 for f in $FILES; do
   cat $LICENSE_FILE > $f.new
