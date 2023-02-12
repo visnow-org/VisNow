@@ -6,7 +6,7 @@ SRC_DIR=$PROJECT_DIR/src/main/java
 FILES=`find $SRC_DIR -name "*.java"`
 
 for f in $FILES; do
-  cat $LICENSE_FILE > $f.new
+  cat $LICENSE_PLATE > $f.new
   cat $f | sed -n -e '/package/,$p' >> $f.new
   mv $f.new $f
 done
