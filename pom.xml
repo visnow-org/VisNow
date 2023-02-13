@@ -106,7 +106,7 @@
                 </includes>                
             </resource>        
             <resource>
-                <directory>src/main/resources/license</directory>
+                <directory>src/main/resources</directory>
                 <targetPath>${project.build.directory}</targetPath>
                 <filtering>true</filtering>
                 <includes>
@@ -172,6 +172,7 @@
                         <include>**/*.html</include>
                         <include>**/*.properties</include>
                         <include>**/*.xml</include>
+                        <include>LICENSE</include>
                     </includes>
                     <archive>
                         <manifest>
