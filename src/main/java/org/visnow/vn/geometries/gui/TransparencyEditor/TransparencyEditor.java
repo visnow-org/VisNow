@@ -197,15 +197,11 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         nPeriodsSpinner = new javax.swing.JSpinner();
 
         setPreferredSize(new java.awt.Dimension(240, 420));
-        setLayout(new java.awt.GridBagLayout());
+        setLayout(new java.awt.BorderLayout());
 
         componentSubrangeUI.setMinimumSize(new java.awt.Dimension(180, 129));
         componentSubrangeUI.setPreferredSize(new java.awt.Dimension(200, 129));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
-        add(componentSubrangeUI, gridBagConstraints);
+        add(componentSubrangeUI, java.awt.BorderLayout.NORTH);
 
         lookupTableEditorPanel.setPreferredSize(new java.awt.Dimension(307, 270));
         lookupTableEditorPanel.setLayout(new java.awt.GridBagLayout());
@@ -260,7 +256,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         );
         histogramGraphPanelLayout.setVerticalGroup(
             histogramGraphPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-            .add(0, 102, Short.MAX_VALUE)
+            .add(0, 109, Short.MAX_VALUE)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -358,12 +354,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         gridBagConstraints.weightx = 1.0;
         lookupTableEditorPanel.add(jPanel2, gridBagConstraints);
 
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weighty = 1.0;
-        add(lookupTableEditorPanel, gridBagConstraints);
+        add(lookupTableEditorPanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     private void scaleSliderStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_scaleSliderStateChanged
@@ -540,13 +531,16 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         params.fireStateChanged();
     }
     
-    public void updateDataValuesFromParams()
+    
+    public void updateDataValuesFromParams(boolean setSubrangeUI)
     {
         boolean oldActive = params.isActive();
         params.setActive(false);
         active = false;
-        componentSubrangeUI.setComponentValue(params.getComponentRange());
-        daSchema = params.getComponentRange().getComponentSchema();
+        if (setSubrangeUI) {
+            componentSubrangeUI.setComponentValue(params.getComponentRange());
+            daSchema = params.getComponentRange().getComponentSchema();
+        }
         predefinedTransparenciesCombo.setSelectedIndex(params.getMapType());
         expSlider.setValue((int)(2 * params.getExponent()));
         nPeriodsSpinner.setValue(params.getnPeriods());
@@ -558,8 +552,9 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         histogramGraphPanel.setMinMax(cmpMin, cmpMax);
         bgrSlider.setMinMax(cmpMin, cmpMax);
         int[] bgRange = params.getBgrRange();
-        bgrSlider.setLowUp(cmpMin + bgRange[0] * (cmpMax - cmpMin) / 255.f, 
-                           cmpMin + bgRange[1] * (cmpMax - cmpMin) / 255.f);
+        if (setSubrangeUI)
+            bgrSlider.setLowUp(cmpMin + bgRange[0] * (cmpMax - cmpMin) / 255.f, 
+                               cmpMin + bgRange[1] * (cmpMax - cmpMin) / 255.f);
         transp = params.getPrototypeMap();
         histogramGraphPanel.repaint();
         active = true;

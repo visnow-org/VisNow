@@ -63,24 +63,14 @@ public class TextGlyphs extends VisualizationModule //implements RenderWindowLis
     public TextGlyphs()
     {
         parameters = params = new Params();
-        params.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (inField != null && !fromIn)
-                    glyphObj.update(inField, params);
-            }
+        params.addChangeListener((ChangeEvent evt) -> {
+            if (inField != null && !fromIn)
+                glyphObj.update(inField, params);
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new GUI();
-                ui.setParams(params);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new GUI();
+            ui.setParams(params);
+            setPanel(ui);
         });
     }
 

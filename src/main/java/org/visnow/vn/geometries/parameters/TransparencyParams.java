@@ -98,7 +98,7 @@ public class TransparencyParams implements Cloneable
         System.arraycopy(src.getPrototypeMap(), 0, prototypeMap, 0, prototypeMap.length);
         componentRange.copyValuesFrom(src.getComponentRange());
         if (ui != null)
-            ui.updateDataValuesFromParams();
+            ui.updateDataValuesFromParams(true);
         active = tmpActive;
     }
     
@@ -195,7 +195,7 @@ public class TransparencyParams implements Cloneable
             }
         }
         if (ui != null)
-            ui.updateDataValuesFromParams();
+            ui.updateDataValuesFromParams(true);
         fireStateChanged();
     }
 
@@ -331,7 +331,7 @@ public class TransparencyParams implements Cloneable
         for (int i = bgrRange[0]; i <= bgrRange[1]; i++) 
             map[i] = (int)(255 * multiplier * prototypeMap[i]);
         if (ui != null)
-            ui.updateDataValuesFromParams();
+            ui.updateDataValuesFromParams(false);
         fireStateChanged();
     }
 
@@ -430,8 +430,12 @@ public class TransparencyParams implements Cloneable
     {
         if (active) {
             RenderEvent e = new RenderEvent(this, RenderEvent.TRANSPARENCY);
-            for (RenderEventListener renderEventListenerList1 : renderEventListenerList)
-                renderEventListenerList1.renderExtentChanged(e);
+            try {
+                for (RenderEventListener renderEventListenerList1 : renderEventListenerList)
+                    renderEventListenerList1.renderExtentChanged(e);
+            } catch (Exception x) {
+            }
+            
         }
     }
 

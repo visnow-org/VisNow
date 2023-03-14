@@ -1,3 +1,4 @@
+//<editor-fold defaultstate="collapsed" desc=" license ">
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
@@ -25,10 +26,12 @@
  *  have any questions.
  *
  */
+//</editor-fold>
 
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
 import java.util.ArrayList;
+import java.util.function.Predicate;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jscic.DataContainer;
@@ -52,12 +55,17 @@ public class ComponentFeature implements Cloneable
 
     protected DataContainerSchema containerSchema = null;
     protected DataArraySchema componentSchema = null;
-    protected ComponentFeatureUI ui = null;
+    protected FeatureUI ui = null;
     protected String[] acceptableComponentNames = {""};
     protected float componentMin,     componentMax;
     protected float componentPhysMin, componentPhysMax;
     protected boolean active = true;
     protected boolean lastActive = true;
+
+    protected Predicate<DataArraySchema> defaultSchemaAcceptor = daSchema -> true;
+    protected Predicate<DataArraySchema> schemaAcceptor = defaultSchemaAcceptor;
+
+    protected boolean acceptorOnly = false;
 
     /**
      * indicates how the values are set when component preferredMinValue/preferredMaxValue change
@@ -111,6 +119,7 @@ public class ComponentFeature implements Cloneable
     {
     }
 
+    @Deprecated
     public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -118,6 +127,9 @@ public class ComponentFeature implements Cloneable
     {
         this.preferedItemNames = preferedItemNames;
         this.pseudoComponentsAllowed = pseudoComponentsAllowed;
+        schemaAcceptor = schema -> (schema.isNumeric() == numericsOnly) &&
+                                   ((schema.getVectorLength() == 1) ==  scalarsOnly) &&
+                                   ((schema.getVectorLength() > 1) ==  vectorsOnly);
         this.numericsOnly = numericsOnly;
         this.scalarsOnly = scalarsOnly;
         this.vectorsOnly = vectorsOnly;
@@ -127,6 +139,7 @@ public class ComponentFeature implements Cloneable
         this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
     }
 
+    @Deprecated
     public ComponentFeature(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -136,6 +149,7 @@ public class ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    @Deprecated
     public ComponentFeature(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
@@ -144,6 +158,7 @@ public class ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
+    @Deprecated
     public ComponentFeature(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
@@ -151,6 +166,7 @@ public class ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate);
     }
 
+    @Deprecated
     public ComponentFeature(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
@@ -158,13 +174,103 @@ public class ComponentFeature implements Cloneable
         this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
+    
+    /**
+     * Standard constructor with all behavior definable
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param pseudoComponentsAllowed  true if indices and coordinates are allowed (see e.g. texture coordinates
+     * @param preferedItemNames        some general component names can be preferred as initial selection
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
+    public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor,
+                            boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this.schemaAcceptor = schemaAcceptor;
+        this.preferedItemNames = preferedItemNames;
+        this.pseudoComponentsAllowed = pseudoComponentsAllowed;
+        this.addNull = addNull;
+        this.prefereNull = prefereNull;
+        this.continuousUpdate = continuousUpdate;
+        this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
+    }
 
+    /**
+     * Simplified constructor without preferred component names selection and without pseudocomponents
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
+    public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+    }
+    
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+    }
+    
+     /**
+     * Simplified constructor with proper components, no null component allowed, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor, 
+                            boolean continuousUpdate)
+    {
+        this(schemaAcceptor, false, false, false);
+    }
+
+      /**
+     * Simplest constructor setting lambda only; sliders in subclasses will remain silent when dragged
+     * @param schemaAcceptor  lambda schema -> schema acceptable containing all component selection details
+     */
+   public ComponentFeature(Predicate<DataArraySchema> schemaAcceptor)
+    {
+        this(schemaAcceptor, false);
+    }
+    
+   /**
+    * dynamically set component schema selection criteria
+    * can be used e.g. for
+    * schema -> schema.getVectorLength() == field.getTrueNSpace()
+    * @param schemaAcceptor new lambda schema -> boolean accepted
+    */
+    public void setSchemaAcceptor(Predicate<DataArraySchema> schemaAcceptor) {
+        this.schemaAcceptor = schemaAcceptor;
+    }
+
+    @Override
     public ComponentFeature clone()
     {
-        ComponentFeature cloned = new ComponentFeature(pseudoComponentsAllowed, preferedItemNames,
-                                                       numericsOnly, scalarsOnly, vectorsOnly,
-                                                       addNull, prefereNull, continuousUpdate,
-                                                       preferredExtentChangeBehavior);
+        ComponentFeature cloned = new ComponentFeature();
+        cloned.preferedItemNames = preferedItemNames;
+        cloned.pseudoComponentsAllowed = pseudoComponentsAllowed;
+        cloned.numericsOnly = numericsOnly;
+        cloned.scalarsOnly = scalarsOnly;
+        cloned.vectorsOnly = vectorsOnly;
+        cloned.addNull = addNull;
+        cloned.prefereNull = prefereNull;
+        cloned.continuousUpdate = continuousUpdate;
+        cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
+        cloned.schemaAcceptor = schemaAcceptor;
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);
         return cloned;
@@ -173,6 +279,7 @@ public class ComponentFeature implements Cloneable
     public void copyValuesFrom(ComponentFeature src)
     {
         setActive(false);
+        schemaAcceptor = src.schemaAcceptor;
         numericsOnly = src.numericsOnly;
         scalarsOnly = src.scalarsOnly;
         vectorsOnly = src.vectorsOnly;
@@ -346,7 +453,6 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
-
     public void setUI(ComponentFeatureUI ui)
     {
         if (this.ui == ui)
@@ -354,6 +460,15 @@ public class ComponentFeature implements Cloneable
         this.ui = ui;
         localUpdateUI();
     }
+    
+    public void setListUI(ComponentFeatureListUI ui)
+    {
+        if (this.ui == ui)
+            return;
+        this.ui = ui;
+        localUpdateUI();
+    }
+    
     public void setFireOnUpdate(boolean fireOnUpdate)
     {
         this.fireOnUpdate = fireOnUpdate;
@@ -379,10 +494,7 @@ public class ComponentFeature implements Cloneable
     public boolean isAcceptable(DataArray da)
     {
         return (addNull && da == null) ||
-            da != null &&
-            (!numericsOnly || da.isNumeric()) &&
-            (!scalarsOnly || da.getVectorLength() == 1) &&
-            (!vectorsOnly || da.getVectorLength() != 1);
+            da != null && schemaAcceptor.test(da.getSchema());
     }
 
     public boolean isSchemaAcceptable(DataArraySchema da)
@@ -391,12 +503,9 @@ public class ComponentFeature implements Cloneable
             isComponentSchemaAcceptable(da);
     }
 
-    public boolean isComponentSchemaAcceptable(DataArraySchema da)
+    public boolean isComponentSchemaAcceptable(DataArraySchema daSchema)
     {
-        return da != null &&
-            (!numericsOnly || da.isNumeric()) &&
-            (!scalarsOnly || da.getVectorLength() == 1) &&
-            (!vectorsOnly || da.getVectorLength() != 1);
+        return daSchema != null && schemaAcceptor.test(daSchema);
     }
 
     public DataContainerSchema getContainerSchema()
@@ -464,12 +573,13 @@ public class ComponentFeature implements Cloneable
         if (newName.equals("null") && (!prefereNull || !addNull)) {
             componentSchema = null;
             acceptableNames:
-            for (String string : preferedItemNames)
-                for (String name : acceptableComponentNames)
-                    if (name.equals(string)) {
-                        newName = string;
-                        break acceptableNames;
-                    }
+            if (preferedItemNames != null)
+                for (String string : preferedItemNames)
+                    for (String name : acceptableComponentNames)
+                        if (name.equals(string)) {
+                            newName = string;
+                            break acceptableNames;
+                        }
             if (newName.equals("null") &&
                 acceptableComponentNames != null &&
                 acceptableComponentNames.length > 0)
@@ -484,9 +594,9 @@ public class ComponentFeature implements Cloneable
         if (ui != null) {
             SwingInstancer.swingRunLater(() -> {
                 if (componentSchema != null)
-                    ui.componentSelector.setSelectedItem(componentSchema.getName());
+                    ui.setSelectedName(componentSchema.getName());
                 else
-                    ui.componentSelector.setSelectedItem("null");
+                    ui.setSelectedName("null");
             });
         }
     }

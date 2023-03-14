@@ -28,6 +28,7 @@
 
 package org.visnow.vn.geometries.gui;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -52,8 +53,7 @@ import org.visnow.vn.gui.widgets.SectionHeader;
 public class DataMappingGUI extends javax.swing.JPanel
 {
 
-    private static final Logger LOGGER = Logger.getLogger(DataMappingGUI.class);
-    private boolean debug = VisNow.isDebug();
+    
     protected Field inField = null;
     protected CellSet inCellSet = null;
     protected DataMappingParams params = null;
@@ -65,6 +65,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected ColorComponentPanel[] colorComponentPanels;
     protected DataContainerSchema lastFieldDataSchema = null;
     protected DataContainerSchema lastCellSetDataSchema = null;
+    protected TransparencyEditor transparencyEditor = new TransparencyEditor();
     protected boolean transparencyActive = false;
     protected boolean transparencyStartNull = false;
     protected BufferedImage image = null;
@@ -106,6 +107,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         greenComponentPanel.setSampleColors(Color.black, Color.GREEN);
         blueComponentPanel.setSampleColors(Color.black, Color.BLUE);
         blendingSBColorComponentPanel.setSampleColors(Color.GRAY, Color.RED);
+        transparencyPanel.add(transparencyEditor, BorderLayout.CENTER);
         transparencyEditor.setStartNullTransparencyComponent(true);
         FileNameExtensionFilter allImagesFilter = new FileNameExtensionFilter("All image files", "jpg", "jpeg", "gif", "png", "JPG", "JPEG", "GIF", "PNG");
         FileNameExtensionFilter jpegImagesFilter = new FileNameExtensionFilter("JPEG images (*.jpg, *.jpeg)", "jpg", "jpeg", "JPG", "JPEG");
@@ -154,7 +156,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     private void panelsUpdateExpandedState()
     {
         dataMappingPanel.setVisible(mappingSectionHeader.isExpanded() && mappingSectionHeader.isVisible());
-        transparencyEditor.setVisible(transparencySectionHeader.isExpanded() && transparencySectionHeader.isVisible());
+        transparencyPanel.setVisible(transparencySectionHeader.isExpanded() && transparencySectionHeader.isVisible());
         blendingPanel.setVisible(blendingSectionHeader.isExpanded() && blendingSectionHeader.isVisible());
         legendPanel.setVisible(legendSectionHeader.isExpanded() && legendSectionHeader.isVisible());
     }
@@ -439,8 +441,7 @@ public class DataMappingGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
         textureFileChooser = new javax.swing.JFileChooser();
@@ -473,7 +474,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         textureImagePanel = new javax.swing.JPanel();
         imagePanel = new org.visnow.vn.gui.widgets.ImagePanel();
         transparencySectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
-        transparencyEditor = new org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor();
+        transparencyPanel = new javax.swing.JPanel();
         blendingSectionHeader = new org.visnow.vn.gui.widgets.SectionHeader();
         blendingPanel = new javax.swing.JPanel();
         blendingTypePanel = new javax.swing.JPanel();
@@ -495,10 +496,8 @@ public class DataMappingGUI extends javax.swing.JPanel
         textureFileChooser.setName("textureFileChooser"); // NOI18N
 
         setRequestFocusEnabled(false);
-        addComponentListener(new java.awt.event.ComponentAdapter()
-        {
-            public void componentResized(java.awt.event.ComponentEvent evt)
-            {
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentResized(java.awt.event.ComponentEvent evt) {
                 formComponentResized(evt);
             }
         });
@@ -507,14 +506,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         mappingSectionHeader.setName("mappingSectionHeader"); // NOI18N
         mappingSectionHeader.setShowCheckBox(false);
         mappingSectionHeader.setText("Mapping");
-        mappingSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                mappingSectionHeaderUserChangeAction(evt);
+        mappingSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                mappingSectionHeaderUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -537,10 +533,8 @@ public class DataMappingGUI extends javax.swing.JPanel
         nodeDataButton.setSelected(true);
         nodeDataButton.setText("Nodes");
         nodeDataButton.setName("nodeDataButton"); // NOI18N
-        nodeDataButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        nodeDataButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 nodeDataButtonActionPerformed(evt);
             }
         });
@@ -549,10 +543,8 @@ public class DataMappingGUI extends javax.swing.JPanel
         nodeCellGroup.add(cellDataButton);
         cellDataButton.setText("Cells");
         cellDataButton.setName("cellDataButton"); // NOI18N
-        cellDataButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        cellDataButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cellDataButtonActionPerformed(evt);
             }
         });
@@ -574,14 +566,11 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         mappingTypeComboBox.setListData(MappingType.values());
         mappingTypeComboBox.setName("mappingTypeComboBox"); // NOI18N
-        mappingTypeComboBox.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                mappingTypeComboBoxUserChangeAction(evt);
+        mappingTypeComboBox.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                mappingTypeComboBoxUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -677,10 +666,8 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         readTextureButton.setText("read"); // NOI18N
         readTextureButton.setName("readTextureButton"); // NOI18N
-        readTextureButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        readTextureButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 readTextureButtonActionPerformed(evt);
             }
         });
@@ -694,10 +681,8 @@ public class DataMappingGUI extends javax.swing.JPanel
         imagePathField.setText(" "); // NOI18N
         imagePathField.setName("imagePathField"); // NOI18N
         imagePathField.setPreferredSize(new java.awt.Dimension(10, 19));
-        imagePathField.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        imagePathField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 imagePathFieldActionPerformed(evt);
             }
         });
@@ -714,10 +699,8 @@ public class DataMappingGUI extends javax.swing.JPanel
         textureImageFlipXCB.setText("flip x");
         textureImageFlipXCB.setEnabled(false);
         textureImageFlipXCB.setName("textureImageFlipXCB"); // NOI18N
-        textureImageFlipXCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        textureImageFlipXCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 textureImageFlipXCBActionPerformed(evt);
             }
         });
@@ -730,10 +713,8 @@ public class DataMappingGUI extends javax.swing.JPanel
         textureImageFlipYCB.setText("flip y");
         textureImageFlipYCB.setEnabled(false);
         textureImageFlipYCB.setName("textureImageFlipYCB"); // NOI18N
-        textureImageFlipYCB.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        textureImageFlipYCB.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 textureImageFlipYCBActionPerformed(evt);
             }
         });
@@ -797,14 +778,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         transparencySectionHeader.setName("transparencySectionHeader"); // NOI18N
         transparencySectionHeader.setShowCheckBox(false);
         transparencySectionHeader.setText("Transparency");
-        transparencySectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                transparencySectionHeaderUserChangeAction(evt);
+        transparencySectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                transparencySectionHeaderUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -813,29 +791,27 @@ public class DataMappingGUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         add(transparencySectionHeader, gridBagConstraints);
 
-        transparencyEditor.setName("transparencyEditor"); // NOI18N
+        transparencyPanel.setName("transparencyPanel"); // NOI18N
+        transparencyPanel.setLayout(new java.awt.BorderLayout());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(8, 4, 28, 4);
-        add(transparencyEditor, gridBagConstraints);
+        add(transparencyPanel, gridBagConstraints);
 
         blendingSectionHeader.setExpanded(false);
         blendingSectionHeader.setName("blendingSectionHeader"); // NOI18N
         blendingSectionHeader.setText("Blending");
-        blendingSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                blendingSectionHeaderUserChangeAction(evt);
+        blendingSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                blendingSectionHeaderUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(blendingSectionHeader, gridBagConstraints);
@@ -854,14 +830,11 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingTypeComboBox.setEnabled(false);
         blendingTypeComboBox.setListData(BlendingMode.values());
         blendingTypeComboBox.setName("blendingTypeComboBox"); // NOI18N
-        blendingTypeComboBox.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                blendingTypeComboBoxUserChangeAction(evt);
+        blendingTypeComboBox.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                blendingTypeComboBoxUserChangeAction(evt);
             }
         });
         blendingTypePanel.add(blendingTypeComboBox, java.awt.BorderLayout.CENTER);
@@ -891,10 +864,8 @@ public class DataMappingGUI extends javax.swing.JPanel
         blendingAlphaRatioSlider.setPaintTicks(true);
         blendingAlphaRatioSlider.setEnabled(false);
         blendingAlphaRatioSlider.setName("blendingAlphaRatioSlider"); // NOI18N
-        blendingAlphaRatioSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
+        blendingAlphaRatioSlider.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
                 blendingAlphaRatioSliderStateChanged(evt);
             }
         });
@@ -954,6 +925,7 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(8, 4, 28, 4);
@@ -962,18 +934,16 @@ public class DataMappingGUI extends javax.swing.JPanel
         legendSectionHeader.setExpanded(false);
         legendSectionHeader.setName("legendSectionHeader"); // NOI18N
         legendSectionHeader.setText("Legend");
-        legendSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                legendSectionHeaderUserChangeAction(evt);
+        legendSectionHeader.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener() {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
             }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
+            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt) {
+                legendSectionHeaderUserChangeAction(evt);
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(legendSectionHeader, gridBagConstraints);
@@ -986,6 +956,7 @@ public class DataMappingGUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(8, 4, 0, 4);
@@ -994,6 +965,7 @@ public class DataMappingGUI extends javax.swing.JPanel
         filler1.setName("filler1"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         add(filler1, gridBagConstraints);
@@ -1253,7 +1225,7 @@ public class DataMappingGUI extends javax.swing.JPanel
     protected javax.swing.JCheckBox textureImageFlipYCB;
     protected javax.swing.JPanel textureImagePanel;
     protected javax.swing.JPanel texturePanel;
-    protected org.visnow.vn.geometries.gui.TransparencyEditor.TransparencyEditor transparencyEditor;
+    protected javax.swing.JPanel transparencyPanel;
     protected org.visnow.vn.gui.widgets.SectionHeader transparencySectionHeader;
     protected org.visnow.vn.geometries.gui.TextureComponentPanel uComponentPanel;
     protected org.visnow.vn.geometries.gui.TextureComponentPanel vComponentPanel;

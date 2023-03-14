@@ -90,14 +90,7 @@ public abstract class AbstractGraph3D extends OutFieldVisualizationModule
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        return new Parameter[]{
-            new Parameter<>(COMPONENT,    new ComponentFeature(true, false, false, false, false, true)),
-            new Parameter<>(SCALE,        .3f),
-            new Parameter<>(GLOBAL_RANGE, false),
-            new Parameter<>(ZERO_BASED,   true),
-            new Parameter<>(ADJUSTING,    false),
-            new Parameter<>(UPDATING,     false),
-        };
+        return GenericGraph3DShared.createDefaultParameters();
     }
 
     /**

@@ -29,6 +29,7 @@
 package org.visnow.vn.lib.utils.numeric.splines;
 
 import static org.apache.commons.math3.util.FastMath.*;
+import static org.visnow.vn.lib.utils.numeric.splines.SplinePolyUtils.*;
 
 /**
  *
@@ -65,62 +66,14 @@ public class SplineValueGradientDP
         double vu = 0, vv = 0, vw = 0;
         double du = 0, dv = 0, dw = 0;
         for (int k1 = kl; k1 < ku; k1++) {
-            switch (k1) {
-                case -1:
-                    vw = ((-.5 * w + 1.0) * w - .5) * w;
-                    dw = (-1.5 * w + 2.0) * w - .5;
-                    break;
-                case 0:
-                    vw = (1.5 * w - 2.5) * w * w + 1.;
-                    dw = (4.5 * w - 5.0) * w;
-                    break;
-                case 1:
-                    vw = ((-1.5 * w + 2.) * w + .5) * w;
-                    dw = (-4.5 * w + 4.) * w + .5;
-                    break;
-                case 2:
-                    vw = (.5 * w - .5) * w * w;
-                    dw = (1.5 * w - 1.) * w;
-                    break;
-            }
+            vw = splinePolyVal(w, k1);
+            dw = splinePolyDif(w, k1);
             for (int j1 = jl; j1 < ju; j1++) {
-                switch (j1) {
-                    case -1:
-                        vv = ((-.5 * v + 1.0) * v - .5) * v;
-                        dv = (-1.5 * v + 2.0) * v - .5;
-                        break;
-                    case 0:
-                        vv = (1.5 * v - 2.5) * v * v + 1.;
-                        dv = (4.5 * v - 5.0) * v;
-                        break;
-                    case 1:
-                        vv = ((-1.5 * v + 2.) * v + .5) * v;
-                        dv = (-4.5 * v + 4.) * v + .5;
-                        break;
-                    case 2:
-                        vv = (.5 * v - .5) * v * v;
-                        dv = (1.5 * v - 1.) * v;
-                        break;
-                }
+                vv = splinePolyVal(v, j1);
+                dv = splinePolyDif(v, j1);
                 for (int i1 = il; i1 < iu; i1++) {
-                    switch (i1) {
-                        case -1:
-                            vu = ((-.5 * u + 1.0) * u - .5) * u;
-                            du = (-1.5 * u + 2.0) * u - .5;
-                            break;
-                        case 0:
-                            vu = (1.5 * u - 2.5) * u * u + 1.;
-                            du = (4.5 * u - 5.0) * u;
-                            break;
-                        case 1:
-                            vu = ((-1.5 * u + 2.) * u + .5) * u;
-                            du = (-4.5 * u + 4.) * u + .5;
-                            break;
-                        case 2:
-                            vu = (.5 * u - .5) * u * u;
-                            du = (1.5 * u - 1.) * u;
-                            break;
-                    }
+                    vu = splinePolyVal(u, i1);
+                    du = splinePolyDif(u, i1);
                     double t = target[max(0, min(k + k1, tDims[2] - 1)) * off2 + max(0, min(j + j1, tDims[1] - 1)) * off1 + max(0, min(i + i1, tDims[0] - 1))];
                     val += (t * (vu * (vv * vw)));
                     gradient[0] += (2.0 * (t * (du * (vv * vw))));
@@ -152,43 +105,11 @@ public class SplineValueGradientDP
         double vu = 0, vv = 0;
         double du = 0, dv = 0;
         for (int j1 = jl; j1 < ju; j1++) {
-            switch (j1) {
-                case -1:
-                    vv = ((-.5 * v + 1.0) * v - .5) * v;
-                    dv = (-1.5 * v + 2.0) * v - .5;
-                    break;
-                case 0:
-                    vv = (1.5 * v - 2.5) * v * v + 1.;
-                    dv = (4.5 * v - 5.0) * v;
-                    break;
-                case 1:
-                    vv = ((-1.5 * v + 2.) * v + .5) * v;
-                    dv = (-4.5 * v + 4.) * v + .5;
-                    break;
-                case 2:
-                    vv = (.5 * v - .5) * v * v;
-                    dv = (1.5 * v - 1.) * v;
-                    break;
-            }
+            vv = splinePolyVal(v, j1);
+            dv = splinePolyDif(v, j1);
             for (int i1 = il; i1 < iu; i1++) {
-                switch (i1) {
-                    case -1:
-                        vu = ((-.5 * u + 1.0) * u - .5) * u;
-                        du = (-1.5 * u + 2.0) * u - .5;
-                        break;
-                    case 0:
-                        vu = (1.5 * u - 2.5) * u * u + 1.;
-                        du = (4.5 * u - 5.0) * u;
-                        break;
-                    case 1:
-                        vu = ((-1.5 * u + 2.) * u + .5) * u;
-                        du = (-4.5 * u + 4.) * u + .5;
-                        break;
-                    case 2:
-                        vu = (.5 * u - .5) * u * u;
-                        du = (1.5 * u - 1.) * u;
-                        break;
-                }
+                vu = splinePolyVal(u, i1);
+                du = splinePolyDif(u, i1);
                 double t = target[max(0, min(j + j1, tDims[1] - 1)) * off1 + max(0, min(i + i1, tDims[0] - 1))];
                 val += (t * (vu * vv));
                 gradient[0] += (2.0 * (t * (du * vv)));
@@ -212,24 +133,8 @@ public class SplineValueGradientDP
         double vu = 0;
         double du = 0;
         for (int i1 = il; i1 < iu; i1++) {
-            switch (i1) {
-                case -1:
-                    vu = ((-.5 * u + 1.0) * u - .5) * u;
-                    du = (-1.5 * u + 2.0) * u - .5;
-                    break;
-                case 0:
-                    vu = (1.5 * u - 2.5) * u * u + 1.;
-                    du = (4.5 * u - 5.0) * u;
-                    break;
-                case 1:
-                    vu = ((-1.5 * u + 2.) * u + .5) * u;
-                    du = (-4.5 * u + 4.) * u + .5;
-                    break;
-                case 2:
-                    vu = (.5 * u - .5) * u * u;
-                    du = (1.5 * u - 1.) * u;
-                    break;
-            }
+            vu = splinePolyVal(u, i1);
+            du = splinePolyDif(u, i1);
             double t = target[max(0, min(i + i1, tDims[0] - 1))];
             val += t * vu;
             gradient[0] += (2.0 * (t * du));

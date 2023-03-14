@@ -77,7 +77,7 @@ abstract public class Application3DTemplate
     {
         try {
             return new Link(engine.getModule(source).getOutput(sourcePort),
-                                 engine.getModule(target).getInput(targetPort));
+                            engine.getModule(target).getInput(targetPort));
         } catch (Exception e) {
             return null;
         }
@@ -95,7 +95,6 @@ abstract public class Application3DTemplate
         VisNowFrame frame = ((Viewer3D) addModule("viewer 3D", "org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D")).getFrame();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(guiPanel, BorderLayout.WEST);
-        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
     }
     
     protected void addPanel(JPanel panel)

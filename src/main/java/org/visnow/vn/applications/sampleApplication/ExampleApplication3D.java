@@ -28,12 +28,7 @@
 
 package org.visnow.vn.applications.sampleApplication;
 
-import java.util.HashMap;
-import java.util.Map;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.vn.applications.Application3DTemplate;
-import org.visnow.vn.engine.core.Link;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -41,67 +36,30 @@ import org.visnow.vn.system.main.VisNow;
  */
 public class ExampleApplication3D extends Application3DTemplate
 {
-    private Map <String, Link> displayLinks = new HashMap<>();
-    private ModuleActivationPanel modPanel  = new ModuleActivationPanel();
     
     public ExampleApplication3D()
     {
         super();
 
         newModule("VN fieldreader", "org.visnow.vn.lib.basic.readers.ReadVisNowField.ReadVisNowField");
-        newModule("slice", "org.visnow.vn.lib.basic.mappers.RegularFieldSlice.RegularFieldSlice");
-        newModule("isosurface", "org.visnow.vn.lib.basic.mappers.Isosurface.Isosurface");
-        newModule("isolines", "org.visnow.vn.lib.basic.mappers.Isolines.Isolines");
-        newModule("glyphs", "org.visnow.vn.lib.basic.mappers.Glyphs.Glyphs");
+        newModule("slice",          "org.visnow.vn.lib.basic.mappers.RegularFieldSlice.RegularFieldSlice");
+        newModule("isosurface",     "org.visnow.vn.lib.basic.mappers.Isosurface.Isosurface");
+        newModule("isosurface1",    "org.visnow.vn.lib.basic.mappers.Isosurface.Isosurface");
+        newModule("isolines",       "org.visnow.vn.lib.basic.mappers.Isolines.Isolines");
+        newModule("flow vis",       "org.visnow.vn.lib.basic.mappers.FlowVisualization.FlowVisualization");
 
-        addLink("VN fieldreader", "regularOutField", "slice", "inField");
-        addLink("VN fieldreader", "regularOutField", "isosurface", "inField");
-        addLink("VN fieldreader", "regularOutField", "glyphs", "inField");
-        addLink("slice", "outField", "isolines", "inField");
-        addLink("VN fieldreader", "outObj", "viewer 3D", "inObject");
-        displayLinks.put("slice", addLink("slice", "outObj", "viewer 3D", "inObject"));
-        displayLinks.put("isosurface", addLink("isosurface", "outObj", "viewer 3D", "inObject"));
-        displayLinks.put("isolines", addLink("isolines", "outObj", "viewer 3D", "inObject"));
-        displayLinks.put("glyphs", addLink("glyphs", "outObj", "viewer 3D", "inObject"));
+        addLink("VN fieldreader", "regularOutField",   "slice",       "inField");
+        addLink("VN fieldreader", "regularOutField",   "isosurface",  "inField");
+        addLink("VN fieldreader", "irregularOutField", "isosurface1", "inField");
+        addLink("VN fieldreader", "irregularOutField", "flow vis",    "inField");
+        addLink("slice",          "outField",          "isolines",    "inField");
         
-        modPanel.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                if (modPanel.showGlyphs() && !displayLinks.containsKey("glyphs")) 
-                    displayLinks.put("glyphs", addLink("glyphs", "outObj", "viewer 3D", "inObject"));
-                else if (!modPanel.showGlyphs() && displayLinks.containsKey("glyphs")) {
-                    Link link = displayLinks.get("glyphs");
-                    link.getInput().removeLink(link, true);
-                    displayLinks.remove("glyphs");
-                }
-                if (modPanel.showIsosurface()&& !displayLinks.containsKey("isosurface")) 
-                     displayLinks.put("isosurface", addLink("isosurface", "outObj", "viewer 3D", "inObject"));
-                else if (!modPanel.showIsosurface() && displayLinks.containsKey("isosurface")) {
-                    Link link = displayLinks.get("isosurface");
-                    link.getInput().removeLink(link, true);
-                    displayLinks.remove("isosurface");
-                }
-                if (modPanel.showSlice() && !displayLinks.containsKey("slice"))
-                     displayLinks.put("slice", addLink("slice", "outObj", "viewer 3D", "inObject"));
-                else if (!modPanel.showSlice() && displayLinks.containsKey("slice")) {
-                    Link link = displayLinks.get("slice");
-                    link.getInput().removeLink(link, true);
-                    displayLinks.remove("slice");
-                }
-                if (modPanel.showIsolines() && !displayLinks.containsKey("isolines")) 
-                     displayLinks.put("isolines", addLink("isolines", "outObj", "viewer 3D", "inObject"));
-                else if (!modPanel.showIsolines() && displayLinks.containsKey("isolines")) {
-                    Link link = displayLinks.get("isolines");
-                    link.getInput().removeLink(link, true);
-                    displayLinks.remove("isolines");
-                }
-                    
-                    
-            }
-        });
-        addPanel(modPanel);
+        addLink("VN fieldreader", "outObj", "viewer 3D", "inObject");
+        addLink("isosurface",     "outObj", "viewer 3D", "inObject");
+        addLink("isosurface1",    "outObj", "viewer 3D", "inObject");
+        addLink("isolines",       "outObj", "viewer 3D", "inObject");
+        addLink("slice",          "outObj", "viewer 3D", "inObject");
+        addLink("flow vis",       "outObj", "viewer 3D", "inObject");
     }
 
     /**
@@ -112,5 +70,4 @@ public class ExampleApplication3D extends Application3DTemplate
         VisNow.mainBlocking(args, false);
         ExampleApplication3D simpleViewer = new ExampleApplication3D();
     }
-        
 }

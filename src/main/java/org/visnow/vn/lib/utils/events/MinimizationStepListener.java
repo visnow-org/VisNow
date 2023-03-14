@@ -36,6 +36,5 @@ import java.util.*;
  */
 public interface MinimizationStepListener extends EventListener
 {
-
     void minimizationStepChanged(MinimizationStepEvent e);
 }

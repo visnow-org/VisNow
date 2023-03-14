@@ -28,9 +28,11 @@
 
 package org.visnow.vn.lib.gui.ComponentBasedUI.array;
 
+import java.util.function.Predicate;
 import javax.swing.event.ChangeEvent;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.DataContainerSchema;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
 import static org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior.ALWAYS_RESET;
@@ -42,9 +44,6 @@ import org.visnow.vn.lib.utils.Range;
  */
 public class ComponentValuesArray extends ComponentFeature
 {
-    public static final int ALWAYS_RESET = 0;
-    public static final int KEEP_IF_INSIDE = 1;
-    public static final int ALWAYS_KEEP = 2;
 
     protected float[] physicalValues = {0};
     protected int preferredCount = 1;
@@ -74,6 +73,80 @@ public class ComponentValuesArray extends ComponentFeature
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
+    
+    
+    /**
+     * Standard constructor with all behavior definable
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param pseudoComponentsAllowed  true if indices and coordinates are allowed (see e.g. texture coordinates
+     * @param preferedItemNames        some general component names can be preferred as initial selection
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
+    public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
+                            boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this.schemaAcceptor = schemaAcceptor;
+        this.preferedItemNames = preferedItemNames;
+        this.pseudoComponentsAllowed = pseudoComponentsAllowed;
+        this.addNull = addNull;
+        this.prefereNull = prefereNull;
+        this.continuousUpdate = continuousUpdate;
+        this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
+    }
+
+    /**
+     * Simplified constructor without preferred component names selection and without pseudocomponents
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
+    public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+    }
+    
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
+                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+    }
+    
+     /**
+     * Simplified constructor with proper components, no null component allowed, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor, 
+                            boolean continuousUpdate)
+    {
+        this(schemaAcceptor, false, false, false);
+    }
+
+      /**
+     * Simplest constructor setting lambda only; sliders in subclasses will remain silent when dragged
+     * @param schemaAcceptor  lambda schema -> schema acceptable containing all component selection details
+     */
+   public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor)
+    {
+        this(schemaAcceptor, false);
+    }
+    
 
     public int getPreferredCount()
     {

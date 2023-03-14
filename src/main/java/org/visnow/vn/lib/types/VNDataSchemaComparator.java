@@ -937,167 +937,90 @@ public class VNDataSchemaComparator
 
     private static long parseString(String str)
     {
-        if (str == null || str.length() == 0) {
+        if (str == null) 
+            return -1;
+        switch (str) {
+        case "FIELD":
+            return FIELD;
+        case "TRUENSPACE":
+            return TRUENSPACE;
+        case "REGULAR":
+            return REGULAR;
+        case "NDIMS":
+            return NDIMS;
+        case "DIMS":
+            return DIMS;
+        case "AFFINE":
+            return AFFINE;
+        case "COORDS":
+            return COORDS;
+        case "NDATA":
+            return NDATA;
+        case "DATA_VECLEN":
+            return DATA_VECLEN;
+        case "DATA_VECLENS":
+            return DATA_VECLENS;
+        case "DATA_TYPE":
+            return DATA_TYPE;
+        case "DATA_TYPES":
+            return DATA_TYPES;
+        case "DATA_NAME":
+            return DATA_NAME;
+        case "DATA_NAMES":
+            return DATA_NAMES;
+        case "IRREGULAR":
+            return IRREGULAR;
+        case "CELLSETS":
+            return CELLSETS;
+        case "NCELLSETS":
+            return NCELLSETS;
+        case "NCELLDATA":
+            return NCELLDATA;
+        case "CELLDATA_VECLEN":
+            return CELLDATA_VECLEN;
+        case "CELLDATA_VECLENS":
+            return CELLDATA_VECLENS;
+        case "CELLDATA_TYPE":
+            return CELLDATA_TYPE;
+        case "CELLDATA_TYPES":
+            return CELLDATA_TYPES;
+        case "CELLDATA_NAME":
+            return CELLDATA_NAME;
+        case "CELLDATA_NAMES":
+            return CELLDATA_NAMES;
+        case "CELLSET_NAME":
+            return CELLSET_NAME;
+        case "CELLSET_NAMES":
+            return CELLSET_NAMES;
+        case "CELLS_POINT":
+            return CELLS_POINT;
+        case "CELLS_2D":
+            return CELLS_2D;
+        case "CELLS_3D":
+            return CELLS_3D;
+        case "CELLS_SEGMENT":
+            return CELLS_SEGMENT;
+        case "CELLS_TRIANGLE":
+            return CELLS_TRIANGLE;
+        case "CELLS_QUAD":
+            return CELLS_QUAD;
+        case "CELLS_TETRA":
+            return CELLS_TETRA;
+        case "CELLS_PYRAMID":
+            return CELLS_PYRAMID;
+        case "CELLS_PRISM":
+            return CELLS_PRISM;
+        case "CELLS_HEXAHEDRON":
+            return CELLS_HEXAHEDRON;
+        case "TIME":
+            return TIME;
+        case "LARGE":
+            return LARGE;
+        case "POINT":
+            return POINT;
+        default:
             return -1;
         }
-
-        if (str.equals("FIELD")) {
-            return FIELD;
-        }
-
-        if (str.equals("TRUENSPACE")) {
-            return TRUENSPACE;
-        }
-        
-        if (str.equals("REGULAR")) {
-            return REGULAR;
-        }
-
-        if (str.equals("NDIMS")) {
-            return NDIMS;
-        }
-
-        if (str.equals("DIMS")) {
-            return DIMS;
-        }
-
-        if (str.equals("AFFINE")) {
-            return AFFINE;
-        }
-
-        if (str.equals("COORDS")) {
-            return COORDS;
-        }
-
-        if (str.equals("NDATA")) {
-            return NDATA;
-        }
-
-        if (str.equals("DATA_VECLEN")) {
-            return DATA_VECLEN;
-        }
-
-        if (str.equals("DATA_VECLENS")) {
-            return DATA_VECLENS;
-        }
-
-        if (str.equals("DATA_TYPE")) {
-            return DATA_TYPE;
-        }
-
-        if (str.equals("DATA_TYPES")) {
-            return DATA_TYPES;
-        }
-
-        if (str.equals("DATA_NAME")) {
-            return DATA_NAME;
-        }
-
-        if (str.equals("DATA_NAMES")) {
-            return DATA_NAMES;
-        }
-
-        if (str.equals("IRREGULAR")) {
-            return IRREGULAR;
-        }
-
-        if (str.equals("CELLSETS")) {
-            return CELLSETS;
-        }
-
-        if (str.equals("NCELLSETS")) {
-            return NCELLSETS;
-        }
-
-        if (str.equals("NCELLDATA")) {
-            return NCELLDATA;
-        }
-
-        if (str.equals("CELLDATA_VECLEN")) {
-            return CELLDATA_VECLEN;
-        }
-
-        if (str.equals("CELLDATA_VECLENS")) {
-            return CELLDATA_VECLENS;
-        }
-
-        if (str.equals("CELLDATA_TYPE")) {
-            return CELLDATA_TYPE;
-        }
-
-        if (str.equals("CELLDATA_TYPES")) {
-            return CELLDATA_TYPES;
-        }
-
-        if (str.equals("CELLDATA_NAME")) {
-            return CELLDATA_NAME;
-        }
-
-        if (str.equals("CELLDATA_NAMES")) {
-            return CELLDATA_NAMES;
-        }
-
-        if (str.equals("CELLSET_NAME")) {
-            return CELLSET_NAME;
-        }
-
-        if (str.equals("CELLSET_NAMES")) {
-            return CELLSET_NAMES;
-        }
-
-        if (str.equals("CELLS_POINT")) {
-            return CELLS_POINT;
-        }
-
-        if (str.equals("CELLS_2D")) {
-            return CELLS_2D;
-        }
-
-        if (str.equals("CELLS_3D")) {
-            return CELLS_3D;
-        }
-
-        if (str.equals("CELLS_SEGMENT")) {
-            return CELLS_SEGMENT;
-        }
-
-        if (str.equals("CELLS_TRIANGLE")) {
-            return CELLS_TRIANGLE;
-        }
-
-        if (str.equals("CELLS_QUAD")) {
-            return CELLS_QUAD;
-        }
-
-        if (str.equals("CELLS_TETRA")) {
-            return CELLS_TETRA;
-        }
-
-        if (str.equals("CELLS_PYRAMID")) {
-            return CELLS_PYRAMID;
-        }
-
-        if (str.equals("CELLS_PRISM")) {
-            return CELLS_PRISM;
-        }
-
-        if (str.equals("CELLS_HEXAHEDRON")) {
-            return CELLS_HEXAHEDRON;
-        }
-
-        if (str.equals("TIME")) {
-            return TIME;
-        }
-
-        if (str.equals("LARGE")) {
-            return LARGE;
-        }
-        
-        if (str.equals("POINT")) {
-            return POINT;
-        }
-        
-        return -1;
     }
 
     public static String getDescription(VNDataSchemaInterface vndsi, long vndsc, String newline, String tab)

@@ -292,7 +292,7 @@ public class MainLibraries
 
                 }
             } catch (ClassNotFoundException ex) {
-                System.out.println("Class not found: [" + classname + "] or [" + e.getValue() + "] in core [" + core.getName() + "]");
+//                System.out.println("Class not found: [" + classname + "] or [" + e.getValue() + "] in core [" + core.getName() + "]");
                 //Displayer.ddisplay(201002091100L, e, this, "ERROR IN LIBRARY? Class not found.");
             }
         }

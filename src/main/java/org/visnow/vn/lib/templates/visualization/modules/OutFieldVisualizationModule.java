@@ -167,7 +167,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         fieldGeometry = null;
         boolean smallField = false;
         if (outField == null ||
-            outField.getNNodes() > 100000000 ||
+            outField.getNNodes() > 100000000 && outField instanceof IrregularField ||
             (smallField = (outField instanceof RegularField && (FieldUtils.atLeastOneDimensionIsOne(((RegularField) outField).getLDims()))))) {
             if (smallField) {
                 VisNow.get().userMessageSend(this, "At least one dimension of the output field is too small to create a geometry object", "", Level.WARNING);

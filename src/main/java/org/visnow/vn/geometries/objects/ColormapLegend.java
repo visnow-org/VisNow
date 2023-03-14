@@ -222,7 +222,7 @@ public class ColormapLegend extends Geometry2D
         if (!params.isEnabled())
             return;
         this.windowWidth = windowWidth;
-        this.windowHeight = windowHeight;
+        this.windowHeight = windowHeight;      
 
         discreteData = thrTable != null && thrComponent != null && !thrComponent.isEmpty() &&
                        thrComponent.equals(params.getColormap().getComponentRange().getComponentName());
@@ -286,22 +286,22 @@ public class ColormapLegend extends Geometry2D
             l = (int) (windowHeight * params.getL());
             break;
         }
-        range = new Range((int) (l / (float) params.getFontSize() / 3), low, up);
-        int k = (int) (-log10(range.getStep())) + 1;
         fontSize = (params.getFontSize() * windowHeight) / 1000;
         titleFontSize = (int) (1.25 * fontSize);
-        font = new java.awt.Font("Dialog", 0, fontSize);
-        titleFont = new java.awt.Font("Dialog", 0, titleFontSize);
+        font = new java.awt.Font("Dialog", Font.PLAIN, fontSize);
         fm = gr.getFontMetrics(font);
+        titleFont = new java.awt.Font("Dialog", Font.PLAIN, titleFontSize);
+
+        range = new Range((int)(2 + 10 * params.getL()), low, up);
         String fString = "####";
+        int k = (int) (-log10(range.getStep())) + 1;
         if (k > 0) {
             fString = fString += ".";
             for (int i = 0; i < k; i++)
                 fString = fString += "#";
         }
-
-        if (params.getPosition() == NORTH || params.getPosition() == SOUTH)
-            range = new Range(low, up, (int) (40 * l / (float) fm.stringWidth(fString)));
+        if (params.getPosition() == NORTH || params.getPosition() == SOUTH) 
+            range = new Range(low, up, (int) (30 * l / (float) fm.stringWidth(fString)));
 
         intf = new DecimalFormat(fString);
         gr.setColor(params.getColor());
