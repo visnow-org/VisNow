@@ -48,7 +48,7 @@ import org.visnow.vn.system.swing.CustomSizePanel;
  *
  * @author gacek
  */
-public class ModulesGUIPanel extends javax.swing.JPanel
+ public class ModulesGUIPanel extends javax.swing.JPanel
 {
 
     private static final Logger LOGGER = Logger.getLogger(ModulesGUIPanel.class);

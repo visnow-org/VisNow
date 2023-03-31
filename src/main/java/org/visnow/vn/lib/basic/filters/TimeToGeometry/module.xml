@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="time to geometry" class="TimeToGeometry">
+    <inputs>
+        <input name="in" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="TIME"   value="true"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <output name="outRegular"   type="org.visnow.vn.lib.types.VNRegularField">
+        </output>
+        <output name="outIrregular" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
+        <output name="outPoint"     type="org.visnow.vn.lib.types.VNPointField">
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <description value=""/>
+</module>

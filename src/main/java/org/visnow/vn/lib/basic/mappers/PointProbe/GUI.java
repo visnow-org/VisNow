@@ -2,386 +2,389 @@
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved. 
- * 
- *  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ *    All rights reserved.
  *
- *  This code is free software; you can redistribute it and/or modify it
- *  under the terms of the GNU General Public License version 3, 
- *  or (at your option) any later version, as published by the Free Software Foundation.  
- *  The authors designate this particular file as subject to the "Classpath" exception 
- *  as provided in the LICENSE file that accompanied this code.
+ *  This file is part of GNU Classpath.
  *
- *  This code is distributed in the hope that it will be useful, but WITHOUT
- *  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- *  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
- *  version 3 for more details (a copy is included in the LICENSE file that
- *  accompanied this code).
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
  *
- *  You should have received a copy of the GNU General Public License version 3
- *  along with this work; if not, see http://www.gnu.org/licenses/gpl-3.0.txt 
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
  *
- *  Please contact visnow.org or visit www.visnow.org if you need additional information or
- *  have any questions.
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
  *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
  */
 
 package org.visnow.vn.lib.basic.mappers.PointProbe;
 
-import java.awt.BorderLayout;
-import javax.swing.JPanel;
-import org.visnow.vn.engine.core.ParameterProxy;
+import java.awt.Component;
+import java.util.ArrayList;
+import javax.swing.AbstractCellEditor;
+import javax.swing.JComponent;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.table.TableCellEditor;
+import javax.swing.table.TableCellRenderer;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.*;
-import org.visnow.vn.lib.utils.graphing.ComponentDisplayController;
-import org.visnow.vn.lib.utils.graphing.GraphParams;
-import static org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
+import org.visnow.vn.lib.utils.TimeGraphs.GraphParams;
 
+/**
+ *
+ * @author Krzysztof S. Nowinski, University of Warsaw, ICM
+ */
 public class GUI extends javax.swing.JPanel
 {
 
-    private Parameters parameters;
-    private GraphParams graphParams;
+    public static class TextAreaRenderer extends JTextArea implements TableCellRenderer
+    {
 
+        public TextAreaRenderer()
+        {
+            setLineWrap(true);
+            setWrapStyleWord(true);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable jTable,
+                                                       Object obj, boolean isSelected, boolean hasFocus,
+                                                       int row, int column)
+        {
+            setBackground(isSelected ? jTable.getSelectionBackground() : jTable.getBackground());
+            setForeground(isSelected ? jTable.getSelectionForeground() : jTable.getForeground());
+            setText((String)obj);
+            return this;
+        }
+    }
+
+    public static class TextAreaEditor extends AbstractCellEditor implements TableCellEditor
+    {
+
+        JComponent component = new JTextArea();
+
+        @Override
+        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected,
+                                                     int rowIndex, int vColIndex)
+        {
+            ((JTextArea)component).setText((String) value);
+            return component;
+        }
+
+        @Override
+        public Object getCellEditorValue()
+        {
+            return ((JTextArea) component).getText();
+        }
+    }
+
+    private Parameters params = null;
+    private GraphParams graphParams;
+    private ArrayList<String[]> texts = new ArrayList<>();
     /**
-     * Creates new form EmptyVisnowModuleGUI
+     * Creates new form GUI
      */
     public GUI()
     {
         initComponents();
-    }
-    
-    void setParameters(Parameters parameters, GraphParams graphParams)
-    {
-        this.parameters = parameters;
-        this.graphParams = graphParams;
-        componentDisplayController.setParams(graphParams);
-    }
-    
-    
-     void updateGUI(ParameterProxy p, boolean resetFully, boolean setRunButtonPending)
-    {
+
+        clearButton.addActionListener(evt -> {
+            params.set(CLEAR_PROBES, true);
+            texts.clear();
+            updateGUI();
+            infoLabel.setVisible(true);
+        });
+        
+        normModeCombo.addActionListener(evt -> 
+            {
+                switch (normModeCombo.getSelectedIndex()) {
+                case 0:
+                    graphParams.setNormalization(GraphParams.NormalizationRange.PREFERRED);
+                    break;
+                case 1:
+                    graphParams.setNormalization(GraphParams.NormalizationRange.CURRENT);
+                    break;
+                case 2:
+                    graphParams.setNormalization(GraphParams.NormalizationRange.POINT);
+                    break;
+                }
+            });
+        commonRangeBox.addActionListener(evt -> graphParams.setCommonRange(commonRangeBox.isSelected()));
+        
+        valueRangeSlider.addChangeListener(evt -> {
+                if (!valueRangeSlider.isAdjusting())
+                    graphParams.setValRange(new float[] {valueRangeSlider.getBottomValue() / 100,
+                                                     valueRangeSlider.getBottomValue() / 100});
+            });
+        graphComponentController.addChangeListener(evt -> graphParams.fireStateChanged());
+        timeRangeSlider.addChangeListener(evt -> {
+                if (!timeRangeSlider.isAdjusting())
+                    graphParams.setValRange(new float[] {timeRangeSlider.getBottomValue() / 100,
+                                                         timeRangeSlider.getBottomValue() / 100});
+            });
+        
+        graphWidthSlider.addChangeListener(evt -> {
+                if (!graphWidthSlider.getValueIsAdjusting())
+                    graphParams.setGraphWidth(graphWidthSlider.getValue() / 1000f);
+            });
+        graphHeightSlider.addChangeListener(evt -> {
+                if (!graphHeightSlider.getValueIsAdjusting())
+                    graphParams.setGraphHeight(graphHeightSlider.getValue() / 2000f);
+            });
+        
+        fontSizeSlider.addChangeListener(evt -> {
+                if (!fontSizeSlider.getValueIsAdjusting())
+                    graphParams.setFontSize(fontSizeSlider.getValue() / 3000f);
+                });
+        lineWidthSlider.addChangeListener(evt -> {
+                if (!lineWidthSlider.getValueIsAdjusting())
+                    graphParams.setLineWidth(lineWidthSlider.getValue() / 10000f);
+        });
+        
+        fgrColorEditor.addChangeListener(evt -> graphParams.setFgrColor(fgrColorEditor.getColor()));
+        autoColorBox.addActionListener(evt -> 
+            {
+                graphParams.setAutoColor(autoColorBox.isSelected());
+                fgrColorEditor.setVisible(!autoColorBox.isSelected());
+            });
+        fillBox.addActionListener(evt -> graphParams.setFillArea(fillBox.isSelected()));
+        frameBox.addActionListener(evt -> graphParams.setDrawFrame(frameBox.isSelected()));
+        bgrColorEditor.addChangeListener(evt -> graphParams.setUserBgr(bgrColorEditor.getColor()));
+        bgrTransparencySlider.addChangeListener(evt -> graphParams.setBgrTrans(bgrTransparencySlider.getValue() / 100f));
+        autoBgrBox.addActionListener(evt -> 
+            {
+                graphParams.setAutoBgrColor(autoBgrBox.isSelected());
+                bgrColorEditor.setVisible(!autoBgrBox.isSelected());
+            });
+        
+        outButton.addActionListener(evt -> params.set(OUTPUT, true));
+        
+        fgrColorEditor.setVisible(false);
+        bgrColorEditor.setVisible(false);
     }
 
     /**
-     * This method is called from within the constructor to
-     * initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is
-     * always regenerated by the Form Editor.
+     * This method is called from within the constructor to initialize the form. WARNING: Do NOT
+     * modify this code. The content of this method is always regenerated by the Form Editor.
      */
-    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        buttonGroup = new javax.swing.ButtonGroup();
-        buttonGroup1 = new javax.swing.ButtonGroup();
-        probePane = new javax.swing.JPanel();
-        glyphControlPanel = new javax.swing.JPanel();
-        indexProbePanel = new javax.swing.JPanel();
-        geomProbePanel = new javax.swing.JPanel();
-        probeTypePanel = new javax.swing.JPanel();
-        geomProbeSelector = new javax.swing.JRadioButton();
-        indexProbeSelector = new javax.swing.JRadioButton();
-        jPanel5 = new javax.swing.JPanel();
-        sliceAddButton = new javax.swing.JButton();
-        sliceRemoveButton = new javax.swing.JButton();
-        slicesClearButton = new javax.swing.JButton();
-        jPanel1 = new javax.swing.JPanel();
-        fontSizeSlider = new javax.swing.JSlider();
-        jLabel6 = new javax.swing.JLabel();
-        positionCombo = new javax.swing.JComboBox<>();
-        jLabel9 = new javax.swing.JLabel();
-        pointerLinesButton = new javax.swing.JRadioButton();
-        sliceNumbersButton = new javax.swing.JRadioButton();
-        timeSlider = new org.visnow.vn.gui.widgets.FloatSlider();
-        jPanel2 = new javax.swing.JPanel();
-        jPanel4 = new javax.swing.JPanel();
-        windowBgrButton = new javax.swing.JRadioButton();
-        userBgrButton = new javax.swing.JRadioButton();
+        infoLabel = new javax.swing.JLabel();
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        dynamicDataPanel = new javax.swing.JPanel();
+        valuesPanel = new javax.swing.JPanel();
+        valueRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
+        commonRangeBox = new javax.swing.JCheckBox();
+        timeRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
+        graphComponentController = new org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayController();
+        normModeCombo = new javax.swing.JComboBox<>();
+        jLabel1 = new javax.swing.JLabel();
+        staticDataPanel = new javax.swing.JPanel();
+        valuesDisplayController = new org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayController();
+        propertiesPanel = new javax.swing.JPanel();
+        graphWidthSlider = new javax.swing.JSlider();
+        graphHeightSlider = new javax.swing.JSlider();
+        presentationPanel = new javax.swing.JPanel();
+        fgrColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
+        autoColorBox = new javax.swing.JCheckBox();
         bgrColorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
         bgrTransparencySlider = new javax.swing.JSlider();
         frameBox = new javax.swing.JCheckBox();
         fillBox = new javax.swing.JCheckBox();
-        componentDisplayController = new org.visnow.vn.lib.utils.graphing.ComponentDisplayController();
+        lineWidthSlider = new javax.swing.JSlider();
+        fontSizeSlider = new javax.swing.JSlider();
+        autoBgrBox = new javax.swing.JCheckBox();
+        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 2000), new java.awt.Dimension(0, 32767));
+        jPanel3 = new javax.swing.JPanel();
+        clearButton = new javax.swing.JButton();
+        outButton = new javax.swing.JButton();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
+        setOpaque(false);
         setLayout(new java.awt.GridBagLayout());
 
-        probePane.setLayout(new java.awt.GridBagLayout());
-
-        glyphControlPanel.setMinimumSize(new java.awt.Dimension(180, 370));
-        glyphControlPanel.setPreferredSize(new java.awt.Dimension(250, 400));
-        glyphControlPanel.setLayout(new java.awt.GridBagLayout());
-
-        indexProbePanel.setLayout(new java.awt.BorderLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        glyphControlPanel.add(indexProbePanel, gridBagConstraints);
-
-        geomProbePanel.setLayout(new java.awt.BorderLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        glyphControlPanel.add(geomProbePanel, gridBagConstraints);
-
+        infoLabel.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
+        infoLabel.setForeground(new java.awt.Color(0, 0, 0));
+        infoLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        infoLabel.setText("<html> Select point to annotate by ctrl-shift-click on any visible obiect<p>or use click-drag-shift-click point positioning</html> ");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        probePane.add(glyphControlPanel, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(8, 0, 8, 0);
+        add(infoLabel, gridBagConstraints);
 
-        probeTypePanel.setLayout(new java.awt.GridLayout(1, 0));
+        jTabbedPane1.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
 
-        buttonGroup1.add(geomProbeSelector);
-        geomProbeSelector.setSelected(true);
-        geomProbeSelector.setText("geometric"); // NOI18N
-        geomProbeSelector.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                geomProbeSelectorActionPerformed(evt);
-            }
-        });
-        probeTypePanel.add(geomProbeSelector);
+        dynamicDataPanel.setPreferredSize(new java.awt.Dimension(220, 503));
+        dynamicDataPanel.setLayout(new javax.swing.BoxLayout(dynamicDataPanel, javax.swing.BoxLayout.LINE_AXIS));
 
-        buttonGroup1.add(indexProbeSelector);
-        indexProbeSelector.setText("by index"); // NOI18N
-        indexProbeSelector.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                indexProbeSelectorActionPerformed(evt);
-            }
-        });
-        probeTypePanel.add(indexProbeSelector);
+        valuesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Values shown", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        valuesPanel.setMinimumSize(new java.awt.Dimension(180, 250));
+        valuesPanel.setPreferredSize(new java.awt.Dimension(250, 330));
+        valuesPanel.setLayout(new java.awt.GridBagLayout());
 
+        valueRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "value range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        valueRangeSlider.setPaintLabels(true);
+        valueRangeSlider.setPaintTicks(true);
+        valueRangeSlider.setPreferredSize(new java.awt.Dimension(200, 60));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        probePane.add(probeTypePanel, gridBagConstraints);
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        valuesPanel.add(valueRangeSlider, gridBagConstraints);
 
-        jPanel5.setLayout(new java.awt.GridLayout(3, 0));
-
-        sliceAddButton.setText("add current probe"); // NOI18N
-        sliceAddButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                sliceAddButtonActionPerformed(evt);
-            }
-        });
-        jPanel5.add(sliceAddButton);
-
-        sliceRemoveButton.setText("remove selected probe"); // NOI18N
-        sliceRemoveButton.setToolTipText("click graph to select corresponding probe"); // NOI18N
-        sliceRemoveButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                sliceRemoveButtonActionPerformed(evt);
-            }
-        });
-        jPanel5.add(sliceRemoveButton);
-
-        slicesClearButton.setText("clear all probes"); // NOI18N
-        slicesClearButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                slicesClearButtonActionPerformed(evt);
-            }
-        });
-        jPanel5.add(slicesClearButton);
-
+        commonRangeBox.setText("common range for all values");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 27, 0);
-        probePane.add(jPanel5, gridBagConstraints);
+        valuesPanel.add(commonRangeBox, gridBagConstraints);
+
+        timeRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "time range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        timeRangeSlider.setMinimumSize(new java.awt.Dimension(300, 55));
+        timeRangeSlider.setPaintLabels(true);
+        timeRangeSlider.setPaintTicks(true);
+        timeRangeSlider.setPreferredSize(new java.awt.Dimension(300, 55));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.ipadx = 287;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.BASELINE_LEADING;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 2, 0, 0);
+        valuesPanel.add(timeRangeSlider, gridBagConstraints);
+
+        graphComponentController.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
+        graphComponentController.setMinimumSize(new java.awt.Dimension(180, 248));
+        graphComponentController.setPreferredSize(new java.awt.Dimension(296, 298));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
-        probePane.add(jPanel1, gridBagConstraints);
+        valuesPanel.add(graphComponentController, gridBagConstraints);
 
+        normModeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "field global", "current", "per point" }));
+        normModeCombo.setSelectedItem("global");
         gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        add(probePane, gridBagConstraints);
+        valuesPanel.add(normModeCombo, gridBagConstraints);
 
-        fontSizeSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        fontSizeSlider.setMajorTickSpacing(5);
-        fontSizeSlider.setMaximum(-30);
-        fontSizeSlider.setMinimum(-70);
-        fontSizeSlider.setPaintTicks(true);
-        fontSizeSlider.setValue(-50);
-        fontSizeSlider.setMinimumSize(new java.awt.Dimension(100, 30));
-        fontSizeSlider.setPreferredSize(new java.awt.Dimension(200, 30));
-        fontSizeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                fontSizeSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(5, 0, 5, 0);
-        add(fontSizeSlider, gridBagConstraints);
-
-        jLabel6.setText("font size"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.insets = new java.awt.Insets(0, 8, 0, 0);
-        add(jLabel6, gridBagConstraints);
-
-        positionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "at point", "top", "right", "bottom", "left" }));
-        positionCombo.setSelectedIndex(2);
-        positionCombo.addItemListener(new java.awt.event.ItemListener()
-        {
-            public void itemStateChanged(java.awt.event.ItemEvent evt)
-            {
-                positionComboItemStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 6);
-        add(positionCombo, gridBagConstraints);
-
-        jLabel9.setText("labels position"); // NOI18N
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 5);
-        add(jLabel9, gridBagConstraints);
-
-        pointerLinesButton.setSelected(true);
-        pointerLinesButton.setText("pointer lines"); // NOI18N
-        pointerLinesButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                pointerLinesButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        add(pointerLinesButton, gridBagConstraints);
-
-        sliceNumbersButton.setText("slice numbers"); // NOI18N
-        sliceNumbersButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                sliceNumbersButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 5;
-        add(sliceNumbersButton, gridBagConstraints);
-
-        timeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("time"));
-        timeSlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                timeSliderStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(timeSlider, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weighty = 0.2;
-        add(jPanel2, gridBagConstraints);
-
-        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder("frame and background"));
-        jPanel4.setMinimumSize(new java.awt.Dimension(200, 152));
-        jPanel4.setPreferredSize(new java.awt.Dimension(280, 152));
-        jPanel4.setLayout(new java.awt.GridBagLayout());
-
-        windowBgrButton.setSelected(true);
-        windowBgrButton.setText("window background color");
-        windowBgrButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                windowBgrButtonActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.ipadx = 25;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
-        jPanel4.add(windowBgrButton, gridBagConstraints);
-
-        userBgrButton.setText("user color");
-        userBgrButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                userBgrButtonActionPerformed(evt);
-            }
-        });
+        jLabel1.setText("normalize graphs  ");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.ipadx = 76;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        valuesPanel.add(jLabel1, gridBagConstraints);
+
+        dynamicDataPanel.add(valuesPanel);
+
+        jTabbedPane1.addTab("dynamic", dynamicDataPanel);
+
+        staticDataPanel.setLayout(new java.awt.BorderLayout());
+        staticDataPanel.add(valuesDisplayController, java.awt.BorderLayout.CENTER);
+
+        jTabbedPane1.addTab("static ", staticDataPanel);
+
+        propertiesPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        propertiesPanel.setPreferredSize(new java.awt.Dimension(288, 505));
+        propertiesPanel.setLayout(new javax.swing.BoxLayout(propertiesPanel, javax.swing.BoxLayout.Y_AXIS));
+
+        graphWidthSlider.setFont(new java.awt.Font("SansSerif.plain", 0, 14)); // NOI18N
+        graphWidthSlider.setMajorTickSpacing(50);
+        graphWidthSlider.setMaximum(200);
+        graphWidthSlider.setMinimum(50);
+        graphWidthSlider.setMinorTickSpacing(5);
+        graphWidthSlider.setPaintTicks(true);
+        graphWidthSlider.setValue(100);
+        graphWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "relative graph width", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        propertiesPanel.add(graphWidthSlider);
+
+        graphHeightSlider.setFont(new java.awt.Font("SansSerif.plain", 0, 14)); // NOI18N
+        graphHeightSlider.setMajorTickSpacing(50);
+        graphHeightSlider.setMaximum(200);
+        graphHeightSlider.setMinimum(50);
+        graphHeightSlider.setMinorTickSpacing(5);
+        graphHeightSlider.setPaintTicks(true);
+        graphHeightSlider.setValue(100);
+        graphHeightSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "relative graph height", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        propertiesPanel.add(graphHeightSlider);
+
+        presentationPanel.setLayout(new java.awt.GridBagLayout());
+
+        fgrColorEditor.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        fgrColorEditor.setBrightness(100);
+
+        javax.swing.GroupLayout fgrColorEditorLayout = new javax.swing.GroupLayout(fgrColorEditor);
+        fgrColorEditor.setLayout(fgrColorEditorLayout);
+        fgrColorEditorLayout.setHorizontalGroup(
+            fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 158, Short.MAX_VALUE)
+        );
+        fgrColorEditorLayout.setVerticalGroup(
+            fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 19, Short.MAX_VALUE)
+        );
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.ipadx = 104;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
-        jPanel4.add(userBgrButton, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(0, 11, 0, 10);
+        presentationPanel.add(fgrColorEditor, gridBagConstraints);
+
+        autoColorBox.setSelected(true);
+        autoColorBox.setText("auto fgr color");
+        autoColorBox.setPreferredSize(new java.awt.Dimension(120, 24));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        presentationPanel.add(autoColorBox, gridBagConstraints);
 
         bgrColorEditor.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         bgrColorEditor.setBrightness(0);
-        bgrColorEditor.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                bgrColorEditorStateChanged(evt);
-            }
-        });
 
         javax.swing.GroupLayout bgrColorEditorLayout = new javax.swing.GroupLayout(bgrColorEditor);
         bgrColorEditor.setLayout(bgrColorEditorLayout);
         bgrColorEditorLayout.setHorizontalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 86, Short.MAX_VALUE)
+            .addGap(0, 172, Short.MAX_VALUE)
         );
         bgrColorEditorLayout.setVerticalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -390,290 +393,199 @@ public class GUI extends javax.swing.JPanel
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipadx = 49;
         gridBagConstraints.ipady = 3;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(2, 0, 0, 7);
-        jPanel4.add(bgrColorEditor, gridBagConstraints);
+        presentationPanel.add(bgrColorEditor, gridBagConstraints);
 
         bgrTransparencySlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "opacity", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog.plain", 1, 12))); // NOI18N
-        bgrTransparencySlider.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                bgrTransparencySliderStateChanged(evt);
-            }
-        });
+        bgrTransparencySlider.setMaximumSize(new java.awt.Dimension(32767, 70));
+        bgrTransparencySlider.setMinimumSize(new java.awt.Dimension(100, 55));
+        bgrTransparencySlider.setPreferredSize(new java.awt.Dimension(250, 59));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipadx = 243;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(6, 6, 0, 6);
-        jPanel4.add(bgrTransparencySlider, gridBagConstraints);
+        presentationPanel.add(bgrTransparencySlider, gridBagConstraints);
 
         frameBox.setText("draw frame");
-        frameBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                frameBoxActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        jPanel4.add(frameBox, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        presentationPanel.add(frameBox, gridBagConstraints);
 
         fillBox.setSelected(true);
         fillBox.setText("fill area");
-        fillBox.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                fillBoxActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 0, 0);
-        jPanel4.add(fillBox, gridBagConstraints);
+        presentationPanel.add(fillBox, gridBagConstraints);
 
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        add(jPanel4, gridBagConstraints);
-
-        componentDisplayController.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        lineWidthSlider.setMajorTickSpacing(10);
+        lineWidthSlider.setMaximum(80);
+        lineWidthSlider.setMinorTickSpacing(3);
+        lineWidthSlider.setPaintTicks(true);
+        lineWidthSlider.setValue(20);
+        lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "line width", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 14))); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(componentDisplayController, gridBagConstraints);
+        presentationPanel.add(lineWidthSlider, gridBagConstraints);
+
+        fontSizeSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
+        fontSizeSlider.setMajorTickSpacing(5);
+        fontSizeSlider.setMaximum(50);
+        fontSizeSlider.setMinimum(20);
+        fontSizeSlider.setMinorTickSpacing(1);
+        fontSizeSlider.setPaintTicks(true);
+        fontSizeSlider.setValue(30);
+        fontSizeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "font size", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 14))); // NOI18N
+        fontSizeSlider.setMinimumSize(new java.awt.Dimension(100, 55));
+        fontSizeSlider.setName(""); // NOI18N
+        fontSizeSlider.setPreferredSize(new java.awt.Dimension(200, 59));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        presentationPanel.add(fontSizeSlider, gridBagConstraints);
+
+        autoBgrBox.setSelected(true);
+        autoBgrBox.setText("auto bgr color");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        presentationPanel.add(autoBgrBox, gridBagConstraints);
+
+        propertiesPanel.add(presentationPanel);
+        propertiesPanel.add(filler2);
+
+        jTabbedPane1.addTab("properties", propertiesPanel);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        add(jTabbedPane1, gridBagConstraints);
+
+        jPanel3.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jPanel3.setLayout(new java.awt.GridLayout(1, 0));
+
+        clearButton.setFont(new java.awt.Font("SansSerif", 0, 18)); // NOI18N
+        clearButton.setText("clear graphs");
+        jPanel3.add(clearButton);
+
+        outButton.setText("output points");
+        jPanel3.add(outButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
+        add(jPanel3, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.weighty = 1.0;
+        add(filler1, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    
-    private void sliceAddButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceAddButtonActionPerformed
-    {//GEN-HEADEREND:event_sliceAddButtonActionPerformed
-        if (parameters == null)
-            return;
-        parameters.set(ADD_PROBE, true);
-    }//GEN-LAST:event_sliceAddButtonActionPerformed
-
-    private void slicesClearButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_slicesClearButtonActionPerformed
-    {//GEN-HEADEREND:event_slicesClearButtonActionPerformed
-        if (parameters == null)
-            return;
-        parameters.set(CLEAR_PROBES, true);
-    }//GEN-LAST:event_slicesClearButtonActionPerformed
-
-    private void sliceRemoveButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceRemoveButtonActionPerformed
-    {//GEN-HEADEREND:event_sliceRemoveButtonActionPerformed
-       if (parameters == null)
-            return;
-       parameters.set(DEL_PROBE, true);
-    }//GEN-LAST:event_sliceRemoveButtonActionPerformed
-
-    private void indexProbeSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_indexProbeSelectorActionPerformed
-        if (parameters == null)
-            return;
-        parameters.set(PROBE_TYPE, geomProbeSelector.isSelected() ? ProbeType.GEOMETRIC : ProbeType.INDEX);
-        updateGlyphControlPanel();
-    }//GEN-LAST:event_indexProbeSelectorActionPerformed
-
-    private void geomProbeSelectorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_geomProbeSelectorActionPerformed
-        if (parameters == null)
-            return;
-        parameters.set(PROBE_TYPE, geomProbeSelector.isSelected() ? ProbeType.GEOMETRIC : ProbeType.INDEX);
-        updateGlyphControlPanel();
-    }//GEN-LAST:event_geomProbeSelectorActionPerformed
-
-    private void fontSizeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_fontSizeSliderStateChanged
-    {//GEN-HEADEREND:event_fontSizeSliderStateChanged
-        if (parameters != null && !fontSizeSlider.getValueIsAdjusting())
-        {
-            double f = fontSizeSlider.getValue() / 30.;
-            graphParams.setFontSize((float)Math.pow(10, f));
-        }
-    }//GEN-LAST:event_fontSizeSliderStateChanged
-
-    private void positionComboItemStateChanged(java.awt.event.ItemEvent evt)//GEN-FIRST:event_positionComboItemStateChanged
-    {//GEN-HEADEREND:event_positionComboItemStateChanged
-        switch ((String)positionCombo.getSelectedItem())
-        {
-        case "at point":
-            parameters.set(LABEL_POSITION, AT_POINT);
-            break;
-        case "top":
-            parameters.set(LABEL_POSITION, TOP);
-            break;
-        case "right":
-            parameters.set(LABEL_POSITION, RIGHT);
-            break;
-        case "bottom":
-            parameters.set(LABEL_POSITION, BOTTOM);
-            break;
-        case "left":
-            parameters.set(LABEL_POSITION, LEFT);
-            break;
-        }
-    }//GEN-LAST:event_positionComboItemStateChanged
-
-    private void pointerLinesButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_pointerLinesButtonActionPerformed
-    {//GEN-HEADEREND:event_pointerLinesButtonActionPerformed
-        parameters.set(POINTER_LINE, pointerLinesButton.isSelected());
-    }//GEN-LAST:event_pointerLinesButtonActionPerformed
-
-    private void sliceNumbersButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_sliceNumbersButtonActionPerformed
-    {//GEN-HEADEREND:event_sliceNumbersButtonActionPerformed
-        parameters.set(POINTER_LINE, pointerLinesButton.isSelected());
-    }//GEN-LAST:event_sliceNumbersButtonActionPerformed
-
-    private void timeSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_timeSliderStateChanged
-    {//GEN-HEADEREND:event_timeSliderStateChanged
-//        parameters.set(TIME, timeSlider.getVal());
-    }//GEN-LAST:event_timeSliderStateChanged
-
-    private void windowBgrButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_windowBgrButtonActionPerformed
-    {//GEN-HEADEREND:event_windowBgrButtonActionPerformed
-        bgrSelect();
-    }//GEN-LAST:event_windowBgrButtonActionPerformed
-
-    private void userBgrButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_userBgrButtonActionPerformed
-    {//GEN-HEADEREND:event_userBgrButtonActionPerformed
-        bgrSelect();
-    }//GEN-LAST:event_userBgrButtonActionPerformed
-
-    private void bgrColorEditorStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_bgrColorEditorStateChanged
-    {//GEN-HEADEREND:event_bgrColorEditorStateChanged
-        if (graphParams != null)
-            graphParams.setUserBgrColor(bgrColorEditor.getColor());
-    }//GEN-LAST:event_bgrColorEditorStateChanged
-
-    private void bgrTransparencySliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_bgrTransparencySliderStateChanged
-    {//GEN-HEADEREND:event_bgrTransparencySliderStateChanged
-        if (graphParams != null)
-            graphParams.setBgrTransparency(.01f * bgrTransparencySlider.getValue());
-    }//GEN-LAST:event_bgrTransparencySliderStateChanged
-
-    private void frameBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_frameBoxActionPerformed
-    {//GEN-HEADEREND:event_frameBoxActionPerformed
-       if (graphParams != null)
-           graphParams.setDrawFrame(frameBox.isSelected());
-    }//GEN-LAST:event_frameBoxActionPerformed
-
-    private void fillBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_fillBoxActionPerformed
-    {//GEN-HEADEREND:event_fillBoxActionPerformed
-        boolean fill = fillBox.isSelected();
-        if (graphParams != null)
-            graphParams.setFillRect(fill); 
-        bgrColorEditor.setEnabled(fill);
-        windowBgrButton.setEnabled(fill);
-        userBgrButton.setEnabled(fill);
-        bgrTransparencySlider.setEnabled(fill);
-    }//GEN-LAST:event_fillBoxActionPerformed
-    
-    public void setProbePanels(JPanel geomPanel, JPanel indexPanel)
+    public void setParams(Parameters p)
     {
-        parameters.setActive(false);
-        parameters.setParameterActive(false);
-        geomProbePanel.removeAll();
-        indexProbePanel.removeAll();
-        if (indexPanel != null) {
-            indexProbePanel.add(indexPanel, BorderLayout.CENTER);
-            indexProbeSelector.setEnabled(indexPanel != null);
-        }
-        if (geomPanel != null) {
-            geomProbePanel.add(geomPanel, BorderLayout.CENTER);
-            geomProbeSelector.setEnabled(geomPanel != null);
-            geomProbeSelector.setSelected(true);
-            parameters.set(PROBE_TYPE, ProbeType.GEOMETRIC);
-        }
-        else {
-            indexProbeSelector.setSelected(true);
-            parameters.set(PROBE_TYPE, ProbeType.INDEX);
-        }
-        updateGlyphControlPanel();
-        probeTypePanel.setVisible(geomPanel != null && indexPanel != null);
-        parameters.setParameterActive(true);
-        parameters.setActive(true);
+        this.params = p;
+        graphParams = p.get(GRAPH_PARAMS);
+        graphComponentController.setParams(params.get(GRAPH_PARAMS));
+        valuesDisplayController.setParams(params.get(GRAPH_PARAMS));
+    }
+
+    public void setGraphParams(GraphParams graphParams)
+    {
+        this.graphParams = graphParams;
+    }
+
+    public void setTexts(ArrayList<String[]> texts)
+    {
+        this.texts = texts;
+        updateGUI();
     }
     
-    private void bgrSelect()
+    public void addText(String[] text)
     {
-        if (graphParams != null) {
-            graphParams.setAutoBgr(windowBgrButton.isSelected());
-            bgrColorEditor.setVisible(userBgrButton.isSelected());
+        texts.add(text);
+        updateGUI();
+    }
+    
+    void updateGUI()
+    {
+        params.setActive(false);
+        String[][] dataVals = new String[texts.size()][1];
+        for (int i = 0; i < texts.size(); i++) {
+            StringBuilder bld = new StringBuilder();
+            for (int j = 0; j < texts.get(i).length; j++) {
+                if (j > 0)
+                    bld.append("\n");
+                bld.append(texts.get(i)[j]);
+            }
+            dataVals[i][0] = bld.toString();
         }
-    }
-    private void updateGlyphControlPanel()
-    {
-        boolean geom = parameters.get(PROBE_TYPE) == ProbeType.GEOMETRIC;
-        geomProbePanel.setVisible(geom);
-        indexProbePanel.setVisible(!geom);
-    }
-
-    public ComponentDisplayController getComponentDisplayController()
-    {
-        return componentDisplayController;
-    }
-
-    
-    public void enableRemoveGraph(boolean enable)
-    {
-        sliceRemoveButton.setEnabled(enable);
-    }
-
-    public void enableAddGraph(boolean enable)
-    {
-        sliceAddButton.setEnabled(enable);
+        params.setActive(true);
     }
     
-   
+    void updateField()
+    {
+        params.setActive(false);
+        graphComponentController.setDisplayParams(params.get(DYNAMIC_DATA));
+        valuesDisplayController.setDisplayParams(params.get(STATIC_DATA));
+        params.setActive(true);
+    }
+
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JCheckBox autoBgrBox;
+    private javax.swing.JCheckBox autoColorBox;
     private org.visnow.vn.gui.widgets.ColorEditor bgrColorEditor;
     private javax.swing.JSlider bgrTransparencySlider;
-    private javax.swing.ButtonGroup buttonGroup;
-    private javax.swing.ButtonGroup buttonGroup1;
-    private org.visnow.vn.lib.utils.graphing.ComponentDisplayController componentDisplayController;
+    private javax.swing.JButton clearButton;
+    private javax.swing.JCheckBox commonRangeBox;
+    private javax.swing.JPanel dynamicDataPanel;
+    private org.visnow.vn.gui.widgets.ColorEditor fgrColorEditor;
     private javax.swing.JCheckBox fillBox;
+    private javax.swing.Box.Filler filler1;
+    private javax.swing.Box.Filler filler2;
     private javax.swing.JSlider fontSizeSlider;
     private javax.swing.JCheckBox frameBox;
-    private javax.swing.JPanel geomProbePanel;
-    private javax.swing.JRadioButton geomProbeSelector;
-    private javax.swing.JPanel glyphControlPanel;
-    private javax.swing.JPanel indexProbePanel;
-    private javax.swing.JRadioButton indexProbeSelector;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
-    private javax.swing.JRadioButton pointerLinesButton;
-    private javax.swing.JComboBox<String> positionCombo;
-    private javax.swing.JPanel probePane;
-    private javax.swing.JPanel probeTypePanel;
-    private javax.swing.JButton sliceAddButton;
-    private javax.swing.JRadioButton sliceNumbersButton;
-    private javax.swing.JButton sliceRemoveButton;
-    private javax.swing.JButton slicesClearButton;
-    private org.visnow.vn.gui.widgets.FloatSlider timeSlider;
-    private javax.swing.JRadioButton userBgrButton;
-    private javax.swing.JRadioButton windowBgrButton;
+    private org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayController graphComponentController;
+    private javax.swing.JSlider graphHeightSlider;
+    private javax.swing.JSlider graphWidthSlider;
+    private javax.swing.JLabel infoLabel;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JSlider lineWidthSlider;
+    private javax.swing.JComboBox<String> normModeCombo;
+    private javax.swing.JButton outButton;
+    private javax.swing.JPanel presentationPanel;
+    private javax.swing.JPanel propertiesPanel;
+    private javax.swing.JPanel staticDataPanel;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider timeRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider valueRangeSlider;
+    private org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayController valuesDisplayController;
+    private javax.swing.JPanel valuesPanel;
     // End of variables declaration//GEN-END:variables
-
 }

@@ -58,6 +58,7 @@ import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.types.VNRegularField;
+import static org.visnow.vn.lib.utils.StringUtils.*;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.expressions.ArrayExpressionParser;
 import org.visnow.vn.lib.utils.expressions.Operator;
@@ -167,7 +168,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
             if (resetParameters) //create new aliases
                 aliasesToValidate = inField.getComponentNames();
-            else //validate aliases
+            else                 //validate aliases
                 aliasesToValidate = parameters.get(INPUT_ALIASES);
 
             Set<String> reservedAliases = new HashSet<>();
@@ -176,8 +177,7 @@ public class ComponentCalculator extends OutFieldVisualizationModule
 
             for (int i = 0; i < aliasesToValidate.length; i++) {
                 if (resetParameters || !isAliasValid(aliasesToValidate[i]) || reservedAliases.contains(aliasesToValidate[i])) {
-                    String alias = findSmartAlias(reservedAliases, aliasesToValidate[i]);
-                    aliasesToValidate[i] = alias;
+                    aliasesToValidate[i] = findSmartAlias(aliasesToValidate[i],reservedAliases);
                 }
                 reservedAliases.add(aliasesToValidate[i]);
             }
@@ -196,59 +196,6 @@ public class ComponentCalculator extends OutFieldVisualizationModule
     private boolean isAliasValid(String name)
     {
         return name.matches("[a-zA-Z][a-zA-Z0-9]*");
-    }
-
-    private static String findSmartAlias(Set<String> reservedAliases, String name)
-    {
-        if (name.startsWith("image_data_"))                //this is a convebtion used by image reader causing spurious aliases
-            name = name.substring("image_data_".length()); // stripping leading repeated part
-        String[] twords = name.split("[ _]+");
-        int n = 0;
-        for (int i = 0; i < twords.length; i++)
-            if (twords[i] != null && !twords[i].isEmpty()) {
-                twords[n] = twords[i].replaceAll("_","").replaceAll("^(([0-9]))", "data$1");
-                n+= 1;
-            }
-        String[] words = new String[n];
-        System.arraycopy(twords, 0, words, 0, n);
-        String vowelsPattern = "[AEIOUYaeiouy]";
-        StringBuilder aliasBuilder = new StringBuilder();
-        for (String word : words) {
-            if (word == null || word.isEmpty())
-                continue;
-            aliasBuilder.append(word.charAt(0));
-            String alias = aliasBuilder.toString().toLowerCase();
-            if (!reservedAliases.contains(alias) && !(alias.length() == 1 && "ijknxyzt".contains(alias)))
-                return alias;
-        }
-        aliasBuilder = new StringBuilder();
-        for (String word : words) {
-            String consonantsInWord = word.replaceAll(vowelsPattern, "");
-            for (int j = 0; j < consonantsInWord.length(); j++) {
-                aliasBuilder.append(consonantsInWord.charAt(j));
-                String alias = aliasBuilder.toString().toLowerCase();
-                if (!reservedAliases.contains(alias))
-                    return alias;
-            }
-        }
-        aliasBuilder = new StringBuilder();
-        for (String word : words) {
-            for (int j = 0; j < word.length(); j++) {
-                aliasBuilder.append(word.charAt(j));
-                String alias = aliasBuilder.toString().toLowerCase();
-                if (!reservedAliases.contains(alias))
-                    return alias;
-            }
-        }
-        aliasBuilder = new StringBuilder();
-        for (String word : words)
-            aliasBuilder.append(word.charAt(0));
-        for (int i = 0; i < 1000; i++) {
-            String alias = String.format(aliasBuilder.toString().toLowerCase() + "%d", i);
-            if (!reservedAliases.contains(alias))
-                return alias;
-        }
-        return name;
     }
 
     @Override

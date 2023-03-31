@@ -39,6 +39,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.SortedSet;
 import java.util.logging.Level;
 import javax.swing.JFrame;
@@ -114,6 +116,7 @@ public final class Display3DPanel
      * objects.
      */
     protected OpenTransformGroup objScale = new OpenTransformGroup("objScale");
+    protected OpenTransformGroup dummy = new OpenTransformGroup("dummy");
     protected ObjRotate objRotate = new ObjRotate("objRotate");
     protected OpenTransformGroup objTranslate = new OpenTransformGroup("objTranslate");
     /**
@@ -288,11 +291,11 @@ public final class Display3DPanel
         }
     };
 
-    protected final ArrayList<FrameRenderedListener> frameRenderedListeners = new ArrayList<>();
+    protected final Set<FrameRenderedListener> frameRenderedListeners = new HashSet<>();
     protected PickObject pickObject;
     protected boolean pick3DActive = false;
-    protected ArrayList<ColorListener> bgrColorListeners = new ArrayList<>();
-    protected ArrayList<LightDirectionListener> lightDirectionListeners = new ArrayList<>();
+    protected Set<ColorListener> bgrColorListeners = new HashSet<>();
+    protected Set<LightDirectionListener> lightDirectionListeners = new HashSet<>();
     /*
      * Stereo settings - active only if stareo view is on
      */
@@ -400,10 +403,12 @@ public final class Display3DPanel
                 if (evt.getButton() == MouseEvent.BUTTON1) {
                     if (evt.getClickCount() > 1)
                         reset();
-                    else if (((evt.getModifiersEx()& MouseEvent.CTRL_DOWN_MASK) != 0))
+                    else if (((evt.getModifiersEx() & MouseEvent.CTRL_DOWN_MASK) != 0))
                         pickObject.consume2DSelectModule(evt);
                     if (pick3DActive)
                         pickObject.consumeEmulated3DPick(evt);
+                    else
+                        fireMouseClicked(evt);
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
                     if (getControlsFrame() != null) {
@@ -440,6 +445,23 @@ public final class Display3DPanel
                 mouseObserverThread = null;
                 mouseOn = false;
             }
+            
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent evt)
+            {
+                if (evt.getButton() == MouseEvent.BUTTON1 && (evt.getModifiersEx() & MouseEvent.SHIFT_DOWN_MASK) != 0) {
+                    mouseRotate.setTransformGroup(dummy);
+                    fireMousePressed(evt);
+                }
+            }
+            
+            @Override
+            public void mouseReleased(java.awt.event.MouseEvent evt)
+            {
+                if (evt.getButton() == MouseEvent.BUTTON1 && evt.isShiftDown()) {
+                    mouseRotate.setTransformGroup(objRotate);
+                }
+            }
         });
 
         canvas.addMouseMotionListener(new java.awt.event.MouseMotionListener()
@@ -447,8 +469,8 @@ public final class Display3DPanel
             @Override
             public void mouseDragged(MouseEvent e)
             {
-                //              if (e.isShiftDown())
-                //                 System.out.println(""+e.getX() + " " + e.getY());
+                if (e.isShiftDown())
+                    fireMouseDragged(e);
             }
 
             @Override
@@ -1710,7 +1732,6 @@ public final class Display3DPanel
             fireBgrColorChanged();
             updateExtents();
             if (wasRendererRunning) {
-//                    Thread.sleep(1);
                 canvas.startRenderer();
             }
         }
@@ -1971,7 +1992,7 @@ public final class Display3DPanel
     /**
      * Utility field holding list of ProjectionListeners.
      */
-    private transient ArrayList<ProjectionListener> projectionListenerList = new ArrayList<>();
+    private transient Set<ProjectionListener> projectionListeners = new HashSet<>();
 
     /**
      * Registers ProjectionListener to receive events.
@@ -1981,8 +2002,8 @@ public final class Display3DPanel
     @Override
     public synchronized void addProjectionListener(ProjectionListener listener)
     {
-        if (listener != null && !projectionListenerList.contains(listener)) {
-            projectionListenerList.add(listener);
+        if (listener != null && !projectionListeners.contains(listener)) {
+            projectionListeners.add(listener);
         }
     }
 
@@ -1995,7 +2016,7 @@ public final class Display3DPanel
     public synchronized void removeProjectionListener(ProjectionListener listener)
     {
         if (listener != null) {
-            projectionListenerList.remove(listener);
+            projectionListeners.remove(listener);
         }
     }
 
@@ -2007,7 +2028,7 @@ public final class Display3DPanel
     private void fireProjectionChanged(ProjectionEvent evt)
     {
         try {
-            for (ProjectionListener listener : projectionListenerList) {
+            for (ProjectionListener listener : projectionListeners) {
                 listener.projectionChanged(evt);
             }
         } catch (java.util.ConcurrentModificationException e) {
@@ -2431,10 +2452,13 @@ public final class Display3DPanel
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
 
-        addComponentListener(new java.awt.event.ComponentAdapter() {
-            public void componentResized(java.awt.event.ComponentEvent evt) {
+        addComponentListener(new java.awt.event.ComponentAdapter()
+        {
+            public void componentResized(java.awt.event.ComponentEvent evt)
+            {
                 formComponentResized(evt);
             }
         });
@@ -2744,7 +2768,7 @@ public final class Display3DPanel
     /**
      * Utility field holding list of MouseRestingListeners.
      */
-    private transient ArrayList<MouseRestingListener> mouseRestingListenerList = new ArrayList<>();
+    private transient Set<MouseRestingListener> mouseRestingListenerList = new HashSet<>();
 
     /**
      * Registers MouseRestingListener to receive events.
@@ -2758,20 +2782,7 @@ public final class Display3DPanel
             mouseRestingListenerList.add(listener);
         }
     }
-
-    /**
-     * Removes MouseRestingListener from the list of listeners.
-     *
-     * @param listener The listener to remove.
-     */
-    @Override
-    public synchronized void removeMouseRestingListener(MouseRestingListener listener)
-    {
-        if (listener != null) {
-            mouseRestingListenerList.remove(listener);
-        }
-    }
-
+    
     /**
      * Notifies all registered listeners about the event.
      *
@@ -2790,9 +2801,117 @@ public final class Display3DPanel
     }
 
     /**
+     * Removes MouseRestingListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    @Override
+    public synchronized void removeMouseRestingListener(MouseRestingListener listener)
+    {
+        if (listener != null) {
+            mouseRestingListenerList.remove(listener);
+        }
+    }
+
+
+    /**
+     * Utility field holding list of MouseRestingListeners.
+     */
+    private transient Set<MouseListener> mouseListenerList = new HashSet<>();
+
+    /**
+     * Registers MouseListener to receive events.
+     *
+     * @param listener The listener to register.
+     */
+    @Override
+    public synchronized void addMouseListener(MouseListener listener)
+    {
+        if (listener != null) {
+            mouseListenerList.add(listener);
+        }
+    }
+
+    /**
+     * Removes MouseListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    @Override
+    public synchronized void removeMouseListener(MouseListener listener)
+    {
+        if (listener != null) {
+            mouseListenerList.remove(listener);
+        }
+    }
+    
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     *
+     */
+    private synchronized void fireMouseClicked(MouseEvent evt)
+    {
+        for (MouseListener listener : mouseListenerList) 
+            listener.mouseClicked(evt);
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     *
+     */
+    private synchronized void fireMousePressed(MouseEvent evt)
+    {
+        for (MouseListener listener : mouseListenerList) 
+            listener.mousePressed(evt);
+    }
+
+    /**
+     * Utility field holding list of MouseMotionListeners.
+     */
+    private transient Set<MouseMotionListener> mouseMotionListenerList = new HashSet<>();
+
+    /**
+     * Registers MouseListener to receive events.
+     *
+     * @param listener The listener to register.
+     */
+    @Override
+    public synchronized void addMouseMotionListener(MouseMotionListener listener)
+    {
+        if (listener != null  && !mouseMotionListenerList.contains(listener)) 
+            mouseMotionListenerList.add(listener);
+    }
+
+    /**
+     * Removes MouseListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    @Override
+    public synchronized void removeMouseMotionListener(MouseMotionListener listener)
+    {
+        if (listener != null) {
+            mouseMotionListenerList.remove(listener);
+        }
+    }
+    
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     *
+     */
+    private synchronized void fireMouseDragged(MouseEvent evt)
+    {
+        for (MouseMotionListener listener : mouseMotionListenerList) 
+            listener.mouseDragged(evt);
+    }
+
+    /**
      * Utility field holding list of ResizeListeners.
      */
-    private transient ArrayList<ResizeListener> resizeListenerList = new ArrayList<>();
+    private transient Set<ResizeListener> resizeListenerList = new HashSet<>();
 
     /**
      * Registers ResizeListener to receive events.

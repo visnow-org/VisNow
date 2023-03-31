@@ -126,7 +126,7 @@ public class CXYZString
                     effectiveTexts[k] = text1;
                     k += 1;
                 }
-        float depth = 1 - sCoords[2] / 2;
+        float depth = Math.min(1, 1 - sCoords[2] / 2);
         if (depth <= .01)
             return;
         int textW = 0;

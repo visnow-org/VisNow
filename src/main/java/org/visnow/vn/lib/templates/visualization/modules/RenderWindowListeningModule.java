@@ -28,6 +28,8 @@
 
 package org.visnow.vn.lib.templates.visualization.modules;
 
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
 import org.visnow.vn.geometries.events.ProjectionListener;
@@ -51,6 +53,10 @@ public interface RenderWindowListeningModule
     public Pick3DListener getPick3DListener();
 
     public FrameRenderedListener getFrameRenderedListener();
+    
+    public MouseListener getMouseListener();
+    
+    public MouseMotionListener getMouseMotionListener();
     
     public MouseRestingListener getMouseRestingListener();
     

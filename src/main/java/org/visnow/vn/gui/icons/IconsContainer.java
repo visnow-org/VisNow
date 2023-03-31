@@ -48,8 +48,9 @@ public class IconsContainer
     private static BufferedImage ramp,reverseRamp,valley,peak,comb1,comb2,not0;
 
     private static BufferedImage cnt, dashed, dotted, dashdotted, dotdashdot, dashdashdot;
+    private static BufferedImage del, window, point, reset;
 
-    private static void input()
+    static 
     {
         try {
             lightColorTable = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/lightChooser.png"));
@@ -87,10 +88,59 @@ public class IconsContainer
             dashdotted = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashdotted.png"));
             dotdashdot = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dotdashdot.png"));
             dashdashdot = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashdashdot.png"));
+            del = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/delete.png"));
+            window = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/anchorToWindow.png"));
+            point = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/anchorToPoint.png"));
+            reset = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/reset.png"));
         } catch (IOException e) {
         }
     }
 
+    public static BufferedImage getDelete()
+    {
+        if (del == null) {
+            try {
+                del = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/delete.png"));
+            } catch (IOException e) {
+            }
+        }
+        return del;
+    }
+    
+    public static BufferedImage getWindow()
+    {
+        if (window == null) {
+            try {
+                window = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/anchorToWindow.png"));
+            } catch (IOException e) {
+            }
+        }
+        return window;
+    }
+    
+    public static BufferedImage getPoint()
+    {
+        if (point == null) {
+            try {
+                point = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/anchorToPoint.png")); 
+            } catch (IOException e) {
+            }
+        }
+        return point;
+    }
+    
+    public static BufferedImage getReset()
+    {
+        if (reset == null) {
+            try {
+                reset = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/reset.png"));
+            } catch (IOException e) {
+            }
+        }
+        return reset;
+    }
+    
+    
     public static BufferedImage getGouraud()
     {
         if (gouraud == null) {

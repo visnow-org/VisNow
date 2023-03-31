@@ -31,6 +31,8 @@ package org.visnow.vn.lib.utils;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Vector;
 
 /**
@@ -351,7 +353,77 @@ public class StringUtils
         sb.append("i");
         return sb.toString();
     }
-
+    
+    /**
+     * A method for (relatively) smart abbreviation of long names (strings) so that the abbreviated names will not repeat 
+     * for a given set of names.
+     * When processing a sequence of strings s1, s2, s3 start with an empty set of strings usedAliases
+     * and sequentially process inputs by calling findSmartAlias(s1,usedAliases),  findSmartAlias(ss,usedAliases),...
+     * @param name         the string to be abbreviated
+     * @param usedAliases  a set of already used abbreviations; the method will try to find abbreviation not occuring in this set
+     * @return 
+     */
+    public static String findSmartAlias(String name, Set<String> usedAliases)
+    {
+        if (name.startsWith("image_data_"))                //this is a convebtion used by image reader causing spurious aliases
+            name = name.substring("image_data_".length()); // stripping leading repeated part
+        String[] twords = name.split("[ _]+");
+        int n = 0;
+        for (int i = 0; i < twords.length; i++)
+            if (twords[i] != null && !twords[i].isEmpty()) {
+                twords[n] = twords[i].replaceAll("_","").replaceAll("^(([0-9]))", "data$1");
+                n+= 1;
+            }
+        String[] words = new String[n];
+        System.arraycopy(twords, 0, words, 0, n);
+        String vowelsPattern = "[AEIOUYaeiouy]";
+        StringBuilder aliasBuilder = new StringBuilder();
+        for (String word : words) {
+            if (word == null || word.isEmpty())
+                continue;
+            aliasBuilder.append(word.charAt(0));
+            String alias = aliasBuilder.toString().toLowerCase();
+            if (!usedAliases.contains(alias)) {
+                usedAliases.add(alias);
+                return alias;
+            }
+        }
+        aliasBuilder = new StringBuilder();
+        for (String word : words) {
+            String consonantsInWord = word.replaceAll(vowelsPattern, "");
+            for (int j = 0; j < consonantsInWord.length(); j++) {
+                aliasBuilder.append(consonantsInWord.charAt(j));
+                String alias = aliasBuilder.toString().toLowerCase();
+                if (!usedAliases.contains(alias)) {
+                    usedAliases.add(alias);
+                    return alias;
+                }
+            }
+        }
+        aliasBuilder = new StringBuilder();
+        for (String word : words) {
+            for (int j = 0; j < word.length(); j++) {
+                aliasBuilder.append(word.charAt(j));
+                String alias = aliasBuilder.toString().toLowerCase();
+                if (!usedAliases.contains(alias)) {
+                    usedAliases.add(alias);
+                    return alias;
+                }
+            }
+        }
+        aliasBuilder = new StringBuilder();
+        for (String word : words)
+            aliasBuilder.append(word.charAt(0));
+        for (int i = 0; i < 1000; i++) {
+            String alias = String.format(aliasBuilder.toString().toLowerCase() + "%d", i);
+            if (!usedAliases.contains(alias)) {
+                usedAliases.add(alias);
+                return alias;
+            }
+        }
+        return name;
+    }
+    
     private StringUtils()
     {
 
@@ -404,5 +476,9 @@ public class StringUtils
         for (int i = 0; i < out.length; i++)
             System.out.println(in[out[i]]);
         System.out.println("");
+        Set<String> used = new HashSet<>();
+        for (String s : in) {
+            System.out.println(s + " -> " + findSmartAlias(s, used));
+        }
     }
 }

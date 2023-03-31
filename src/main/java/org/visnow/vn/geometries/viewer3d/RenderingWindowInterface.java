@@ -28,6 +28,8 @@
 
 package org.visnow.vn.geometries.viewer3d;
 
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import org.jogamp.java3d.Canvas3D;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
@@ -56,6 +58,10 @@ public interface RenderingWindowInterface
     
     void addLightDirectionListener(LightDirectionListener l);
     
+    void addMouseListener(MouseListener listener);
+    
+    void addMouseMotionListener(MouseMotionListener listener);
+    
     void addMouseRestingListener(MouseRestingListener listener);
     
     void addResizeListener(ResizeListener listener);
@@ -69,6 +75,10 @@ public interface RenderingWindowInterface
     void removeProjectionListener(ProjectionListener listener);
 
     void removePick3DListener(Pick3DListener listener);
+    
+    void removeMouseListener(MouseListener listener);
+    
+    void removeMouseMotionListener(MouseMotionListener listener);
     
     void removeMouseRestingListener(MouseRestingListener listener);
     

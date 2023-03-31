@@ -4,23 +4,13 @@
     <inputs>
         <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
-                <param name="TRUENSPACE" value="3"/>
-            </acceptor>
-            <acceptor>
-                <param name="TRUENSPACE" value="2"/>
-            </acceptor>
-            <acceptor>
-                <param name="REGULAR" value="true"/>
-                <param name="NDIMS" value="2"/>
+                <param name="LARGE" value="false"/> 
             </acceptor>
         </input>
     </inputs>
     <outputs>
-        <output name="accumulatedOutField" type="org.visnow.vn.lib.types.VNIrregularField">
+        <output name="annotationsField" type="org.visnow.vn.lib.types.VNPointField">
         </output>
         <geometryOutput/>
-    </outputs>    
-    <parameters>
-    </parameters>
-    <description value="select points and display field values at selected points"/>
+    </outputs>
 </module>

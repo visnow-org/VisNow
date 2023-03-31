@@ -29,12 +29,12 @@
 package org.visnow.vn.lib.templates.visualization.modules;
 
 import java.awt.Color;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import java.awt.image.BufferedImage;
-import java.util.Vector;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.PickInfo;
-import org.visnow.vn.engine.core.Link;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -214,9 +214,14 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
 
     protected void updatePendingGeometry()
     {
-
     }
 
+    @Override
+    public MouseListener getMouseListener()
+    {
+        return null;
+    }
+    
     @Override
     public ProjectionListener getProjectionListener()
     {
@@ -249,6 +254,12 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
 
     @Override
     public MouseRestingListener getMouseRestingListener()
+    {
+        return null;
+    }
+
+    @Override
+    public MouseMotionListener getMouseMotionListener()
     {
         return null;
     }
