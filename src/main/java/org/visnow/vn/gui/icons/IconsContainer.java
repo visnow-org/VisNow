@@ -48,7 +48,7 @@ public class IconsContainer
     private static BufferedImage ramp,reverseRamp,valley,peak,comb1,comb2,not0;
 
     private static BufferedImage cnt, dashed, dotted, dashdotted, dotdashdot, dashdashdot;
-    private static BufferedImage del, window, point, reset;
+    private static BufferedImage top, del, window, point, reset;
 
     static 
     {
@@ -92,6 +92,7 @@ public class IconsContainer
             window = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/anchorToWindow.png"));
             point = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/anchorToPoint.png"));
             reset = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/reset.png"));
+            top = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/top.png"));
         } catch (IOException e) {
         }
     }
@@ -138,6 +139,17 @@ public class IconsContainer
             }
         }
         return reset;
+    }
+    
+    public static BufferedImage getTop()
+    {
+        if (top == null) {
+            try {
+                top = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/top.png"));
+            } catch (IOException e) {
+            }
+        }
+        return top;
     }
     
     

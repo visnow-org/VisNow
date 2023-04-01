@@ -667,8 +667,9 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         calculatorPanel.add(varHeader, gridBagConstraints);
 
-        varPanel.setMinimumSize(new java.awt.Dimension(150, 100));
-        varPanel.setPreferredSize(new java.awt.Dimension(220, 170));
+        varPanel.setMinimumSize(new java.awt.Dimension(150, 250));
+        varPanel.setPreferredSize(new java.awt.Dimension(220, 300));
+        varPanel.setRequestFocusEnabled(false);
         varPanel.setLayout(new java.awt.GridBagLayout());
 
         componentTable.setModel(new javax.swing.table.DefaultTableModel(
@@ -702,10 +703,10 @@ public class GUI extends javax.swing.JPanel
             }
         });
         componentTable.setToolTipText("<html>click first or second column<p>\nto insertvariable name in formula<p>\nclick third column to edit variable name<p>\n(alias to the component name)</html>\n");
-        componentTable.setMaximumSize(new java.awt.Dimension(400, 200));
-        componentTable.setMinimumSize(new java.awt.Dimension(145, 50));
+        componentTable.setMaximumSize(new java.awt.Dimension(400, 300));
+        componentTable.setMinimumSize(new java.awt.Dimension(145, 150));
         componentTable.setOpaque(false);
-        componentTable.setPreferredSize(new java.awt.Dimension(200, 120));
+        componentTable.setPreferredSize(new java.awt.Dimension(200, 200));
         componentTable.setRowSelectionAllowed(false);
         componentTable.setSelectionBackground(new java.awt.Color(153, 204, 255));
         componentTable.setSelectionForeground(new java.awt.Color(51, 51, 51));

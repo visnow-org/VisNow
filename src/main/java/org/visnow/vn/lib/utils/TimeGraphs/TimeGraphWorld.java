@@ -41,8 +41,10 @@
 
 package org.visnow.vn.lib.utils.TimeGraphs;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.FontMetrics;
 import java.awt.RenderingHints;
 import java.awt.geom.GeneralPath;
@@ -311,9 +313,7 @@ public class TimeGraphWorld  extends Geometry2D {
     private void drawTimeIndependentData()
     {
         int dy = gr.getFontMetrics().stringWidth("###.### ");
-        int posY =   origY + 3 * currentParams.fontHeight + 5; 
-        gr.drawString(String.format(" at (%7.3f %7.3f %7.3f)",
-                                    data.coords[0], data.coords[1], data.coords[2]), origX, posY);
+        int posY =   origY + 2 * currentParams.fontHeight + 5; 
         posY += currentParams.fontHeight + 3;
         for (int drawable = 0; drawable < staticModes.length; drawable++) 
             if (staticModes[drawable].isDisplayed()) {
@@ -333,7 +333,7 @@ public class TimeGraphWorld  extends Geometry2D {
                     gr.drawString("]" + staticModes[drawable].unit, posX, posY);
                 }
                 posY += currentParams.fontHeight + 3;
-            }        
+            }      
     }
 
     private void showTooltip(int ix, int iy)
@@ -429,19 +429,27 @@ public class TimeGraphWorld  extends Geometry2D {
         }
         if (params.showTooltip && pointInside(params.tooltipPosition[0], params.tooltipPosition[1]) )
             showTooltip(params.tooltipPosition[0], params.tooltipPosition[1]);
+        int compositeRule = AlphaComposite.SRC_OVER;
+        AlphaComposite ac = AlphaComposite.getInstance(compositeRule, .5f);
+        gr.setComposite(ac);
+        gr.drawImage(IconsContainer.getTop(), graphAreaX, cornerY, currentParams.areaWidth, cornerD, null);
         drawOpSquare(gr, DELETE, cornerX -     cornerD, cornerY, cornerD);
         drawOpSquare(gr, RESET,  cornerX - 2 * cornerD, cornerY, cornerD);
         if (areaPosition == AreaPosition.ABSOLUTE)
             drawOpSquare(gr, WINDOW, cornerX - 3 * cornerD, cornerY, cornerD);
         else
             drawOpSquare(gr, POINT, cornerX - 3 * cornerD, cornerY, cornerD);
+        gr.setColor(Color.WHITE);
+        gr.drawString(String.format(" at (%7.3f %7.3f %7.3f)",
+                                    data.coords[0], data.coords[1], data.coords[2]), 
+                      origX, cornerY + cornerD - 2);
+        ac = AlphaComposite.getInstance(compositeRule, 1f);
+        gr.setComposite(ac);
     }
 
     public boolean buttonClicked(int ix, int iy)
     {
-        if (iy < cornerY || iy > cornerY + cornerD)
-            return false;
-        if (ix < cornerX - 3 * cornerD || iy > cornerX)
+        if (iy < cornerY || iy > cornerY + cornerD || ix < cornerX - 3 * cornerD || iy > cornerX)
             return false;
         switch ((cornerX - ix) / cornerD) {
         case DELETE:

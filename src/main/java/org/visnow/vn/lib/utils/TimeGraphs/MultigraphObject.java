@@ -341,7 +341,7 @@ public class MultigraphObject extends DataMappedGeometryObject
         currentGrParams.graphWidth = (int)(graphParams.graphWidth * width);
         currentGrParams.graphHeight = (int)(graphParams.graphHeight * width);
         currentGrParams.areaWidth = currentGrParams.graphWidth + 3 * currentGrParams.fontHeight;
-        currentGrParams.areaHeight = (nVals + 4) * (currentGrParams.fontHeight + 3);
+        currentGrParams.areaHeight = (nVals + 3) * (currentGrParams.fontHeight + 3);
         if (dynamicModes.length > 0) 
             currentGrParams.areaHeight += currentGrParams.graphHeight;
         
