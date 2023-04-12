@@ -75,6 +75,7 @@ import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
+import org.visnow.vn.geometries.viewer3d.controls.SavedTransforms;
 import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
 import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
 import org.visnow.vn.lib.utils.SwingInstancer;
@@ -176,6 +177,7 @@ public final class Display3DPanel
     //
     protected Vector3d sceneCenter = new Vector3d(0., 0., 0.);
 
+    protected SavedTransforms savedTransforms;
 
     /**
      * Temporary transform used locally in many methods
@@ -221,6 +223,7 @@ public final class Display3DPanel
     private JCanvas3D canvas = null;
     //
     protected boolean perspective = true;
+    protected StandardView lastStandardView = StandardView.TOP_VIEW;
     protected boolean renderDone = false;
     protected boolean offScreenRenderDone = false;
     protected LocalToWindow locToWin = null;
@@ -334,6 +337,7 @@ public final class Display3DPanel
     private long fpsMeasureTime = 1000L;
     private double currentFPS = -1;
 
+    private boolean fullReset = false;
     private boolean lightsVisible = false;
 
 
@@ -350,8 +354,6 @@ public final class Display3DPanel
         template.setSceneAntialiasing(org.jogamp.java3d.GraphicsConfigTemplate3D.PREFERRED);
 
         template.setStereo(GraphicsConfigTemplate3D.UNNECESSARY);
-
-
         canvas = new JCanvas3D(template)
         {
             @Override
@@ -405,13 +407,15 @@ public final class Display3DPanel
                         reset();
                     else if (((evt.getModifiersEx() & MouseEvent.CTRL_DOWN_MASK) != 0))
                         pickObject.consume2DSelectModule(evt);
-                    if (pick3DActive)
+                    else if (pick3DActive)
                         pickObject.consumeEmulated3DPick(evt);
                     else
                         fireMouseClicked(evt);
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
-                    if (getControlsFrame() != null) {
+                    if ((evt.getModifiersEx() & MouseEvent.CTRL_DOWN_MASK) != 0)
+                        resetViewPopup.show(Display3DPanel.this, evt.getX(), evt.getY());
+                    else if (getControlsFrame() != null) {
                         getControlsFrame().setBounds(evt.getXOnScreen() - 130, evt.getYOnScreen(), 260, 540);
                         getControlsFrame().setVisible(true);
                         getControlsFrame().setExtendedState(Frame.NORMAL);
@@ -424,7 +428,8 @@ public final class Display3DPanel
                     }
                 }
                 if (evt.getButton() == MouseEvent.BUTTON2) {
-                    if (evt.getModifiersEx() == 10)
+                    if ((evt.getModifiersEx() & MouseEvent.ALT_DOWN_MASK) != 0 &&
+                        (evt.getModifiersEx() & MouseEvent.CTRL_DOWN_MASK) != 0)
                         fullReset();
                     else
                         reset();
@@ -617,7 +622,8 @@ public final class Display3DPanel
             @Override
             protected void handlePick3D(Pick3DEvent e)
             {
-                if (e.getEvt().getModifiersEx() == 26) {
+                InputEvent inE = e.getEvt();
+                if ((inE.isAltDown() || inE.isAltGraphDown()) && inE.isControlDown()) {
                     sceneCenter = new Vector3d(-e.getPoint()[0], -e.getPoint()[1], -e.getPoint()[2]);
                     Transform3D tr = new Transform3D();
                     tr.setTranslation(sceneCenter);
@@ -627,6 +633,12 @@ public final class Display3DPanel
             }
         });
         setLightsVisible(false);
+        topButton.addActionListener(evt ->    setView(StandardView.TOP_VIEW, fullReset));
+        bottomButton.addActionListener(evt -> setView(StandardView.BOTTOM_VIEW, fullReset));
+        frontButton.addActionListener(evt ->  setView(StandardView.FRONT_VIEW, fullReset));
+        backButton.addActionListener(evt ->   setView(StandardView.BACK_VIEW, fullReset));
+        leftButton.addActionListener(evt ->   setView(StandardView.LEFT_VIEW, fullReset));
+        rightButton.addActionListener(evt ->  setView(StandardView.RIGHT_VIEW, fullReset));
     }
 
 
@@ -1025,7 +1037,6 @@ public final class Display3DPanel
                 forceRender();
                 break;
             }
-
     }
 
     private void formKeyPressed(KeyEvent evt)
@@ -1091,6 +1102,37 @@ public final class Display3DPanel
                 processCameraKeys(evt);
                 break;
             default:
+                break;
+            }
+        } else if ((evt.getModifiers() & KeyEvent.ALT_MASK) != 0) {
+            switch (evt.getKeyCode()) {
+            case KeyEvent.VK_DOWN:
+            case KeyEvent.VK_KP_DOWN:
+            case KeyEvent.VK_NUMPAD2:
+                setView(StandardView.BACK_VIEW, false);
+                break;
+            case KeyEvent.VK_UP:
+            case KeyEvent.VK_KP_UP:
+            case KeyEvent.VK_NUMPAD8:
+                setView(StandardView.FRONT_VIEW, false);
+                break;
+            case KeyEvent.VK_LEFT:
+            case KeyEvent.VK_KP_LEFT:
+            case KeyEvent.VK_NUMPAD4:
+                setView(StandardView.LEFT_VIEW, false);
+                break;
+            case KeyEvent.VK_RIGHT:
+            case KeyEvent.VK_KP_RIGHT:
+            case KeyEvent.VK_NUMPAD6:
+                setView(StandardView.RIGHT_VIEW, false);
+                break;
+            case KeyEvent.VK_PAGE_UP:
+            case KeyEvent.VK_NUMPAD9:
+                setView(StandardView.TOP_VIEW, false);
+                break;
+            case KeyEvent.VK_PAGE_DOWN:
+            case KeyEvent.VK_NUMPAD3:
+                setView(StandardView.BOTTOM_VIEW, false);
                 break;
             }
         } else {
@@ -1339,6 +1381,53 @@ public final class Display3DPanel
     public Color getBackgroundColor()
     {
         return ColorMapper.convertColor3fToColor(bgColor);
+    }
+    public void saveTransforms()
+    {
+        Transform3D rotTransform = new Transform3D();
+        objRotate.getTransform(rotTransform);
+        Transform3D trTransform = new Transform3D();
+        objTranslate.getTransform(trTransform);
+        Transform3D scTransform = new Transform3D();
+        objScale.getTransform(scTransform);
+        Transform3D univTransform = new Transform3D();
+        universe.getViewingPlatform().getViewPlatformTransform().getTransform(univTransform);
+        savedTransforms = new SavedTransforms(rotTransform, trTransform, scTransform, univTransform);
+    }
+
+    public void restoreTransforms()
+    {
+        if (savedTransforms == null)
+            return;
+        objRotate.setTransform(savedTransforms.rotation);
+        objTranslate.setTransform(savedTransforms.translation);
+        objScale.setTransform(savedTransforms.scaling);
+        universe.getViewingPlatform().getViewPlatformTransform().setTransform(savedTransforms.universe);
+    }
+
+    public void setView(StandardView view, boolean resetScale, boolean resetCenter)
+    {
+        if (!lockView) {
+            lastStandardView = view;
+            if (resetScale)
+                mouseScale = 1.;
+            objRotate.setTransform(new Transform3D(view.getMat(), new Vector3d(0.0, 0.0, 0.0), 1));
+            Transform3D tr = new Transform3D();
+            standardCenterPosition = resetCenter;
+            if (resetCenter)
+                updateExtents();
+            tr.setTranslation(sceneCenter);
+            objTranslate.setTransform(tr);
+            tempTransform = new Transform3D();
+            tempTransform.setScale(externScale * mouseScale);
+            objScale.setTransform(tempTransform);
+            universe.getViewingPlatform().getViewPlatformTransform().setTransform(initialCameraTransform);
+        }
+    }
+
+    public void setView(StandardView view, boolean resetCenter)
+    {
+       setView(view, true, resetCenter);
     }
 
     public void reset()
@@ -2492,6 +2581,13 @@ public final class Display3DPanel
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JMenuItem backButton;
+    private javax.swing.JMenuItem bottomButton;
+    private javax.swing.JMenuItem frontButton;
+    private javax.swing.JMenuItem leftButton;
+    private javax.swing.JPopupMenu resetViewPopup;
+    private javax.swing.JMenuItem rightButton;
+    private javax.swing.JMenuItem topButton;
     // End of variables declaration//GEN-END:variables
     private boolean postRenderSilent = false;
 

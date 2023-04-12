@@ -29,14 +29,13 @@
 package org.visnow.vn.lib.basic.mappers.Axes3D;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
-import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
+import org.visnow.vn.geometries.events.ResizeListener;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNGeometryObject;
@@ -67,39 +66,26 @@ public class Axes3D extends VisualizationModule
         parameters = params;
         params.getFontParams().setPosition(FontParams.Position.N);
         params.getFontParams().setShift(0);
-        params.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (!fromInput && inField != null) {
-                    params.setActiveValue(false);
-                    axes3DObject.update(inField, params);
-                    params.setActiveValue(true);
-                }
+        params.addChangeListener((ChangeEvent evt) -> {
+            if (!fromInput && inField != null) {
+                params.setActiveValue(false);
+                axes3DObject.update(inField, params);
+                params.setActiveValue(true);
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            public void run()
-            {
-                ui = new Axes3DGUI();
-                ui.setParams(params);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new Axes3DGUI();
+            ui.setParams(params);
+            setPanel(ui);
         });
     }
     
     @Override
-    public ColorListener getBackgroundColorListener() {
-        return new ColorListener()
-            {
-                @Override
-                public void colorChoosen(ColorEvent e) {
-                    params.getFontParams().setBgColor(e.getSelectedColor());
-                }
-            };
+    public ColorListener getBackgroundColorListener() 
+    {
+        return e -> params.getFontParams().setBgColor(e.getSelectedColor());
     }
-
+    
     @Override
     public void onInitFinishedLocal()
     {

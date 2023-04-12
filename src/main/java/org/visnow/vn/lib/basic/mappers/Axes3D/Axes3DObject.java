@@ -796,7 +796,9 @@ public class Axes3DObject extends DataMappedGeometryObject
     }
 
     @Override
-    public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h) {
+    public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h) 
+    {
+        fontParams.createFontMetrics(ltw, w, h);
         if (drawX) {
             xValueLabels.draw(vGraphics, ltw, w, h, xColor);
             xAxisLabel.draw(vGraphics, ltw, w, h, xColor);

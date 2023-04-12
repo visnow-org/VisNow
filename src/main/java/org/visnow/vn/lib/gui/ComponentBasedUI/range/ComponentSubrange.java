@@ -28,6 +28,8 @@
 
 package org.visnow.vn.lib.gui.ComponentBasedUI.range;
 
+import java.util.function.Predicate;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.gui.events.FloatPairModificationEvent;
 import org.visnow.vn.gui.events.FloatPairModificationListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -74,6 +76,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -84,6 +90,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -93,6 +103,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
@@ -101,6 +115,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
@@ -108,6 +126,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
@@ -116,11 +138,86 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
+    /**
+     * Standard constructor with all behavior definable
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param pseudoComponentsAllowed  true if indices and coordinates are allowed (see e.g. texture coordinates
+     * @param preferedItemNames        some general component names can be preferred as initial selection
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
+    public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
+                             boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        super(schemaAcceptor, pseudoComponentsAllowed, preferedItemNames, 
+              addNull, prefereNull, continuousUpdate, 
+              preferredExtentChangeBehavior);
+    }
+
+    /**
+     * Simplified constructor without preferred component names selection and without pseudocomponents
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
+     */
+    public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+    {
+        this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, 
+             preferredExtentChangeBehavior);
+    }
+    
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+    }
+    
+     /**
+     * Simplified constructor with proper components, no null component allowed, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor, 
+                            boolean continuousUpdate)
+    {
+        this(schemaAcceptor, false, false, false);
+    }
+
+      /**
+     * Simplest constructor setting lambda only; sliders in subclasses will remain silent when dragged
+     * @param schemaAcceptor  lambda schema -> schema acceptable containing all component selection details
+     */
+   public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor)
+    {
+        this(schemaAcceptor, false);
+    }
+    
+
     @Override
     public ComponentSubrange clone()
     {
-        ComponentSubrange cloned = new ComponentSubrange(numericsOnly, scalarsOnly, vectorsOnly,
-                                                         addNull, prefereNull, continuousUpdate);
+        
+        ComponentSubrange cloned = new ComponentSubrange(schemaAcceptor, pseudoComponentsAllowed, 
+                                                         preferedItemNames, addNull, prefereNull, 
+                                                         continuousUpdate, preferredExtentChangeBehavior);
+        cloned.numericsOnly = numericsOnly;
+        cloned.scalarsOnly =  scalarsOnly;
+        cloned.vectorsOnly =  vectorsOnly;
         cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);

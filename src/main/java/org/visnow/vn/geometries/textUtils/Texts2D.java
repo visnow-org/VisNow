@@ -96,6 +96,7 @@ public class Texts2D
         if (glyphs == null || glyphs.length < 1)
             return;
         update(ltw);
+        fontParams.createFontMetrics(ltw, width, height);
         Font f = vGraphics.getFont();
         Font ft = fontParams.getFont2D();
         vGraphics.setFont(ft);
