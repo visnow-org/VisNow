@@ -76,6 +76,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -86,6 +90,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -95,6 +103,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
@@ -103,6 +115,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
@@ -110,6 +126,10 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
              addNull, prefereNull, continuousUpdate);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentSubrange(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
@@ -129,11 +149,13 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
      * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
      */
     public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
-                            boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                             boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
-        super(schemaAcceptor, pseudoComponentsAllowed, preferedItemNames, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+        super(schemaAcceptor, pseudoComponentsAllowed, preferedItemNames, 
+              addNull, prefereNull, continuousUpdate, 
+              preferredExtentChangeBehavior);
     }
 
     /**
@@ -145,10 +167,11 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
      * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
      */
     public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
-        this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+        this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, 
+             preferredExtentChangeBehavior);
     }
     
      /**
@@ -159,7 +182,7 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
      * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
      */
     public ComponentSubrange(Predicate<DataArraySchema> schemaAcceptor,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
@@ -188,8 +211,13 @@ public class ComponentSubrange extends ComponentFeature implements Cloneable
     @Override
     public ComponentSubrange clone()
     {
-        ComponentSubrange cloned = new ComponentSubrange(numericsOnly, scalarsOnly, vectorsOnly,
-                                                         addNull, prefereNull, continuousUpdate);
+        
+        ComponentSubrange cloned = new ComponentSubrange(schemaAcceptor, pseudoComponentsAllowed, 
+                                                         preferedItemNames, addNull, prefereNull, 
+                                                         continuousUpdate, preferredExtentChangeBehavior);
+        cloned.numericsOnly = numericsOnly;
+        cloned.scalarsOnly =  scalarsOnly;
+        cloned.vectorsOnly =  vectorsOnly;
         cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);

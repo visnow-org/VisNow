@@ -55,20 +55,28 @@ public class ComponentValuesArray extends ComponentFeature
         super();
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentValuesArray(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                                boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                                boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                                PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
         super(pseudoComponentsAllowed, preferedItemNames,
               numericsOnly, scalarsOnly, vectorsOnly, addNull, prefereNull,
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentValuesArray(boolean pseudoComponentsAllowed,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                                boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                                boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                                PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
         this(pseudoComponentsAllowed, new String[]{}, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
@@ -90,13 +98,8 @@ public class ComponentValuesArray extends ComponentFeature
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
                             PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
-        this.schemaAcceptor = schemaAcceptor;
-        this.preferedItemNames = preferedItemNames;
-        this.pseudoComponentsAllowed = pseudoComponentsAllowed;
-        this.addNull = addNull;
-        this.prefereNull = prefereNull;
-        this.continuousUpdate = continuousUpdate;
-        this.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
+        super(schemaAcceptor, pseudoComponentsAllowed, preferedItemNames, 
+                              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
 
     /**
@@ -108,8 +111,8 @@ public class ComponentValuesArray extends ComponentFeature
      * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
      */
     public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                                boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                                PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
         this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
@@ -122,7 +125,7 @@ public class ComponentValuesArray extends ComponentFeature
      * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
      */
     public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                                boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
@@ -133,7 +136,7 @@ public class ComponentValuesArray extends ComponentFeature
      * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
      */
     public ComponentValuesArray(Predicate<DataArraySchema> schemaAcceptor, 
-                            boolean continuousUpdate)
+                                boolean continuousUpdate)
     {
         this(schemaAcceptor, false, false, false);
     }

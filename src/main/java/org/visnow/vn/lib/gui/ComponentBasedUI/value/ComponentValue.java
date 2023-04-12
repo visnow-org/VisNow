@@ -65,6 +65,10 @@ public class ComponentValue extends ComponentFeature
        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull,
@@ -76,6 +80,10 @@ public class ComponentValue extends ComponentFeature
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentValue(boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
@@ -83,6 +91,10 @@ public class ComponentValue extends ComponentFeature
              addNull, prefereNull, continuousUpdate, KEEP_IF_INSIDE);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
                           boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                           boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -93,6 +105,10 @@ public class ComponentValue extends ComponentFeature
               continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate,
@@ -102,6 +118,10 @@ public class ComponentValue extends ComponentFeature
              addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed,
                             boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
                             boolean addNull, boolean prefereNull, boolean continuousUpdate)
@@ -110,9 +130,13 @@ public class ComponentValue extends ComponentFeature
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
 
+    /*
+    see ComponentFeature constructor/calls
+    */
+    @Deprecated
     public ComponentValue(boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                          boolean numericsOnly, boolean scalarsOnly, boolean vectorsOnly,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(pseudoComponentsAllowed, preferedItemNames, numericsOnly, scalarsOnly, vectorsOnly,
              addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
@@ -129,11 +153,13 @@ public class ComponentValue extends ComponentFeature
      * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
      */
     public ComponentValue(Predicate<DataArraySchema> schemaAcceptor,
-                            boolean pseudoComponentsAllowed, String[] preferedItemNames,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                          boolean pseudoComponentsAllowed, String[] preferedItemNames,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
-        super(schemaAcceptor, pseudoComponentsAllowed, preferedItemNames, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+        super(schemaAcceptor, pseudoComponentsAllowed, preferedItemNames, 
+              addNull, prefereNull, continuousUpdate, 
+              preferredExtentChangeBehavior);
     }
 
     /**
@@ -145,10 +171,12 @@ public class ComponentValue extends ComponentFeature
      * @param preferredExtentChangeBehavior subclass action taken if data daynamically change
      */
     public ComponentValue(Predicate<DataArraySchema> schemaAcceptor,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate,
-                            PreferredExtentChangeBehavior preferredExtentChangeBehavior)
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          PreferredExtentChangeBehavior preferredExtentChangeBehavior)
     {
-        this(schemaAcceptor, false, null, addNull, prefereNull, continuousUpdate, preferredExtentChangeBehavior);
+        this(schemaAcceptor, false, null, 
+             addNull, prefereNull, continuousUpdate, 
+             preferredExtentChangeBehavior);
     }
     
      /**
@@ -159,7 +187,7 @@ public class ComponentValue extends ComponentFeature
      * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
      */
     public ComponentValue(Predicate<DataArraySchema> schemaAcceptor,
-                            boolean addNull, boolean prefereNull, boolean continuousUpdate)
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
     {
         this(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
     }
@@ -170,7 +198,7 @@ public class ComponentValue extends ComponentFeature
      * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
      */
     public ComponentValue(Predicate<DataArraySchema> schemaAcceptor, 
-                            boolean continuousUpdate)
+                          boolean continuousUpdate)
     {
         this(schemaAcceptor, false, false, false);
     }
@@ -190,8 +218,9 @@ public class ComponentValue extends ComponentFeature
         if (componentSchema == null)
             return;
         physicalValue = (float)(componentSchema.getPreferredPhysMinValue() +
-            (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
-            (value - componentSchema.getPreferredMinValue()) / (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
+                        (componentSchema.getPreferredPhysMaxValue() - componentSchema.getPreferredPhysMinValue()) *
+                        (value - componentSchema.getPreferredMinValue()) / 
+                        (componentSchema.getPreferredMaxValue() - componentSchema.getPreferredMinValue()));
         if (valUI != null)
             valUI.updateValue();
         fireStateChanged();

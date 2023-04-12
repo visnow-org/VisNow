@@ -257,10 +257,16 @@ public class ComponentFeature implements Cloneable
         this.schemaAcceptor = schemaAcceptor;
     }
 
+    /**
+     * creates clone of this ComponentFeature
+     * 
+     * @return  clone of this ComponentFeature
+     */
     @Override
     public ComponentFeature clone()
     {
         ComponentFeature cloned = new ComponentFeature();
+        cloned.schemaAcceptor = schemaAcceptor;
         cloned.preferedItemNames = preferedItemNames;
         cloned.pseudoComponentsAllowed = pseudoComponentsAllowed;
         cloned.numericsOnly = numericsOnly;
@@ -270,12 +276,15 @@ public class ComponentFeature implements Cloneable
         cloned.prefereNull = prefereNull;
         cloned.continuousUpdate = continuousUpdate;
         cloned.preferredExtentChangeBehavior = preferredExtentChangeBehavior;
-        cloned.schemaAcceptor = schemaAcceptor;
         cloned.setContainerSchema(containerSchema);
         cloned.setComponentSchema(componentSchema);
         return cloned;
     }
 
+    /**
+     * copies all fields of the ComponentFeature src
+     * @param src copied ComponentFeature
+     */
     public void copyValuesFrom(ComponentFeature src)
     {
         setActive(false);
@@ -320,72 +329,85 @@ public class ComponentFeature implements Cloneable
         return this;
     }
 
+    @Deprecated
     public boolean isNumericsOnly()
     {
         return numericsOnly;
     }
 
+    @Deprecated
     public void setNumericsOnly(boolean numericsOnly)
     {
         this.numericsOnly = numericsOnly;
     }
 
+    @Deprecated
     public ComponentFeature numericsOnly(boolean numericsOnly)
     {
         this.numericsOnly = numericsOnly;
         return this;
     }
 
+    @Deprecated
     public ComponentFeature numericsOnly()
     {
         this.numericsOnly = true;
         return this;
     }
 
+    @Deprecated
     public boolean isScalarsOnly()
     {
         return scalarsOnly;
     }
 
+    @Deprecated
     public void setScalarsOnly(boolean scalarsOnly)
     {
         this.scalarsOnly = scalarsOnly;
     }
 
+    @Deprecated
     public ComponentFeature scalarsOnly(boolean scalarsOnly)
     {
         this.scalarsOnly = scalarsOnly;
         return this;
     }
 
+    @Deprecated
     public ComponentFeature scalarsOnly()
     {
         this.scalarsOnly = true;
         return this;
     }
 
+    @Deprecated
     public boolean isVectorsOnly()
     {
         return vectorsOnly;
     }
 
+    @Deprecated
     public void setVectorsOnly(boolean vectorsOnly)
     {
         this.vectorsOnly = vectorsOnly;
     }
 
+    @Deprecated
     public ComponentFeature vectorsOnly(boolean vectorsOnly)
     {
         this.vectorsOnly = vectorsOnly;
         return this;
     }
 
+    @Deprecated
     public ComponentFeature vectorsOnly()
     {
         this.vectorsOnly = true;
         return this;
     }
 
+    @Deprecated
     public boolean isAddNull()
     {
         return addNull;
