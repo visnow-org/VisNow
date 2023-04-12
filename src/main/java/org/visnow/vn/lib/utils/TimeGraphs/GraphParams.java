@@ -59,13 +59,17 @@ public class GraphParams
 
     float graphWidth =    DEFAULT_WIDTH;
     float graphHeight =   DEFAULT_HEIGHT;
+    
     Color fgrColor =      Color.WHITE;
     Color autoFgrColor =  Color.WHITE;
     boolean autoColor =   true;
+    
     float bgrTrans =      .5f;
-    Color windowBgr =     Color.BLACK;
-    Color userBgr =       Color.BLACK;
-    Boolean autoBgrColor= true;
+    Color windowBgrColor =  Color.BLACK;
+    Color autoBgrColor =    Color.LIGHT_GRAY;
+    Color userBgrColor =    Color.BLACK;
+    Boolean autoBgr = true;
+    
     float fontSize =      .01f;
     float lineWidth=      1.5f;
     boolean refresh =     false;
@@ -79,7 +83,7 @@ public class GraphParams
     int[] tooltipPosition = {0, 0};
     
     // used to check if background is dark and white/light gray should be used
-    boolean isDark(Color c)
+    public static boolean isDark(Color c)
     {
         float[] v = new float[3];
         c.getRGBColorComponents(v);
@@ -126,7 +130,9 @@ public class GraphParams
 
     public void setWindowBgr(Color windowBgr)
     {
-        this.windowBgr = windowBgr;
+        this.windowBgrColor = windowBgr;
+        if (autoBgr)
+            autoBgrColor = isDark(windowBgrColor) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
         fireStateChanged();
     }
 
@@ -142,22 +148,29 @@ public class GraphParams
 
     public void setUserBgr(Color userBgr)
     {
-        this.userBgr = userBgr;
+        this.userBgrColor = userBgr;
         fireStateChanged();
     }
 
-    public void setAutoBgrColor(Boolean autoBgrColor)
+    public void setAutoBgrColor(boolean autoBgr)
     {
-        this.autoBgrColor = autoBgrColor;
+        this.autoBgr = autoBgr;
+        if (autoBgr)
+            autoBgrColor = isDark(windowBgrColor) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
         fireStateChanged();
+    }
+    
+    public Color getOpaqueBgrColor()
+    {
+        return autoBgr ? windowBgrColor : userBgrColor;
     }
     
     public Color getBgrColor()
     {
-        Color bgrColor = autoBgrColor ? windowBgr : userBgr;
+        Color bgrColor = autoBgr ? windowBgrColor : userBgrColor;
         float[] colCmp = new float[4];
         bgrColor.getComponents(colCmp);
-            return new Color(colCmp[0], colCmp[1], colCmp[2], bgrTrans);
+        return new Color(colCmp[0], colCmp[1], colCmp[2], bgrTrans);
     }
 
     public void setFontSize(float fontSize)

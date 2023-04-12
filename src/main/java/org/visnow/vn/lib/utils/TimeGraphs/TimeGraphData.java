@@ -48,6 +48,7 @@ package org.visnow.vn.lib.utils.TimeGraphs;
 import java.util.ArrayList;
 import java.util.Arrays;
 import org.visnow.jscic.Field;
+import org.visnow.jscic.dataarrays.ComplexDataArray;
 import org.visnow.jscic.dataarrays.DataArray;
 
 /**
@@ -61,7 +62,7 @@ public class TimeGraphData
     public final float[] timeSteps;
     public final float[] coords;
     public final float[][] dynamicData;
-    public final float[][] staticData;
+    public final String[] staticData;
 
     public TimeGraphData(FieldDisplayParams fieldDisplayParams, Field in, int node)
     {
@@ -70,7 +71,7 @@ public class TimeGraphData
         nSteps = timeSteps.length;
         this.coords = Arrays.copyOfRange(in.getCurrentCoords().getData(), 3 * node, 3 * (node + 1));
         dynamicData =  new float[fieldDisplayParams.dynamicParams.length][nSteps];
-        staticData = new float[fieldDisplayParams.staticParams.length][];
+        staticData = new String[fieldDisplayParams.staticParams.length];
         for (int iDyn = 0; iDyn < dynamicData.length; iDyn++) {
             DataArray cmp = in.getComponent(fieldDisplayParams.dynamicParams[iDyn].name);
             float[] coeffs = fieldDisplayParams.dynamicParams[iDyn].coeffs;
@@ -91,27 +92,51 @@ public class TimeGraphData
          
         for (int iStat = 0; iStat < staticData.length; iStat++) {
             DataArray cmp = in.getComponent(fieldDisplayParams.staticParams[iStat].name);
-            staticData[iStat] = cmp.getPhysicalFloatElement(node);
+            int l = cmp.getVectorLength();
+            switch (cmp.getType()) {
+            case FIELD_DATA_BYTE:
+            case FIELD_DATA_SHORT:
+            case FIELD_DATA_INT:
+            case FIELD_DATA_LONG:
+                long[] val = cmp.getLongElement(node);
+                if (l == 1)
+                    staticData[iStat] = String.format("%6d ", val[0]);
+                else {
+                    StringBuilder b = new StringBuilder("[");
+                    for (int i = 0; i < val.length; i++) 
+                        b.append(String.format("%d ", val[i]));
+                    staticData[iStat] = b.toString() + "]";
+                }
+                break;
+            case FIELD_DATA_FLOAT:
+            case FIELD_DATA_DOUBLE:
+                double[] dval = cmp.getDoubleElement(node);
+                if (l == 1)
+                    staticData[iStat] = String.format("%9.4f ", dval[0]);
+                else {
+                    StringBuilder b = new StringBuilder("[");
+                    for (int i = 0; i < dval.length; i++) 
+                        b.append(String.format("%6.2f ", dval[i]));
+                    staticData[iStat] = b.toString() + "]";
+                }
+                break;
+            case FIELD_DATA_COMPLEX:
+                double[][] cVal = ((ComplexDataArray)cmp).getComplexDoubleElement(node);
+                if (l == 1)
+                    staticData[iStat] = String.format("%6.2f + %6.2fi ", cVal[0][0], cVal[0][1]);
+                else {
+                    StringBuilder b = new StringBuilder("[");
+                    for (int i = 0; i < cVal.length; i++) 
+                        b.append(String.format("%6.2f + %6.2fi ", cVal[i][0], cVal[i][1]));
+                    staticData[iStat] = b.toString() + "]";
+                }
+                break;
+            default:
+                staticData[iStat] = cmp.getRawArray().get(node).toString();
+            }
         }   
     }
 
-    public final String[] toStrings()
-    {
-        String[] strings = new String[staticData.length + 1];
-        strings[0] = String.format("at (%9.3f %9.3f %9.3f)", coords[0], coords[1], coords[2]);
-        for (int iStat = 0, l = 1; iStat < staticData.length; iStat++) {
-             String name = fieldDisplayParams.staticParams[iStat].name;
-             StringBuilder bld = new StringBuilder(String.format("%4s ", name.substring(0, Math.min(4, name.length()))));
-             bld.append("[");
-             for (int j = 0; j < staticData[iStat].length; j++) 
-                 bld.append(String.format("%8.4f ", staticData[iStat][j]));
-             bld.append("]");
-             strings[l] = bld.toString();
-             l += 1;
-        }
-        return strings;
-    }
-    
     public float getTMin()
     {
         return timeSteps[0];

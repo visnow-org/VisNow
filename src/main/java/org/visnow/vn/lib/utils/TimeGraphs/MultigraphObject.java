@@ -63,18 +63,6 @@ import org.visnow.vn.lib.utils.Range;
  */
 public class MultigraphObject extends DataMappedGeometryObject
 {
-    public static class CurrentGraphParams
-    {
-        int fontHeight = 10;
-        int graphWidth =  100;
-        int graphHeight = 100;
-        int areaWidth =  115;
-        int areaHeight = 125;   
-        float graphHMin, graphHMax, dh;
-        Range hLegendRange;
-        String hFormat; 
-        
-    }
 
     final Parameters params;
     final GraphParams graphParams;
@@ -82,7 +70,7 @@ public class MultigraphObject extends DataMappedGeometryObject
     final ArrayList<TimeGraphWorld> graphWorlds = new ArrayList<>();
     ComponentDisplayParams[] dynamicModes;
     ComponentDisplayParams[] staticModes;
-    final CurrentGraphParams currentGrParams = new CurrentGraphParams();
+    final CurrentGraphParams currentGraphParams = new CurrentGraphParams();
     private int nDyn;
     private float[] physMin, physMax;
     private float[][] realMin, realMax;
@@ -173,7 +161,7 @@ public class MultigraphObject extends DataMappedGeometryObject
     {
         Color std = gr.getColor();
         float[] colCmp = new float[4];
-        Color bgrColor = graphParams.autoBgrColor ? graphParams.windowBgr : graphParams.userBgr;
+        Color bgrColor = graphParams.autoBgr ? graphParams.windowBgrColor : graphParams.userBgrColor;
         bgrColor.getComponents(colCmp);
         gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], graphParams.bgrTrans));
         gr.fillRect(ix, iy, w, h);
@@ -192,30 +180,34 @@ public class MultigraphObject extends DataMappedGeometryObject
         int w = 0;
         for (ComponentDisplayParams mode : dynamicModes)
             if (mode.isDisplayed()) {
-                h += currentGrParams.fontHeight + 3;
-                if (fm.stringWidth(mode.name) > w) 
-                    w = fm.stringWidth(mode.name);
+                h += currentGraphParams.fontHeight + 3;
+                w= Math.max(w, fm.stringWidth("     " + mode.name + "[]  " + mode.unit));
             }
         for (ComponentDisplayParams mode : staticModes){
-                h += currentGrParams.fontHeight + 3;
-                if (fm.stringWidth(mode.name) > w) 
-                    w = fm.stringWidth(mode.name);
+                h += currentGraphParams.fontHeight + 3;
+                w= Math.max(w, fm.stringWidth("     " + mode.name + "[]  " + mode.unit));
             }
+        
         int ix = width - w - 5 * of - 10;
         int iy = cornerY = height - h - 20;
         drawBackground(gr, ix - 5, iy -5, w + 5 * of + 10, h + 15);
         for (ComponentDisplayParams mode : dynamicModes)
             if (mode.isDisplayed()) {
                 gr.setColor(mode.getColor());
-                gr.drawString("     " + mode.name, ix, iy + currentGrParams.fontHeight);
-                iy += currentGrParams.fontHeight + 3;
+                gr.drawString("     " + mode.name, ix, iy + currentGraphParams.fontHeight);
+                iy += currentGraphParams.fontHeight + 3;
             }
         for (ComponentDisplayParams mode : staticModes)
             if (mode.isDisplayed()) {
                 iy += 2;
                 gr.setColor(mode.getColor());
-                gr.drawString(String.format("%4s %s", mode.getAlias(), mode.name), ix + 5, iy + currentGrParams.fontHeight);
-                iy += currentGrParams.fontHeight + 3;
+                if (mode.unit == null || mode.unit.isEmpty() || mode.unit.equals("1"))
+                    gr.drawString(String.format("%4s %s", mode.getAlias(), mode.name), 
+                                  ix + 5, iy + currentGraphParams.fontHeight);
+                else
+                    gr.drawString(String.format("%4s %s [%s]", mode.getAlias(), mode.name, mode.unit), 
+                                  ix + 5, iy + currentGraphParams.fontHeight);
+                iy += currentGraphParams.fontHeight + 3;
             }
     }
     
@@ -264,14 +256,15 @@ public class MultigraphObject extends DataMappedGeometryObject
         setValRanges();
     }
     
+     
+    private float graphVMin;
+    private float graphVMax;
     /**
      * selection of data ranges choice (called at data initialization
      * and on changes of chosen graphs, and graphed variables and normalization type
      */
     public void setValRanges()
     {
-        float graphVMin;
-        float graphVMax;
         switch (graphParams.normalizationRange) {
         case PREFERRED:
             graphVMin =  Float.MAX_VALUE;
@@ -326,6 +319,7 @@ public class MultigraphObject extends DataMappedGeometryObject
             }
             break;
         }
+        
     }
     
     void prepareGraphs(J3DGraphics2D gr, int width, int height)
@@ -335,27 +329,25 @@ public class MultigraphObject extends DataMappedGeometryObject
             if (st.isDisplayed())
                 nVals += 1;
         
-        currentGrParams.fontHeight = (int)(graphParams.fontSize * height);
-        gr.setFont(new Font(Font.MONOSPACED, Font.PLAIN, currentGrParams.fontHeight));
+        currentGraphParams.updateParams(gr, new float[]{tMin + graphParams.argRange[0] * (tMax - tMin), 
+                                                        tMin + graphParams.argRange[1] * (tMax - tMin)}, 
+                                        width, height, graphParams.graphWidth, graphParams.graphHeight, 
+                                        nVals, graphParams.fontSize);
         
-        currentGrParams.graphWidth = (int)(graphParams.graphWidth * width);
-        currentGrParams.graphHeight = (int)(graphParams.graphHeight * width);
-        currentGrParams.areaWidth = currentGrParams.graphWidth + 3 * currentGrParams.fontHeight;
-        currentGrParams.areaHeight = (nVals + 3) * (currentGrParams.fontHeight + 3);
-        if (dynamicModes.length > 0) 
-            currentGrParams.areaHeight += currentGrParams.graphHeight;
+        gr.setFont(new Font(Font.MONOSPACED, Font.PLAIN, currentGraphParams.fontHeight));
         
         FontMetrics fm = gr.getFontMetrics();
         
         float tWidth = tMax - tMin;
-        currentGrParams.graphHMin = tMin + graphParams.argRange[0] * tWidth;
-        currentGrParams.graphHMax = tMin + graphParams.argRange[1] * tWidth;
+        currentGraphParams.graphHMin = tMin + graphParams.argRange[0] * tWidth;
+        currentGraphParams.graphHMax = tMin + graphParams.argRange[1] * tWidth;
         int xll = fm.stringWidth("##.###    ");
-        currentGrParams.hFormat = Range.formatString(currentGrParams.graphHMin, currentGrParams.graphHMax, 
-                                                     currentGrParams.graphWidth / xll, false);
-        currentGrParams.hLegendRange = new Range(currentGrParams.graphWidth / xll , 
-                                                 currentGrParams.graphHMin, currentGrParams.graphHMax, false);
-        currentGrParams.dh = currentGrParams.graphWidth / (currentGrParams.graphHMax - currentGrParams.graphHMin);
+        currentGraphParams.hFormat = Range.formatString(currentGraphParams.graphHMin, currentGraphParams.graphHMax, 
+                                                     currentGraphParams.graphWidth / xll, false);
+        currentGraphParams.hLegendRange = new Range(currentGraphParams.graphWidth / xll , 
+                                                 currentGraphParams.graphHMin, currentGraphParams.graphHMax, false);
+        
+        currentGraphParams.dh = currentGraphParams.graphWidth / (currentGraphParams.graphHMax - currentGraphParams.graphHMin);
         
     }
 
@@ -365,6 +357,14 @@ public class MultigraphObject extends DataMappedGeometryObject
     {
         return cornerX < ix && ix < cornerX + cornerD &&
                cornerY < iy && iy < cornerY + cornerD;
+    }
+    
+    public void windowResized(int width, int height)
+    {
+        currentGraphParams.windowWidth =  width;
+        currentGraphParams.windowHeight = height;
+        for (TimeGraphWorld graphWorld : graphWorlds) 
+            graphWorld.resizingWindow();
     }
     
     @Override

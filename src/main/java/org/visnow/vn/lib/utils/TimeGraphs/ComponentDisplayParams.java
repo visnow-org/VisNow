@@ -53,6 +53,15 @@ import org.visnow.jscic.dataarrays.DataArray;
  */
 public class ComponentDisplayParams
 {
+    public static final float[][] STROKES = 
+    {   {1}, 
+        {9, 6}, 
+        {2, 3}, 
+        {9, 6, 2, 6}, 
+        {9, 6, 2, 6, 2, 6},
+        {9, 6, 9, 6, 2, 6}, 
+    };
+    
     public final String  name;
     public final String  unit;
     public final int     vLen;
@@ -61,14 +70,6 @@ public class ComponentDisplayParams
     public final float   min, max;
     public final float[] coeffs = {1, 0};
     
-    private static final float[][] STROKES = 
-    {   {1}, 
-        {9, 6}, 
-        {2, 3}, 
-        {9, 6, 2, 6}, 
-        {9, 6, 2, 6, 2, 6},
-        {9, 6, 9, 6, 2, 6}, 
-    };
     private int index = 0;
     
     private Color color = Color.WHITE;

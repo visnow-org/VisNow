@@ -131,19 +131,20 @@ public class GUI extends javax.swing.JPanel
                     graphParams.setNormalization(GraphParams.NormalizationRange.POINT);
                     break;
                 }
+                valueRangeSlider.setVisible(normModeCombo.getSelectedIndex() == 0);
             });
         commonRangeBox.addActionListener(evt -> graphParams.setCommonRange(commonRangeBox.isSelected()));
         
         valueRangeSlider.addChangeListener(evt -> {
                 if (!valueRangeSlider.isAdjusting())
                     graphParams.setValRange(new float[] {valueRangeSlider.getBottomValue() / 100,
-                                                     valueRangeSlider.getBottomValue() / 100});
+                                                         valueRangeSlider.getTopValue() / 100});
             });
         graphComponentController.addChangeListener(evt -> graphParams.fireStateChanged());
         timeRangeSlider.addChangeListener(evt -> {
                 if (!timeRangeSlider.isAdjusting())
                     graphParams.setValRange(new float[] {timeRangeSlider.getBottomValue() / 100,
-                                                         timeRangeSlider.getBottomValue() / 100});
+                                                         timeRangeSlider.getTopValue() / 100});
             });
         
         graphWidthSlider.addChangeListener(evt -> {
@@ -170,15 +171,17 @@ public class GUI extends javax.swing.JPanel
                 graphParams.setAutoColor(autoColorBox.isSelected());
                 fgrColorEditor.setVisible(!autoColorBox.isSelected());
             });
+        
         fillBox.addActionListener(evt -> graphParams.setFillArea(fillBox.isSelected()));
         frameBox.addActionListener(evt -> graphParams.setDrawFrame(frameBox.isSelected()));
-        bgrColorEditor.addChangeListener(evt -> graphParams.setUserBgr(bgrColorEditor.getColor()));
-        bgrTransparencySlider.addChangeListener(evt -> graphParams.setBgrTrans(bgrTransparencySlider.getValue() / 100f));
+        
         autoBgrBox.addActionListener(evt -> 
             {
                 graphParams.setAutoBgrColor(autoBgrBox.isSelected());
                 bgrColorEditor.setVisible(!autoBgrBox.isSelected());
             });
+        bgrColorEditor.addChangeListener(evt -> graphParams.setUserBgr(bgrColorEditor.getColor()));
+        bgrTransparencySlider.addChangeListener(evt -> graphParams.setBgrTrans(bgrTransparencySlider.getValue() / 100f));
         
         outButton.addActionListener(evt -> params.set(OUTPUT, true));
         

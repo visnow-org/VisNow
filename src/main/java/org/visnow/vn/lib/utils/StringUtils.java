@@ -381,14 +381,19 @@ public class StringUtils
         for (String word : words) {
             if (word == null || word.isEmpty())
                 continue;
-            aliasBuilder.append(word.charAt(0));
+            for (int i = 0; i < 2; i++) 
+                aliasBuilder.append(word.charAt(0));
             String alias = aliasBuilder.toString().toLowerCase();
             if (!usedAliases.contains(alias)) {
                 usedAliases.add(alias);
                 return alias;
             }
         }
-        aliasBuilder = new StringBuilder();
+        if (vowelsPattern.contains(words[0].substring(0, 1)))
+            aliasBuilder = new StringBuilder(words[0].substring(0, 1));
+        else
+            aliasBuilder = new StringBuilder();
+        
         for (String word : words) {
             String consonantsInWord = word.replaceAll(vowelsPattern, "");
             for (int j = 0; j < consonantsInWord.length(); j++) {
@@ -431,50 +436,9 @@ public class StringUtils
 
     public static final void main(String[] args)
     {
-//        String[] src = {"public static final String[] findBlock(String[] src, int start){"
-//                , "        if (src.length - start <2)"
-//                , "            return null;"
-//                , "        int depth = 0;"
-//                , "        for (int i = start + 1, j = 0; i < src.length; i++, j++) {"
-//                , "            String s = src[i];"
-//                , "            if (s.contains(x))"
-//                , "                depth += 1;"
-//                , "            else if (s.contains(y)) {"
-//                , "                depth -= 1;"
-//                , "                    if (j == 0)"
-//                , "                        return null;"
-//                , "                    String[] block = new String[j];"
-//                , "                    System.arraycopy(src, start + 1, block, 0, j);"
-//                , "                    return block;"
-//                , "                }"
-//                , "            }"
-//                , "        }"
-//                , "       return null;"};
-//        String[] res = findBlock(src,0);
-//        for (int i = 0; i < res.length; i++)
-//            System.out.println(res[i ]);
-//        System.out.println("");
-//        res = findBlock(src,4);
-//        for (int i = 0; i < res.length; i++)
-//            System.out.println(res[i ]);
-//        String s = "test \"aa bb cc dd\" and \"foo bar\"";
-//        Vector<String> f = new Vector<>();
-//        System.out.println(findSubstrings(s, f));
-//        for (String string : f)
-//            System.out.println(string);
         String[] in = {
-            "aaared", "aqqblue", "aaagreen", "aaablue", "aaarrr"
+            "aaared", "aqqblue", "aaagreen", "aaablue", "aaarrr", "aqq bqq", "aaab ttt"
         };
-        int[] out = findRGB(in);
-        for (int i = 0; i < out.length; i++)
-            System.out.println(in[out[i]]);
-        System.out.println("");
-        in = new String[]{
-            "aabr", "aqq", "aaag", "aaab", "aaar"
-        };
-        out = findRGB(in);
-        for (int i = 0; i < out.length; i++)
-            System.out.println(in[out[i]]);
         System.out.println("");
         Set<String> used = new HashSet<>();
         for (String s : in) {

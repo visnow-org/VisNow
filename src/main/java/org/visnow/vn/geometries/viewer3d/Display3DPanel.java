@@ -1711,6 +1711,7 @@ public final class Display3DPanel
             vGraphics.setFont(f);
             vGraphics.setColor(c);
         } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 

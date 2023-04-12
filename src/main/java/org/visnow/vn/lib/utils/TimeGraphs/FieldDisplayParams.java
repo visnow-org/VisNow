@@ -51,11 +51,17 @@ import org.visnow.jscic.dataarrays.DataArray;
  */
 public class FieldDisplayParams
 {
-    
-    protected static Color[] defaultColors = new Color[]{
-        new Color(1.f, .5f, .5f), new Color(1.f, 1.f, .5f), new Color(.5f, 1.f, .5f),
-        new Color(.5f, 1.f, 1.f), new Color(.5f, .5f, 1.f), new Color(1.f, .5f, 1.f),
+    protected static Color[] lightColors = new Color[]{
+        new Color(1.f, .7f, .5f), new Color(1.f, 1.f, .5f), new Color(.5f, 1.f, .5f),
+        new Color(.5f, 1.f, 1.f), new Color(.7f, .7f, 1.f), new Color(1.f, .5f, 1.f),
         new Color(.8f, .8f, .8f)};
+    
+    protected static Color[] darkColors = new Color[]{
+        new Color(.5f, 0, 0), new Color(.4f, .4f, 0), new Color(0, .5f, 0),
+        new Color(0, .5f, .5f), new Color(0f, 0f, .7f), new Color(.5f, 0, .5f),
+        new Color(.2f, .2f, .2f)};
+    
+    protected Color[] defaultColors = lightColors;
     
     public final ComponentDisplayParams[] dynamicParams;
     public final ComponentDisplayParams[] staticParams;
@@ -63,13 +69,12 @@ public class FieldDisplayParams
     public FieldDisplayParams(DataContainer in)
     {
         int ns = 0, nd = 0;
-        for (DataArray cmp : in.getComponents()) 
-            if (cmp.isNumeric()) {
-                if (cmp.isTimeDependant())
-                    nd += 1;
-                else
-                    ns += 1;
-            }
+        for (DataArray cmp : in.getComponents()) {
+            if (cmp.isNumeric() && cmp.isTimeDependant())
+                nd += 1;
+            if (!cmp.isTimeDependant())
+                ns += 1;
+        }
         dynamicParams = new ComponentDisplayParams[nd];
         staticParams =  new ComponentDisplayParams[ns];
         
@@ -78,14 +83,26 @@ public class FieldDisplayParams
             if (cmp.isNumeric() && cmp.isTimeDependant()) {
                 dynamicParams[nd] = new ComponentDisplayParams(cmp);
                 dynamicParams[nd].setColor(defaultColors[nd % defaultColors.length]);
+                dynamicParams[nd].setStroke((nd / defaultColors.length) % ComponentDisplayParams.STROKES.length);
                 nd += 1;
             }
-            if (cmp.isNumeric() && !cmp.isTimeDependant()) {
+            if (!cmp.isTimeDependant()) {
                 staticParams[ns] = new ComponentDisplayParams(cmp);
                 staticParams[ns].setColor(defaultColors[ns % defaultColors.length]);
                 ns += 1;
             }
         }
+        updateColors(true);
+    }
+    
+    public final void updateColors(boolean darkBgr)
+    {
+        defaultColors = darkBgr ? lightColors : darkColors;
+        int nd = 0;
+        for (ComponentDisplayParams par : dynamicParams) 
+            par.setColor(defaultColors[nd++ % defaultColors.length]);
+        for (ComponentDisplayParams par : staticParams) 
+            par.setColor(defaultColors[nd++ % defaultColors.length]);
     }
     
 }

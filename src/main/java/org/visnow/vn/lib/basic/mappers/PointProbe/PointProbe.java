@@ -69,6 +69,7 @@ import org.visnow.vn.lib.utils.TimeGraphs.TimeGraphData;
 import org.visnow.vn.lib.utils.TimeGraphs.TimeGraphWorld;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
+import org.visnow.vn.geometries.events.ResizeListener;
 import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule.ModuleIdData;
@@ -158,9 +159,26 @@ public class PointProbe extends OutFieldVisualizationModule
     @Override
     public ColorListener getBackgroundColorListener()
     {
-        return (ColorEvent ce) -> 
+        return (ColorEvent ce) -> {
+            if (fieldDisplayParams == null)
+                return;
+            fieldDisplayParams.updateColors(GraphParams.isDark(ce.getSelectedColor()));
             parameters.get(GRAPH_PARAMS).setUserBgr(ce.getSelectedColor());
+        };
     };
+
+    private int lastW = -1, lastH = -1;
+    @Override
+    public ResizeListener getResizeListener()
+    {
+        return (e -> {
+            if (e.getWidth() != lastW || e.getHeight() != lastH) {
+                lastW = e.getWidth();
+                lastH = e.getHeight();
+                multiGraphObj.windowResized(lastW, lastH);
+            }
+        });
+    }
     
     protected int lastXDrag = -1, lastYDrag = -1;
     

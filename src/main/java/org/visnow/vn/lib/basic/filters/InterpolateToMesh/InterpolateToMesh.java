@@ -34,11 +34,13 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jscic.PointField;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
+import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.field.FieldInterpolateToMesh;
 
@@ -194,9 +196,15 @@ public class InterpolateToMesh extends OutFieldVisualizationModule
             if (outField instanceof RegularField) {
                 setOutputValue("outRegularField", new VNRegularField((RegularField) outField));
                 setOutputValue("outIrregularField", null);
-            } else {
+                setOutputValue("outPointField", null);
+            } else if (outField instanceof IrregularField) {
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", new VNIrregularField((IrregularField) outField));
+                setOutputValue("outPointField", null);
+            } else if (outField instanceof PointField) {
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", new VNPointField((PointField) outField));
             }
         } else {
             setOutputValue("outRegularField", null);

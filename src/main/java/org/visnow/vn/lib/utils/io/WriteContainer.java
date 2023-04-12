@@ -31,7 +31,9 @@ package org.visnow.vn.lib.utils.io;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Vector;
 import org.apache.commons.lang3.StringUtils;
 import org.visnow.jlargearrays.ComplexFloatLargeArray;
@@ -125,6 +127,30 @@ public class WriteContainer
     }
 
     protected static final Logger LOGGER = Logger.getLogger(WriteContainer.class);
+    
+    public static final void writeUserData(Map<String, String[]> userData, PrintWriter headerWriter)
+    {
+        if (userData.size() == 1 && userData.containsKey("USER_DATA")) {
+            headerWriter.print(", user:");
+            String[] udata = userData.get("USER_DATA");
+            for (int j = 0; j < udata.length; j++) {
+                if (j > 0)
+                    headerWriter.print(";");
+                headerWriter.print("\"" + udata[j] + "\"");
+            }
+            headerWriter.println();
+        }
+        else if (!userData.isEmpty()) {
+            headerWriter.println(", user: {");
+            for (String key : userData.keySet()) {
+                String[] val = userData.get(key);
+                headerWriter.println(key + ":");
+                for (String s : val) 
+                    headerWriter.println(s);
+            }
+            System.out.println("}");
+        }
+    }
 
     public static final void writeHeader(DataContainer container, PrintWriter headerWriter)
     {
@@ -196,7 +222,7 @@ public class WriteContainer
                         canSkipExtents &=
                                      da.getMinValue() == da.getPreferredMinValue();
                 }
-               if (!canSkipExtents) {
+                if (!canSkipExtents) {
                     double v = Math.abs(da.getPreferredMinValue());
                     String fMin = v > 1e-9 && v < 1e9 || v == 0 ? "%10.5f" : "%10.5e";
                     v = Math.abs(da.getPreferredMaxValue());
@@ -209,20 +235,14 @@ public class WriteContainer
                                          da.getPreferredMinValue(),     da.getPreferredMaxValue(),
                                          da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
                 }
-                if (da.getUserData() != null) {
-                    headerWriter.print(", user:");
-                    String[] udata = da.getUserData();
-                    for (int j = 0; j < udata.length; j++) {
-                        if (j > 0)
-                            headerWriter.print(";");
-                        headerWriter.print("\"" + udata[j] + "\"");
-                    }
-                }
-                headerWriter.println();
+                writeUserData(da.getSchema().getUserDataMap(), headerWriter);
+                 
             }
         } catch (Exception e) {
         }
     }
+    
+    
 
     public static final boolean writeBinary(DataContainer container, String prefix,
                                             PrintWriter headerWriter,
@@ -509,5 +529,16 @@ public class WriteContainer
             return false;
         }
         return true;
+    }
+    
+    public static void main(String[] args)
+    {
+        Map<String, String[]> uData = new HashMap<>();
+        uData.put("aqq", new String[] {"aaa", "qqq", "qqqq"});
+        uData.put("bqq", new String[] {"bbb", "qqq", "qqqq"});
+        uData.put("foo", new String[] {"foo","bar"});
+        PrintWriter out = new PrintWriter(System.out);
+        writeUserData(uData, out);
+        out.close();
     }
 }

@@ -36,6 +36,7 @@ import org.visnow.jscic.cells.SimplexPosition;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LargeArrayType;
 import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.TimeData;
@@ -56,6 +57,7 @@ public class FieldInterpolateToMesh
         private final float[][] invAffine;
         private final TimeData[] inData;
         private final int[] vLens;
+        private final boolean[] isNumeric;
         
         private final int nMeshNodes;
         private final float[] meshCoords;
@@ -64,7 +66,7 @@ public class FieldInterpolateToMesh
 
         public PartialAffineInterpolation(int nThreads, int iThread, 
                                           RegularField inField, 
-                                          TimeData[] inData, int[] vLens, 
+                                          TimeData[] inData, int[] vLens, boolean[] isNumeric,
                                           float[] meshCoords, 
                                           TimeData[] outData, LogicLargeArray valid)
         {
@@ -77,6 +79,7 @@ public class FieldInterpolateToMesh
             
             this.inData =     inData;
             this.vLens =      vLens;
+            this.isNumeric =  isNumeric;
             
             this.meshCoords = meshCoords;
             this.nMeshNodes = meshCoords.length / 3;
@@ -184,7 +187,7 @@ public class FieldInterpolateToMesh
     }
         
     private static void interpolateAffine(RegularField inField, float[] meshCoords, 
-                                          TimeData[] inData, int[] vLens, 
+                                          TimeData[] inData, int[] vLens,  boolean[] isNumeric,
                                           TimeData[] outData, LogicLargeArray valid)
     {  
         int nThreads = Math.min(meshCoords.length / 3, org.visnow.vn.system.main.VisNow.availableProcessors());
@@ -192,7 +195,8 @@ public class FieldInterpolateToMesh
         for (int iThread = 0; iThread < nThreads; iThread++) {
             workThreads[iThread] = 
                     new Thread(new PartialAffineInterpolation(nThreads, iThread, 
-                                                              inField, inData, vLens, meshCoords, 
+                                                              inField, inData, vLens, isNumeric,
+                                                              meshCoords, 
                                                               outData, valid));
             workThreads[iThread].start();
         }
@@ -212,14 +216,15 @@ public class FieldInterpolateToMesh
         private final int trueDim;
         private final TimeData[] inData;
         private final int[] vLens;
-        
+        private final boolean[] isNumeric;
+                
         private final int nMeshNodes;
         private final float[] meshCoords;
         private final TimeData[] outData;
         private final LogicLargeArray valid;
 
         public PartialInterpolation(int nThreads, int iThread, 
-                                    Field inField, TimeData[] inData, int[] vLens, 
+                                    Field inField, TimeData[] inData, int[] vLens, boolean[] isNumeric,
                                     int nMeshNodes, float[] meshCoords, 
                                     TimeData[] outData, LogicLargeArray valid)
         {
@@ -228,6 +233,7 @@ public class FieldInterpolateToMesh
             this.inField =    inField;
             this.inData =     inData;
             this.vLens =      vLens;
+            this.isNumeric =  isNumeric;
             this.nMeshNodes = nMeshNodes;
             this.meshCoords = meshCoords;
             this.outData =    outData;
@@ -247,6 +253,13 @@ public class FieldInterpolateToMesh
                     SimplexPosition interp = inField.getFieldCoords(fs);
                     if (interp != null) {
                         float[] coeffs = interp.getCoords();
+                        float maxc = coeffs[0];
+                        int nearNode = 0;
+                        for (int i = 1; i < coeffs.length; i++) 
+                            if (coeffs[i] > maxc) {
+                                maxc = coeffs[i];
+                                nearNode = i;
+                            }
                         int[] verts = interp.getVertices();
                         for (int iData = 0; iData < inData.length; iData++) {
                             int vLen = vLens[iData];
@@ -254,17 +267,23 @@ public class FieldInterpolateToMesh
                                 float t = inData[iData].getTime(timeStep);
                                 LargeArray inArr =  inData[iData].getValue(t);
                                 LargeArray outArr = outData[iData].getValue(t);
-                                float[] out = new float[vLen];
-                                for (int i = 0; i < out.length; i++)
-                                    out[i] = 0;
-                                for (int i = 0; i < verts.length; i++) {
-                                    int iv = verts[i];
-                                    float c = coeffs[i];
+                                if (isNumeric[iData]) {
+                                    float[] out = new float[vLen];
+                                    for (int i = 0; i < out.length; i++)
+                                        out[i] = 0;
+                                    for (int i = 0; i < verts.length; i++) {
+                                        int iv = verts[i];
+                                        float c = coeffs[i];
+                                        for (int j = 0; j < out.length; j++)
+                                            out[j] += c * inArr.getFloat(iv * vLen + j);
+                                    }
                                     for (int j = 0; j < out.length; j++)
-                                        out[j] += c * inArr.getFloat(iv * vLen + j);
+                                        outArr.setFloat(vLen * node + j, out[j]);
                                 }
-                                for (int j = 0; j < out.length; j++)
-                                    outArr.setFloat(vLen * node + j, out[j]);
+                                else {
+                                    LargeArrayUtils.arraycopy(inArr,  vLen * verts[nearNode], 
+                                                              outArr, vLen * node, vLen);
+                                }
                             }
                         }
                         valid.setBoolean(node, true);
@@ -277,7 +296,7 @@ public class FieldInterpolateToMesh
     }
     
     private static void interpolate(Field inField, float[] meshCoords, 
-                                          TimeData inData[], int[] vLens, 
+                                          TimeData inData[], int[] vLens, boolean[] isNumeric,
                                           TimeData outData[], LogicLargeArray valid)
     {
         int nMeshNodes = meshCoords.length / 3;
@@ -292,7 +311,7 @@ public class FieldInterpolateToMesh
         for (int iThread = 0; iThread < nThreads; iThread++) {
             workThreads[iThread] = 
                     new Thread(new PartialInterpolation(nThreads, iThread, 
-                                                        inField, inData, vLens, 
+                                                        inField, inData, vLens, isNumeric,
                                                         nMeshNodes, meshCoords, 
                                                         outData, valid));
             workThreads[iThread].start();
@@ -315,33 +334,31 @@ public class FieldInterpolateToMesh
         if (inField.getTrueNSpace() < 2)
             return null;
         int meshNNodes = meshCoords.length / 3;
-        int nNumericData = 0;
         LogicLargeArray valid = new LogicLargeArray(meshNNodes);
+        TimeData[] inData = new TimeData[inField.getNComponents()];
+        TimeData[] outData = new TimeData[inField.getNComponents()];
+        int[] vLens = new int[inField.getNComponents()];
+        String[] names = new String[inField.getNComponents()];
+        boolean[] isNumeric = new boolean[inField.getNComponents()];
+        
         for (int i = 0; i < inField.getNComponents(); i++)
-            if (inField.getComponent(i).isNumeric())
-                nNumericData += 1;
-        TimeData[] inData = new TimeData[nNumericData];
-        TimeData[] outData = new TimeData[nNumericData];
-        int[] vLens = new int[nNumericData];
-        String[] names = new String[nNumericData];
-        for (int i = 0, j = 0; i < inField.getNComponents(); i++)
-            if (inField.getComponent(i).isNumeric()) {
-                inData[j] = inField.getComponent(i).getTimeData();
-                vLens[j] =  inField.getComponent(i).getVectorLength();
-                names[j] =  inField.getComponent(i).getName();
-                outData[j] = new TimeData(inData[j].getType());
-                long n = meshNNodes * vLens[j];
-                for (int k = 0; k < inData[j].getNSteps(); k++)
-                    outData[j].setValue(LargeArrayUtils.create(inData[j].getType().toLargeArrayType(), n), 
-                                        inData[j].getTime(k));
-                j += 1;
+            {
+                inData[i] =    inField.getComponent(i).getTimeData();
+                vLens[i] =     inField.getComponent(i).getVectorLength();
+                names[i] =     inField.getComponent(i).getName();
+                outData[i] =   new TimeData(inData[i].getType());
+                isNumeric[i] = inField.getComponent(i).isNumeric();
+                long n = meshNNodes * vLens[i];
+                for (int k = 0; k < inData[i].getNSteps(); k++)
+                    outData[i].setValue(LargeArrayUtils.create(inData[i].getType().toLargeArrayType(), n), 
+                                        inData[i].getTime(k));
             }
         PointField outField = new PointField(meshNNodes);
         outField.setCurrentCoords(new FloatLargeArray(meshCoords));
         if (inField.hasCoords()) 
-            interpolate(inField, meshCoords, inData, vLens, outData, valid);
+            interpolate(inField, meshCoords, inData, vLens, isNumeric, outData, valid);
         else 
-            interpolateAffine((RegularField) inField, meshCoords, inData, vLens, outData, valid);
+            interpolateAffine((RegularField) inField, meshCoords, inData, vLens, isNumeric, outData, valid);
         outField.setCurrentMask(valid);
         for (int i = 0; i < outData.length; i++) {
             DataArray inD = inField.getComponent(names[i]);
@@ -376,9 +393,14 @@ public class FieldInterpolateToMesh
     {
         if (inField.getTrueNSpace() < 2)
             return null;
-        return interpolate(inField, inMesh.hasCoords() ? 
-                                    inMesh.getCurrentCoords().getData() : 
-                    ((RegularField) inMesh).getCoordsFromAffine().getData());
+        Field tmpField = interpolate(inField, inMesh.hasCoords() ? 
+                                     inMesh.getCurrentCoords().getData() : 
+                     ((RegularField) inMesh).getCoordsFromAffine().getData());
+        Field outField = inMesh.cloneShallow();
+        for (DataArray component : tmpField.getComponents()) 
+            outField.addComponent(component.cloneShallow());
+        outField.setMask(tmpField.getMask());
+        return outField;
     }
 
     private FieldInterpolateToMesh()
