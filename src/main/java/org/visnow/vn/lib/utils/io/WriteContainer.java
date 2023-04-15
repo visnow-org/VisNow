@@ -144,11 +144,27 @@ public class WriteContainer
             headerWriter.println(", user: {");
             for (String key : userData.keySet()) {
                 String[] val = userData.get(key);
-                headerWriter.println(key + ":");
+                int tLen = 0;
                 for (String s : val) 
-                    headerWriter.println(s);
+                    tLen += s.length() + 3;
+                if (tLen > 100) {
+                    headerWriter.println("    " + key + ": {");
+                    for (String s : val) 
+                        headerWriter.println("        \"" + s + "\"");
+                    headerWriter.println("    }");
+                }
+                else {
+                    headerWriter.print("    " + key + ":");
+                    for (int i = 0; i < val.length; i++) {
+                        headerWriter.print("\"" + val[i] + "\"");
+                        if (i < val.length - 1)
+                            headerWriter.print(";");
+                        else
+                            headerWriter.println();
+                    }
+                }
             }
-            System.out.println("}");
+            headerWriter.println("}");
         }
     }
 
@@ -534,7 +550,9 @@ public class WriteContainer
     public static void main(String[] args)
     {
         Map<String, String[]> uData = new HashMap<>();
-        uData.put("aqq", new String[] {"aaa", "qqq", "qqqq"});
+        uData.put("aqq", new String[] {"aaawritingwritingheaderWriter", 
+                                       "qqqheaderWriterheaderWriterheaderWriterheaderWriter", 
+                                       "qqqqError writing fieldError writing fieldError writing field"});
         uData.put("bqq", new String[] {"bbb", "qqq", "qqqq"});
         uData.put("foo", new String[] {"foo","bar"});
         PrintWriter out = new PrintWriter(System.out);

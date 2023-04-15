@@ -52,6 +52,7 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
+import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
@@ -207,15 +208,18 @@ public class PointProbe extends OutFieldVisualizationModule
         @Override
         public void mouseClicked(MouseEvent e)
         {
-            
-            if (!isSelected() || multiGraphObj.getNGraphs() < 1)
+            if (multiGraphObj.getNGraphs() < 1)
                 return;
             if (e.getButton() ==  MouseEvent.BUTTON1) {
                 int iX = e.getX();
                 int iY = e.getY();
                 if (iX == lastXClick && iY == lastYClick)
                     return;
-                multiGraphObj.selectAndRemove(iX, iY);
+                if (multiGraphObj.processClick(e)) {
+                    Application application = getApplication();
+                    if (application != null)
+                        application.getFrames().getGuiPanel().selectModule(getName());
+                }
                 if (multiGraphObj.xClicked(iX, iY))
                     multiGraphObj.clear();
                 lastXClick = iX;
@@ -271,7 +275,7 @@ public class PointProbe extends OutFieldVisualizationModule
             @Override
             public void handlePick3D(Pick3DEvent e)
             {   
-                String[] txt;
+                TimeGraphData data = null;
                 if (isSelected() && e.getEvt().isShiftDown() && e != lastEvt) {
                     lastEvt = e;
                     float[] x = new float[3];
@@ -294,17 +298,13 @@ public class PointProbe extends OutFieldVisualizationModule
                                 s = i;
                             }
                         }
-                        txt = new String[] {String.format("(%9.3f %9.3f %9.3f)", x[0], x[1], x[2]),
-                                            "node " + s, 
-                                            "val0 = " + inField.getComponent(0).getFloatElement(s)[0]};
-                        
-                        multiGraphObj.add(txt, new TimeGraphData(fieldDisplayParams, inField, s));
+                        data = new TimeGraphData(fieldDisplayParams, inField, s);
                     }
                     else {
-                        txt = new String[] {String.format("(%9.3f %9.3f %9.3f)", x[0], x[1], x[2])};
                         Field probe = FieldInterpolateToMesh.interpolate(inField, x);
-                        multiGraphObj.add(txt, new TimeGraphData(fieldDisplayParams, probe, 0));
+                        data = new TimeGraphData(fieldDisplayParams, probe, 0);
                     }
+                    multiGraphObj.add(data);
                     if (outObj != null && outObj.getCurrentViewer() != null)
                         outObj.getCurrentViewer().refresh();
                 }

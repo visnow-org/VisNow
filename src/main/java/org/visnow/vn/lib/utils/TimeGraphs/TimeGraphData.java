@@ -63,6 +63,7 @@ public class TimeGraphData
     public final float[] coords;
     public final float[][] dynamicData;
     public final String[] staticData;
+    private String title = "";
 
     public TimeGraphData(FieldDisplayParams fieldDisplayParams, Field in, int node)
     {
@@ -70,6 +71,7 @@ public class TimeGraphData
         timeSteps = in.getTimesteps();
         nSteps = timeSteps.length;
         this.coords = Arrays.copyOfRange(in.getCurrentCoords().getData(), 3 * node, 3 * (node + 1));
+        title = String.format(" at (%7.3f %7.3f %7.3f)", coords[0], coords[1], coords[2]);
         dynamicData =  new float[fieldDisplayParams.dynamicParams.length][nSteps];
         staticData = new String[fieldDisplayParams.staticParams.length];
         for (int iDyn = 0; iDyn < dynamicData.length; iDyn++) {
@@ -145,6 +147,16 @@ public class TimeGraphData
     public float getTMax()
     {
         return timeSteps[nSteps - 1];
+    }
+
+    public String getTitle()
+    {
+        return title;
+    }
+
+    public void setTitle(String title)
+    {
+        this.title = title;
     }
     
     public static ArrayList<TimeGraphData> create(FieldDisplayParams schema, Field in)

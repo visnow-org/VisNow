@@ -633,12 +633,12 @@ public final class Display3DPanel
             }
         });
         setLightsVisible(false);
-        topButton.addActionListener(evt ->    setView(StandardView.TOP_VIEW, fullReset));
-        bottomButton.addActionListener(evt -> setView(StandardView.BOTTOM_VIEW, fullReset));
-        frontButton.addActionListener(evt ->  setView(StandardView.FRONT_VIEW, fullReset));
-        backButton.addActionListener(evt ->   setView(StandardView.BACK_VIEW, fullReset));
-        leftButton.addActionListener(evt ->   setView(StandardView.LEFT_VIEW, fullReset));
-        rightButton.addActionListener(evt ->  setView(StandardView.RIGHT_VIEW, fullReset));
+//        topButton.addActionListener(evt ->    setView(StandardView.TOP_VIEW, fullReset));
+//        bottomButton.addActionListener(evt -> setView(StandardView.BOTTOM_VIEW, fullReset));
+//        frontButton.addActionListener(evt ->  setView(StandardView.FRONT_VIEW, fullReset));
+//        backButton.addActionListener(evt ->   setView(StandardView.BACK_VIEW, fullReset));
+//        leftButton.addActionListener(evt ->   setView(StandardView.LEFT_VIEW, fullReset));
+//        rightButton.addActionListener(evt ->  setView(StandardView.RIGHT_VIEW, fullReset));
     }
 
 

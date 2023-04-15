@@ -44,6 +44,7 @@ package org.visnow.vn.lib.utils.TimeGraphs;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import org.jogamp.java3d.*;
@@ -63,7 +64,6 @@ import org.visnow.vn.lib.utils.Range;
  */
 public class MultigraphObject extends DataMappedGeometryObject
 {
-
     final Parameters params;
     final GraphParams graphParams;
     float tMin, tMax;
@@ -95,7 +95,7 @@ public class MultigraphObject extends DataMappedGeometryObject
         });
     }
     
-    public void add(String[] text, TimeGraphData graphData)
+    public void add(TimeGraphData graphData)
     {
         float[] crds = graphData.coords;
         for (TimeGraphWorld grw : graphWorlds) {
@@ -113,14 +113,18 @@ public class MultigraphObject extends DataMappedGeometryObject
         prepareValRanges();
     }
     
-    public void selectAndRemove(int ix, int iy)
+    public boolean processClick(MouseEvent e)
     {
         for (int i = 0; i < graphWorlds.size(); i++)
-            if (graphWorlds.get(i).buttonClicked(ix, iy)) {
-                graphWorlds.remove(i);
-                prepareValRanges();
-                return;
+            if (graphWorlds.get(i).topBarClicked(e)) {
+                if (graphWorlds.get(i).isRemoving()) {
+                    graphWorlds.remove(i);
+                    prepareValRanges();
+                    return false;
+                }
+                return true;
             }
+        return false;
     }
     
     public TimeGraphWorld selectPressed(int ix, int iy)
@@ -272,10 +276,10 @@ public class MultigraphObject extends DataMappedGeometryObject
             for (int i = 0; i <  nDyn; i++) {
                 ComponentDisplayParams var = dynamicModes[i];
                 if (var.isDisplayed()) {
-                    if (physMax[i] > graphVMax)
-                        graphVMax = physMax[i];
-                    if (physMin[i] < graphVMin)
-                        graphVMin = physMin[i];
+                    if (physMax[i] + var.getShift() > graphVMax)
+                        graphVMax = physMax[i] + var.getShift();
+                    if (physMin[i]  + var.getShift()< graphVMin)
+                        graphVMin = physMin[i] + var.getShift();
                 }
             }
             for (TimeGraphWorld graphWorld : graphWorlds) {
@@ -289,10 +293,10 @@ public class MultigraphObject extends DataMappedGeometryObject
             for (int i = 0; i <  nDyn; i++) {
                 ComponentDisplayParams var = dynamicModes[i];
                 if (var.isDisplayed()) {
-                    if (realVarMax[i] > graphVMax)
-                        graphVMax = realVarMax[i];
-                    if (realVarMin[i] < graphVMin)
-                        graphVMin = realVarMin[i];
+                    if (realVarMax[i] + var.getShift() > graphVMax)
+                        graphVMax = realVarMax[i] + var.getShift();
+                    if (realVarMin[i] + var.getShift() < graphVMin)
+                        graphVMin = realVarMin[i] + var.getShift();
                 }
             }
             for (TimeGraphWorld graphWorld : graphWorlds) {
@@ -308,10 +312,10 @@ public class MultigraphObject extends DataMappedGeometryObject
                 for (int iVar = 0; iVar <  nDyn; iVar++) {
                     ComponentDisplayParams var = dynamicModes[iVar];
                     if (var.isDisplayed()) {
-                        if (realMax[iGraph][iVar] > graphVMax)
-                            graphVMax = realMax[iGraph][iVar];
-                        if (realMin[iGraph][iVar] < graphVMin)
-                            graphVMin = realMin[iGraph][iVar];
+                        if (realMax[iGraph][iVar] + var.getShift() > graphVMax)
+                            graphVMax = realMax[iGraph][iVar] + var.getShift();
+                        if (realMin[iGraph][iVar] + var.getShift() < graphVMin)
+                            graphVMin = realMin[iGraph][iVar] + var.getShift();
                     }
                 }
                 graphWorld.graphedValRange[0] = graphVMin;

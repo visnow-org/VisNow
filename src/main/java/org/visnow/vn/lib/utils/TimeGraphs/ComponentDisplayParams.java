@@ -74,13 +74,15 @@ public class ComponentDisplayParams
     
     private Color color = Color.WHITE;
     
-    private int strokeIndex =   0;
-    private float width =       1;
-    private boolean displayed = false;
+    private int strokeIndex =    0;
+    private float width =        1;
+    private boolean displayed =  false;
     private float realMin, realMax;
-    private int exponent =      0;
+    private int exponent =       0;
+    private String shiftString = "0";
+    private float shift =        0;
     private String alias;
-    private String format = "%7.3f";
+    private String format =      "%7.3f";
 
     public ComponentDisplayParams(DataArray cmp)
     {
@@ -190,6 +192,25 @@ public class ComponentDisplayParams
 
     public void setExponent(int exponent) {
         this.exponent = exponent;
+    }
+
+    public float getShift()
+    {
+        return shift;
+    }
+
+    public String getShiftString()
+    {
+        return shiftString;
+    }
+
+    public void setShiftString(String shiftString)
+    {
+        try {
+            shift = Float.parseFloat(shiftString);
+        this.shiftString = shiftString;
+        } catch (NumberFormatException e) {
+        }
     }
 
     public String getFormat()

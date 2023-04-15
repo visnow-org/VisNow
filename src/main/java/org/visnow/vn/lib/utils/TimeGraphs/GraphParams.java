@@ -61,12 +61,10 @@ public class GraphParams
     float graphHeight =   DEFAULT_HEIGHT;
     
     Color fgrColor =      Color.WHITE;
-    Color autoFgrColor =  Color.WHITE;
     boolean autoColor =   true;
     
     float bgrTrans =      .5f;
     Color windowBgrColor =  Color.BLACK;
-    Color autoBgrColor =    Color.LIGHT_GRAY;
     Color userBgrColor =    Color.BLACK;
     Boolean autoBgr = true;
     
@@ -131,8 +129,6 @@ public class GraphParams
     public void setWindowBgr(Color windowBgr)
     {
         this.windowBgrColor = windowBgr;
-        if (autoBgr)
-            autoBgrColor = isDark(windowBgrColor) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
         fireStateChanged();
     }
 
@@ -155,8 +151,6 @@ public class GraphParams
     public void setAutoBgrColor(boolean autoBgr)
     {
         this.autoBgr = autoBgr;
-        if (autoBgr)
-            autoBgrColor = isDark(windowBgrColor) ? Color.LIGHT_GRAY : Color.DARK_GRAY;
         fireStateChanged();
     }
     

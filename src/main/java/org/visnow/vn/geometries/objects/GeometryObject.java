@@ -33,6 +33,7 @@ import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.ConcurrentModificationException;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.Vector;
@@ -451,8 +452,11 @@ public class GeometryObject implements GeometryParent, Comparable
             localToWindow.update(transformObj.getChild(0));
         else
             localToWindow.update(transformObj);
+        try {
         for (GeometryObject g : geomChildren)
             g.draw2D(vGraphics, localToWindow, w, h);
+        }
+        catch (ConcurrentModificationException e) {}
         drawLocal2D(vGraphics, localToWindow, w, h);
         for (Geometry2D geometry2D : geometries2D)
             if (geometry2D != null)

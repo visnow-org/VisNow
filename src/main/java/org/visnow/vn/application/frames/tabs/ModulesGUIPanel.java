@@ -41,7 +41,6 @@ import org.visnow.vn.engine.commands.SelectedModuleCommand;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.main.ModuleBox;
 import org.visnow.vn.gui.widgets.CoveringLayerPanel;
-import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
 import org.visnow.vn.system.swing.CustomSizePanel;
 
 /**

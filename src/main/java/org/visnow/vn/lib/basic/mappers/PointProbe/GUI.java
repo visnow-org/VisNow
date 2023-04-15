@@ -47,11 +47,15 @@ import javax.swing.AbstractCellEditor;
 import javax.swing.JComponent;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.*;
 import org.visnow.vn.lib.utils.TimeGraphs.GraphParams;
+import org.visnow.vn.lib.utils.TimeGraphs.TimeGraphData;
 
 /**
  *
@@ -103,7 +107,6 @@ public class GUI extends javax.swing.JPanel
 
     private Parameters params = null;
     private GraphParams graphParams;
-    private ArrayList<String[]> texts = new ArrayList<>();
     /**
      * Creates new form GUI
      */
@@ -113,7 +116,6 @@ public class GUI extends javax.swing.JPanel
 
         clearButton.addActionListener(evt -> {
             params.set(CLEAR_PROBES, true);
-            texts.clear();
             updateGUI();
             infoLabel.setVisible(true);
         });
@@ -235,7 +237,7 @@ public class GUI extends javax.swing.JPanel
         infoLabel.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
         infoLabel.setForeground(new java.awt.Color(0, 0, 0));
         infoLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        infoLabel.setText("<html> Select point to annotate by ctrl-shift-click on any visible obiect<p>or use click-drag-shift-click point positioning</html> ");
+        infoLabel.setText("<html> ctrl-shift-click on any visible obiect<p>or use click-drag-shift-click point positioning</html> ");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -245,7 +247,8 @@ public class GUI extends javax.swing.JPanel
 
         jTabbedPane1.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
 
-        dynamicDataPanel.setPreferredSize(new java.awt.Dimension(220, 503));
+        dynamicDataPanel.setMinimumSize(new java.awt.Dimension(200, 600));
+        dynamicDataPanel.setPreferredSize(new java.awt.Dimension(220, 603));
         dynamicDataPanel.setLayout(new javax.swing.BoxLayout(dynamicDataPanel, javax.swing.BoxLayout.LINE_AXIS));
 
         valuesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Values shown", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
@@ -288,8 +291,8 @@ public class GUI extends javax.swing.JPanel
         valuesPanel.add(timeRangeSlider, gridBagConstraints);
 
         graphComponentController.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
-        graphComponentController.setMinimumSize(new java.awt.Dimension(180, 248));
-        graphComponentController.setPreferredSize(new java.awt.Dimension(296, 298));
+        graphComponentController.setMinimumSize(new java.awt.Dimension(180, 408));
+        graphComponentController.setPreferredSize(new java.awt.Dimension(296, 450));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
@@ -354,7 +357,7 @@ public class GUI extends javax.swing.JPanel
         fgrColorEditor.setLayout(fgrColorEditorLayout);
         fgrColorEditorLayout.setHorizontalGroup(
             fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 158, Short.MAX_VALUE)
+            .addGap(0, 203, Short.MAX_VALUE)
         );
         fgrColorEditorLayout.setVerticalGroup(
             fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -387,7 +390,7 @@ public class GUI extends javax.swing.JPanel
         bgrColorEditor.setLayout(bgrColorEditorLayout);
         bgrColorEditorLayout.setHorizontalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 172, Short.MAX_VALUE)
+            .addGap(0, 217, Short.MAX_VALUE)
         );
         bgrColorEditorLayout.setVerticalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -522,31 +525,9 @@ public class GUI extends javax.swing.JPanel
         this.graphParams = graphParams;
     }
 
-    public void setTexts(ArrayList<String[]> texts)
-    {
-        this.texts = texts;
-        updateGUI();
-    }
-    
-    public void addText(String[] text)
-    {
-        texts.add(text);
-        updateGUI();
-    }
-    
     void updateGUI()
     {
         params.setActive(false);
-        String[][] dataVals = new String[texts.size()][1];
-        for (int i = 0; i < texts.size(); i++) {
-            StringBuilder bld = new StringBuilder();
-            for (int j = 0; j < texts.get(i).length; j++) {
-                if (j > 0)
-                    bld.append("\n");
-                bld.append(texts.get(i)[j]);
-            }
-            dataVals[i][0] = bld.toString();
-        }
         params.setActive(true);
     }
     
@@ -557,7 +538,6 @@ public class GUI extends javax.swing.JPanel
         valuesDisplayController.setDisplayParams(params.get(STATIC_DATA));
         params.setActive(true);
     }
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox autoBgrBox;

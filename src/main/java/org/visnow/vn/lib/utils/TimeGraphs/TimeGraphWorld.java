@@ -43,10 +43,14 @@ package org.visnow.vn.lib.utils.TimeGraphs;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.RenderingHints;
+import java.awt.event.MouseEvent;
 import java.awt.geom.GeneralPath;
 import java.awt.image.BufferedImage;
+import javax.swing.JFrame;
+import javax.swing.JTextField;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.objects.Geometry2D;
@@ -76,6 +80,7 @@ public class TimeGraphWorld  extends Geometry2D {
     
     private boolean resizing = false;
     private boolean dragging = false;
+    private boolean removing = false;
     
     private final MultigraphObject parent;
     private final TimeGraphData data;
@@ -85,6 +90,7 @@ public class TimeGraphWorld  extends Geometry2D {
     private final ComponentDisplayParams[] staticModes;
     private final float[]   args;
     private final float[][] dynamicValues;
+    
     private final String[] staticValues;
     public final float[] graphedValRange = {-1, 1};
     private float dv = .01f;
@@ -112,7 +118,6 @@ public class TimeGraphWorld  extends Geometry2D {
     private float physXMin = 0, physXMax = 10;
     private float physYMin = 0, physYMax = 10;
     
-    private Color bgrColor = Color.BLACK;
     private Color fgrColor = Color.LIGHT_GRAY;
     private String[] valueNames = {""};
     private String[] valueUnits = {""};
@@ -170,6 +175,11 @@ public class TimeGraphWorld  extends Geometry2D {
     public void resizingWindow()
     {
         resizing = true;
+    }
+    
+    public void setTitle(String title)
+    {
+        data.setTitle(title);
     }
 
     private String legendString(int i)
@@ -235,7 +245,9 @@ public class TimeGraphWorld  extends Geometry2D {
                         currentParams.areaWidth + lMargin + 5, currentParams.areaHeight);
         }
         
-        gr.drawImage(IconsContainer.getTop(), origX - lMargin, cornerY - cornerD, currentParams.areaWidth + lMargin, cornerD, null);
+        gr.drawImage(IconsContainer.getTop(), 
+                     origX - lMargin - 5,               cornerY - cornerD, 
+                     currentParams.areaWidth + lMargin, cornerD, null);
         drawOpSquare(gr, DELETE, cornerX -     cornerD, cornerY - cornerD, cornerD);
         drawOpSquare(gr, RESET,  cornerX - 2 * cornerD, cornerY - cornerD, cornerD);
         if (areaPosition == AreaPosition.ABSOLUTE)
@@ -243,9 +255,7 @@ public class TimeGraphWorld  extends Geometry2D {
         else
             drawOpSquare(gr, POINT, cornerX - 3 * cornerD, cornerY - cornerD, cornerD);
         gr.setColor(Color.WHITE);
-        gr.drawString(String.format(" at (%7.3f %7.3f %7.3f)",
-                                    data.coords[0], data.coords[1], data.coords[2]), 
-                      origX, cornerY - 2);
+        gr.drawString(data.getTitle(), origX, cornerY - 2);
         
         gr.setColor(std);
         int px = origX;
@@ -328,6 +338,12 @@ public class TimeGraphWorld  extends Geometry2D {
                 gr.setColor(dispParams.getColor());
                 gr.setStroke(dispParams.getStroke());
                 float[] grData = dynamicValues[drawable];
+                float shift = dynamicModes[drawable].getShift();
+                if (shift != 0) {
+                    grData = new float[dynamicValues[drawable].length];
+                    for (int i = 0; i < grData.length; i++)
+                        grData[i] = dynamicValues[drawable][i] + shift;
+                }
                 GeneralPath path = new GeneralPath();
                 float[] p = toScrFloat(args[0], grData[0]);
                 path.moveTo(p[0], p[1]);
@@ -390,10 +406,7 @@ public class TimeGraphWorld  extends Geometry2D {
         int oy =origYPos + origYDrag + 20;
         if (areaPosition == AreaPosition.RELATIVE) 
             oy += point[1];
-        int modOy = Math.max(currentParams.topBdry, Math.min(oy, currentParams.bottomBdry));
-        if (modOy != oy)
-            System.out.printf("%d %d %d %d %n",currentParams.topBdry, currentParams.bottomBdry, oy, modOy, height);
-        return modOy;
+        return Math.max(currentParams.topBdry, Math.min(oy, currentParams.bottomBdry));
     }
 
     @Override
@@ -446,7 +459,6 @@ public class TimeGraphWorld  extends Geometry2D {
         
         fgrColor = params.getFgrColor();
         gr.setColor(fgrColor);
-        bgrColor = params.getBgrColor();
         
         RenderingHints hints = new RenderingHints(RenderingHints.KEY_ANTIALIASING,
                                                   RenderingHints.VALUE_ANTIALIAS_ON);
@@ -472,13 +484,35 @@ public class TimeGraphWorld  extends Geometry2D {
             showTooltip(params.tooltipPosition[0], params.tooltipPosition[1]);
     }
 
-    public boolean buttonClicked(int ix, int iy)
+    public boolean isRemoving()
     {
-        if (iy < cornerY - cornerD || iy > cornerY || ix < cornerX - 3 * cornerD || iy > cornerX)
+        return removing;
+    }
+
+    public boolean topBarClicked(MouseEvent e)
+    {
+        int ix = e.getX();
+        int iy = e.getY();
+        if (iy < cornerY - cornerD || iy > cornerY)                    // y coordinate outside of the title bar
+            return false;
+        if (ix >= origX - lMargin - 5 && ix < cornerX - 3 * cornerD) { // title area clicked
+            JTextField titleField = new JTextField(data.getTitle());
+            titleField.addActionListener(evt -> data.setTitle(titleField.getText()));
+            titleField.setFont(new Font(Font.DIALOG,0, 16));
+            JFrame titleModFrame = new JFrame("new title");
+            
+            titleModFrame.setBounds(e.getXOnScreen(), e.getYOnScreen(), 300, 55);
+            titleModFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            titleModFrame.getContentPane().add(titleField);
+            titleModFrame.setVisible(true);
+            return true;
+        }
+        if (ix < cornerX - 3 * cornerD || ix > cornerX)
             return false;
         switch ((cornerX - ix) / cornerD) {
         case DELETE:
-            return true;
+            removing = true;
+            break;
         case RESET:
             areaPosition = AreaPosition.RELATIVE;
             origXDrag = origYDrag = origX = origY = origXPos = origYPos = 0;
@@ -498,7 +532,7 @@ public class TimeGraphWorld  extends Geometry2D {
             }
             break;
         }
-        return false;
+        return true;
     }
     
     public boolean pressed(int ix, int iy)
@@ -549,26 +583,6 @@ public class TimeGraphWorld  extends Geometry2D {
         }
     }
 
-//    public int getOrigX()
-//    {
-//        return origX;
-//    }
-//
-//    public int getOrigY()
-//    {
-//        return origY;
-//    }
-//
-//    public int getGraphAreaWidth()
-//    {
-//        return currentParams.areaWidth;
-//    }
-//
-//    public int getGraphAreaHeight()
-//    {
-//        return currentParams.areaHeight;
-//    }
-
 
     public void setOrig(int origX, int origY)
     {
@@ -579,10 +593,5 @@ public class TimeGraphWorld  extends Geometry2D {
     public void setDrawArgLegend(boolean drawXLegend) {
         this.drawArgLegend = drawXLegend;
     }
-//
-//    public Color getForegroundColor()
-//    {
-//        return fgrColor;
-//    }
 
 }
