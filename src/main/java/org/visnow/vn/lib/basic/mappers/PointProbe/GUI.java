@@ -42,20 +42,15 @@
 package org.visnow.vn.lib.basic.mappers.PointProbe;
 
 import java.awt.Component;
-import java.util.ArrayList;
 import javax.swing.AbstractCellEditor;
 import javax.swing.JComponent;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.*;
 import org.visnow.vn.lib.utils.TimeGraphs.GraphParams;
-import org.visnow.vn.lib.utils.TimeGraphs.TimeGraphData;
 
 /**
  *
@@ -539,6 +534,17 @@ public class GUI extends javax.swing.JPanel
         params.setActive(true);
     }
 
+    public JTable getGraphComponentTable()
+    {
+        return graphComponentController.getComponentTable();
+    }
+
+    public JTable getValuesDisplayTable()
+    {
+        return valuesDisplayController.getComponentTable();
+    }
+    
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox autoBgrBox;
     private javax.swing.JCheckBox autoColorBox;

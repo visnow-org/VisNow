@@ -140,6 +140,7 @@ public class PointProbe extends OutFieldVisualizationModule
             multiGraphObj.setValRanges();
             if (outObj != null && outObj.getCurrentViewer() != null)
                 outObj.getCurrentViewer().refresh();});
+        multiGraphObj.setComponentTables(ui.getGraphComponentTable(), ui.getValuesDisplayTable());
     }
     
     protected MouseRestingListener toolTipListener = new MouseRestingListener()
@@ -275,7 +276,7 @@ public class PointProbe extends OutFieldVisualizationModule
             @Override
             public void handlePick3D(Pick3DEvent e)
             {   
-                TimeGraphData data = null;
+                TimeGraphData data;
                 if (isSelected() && e.getEvt().isShiftDown() && e != lastEvt) {
                     lastEvt = e;
                     float[] x = new float[3];

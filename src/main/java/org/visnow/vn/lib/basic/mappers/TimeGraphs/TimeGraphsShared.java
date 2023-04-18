@@ -1,0 +1,92 @@
+
+//<editor-fold defaultstate="collapsed" desc=" license ">
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved.
+ *
+ *  This file is part of GNU Classpath.
+ *
+ *  GNU Classpath is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2, or (at your option)
+ *  any later version.
+ *
+ *  GNU Classpath is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with GNU Classpath; see the file COPYING.  If not, write to the
+ *  University of Warsaw, Interdisciplinary Centre for Mathematical and
+ *  Computational Modelling, Pawinskiego 5a, 02-106 Warsaw, Poland.
+ *
+ *  Linking this library statically or dynamically with other modules is
+ *  making a combined work based on this library.  Thus, the terms and
+ *  conditions of the GNU General Public License cover the whole
+ *  combination.
+ *
+ *  As a special exception, the copyright holders of this library give you
+ *  permission to link this library with independent modules to produce an
+ *  executable, regardless of the license terms of these independent
+ *  modules, and to copy and distribute the resulting executable under
+ *  terms of your choice, provided that you also meet, for each linked
+ *  independent module, the terms and conditions of the license of that
+ *  module.  An independent module is a module which is not derived from
+ *  or based on this library.  If you modify this library, you may extend
+ *  this exception to your version of the library, but you are not
+ *  obligated to do so.  If you do not wish to do so, delete this
+ *  exception statement from your version.
+ */
+//</editor-fold>
+
+
+package org.visnow.vn.lib.basic.mappers.TimeGraphs;
+
+import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayParams;
+import org.visnow.vn.lib.utils.TimeGraphs.GraphParams;
+import org.visnow.vn.engine.core.Parameter;
+import org.visnow.vn.engine.core.ParameterName;
+import org.visnow.vn.geometries.parameters.FontParams;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+
+/**
+ *
+ * @author know
+ */
+public class TimeGraphsShared
+{
+    
+    public static final String OUTPUT_STRING =       "output";
+    public static final String PROBE_TYPE_STRING =   "probe type";
+    public static final String FONT_PARAMS_STRING =  "font params";
+    public static final String GRAPH_PARAMS_STRING = "graph params";
+    public static final String DYNAMIC_DATA_STRING = "dynamic data";
+    public static final String STATIC_DATA_STRING =  "static data";
+    public static final String TITLE_DATA_STRING =   "title data";
+
+    
+    public static final ParameterName<Boolean>                  OUTPUT =       new ParameterName<>(OUTPUT_STRING);
+    public static final ParameterName<FontParams>               FONT_PARAMS =  new ParameterName<>(FONT_PARAMS_STRING);
+    public static final ParameterName<GraphParams>              GRAPH_PARAMS = new ParameterName<>(GRAPH_PARAMS_STRING);
+    public static final ParameterName<ComponentDisplayParams[]> DYNAMIC_DATA = new ParameterName<>(DYNAMIC_DATA_STRING);
+    public static final ParameterName<ComponentDisplayParams[]> STATIC_DATA =  new ParameterName<>(STATIC_DATA_STRING);
+    public static final ParameterName<ComponentFeature>         TITLE_DATA =  new ParameterName<>(TITLE_DATA_STRING);
+    
+    public static Parameter[] createDefaultParameters()
+        {
+        return  new Parameter[]{
+                new Parameter<>(OUTPUT,       false),
+                new Parameter<>(FONT_PARAMS,  new FontParams()),
+                new Parameter<>(GRAPH_PARAMS, new GraphParams()),
+                new Parameter<>(DYNAMIC_DATA, new ComponentDisplayParams[]{}),
+                new Parameter<>(STATIC_DATA,  new ComponentDisplayParams[]{}),
+                new Parameter<>(TITLE_DATA,   new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING,
+                                                                   true, true, false))
+        };
+    }
+    
+}

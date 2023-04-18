@@ -41,23 +41,15 @@
  
 package org.visnow.vn.lib.utils.TimeGraphs;
 
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.util.ArrayList;
-import javax.swing.DefaultComboBoxModel;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JTable;
-import javax.swing.ListCellRenderer;
 import static javax.swing.SwingConstants.CENTER;
 import static javax.swing.SwingConstants.LEFT;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.plaf.basic.BasicComboPopup;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
@@ -159,31 +151,6 @@ public class ComponentDisplayController extends javax.swing.JPanel
         }
     }
 
-
-    class ComplexCellRenderer implements ListCellRenderer
-    {
-
-        protected DefaultListCellRenderer defaultRenderer = new DefaultListCellRenderer();
-
-        @Override
-        public Component getListCellRendererComponent(JList list, Object value, int index,
-                                                      boolean isSelected, boolean cellHasFocus)
-        {
-            Icon theIcon = null;
-            String theText = null;
-            JLabel renderer = (JLabel) defaultRenderer.getListCellRendererComponent(list, value, index,
-                                                                                    isSelected, cellHasFocus);
-            if (value instanceof IconString) {
-                theIcon = ((IconString) value).getIcon();
-                theText = ((IconString) value).getString();
-            } else
-                theText = "";
-            if (theIcon != null)
-                renderer.setIcon(theIcon);
-            renderer.setText(theText);
-            return renderer;
-        }
-    }
     
     protected ComponentTableModel componentTableModel = new ComponentTableModel();
     protected DefaultTableModel statTableModel;
@@ -197,6 +164,8 @@ public class ComponentDisplayController extends javax.swing.JPanel
 
     protected int clickedRow = -1;
     protected String[] selectedComponents = new String[] {};
+    
+    protected PresentationFrame presentationFrame; 
 
     /**
      * Creates new form componentDisplayController
@@ -204,6 +173,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
     public ComponentDisplayController() {
         initComponents();
         setTableLAF();
+        presentationFrame = new PresentationFrame(updatedData, componentTable);
         Dimension dim = new Dimension(280, 280);
         presentationFrame.setSize(dim);
         presentationFrame.setPreferredSize(dim);
@@ -218,40 +188,12 @@ public class ComponentDisplayController extends javax.swing.JPanel
             {
                 if (componentTable.columnAtPoint(evt.getPoint()) == 0) {
                     updatedData = componentDisplayParams[componentTable.rowAtPoint(evt.getPoint())];
-                    editComponent(evt.getXOnScreen(), evt.getYOnScreen());
+                    presentationFrame.editComponent(updatedData, evt.getXOnScreen(), evt.getYOnScreen());
                 }
                 else
                     fire();
             }
         });
-        
-        Object popup = strokeCombo.getUI().getAccessibleChild(strokeCombo, 0);
-        if (popup instanceof BasicComboPopup) {
-            BasicComboPopup strokePopup = (BasicComboPopup) popup;
-            JList strokeList = strokePopup.getList();
-            strokePopup.removeAll();
-            strokeList.setCellRenderer(new ComplexCellRenderer());
-            strokeList.setSize(200, 150);
-            strokeList.setMinimumSize(new Dimension(180, 150));
-            strokeList.setPreferredSize(new Dimension(180, 150));
-            strokeList.setMaximumSize(new Dimension(180, 150));
-            strokeList.setFixedCellHeight(24);
-            strokePopup.setSize(200, 150);
-            strokePopup.setMinimumSize(new Dimension(184, 150));
-            strokePopup.setPreferredSize(new Dimension(184, 150));
-            strokePopup.setMaximumSize(new Dimension(184, 150));
-            strokePopup.add(strokeList, BorderLayout.CENTER);
-        }
-        statTableModel = (DefaultTableModel)statTable.getModel();
-        shiftBox.addActionListener(evt -> shiftField.setVisible(shiftBox.isSelected()));
-        okButton.addActionListener(evt -> {
-            updateComponentDisplay();
-            presentationFrame.setVisible(false);
-        });
-        
-        cancelButton.addActionListener(evt -> presentationFrame.setVisible(false));
-        
-        applyButton.addActionListener(evt -> updateComponentDisplay());
         
         selectAllButton.addActionListener(evt -> {
             for (int i = 0; i < componentTable.getRowCount(); i++) 
@@ -266,42 +208,6 @@ public class ComponentDisplayController extends javax.swing.JPanel
         });
     }
     
-    private void updateComponentDisplay()
-    {
-        if (updatedData != null) {
-            updatedData.setColor(colorEditor.getColor());
-            updatedData.setStroke(strokeCombo.getSelectedIndex());
-            updatedData.setWidth(widthSlider.getValue() / 30f);
-            try {
-                String f = formatField.getText();
-                String s = String.format(f, 35.5f);
-                updatedData.setFormat(f);
-            } catch (Exception e) {
-                formatField.setText("%7.3f");
-            }
-            updatedData.setShiftString(shiftField.getText());
-        }
-        componentTable.repaint();
-    }
-    
-    private void editComponent(int ix, int iy)
-    {
-        nameLabel.setText(updatedData.name);
-        statTableModel.setRowCount(0);
-        statTableModel.addRow(new Object[]{
-                String.format("%7.3f", updatedData.physMin),
-                String.format("%7.3f", updatedData.avg),
-                String.format("%7.3f", updatedData.physMax),
-                String.format("%7.3f", updatedData.sigma)});
-        colorEditor.setColor(updatedData.getColor());
-        widthSlider.setValue((int)(30 * updatedData.getWidth()));
-        strokeCombo.setSelectedIndex(updatedData.getStrokeIndex());
-        presentationFrame.setLocation(ix, iy);
-        shiftField.setText(updatedData.getShiftString());
-        shiftBox.setSelected(updatedData.getShift() != 0);
-        presentationFrame.setVisible(true);
-    }
-
     private void setTableLAF()
     {
         componentTable.setFont(new java.awt.Font("Dialog", 0, 16));
@@ -323,218 +229,33 @@ public class ComponentDisplayController extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        presentationFrame = new javax.swing.JFrame();
-        colorEditor = new org.visnow.vn.gui.widgets.ColorEditor();
-        widthSlider = new javax.swing.JSlider();
-        strokeCombo = new javax.swing.JComboBox<>();
-        jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        formatField = new javax.swing.JTextField();
-        jPanel1 = new javax.swing.JPanel();
-        okButton = new javax.swing.JButton();
-        applyButton = new javax.swing.JButton();
-        cancelButton = new javax.swing.JButton();
-        nameLabel = new javax.swing.JLabel();
-        shiftBox = new javax.swing.JCheckBox();
-        shiftField = new javax.swing.JTextField();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        statTable = new javax.swing.JTable();
         jScrollPane1 = new javax.swing.JScrollPane();
         componentTable = new javax.swing.JTable();
-        jLabel1 = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
         selectAllButton = new javax.swing.JButton();
         clearAllButton = new javax.swing.JButton();
 
-        presentationFrame.getContentPane().setLayout(new java.awt.GridBagLayout());
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        presentationFrame.getContentPane().add(colorEditor, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(9, 0, 9, 0);
-        presentationFrame.getContentPane().add(widthSlider, gridBagConstraints);
-
-        strokeCombo.setModel(new DefaultComboBoxModel(STROKE_SAMPLES)
-        );
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        presentationFrame.getContentPane().add(strokeCombo, gridBagConstraints);
-
-        jLabel9.setText("color");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        presentationFrame.getContentPane().add(jLabel9, gridBagConstraints);
-
-        jLabel10.setText("width");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        presentationFrame.getContentPane().add(jLabel10, gridBagConstraints);
-
-        jLabel11.setText("stroke");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.weightx = 0.1;
-        presentationFrame.getContentPane().add(jLabel11, gridBagConstraints);
-
-        jLabel2.setText("format");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(1, 1, 1, 5);
-        presentationFrame.getContentPane().add(jLabel2, gridBagConstraints);
-
-        formatField.setText("%7.3f");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        presentationFrame.getContentPane().add(formatField, gridBagConstraints);
-
-        jPanel1.setLayout(new java.awt.GridLayout(1, 0));
-
-        okButton.setText("OK");
-        jPanel1.add(okButton);
-
-        applyButton.setText("Apply");
-        jPanel1.add(applyButton);
-
-        cancelButton.setText("Cancel");
-        jPanel1.add(cancelButton);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        presentationFrame.getContentPane().add(jPanel1, gridBagConstraints);
-
-        nameLabel.setText("name");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        presentationFrame.getContentPane().add(nameLabel, gridBagConstraints);
-
-        shiftBox.setText("shift");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        presentationFrame.getContentPane().add(shiftBox, gridBagConstraints);
-
-        shiftField.setText("0");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        presentationFrame.getContentPane().add(shiftField, gridBagConstraints);
-
-        jScrollPane2.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        jScrollPane2.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
-        jScrollPane2.setMinimumSize(new java.awt.Dimension(100, 50));
-        jScrollPane2.setPreferredSize(new java.awt.Dimension(200, 65));
-
-        statTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][]
-            {
-                {null, null, null, null}
-            },
-            new String []
-            {
-                "min", "avg", "max", "σ"
-            }
-        )
-        {
-            Class[] types = new Class []
-            {
-                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
-            };
-            boolean[] canEdit = new boolean []
-            {
-                false, false, false, false
-            };
-
-            public Class getColumnClass(int columnIndex)
-            {
-                return types [columnIndex];
-            }
-
-            public boolean isCellEditable(int rowIndex, int columnIndex)
-            {
-                return canEdit [columnIndex];
-            }
-        });
-        statTable.setMaximumSize(new java.awt.Dimension(2147483647, 45));
-        statTable.setMinimumSize(new java.awt.Dimension(200, 45));
-        statTable.setPreferredSize(new java.awt.Dimension(300, 50));
-        jScrollPane2.setViewportView(statTable);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        presentationFrame.getContentPane().add(jScrollPane2, gridBagConstraints);
-
-        setLayout(new java.awt.GridBagLayout());
+        setLayout(new java.awt.BorderLayout());
 
         jScrollPane1.setMinimumSize(new java.awt.Dimension(180, 100));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(220, 150));
 
         componentTable.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
         componentTable.setModel(componentTableModel);
+        componentTable.setToolTipText("<html>select component(s) to graph<p>click name to change display properties</html>");
         jScrollPane1.setViewportView(componentTable);
 
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        add(jScrollPane1, gridBagConstraints);
+        add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
-        jLabel1.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
-        jLabel1.setText("<html>select component(s) to graph<p>right click to change graph/text properties</html>");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jLabel1, gridBagConstraints);
+        jPanel2.setLayout(new java.awt.GridLayout());
 
         selectAllButton.setText("select all");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(selectAllButton, gridBagConstraints);
+        jPanel2.add(selectAllButton);
 
         clearAllButton.setText("clear all");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(clearAllButton, gridBagConstraints);
+        jPanel2.add(clearAllButton);
+
+        add(jPanel2, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
 
@@ -595,6 +316,11 @@ public class ComponentDisplayController extends javax.swing.JPanel
         return n;
     }
 
+    public JTable getComponentTable()
+    {
+        return componentTable;
+    }
+
 
     /**
      * Utility field holding list of global ChangeListeners.
@@ -640,28 +366,10 @@ public class ComponentDisplayController extends javax.swing.JPanel
         }
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton applyButton;
-    private javax.swing.JButton cancelButton;
     private javax.swing.JButton clearAllButton;
-    private org.visnow.vn.gui.widgets.ColorEditor colorEditor;
     private javax.swing.JTable componentTable;
-    private javax.swing.JTextField formatField;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JLabel nameLabel;
-    private javax.swing.JButton okButton;
-    private javax.swing.JFrame presentationFrame;
     private javax.swing.JButton selectAllButton;
-    private javax.swing.JCheckBox shiftBox;
-    private javax.swing.JTextField shiftField;
-    private javax.swing.JTable statTable;
-    private javax.swing.JComboBox<String> strokeCombo;
-    private javax.swing.JSlider widthSlider;
     // End of variables declaration//GEN-END:variables
 }

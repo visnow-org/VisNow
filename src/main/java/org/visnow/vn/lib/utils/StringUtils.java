@@ -367,22 +367,20 @@ public class StringUtils
     {
         if (name.startsWith("image_data_"))                //this is a convebtion used by image reader causing spurious aliases
             name = name.substring("image_data_".length()); // stripping leading repeated part
-        String[] twords = name.split("[ _]+");
-        int n = 0;
-        for (int i = 0; i < twords.length; i++)
-            if (twords[i] != null && !twords[i].isEmpty()) {
-                twords[n] = twords[i].replaceAll("_","").replaceAll("^(([0-9]))", "data$1");
-                n+= 1;
-            }
-        String[] words = new String[n];
-        System.arraycopy(twords, 0, words, 0, n);
+        String[] words = name.split("[ _]+");
+        String vowels = "AEIOUYaeiouy";
         String vowelsPattern = "[AEIOUYaeiouy]";
         StringBuilder aliasBuilder = new StringBuilder();
         for (String word : words) {
             if (word == null || word.isEmpty())
                 continue;
-            for (int i = 0; i < 2; i++) 
-                aliasBuilder.append(word.charAt(0));
+            int k = -1;
+            for (int i = 0; i < 3 && i < word.length() && vowels.contains(word.substring(i, i + 1)); i++) {
+                aliasBuilder.append(word.charAt(i));
+                k = i;
+            }
+            for (int i = k + 1; i < 3 && i < word.length() && !vowels.contains(word.substring(i, i + 1)); i++) 
+                aliasBuilder.append(word.charAt(i));
             String alias = aliasBuilder.toString().toLowerCase();
             if (!usedAliases.contains(alias)) {
                 usedAliases.add(alias);
@@ -437,7 +435,55 @@ public class StringUtils
     public static final void main(String[] args)
     {
         String[] in = {
-            "aaared", "aqqblue", "aaagreen", "aaablue", "aaarrr", "aqq bqq", "aaab ttt"
+            "stratocumulus_base", 
+            "sea_ice", 
+            "land_mask", 
+            "orography", 
+            "pressure_msl", 
+            "surface_pressure", 
+            "surface_temperature", 
+            "sea_ice_temperature", 
+            "lambda", 
+            "phi", 
+            "lambda_model", 
+            "phi_model", 
+            "cloud_above_0_1_octa_base", 
+            "cloud_above_1_5_octa_base", 
+            "cloud_above_2_5_octa_base", 
+            "cloud_above_3_5_octa_base", 
+            "cloud_above_4_5_octa_base", 
+            "cloud_above_5_5_octa_base", 
+            "cloud_above_6_5_octa_base", 
+            "cloud_above_7_9_octa_base", 
+            "high_cloud_amount", 
+            "low_cloud_amount", 
+            "v_low_cloud_amount", 
+            "total_cloud", 
+            "total_cloud_top", 
+            "stratocumulus_base", 
+            "stratocumulus_top", 
+            "dewpoint", 
+            "flash_rate", 
+            "fog", 
+            "graupel_path", 
+            "large_scale_rain", 
+            "large_scale_snow", 
+            "wind_shear_msl", 
+            "medium_cloud", 
+            "lightning_flashes", 
+            "pressure_msl", 
+            "vis_below_5_km_probability", 
+            "relative_humidity", 
+            "relative_humidity_wrt_water", 
+            "specific_humidity", 
+            "storm_location", 
+            "surface_wind_shear_land", 
+            "surface_pressure", 
+            "surface_temperature", 
+            "temperature", 
+            "ice_water_path", 
+            "visibility_incl_precip", 
+            "wind_gust"
         };
         System.out.println("");
         Set<String> used = new HashSet<>();

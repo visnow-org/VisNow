@@ -71,7 +71,10 @@ public class TimeGraphData
         timeSteps = in.getTimesteps();
         nSteps = timeSteps.length;
         this.coords = Arrays.copyOfRange(in.getCurrentCoords().getData(), 3 * node, 3 * (node + 1));
-        title = String.format(" at (%7.3f %7.3f %7.3f)", coords[0], coords[1], coords[2]);
+        if (in.getTrueNSpace() == 2)
+            title = String.format(" at (%7.3f %7.3f)", coords[0], coords[1]);
+        else
+            title = String.format(" at (%7.3f %7.3f %7.3f)", coords[0], coords[1], coords[2]);
         dynamicData =  new float[fieldDisplayParams.dynamicParams.length][nSteps];
         staticData = new String[fieldDisplayParams.staticParams.length];
         for (int iDyn = 0; iDyn < dynamicData.length; iDyn++) {
@@ -128,8 +131,8 @@ public class TimeGraphData
                     staticData[iStat] = String.format("%6.2f + %6.2fi ", cVal[0][0], cVal[0][1]);
                 else {
                     StringBuilder b = new StringBuilder("[");
-                    for (int i = 0; i < cVal.length; i++) 
-                        b.append(String.format("%6.2f + %6.2fi ", cVal[i][0], cVal[i][1]));
+                    for (double[] cVal1 : cVal)
+                        b.append(String.format("%6.2f + %6.2fi ", cVal1[0], cVal1[1]));
                     staticData[iStat] = b.toString() + "]";
                 }
                 break;

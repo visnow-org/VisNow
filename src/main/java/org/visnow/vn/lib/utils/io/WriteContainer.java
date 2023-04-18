@@ -148,7 +148,7 @@ public class WriteContainer
                 for (String s : val) 
                     tLen += s.length() + 3;
                 if (tLen > 100) {
-                    headerWriter.println("    " + key + ": {");
+                    headerWriter.println("    " + key + ":{");
                     for (String s : val) 
                         headerWriter.println("        \"" + s + "\"");
                     headerWriter.println("    }");
@@ -554,7 +554,9 @@ public class WriteContainer
                                        "qqqheaderWriterheaderWriterheaderWriterheaderWriter", 
                                        "qqqqError writing fieldError writing fieldError writing field"});
         uData.put("bqq", new String[] {"bbb", "qqq", "qqqq"});
-        uData.put("foo", new String[] {"foo","bar"});
+        uData.put("foo", new String[] {"fooaaawritingwritingheaderWriter", 
+                                       "qqqheaderWriterheaderWriterheaderWriterheaderWriter", 
+                                       "qqqqError writing fieldError writing fieldError writing field","bar"});
         PrintWriter out = new PrintWriter(System.out);
         writeUserData(uData, out);
         out.close();

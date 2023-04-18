@@ -119,6 +119,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.CellCenters"/>
         <core package="org.visnow.vn.lib.basic.mappers.Trajectories"/>
         <core package="org.visnow.vn.lib.basic.mappers.PointProbe"/>
+        <core package="org.visnow.vn.lib.basic.mappers.TimeGraphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
         <core package="org.visnow.vn.lib.basic.mappers.LineProbe"/>
     </folder>

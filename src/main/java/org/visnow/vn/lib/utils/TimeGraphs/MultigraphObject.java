@@ -41,12 +41,14 @@
 
 package org.visnow.vn.lib.utils.TimeGraphs;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
+import javax.swing.JTable;
 import org.jogamp.java3d.*;
 import org.visnow.vn.geometries.objects.DataMappedGeometryObject;
 import org.visnow.vn.engine.core.Parameters;
@@ -75,6 +77,13 @@ public class MultigraphObject extends DataMappedGeometryObject
     private float[] physMin, physMax;
     private float[][] realMin, realMax;
     private float[] realVarMin, realVarMax;
+    private int legendX = 0;
+    private int legendY = 0;
+    private boolean legendDisplayed = false;
+    private PresentationFrame presentationFrame = new PresentationFrame(null, null);
+    private JTable graphComponentTable;
+    private JTable valueComponentTable;
+    
     
     public MultigraphObject(Parameters params)
     {
@@ -83,8 +92,8 @@ public class MultigraphObject extends DataMappedGeometryObject
         this.graphParams =  params.get(GRAPH_PARAMS);
         this.dynamicModes = params.get(DYNAMIC_DATA);
         this.staticModes =  params.get(STATIC_DATA);
-        this.params.addParameterChangelistener((String name) -> {
-            switch (name) {
+        this.params.addParameterChangelistener((String parName) -> {
+            switch (parName) {
             case DYNAMIC_DATA_STRING:
             case STATIC_DATA_STRING:
                 graphWorlds.clear();
@@ -112,9 +121,40 @@ public class MultigraphObject extends DataMappedGeometryObject
         tMax = graphData.getTMax();
         prepareValRanges();
     }
+
+    public void setComponentTables(JTable graphComponentTable, JTable valueComponentTable)
+    {
+        this.graphComponentTable = graphComponentTable;
+        this.valueComponentTable = valueComponentTable;
+    }
+    
     
     public boolean processClick(MouseEvent e)
     {
+        if (legendDisplayed && e.getX() > legendX && e.getY() > legendY) {
+            int clickedRow = (int)((e.getY() - legendY) / (currentGraphParams.fontHeight + 3.));
+            for (ComponentDisplayParams mode : dynamicModes)
+                if (mode.isDisplayed()) {
+                    if (clickedRow == 0) {
+                        presentationFrame.setData(mode, graphComponentTable);
+                        presentationFrame.editComponent(mode, e.getXOnScreen() - presentationFrame.getWidth(), 
+                                                              e.getYOnScreen() - presentationFrame.getHeight());
+                        return true;
+                    }
+                    clickedRow -= 1;
+                }
+            for (ComponentDisplayParams mode : staticModes)
+                if (mode.isDisplayed()) {
+                    if (clickedRow == 0){
+                        presentationFrame.setData(mode, valueComponentTable);
+                        presentationFrame.editComponent(mode, e.getXOnScreen() - presentationFrame.getWidth(), 
+                                                              e.getYOnScreen() - presentationFrame.getHeight());
+                        return true;
+                    }
+                    clickedRow -= 1;
+                }
+        
+        }
         for (int i = 0; i < graphWorlds.size(); i++)
             if (graphWorlds.get(i).topBarClicked(e)) {
                 if (graphWorlds.get(i).isRemoving()) {
@@ -169,6 +209,7 @@ public class MultigraphObject extends DataMappedGeometryObject
         bgrColor.getComponents(colCmp);
         gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], graphParams.bgrTrans));
         gr.fillRect(ix, iy, w, h);
+        gr.setStroke(new BasicStroke(graphParams.lineWidth));
         if (graphParams.drawFrame) {
             gr.setColor(graphParams.fgrColor);
             gr.drawRect(ix, iy, w, h);
@@ -179,39 +220,54 @@ public class MultigraphObject extends DataMappedGeometryObject
     public void drawColorLegend(J3DGraphics2D gr, int width, int height)
     {
         int h = 5;
+        legendDisplayed = false;
         FontMetrics fm = gr.getFontMetrics();
-        int of = fm.stringWidth("##");
+        int of = fm.stringWidth("#####");
         int w = 0;
         for (ComponentDisplayParams mode : dynamicModes)
             if (mode.isDisplayed()) {
                 h += currentGraphParams.fontHeight + 3;
-                w= Math.max(w, fm.stringWidth("     " + mode.name + "[]  " + mode.unit));
+                if (mode.unit.isEmpty() || mode.unit.equals("1"))
+                    w= Math.max(w, fm.stringWidth("     " + mode.name));
+                else
+                    w= Math.max(w, fm.stringWidth("     " + mode.name + "[" + mode.unit + "]  "));
             }
-        for (ComponentDisplayParams mode : staticModes){
+        w += 50 - of;
+        for (ComponentDisplayParams mode : staticModes)
+            if (mode.isDisplayed()) {
                 h += currentGraphParams.fontHeight + 3;
-                w= Math.max(w, fm.stringWidth("     " + mode.name + "[]  " + mode.unit));
+                if (mode.unit.isEmpty() || mode.unit.equals("1"))
+                    w= Math.max(w, fm.stringWidth("     " + mode.name));
+                else
+                    w= Math.max(w, fm.stringWidth("     " + mode.name + "[" + mode.unit + "]  "));
             }
         
-        int ix = width - w - 5 * of - 10;
-        int iy = cornerY = height - h - 20;
-        drawBackground(gr, ix - 5, iy -5, w + 5 * of + 10, h + 15);
+        legendX = width - w - of;
+        int currentY = legendY = cornerY = height - h - 20;
+        legendDisplayed = true;
+        drawBackground(gr, legendX, currentY, w + of, h + 15);
         for (ComponentDisplayParams mode : dynamicModes)
             if (mode.isDisplayed()) {
                 gr.setColor(mode.getColor());
-                gr.drawString("     " + mode.name, ix, iy + currentGraphParams.fontHeight);
-                iy += currentGraphParams.fontHeight + 3;
+                gr.setStroke(mode.getStroke());
+                gr.drawLine(legendX+5, currentY, legendX + 45, currentY);
+                if (mode.unit.isEmpty() || mode.unit.equals("1"))
+                    gr.drawString("     " + mode.name, legendX + 50 - of, currentY + currentGraphParams.fontHeight);
+                else
+                    gr.drawString("     " + mode.name + "[" + mode.unit + "] ", legendX + 50 - of, currentY + currentGraphParams.fontHeight);
+                currentY += currentGraphParams.fontHeight + 3;
             }
         for (ComponentDisplayParams mode : staticModes)
             if (mode.isDisplayed()) {
-                iy += 2;
+                currentY += 2;
                 gr.setColor(mode.getColor());
                 if (mode.unit == null || mode.unit.isEmpty() || mode.unit.equals("1"))
                     gr.drawString(String.format("%4s %s", mode.getAlias(), mode.name), 
-                                  ix + 5, iy + currentGraphParams.fontHeight);
+                                  legendX + 5, currentY + currentGraphParams.fontHeight);
                 else
                     gr.drawString(String.format("%4s %s [%s]", mode.getAlias(), mode.name, mode.unit), 
-                                  ix + 5, iy + currentGraphParams.fontHeight);
-                iy += currentGraphParams.fontHeight + 3;
+                                  legendX + 5, currentY + currentGraphParams.fontHeight);
+                currentY += currentGraphParams.fontHeight + 3;
             }
     }
     
@@ -353,6 +409,12 @@ public class MultigraphObject extends DataMappedGeometryObject
         
         currentGraphParams.dh = currentGraphParams.graphWidth / (currentGraphParams.graphHMax - currentGraphParams.graphHMin);
         
+    }
+    
+    public void setTitles(String[] titles)
+    {
+        for (int iGraph = 0; iGraph < graphWorlds.size(); iGraph++) 
+            graphWorlds.get(iGraph).setTitle(titles[iGraph]);
     }
 
     private int cornerX, cornerY, cornerD;

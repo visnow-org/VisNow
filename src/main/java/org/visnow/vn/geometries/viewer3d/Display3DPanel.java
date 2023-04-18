@@ -633,12 +633,12 @@ public final class Display3DPanel
             }
         });
         setLightsVisible(false);
-//        topButton.addActionListener(evt ->    setView(StandardView.TOP_VIEW, fullReset));
-//        bottomButton.addActionListener(evt -> setView(StandardView.BOTTOM_VIEW, fullReset));
-//        frontButton.addActionListener(evt ->  setView(StandardView.FRONT_VIEW, fullReset));
-//        backButton.addActionListener(evt ->   setView(StandardView.BACK_VIEW, fullReset));
-//        leftButton.addActionListener(evt ->   setView(StandardView.LEFT_VIEW, fullReset));
-//        rightButton.addActionListener(evt ->  setView(StandardView.RIGHT_VIEW, fullReset));
+        topButton.addActionListener(evt ->    setView(StandardView.TOP_VIEW, fullReset));
+        bottomButton.addActionListener(evt -> setView(StandardView.BOTTOM_VIEW, fullReset));
+        frontButton.addActionListener(evt ->  setView(StandardView.FRONT_VIEW, fullReset));
+        backButton.addActionListener(evt ->   setView(StandardView.BACK_VIEW, fullReset));
+        leftButton.addActionListener(evt ->   setView(StandardView.LEFT_VIEW, fullReset));
+        rightButton.addActionListener(evt ->  setView(StandardView.RIGHT_VIEW, fullReset));
     }
 
 
@@ -2544,6 +2544,38 @@ public final class Display3DPanel
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
+
+        resetViewPopup = new javax.swing.JPopupMenu();
+        topButton = new javax.swing.JMenuItem();
+        bottomButton = new javax.swing.JMenuItem();
+        frontButton = new javax.swing.JMenuItem();
+        backButton = new javax.swing.JMenuItem();
+        leftButton = new javax.swing.JMenuItem();
+        rightButton = new javax.swing.JMenuItem();
+
+        topButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_PAGE_UP, java.awt.event.InputEvent.ALT_DOWN_MASK));
+        topButton.setText("top");
+        resetViewPopup.add(topButton);
+
+        bottomButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_PAGE_DOWN, java.awt.event.InputEvent.ALT_DOWN_MASK));
+        bottomButton.setText("bottom");
+        resetViewPopup.add(bottomButton);
+
+        frontButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_DOWN, java.awt.event.InputEvent.ALT_DOWN_MASK));
+        frontButton.setText("front");
+        resetViewPopup.add(frontButton);
+
+        backButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_UP, java.awt.event.InputEvent.ALT_DOWN_MASK));
+        backButton.setText("back");
+        resetViewPopup.add(backButton);
+
+        leftButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_LEFT, java.awt.event.InputEvent.ALT_DOWN_MASK));
+        leftButton.setText("left");
+        resetViewPopup.add(leftButton);
+
+        rightButton.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_RIGHT, java.awt.event.InputEvent.ALT_DOWN_MASK));
+        rightButton.setText("right");
+        resetViewPopup.add(rightButton);
 
         addComponentListener(new java.awt.event.ComponentAdapter()
         {

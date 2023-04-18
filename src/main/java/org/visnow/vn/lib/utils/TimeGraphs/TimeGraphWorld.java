@@ -41,8 +41,10 @@
 
 package org.visnow.vn.lib.utils.TimeGraphs;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.RenderingHints;
@@ -119,9 +121,6 @@ public class TimeGraphWorld  extends Geometry2D {
     private float physYMin = 0, physYMax = 10;
     
     private Color fgrColor = Color.LIGHT_GRAY;
-    private String[] valueNames = {""};
-    private String[] valueUnits = {""};
-    private int[] valueExponents = {0};
 
     private int[] point = {0,0};
         
@@ -182,11 +181,11 @@ public class TimeGraphWorld  extends Geometry2D {
         data.setTitle(title);
     }
 
-    private String legendString(int i)
+    private String legendString(String name, String unit, int exponent)
     {
         String decimal = "";
         
-        switch (valueExponents[i]) {
+        switch (exponent) {
             case 0:
                 break;
             case 1:
@@ -208,19 +207,19 @@ public class TimeGraphWorld  extends Geometry2D {
                 decimal = "/1000";
                 break;
             default:
-                if (valueExponents[i] < 0)
-                    decimal = "/10^" + Math.abs(valueExponents[i]);
+                if (exponent < 0)
+                    decimal = "/10^" + Math.abs(exponent);
                 else
-                    decimal = "*10^" + Math.abs(valueExponents[i]);
+                    decimal = "*10^" + Math.abs(exponent);
         }
-        if (valueUnits[i] != null &&
-           !valueUnits[i].isEmpty() &&
-           !valueUnits[i].equals("1"))
-            return valueNames[i] + "(" + decimal + valueUnits[i] + ")";
+        if (unit != null &&
+           !unit.isEmpty() &&
+           !unit.equals("1"))
+            return name + "(" + decimal + unit + ")";
         else if (!decimal.isEmpty())
-            return valueNames[i] + "(" + decimal + ")";
+            return name + "(" + decimal + ")";
         else
-            return valueNames[i];
+            return name;
     }
     
     public static void drawOpSquare(J3DGraphics2D gr, int icon, int ix, int iy, int d)
@@ -229,10 +228,15 @@ public class TimeGraphWorld  extends Geometry2D {
         int r = icons[icon].getWidth() - 1;
         gr.drawImage(icons[icon], ix, iy, ix + d, iy + d, 0, 0, r, r, null);
     }
-    
+
+     private AlphaComposite makeComposite(float alpha) {
+      int type = AlphaComposite.SRC_OVER;
+      return(AlphaComposite.getInstance(type, alpha));
+     }
+
     private void drawWindow()
     {
-        Color std = gr.getColor();
+        Composite originalComposite = gr.getComposite();
         if (params.fillArea) {
             gr.setColor(params.getBgrColor());
             gr.fillRect(origX - lMargin - 5, origY - currentParams.graphHeight - 10, 
@@ -245,19 +249,20 @@ public class TimeGraphWorld  extends Geometry2D {
                         currentParams.areaWidth + lMargin + 5, currentParams.areaHeight);
         }
         
+        gr.setComposite(makeComposite((1 + params.bgrTrans) / 2));
         gr.drawImage(IconsContainer.getTop(), 
                      origX - lMargin - 5,               cornerY - cornerD, 
                      currentParams.areaWidth + lMargin, cornerD, null);
+        
         drawOpSquare(gr, DELETE, cornerX -     cornerD, cornerY - cornerD, cornerD);
         drawOpSquare(gr, RESET,  cornerX - 2 * cornerD, cornerY - cornerD, cornerD);
-        if (areaPosition == AreaPosition.ABSOLUTE)
-            drawOpSquare(gr, WINDOW, cornerX - 3 * cornerD, cornerY - cornerD, cornerD);
-        else
-            drawOpSquare(gr, POINT, cornerX - 3 * cornerD, cornerY - cornerD, cornerD);
-        gr.setColor(Color.WHITE);
+        drawOpSquare(gr, areaPosition == AreaPosition.ABSOLUTE ? WINDOW : POINT, 
+                     cornerX - 3 * cornerD, cornerY - cornerD, cornerD);
+        
+        gr.setColor(params.fgrColor);
         gr.drawString(data.getTitle(), origX, cornerY - 2);
         
-        gr.setColor(std);
+        gr.setColor(params.fgrColor);
         int px = origX;
         int py = origY;
         float cx = origX - 10 +                             .5f * currentParams.areaWidth;
@@ -269,6 +274,7 @@ public class TimeGraphWorld  extends Geometry2D {
             px = (int)(cx + r * (point[0] - cx));
             py = (int)(cy + r * (point[1] - cy));
         }
+        gr.setComposite(originalComposite);
         gr.setStroke(new BasicStroke(2 * params.lineWidth));
         gr.setColor(fgrColor);
         gr.drawLine(px, py, point[0], point[1]);
