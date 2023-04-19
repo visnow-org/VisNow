@@ -25,7 +25,6 @@
  *  have any questions.
  *
  */
-
 package org.visnow.vn.applications;
 
 import java.awt.Color;
@@ -34,9 +33,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.visnow.jscic.RegularField;
-import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.gui.widgets.VisNowFrame;
@@ -76,8 +73,8 @@ public class DicomSegmentation
     private static Parameters _dicomParams;
     private static org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMCore _dicomCore;
     private static org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadProgressDialog _dicomReadProgressDialog;
-    private static CalculableParams _cparams = new CalculableParams();
-    private static int[] segTransparency = {
+    private static final CalculableParams _cparams = new CalculableParams();
+    private static final int[] segTransparency = {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -94,7 +91,7 @@ public class DicomSegmentation
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 17, 17, 17,
         17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17,};
-    private static int[] dataTransparency = new int[]{
+    private static final int[] dataTransparency = new int[]{
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2,
         2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4,
         4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 7,
@@ -112,167 +109,148 @@ public class DicomSegmentation
         2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
         2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
     };
-    private static float[] segTransparencyMap = new float[segTransparency.length];
-    private static float[] dataTransparencyMap = new float[segTransparency.length];
+    private static final float[] segTransparencyMap = new float[segTransparency.length];
+    private static final float[] dataTransparencyMap = new float[segTransparency.length];
 
     public static void main(final String args[])
     {
-        java.awt.EventQueue.invokeLater(
-            new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                for (int i = 0; i < segTransparencyMap.length; i++) {
-                    segTransparencyMap[i] = segTransparency[i] / 255.f;
-                    dataTransparencyMap[i] = dataTransparency[i] / 255.f;
-                }
-                VisNow.mainBlocking(args, false);
-                _volumeSegmentation = new VolumeSegmentation(false)
-                {
-                    @Override
-                    public void renderVolume(int vol)
-                    {
-                        switch (vol) {
-                            case 0:
-                                if (inField != null)
-                                    volRender.setInField(inField);
-                                volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
-                                break;
-                            case 1:
-                                if (distField != null)
-                                    volRender.setInField(distField);
-                                break;
-                            case 2:
-                                if (outField != null)
-                                    volRender.setInField(outField);
-                                volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(segTransparencyMap);
-                                break;
-                            default:
-                                if (inField != null)
-                                    volRender.setInField(inField);
-                                volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
-                        }
-                    }
-
-                };
-                 _display3DFrame = _volumeSegmentation.getDisplay3DFrame();
-                frame = new VisNowFrame();
-                frame.setTitle("Volume segmentation");
-                frame.setLocation(100, 100);
-                frame.setMinimumSize(_display3DFrame.getMinimumSize());
-                frame.add(_display3DFrame);
-                volumeRenderer = _volumeSegmentation.getVolRender();
-                volumeRenderer.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
-                dataProvider = _volumeSegmentation.getDp();
-                _gparams = _volumeSegmentation.getGparams();
-                _currentField = null;
-                _ui = new GUI();
-
-                _glypher = new Glypher();
-                _dicomParams = new Parameters(ReadDICOMShared.getDefaultParameters());
-                DataProviderParams dpParams = dataProvider.getParams();
-
-                _dicomui = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.GUI();
-                _dicomParams.set(READ_AS, ReadDICOMShared.READ_AS_BYTES);
-                _dicomParams.set(LOW, 0);
-                _dicomParams.set(HIGH, 64);
-                _dicomParams.set(INTERPOLATE_DATA, true);
-                _dicomParams.set(INTERPOLATE_DATA_VOXEL_SIZE_FROM, ReadDICOMShared.VOXELSIZE_FROM_MANUALVALUE);
-                _dicomui.setParameters(_dicomParams);
-                _dicomCore = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMCore();
-                _dicomCore.setParameters(_dicomParams);
-
-                _dicomReadProgressDialog = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadProgressDialog(frame, true, _dicomCore);
-
-                _dicomParams.addChangeListener(new ChangeListener()
-                {
-                    @Override
-                    public void stateChanged(ChangeEvent e)
-                    {
-                        if (_dicomParams.get(FILE_LIST).length < 1)
-                            return;
-
-                        _dicomReadProgressDialog.setVisible(true);
-
-                        _currentField = _dicomCore.getOutField();
-                        if (_currentField == null)
-                            return;
-                        _currentField.getComponent(0).setPreferredRanges(0, 255, 0, 64);
-                        dataProvider.setInField(_currentField);
-                        dataProvider.centerSlices();
-
-                        _volumeSegmentation.setInField(_currentField);
-                        _display3DFrame.locateDividers();
-                        _display3DFrame.getDisplay3DPanel().reset();
-                        _display3DFrame.getDisplay3DPanel().setReperType(Display3DPanel.ReperType.MEDICAL);
-
-                        _gparams.setInField(_currentField);
-                        _gparams.setInfoString(_dicomParams.get(INFO_STRING));
-                        _gparams.setPatientString(_dicomParams.get(PATIENT_NAME));
-
-                        DataProviderParams dpParams = dataProvider.getParams();
-                        dpParams.setSimpleOverlay(true);
-                        dpParams.setSimpleOverlayColor(new Color(150, 150, 255));
-                        dpParams.setSimpleOverlayLowUp(2, 200);
-                        dpParams.setSimpleOverlayComponent(0);
-                        dpParams.setSimpleOverlayInvert(true);
-                        _volumeSegmentation.setBackgroundThresholdRange(2, 200, true);
-                    }
-                });
-
-                _display3DFrame.setDataProvider(dataProvider);
-                _display3DFrame.getDisplay3DPanel().setPick3DActive(false);
-                _display3DFrame.getParams().setSelectedGeometryTool(GeometryToolsStorage.GEOMETRY_TOOL_POINT, true);
-                _display3DFrame.getParams().setPlanes3DVisible(false);
-
-                _glypher.setParams(_gparams);
-                _display3DFrame.setGeometryParams(_gparams);
-                _display3DFrame.setCalculableParams(_cparams);
-                _display3DFrame.getDisplay3DPanel().addChild(_glypher.getGlyphsObject());
-          
-                frame.addWindowListener(new WindowAdapter()
-                {
-                    public void windowClosing(WindowEvent e)
-                    {
-                        VisNow.get().finish();
-                        System.exit(0);
-                    }
-                });
-
-                _glypher.addChangeListener(new ChangeListener()
-                {
-                    public void stateChanged(ChangeEvent e)
-                    {
-                        _display3DFrame.getDisplay3DPanel().repaint();
-                    }
-                });
-
-                volumeRenderer.addPick3DListener(new FieldPickListener()
-                {
-                    @Override
-                    public void handlePick3D(FieldPickEvent e)
-                    {
-                        _gparams.addPoint(e.getIndices());
-                    }
-                });
-
-                _ui.addChangeListener(new ChangeListener()
-                {
-                    @Override
-                    public void stateChanged(ChangeEvent evt)
-                    {
-                        _display3DFrame.setVisible(true);
-                    }
-                });
-
-                _display3DFrame.insertUI(_dicomui, "DICOM");
-                _display3DFrame.getDisplay3DPanel().setPick3DActive(false);
-                _display3DFrame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-                _display3DFrame.setVisible(true);
-                frame.setExtendedState(Frame.MAXIMIZED_BOTH);
-                frame.setVisible(true);
+        java.awt.EventQueue.invokeLater(() -> {
+            for (int i = 0; i < segTransparencyMap.length; i++) {
+                segTransparencyMap[i] = segTransparency[i] / 255.f;
+                dataTransparencyMap[i] = dataTransparency[i] / 255.f;
             }
+            VisNow.mainBlocking(args, false);
+            _volumeSegmentation = new VolumeSegmentation(false)
+            {
+                @Override
+                public void renderVolume(int vol)
+                {
+                    switch (vol) {
+                        case 0:
+                            if (inField != null)
+                                volRender.setInField(inField);
+                            volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+                            break;
+                        case 1:
+                            if (distField != null)
+                                volRender.setInField(distField);
+                            break;
+                        case 2:
+                            if (outField != null)
+                                volRender.setInField(outField);
+                            volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(segTransparencyMap);
+                            break;
+                        default:
+                            if (inField != null)
+                                volRender.setInField(inField);
+                            volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+                    }
+                }
+
+            };
+            _display3DFrame = _volumeSegmentation.getDisplay3DFrame();
+            frame = new VisNowFrame();
+            frame.setTitle("Volume segmentation");
+            frame.setLocation(100, 100);
+            frame.setMinimumSize(_display3DFrame.getMinimumSize());
+            frame.add(_display3DFrame);
+            volumeRenderer = _volumeSegmentation.getVolRender();
+            volumeRenderer.getDataMappingParams().getTransparencyParams().setPrototypeMap(dataTransparencyMap);
+            dataProvider = _volumeSegmentation.getDp();
+            _gparams = _volumeSegmentation.getGparams();
+            _currentField = null;
+            _ui = new GUI();
+
+            _glypher = new Glypher();
+            _dicomParams = new Parameters(ReadDICOMShared.getDefaultParameters());
+
+            _dicomui = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.GUI();
+            _dicomParams.set(READ_AS, ReadDICOMShared.READ_AS_BYTES);
+            _dicomParams.set(LOW, 0);
+            _dicomParams.set(HIGH, 64);
+            _dicomParams.set(INTERPOLATE_DATA, true);
+            _dicomParams.set(INTERPOLATE_DATA_VOXEL_SIZE_FROM, ReadDICOMShared.VOXELSIZE_FROM_MANUALVALUE);
+            _dicomCore = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOMCore();
+
+            _dicomReadProgressDialog = new org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadProgressDialog(frame, true, _dicomCore);
+
+            _dicomParams.addParameterChangelistener((String name) -> {
+                if (_dicomParams.get(FILE_LIST).length < 1)
+                    return;
+
+                _dicomReadProgressDialog.setVisible(true);
+
+                _currentField = _dicomCore.getOutField();
+                if (_currentField == null)
+                    return;
+                _currentField.getComponent(0).setPreferredRanges(0, 255, 0, 64);
+                dataProvider.setInField(_currentField);
+                dataProvider.centerSlices();
+
+                _volumeSegmentation.setInField(_currentField);
+                _display3DFrame.locateDividers();
+                _display3DFrame.getDisplay3DPanel().reset();
+                _display3DFrame.getDisplay3DPanel().setReperType(Display3DPanel.ReperType.MEDICAL);
+
+                _gparams.setInField(_currentField);
+                _gparams.setInfoString(_dicomParams.get(INFO_STRING));
+                _gparams.setPatientString(_dicomParams.get(PATIENT_NAME));
+
+                DataProviderParams dpParams = dataProvider.getParams();
+                dpParams.setSimpleOverlay(true);
+                dpParams.setSimpleOverlayColor(new Color(150, 150, 255));
+                dpParams.setSimpleOverlayLowUp(2, 200);
+                dpParams.setSimpleOverlayComponent(0);
+                dpParams.setSimpleOverlayInvert(true);
+                _volumeSegmentation.setBackgroundThresholdRange(2, 200, true);
+            });
+
+            _display3DFrame.setDataProvider(dataProvider);
+            _display3DFrame.getDisplay3DPanel().setPick3DActive(false);
+            _display3DFrame.getParams().setSelectedGeometryTool(GeometryToolsStorage.GEOMETRY_TOOL_POINT, true);
+            _display3DFrame.getParams().setPlanes3DVisible(false);
+
+            _glypher.setParams(_gparams);
+            _display3DFrame.setGeometryParams(_gparams);
+            _display3DFrame.setCalculableParams(_cparams);
+            _display3DFrame.getDisplay3DPanel().addChild(_glypher.getGlyphsObject());
+
+            frame.addWindowListener(new WindowAdapter()
+            {
+                @Override
+                public void windowClosing(WindowEvent e)
+                {
+                    VisNow.get().finish();
+                    System.exit(0);
+                }
+            });
+
+            _glypher.addChangeListener((ChangeEvent e) -> {
+                _display3DFrame.getDisplay3DPanel().repaint();
+            });
+
+            volumeRenderer.addPick3DListener(new FieldPickListener()
+            {
+                @Override
+                public void handlePick3D(FieldPickEvent e)
+                {
+                    _gparams.addPoint(e.getIndices());
+                }
+            });
+
+            _ui.addChangeListener((ChangeEvent evt) -> {
+                _display3DFrame.setVisible(true);
+            });
+
+            _dicomui.setParameters(_dicomParams);
+            _dicomCore.setParameters(_dicomParams);
+
+            _display3DFrame.insertUI(_dicomui, "DICOM");
+            _display3DFrame.getDisplay3DPanel().setPick3DActive(false);
+            _display3DFrame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+            _display3DFrame.setVisible(true);
+            frame.setExtendedState(Frame.MAXIMIZED_BOTH);
+            frame.setVisible(true);
         });
     }
 
