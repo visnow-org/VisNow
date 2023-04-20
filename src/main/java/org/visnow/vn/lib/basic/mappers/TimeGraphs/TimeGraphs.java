@@ -48,9 +48,7 @@ import java.util.HashSet;
 import java.util.Set;
 import org.visnow.vn.lib.utils.TimeGraphs.MultigraphObject;
 import javax.swing.event.ChangeEvent;
-import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
-import org.visnow.jscic.PointField;
 import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.InputEgg;
@@ -59,7 +57,6 @@ import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
 import org.visnow.vn.lib.types.VNGeometryObject;
-import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphs.FieldDisplayParams;
@@ -76,7 +73,6 @@ import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.utils.events.MouseRestingEvent;
 import org.visnow.vn.lib.utils.events.MouseRestingListener;
 import static org.visnow.vn.lib.utils.StringUtils.*;
-import org.visnow.vn.lib.utils.field.FieldInterpolateToMesh;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -90,11 +86,9 @@ public class TimeGraphs extends OutFieldVisualizationModule
     private Field inField = null;
     private FontParams fontParams;
     private GUI ui = null;
-    private Pick3DEvent lastEvt = null;
     private MultigraphObject multiGraphObj;
     private GraphParams graphParams;
     private FieldDisplayParams fieldDisplayParams;
-    private boolean fromGUI = false;
     private Set<String> usedAliases = new HashSet<>();
     private TimeGraphWorld currentGraph = null;
     private StringDataArray titleData;
@@ -102,13 +96,9 @@ public class TimeGraphs extends OutFieldVisualizationModule
     public TimeGraphs()
     {
         parameters.addParameterChangelistener((String name) -> {
-            fromGUI = true;
-            if (parameters.get(OUTPUT)) {
-                startAction();
-                parameters.set(OUTPUT, false);
-            }
-            if (outObj != null && outObj.getCurrentViewer() != null)
-                outObj.getCurrentViewer().refresh();
+            if (name.equals(RESTORE_STRING))
+                refreshGraphs();
+            refreshView();
         });
         fontParams = parameters.get(FONT_PARAMS);
         fontParams.setDecoration(FontParams.Decoration.NONE);
@@ -123,15 +113,15 @@ public class TimeGraphs extends OutFieldVisualizationModule
         outObj.setName("time graphs");
         outObj.addChild(multiGraphObj);
         graphParams.addChangeListener(evt -> {
-            if (multiGraphObj.getNGraphs() < 1)
-                return;
-            multiGraphObj.setValRanges();
-            if (outObj != null && outObj.getCurrentViewer() != null)
-                outObj.getCurrentViewer().refresh();});
+            if (multiGraphObj.getNGraphs() >= 1){
+                multiGraphObj.setValRanges();
+                refreshView();
+            }});
         parameters.get(TITLE_DATA).addChangeListener(evt -> {
                 if (inField != null) {
                     titleData = (StringDataArray)inField.getComponent(parameters.get(TITLE_DATA).getComponentName());
                     multiGraphObj.setTitles(titleData.getRawArray().getData());
+                    refreshView();
                 }
             });
         multiGraphObj.setComponentTables(ui.getGraphComponentTable(), ui.getValuesDisplayTable());
@@ -151,6 +141,12 @@ public class TimeGraphs extends OutFieldVisualizationModule
         {
         }
     };
+    
+    private void refreshView()
+    {
+        if (outObj != null && outObj.getCurrentViewer() != null)
+            outObj.getCurrentViewer().refresh();
+    }
     
     @Override
     public ColorListener getBackgroundColorListener()
@@ -278,51 +274,48 @@ public class TimeGraphs extends OutFieldVisualizationModule
         outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
         setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
     }
-
+    
+    public void refreshGraphs()
+    {
+        multiGraphObj.clear();
+        for (int i = 0; i < inField.getNNodes(); i++) 
+            multiGraphObj.add(new TimeGraphData(fieldDisplayParams, inField, i));
+    }
+    
     @Override
     public void onActive()
     {
-        if (!fromGUI) {
-            VNField vnInField = (VNField) getInputFirstValue("inField");
-            if (vnInField == null || vnInField.getField() == null || 
-                vnInField.getField().getNNodes() > 100 || vnInField.getField().getNFrames() < 2) {
-                inField = null;
-                outField = null;
-                outPointField = null;
-                return;
-            }
-            Field newinField = vnInField.getField();
-            if (inField == null || inField != newinField) {
-                inField = newinField;
-                fieldDisplayParams = new FieldDisplayParams(inField);
-                parameters.set(DYNAMIC_DATA, fieldDisplayParams.dynamicParams);
-                parameters.set(STATIC_DATA,  fieldDisplayParams.staticParams);
-                usedAliases.clear();
-                for (ComponentDisplayParams mode : fieldDisplayParams.dynamicParams) 
-                    mode.setAlias(findSmartAlias(mode.name, usedAliases));
-                for (ComponentDisplayParams mode : fieldDisplayParams.staticParams) 
-                    mode.setAlias(findSmartAlias(mode.name, usedAliases));
-                parameters.get(TITLE_DATA).setContainerSchema(inField.getSchema());
-                ui.updateField();
-            }
-            
-            multiGraphObj.clear();
-            for (int i = 0; i < inField.getNNodes(); i++) 
-                multiGraphObj.add(new TimeGraphData(fieldDisplayParams, inField, i));
+        VNField vnInField = (VNField) getInputFirstValue("inField");
+        if (vnInField == null || vnInField.getField() == null || 
+            vnInField.getField().getNNodes() > 100 || vnInField.getField().getNFrames() < 2) {
+            inField = null;
+            outField = null;
+            outPointField = null;
             return;
         }
-        fromGUI = false;
-        if (multiGraphObj.getNGraphs() > 0) {
-            PointField tmpField = new PointField(multiGraphObj.getNGraphs());
-            tmpField.setCurrentCoords(new FloatLargeArray(multiGraphObj.getCoords()));
-            outField = outPointField = (PointField)FieldInterpolateToMesh.interpolate(inField, tmpField);
-            if (outField == null) {
-                setOutputValue("annotationsField", null);
+        Field newinField = vnInField.getField();
+        if (inField == null || inField != newinField && inField.getNNodes() < 100) {
+            inField = newinField;
+            fieldDisplayParams = new FieldDisplayParams(inField);
+            parameters.set(DYNAMIC_DATA, fieldDisplayParams.dynamicParams);
+            parameters.set(STATIC_DATA,  fieldDisplayParams.staticParams);
+            usedAliases.clear();
+            for (ComponentDisplayParams mode : fieldDisplayParams.dynamicParams) 
+                mode.setAlias(findSmartAlias(mode.name, usedAliases));
+            for (ComponentDisplayParams mode : fieldDisplayParams.staticParams) 
+                mode.setAlias(findSmartAlias(mode.name, usedAliases));
+            parameters.get(TITLE_DATA).setContainerSchema(inField.getSchema());
+            ui.updateField();
+        }
+        
+        refreshGraphs();
+        
+        if (inField.getNNodes() > 0) {
+            outField = inField;
+            if (outField == null) 
                 return;
-            }
-            setOutputValue("annotationsField", new VNPointField(outPointField));
             prepareOutputGeometry();
-            outObj.getRenderingParams().setLineThickness(5);
+            outObj.getRenderingParams().setLineThickness(10);
             show();
         }
     }

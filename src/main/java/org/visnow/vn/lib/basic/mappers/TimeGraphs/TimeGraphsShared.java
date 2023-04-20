@@ -60,7 +60,7 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 public class TimeGraphsShared
 {
     
-    public static final String OUTPUT_STRING =       "output";
+    public static final String RESTORE_STRING =       "restore";
     public static final String PROBE_TYPE_STRING =   "probe type";
     public static final String FONT_PARAMS_STRING =  "font params";
     public static final String GRAPH_PARAMS_STRING = "graph params";
@@ -69,7 +69,7 @@ public class TimeGraphsShared
     public static final String TITLE_DATA_STRING =   "title data";
 
     
-    public static final ParameterName<Boolean>                  OUTPUT =       new ParameterName<>(OUTPUT_STRING);
+    public static final ParameterName<Boolean>                  RESTORE =       new ParameterName<>(RESTORE_STRING);
     public static final ParameterName<FontParams>               FONT_PARAMS =  new ParameterName<>(FONT_PARAMS_STRING);
     public static final ParameterName<GraphParams>              GRAPH_PARAMS = new ParameterName<>(GRAPH_PARAMS_STRING);
     public static final ParameterName<ComponentDisplayParams[]> DYNAMIC_DATA = new ParameterName<>(DYNAMIC_DATA_STRING);
@@ -79,7 +79,7 @@ public class TimeGraphsShared
     public static Parameter[] createDefaultParameters()
         {
         return  new Parameter[]{
-                new Parameter<>(OUTPUT,       false),
+                new Parameter<>(RESTORE,      false),
                 new Parameter<>(FONT_PARAMS,  new FontParams()),
                 new Parameter<>(GRAPH_PARAMS, new GraphParams()),
                 new Parameter<>(DYNAMIC_DATA, new ComponentDisplayParams[]{}),

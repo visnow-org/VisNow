@@ -175,7 +175,7 @@ public class GUI extends javax.swing.JPanel
         bgrColorEditor.addChangeListener(evt -> graphParams.setUserBgr(bgrColorEditor.getColor()));
         bgrTransparencySlider.addChangeListener(evt -> graphParams.setBgrTrans(bgrTransparencySlider.getValue() / 100f));
         
-        outButton.addActionListener(evt -> params.set(OUTPUT, true));
+        restoreButton.addActionListener(evt -> params.set(RESTORE, true));
         
         fgrColorEditor.setVisible(false);
         bgrColorEditor.setVisible(false);
@@ -220,7 +220,7 @@ public class GUI extends javax.swing.JPanel
         titleComponentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
         filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 2000), new java.awt.Dimension(0, 32767));
         jPanel3 = new javax.swing.JPanel();
-        outButton = new javax.swing.JButton();
+        restoreButton = new javax.swing.JButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setOpaque(false);
@@ -349,7 +349,7 @@ public class GUI extends javax.swing.JPanel
         fgrColorEditor.setLayout(fgrColorEditorLayout);
         fgrColorEditorLayout.setHorizontalGroup(
             fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 203, Short.MAX_VALUE)
+            .addGap(0, 157, Short.MAX_VALUE)
         );
         fgrColorEditorLayout.setVerticalGroup(
             fgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -382,7 +382,7 @@ public class GUI extends javax.swing.JPanel
         bgrColorEditor.setLayout(bgrColorEditorLayout);
         bgrColorEditorLayout.setHorizontalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 217, Short.MAX_VALUE)
+            .addGap(0, 171, Short.MAX_VALUE)
         );
         bgrColorEditorLayout.setVerticalGroup(
             bgrColorEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -491,8 +491,8 @@ public class GUI extends javax.swing.JPanel
         jPanel3.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
         jPanel3.setLayout(new java.awt.GridLayout(1, 0));
 
-        outButton.setText("output points");
-        jPanel3.add(outButton);
+        restoreButton.setText("restore all graphs");
+        jPanel3.add(restoreButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -571,9 +571,9 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JSlider lineWidthSlider;
     private javax.swing.JComboBox<String> normModeCombo;
-    private javax.swing.JButton outButton;
     private javax.swing.JPanel presentationPanel;
     private javax.swing.JPanel propertiesPanel;
+    private javax.swing.JButton restoreButton;
     private javax.swing.JPanel staticDataPanel;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider timeRangeSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI titleComponentSelector;
