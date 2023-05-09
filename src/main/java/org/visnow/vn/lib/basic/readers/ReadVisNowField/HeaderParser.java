@@ -31,6 +31,8 @@ package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 import java.io.File;
 import java.io.IOException;
 import java.io.LineNumberReader;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Vector;
 import org.visnow.jscic.DataContainer;
 import org.visnow.jscic.Field;
@@ -116,7 +118,7 @@ abstract public class HeaderParser
         for (String s : endStrings)
             if (lineIn.toLowerCase().startsWith(s))
                 return ParseResult.BREAK;
-        Vector<String> substrings = new Vector<String>();
+        Vector<String> substrings = new Vector<>();
         lineIn = findSubstrings(lineIn.trim(), substrings).replaceFirst("#.*", "");
         stringsInLine = new String[substrings.size()];
         for (int i = 0; i < substrings.size(); i++)
@@ -275,7 +277,7 @@ abstract public class HeaderParser
                                     preferredExtentsRead += 1;
                                 if (xt == physicalExtents)
                                     physicalExtentsRead += 1;
-                            } catch (Exception e) {
+                            } catch (NumberFormatException e) {
                                 throw new VNIOException(errorString + "low and up must be valid floats", fileName, r.getLineNumber());
                             }
                         break;
@@ -298,6 +300,98 @@ abstract public class HeaderParser
             field.setPreferredExtents(preferredExtents, preferredExtents);
         else if (physicalExtentsRead == 3)
             updatePhysicalExtents = true;
+    }
+    
+    /**
+     * finds all quote enclosed substrings in processedLine[0] and replaces each such
+     * substring by __n, where n is its number
+     * <p>
+     * @param processedLine - size 1 array containing processed string; on exit,
+     *                      processedLine[0] has all quota enclosed substring replaced by __0, __1,...
+     * @param substrings    vector of substrings found in the processed string
+     * <p>
+     * @return processedLine after substitution
+     */
+    public static String cumulateSubstrings(String processedLine, Vector<String> substrings)
+    {
+        String[] stringsInLine = processedLine.split("\"");
+        if (stringsInLine.length >= 2) {
+            for (int i = 1; i < stringsInLine.length; i += 2) {
+                substrings.add(stringsInLine[i]);
+                processedLine = processedLine.replaceFirst("\"[^\"]*\"", "__" + (substrings.size() - 1));
+            }
+        }
+        return processedLine;
+    }
+    
+    protected static String getBracketedContent(String s)
+    {
+        String t = s.substring(s.indexOf('{'));
+        int depth = 0;
+        for (int i = 0; i < t.length(); i++) {
+            if (t.charAt(i) == '{')
+                depth += 1;
+            if (t.charAt(i) == '}') {
+                depth -= 1;
+                if (depth == 0)
+                    return t.substring(0, i + 1);
+            }
+        }
+        return t + " ";
+    }
+    
+    protected String getFullBracketedContent(String s, Vector<String> substrings) throws Exception 
+    {
+        
+        String t = cumulateSubstrings(getBracketedContent(s), substrings);
+        if (t.endsWith("}"))
+            return t;
+        while (!t.endsWith("}")) {
+            line = nextLine();
+            t  = getBracketedContent(t + ";" + cumulateSubstrings(line, substrings));
+        }
+        return t;
+    }
+    
+    protected Map<String, String[]> parseUserData(String data)
+    {
+        Map<String, String[]> userData = new HashMap<>();
+        if (data.contains("{")) {
+            try {
+                Vector<String> substrings = new Vector<>();
+                String tData = getFullBracketedContent(data, substrings).replaceAll("\\{\\s*;", "{").
+                               substring(1).trim().replaceAll(" +", " ").replaceAll("\\n", ";"); 
+                String[] userDataElements = tData.split("\\s*}\\s*");
+                for (String s : userDataElements) {
+                    String[] parts = s.split("\\{");
+                    if (parts.length != 2)
+                        continue;
+                    String key = parts[0].trim().replaceAll (":", "").replaceAll (";", "");
+                    for (int j = 0; j < substrings.size(); j++) 
+                        key = key.replace("__" + j, substrings.get(j));
+                    String[] vals = parts[1].split("\\s*;\\s*");
+                    for (int i = 0; i < vals.length; i++) {
+                        for (int j = 0; j < substrings.size(); j++) 
+                            vals[i] = vals[i].replace("__" + j, substrings.get(j));
+                    }
+                    userData.put(key.toLowerCase(), vals);
+                }
+            } catch (Exception e) {
+                System.out.println("invalid user data entry");
+            }
+        }
+        else {
+            String[] uData = data.split(";");
+            for (int j = 0; j < uData.length; j++)
+                if (uData[j].startsWith("__"))
+                    try {
+                        int k = Integer.parseInt(uData[j].substring(2));
+                        uData[j] = stringsInLine[k];
+                    } catch (NumberFormatException e) {
+                    }
+            userData.put("USER_DATA", uData);
+        }
+        return userData;
     }
 
     protected DataArray parseComponentEntry(String line, long nNodes, String fileName, int lineNumber)
@@ -333,7 +427,7 @@ abstract public class HeaderParser
         double preferredPhysMin = 0, preferredPhysMax = 1;
         boolean isPreferredMin = false, isPreferredMax = false;
         double preferredMin = 0, preferredMax = 1;
-        String[] userData = null;
+        Map<String, String[]> userData = null;
         for (int i = 1; i < res.size(); i++) {
             String[] strings = res.get(i);
             dims[0] = -1;
@@ -379,17 +473,6 @@ abstract public class HeaderParser
                     if (type == FIELD_DATA_UNKNOWN)
                         throw new VNIOException("invalid component type", fileName, lineNumber);
                 }
-                if (strings[0].startsWith("user:")) {
-                    userData = strings[0].substring(5).split(";");
-                    for (int j = 0; j < userData.length; j++)
-                        if (userData[j].startsWith("__"))
-                            try {
-                                int k = Integer.parseInt(userData[j].substring(2));
-                                userData[j] = stringsInLine[k];
-                            } catch (NumberFormatException e) {
-                            }
-                    continue;
-                }
                 if ((strings[0].startsWith("preferred_phys_min") || strings[0].startsWith("phys_min")) && strings.length > 1) {
                     isPreferredPhysMin = true;
                     preferredPhysMin = Double.parseDouble(strings[1]);
@@ -408,6 +491,10 @@ abstract public class HeaderParser
                 if ((strings[0].startsWith("preferred_max") || strings[0].startsWith("max"))&& strings.length > 1) {
                     isPreferredMax = true;
                     preferredMax = Double.parseDouble(strings[1]);
+                    continue;
+                }
+                if (strings[0].startsWith("user")) {
+                    userData = parseUserData(line.substring(line.indexOf("user")));
                     continue;
                 }
                 throw new VNIOException("invalid keyword", fileName, lineNumber);
@@ -494,7 +581,7 @@ abstract public class HeaderParser
             throws VNIOException
     {
         TimestepSchema timestep = null;
-        Vector<String[]> res = new Vector<String[]>();
+        Vector<String[]> res = new Vector<>();
         ParseResult result = processLine(line, new String[]{"timestep"}, new String[]{"file", "end"}, res);
         switch (result) {
             case ACCEPTED:
@@ -558,7 +645,7 @@ abstract public class HeaderParser
     {
         int stride = -1;
         int cOffset = 0;
-        Vector<DataElementIOSchema> compSchemas = new Vector<DataElementIOSchema>();
+        Vector<DataElementIOSchema> compSchemas = new Vector<>();
 
         for (int i = 0; i < tokens.size(); i++) {
             String[] strings = tokens.get(i); // parsing i-th item with file part description line
@@ -587,7 +674,7 @@ abstract public class HeaderParser
         String decimalSeparator = "";
         String entrySeparator = "";
         try {
-            Vector<String[]> res = new Vector<String[]>();
+            Vector<String[]> res = new Vector<>();
             ParseResult result = processLine(line, new String[]{"file"}, new String[]{"end"}, res);
             switch (result) {
                 case ACCEPTED:
@@ -674,7 +761,7 @@ abstract public class HeaderParser
                 }
             }
             return fileSchema;
-        } catch (Exception e) {
+        } catch (VNIOException e) {
             if (e instanceof VNIOException)
                 throw e;
             throw new VNIOException("error parsing file entry ", fileName, r.getLineNumber(), e);
@@ -810,5 +897,15 @@ abstract public class HeaderParser
         return updatePhysicalExtents;
     }
 
-
+    public static void main(String[] args)
+    {
+        try {
+            Parser  parser = new Parser("/home/know/Desktop/testVNdata/voivodship_map.vnf", false, null);
+            FieldIOSchema schema = parser.parseFieldHeader();
+            for (String string : schema.getDescription()) {
+                System.out.println(string);
+            }
+        } catch (Exception e) {
+        }
+    }
 }

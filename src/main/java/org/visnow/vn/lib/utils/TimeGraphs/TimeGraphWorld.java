@@ -1,8 +1,9 @@
+// <editor-fold defaultstate="collapsed" desc="License"> 
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,6 +39,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
+ // </editor-fold> 
+
 
 package org.visnow.vn.lib.utils.TimeGraphs;
 
@@ -111,7 +114,6 @@ public class TimeGraphWorld  extends Geometry2D {
     private int origXDrag = 0,  origYDrag = 0;  // offset of the lower left corner of graph area during drag operation
     private float origXRel = 0, origYRel = 0;  // actual window coords of the lower left corner of graph area relative to window width/height
 
-    private int graphWidth, graphHeight, textHeight;
     private int graphAreaX, graphAreaY;
     private int cornerX, cornerY, cornerD;
 
@@ -156,8 +158,8 @@ public class TimeGraphWorld  extends Geometry2D {
 
     public boolean pointInside(int ix, int iy)
     {
-        return ix >= origX && ix <= origX + graphWidth &&
-               iy >= origY - graphHeight && iy <= origY;
+        return ix >= origX && ix <= origX + currentParams.graphWidth &&
+               iy >= origY - currentParams.graphHeight && iy <= origY;
     }
 
     public int[] getBackgroundDims()
@@ -287,13 +289,13 @@ public class TimeGraphWorld  extends Geometry2D {
         GeneralPath axes = new GeneralPath();
         gr.setStroke(new BasicStroke(params.lineWidth));
         gr.setColor(fgrColor);
-        axes.moveTo(origX, origY - graphHeight);
+        axes.moveTo(origX, origY - currentParams.graphHeight);
         axes.lineTo(origX, origY);
-        axes.lineTo(origX + graphWidth, origY);
+        axes.lineTo(origX + currentParams.graphWidth, origY);
         gr.draw(axes);
         if (drawArgLegend) {
             int argWidth = fm.stringWidth("t");
-            gr.drawString("t", origX + graphWidth - argWidth,  origY + fontHeight + 5);
+            gr.drawString("t", origX + currentParams.graphWidth - argWidth,  origY + fontHeight + 5);
         }
         GeneralPath ticklines = new GeneralPath();
         gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
@@ -304,7 +306,7 @@ public class TimeGraphWorld  extends Geometry2D {
             if (horizontalTick >= currentParams.graphHMin  && horizontalTick <= currentParams.graphHMax) {
                 float[] t = toScrFloat(horizontalTick, 0);
                 ticklines.moveTo(t[0], origY);
-                ticklines.lineTo(t[0], origY - graphHeight);
+                ticklines.lineTo(t[0], origY - currentParams.graphHeight);
                 gr.drawString(String.format(currentParams.hFormat, horizontalTick), 
                               t[0] - 20, origY + 3 + fontHeight);
             }
@@ -314,9 +316,9 @@ public class TimeGraphWorld  extends Geometry2D {
             if (verticalTick >= graphedValRange[0]  && verticalTick <= graphedValRange[1]) {
                 float[] t = toScrFloat(0, verticalTick);
                 ticklines.moveTo(origX, t[1]);
-                ticklines.lineTo(origX + graphWidth, t[1]);
+                ticklines.lineTo(origX + currentParams.graphWidth, t[1]);
                 String legStr = String.format(vFormat, verticalTick);
-                gr.drawString(legStr, graphAreaX - fm.stringWidth(legStr) - 5, t[1]);
+                gr.drawString(legStr, graphAreaX - fm.stringWidth(legStr), t[1]);
             }
         gr.draw(ticklines);
     }
@@ -337,7 +339,8 @@ public class TimeGraphWorld  extends Geometry2D {
 
     private void drawGraphs()
     {
-        gr.setClip(origX - 3 , origY - graphHeight - 3, graphWidth + 6, graphHeight + 6);
+        gr.setClip(origX - 3 , origY - currentParams.graphHeight - 3, 
+                   currentParams.graphWidth + 6, currentParams.graphHeight + 6);
         for (int drawable = 0; drawable < dynamicModes.length; drawable++) 
             if (dynamicModes[drawable].isDisplayed()) {
                 ComponentDisplayParams dispParams = dynamicModes[drawable];
@@ -385,7 +388,7 @@ public class TimeGraphWorld  extends Geometry2D {
         int index = Math.abs(java.util.Arrays.binarySearch(args, arg));
         int lMin, lMax;
         lMin = origY;
-        lMax = origY - graphHeight;
+        lMax = origY - currentParams.graphHeight;
         for (int i = 0, posY = lMax + currentParams.fontHeight + 3; i < dynamicValues.length; i++) 
             if (dynamicModes[i].isDisplayed()) { 
                 gr.setColor(dynamicModes[i].getColor());
@@ -412,7 +415,8 @@ public class TimeGraphWorld  extends Geometry2D {
         int oy =origYPos + origYDrag + 20;
         if (areaPosition == AreaPosition.RELATIVE) 
             oy += point[1];
-        return Math.max(currentParams.topBdry, Math.min(oy, currentParams.bottomBdry));
+//        System.out.printf("%4d %4d %4d%n", currentParams.topBdry, currentParams.bottomBdry, oy);
+        return Math.max(currentParams.topBdry + currentParams.graphHeight, Math.min(oy, currentParams.bottomBdry + currentParams.graphHeight));
     }
 
     @Override
@@ -423,12 +427,6 @@ public class TimeGraphWorld  extends Geometry2D {
         fm = gr.getFontMetrics();
         this.width  = width;
         this.height = height;
-        graphWidth  = currentParams.graphWidth;
-        graphHeight = currentParams.graphHeight;
-        textHeight  = fontHeight + 3;
-        for (ComponentDisplayParams staticMode : staticModes)
-            if (staticMode.isDisplayed())
-                textHeight  += fontHeight + 3;
         ltw.transformPt(data.coords, point);
         if (resizing) {
             origX = (int)(origXRel * currentParams.windowWidth);
@@ -438,7 +436,7 @@ public class TimeGraphWorld  extends Geometry2D {
         origY = computeOrigY();
         
         if (dynamicModes.length > 0)
-            origY -= graphHeight;
+            origY -= currentParams.graphHeight;
         graphAreaX = origX - 10;
         graphAreaY = origY - 10;
         cornerD = (int)((3 * gr.getFont().getSize()) / 2);
@@ -446,10 +444,10 @@ public class TimeGraphWorld  extends Geometry2D {
         cornerY = origY - currentParams.graphHeight - 10;
         
         vFormat = Range.formatString(graphedValRange[0], graphedValRange[1], 
-                                     graphHeight / (3 * gr.getFontMetrics().getHeight()), false);
-        vLegendRange = new Range(graphHeight / (5 * gr.getFont().getSize()) , 
+                                     currentParams.graphHeight / (3 * gr.getFontMetrics().getHeight()), false);
+        vLegendRange = new Range(currentParams.graphHeight / (5 * gr.getFont().getSize()) , 
                            graphedValRange[0], graphedValRange[1], false);
-        dv = graphHeight / (graphedValRange[1] - graphedValRange[0]);
+        dv = currentParams.graphHeight / (graphedValRange[1] - graphedValRange[0]);
         
         lMargin = 0;
         for (float verticalTick =  vLegendRange.getRange()[0];
@@ -528,17 +526,33 @@ public class TimeGraphWorld  extends Geometry2D {
                 areaPosition = AreaPosition.RELATIVE;
                 origXDrag = origYDrag = 0;
                 origXPos = origX - point[0];
-                origYPos = origY - point[1] + textHeight;
+                origYPos = origY - point[1] + currentParams.textHeight;
             }
             else {
                 areaPosition = AreaPosition.ABSOLUTE;
                 origXDrag = origYDrag = 0;
                 origXPos = origX;
-                origYPos = origY + textHeight;
+                origYPos = origY + currentParams.textHeight;
             }
             break;
         }
         return true;
+    }
+    
+    public boolean topBarPressed(MouseEvent e)
+    {
+        int ix = e.getX();
+        int iy = e.getY();
+        if (iy < cornerY - cornerD || iy > cornerY)                    // y coordinate outside of the title bar
+            return false;
+        if (ix >= origX - lMargin - 5 && ix < cornerX - 3 * cornerD)  {
+            origXPos = origXPos + origXDrag;
+            origXDrag = 0;
+            origYPos = origYPos + origYDrag;
+            origYDrag = 0;
+            return true;
+        }
+        return false;
     }
     
     public boolean pressed(int ix, int iy)

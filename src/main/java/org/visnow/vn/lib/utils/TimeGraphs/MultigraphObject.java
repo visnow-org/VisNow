@@ -1,8 +1,9 @@
+// <editor-fold defaultstate="collapsed" desc="License"> 
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,6 +39,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
+ // </editor-fold> 
 
 package org.visnow.vn.lib.utils.TimeGraphs;
 
@@ -167,10 +169,10 @@ public class MultigraphObject extends DataMappedGeometryObject
         return false;
     }
     
-    public TimeGraphWorld selectPressed(int ix, int iy)
+    public TimeGraphWorld selectPressed(MouseEvent evt)
     {
         for (int i = 0; i < graphWorlds.size(); i++) 
-            if (graphWorlds.get(i).pressed(ix, iy)) {
+            if (graphWorlds.get(i).topBarPressed(evt)) {
                 return graphWorlds.get(i);
             }
         return null;

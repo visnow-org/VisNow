@@ -1,3 +1,4 @@
+
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
@@ -150,17 +151,17 @@ public class WriteContainer
                 if (tLen > 100) {
                     headerWriter.println("    " + key + ":{");
                     for (String s : val) 
-                        headerWriter.println("        \"" + s + "\"");
+                        headerWriter.println("        " + s);
                     headerWriter.println("    }");
                 }
                 else {
-                    headerWriter.print("    " + key + ":");
+                    headerWriter.print("    " + key + ":{");
                     for (int i = 0; i < val.length; i++) {
-                        headerWriter.print("\"" + val[i] + "\"");
+                        headerWriter.print(val[i]);
                         if (i < val.length - 1)
                             headerWriter.print(";");
                         else
-                            headerWriter.println();
+                            headerWriter.println("}");
                     }
                 }
             }
@@ -252,7 +253,7 @@ public class WriteContainer
                                          da.getPreferredPhysMinValue(), da.getPreferredPhysMaxValue());
                 }
                 writeUserData(da.getSchema().getUserDataMap(), headerWriter);
-                 
+                headerWriter.println();
             }
         } catch (Exception e) {
         }
@@ -558,6 +559,9 @@ public class WriteContainer
                                        "qqqheaderWriterheaderWriterheaderWriterheaderWriter", 
                                        "qqqqError writing fieldError writing fieldError writing field","bar"});
         PrintWriter out = new PrintWriter(System.out);
+        writeUserData(uData, out);
+        uData.clear();
+        uData.put("bqq", new String[] {"bbb", "qqq", "qqqq"});
         writeUserData(uData, out);
         out.close();
     }

@@ -35,21 +35,17 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
-import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.Input;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.main.Port;
@@ -71,19 +67,7 @@ public class InfoFrame extends javax.swing.JFrame
 
     private Icon infoIcon = UIIconLoader.getIcon(UIManagerKey.OptionPane_informationIcon);
     private Output currentOutPort = null;
-    private ChangeListener refreshListener = new ChangeListener()
-    {
-        @Override
-        public void stateChanged(ChangeEvent e)
-        {
-            LOGGER.debug(currentOutPort);
-            if (currentOutPort != null && isVisible()) {
-                refreshContent(currentOutPort);
-                revalidateFrame();
-            }
-        }
-    };
-
+    private boolean extendedInfo = false;
     /**
      * Creates new form InfoFrame
      */
@@ -97,7 +81,6 @@ public class InfoFrame extends javax.swing.JFrame
         infoText.setIcon(infoIcon);
         this.addComponentListener(new ComponentAdapter()
         {
-
             @Override
             public void componentHidden(ComponentEvent e)
             {
@@ -106,12 +89,21 @@ public class InfoFrame extends javax.swing.JFrame
                     currentOutPort = null;
                 }
             }
-
             @Override
             public void componentShown(ComponentEvent e)
             {
             }
         });
+        extendedInfoBox.addActionListener(evt -> {
+                extendedInfo = extendedInfoBox.isSelected();
+                if (extendedInfo)
+                    setBounds(this.getX(), this.getY(), 1000, 800);
+                else
+                    setBounds(this.getX(), this.getY(), 600, 400);
+                if (currentOutPort != null)
+                    refreshContent(currentOutPort);
+            });
+        okButton.addActionListener(evt -> setVisible(false));
     }
 
     /**
@@ -130,6 +122,7 @@ public class InfoFrame extends javax.swing.JFrame
         jScrollPane1 = new JScrollPane();
         infoText = new JLabel();
         okButton = new JButton();
+        extendedInfoBox = new JCheckBox();
 
         setTitle("Info");
         setMinimumSize(new Dimension(400, 300));
@@ -138,6 +131,8 @@ public class InfoFrame extends javax.swing.JFrame
         infoLabel.setText("Contents of");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new Insets(4, 8, 4, 8);
@@ -160,31 +155,27 @@ public class InfoFrame extends javax.swing.JFrame
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         getContentPane().add(customSizePanel1, gridBagConstraints);
 
         okButton.setText("OK");
-        okButton.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent evt)
-            {
-                okButtonActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.insets = new Insets(8, 8, 8, 8);
         getContentPane().add(okButton, gridBagConstraints);
 
+        extendedInfoBox.setText("extended info");
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        getContentPane().add(extendedInfoBox, gridBagConstraints);
+
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void okButtonActionPerformed(ActionEvent evt)//GEN-FIRST:event_okButtonActionPerformed
-    {//GEN-HEADEREND:event_okButtonActionPerformed
-        setVisible(false);
-    }//GEN-LAST:event_okButtonActionPerformed
 
     private void revalidateFrame()
     {
@@ -202,7 +193,14 @@ public class InfoFrame extends javax.swing.JFrame
             currentOutPort = null;
         }
         currentOutPort = outPort;
-        currentOutPort.setValueChangeListener(refreshListener);
+        currentOutPort.setValueChangeListener(evt -> 
+        {
+            LOGGER.debug(currentOutPort);
+            if (currentOutPort != null && isVisible()) {
+                refreshContent(currentOutPort);
+                revalidateFrame();
+            }
+        });
         refreshContent(outPort);
 
         revalidateFrame();
@@ -217,7 +215,7 @@ public class InfoFrame extends javax.swing.JFrame
             infoText.setText("no data");
         } else {
             if (object instanceof VNField)
-                infoText.setText(((VNField) object).toString(VisNow.isDebug()));
+                infoText.setText(((VNField) object).toString(extendedInfo || VisNow.isDebug()));
             else
                 infoText.setText(object.toString());
         }
@@ -225,11 +223,11 @@ public class InfoFrame extends javax.swing.JFrame
 
     public void showPortDetailedInfo(int ix, int iy, Port port)
     {
-        String portName = port.getModuleBox().getName() + " -> " + port.getName();
-        infoLabel.setText("Detailed info on " + portName + ":");
         if (port == null) {
             infoText.setText("<no additional info>");
         } else {
+            String portName = port.getModuleBox().getName() + " -> " + port.getName();
+            infoLabel.setText("Detailed info on " + portName + ":");
             StringBuilder s = new StringBuilder();
             s.append("<html>");
             if (port instanceof Input) {
@@ -264,9 +262,9 @@ public class InfoFrame extends javax.swing.JFrame
 
                 VNDataSchema[] schemas = out.getVNDataSchemas();
                 if (schemas != null && schemas.length > 0) {
-                    s.append("<tr><td valign=top>Produces:</td><td valign=top>");
+                    s.append("<tr valign=top><td valign=top>Produces:</td><td>");
                     for (int i = 0; i < schemas.length; i++) {
-                        s.append(schemas[i].toHtmlString()).append("<br>");
+                        s.append(schemas[i].toHtmlString());
                         if (i < schemas.length - 1) {
                             s.append("OR<br>");
                         }
@@ -283,6 +281,7 @@ public class InfoFrame extends javax.swing.JFrame
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private CustomSizePanel customSizePanel1;
+    private JCheckBox extendedInfoBox;
     private JLabel infoLabel;
     private JLabel infoText;
     private JScrollPane jScrollPane1;

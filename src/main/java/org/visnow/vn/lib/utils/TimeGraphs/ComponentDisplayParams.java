@@ -62,6 +62,7 @@ public class ComponentDisplayParams
         {9, 6, 9, 6, 2, 6}, 
     };
     
+    public final String  cmpName;
     public final String  name;
     public final String  unit;
     public final int     vLen;
@@ -86,7 +87,7 @@ public class ComponentDisplayParams
 
     public ComponentDisplayParams(DataArray cmp)
     {
-        name =      cmp.getName();
+        name =      cmpName = cmp.getName();
         unit =      cmp.getUnit();
         vLen =      cmp.getVectorLength();
         physMin =   (float)cmp.getPreferredPhysMinValue();
@@ -97,6 +98,22 @@ public class ComponentDisplayParams
         coeffs[1] = (float)cmp.getPhysicalMappingCoefficients()[1];
         avg =       (float)cmp.getMeanValue() * coeffs[0] + coeffs[1];
         sigma =     (float)cmp.getStandardDeviationValue() * coeffs[0];
+    }
+    
+    public ComponentDisplayParams(DataArray cmp, String cmpName, String catName)
+    {
+        this.cmpName = cmpName;
+        name =         cmpName + ":" + catName;
+        unit =         cmp.getUnit();
+        vLen =         cmp.getVectorLength();
+        physMin =      (float)cmp.getPreferredPhysMinValue();
+        physMax =      (float)cmp.getPreferredPhysMaxValue();
+        min =          (float)cmp.getPreferredMinValue();
+        max =          (float)cmp.getPreferredMaxValue();
+        coeffs[0] =    (float)cmp.getPhysicalMappingCoefficients()[0];
+        coeffs[1] =    (float)cmp.getPhysicalMappingCoefficients()[1];
+        avg =          (float)cmp.getMeanValue() * coeffs[0] + coeffs[1];
+        sigma =        (float)cmp.getStandardDeviationValue() * coeffs[0];
     }
 
     public Color getColor()

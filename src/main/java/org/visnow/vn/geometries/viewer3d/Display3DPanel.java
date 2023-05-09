@@ -78,6 +78,7 @@ import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
 import org.visnow.vn.geometries.viewer3d.controls.SavedTransforms;
 import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
 import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
+import org.visnow.vn.gui.events.ReplyingMouseListener;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 
@@ -341,6 +342,8 @@ public final class Display3DPanel
     private boolean lightsVisible = false;
 
 
+    private boolean specialDrag = false;
+
     /**
      * Creates new form Display3DPanel
      */
@@ -395,7 +398,7 @@ public final class Display3DPanel
 
         pickObject = new PickObject(canvas.getCanvas3D(), objScene,
                                     rootObject.getGeometryObj(), objRotate);
-
+        
         canvas.addMouseListener(new MouseAdapter()
         {
             @Override
@@ -454,8 +457,8 @@ public final class Display3DPanel
             @Override
             public void mousePressed(java.awt.event.MouseEvent evt)
             {
-                if (evt.getButton() == MouseEvent.BUTTON1 && (evt.getModifiersEx() & MouseEvent.SHIFT_DOWN_MASK) != 0) {
-                    mouseRotate.setTransformGroup(dummy);
+                if (evt.getButton() == MouseEvent.BUTTON1) {
+//                if (evt.getButton() == MouseEvent.BUTTON1 && evt.isShiftDown()) {
                     fireMousePressed(evt);
                 }
             }
@@ -463,7 +466,9 @@ public final class Display3DPanel
             @Override
             public void mouseReleased(java.awt.event.MouseEvent evt)
             {
-                if (evt.getButton() == MouseEvent.BUTTON1 && evt.isShiftDown()) {
+                if (evt.getButton() == MouseEvent.BUTTON1) {
+//                if (evt.getButton() == MouseEvent.BUTTON1 && evt.isShiftDown()) {
+                    specialDrag = false;
                     mouseRotate.setTransformGroup(objRotate);
                 }
             }
@@ -474,7 +479,8 @@ public final class Display3DPanel
             @Override
             public void mouseDragged(MouseEvent e)
             {
-                if (e.isShiftDown())
+                if (specialDrag)
+//                if (e.isShiftDown())
                     fireMouseDragged(e);
             }
 
@@ -2969,7 +2975,8 @@ public final class Display3DPanel
     @Override
     public synchronized void removeMouseListener(MouseListener listener)
     {
-        if (listener != null) {
+        if (listener != null) { 
+            specialDrag = false;
             mouseListenerList.remove(listener);
         }
     }
@@ -2992,8 +2999,13 @@ public final class Display3DPanel
      */
     private synchronized void fireMousePressed(MouseEvent evt)
     {
-        for (MouseListener listener : mouseListenerList) 
+        for (MouseListener listener : mouseListenerList) {
             listener.mousePressed(evt);
+            if (listener instanceof ReplyingMouseListener)
+                specialDrag = ((ReplyingMouseListener)listener).reply();
+            if (specialDrag)
+                mouseRotate.setTransformGroup(dummy);
+        }
     }
 
     /**
@@ -3033,8 +3045,9 @@ public final class Display3DPanel
      */
     private synchronized void fireMouseDragged(MouseEvent evt)
     {
-        for (MouseMotionListener listener : mouseMotionListenerList) 
+        for (MouseMotionListener listener : mouseMotionListenerList) {
             listener.mouseDragged(evt);
+        }
     }
 
     /**

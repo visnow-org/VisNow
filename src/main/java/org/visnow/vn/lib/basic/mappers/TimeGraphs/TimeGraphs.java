@@ -1,8 +1,9 @@
+// <editor-fold defaultstate="collapsed" desc="License"> 
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,6 +39,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
+ // </editor-fold> 
 
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
@@ -55,7 +57,6 @@ import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.parameters.FontParams;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayParams;
@@ -66,6 +67,8 @@ import org.visnow.vn.lib.utils.TimeGraphs.TimeGraphWorld;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.ResizeListener;
+import org.visnow.vn.gui.events.ReplyingMouseListener;
+import org.visnow.vn.gui.events.ReplyingMouseMotionListener;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule.ModuleIdData;
@@ -174,7 +177,7 @@ public class TimeGraphs extends OutFieldVisualizationModule
     
     protected int lastXDrag = -1, lastYDrag = -1;
     
-    protected MouseMotionListener dragListener = new MouseMotionListener()
+    protected MouseMotionListener dragListener = new ReplyingMouseMotionListener()
     {
         @Override
         public void mouseDragged(MouseEvent e)
@@ -190,12 +193,19 @@ public class TimeGraphs extends OutFieldVisualizationModule
         public void mouseMoved(MouseEvent e)
         {
         }
+        @Override
+        public boolean reply()
+        {
+            return currentGraph != null;
+        }
     };
     
     protected int lastXClick = -1, lastYClick = -1;
 
-    protected MouseListener mouseClickListener = new MouseListener()
+    protected MouseListener mouseClickListener = new ReplyingMouseListener()
     {
+        private boolean selectedAreaPressed = false;
+        
         @Override
         public void mouseClicked(MouseEvent e)
         {
@@ -222,23 +232,35 @@ public class TimeGraphs extends OutFieldVisualizationModule
 
         @Override
         public void mousePressed(MouseEvent e) {
+            selectedAreaPressed = false;
             if (!isSelected() || multiGraphObj.getNGraphs() < 1)
                 return;
             int iX = e.getX();
             int iY = e.getY();
-            currentGraph = multiGraphObj.selectPressed(iX, iY);
+            currentGraph = multiGraphObj.selectPressed(e);
+            selectedAreaPressed = currentGraph != null;
             lastXDrag = iX;
             lastYDrag = iY;
         }
+        
         @Override
         public void mouseReleased(MouseEvent e) 
         {
             currentGraph = null;
+            selectedAreaPressed = false;
         }
+        
         @Override
         public void mouseEntered(MouseEvent e) {}
+        
         @Override
         public void mouseExited(MouseEvent e) {}
+
+        @Override
+        public boolean reply()
+        {
+            return selectedAreaPressed;
+        }
     };
 
     @Override

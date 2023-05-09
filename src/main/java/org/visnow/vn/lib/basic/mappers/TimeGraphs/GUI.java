@@ -1,8 +1,9 @@
+// <editor-fold defaultstate="collapsed" desc="License"> 
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
  *    Copyright (C) 2020 onward visnow.org
- *    All rights reserved.
+ *    All rights reserved. 
  *
  *  This file is part of GNU Classpath.
  *
@@ -38,6 +39,7 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
+ // </editor-fold> 
 
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
@@ -170,7 +172,7 @@ public class GUI extends javax.swing.JPanel
         autoBgrBox.addActionListener(evt -> 
             {
                 graphParams.setAutoBgrColor(autoBgrBox.isSelected());
-                bgrColorEditor.setVisible(!autoBgrBox.isSelected());
+                bgrColorEditor.setVisible(autoBgrBox.isSelected());
             });
         bgrColorEditor.addChangeListener(evt -> graphParams.setUserBgr(bgrColorEditor.getColor()));
         bgrTransparencySlider.addChangeListener(evt -> graphParams.setBgrTrans(bgrTransparencySlider.getValue() / 100f));

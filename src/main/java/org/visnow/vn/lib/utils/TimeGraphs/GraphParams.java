@@ -1,3 +1,4 @@
+// <editor-fold defaultstate="collapsed" desc="License"> 
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
@@ -38,7 +39,8 @@
  *  obligated to do so.  If you do not wish to do so, delete this
  *  exception statement from your version.
  */
- 
+ // </editor-fold> 
+
 package org.visnow.vn.lib.utils.TimeGraphs;
 
 import java.awt.Color;
@@ -176,6 +178,7 @@ public class GraphParams
     public void setLineWidth(float lineWidth)
     {
         this.lineWidth = lineWidth;
+        fireStateChanged();
     }
 
     public void setNormalization(NormalizationRange normalization)

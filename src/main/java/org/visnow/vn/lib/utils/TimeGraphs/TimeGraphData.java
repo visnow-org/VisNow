@@ -75,14 +75,23 @@ public class TimeGraphData
             title = String.format(" at (%7.3f %7.3f)", coords[0], coords[1]);
         else
             title = String.format(" at (%7.3f %7.3f %7.3f)", coords[0], coords[1], coords[2]);
+        
         dynamicData =  new float[fieldDisplayParams.dynamicParams.length][nSteps];
         staticData = new String[fieldDisplayParams.staticParams.length];
+        DataArray effCmp, cmp;
         for (int iDyn = 0; iDyn < dynamicData.length; iDyn++) {
-            DataArray cmp = in.getComponent(fieldDisplayParams.dynamicParams[iDyn].name);
+            effCmp = cmp = in.getComponent(fieldDisplayParams.dynamicParams[iDyn].cmpName);
+            if (cmp.isCumulatedCategoryArray()) {
+                for (int i = 0; i < cmp.getNCategories(); i++)
+                    if ((cmp.getName() + ":" + cmp.getItems()[i].name).equals(fieldDisplayParams.dynamicParams[iDyn].name)) {
+                        effCmp = cmp.getSubcomponent(i);
+                        break;
+                    }
+            }
             float[] coeffs = fieldDisplayParams.dynamicParams[iDyn].coeffs;
-            int vLen = cmp.getVectorLength();
+            int vLen = effCmp.getVectorLength();
             for (int i = 0; i < timeSteps.length; i++) {
-                float[] vals = Arrays.copyOfRange(cmp.getRawArray(timeSteps[i]).getFloatData(), vLen * node, vLen * (node + 1));
+                float[] vals = Arrays.copyOfRange(effCmp.getRawArray(timeSteps[i]).getFloatData(), vLen * node, vLen * (node + 1));
                 if (vLen == 1) 
                     dynamicData[iDyn][i] = vals[0];
                 else {
@@ -96,14 +105,21 @@ public class TimeGraphData
         }
          
         for (int iStat = 0; iStat < staticData.length; iStat++) {
-            DataArray cmp = in.getComponent(fieldDisplayParams.staticParams[iStat].name);
-            int l = cmp.getVectorLength();
-            switch (cmp.getType()) {
+            effCmp = cmp = in.getComponent(fieldDisplayParams.staticParams[iStat].cmpName);
+            if (cmp.isCumulatedCategoryArray()) {
+                for (int i = 0; i < cmp.getNCategories(); i++)
+                    if ((cmp.getName() + ":" + cmp.getItems()[i].name).equals(fieldDisplayParams.staticParams[iStat].name)) {
+                        effCmp = cmp.getSubcomponent(i);
+                        break;
+                    }
+            }
+            int l = effCmp.getVectorLength();
+            switch (effCmp.getType()) {
             case FIELD_DATA_BYTE:
             case FIELD_DATA_SHORT:
             case FIELD_DATA_INT:
             case FIELD_DATA_LONG:
-                long[] val = cmp.getLongElement(node);
+                long[] val = effCmp.getLongElement(node);
                 if (l == 1)
                     staticData[iStat] = String.format("%6d ", val[0]);
                 else {
@@ -115,7 +131,7 @@ public class TimeGraphData
                 break;
             case FIELD_DATA_FLOAT:
             case FIELD_DATA_DOUBLE:
-                double[] dval = cmp.getDoubleElement(node);
+                double[] dval = effCmp.getDoubleElement(node);
                 if (l == 1)
                     staticData[iStat] = String.format("%9.4f ", dval[0]);
                 else {
@@ -126,7 +142,7 @@ public class TimeGraphData
                 }
                 break;
             case FIELD_DATA_COMPLEX:
-                double[][] cVal = ((ComplexDataArray)cmp).getComplexDoubleElement(node);
+                double[][] cVal = ((ComplexDataArray)effCmp).getComplexDoubleElement(node);
                 if (l == 1)
                     staticData[iStat] = String.format("%6.2f + %6.2fi ", cVal[0][0], cVal[0][1]);
                 else {
@@ -137,7 +153,7 @@ public class TimeGraphData
                 }
                 break;
             default:
-                staticData[iStat] = cmp.getRawArray().get(node).toString();
+                staticData[iStat] = effCmp.getRawArray().get(node).toString();
             }
         }   
     }

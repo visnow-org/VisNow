@@ -1339,10 +1339,252 @@ public class VNDataSchema implements VNDataSchemaInterface
 
     public String toHtmlString()
     {
-        return getDescription("<br>", "");
+        return getDescription("<br >", "");
+    }
+    
+    private String getDescription(String newline, String tab)
+    {
+        StringBuilder str = new StringBuilder();
+
+        if (isFieldSet && !isRegularSet && !isIrregularSet && !isPointSet) {
+            if (isLargeSet && isLarge) {
+                str.append("Large ");
+            str.append("field");
+
+            if (isTimeSet && isTime) 
+                str.append(" with time frames ");
+
+            return str.toString();
+        }
+
+        if (isRegularSet) {
+            if(!isRegular)
+                str.append("Not ");
+            if (isLargeSet && isLarge)
+                str.append("Large ");
+            str.append("Regular Field ");
+
+            if (nDimsSet) 
+                str.append("").append(nDims).append("D ");
+
+            if (dimsSet && dims != null) {
+                str.append("dimensions = {");
+                for (int i = 0; i < dims.length; i++) {
+                    str.append("").append(dims[i]);
+                    if (i < dims.length - 1) 
+                        str.append(",");
+                }
+                str.append("} ");
+            }
+
+            if (isAffineSet && isAffine) 
+                str.append("with affine geometry ");
+
+            if (isCoordsSet && isCoords) {
+                str.append("with explicit coordinates ");
+            }
+
+        }
+
+        if (isIrregularSet && isIrregular)
+            str.append("Irregular Field ");
+
+        }
+        
+        if (isPointSet&& isPoint) {
+            if (isLargeSet && isLarge) 
+                str.append("Large ");
+            str.append("Point Field ");
+        }
+
+        if (isTimeSet && isTime) 
+            str.append("time dependent");
+
+        str.append(newline);
+
+
+        if (isFieldSet && isField) {
+            if (nDataSet)
+                str.append(tab).append(nData).append(" components").append(newline);
+
+            if (dataVeclenSet && dataVeclens != null) {
+                for (int i = 0; i < dataVeclens.length; i++) 
+                    str.append(tab + (dataVeclens[i] == 1 ? "scalar" : ("veclen=" + dataVeclens[i])) + " component" + newline);
+            } else if (dataVeclensSet && dataVeclens != null) {
+                str.append(tab + "with veclen=");
+                for (int i = 0; i < dataVeclens.length; i++) {
+                    str.append("" + dataVeclens[i]);
+                    if (i < dataVeclens.length - 1) {
+                        str.append(",");
+                    }
+                }
+                str.append(newline);
+            }
+
+            if (dataTypeSet && dataTypes != null) {
+                for (int i = 0; i < dataTypes.length; i++) {
+                    //str.append("at least one component of type " + DataArray.getTypeName(dataTypes[i]) + newline);
+                    str.append(tab + "component of type " + DataArrayType.getType(dataTypes[i]).toString() + newline);
+                }
+            } else if (dataTypesSet && dataTypes != null) {
+                str.append(tab + "with types=");
+                for (int i = 0; i < dataTypes.length; i++) {
+                    str.append("" + DataArrayType.getType(dataTypes[i]).toString());
+                    if (i < dataTypes.length - 1) {
+                        str.append(",");
+                    }
+                }
+                str.append(newline);
+            }
+
+            if (dataNameSet && dataNames != null) {
+                for (int i = 0; i < dataNames.length; i++) {
+                    //str.append("at least one component named '" + dataNames[i] + "'" + newline);
+                    str.append(tab + "component named '" + dataNames[i] + "'" + newline);
+                }
+            } else if (dataNamesSet && dataNames != null) {
+                str.append(tab + "with names=");
+                for (int i = 0; i < dataNames.length; i++) {
+                    str.append("" + dataNames[i]);
+                    if (i < dataNames.length - 1) {
+                        str.append(",");
+                    }
+                }
+                str.append(newline);
+            }
+        }
+
+        if (isIrregularSet && isIrregular && isCellSetsSet && isCellSets) {
+            str.append(tab + nCellSets + " cell sets" + newline);
+
+            if (cellSetNameSet && cellSetNames != null) {
+                for (int i = 0; i < cellSetNames.length; i++) {
+                    //str.append("at least one cell set named '" + cellSetNames[i] + "'" + newline);
+                    str.append(tab + "cell set named '" + cellSetNames[i] + "'" + newline);
+                }
+            }
+
+            if (cellSetNamesSet && cellSetNames != null) {
+                str.append(tab + "with names=");
+                for (int i = 0; i < cellSetNames.length; i++) {
+                    str.append("" + cellSetNames[i]);
+                    if (i < cellSetNames.length - 1) {
+                        str.append(",");
+                    }
+                }
+                str.append(newline);
+            }
+
+            if (nCellDataSet && nCellData != 0) {
+                str.append(tab + nCellData + " cell components in cellsets" + newline);
+            }
+
+            if (cellDataVeclenSet && cellDataVeclens != null) {
+                for (int i = 0; i < cellDataVeclens.length; i++) {
+                    //str.append("at least one " + (cellDataVeclens[i] == 1 ? "scalar" : ("veclen=" + cellDataVeclens[i])) + " cell component" + newline);
+                    str.append(tab + (cellDataVeclens[i] == 1 ? "scalar" : ("veclen=" + cellDataVeclens[i])) + " cell component" + newline);
+                }
+            }
+
+            if (cellDataVeclensSet && cellDataVeclens != null) {
+                str.append(tab + "with cellset veclen=");
+                for (int j = 0; j < cellDataVeclens.length; j++) {
+                    str.append("" + cellDataVeclens[j]);
+                    if (j < cellDataVeclens.length - 1) {
+                        str.append(",");
+                    }
+                }
+                str.append(newline);
+
+            }
+
+            if (cellDataTypeSet && cellDataTypes != null) {
+                for (int i = 0; i < cellDataTypes.length; i++) {
+                    //str.append("at least one cell component of type " + DataArray.getTypeName(cellDataTypes[i]) + newline);
+                    str.append(tab + "cell component of type " + DataArrayType.getType(cellDataTypes[i]).toString() + newline);
+                }
+            }
+
+            if (cellDataTypesSet && cellDataTypes != null) {
+                str.append(tab + "with types=");
+                for (int j = 0; j < cellDataTypes.length; j++) {
+                    str.append("" + DataArrayType.getType(cellDataTypes[j]).toString());
+                    if (j < cellDataTypes.length - 1) {
+                        str.append(",");
+                    }
+                }
+                str.append(newline);
+            }
+
+            if (cellDataNameSet && cellDataNames != null) {
+                for (int i = 0; i < cellDataNames.length; i++) {
+                    //str.append("at least one cell component named '" + cellDataNames[i] + "'" + newline);
+                    str.append(tab + "cell component named '" + cellDataNames[i] + "'" + newline);
+                }
+            }
+
+            if (cellDataNamesSet && cellDataNames != null) {
+                str.append(tab + "with names=");
+                for (int j = 0; j < cellDataNames.length; j++) {
+                    str.append("" + cellDataNames[j]);
+                    if (j < cellDataNames.length - 1) {
+                        str.append(",");
+                    }
+                }
+                str.append(newline);
+            }
+
+            //str.append(newline);
+            if (isCellsPointSet) {
+                str.append("" + (isCellsPoint? "with" : "without") + " POINT cells" + newline);
+            }
+
+            if (isCellsSegmentSet) {
+                str.append("" + (isCellsSegment? "with" : "without") + " SEGMENT cells" + newline);
+            }
+
+            if (isCells2DSet) {
+                str.append("" + (isCells2D? "with" : "without") + " 2D cells" + newline);
+            }
+
+            if (isCells3DSet) {
+                str.append("" + (isCells3D? "with" : "without") + " 3D cells" + newline);
+            }
+
+            if (isCellsTriangleSet) {
+                str.append("" + (isCellsTriangle? "with" : "without") + " TRIANGLE cells" + newline);
+            }
+
+            if (isCellsQuadSet) {
+                str.append("" + (isCellsQuad? "with" : "without") + " QUAD cells" + newline);
+            }
+
+            if (isCellsTetraSet) {
+                str.append("" + (isCellsTetra? "with" : "without") + " TETRA cells" + newline);
+            }
+
+            if (isCellsPyramidSet) {
+                str.append("" + (isCellsPyramid? "with" : "without") + " PYRAMID cells" + newline);
+            }
+
+            if (isCellsPrismSet) {
+                str.append("" + (isCellsPrism? "with" : "without") + " PRISM cells" + newline);
+            }
+
+            if (isCellsHexaSet) {
+                str.append("" + (isCellsHexa? "with" : "without") + " HEXAHEDRON cells" + newline);
+            }
+        }
+
+        String s = str.toString();
+        if (s.endsWith(newline)) {
+            s = s.substring(0, s.lastIndexOf(newline));
+        }
+
+        return s;
     }
 
-    private String getDescription(String newline, String tab)
+    private String getOldDescription(String newline, String tab)
     {
         String str = "";
 
@@ -1396,12 +1638,6 @@ public class VNDataSchema implements VNDataSchemaInterface
                 str += "" + (isCoords? "with" : "without") + " explicit coordinates ";
             }
 
-            if (isTimeSet) {
-                str += "" + (isTime? "with" : "without") + " time frames ";
-            }
-
-            str += newline;
-
         }
 
         if (isIrregularSet) {
@@ -1413,11 +1649,6 @@ public class VNDataSchema implements VNDataSchemaInterface
                 str += "Irregular Field ";
             }
 
-            if (isTimeSet) {
-                str += "" + (isTime? "with" : "without") + " time frames ";
-            }
-             
-            str += newline;
         }
         
         if (isPointSet) {
@@ -1428,14 +1659,14 @@ public class VNDataSchema implements VNDataSchemaInterface
             } else {
                 str += "Point Field ";
             }
-
-            if (isTimeSet) {
-                str += "" + (isTime? "with" : "without") + " time frames ";
-            }
-
-            str += newline;
-
         }
+
+        if (isTimeSet && isTime) {
+            str += "time dependent";
+        }
+
+        str += newline;
+
 
         if (isFieldSet && isField) {
             if (nDataSet) {
