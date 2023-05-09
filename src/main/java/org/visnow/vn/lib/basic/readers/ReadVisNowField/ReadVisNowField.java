@@ -236,12 +236,12 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 if (outField.hasCoords())
                     outField.updatePreferredExtents();
                 if (headerParser.isUpdatePhysicalExtents())
-                if (outField.hasMask())
-                    for (DataArray da : outField.getComponents())
-                        da.recomputeStatistics(outField.getMask(), false);
-                else
-                    for (DataArray da : outField.getComponents())
-                        da.recomputeStatistics(false);
+                    if (outField.hasMask())
+                        for (DataArray da : outField.getComponents())
+                            da.recomputeStatistics(outField.getMask(), false);
+                    else
+                        for (DataArray da : outField.getComponents())
+                            da.recomputeStatistics(false);
                 if (outField instanceof IrregularField) {
                     outIrregularField = (IrregularField) outField;
                     for (CellSet cs : outIrregularField.getCellSets())
