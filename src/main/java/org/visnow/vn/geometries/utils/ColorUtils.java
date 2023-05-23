@@ -49,4 +49,18 @@ public class ColorUtils
         c.getComponents(fc);
         return new Color3f(fc);
     }
+
+    /**
+     * used to check if background is dark and white/light gray should be used
+     * @param c a color (usually background color of a canvas3D
+     * @return true if the color c is visually dark and light palette should be 
+     * used for better visibility e.g. of texts and graphs; return value false suggests
+     * that the dark palette should be used
+     */
+    public static boolean isDark(Color c)
+    {
+        float[] v = new float[3];
+        c.getRGBColorComponents(v);
+        return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] < .5;
+    }
 }

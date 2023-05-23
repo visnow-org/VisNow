@@ -86,14 +86,21 @@ public class MultigraphObject extends DataMappedGeometryObject
     private JTable graphComponentTable;
     private JTable valueComponentTable;
     
-    
     public MultigraphObject(Parameters params)
     {
-        name = "text glyphs";
+        name = "multigraphs";
         this.params = params;
+        
         this.graphParams =  params.get(GRAPH_PARAMS);
+        graphParams.addChangeListener(evt -> {
+            if (!graphWorlds.isEmpty()){
+                setValRanges();
+                if (getCurrentViewer() != null)
+                    getCurrentViewer().refresh();
+            }});
         this.dynamicModes = params.get(DYNAMIC_DATA);
         this.staticModes =  params.get(STATIC_DATA);
+        
         this.params.addParameterChangelistener((String parName) -> {
             switch (parName) {
             case DYNAMIC_DATA_STRING:
@@ -130,7 +137,6 @@ public class MultigraphObject extends DataMappedGeometryObject
         this.valueComponentTable = valueComponentTable;
     }
     
-    
     public boolean processClick(MouseEvent e)
     {
         if (legendDisplayed && e.getX() > legendX && e.getY() > legendY) {
@@ -155,7 +161,6 @@ public class MultigraphObject extends DataMappedGeometryObject
                     }
                     clickedRow -= 1;
                 }
-        
         }
         for (int i = 0; i < graphWorlds.size(); i++)
             if (graphWorlds.get(i).topBarClicked(e)) {
@@ -252,7 +257,8 @@ public class MultigraphObject extends DataMappedGeometryObject
             if (mode.isDisplayed()) {
                 gr.setColor(mode.getColor());
                 gr.setStroke(mode.getStroke());
-                gr.drawLine(legendX+5, currentY, legendX + 45, currentY);
+                gr.drawLine(legendX+5,    currentY + currentGraphParams.fontHeight / 2, 
+                            legendX + 45, currentY + currentGraphParams.fontHeight / 2);
                 if (mode.unit.isEmpty() || mode.unit.equals("1"))
                     gr.drawString("     " + mode.name, legendX + 50 - of, currentY + currentGraphParams.fontHeight);
                 else
@@ -273,7 +279,6 @@ public class MultigraphObject extends DataMappedGeometryObject
             }
     }
     
-
     void prepareValRanges()
     {
         int nGraphs = graphWorlds.size();
@@ -317,7 +322,6 @@ public class MultigraphObject extends DataMappedGeometryObject
         }
         setValRanges();
     }
-    
      
     private float graphVMin;
     private float graphVMax;
@@ -327,10 +331,10 @@ public class MultigraphObject extends DataMappedGeometryObject
      */
     public void setValRanges()
     {
+        graphVMin =  Float.MAX_VALUE;
+        graphVMax = -Float.MAX_VALUE;
         switch (graphParams.normalizationRange) {
         case PREFERRED:
-            graphVMin =  Float.MAX_VALUE;
-            graphVMax = -Float.MAX_VALUE;
             for (int i = 0; i <  nDyn; i++) {
                 ComponentDisplayParams var = dynamicModes[i];
                 if (var.isDisplayed()) {
@@ -346,8 +350,6 @@ public class MultigraphObject extends DataMappedGeometryObject
             }
             break;
         case CURRENT:
-            graphVMin =  Float.MAX_VALUE;
-            graphVMax = -Float.MAX_VALUE;
             for (int i = 0; i <  nDyn; i++) {
                 ComponentDisplayParams var = dynamicModes[i];
                 if (var.isDisplayed()) {
@@ -386,23 +388,24 @@ public class MultigraphObject extends DataMappedGeometryObject
     
     void prepareGraphs(J3DGraphics2D gr, int width, int height)
     {
-        int nVals = 0;
+        int nDisplayedStaticVars = 0;
         for (ComponentDisplayParams st : staticModes) 
             if (st.isDisplayed())
-                nVals += 1;
-        
-        currentGraphParams.updateParams(gr, new float[]{tMin + graphParams.argRange[0] * (tMax - tMin), 
-                                                        tMin + graphParams.argRange[1] * (tMax - tMin)}, 
+                nDisplayedStaticVars += 1;
+        int nDisplayedDynamicVars = 0;
+        for (ComponentDisplayParams st : dynamicModes) 
+            if (st.isDisplayed())
+                nDisplayedDynamicVars += 1;
+        currentGraphParams.updateParams(gr, graphParams.argRange, 
                                         width, height, graphParams.graphWidth, graphParams.graphHeight, 
-                                        nVals, graphParams.fontSize);
-        
+                                        nDisplayedStaticVars, nDisplayedDynamicVars, graphParams.fontSize);
         gr.setFont(new Font(Font.MONOSPACED, Font.PLAIN, currentGraphParams.fontHeight));
         
         FontMetrics fm = gr.getFontMetrics();
         
         float tWidth = tMax - tMin;
-        currentGraphParams.graphHMin = tMin + graphParams.argRange[0] * tWidth;
-        currentGraphParams.graphHMax = tMin + graphParams.argRange[1] * tWidth;
+        currentGraphParams.graphHMin = graphParams.argRange[0];
+        currentGraphParams.graphHMax = graphParams.argRange[1];
         int xll = fm.stringWidth("##.###    ");
         currentGraphParams.hFormat = Range.formatString(currentGraphParams.graphHMin, currentGraphParams.graphHMax, 
                                                      currentGraphParams.graphWidth / xll, false);

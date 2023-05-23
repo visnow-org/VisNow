@@ -66,6 +66,7 @@ public class CurrentGraphParams
     String hFormat; 
     
     int nStaticVars;
+    int nDynamicVars;
     
     public CurrentGraphParams()
     {
@@ -80,14 +81,17 @@ public class CurrentGraphParams
      * @param rWidth        graph array width relative to window width
      * @param rHeight       graph array  height relative to window height
      * @param nStaticVars   number of displayed time independent variables
+     * @param nDynamicVars  number of displayed time dependent variables
      * @param fontSize      font size relative to window height
      */
     public final void updateParams(J3DGraphics2D gr, float[] hRange, 
                                    int windowWidth, int windowHeight, 
                                    float rWidth, float rHeight,
-                                   int nStaticVars, float fontSize)
+                                   int nStaticVars, int nDynamicVars, float fontSize)
     {
         this.gr = gr;
+        this.nStaticVars =    nStaticVars;
+        this.nDynamicVars =   nDynamicVars;
         this.hRange =         hRange;
         relativeGraphWidth =  rWidth;
         relativeGraphHeight = rHeight;
@@ -95,6 +99,7 @@ public class CurrentGraphParams
         setWindowDimensions(windowWidth, windowHeight);
         topMargin =      fontHeight + 6;
         bottomMargin =   fontHeight + 6;
+        textLineHeight = (int)(1.2 * fontHeight);
         textHeight =     nStaticVars * textLineHeight;
         xOffset =        2 * leftMargin;
         yOffset =        -graphHeight - topMargin;
@@ -103,8 +108,8 @@ public class CurrentGraphParams
         leftBdry =       leftMargin + 5;
         rightBdry =      windowWidth - graphWidth - rightMargin - 5;
         dh =             graphWidth / (graphHMax - graphHMin);
-        
         relativeOffset = xOffset / windowSize;
+        updateDimensions();
     }
 
     /**
@@ -116,28 +121,32 @@ public class CurrentGraphParams
      * @param rWidth        graph array width relative to window width
      * @param rHeight       graph array  height relative to window height
      * @param nStaticVars   number of displayed time independent variables
+     * @param nDynamicVars  number of displayed time dependent variables
      * @param fontSize      font size relative to window height
      */
     public CurrentGraphParams(J3DGraphics2D gr, float[] hRange, 
                               int windowWidth, int windowHeight, 
                               float rWidth, float rHeight,
-                              int nStaticVars, float fontSize)
+                              int nStaticVars, int nDynamicVars, float fontSize)
     {
         this();
         updateParams(gr, hRange, windowWidth, windowHeight, 
-                     rWidth, rHeight, nStaticVars, fontSize);
+                     rWidth, rHeight, nStaticVars, nDynamicVars, fontSize);
     }
     
-    private void updateMargins()
+    private void updateDimensions()
     {
-        textHeight =     nStaticVars * textLineHeight;
         topMargin =      fontHeight + 6;
-        bottomMargin =   fontHeight + 6;
+        bottomMargin =   2 * fontHeight + 6;
+        textHeight =     nStaticVars * textLineHeight;
         String s =       String.format(hFormat, hLegendRange.getUp());
         leftMargin =     gr.getFontMetrics().stringWidth(s) + 4;
         rightMargin =    fontHeight;
         areaWidth =      leftMargin + graphWidth + rightMargin;
-        areaHeight =     topMargin + graphHeight + bottomMargin + textHeight;
+        if (nDynamicVars > 0)
+            areaHeight =     topMargin +  graphHeight + bottomMargin + textHeight;
+        else
+            areaHeight =     topMargin + bottomMargin + textHeight;
         topBdry =        graphHeight + topMargin + 5;
         bottomBdry =     windowHeight - bottomMargin - textHeight - 5;
     }
@@ -151,7 +160,7 @@ public class CurrentGraphParams
                                    hRange[0], hRange[1], false); 
         hFormat =        Range.formatString(hLegendRange.getLow(), hLegendRange.getUp(), 
                                             hLegendRange.getNsteps(), false);
-        updateMargins();
+        updateDimensions();
     }
     
     public final void setWindowDimensions(int w, int h)
@@ -168,22 +177,33 @@ public class CurrentGraphParams
     public final void setRelativeFontHeight(float relativeFontHeight)
     {
         this.relativeFontHeight = relativeFontHeight;
-        updateMargins();  
+        updateDimensions();  
     }
     
     public final void setRelativeGraphWidth(float relativeGraphWidth)
     {
         this.relativeGraphWidth = relativeGraphWidth;
-        areaWidth =      leftMargin + graphWidth + rightMargin;
-        updateMargins();
+        updateDimensions();
     }
     
     public final void setRelativeGraphHeight(float relativeGraphHeight)
     {
         this.relativeGraphHeight = relativeGraphHeight;
-        areaHeight = topMargin + graphHeight + bottomMargin + textHeight;
-        updateMargins();
+        updateDimensions();
     }
+
+    public void setnStaticVars(int nStaticVars)
+    {
+        this.nStaticVars = nStaticVars;
+        updateDimensions();
+    }
+
+    public void setnDynamicVars(int nDynamicVars)
+    {
+        this.nDynamicVars = nDynamicVars;
+        updateDimensions();
+    }
+    
 }
     
     

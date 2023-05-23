@@ -60,32 +60,35 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 public class TimeGraphsShared
 {
     
-    public static final String RESTORE_STRING =       "restore";
-    public static final String PROBE_TYPE_STRING =   "probe type";
-    public static final String FONT_PARAMS_STRING =  "font params";
-    public static final String GRAPH_PARAMS_STRING = "graph params";
-    public static final String DYNAMIC_DATA_STRING = "dynamic data";
-    public static final String STATIC_DATA_STRING =  "static data";
-    public static final String TITLE_DATA_STRING =   "title data";
+    public static final String RESTORE_STRING =         "restore";
+    public static final String PROBE_TYPE_STRING =      "probe type";
+    public static final String FONT_PARAMS_STRING =     "font params";
+    public static final String GRAPH_PARAMS_STRING =    "graph params";
+    public static final String DYNAMIC_DATA_STRING =    "dynamic data";
+    public static final String STATIC_DATA_STRING =     "static data";
+    public static final String TITLE_DATA_STRING =      "title data";
+    public static final String META_TIME_RANGE_STRING = "field time range";
 
     
-    public static final ParameterName<Boolean>                  RESTORE =       new ParameterName<>(RESTORE_STRING);
-    public static final ParameterName<FontParams>               FONT_PARAMS =  new ParameterName<>(FONT_PARAMS_STRING);
-    public static final ParameterName<GraphParams>              GRAPH_PARAMS = new ParameterName<>(GRAPH_PARAMS_STRING);
-    public static final ParameterName<ComponentDisplayParams[]> DYNAMIC_DATA = new ParameterName<>(DYNAMIC_DATA_STRING);
-    public static final ParameterName<ComponentDisplayParams[]> STATIC_DATA =  new ParameterName<>(STATIC_DATA_STRING);
-    public static final ParameterName<ComponentFeature>         TITLE_DATA =  new ParameterName<>(TITLE_DATA_STRING);
+    public static final ParameterName<Boolean>                  RESTORE =         new ParameterName<>(RESTORE_STRING);
+    public static final ParameterName<FontParams>               FONT_PARAMS =     new ParameterName<>(FONT_PARAMS_STRING);
+    public static final ParameterName<GraphParams>              GRAPH_PARAMS =    new ParameterName<>(GRAPH_PARAMS_STRING);
+    public static final ParameterName<ComponentDisplayParams[]> DYNAMIC_DATA =    new ParameterName<>(DYNAMIC_DATA_STRING);
+    public static final ParameterName<ComponentDisplayParams[]> STATIC_DATA =     new ParameterName<>(STATIC_DATA_STRING);
+    public static final ParameterName<ComponentFeature>         TITLE_DATA =      new ParameterName<>(TITLE_DATA_STRING);
+    public static final ParameterName<float[]>                  META_TIME_RANGE = new ParameterName<>(META_TIME_RANGE_STRING);
     
     public static Parameter[] createDefaultParameters()
-        {
+    {
         return  new Parameter[]{
-                new Parameter<>(RESTORE,      false),
-                new Parameter<>(FONT_PARAMS,  new FontParams()),
-                new Parameter<>(GRAPH_PARAMS, new GraphParams()),
-                new Parameter<>(DYNAMIC_DATA, new ComponentDisplayParams[]{}),
-                new Parameter<>(STATIC_DATA,  new ComponentDisplayParams[]{}),
-                new Parameter<>(TITLE_DATA,   new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING,
-                                                                   true, true, false))
+                new Parameter<>(RESTORE,         false),
+                new Parameter<>(FONT_PARAMS,     new FontParams()),
+                new Parameter<>(GRAPH_PARAMS,    new GraphParams()),
+                new Parameter<>(DYNAMIC_DATA,    new ComponentDisplayParams[]{}),
+                new Parameter<>(STATIC_DATA,     new ComponentDisplayParams[]{}),
+                new Parameter<>(TITLE_DATA,      new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING,
+                                                                      true, true, false)),
+                new Parameter<>(META_TIME_RANGE, new float[] {0, 100}),
         };
     }
     

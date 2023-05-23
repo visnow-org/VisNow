@@ -98,35 +98,32 @@ public class TimeGraphs extends OutFieldVisualizationModule
     
     public TimeGraphs()
     {
-        parameters.addParameterChangelistener((String name) -> {
-            if (name.equals(RESTORE_STRING))
-                refreshGraphs();
-            refreshView();
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new GUI();
+            ui.setParams(parameters);
+            setPanel(ui);
         });
         fontParams = parameters.get(FONT_PARAMS);
         fontParams.setDecoration(FontParams.Decoration.NONE);
         fontParams.setPosition(FontParams.Position.N);
         multiGraphObj = new MultigraphObject(parameters);
         graphParams = parameters.get(GRAPH_PARAMS);
-        SwingInstancer.swingRunAndWait(() -> {
-            ui = new GUI();
-            setPanel(ui);
-            ui.setParams(parameters);
-        });
         outObj.setName("time graphs");
         outObj.addChild(multiGraphObj);
-        graphParams.addChangeListener(evt -> {
-            if (multiGraphObj.getNGraphs() >= 1){
-                multiGraphObj.setValRanges();
+        parameters.addParameterChangelistener((String name) -> {
+            switch (name) {
+            case RESTORE_STRING:
+                refreshGraphs();
+                break;
+            }
+            refreshView();
+        });
+        parameters.get(TITLE_DATA).addChangeListener(evt -> {
+            if (inField != null) {
+                titleData = (StringDataArray)inField.getComponent(parameters.get(TITLE_DATA).getComponentName());
+                multiGraphObj.setTitles(titleData.getRawArray().getData());
                 refreshView();
             }});
-        parameters.get(TITLE_DATA).addChangeListener(evt -> {
-                if (inField != null) {
-                    titleData = (StringDataArray)inField.getComponent(parameters.get(TITLE_DATA).getComponentName());
-                    multiGraphObj.setTitles(titleData.getRawArray().getData());
-                    refreshView();
-                }
-            });
         multiGraphObj.setComponentTables(ui.getGraphComponentTable(), ui.getValuesDisplayTable());
     }
     
@@ -321,6 +318,7 @@ public class TimeGraphs extends OutFieldVisualizationModule
             fieldDisplayParams = new FieldDisplayParams(inField);
             parameters.set(DYNAMIC_DATA, fieldDisplayParams.dynamicParams);
             parameters.set(STATIC_DATA,  fieldDisplayParams.staticParams);
+            parameters.set(META_TIME_RANGE, new float[] {inField.getStartTime(), inField.getEndTime()});
             usedAliases.clear();
             for (ComponentDisplayParams mode : fieldDisplayParams.dynamicParams) 
                 mode.setAlias(findSmartAlias(mode.name, usedAliases));
@@ -341,6 +339,4 @@ public class TimeGraphs extends OutFieldVisualizationModule
             show();
         }
     }
-
-
 }

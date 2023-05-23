@@ -355,6 +355,7 @@ public class PointProbe extends OutFieldVisualizationModule
                     mode.setAlias(findSmartAlias(mode.name, usedAliases));
                 for (ComponentDisplayParams mode : fieldDisplayParams.staticParams) 
                     mode.setAlias(findSmartAlias(mode.name, usedAliases));
+                parameters.set(META_TIME_RANGE, new float[] {inField.getStartTime(), inField.getEndTime()});
                 ui.updateField();
             }
             

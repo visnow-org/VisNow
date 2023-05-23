@@ -128,20 +128,14 @@ public class GUI extends javax.swing.JPanel
                     graphParams.setNormalization(GraphParams.NormalizationRange.POINT);
                     break;
                 }
-                valueRangeSlider.setVisible(normModeCombo.getSelectedIndex() == 0);
             });
         commonRangeBox.addActionListener(evt -> graphParams.setCommonRange(commonRangeBox.isSelected()));
         
-        valueRangeSlider.addChangeListener(evt -> {
-                if (!valueRangeSlider.isAdjusting())
-                    graphParams.setValRange(new float[] {valueRangeSlider.getBottomValue() / 100,
-                                                         valueRangeSlider.getTopValue() / 100});
-            });
         graphComponentController.addChangeListener(evt -> graphParams.fireStateChanged());
         timeRangeSlider.addChangeListener(evt -> {
                 if (!timeRangeSlider.isAdjusting())
-                    graphParams.setValRange(new float[] {timeRangeSlider.getBottomValue() / 100,
-                                                         timeRangeSlider.getTopValue() / 100});
+                    graphParams.setArgRange(new float[] {timeRangeSlider.getLow(),
+                                                         timeRangeSlider.getUp()});
             });
         
         graphWidthSlider.addChangeListener(evt -> {
@@ -199,12 +193,11 @@ public class GUI extends javax.swing.JPanel
         jTabbedPane1 = new javax.swing.JTabbedPane();
         dynamicDataPanel = new javax.swing.JPanel();
         valuesPanel = new javax.swing.JPanel();
-        valueRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         commonRangeBox = new javax.swing.JCheckBox();
-        timeRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider();
         graphComponentController = new org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayController();
         normModeCombo = new javax.swing.JComboBox<>();
         jLabel1 = new javax.swing.JLabel();
+        timeRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         staticDataPanel = new javax.swing.JPanel();
         valuesDisplayController = new org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayController();
         propertiesPanel = new javax.swing.JPanel();
@@ -251,17 +244,6 @@ public class GUI extends javax.swing.JPanel
         valuesPanel.setPreferredSize(new java.awt.Dimension(250, 330));
         valuesPanel.setLayout(new java.awt.GridBagLayout());
 
-        valueRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "value range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
-        valueRangeSlider.setPaintLabels(true);
-        valueRangeSlider.setPaintTicks(true);
-        valueRangeSlider.setPreferredSize(new java.awt.Dimension(200, 60));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        valuesPanel.add(valueRangeSlider, gridBagConstraints);
-
         commonRangeBox.setText("common range for all values");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -269,21 +251,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(commonRangeBox, gridBagConstraints);
-
-        timeRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "time range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
-        timeRangeSlider.setMinimumSize(new java.awt.Dimension(300, 55));
-        timeRangeSlider.setPaintLabels(true);
-        timeRangeSlider.setPaintTicks(true);
-        timeRangeSlider.setPreferredSize(new java.awt.Dimension(300, 55));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.ipadx = 287;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.BASELINE_LEADING;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 2, 0, 0);
-        valuesPanel.add(timeRangeSlider, gridBagConstraints);
 
         graphComponentController.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
         graphComponentController.setMinimumSize(new java.awt.Dimension(180, 408));
@@ -309,6 +276,14 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         valuesPanel.add(jLabel1, gridBagConstraints);
+
+        timeRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Time range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        valuesPanel.add(timeRangeSlider, gridBagConstraints);
 
         dynamicDataPanel.add(valuesPanel);
 
@@ -531,6 +506,8 @@ public class GUI extends javax.swing.JPanel
         params.setActive(false);
         graphComponentController.setDisplayParams(params.get(DYNAMIC_DATA));
         valuesDisplayController.setDisplayParams(params.get(STATIC_DATA));
+        timeRangeSlider.setMinMax(params.get(META_TIME_RANGE)[0], params.get(META_TIME_RANGE)[1]);
+        timeRangeSlider.setLowUp(params.get(META_TIME_RANGE)[0], params.get(META_TIME_RANGE)[1]);
         params.setActive(true);
     }
 
@@ -572,8 +549,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel presentationPanel;
     private javax.swing.JPanel propertiesPanel;
     private javax.swing.JPanel staticDataPanel;
-    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider timeRangeSlider;
-    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.FloatSubRangeSlider valueRangeSlider;
+    private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
     private org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayController valuesDisplayController;
     private javax.swing.JPanel valuesPanel;
     // End of variables declaration//GEN-END:variables

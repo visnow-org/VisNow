@@ -88,11 +88,6 @@ public class IconsContainer
             dashdotted = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashdotted.png"));
             dotdashdot = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dotdashdot.png"));
             dashdashdot = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashdashdot.png"));
-            del = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/delete.png"));
-            window = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/anchorToWindow.png"));
-            point = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/anchorToPoint.png"));
-            reset = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/reset.png"));
-            top = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/graphTools/top.png"));
         } catch (IOException e) {
         }
     }

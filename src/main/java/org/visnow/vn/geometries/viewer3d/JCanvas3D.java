@@ -563,6 +563,8 @@ public class JCanvas3D extends JPanel implements AncestorListener {
      */
     @Override
     public void setBounds(int x, int y, int width, int height) {
+        if (width <= 0 || height <= 0)
+            return;
         super.setBounds(x, y, width, height);
 
         if ((null == canvas) || (null == canvas.getOffScreenBuffer()) ||
