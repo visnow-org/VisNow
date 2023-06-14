@@ -136,8 +136,8 @@ public class DicomSegmentation
                                 volRender.setInField(distField);
                             break;
                         case 2:
-                            if (outField != null)
-                                volRender.setInField(outField);
+                            if (segField != null)
+                                volRender.setInField(segField);
                             volRender.getDataMappingParams().getTransparencyParams().setPrototypeMap(segTransparencyMap);
                             break;
                         default:

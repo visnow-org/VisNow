@@ -29,6 +29,7 @@
 package org.visnow.vn.lib.basic.filters.VolumeSegmentation;
 
 import java.util.ArrayList;
+import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jscic.RegularField;
@@ -50,6 +51,8 @@ import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.Glypher;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceNumberChangedEvent;
 import org.visnow.vn.lib.types.VNRegularField;
 import static org.visnow.jscic.utils.CropDownUtils.*;
+import org.visnow.vn.gui.widgets.VisNowFrame;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.TabbedUI.TabbedUI;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static org.visnow.vn.lib.utils.denoising.AnisotropicDenoisingParams.*;
 import org.visnow.vn.lib.utils.denoising.AbstractAnisotropicWeightedAverageCompute;
@@ -67,6 +70,7 @@ public class VolumeSegmentation extends ModuleCore
 
     public static final int FREE = 0;
     public static final int BACKGROUND = 1;
+    protected VisNowFrame frame;
     protected FieldDisplay3DInternalFrame display3DFrame = null;
     protected VolumeRenderer volRender = new VolumeRenderer(false);
     protected GUI ui = null;
@@ -79,6 +83,7 @@ public class VolumeSegmentation extends ModuleCore
     protected SegmentVolume segmentVolume;
     protected RegularField inField = null;
     protected RegularField distField = null;
+    protected RegularField segField = null;
     protected RegularField outField = null;
     protected int[] dims = null;
     protected byte[] outData = null;
@@ -102,15 +107,24 @@ public class VolumeSegmentation extends ModuleCore
     }
 
     public VolumeSegmentation(boolean expert)
+    {      
+        this(expert, false);
+    }  
+
+    public VolumeSegmentation(boolean expert, boolean exportWindows)
     {        
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new GUI();
-                display3DFrame = new FieldDisplay3DInternalFrame();
-                geomUI = new GeometryUI(display3DFrame);
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new GUI();
+            display3DFrame = new FieldDisplay3DInternalFrame();
+            display3DFrame.setBounds(100, 100, 1200, 800);
+            geomUI = new GeometryUI(display3DFrame);
+            frame = new VisNowFrame();
+            frame.setTitle("VisNow - field viewer 3D");
+            frame.setBounds(100, 100, 1200, 800);
+            if (!exportWindows) {
+                frame.add(display3DFrame);
+                frame.setMinimumSize(display3DFrame.getMinimumSize());
+                frame.setVisible(true);
             }
         });
         display3DFrame.setLocation(100, 100);
@@ -125,14 +139,8 @@ public class VolumeSegmentation extends ModuleCore
         geomUI.setParams(gparams, cparams);
         display3DFrame.setGeometryParams(gparams);
         display3DFrame.getDisplay3DPanel().addChild(glypher.getGlyphsObject());
-        glypher.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent e)
-            {
-                display3DFrame.getDisplay3DPanel().repaint();
-            }
-        });
+        glypher.addChangeListener((ChangeEvent e) -> 
+            display3DFrame.getDisplay3DPanel().repaint());
 
         volRender.addPick3DListener(new FieldPickListener()
         {
@@ -143,14 +151,9 @@ public class VolumeSegmentation extends ModuleCore
             }
         });
 
-        ui.addChangeListener(new ChangeListener()
-        {
-            @Override
-            public void stateChanged(ChangeEvent evt)
-            {
-                display3DFrame.setVisible(true);
-            }
-        });
+        ui.addChangeListener((ChangeEvent evt) -> 
+            display3DFrame.setVisible(true));
+        
         setPanel(ui);
 
         display3DFrame.addUIPage(segUI, "Segmentation");
@@ -245,17 +248,17 @@ public class VolumeSegmentation extends ModuleCore
         volRender.setInField(inField);
         gparams.setInField(inField);
 
-        outField = new RegularField(dims);
+        segField = new RegularField(dims);
         if (inField.getCurrentCoords() != null)
-            outField.setCurrentCoords(inField.getCurrentCoords());
+            segField.setCurrentCoords(inField.getCurrentCoords());
         else
-            outField.setAffine(inField.getAffine());
+            segField.setAffine(inField.getAffine());
         outData = new byte[dims[0] * dims[1] * dims[2]];
         DataArray outDa = DataArray.create(outData, 1, "segmented data");
         outDa.setPreferredRanges(0, 255, 0, 10);
-        outField.addComponent(outDa);
+        segField.addComponent(outDa);
 
-        dp.setOverlayField(outField);
+        dp.setOverlayField(segField);
 
         segData = new boolean[dims[0] * dims[1] * dims[2]];
     }
@@ -323,7 +326,7 @@ public class VolumeSegmentation extends ModuleCore
                 volRender.setInField(null);
                 gparams.setInField(null);
                 setInField(null);
-                outField = null;
+                segField = null;
                 return;
             }
             if (inField == ((VNRegularField) getInputFirstValue("inField")).getField()) {
@@ -331,27 +334,18 @@ public class VolumeSegmentation extends ModuleCore
             }
             setInField(((VNRegularField) getInputFirstValue("inField")).getField());
         } else {
-            if (outField != null) {
+            outField = inField.cloneShallow();
+            if (segField != null) {
                 ArrayList<String> names = segUI.getAllowedNames();
                 String[] dataMap = new String[names.size() + 1];
-                dataMap[0] = "MAP";
+                dataMap[0] = "map";
                 for (int i = 0; i < dataMap.length - 1; i++) {
                     dataMap[i + 1] = "" + i + ":" + names.get(i);
                 }
-                outField.getComponent(0).setUserData(dataMap);
-                outField.getComponent(0).setPreferredRanges(0, dataMap.length - 1, 0, dataMap.length - 1);
-                extendMargins((byte[])outField.getComponent(0).getRawArray().getData());
-                outField.setAffine(inField.getAffine());
-                short[] inData = (short[])inField.getComponent(0).getRawShortArray().getData();
-                short[] visData = new short[outData.length];
-                double minVal = inField.getComponent(0).getMinValue();
-                double d = Short.MAX_VALUE / dataMap.length;
-                double s = (Short.MAX_VALUE / dataMap.length) / 
-                        (inField.getComponent(0).getMaxValue() - inField.getComponent(0).getMinValue());
-                for (int i = 0; i < visData.length; i++) {
-                    visData[i] = (short) (d * visData[i] * s * (inData[i] - minVal)) ;
-                }
-                outField.addComponent(DataArray.create(visData, 1, "vis data"));
+                segField.getComponent(0).setUserData(dataMap);
+                segField.getComponent(0).setPreferredRanges(0, dataMap.length - 1, 0, dataMap.length - 1);
+                extendMargins((byte[])segField.getComponent(0).getRawArray().getData());
+                outField.setComponent(segField.getComponent(0).cloneShallow(), 0);
                 setOutputValue("outField", new VNRegularField(outField));
             }
             outputReady = false;
@@ -398,8 +392,8 @@ public class VolumeSegmentation extends ModuleCore
                     volRender.setInField(distField);
                 break;
             case 2:
-                if (outField != null)
-                    volRender.setInField(outField);
+                if (segField != null)
+                    volRender.setInField(segField);
                 break;
             default:
                 if (inField != null)
@@ -439,7 +433,7 @@ public class VolumeSegmentation extends ModuleCore
                 outData[i] = (byte) segIndex;
             }
         }
-        outField.getComponent(0).setPreferredRange(0, maxSegNumber - 1);
+        segField.getComponent(0).setPreferredRange(0, maxSegNumber - 1);
         if (gparams != null) {
             gparams.clearPoints();
         }
@@ -455,7 +449,7 @@ public class VolumeSegmentation extends ModuleCore
                 outData[i] = 0;
             }
         }
-        outField.getComponent(0).setPreferredRange(0, maxSegNumber);
+        segField.getComponent(0).setPreferredRange(0, maxSegNumber);
         if (gparams != null) {
             gparams.clearPoints();
         }
@@ -489,8 +483,8 @@ public class VolumeSegmentation extends ModuleCore
                 outData[i] = 0;
             }
 
-        if (outField != null) {
-            outField.getComponent(0).setPreferredRange(0, maxSegNumber);
+        if (segField != null) {
+            segField.getComponent(0).setPreferredRange(0, maxSegNumber);
         }
 
         if (gparams != null) {
@@ -521,7 +515,7 @@ public class VolumeSegmentation extends ModuleCore
                 else if (outData[i] == BACKGROUND)
                     outData[i] = FREE;
             }
-        outField.getComponent(0).setPreferredRange(0, maxSegNumber);
+        segField.getComponent(0).setPreferredRange(0, maxSegNumber);
 
         if (dp.getParams().isSimpleOverlay())
             dp.getParams().setSimpleOverlay(false);
@@ -634,7 +628,7 @@ public class VolumeSegmentation extends ModuleCore
             segmentVolume.removeChangeListener(segmentVolumeChangeListener);
         }
         this.tollerance = t;
-        segmentVolume = new SimilaritySegmentVolume(inField, distField, outField);
+        segmentVolume = new SimilaritySegmentVolume(inField, distField, segField);
         segmentVolumeChangeListener = new ChangeListener()
         {
             @Override
@@ -664,7 +658,7 @@ public class VolumeSegmentation extends ModuleCore
             segmentVolume.removeChangeListener(segmentVolumeChangeListener);
         }
 
-        segmentVolume = new RangeSegmentVolume(inField, distField, outField);
+        segmentVolume = new RangeSegmentVolume(inField, distField, segField);
         segmentVolumeChangeListener = new ChangeListener()
         {
             @Override
@@ -739,4 +733,14 @@ public class VolumeSegmentation extends ModuleCore
         return segUI;
     }
 
+
+    public JPanel getDisplay3DPanel()
+    {
+        return display3DFrame.getDisplay3DPanel();
+    }
+
+    public TabbedUI getSegmentationUI()
+    {
+        return display3DFrame.getTabbedUI();
+    }
 }

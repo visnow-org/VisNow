@@ -29,7 +29,6 @@
 package org.visnow.vn.lib.basic.mappers.SegmentedSurfaces;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.CellArray;
@@ -42,7 +41,6 @@ import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
-import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
@@ -87,24 +85,14 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
     {
         parameters = params = new Params();
         outObj.setName("segmented surfaces");
-        params.addChangeListener(new ChangeListener()
-        {
-
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (ignoreGUI)
-                    return;
-                fromGUI = true;
-                startAction();
-            }
+        params.addChangeListener((ChangeEvent evt) -> {
+            if (ignoreGUI)
+                return;
+            fromGUI = true;
+            startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-
-            public void run()
-            {
-                computeUI = new GUI();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
         });
         computeUI.setParams(params);
         ui.addComputeGUI(computeUI);
@@ -118,15 +106,9 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
             if (surfaces != null)
                 surfaces.clearFloatValueModificationListener();
             surfaces = new SurfacesCompute(inField, null, params);
-            surfaces.addFloatValueModificationListener(
-                new FloatValueModificationListener()
-                {
-
-                    public void floatValueChanged(FloatValueModificationEvent e)
-                    {
-                        setProgress(e.getVal());
-                    }
-                });
+            surfaces.addFloatValueModificationListener((FloatValueModificationEvent e) -> {
+                setProgress(e.getVal());
+            });
             surfaces.updateSurfaces();
         }
         int[] nSurfNodes = surfaces.getNNodes();
@@ -228,7 +210,7 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         float[][] affine = inField.getAffine();
         float elementaryCellVolume
             = affine[0][0] * affine[1][1] * affine[2][2] + affine[0][1] * affine[1][2] * affine[2][0] + affine[0][2] * affine[1][0] * affine[2][1] -
-            affine[2][0] * affine[1][1] * affine[0][2] - affine[2][1] * affine[1][2] * affine[0][0] - affine[2][2] * affine[1][0] * affine[0][1];
+              affine[2][0] * affine[1][1] * affine[0][2] - affine[2][1] * affine[1][2] * affine[0][0] - affine[2][2] * affine[1][0] * affine[0][1];
         Object[][] volumeData = new Object[this.names.length][2];
         for (int i = 0; i < volumeData.length; i++) {
             volumeData[i][0] = this.names[i];

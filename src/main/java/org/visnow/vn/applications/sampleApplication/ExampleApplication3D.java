@@ -28,13 +28,13 @@
 
 package org.visnow.vn.applications.sampleApplication;
 
-import org.visnow.vn.applications.Application3DTemplate;
+import org.visnow.vn.applications.DefaultApplication3DTemplate;
 import org.visnow.vn.system.main.VisNow;
 
 /**
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class ExampleApplication3D extends Application3DTemplate
+public class ExampleApplication3D extends DefaultApplication3DTemplate
 {
     
     public ExampleApplication3D()
@@ -69,5 +69,6 @@ public class ExampleApplication3D extends Application3DTemplate
     {
         VisNow.mainBlocking(args, false);
         ExampleApplication3D simpleViewer = new ExampleApplication3D();
+        simpleViewer.setVisible(true);
     }
 }

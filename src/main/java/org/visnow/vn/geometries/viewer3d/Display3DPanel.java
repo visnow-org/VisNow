@@ -2566,9 +2566,12 @@ public final class Display3DPanel
     }// </editor-fold>//GEN-END:initComponents
 
     private void formComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_formComponentResized
-        controlsPanel.setWindowDimensions(this.getWidth(), this.getHeight());
-        resizeAxesGlyph();
-        fireResize();
+        try {
+            controlsPanel.setWindowDimensions(this.getWidth(), this.getHeight());
+            resizeAxesGlyph();
+            fireResize();
+        } catch (Exception e) {
+        }
     }//GEN-LAST:event_formComponentResized
 
     public static enum ReperType

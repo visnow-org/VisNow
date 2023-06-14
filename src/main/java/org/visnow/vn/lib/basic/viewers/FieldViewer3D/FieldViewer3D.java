@@ -77,7 +77,6 @@ public class FieldViewer3D extends ModuleCore
     private DataProvider dp = null;
     private GeometryUI geomUI = null;
     private GeometryParams gparams = new GeometryParams();
-    //private CalculableUI calcUI = null;
     private CalculableParams cparams = new CalculableParams();
     private Glypher glypher = new Glypher();
     private boolean fromGeomUI = false;
@@ -202,13 +201,8 @@ public class FieldViewer3D extends ModuleCore
     public void onActive()
     {
         if (!fromGeomUI) {
-            if (getInputFirstValue("inField") == null || ((VNRegularField) getInputFirstValue("inField")).getField() == null) {
-//                dp.setInField(null);
-//                volRender.setInField(null);
-//                gparams.setInField(null);
-//                currentField = null;
+            if (getInputFirstValue("inField") == null || ((VNRegularField) getInputFirstValue("inField")).getField() == null) 
                 return;
-            }
 
             RegularField inField = ((VNRegularField) getInputFirstValue("inField")).getField();
             if (inField != currentField) {
