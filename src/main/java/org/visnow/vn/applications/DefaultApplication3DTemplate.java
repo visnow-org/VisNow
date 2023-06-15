@@ -29,7 +29,6 @@
 package org.visnow.vn.applications;
 
 import java.awt.BorderLayout;
-import org.visnow.vn.engine.main.ModuleBox;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
 import org.visnow.vn.system.main.VisNow;
@@ -46,11 +45,12 @@ public class DefaultApplication3DTemplate extends ApplicationTemplate
     {
         super();
         Viewer3D viewer3D = new Viewer3D(true);
-        viewer3D.setApplication(application);
-        ModuleBox mb = new ModuleBox(engine, "viewer 3D", viewer3D);
-        engine.getModules().put("viewer 3D", mb);
-        mb.run();
-        viewer3D.onInitFinished();
+        initModule("viewer 3D", viewer3D);
+//        viewer3D.setApplication(application);
+//        ModuleBox mb = new ModuleBox(engine, "viewer 3D", viewer3D);
+//        engine.getModules().put("viewer 3D", mb);
+//        mb.run();
+//        viewer3D.onInitFinished();
         Display3DPanel displayPanel = viewer3D.getDisplayPanel();
         displayPanel.setSize(mainPanel.getWidth(), mainPanel.getHeight());
         mainPanel.add(displayPanel, BorderLayout.CENTER);
@@ -64,4 +64,5 @@ public class DefaultApplication3DTemplate extends ApplicationTemplate
         VisNow.mainBlocking(args, false);
         new DefaultApplication3DTemplate().setVisible(true);
     }
+
 }

@@ -5,7 +5,6 @@ import java.awt.BorderLayout;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import org.visnow.vn.applications.ApplicationTemplate;
-import org.visnow.vn.engine.main.ModuleBox;
 import org.visnow.vn.lib.basic.filters.VolumeSegmentation.VolumeSegmentation;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.FieldDisplay3DInternalFrame;
 import org.visnow.vn.system.main.VisNow;
@@ -26,17 +25,15 @@ public class DICOMSegmentation extends ApplicationTemplate implements ComponentL
         super();
         newModule("DICOM reader",         "org.visnow.vn.lib.basic.readers.medreaders.ReadDICOM.ReadDICOM");
         newModule("anisotropic denoiser", "org.visnow.vn.lib.basic.filters.AnisotropicDenoiser.AnisotropicDenoiser");  
-        newModule("writer",               "org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriter");
         
         volumeSegmentation = new VolumeSegmentation(true, true);
-        volumeSegmentation.setApplication(application);
-        ModuleBox mb = new ModuleBox(engine, "volume segmentation", volumeSegmentation);
-        engine.getModules().put("volume segmentation", mb);
-        mb.run();
-        volumeSegmentation.onInitFinished();
+        initModule("volume segmentation", volumeSegmentation);
         segFrame = volumeSegmentation.getDisplay3DFrame();
         segFrame.setSize(mainPanel.getWidth(), mainPanel.getHeight());
         mainPanel.add(segFrame,BorderLayout.CENTER);
+        
+        newModule("writer",               "org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriter");
+        
         addLink("DICOM reader",         "outField", "anisotropic denoiser", "inField");
         addLink("anisotropic denoiser", "outField", "volume segmentation",  "inField");
         addLink("volume segmentation",  "outField", "writer", "inField");

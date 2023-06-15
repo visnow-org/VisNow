@@ -27,7 +27,7 @@ public class ApplicationTemplate extends javax.swing.JFrame
     protected Application application = new Application("viewer");
     protected Engine engine = application.getEngine();
     
-    protected final void initModule(String name, ModuleCore core, Application application, Engine engine)
+    protected final void initModule(String name, ModuleCore core)
     {
         try {
             core.setHideGUIwhenNoData(false);
@@ -44,7 +44,7 @@ public class ApplicationTemplate extends javax.swing.JFrame
     {
         try {
             ModuleCore core = application.getLibraries().generateCore(new CoreName("internal", classDesc));
-            initModule(name, core, application, engine);
+            initModule(name, core);
             return core;
         } catch (Exception e) {
             return null;
