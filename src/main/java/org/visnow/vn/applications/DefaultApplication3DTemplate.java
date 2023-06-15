@@ -29,8 +29,11 @@
 package org.visnow.vn.applications;
 
 import java.awt.BorderLayout;
+import org.visnow.vn.engine.core.CoreName;
+import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.lib.basic.viewers.Viewer3D.Viewer3D;
+import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -41,21 +44,29 @@ public class DefaultApplication3DTemplate extends ApplicationTemplate
 {
     
     protected DefaultApplication3DTemplate()
-            
     {
         super();
         Viewer3D viewer3D = new Viewer3D(true);
         initModule("viewer 3D", viewer3D);
-//        viewer3D.setApplication(application);
-//        ModuleBox mb = new ModuleBox(engine, "viewer 3D", viewer3D);
-//        engine.getModules().put("viewer 3D", mb);
-//        mb.run();
-//        viewer3D.onInitFinished();
         Display3DPanel displayPanel = viewer3D.getDisplayPanel();
         displayPanel.setSize(mainPanel.getWidth(), mainPanel.getHeight());
         mainPanel.add(displayPanel, BorderLayout.CENTER);
     }
     
+    @Override
+    protected ModuleCore addModule(String name, String classDesc)
+    {
+        try {
+            ModuleCore core = application.getLibraries().generateCore(new CoreName("internal", classDesc));
+            initModule(name, core);
+            if (core instanceof VisualizationModule)
+                addLink(name, "outObj", "viewer 3D", "inObject");
+            return core;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /**
      * @param args the command line arguments
      */

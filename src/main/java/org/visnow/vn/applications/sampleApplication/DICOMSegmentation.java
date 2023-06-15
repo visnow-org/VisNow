@@ -39,12 +39,6 @@ public class DICOMSegmentation extends ApplicationTemplate implements ComponentL
         addLink("volume segmentation",  "outField", "writer", "inField");
     }
 
-    private void mainPanelComponentResized(ComponentEvent evt)//GEN-FIRST:event_mainPanelComponentResized
-    {//GEN-HEADEREND:event_mainPanelComponentResized
-        if (segFrame != null)
-            segFrame.setSize(mainPanel.getWidth(), mainPanel.getHeight());
-    }//GEN-LAST:event_mainPanelComponentResized
-
     /**
      * @param args the command line arguments
      */

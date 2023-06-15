@@ -40,7 +40,7 @@ public class ApplicationTemplate extends javax.swing.JFrame
         }
     }
 
-    protected final ModuleCore addModule(String name, String classDesc)
+    protected ModuleCore addModule(String name, String classDesc)
     {
         try {
             ModuleCore core = application.getLibraries().generateCore(new CoreName("internal", classDesc));
