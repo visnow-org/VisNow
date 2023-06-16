@@ -1,13 +1,42 @@
+
+ /// <editor-fold defaultstate="collapsed" desc="License"> 
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ * 
+ *  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ *
+ *  This code is free software; you can redistribute it and/or modify it
+ *  under the terms of the GNU General Public License version 3, 
+ *  or (at your option) any later version, as published by the Free Software Foundation.  
+ *  The authors designate this particular file as subject to the "Classpath" exception 
+ *  as provided in the LICENSE file that accompanied this code.
+ *
+ *  This code is distributed in the hope that it will be useful, but WITHOUT
+ *  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ *  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+ *  version 3 for more details (a copy is included in the LICENSE file that
+ *  accompanied this code).
+ *
+ *  You should have received a copy of the GNU General Public License version 3
+ *  along with this work; if not, see http://www.gnu.org/licenses/gpl-3.0.txt 
+ *
+ *  Please contact visnow.org or visit www.visnow.org if you need additional information or
+ *  have any questions.
+ *
  */
+ // </editor-fold> 
+
 package org.visnow.vn.geometries.viewer3d.subwindows;
 
+import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.util.ArrayList;
+import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
@@ -17,6 +46,8 @@ import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.gui.events.ReplyingMouseListener;
 import org.visnow.vn.gui.events.ReplyingMouseMotionListener;
+import org.visnow.vn.lib.utils.events.MouseRestingEvent;
+import org.visnow.vn.lib.utils.events.MouseRestingListener;
 
 /**
  *
@@ -30,16 +61,16 @@ public class MultiWindows extends DataMappedGeometryObject
     protected boolean isSelected;
     protected GeometryObject parentObj;
 
-    public MultiWindows(GeometryObject parentObj)
+    public void clear()
     {
-        this.parentObj = parentObj;
+        windows.clear();
     }
     
     @Override
     public ColorListener getBackgroundColorListener()
     {
         return (ColorEvent ce) -> {
-            params.setUserBgr(ce.getSelectedColor());
+            params.setWindowBgrColor(ce.getSelectedColor());
         };
     };
 
@@ -47,10 +78,9 @@ public class MultiWindows extends DataMappedGeometryObject
     
     public CanvasSubWindow selectPressed(MouseEvent evt)
     {
-        for (int i = 0; i < windows.size(); i++) 
-            if (windows.get(i).topBarPressed(evt.getX(), evt.getY())) {
-                return windows.get(i);
-            }
+        for (CanvasSubWindow window : windows) 
+            if (window.topBarPressed(new int[] {evt.getX(), evt.getY()}))
+                return window;
         return null;
     }
     
@@ -58,31 +88,31 @@ public class MultiWindows extends DataMappedGeometryObject
     {
         return (e -> {
             if (e.getWidth() != lastW || e.getHeight() != lastH) {
+                params.setWindowDimensions(e.getWidth(), e.getHeight());
                 lastW = e.getWidth();
                 lastH = e.getHeight();
-//                windowResized(lastW, lastH);
             }
         });
     }
-    
-    protected int lastXDrag = -1, lastYDrag = -1;
     
     protected MouseMotionListener dragListener = new ReplyingMouseMotionListener()
     {
         @Override
         public void mouseDragged(MouseEvent e)
         {
-            if (!isSelected || currentWindow == null)
+//            if (!isSelected || currentWindow == null)
+            if (currentWindow == null)
                 return;
-            currentWindow.setDrag(e.getX() - lastXDrag, e.getY() - lastYDrag);
-            if (parentObj != null && parentObj.getCurrentViewer() != null)
-                parentObj.getCurrentViewer().refresh();
+            currentWindow.setDrag(e.getX(), e.getY());
+            if (getCurrentViewer() != null)
+                getCurrentViewer().refresh();
         }
 
         @Override
         public void mouseMoved(MouseEvent e)
         {
         }
+        
         @Override
         public boolean reply()
         {
@@ -99,37 +129,41 @@ public class MultiWindows extends DataMappedGeometryObject
         @Override
         public void mouseClicked(MouseEvent e)
         {
-
             if (windows.isEmpty())
                 return;
-            if (e.getButton() ==  MouseEvent.BUTTON1) {
-                int iX = e.getX();
-                int iY = e.getY();
-                if (iX == lastXClick && iY == lastYClick)
-                    return;
-                lastXClick = iX;
-                lastYClick = iY;
-                if (parentObj != null && parentObj.getCurrentViewer() != null)
-                    parentObj.getCurrentViewer().refresh();
+            if (e.getButton() ==  MouseEvent.BUTTON1 && 
+               (e.getX() != lastXClick || e.getY() != lastYClick)) {
+                lastXClick = e.getX();
+                lastYClick = e.getY();
+                for (CanvasSubWindow window : windows)
+                    if (window.topBarClicked(e)) {
+                        if (window.isRemoving()) {
+                            currentWindow = null;
+                            windows.remove(window);
+                            break;
+                        }
+                    }
+                if (getCurrentViewer() != null)
+                    getCurrentViewer().refresh();
             }
         }
 
         @Override
         public void mousePressed(MouseEvent e) {
             selectedAreaPressed = false;
-            if (!isSelected || windows.isEmpty())
+            if (windows.isEmpty())
+//            if (!isSelected || windows.isEmpty())
                 return;
-            int iX = e.getX();
-            int iY = e.getY();
             currentWindow = selectPressed(e);
             selectedAreaPressed = currentWindow != null;
-            lastXDrag = iX;
-            lastYDrag = iY;
         }
         
         @Override
         public void mouseReleased(MouseEvent e) 
         {
+            if (currentWindow == null)
+                return;
+            currentWindow.topBarReleased(e.getX(), e.getY());
             currentWindow = null;
             selectedAreaPressed = false;
         }
@@ -147,6 +181,21 @@ public class MultiWindows extends DataMappedGeometryObject
         }
     };
 
+    protected MouseRestingListener toolTipListener = new MouseRestingListener()
+    {
+        @Override
+        public void mouseResting(MouseRestingEvent e)
+        {
+            for (CanvasSubWindow window : windows) {
+                window.displayTooltip(e.getX(), e.getY());
+            }
+        }
+        @Override
+        public void stateChanged(ChangeEvent e)
+        {
+        }
+    };
+    
     public MouseListener getMouseListener()
     {
         return mouseClickListener;
@@ -155,6 +204,11 @@ public class MultiWindows extends DataMappedGeometryObject
     public MouseMotionListener getMouseMotionListener()
     {
         return dragListener;
+    }
+    
+    public MouseRestingListener getMouseRestingListener()
+    {
+        return toolTipListener;
     }
     
     public void addCanvasSubWindow(CanvasSubWindow w)
@@ -170,6 +224,12 @@ public class MultiWindows extends DataMappedGeometryObject
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
+        if (width != lastW || height != lastH) {
+            params.setWindowDimensions(width, height);
+            lastW = width;
+            lastH = height;
+        }
+        vGraphics.setFont(new Font(Font.MONOSPACED, Font.BOLD, params.fontHeight));
         for (CanvasSubWindow window : windows) {
             window.draw2D(vGraphics, ltw, width, height);
         }

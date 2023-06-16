@@ -56,6 +56,7 @@
         <core package="org.visnow.vn.lib.basic.utilities.Annotations"/>
         <core package="org.visnow.vn.lib.basic.filters.ComponentCalculator"/>
         <core package="org.visnow.vn.lib.basic.filters.CorrelationAnalysis"/>
+        <core package="org.visnow.vn.lib.basic.utilities.InputSwitcher"/>
         <core package="org.visnow.vn.lib.basic.filters.TimeToGeometry"/>
         <core package="org.visnow.vn.lib.basic.utilities.Clipboard"/>
     </folder>

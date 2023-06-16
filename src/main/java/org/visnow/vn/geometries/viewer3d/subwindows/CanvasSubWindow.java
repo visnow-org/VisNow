@@ -35,11 +35,16 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.event.MouseEvent;
 import java.awt.geom.AffineTransform;
-import java.awt.image.BufferedImage;
+import javax.swing.JFrame;
+import javax.swing.JTextField;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.objects.Geometry2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
+import org.visnow.vn.gui.icons.IconsContainer;
 
 /**
  *
@@ -48,18 +53,37 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 public class CanvasSubWindow  extends Geometry2D 
 {
 
+    /**
+     * AreaPosition.ABSOLUTE indicates that the subwindow location is determined by 2D position in the Canvas window 
+     * and that the subwindow position is not related to the 3d canvas content
+     * AreaPosition.RELATED  indicates that the subwindow location is determined by 2D position in the Canvas window 
+     * end the subwindow is related to a 3D point with a line (stem) connecting the 3D point and the window drawn
+     * AreaPosition.AT_POINT indicates that the subwindow ic drawn at a fixed 2D offset from the given 3D point and
+     * moves with the 3D motions of the canvas content
+     * 
+     * Note: AreaPosition.ABSOLUTE is set by the constructor and ic immutable
+     * AreaPosition.RELATED and AreaPosition.AT_POINT are user selectable
+     */
+    public enum AreaPosition {ABSOLUTE, RELATED, AT_POINT}
     
-    public enum AreaPosition {ABSOLUTE, RELATIVE}
-    public static final Color FRAME_COLOR = new Color(0, 60, 180);
+    public static final Color FRAME_COLOR = new Color(0, 60, 250);
     public static final int POINT = 3, WINDOW = 2, RESET = 1, DELETE = 0 ;
-    
-    public static final BufferedImage[] icons = {
-        IconsContainer.getDelete(),
-        IconsContainer.getReset(),
-        IconsContainer.getWindow(),
-        IconsContainer.getPoint(),
+    public static final String CLOSE_LABEL     = "x";
+    public static final String RESET_LABEL     = "*";
+    public static final String POINT_LABEL     = "↙";
+    public static final String WINDOW_LABEL    = "□";
+    public static final String ROT_LEFT_LABEL  = "↶";
+    public static final String ROT_RIGHT_LABEL = "↷";
+    public static final String MIRROR_H_LABEL  = "↔";
+    public static final String MIRROR_V_LABEL  = "↕";
+    public static final String[] LABELS = {
+           CLOSE_LABEL,     RESET_LABEL,   WINDOW_LABEL,    POINT_LABEL, 
+        ROT_LEFT_LABEL, ROT_RIGHT_LABEL, MIRROR_H_LABEL, MIRROR_V_LABEL
     };
     
+    
+    
+    protected MultiWindows parent;
     protected CanvasSubWindowParams params;
     protected SubWindowContent content;
     protected J3DGraphics2D gr;
@@ -70,13 +94,17 @@ public class CanvasSubWindow  extends Geometry2D
     protected int[]   offset =           {30, 20};
     protected float[] relativePosition = {.03f, .02f};
                         
+    protected AreaPosition areaPosition = AreaPosition.ABSOLUTE;
     
     /**
      * orig[0] and orig[1] are window coordinates of the top left corner of the window
      * with the window top bar drawn _over_ the area
      */
     protected int[] orig =     {0, 0};
+    protected int[] origOff =  {0, 0};
+
     protected int[] origDrag = {0, 0};
+    protected int[] drag = {0, 0};
     
     protected String title = "title";
     
@@ -94,39 +122,39 @@ public class CanvasSubWindow  extends Geometry2D
     protected float[] point3d = {0, 0, 0};
     protected int[]   point = {100, 100};
     
-    protected AreaPosition areaPosition = AreaPosition.RELATIVE;
     
-    protected int topBarHeight;
-
-    
-
-    public CanvasSubWindow(CanvasSubWindowParams params, SubWindowContent content, 
-                           float[] relativeAreaDims, float[] relativeOffset, 
-                           float[] point3d)
+    public CanvasSubWindow(MultiWindows parent, SubWindowContent content, String title,
+                           float[] relativeOffset, float[] point3d)
     {
-        this.params = params;
+        this.parent = parent;
+        params = parent.getParams();
         this.content = content;
-        this.relativeAreaDims = relativeAreaDims;
+        this.title = title;
+        this.relativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaHeight()};
         this.relativeOffset =   relativeOffset;
         this.point3d = point3d;
+        areaPosition = AreaPosition.AT_POINT;
     }
     
     
-    public CanvasSubWindow(CanvasSubWindowParams params, SubWindowContent content, 
-                           float[] relativeAreaDims, int origX, int origY)
+    public CanvasSubWindow(MultiWindows parent, SubWindowContent content, String title, 
+                           int origX, int origY)
     {
-        this.params = params;
+        this.parent = parent;
+        params = parent.getParams();
         this.content = content;
-        this.relativeAreaDims = relativeAreaDims;
+        this.title = title;
+        this.relativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaWidth()};
         orig[0] = origX;
         orig[1] = origY;
+        areaPosition = AreaPosition.ABSOLUTE;
     }
     
     protected void updateFromCanvasDims()
     {
         for (int i = 0; i < 2; i++) 
             areaDims[i] = (int)(relativeAreaDims[i] * canvasDims[i]);
-        if (areaPosition == AreaPosition.RELATIVE) 
+        if (areaPosition == AreaPosition.AT_POINT) 
             for (int i = 0; i < 2; i++) {
                 offset[i] =   (int)(relativeOffset[i] *   canvasDims[i]);
                 orig[i] = point[i] + offset[i];
@@ -142,7 +170,7 @@ public class CanvasSubWindow  extends Geometry2D
     
     protected void updateFromOrig()
     {
-        if (areaPosition == AreaPosition.RELATIVE) 
+        if (areaPosition == AreaPosition.AT_POINT) 
             for (int i = 0; i < 2; i++) {
                 offset[i] = orig[i] - point[i];
                 relativeOffset[i] = (float)offset[i] / canvasDims[i];
@@ -153,7 +181,7 @@ public class CanvasSubWindow  extends Geometry2D
     
     protected void updateFromPoint()
     {
-        if (areaPosition == AreaPosition.RELATIVE) 
+        if (areaPosition == AreaPosition.AT_POINT) 
             for (int i = 0; i < 2; i++) {
                 orig[i] = point[i] + offset[i];
                 relativePosition[i] = (float)orig[i] / canvasDims[i];
@@ -164,13 +192,28 @@ public class CanvasSubWindow  extends Geometry2D
                 relativeOffset[i] = (float)offset[i] / canvasDims[i];
             }
     }
+
+    public String getTitle()
+    {
+        return title;
+    }
+
+    public void setTitle(String title)
+    {
+        this.title = title;
+    }
     
     protected static void drawOpSquare(J3DGraphics2D gr, int icon, int ix, int iy, int d)
     {
         d -= 1;
-        int r = icons[icon].getWidth() - 1;
-        int delta = (int)(d * .85);
-        gr.drawImage(icons[icon], ix + delta, iy + delta, ix + d - delta, iy + d - delta, 0, 0, r, r, null);
+        Color bck = gr.getColor();
+        Font bckFont = gr.getFont();
+        int fHt = (int)(1.3 * bckFont.getSize());
+        gr.setColor(Color.WHITE);
+        gr.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, fHt));
+        gr.drawString(LABELS[icon], ix, iy + 1.2f * fHt);
+        gr.setColor(bck);
+        gr.setFont(bckFont);
     }
 
     protected static AlphaComposite makeComposite(float alpha)
@@ -180,77 +223,163 @@ public class CanvasSubWindow  extends Geometry2D
     }
     
     
-    public void drawWindow()
+    protected void drawWindow()
     {
-        topBarHeight = (int)(1.2 * params.getTextLineHeight());
+        int barHeight = params.getTopBarHeight();
+        int rightEdge =  orig[0] + drag[0] + params.getAreaWidth();
+        int topEdge   =  orig[1] + drag[1] - barHeight;
+        int px = orig[0] + drag[0];
+        int py = orig[1] + drag[1];
         Composite originalComposite = gr.getComposite();
         if (params.isFillArea()) {
             gr.setColor(params.getBgrColor());
-            gr.fillRect(orig[0], orig[1], params.getAreaWidth(), params.getAreaHeight());
+            gr.fillRect(px, py, params.getAreaWidth(), params.getAreaHeight());
         }
         if (params.isDrawFrame()) {
             gr.setStroke(new BasicStroke(params.getLineWidth()));
             gr.setColor(FRAME_COLOR);
-            gr.drawRect(orig[0], orig[1], params.getAreaWidth(), params.getAreaHeight());
+            gr.drawRect(px, py, params.getAreaWidth(), params.getAreaHeight());
         }
+        // top bar
+        if (params.isDrawTopBar()) {
+            
+            Color col = gr.getColor();
+            gr.setPaint(new GradientPaint(0, py - barHeight, new Color(130, 130, 255),
+                                          0, py,             new Color(50,  100, 255)));
+            gr.setComposite(makeComposite((1 + params.getBgrOpacity()) / 2));
+            gr.fillRect(px, py - barHeight, params.getAreaWidth(), barHeight);
+            gr.setPaint(col);
+
+            //buttons
+            drawOpSquare(gr, DELETE, rightEdge -     barHeight, topEdge, barHeight);
+
+            if (areaPosition != AreaPosition.ABSOLUTE) {
+                drawOpSquare(gr, RESET,  rightEdge - 2 * barHeight, topEdge, barHeight);
+                drawOpSquare(gr, areaPosition == AreaPosition.RELATED ? WINDOW : POINT, 
+                                         rightEdge - 3 * barHeight, topEdge, barHeight);
+            }
+
+            // window title
+            gr.setColor(params.getFgrColor());
+            gr.drawString(title, px, py - (int)(.4 * params.getFontHeight()));
         
-        gr.setComposite(makeComposite((1 + params.getBgrOpacity()) / 2));
-        gr.drawImage(IconsContainer.getTop(), 
-                     orig[0], orig[1] - topBarHeight, 
-                     params.getAreaWidth() , topBarHeight, null);
-        
-        drawOpSquare(gr, DELETE, orig[0] + params.getAreaWidth() -     topBarHeight, orig[1] - topBarHeight, topBarHeight);
-        drawOpSquare(gr, RESET,  orig[0] + params.getAreaWidth() - 2 * topBarHeight, orig[1] - topBarHeight, topBarHeight);
-        drawOpSquare(gr, areaPosition == AreaPosition.ABSOLUTE ? WINDOW : POINT, 
-                                 orig[0] + params.getAreaWidth() - 3 * topBarHeight, orig[1] - topBarHeight, topBarHeight);
-        
-        gr.setColor(params.getFgrColor());
-        gr.drawString(title, orig[0], orig[1] - (int)(.4 * params.getFontHeight()));
-        
-        gr.setColor(FRAME_COLOR);
-        gr.setStroke(new BasicStroke((int)(1.5 * params.getLineWidth())));
-        int px = orig[0];
-        int py = orig[1];
-        float cx = orig[0] + .5f * params.getAreaWidth();
-        float cy = orig[1] + .5f * params.getAreaHeight();
-        float rx = .5f * params.getAreaWidth() /  Math.abs(point[0] - cx);
-        float ry = .5f * params.getAreaHeight() / Math.abs(point[1] - cy);
-        float r = Math.min(rx, ry);
-        if (r <= 1) {
-            px = (int)(cx + r * (point[0] - cx));
-            py = (int)(cy + r * (point[1] - cy));
-            gr.drawLine(px, py, point[0], point[1]);
         }
-        gr.setComposite(originalComposite);
-        gr.drawLine(point[0] - 5, point[1],     point[0] + 5, point[1]);
-        gr.drawLine(point[0],     point[1] - 5, point[0],     point[1] + 5);
+        // stem line from the anchor point to the window area center ending at the window frame
+        if (areaPosition != AreaPosition.ABSOLUTE) {
+            gr.setColor(FRAME_COLOR);
+            gr.setStroke(new BasicStroke((int)(1.5 * params.getLineWidth())));
+            float cx = px + .5f * params.getAreaWidth();
+            float cy = py + .5f * params.getAreaHeight();
+            float rx = .5f * params.getAreaWidth() /  Math.abs(point[0] - cx);
+            float ry = .5f * params.getAreaHeight() / Math.abs(point[1] - cy);
+            float r = Math.min(rx, ry);
+            if (r <= 1) {
+                px = (int)(cx + r * (point[0] - cx));
+                py = (int)(cy + r * (point[1] - cy));
+                gr.drawLine(px, py, point[0], point[1]);
+            }
+            
+            // cross at the anchor point
+            gr.setComposite(originalComposite);
+            gr.drawLine(point[0] - 5, point[1],     point[0] + 5, point[1]);
+            gr.drawLine(point[0],     point[1] - 5, point[0],     point[1] + 5);
+        }
         
     }
     
-    public boolean topBarPressed(int ix, int iy)
+    public boolean isRemoving()
     {
-        boolean pr =  orig[0] < ix && ix < orig[0] + params.getAreaWidth() - 3 * topBarHeight &&
-                      orig[1]  - topBarHeight < iy && iy < orig[1];
-        if (pr) {
-//            origPos[0] = orig[0]Pos + orig[0]Drag;
-            origDrag[0] = 0;
-//            orig[1]Pos = orig[1]Pos + orig[1]Drag;
-            origDrag[1] = 0;
+        return removing;
+    }
+    
+    public void displayTooltip(int ix, int iy)
+    {
+        content.drawPopUp(gr, orig, areaDims[0], areaDims[1], ix, iy);
+    }
+
+    public boolean topBarClicked(MouseEvent e)
+    {
+        int ix = e.getX() - orig[0];
+        int iy = e.getY() - orig[1];
+        int barHeight = params.getTopBarHeight();
+        int rightEdge = params.getAreaWidth();
+        if (iy < -barHeight || iy > 0 || ix < 0 || ix > rightEdge)      // y coordinate outside of the title bar
+            return false;
+        if (ix >= 0 && ix < rightEdge - 3 * params.getTopBarHeight()) { // title area clicked
+            JFrame titleModFrame = new JFrame();
+            JTextField titleField = new JTextField(title);
+            titleField.addActionListener(evt -> {
+                title = titleField.getText();
+                titleModFrame.dispose();
+            });
+            titleField.setFont(new Font(Font.DIALOG,0, 16));
+            titleModFrame.setUndecorated(true);
+            titleModFrame.setBounds(e.getXOnScreen(), e.getYOnScreen(), 300, 25);
+            titleModFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            titleModFrame.getContentPane().add(titleField);
+            titleModFrame.setVisible(true);
+            return true;
         }
+        
+        switch ((rightEdge - ix) / barHeight) {
+        case DELETE:
+            removing = true;
+            break;
+        case RESET:
+            areaPosition = AreaPosition.AT_POINT;
+            origDrag[0] = origDrag[1] = orig[0] = orig[1] = 0;
+            break;
+        case WINDOW:
+            if (areaPosition == AreaPosition.RELATED) {
+                areaPosition = AreaPosition.AT_POINT;
+                origDrag[0] = origDrag[1] = 0;
+            }
+            else {
+                areaPosition = AreaPosition.RELATED;
+                origDrag[0] = origDrag[1] = 0;
+            }
+            break;
+        }
+        return true;
+    }
+    
+    public boolean topBarPressed(int[] p)
+    {
+        boolean pr =  orig[0] < p[0] && p[0] < orig[0] + params.getAreaWidth() - 3 * params.getTopBarHeight() &&
+                      orig[1]  - params.getTopBarHeight() < p[1] && p[1] < orig[1];
+        if (pr) 
+            for (int i = 0; i < 2; i++) {
+                origDrag[i] = p[i];
+                origOff[i]  = offset[i];
+            }
         return pr;
+    }
+    
+    public void topBarReleased(int ix, int iy)
+    {
+        if (dragging) {
+            for (int i = 0; i < 2; i++) 
+                orig[i] =   orig[i] + drag[i];
+            correctToWindow(orig);
+            for (int i = 0; i < 2; i++) {
+                origOff[i]  = offset[i] = origOff[i] + drag[i];
+                drag[i] = 0;
+            }
+            dragging = false;
+        }
     }
     
     public void setDrag(int dragX, int dragY)
     {
-        this.origDrag[0] = dragX;
-        this.origDrag[1] = dragY;
+        drag[0] = dragX - origDrag[0];
+        drag[1] = dragY - origDrag[1];
         dragging = true;
     }
     
-    protected void correctToWindow(int[]orig, int w, int h)
+    protected void correctToWindow(int[] orig)
     {
-        orig[0] = Math.max(0,            Math.min(orig[0], w - areaDims[0]));
-        orig[1] = Math.max(topBarHeight, Math.min(orig[1], w - areaDims[1]));
+        orig[0] = Math.max(0, Math.min(orig[0], canvasDims[0] - params.getAreaWidth()));
+        orig[1] = Math.max(params.getTopBarHeight(), Math.min(orig[1], canvasDims[1] - params.getAreaWidth()));
     }
 
     @Override
@@ -259,17 +388,19 @@ public class CanvasSubWindow  extends Geometry2D
         gr = vGraphics;
         canvasDims[0] = w;
         canvasDims[1] = h;
-        if (point3d != null && areaPosition == AreaPosition.RELATIVE) {
-            point = new int[2];
-            ltw.transformPt(point3d, point);
-            System.arraycopy(point, 0, orig, 0, 2);
-        }
-        correctToWindow(orig, w, h);
+        point = new int[2];
+        ltw.transformPt(point3d, point);
+        if (point3d != null && areaPosition == AreaPosition.AT_POINT) 
+            for (int i = 0; i < 2; i++) 
+                orig[i] = point[i] + offset[i];
+        correctToWindow(orig);
         drawWindow();
         AffineTransform origTr = gr.getTransform();
-        gr.setTransform(AffineTransform.getTranslateInstance(orig[0], orig[1]));
+        Font origFt = gr.getFont();
+        gr.setTransform(AffineTransform.getTranslateInstance(orig[0] + drag[0], orig[1] + drag[1]));
         content.draw2D(gr, ltw, areaDims[0], areaDims[1]);
         gr.setTransform(origTr);
+        gr.setFont(origFt);
     }
 
 }

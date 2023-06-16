@@ -467,6 +467,7 @@ public final class Display3DPanel
             public void mouseReleased(java.awt.event.MouseEvent evt)
             {
                 if (evt.getButton() == MouseEvent.BUTTON1) {
+                    fireMouseReleased(evt);
 //                if (evt.getButton() == MouseEvent.BUTTON1 && evt.isShiftDown()) {
                     specialDrag = false;
                     mouseRotate.setTransformGroup(objRotate);
@@ -3001,6 +3002,22 @@ public final class Display3DPanel
     {
         for (MouseListener listener : mouseListenerList) {
             listener.mousePressed(evt);
+            if (listener instanceof ReplyingMouseListener)
+                specialDrag = ((ReplyingMouseListener)listener).reply();
+            if (specialDrag)
+                mouseRotate.setTransformGroup(dummy);
+        }
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     *
+     */
+    private synchronized void fireMouseReleased(MouseEvent evt)
+    {
+        for (MouseListener listener : mouseListenerList) {
+            listener.mouseReleased(evt);
             if (listener instanceof ReplyingMouseListener)
                 specialDrag = ((ReplyingMouseListener)listener).reply();
             if (specialDrag)

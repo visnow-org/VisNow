@@ -36,6 +36,5 @@ import javax.swing.event.ChangeListener;
  */
 public interface MouseRestingListener extends ChangeListener
 {
-
     void mouseResting(MouseRestingEvent e);
 }

@@ -38,7 +38,6 @@ import javax.swing.JFrame;
  */
 public class VisNowFrame extends JFrame
 {
-
     public VisNowFrame()
     {
         setIconImage(new ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/big/visnow.png")).getImage());

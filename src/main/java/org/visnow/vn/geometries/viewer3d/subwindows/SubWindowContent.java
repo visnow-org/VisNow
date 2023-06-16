@@ -1,4 +1,5 @@
-// <editor-fold defaultstate="collapsed" desc="License"> 
+
+ /// <editor-fold defaultstate="collapsed" desc="License"> 
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
@@ -39,6 +40,8 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
  */
 public interface SubWindowContent
 {
+    
+    
     /**
      * This method will be called by the CanvasSubwindow drawing
      * @param gr      graphic context
@@ -46,14 +49,17 @@ public interface SubWindowContent
      * @param width   subwindow width
      * @param height  subwindow height
      */
-    public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);
+    abstract public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);
     
     /**
      * called when mouse rests over subwindow content area - usually a tooltip displaying some numerical values
+     * @param gr      graphic context
+     * @param orig
      * @param width   subwindow width
      * @param height  subwindow height
      * @param ix      x position in the subwindow content areawindow
      * @param iy      y position in the subwindow content areawindow
      */
-    public void drawPopUp(int width, int height, int ix, int iy);
+    abstract public void drawPopUp(J3DGraphics2D gr, int[] orig, int width, int height, int ix, int iy);
+    
 }

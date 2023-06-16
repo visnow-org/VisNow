@@ -42,28 +42,33 @@ import org.visnow.vn.geometries.utils.ColorUtils;
  */
 public class CanvasSubWindowParams
 {
-    private int windowWidth, windowHeight;
+    private int   windowWidth, windowHeight;
     private float windowSize;
     
     private float relativeFontHeight = .01f; int fontHeight = 10;
     private int   textLineHeight = 12;
+    private int   topBarHeight = 16;
     
     private float relativeAreaWidth = .2f;  int areaWidth;
     private float relativeAreaHeight= .1f;  int areaHeight;
+    private int   textLength = 0;
+    private int   textHeight = 16;
                         
-    private float relativeOffset = .02f;
+    private float relativeXOffset = .02f;
+    private float relativeYOffset = .02f;
     private int xOffset, yOffset;
     
     private boolean drawFrame = true;
     private boolean fillArea  = true;
+    private boolean drawTopBar  = true;
     
     private Color windowBgrColor =  Color.BLACK;
     private Color userBgrColor =    Color.BLACK;
-    Boolean autoBgr = true;
+    private boolean autoBgr = true;
     private float bgrOpacity = .5f;
     
     private Color fgrColor = Color.LIGHT_GRAY;
-    boolean autoColor =   true;
+    private boolean autoColor =   true;
     private float lineWidth = 1;
     
     public CanvasSubWindowParams()
@@ -86,7 +91,8 @@ public class CanvasSubWindowParams
         relativeAreaHeight = rHeight;
         relativeFontHeight =  fontSize;
         setWindowDimensions(windowWidth, windowHeight);
-        relativeOffset = xOffset / windowSize;
+        relativeXOffset = xOffset / windowSize;
+        relativeYOffset = yOffset / windowSize;
         updateFontRelatedParams();
         updateWindowDimensions();
     }
@@ -113,6 +119,8 @@ public class CanvasSubWindowParams
     {
         fontHeight =     (int)Math.max(6, windowHeight * relativeFontHeight);
         textLineHeight = (int)(1.2 * fontHeight);
+        topBarHeight =   (int)(1.6 * fontHeight);
+        textHeight =     topBarHeight + textLength * textLineHeight;
     }
     
     private void updateWindowDimensions()
@@ -120,6 +128,8 @@ public class CanvasSubWindowParams
         windowSize =    (float)Math.sqrt(windowHeight * windowWidth);
         areaWidth =     (int)Math.max(150, relativeAreaWidth *  windowSize);
         areaHeight =    (int)Math.max(100, relativeAreaHeight * windowSize);
+        xOffset =       (int)(relativeXOffset * windowWidth);
+        yOffset =       (int)(relativeYOffset * windowHeight);
     }
     
     public final void setWindowDimensions(int w, int h)
@@ -168,6 +178,27 @@ public class CanvasSubWindowParams
         return areaHeight;
     }
 
+    public int getTextLength()
+    {
+        return textLength;
+    }
+
+    public int getTopBarHeight()
+    {
+        return topBarHeight;
+    }
+
+    public int getTextHeight()
+    {
+        return textHeight;
+    }
+
+    public void setTextLength(int textLength)
+    {
+        this.textLength = textLength;
+        this.textHeight = topBarHeight + textLength * textLineHeight;
+    }
+
     public int getxOffset()
     {
         return xOffset;
@@ -178,9 +209,24 @@ public class CanvasSubWindowParams
         return yOffset;
     }
 
+    public void setRelativeXOffset(float relativeXOffset)
+    {
+        this.relativeXOffset = relativeXOffset;
+    }
+
+    public void setRelativeYOffset(float relativeYOffset)
+    {
+        this.relativeYOffset = relativeYOffset;
+    }
+
     public boolean isDrawFrame()
     {
         return drawFrame;
+    }
+
+    public void setDrawFrame(boolean drawFrame)
+    {
+        this.drawFrame = drawFrame;
     }
 
     public boolean isFillArea()
@@ -188,16 +234,56 @@ public class CanvasSubWindowParams
         return fillArea;
     }
 
+    public void setFillArea(boolean fillArea)
+    {
+        this.fillArea = fillArea;
+    }
+
+    public boolean isDrawTopBar()
+    {
+        return drawTopBar;
+    }
+
+    public void setDrawTopBar(boolean drawTopBar)
+    {
+        this.drawTopBar = drawTopBar;
+    }
+
     public void setUserBgr(Color userBgr)
     {
         this.userBgrColor = userBgr;
         fireStateChanged();
+    }
+
+    public boolean isAutoBgr()
+    {
+        return autoBgr;
+    }
+
+    public void setAutoBgr(boolean autoBgr)
+    {
+        this.autoBgr = autoBgr;
+    }
+
+    public boolean isAutoColor()
+    {
+        return autoColor;
+    }
+
+    public void setAutoColor(boolean autoColor)
+    {
+        this.autoColor = autoColor;
     }
     
     public void setAutoBgrColor(boolean autoBgr)
     {
         this.autoBgr = autoBgr;
         fireStateChanged();
+    }
+
+    public void setWindowBgrColor(Color windowBgrColor)
+    {
+        this.windowBgrColor = windowBgrColor;
     }
     
     public Color getOpaqueBgrColor()
@@ -244,6 +330,21 @@ public class CanvasSubWindowParams
     public void setLineWidth(float lineWidth)
     {
         this.lineWidth = lineWidth;
+    }
+
+    public float getRelativeFontHeight()
+    {
+        return relativeFontHeight;
+    }
+
+    public float getRelativeAreaWidth()
+    {
+        return relativeAreaWidth;
+    }
+
+    public float getRelativeAreaHeight()
+    {
+        return relativeAreaHeight;
     }
 
     /**
