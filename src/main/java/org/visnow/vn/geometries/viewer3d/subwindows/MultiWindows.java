@@ -61,6 +61,16 @@ public class MultiWindows extends DataMappedGeometryObject
     protected boolean isSelected;
     protected GeometryObject parentObj;
 
+    public MultiWindows()
+    {
+        params.addChangeListener(evt -> {
+            if (params.isReset()) {
+               params.setReset(false);
+               reset();
+            }
+        });
+    }
+
     public void clear()
     {
         windows.clear();
@@ -219,6 +229,14 @@ public class MultiWindows extends DataMappedGeometryObject
     public CanvasSubWindowParams getParams()
     {
         return params;
+    }
+    
+    public void reset()
+    {
+        for (CanvasSubWindow window : windows) 
+            window.reset();
+        if (getCurrentViewer() != null)
+            getCurrentViewer().refresh();
     }
 
     @Override

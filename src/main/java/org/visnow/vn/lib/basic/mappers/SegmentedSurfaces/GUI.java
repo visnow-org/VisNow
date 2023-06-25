@@ -29,10 +29,11 @@
 package org.visnow.vn.lib.basic.mappers.SegmentedSurfaces;
 
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import javax.swing.table.DefaultTableModel;
 import org.visnow.jscic.RegularField;
-import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.engine.core.Parameters;
+import static org.visnow.vn.lib.basic.mappers.SegmentedSurfaces.SegmentedSurfacesShared.*;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI;
 
 /**
  *
@@ -41,7 +42,7 @@ import org.visnow.vn.system.main.VisNow;
 public class GUI extends javax.swing.JPanel
 {
 
-    protected Params params;
+    protected Parameters params;
     protected RegularField inField = null;
     protected boolean newField = true;
     private static final int[] preferredColumnWidth = new int[]{180, 40};
@@ -54,22 +55,27 @@ public class GUI extends javax.swing.JPanel
         initComponents();
         for (int i = 0; i < 2; i++)
             volumesTable.getColumnModel().getColumn(i).setPreferredWidth(preferredColumnWidth[i]);
-        cropUI.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent e)
-            {
-                params.setLowUp(cropUI.getLow(), cropUI.getUp());
-                updateParams();
-            }
+        cropUI.addChangeListener((ChangeEvent e) -> {
+            params.set(LOW, cropUI.getLow());
+            params.set(UP, cropUI.getUp());
+            params.fireParameterChanged(LOW_STRING);
         });
-        downsizeUI.addChangeListener(new ChangeListener()
-        {
-            public void stateChanged(ChangeEvent e)
-            {
-                params.setDownsize(downsizeUI.getDownsize());
-                updateParams();
-            }
+        downsizeUI.addChangeListener((ChangeEvent e) -> {
+            params.fireParameterChanged(DOWNSIZE_STRING);
         });
+        smoothSpinner.addChangeListener(evt ->
+            {                                               
+                int smooth = 0;
+                try {
+                    smooth = (Integer) smoothSpinner.getValue();
+                } catch (Exception e) {
+                    return;
+                }
+                if (params != null && smooth != lastSmooth) {
+                    params.set(SMOOTH_STEPS, (Integer) smoothSpinner.getValue());
+                    lastSmooth = smooth;
+                }
+            });
     }
 
     /**
@@ -80,174 +86,110 @@ public class GUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-        java.awt.GridBagConstraints gridBagConstraints;
+    private void initComponents()
+    {
 
         cropUI = new org.visnow.vn.lib.gui.cropUI.CropUI();
         downsizeUI = new org.visnow.vn.lib.gui.DownsizeUI();
-        smoothBox = new javax.swing.JCheckBox();
+        jPanel2 = new javax.swing.JPanel();
+        mappedComponentChooser = new ComponentFeatureUI(false);
+        jPanel1 = new javax.swing.JPanel();
         smoothSpinner = new javax.swing.JSpinner();
         jScrollPane2 = new javax.swing.JScrollPane();
         volumesTable = new javax.swing.JTable();
-        jPanel2 = new javax.swing.JPanel();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 1000), new java.awt.Dimension(0, 32767));
 
         setMinimumSize(new java.awt.Dimension(195, 550));
         setPreferredSize(new java.awt.Dimension(223, 650));
         setRequestFocusEnabled(false);
         setVerifyInputWhenFocusTarget(false);
-        setLayout(new java.awt.GridBagLayout());
+        setLayout(new javax.swing.BoxLayout(this, javax.swing.BoxLayout.Y_AXIS));
 
-        cropUI.setMinimumSize(new java.awt.Dimension(150, 185));
-        cropUI.setPreferredSize(new java.awt.Dimension(180, 190));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        add(cropUI, gridBagConstraints);
+        cropUI.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "crop", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        cropUI.setMinimumSize(new java.awt.Dimension(150, 195));
+        cropUI.setPreferredSize(new java.awt.Dimension(180, 200));
+        add(cropUI);
 
-        downsizeUI.setMinimumSize(new java.awt.Dimension(180, 70));
-        downsizeUI.setPreferredSize(new java.awt.Dimension(222, 70));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        add(downsizeUI, gridBagConstraints);
+        downsizeUI.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "downsize", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        downsizeUI.setMinimumSize(new java.awt.Dimension(180, 95));
+        downsizeUI.setPreferredSize(new java.awt.Dimension(222, 90));
+        add(downsizeUI);
 
-        smoothBox.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
-        smoothBox.setText("auto smooth level");
-        smoothBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                smoothBoxActionPerformed(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(4, 2, 2, 5);
-        add(smoothBox, gridBagConstraints);
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "map component", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        jPanel2.setLayout(new java.awt.BorderLayout());
+        jPanel2.add(mappedComponentChooser, java.awt.BorderLayout.CENTER);
 
-        smoothSpinner.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                smoothSpinnerStateChanged(evt);
-            }
-        });
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.insets = new java.awt.Insets(5, 0, 0, 0);
-        add(smoothSpinner, gridBagConstraints);
+        add(jPanel2);
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "<html>surface smoothing level <p>(0 - no smoothing)</html>", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
+        jPanel1.setLayout(new java.awt.BorderLayout());
+        jPanel1.add(smoothSpinner, java.awt.BorderLayout.CENTER);
+
+        add(jPanel1);
 
         jScrollPane2.setMinimumSize(new java.awt.Dimension(180, 200));
         jScrollPane2.setPreferredSize(new java.awt.Dimension(230, 403));
 
         volumesTable.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[][] {
-                        { "background", null }
-                },
-                new String[] {
-                        "object", "volume"
-                }
-                ) {
-                    Class[] types = new Class[] {
-                            java.lang.String.class, java.lang.Float.class
-                    };
-                    boolean[] canEdit = new boolean[] {
-                            false, false
-                    };
+            new Object [][]
+            {
+                {"background", null}
+            },
+            new String []
+            {
+                "object", "volume"
+            }
+        )
+        {
+            Class[] types = new Class []
+            {
+                java.lang.String.class, java.lang.Float.class
+            };
+            boolean[] canEdit = new boolean []
+            {
+                false, false
+            };
 
-                    public Class getColumnClass(int columnIndex) {
-                        return types[columnIndex];
-                    }
+            public Class getColumnClass(int columnIndex)
+            {
+                return types [columnIndex];
+            }
 
-                    public boolean isCellEditable(int rowIndex, int columnIndex) {
-                        return canEdit[columnIndex];
-                    }
-                });
+            public boolean isCellEditable(int rowIndex, int columnIndex)
+            {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane2.setViewportView(volumesTable);
 
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        add(jScrollPane2, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.gridwidth = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.FIRST_LINE_START;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        add(jPanel2, gridBagConstraints);
+        add(jScrollPane2);
+        add(filler1);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void smoothBoxActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_smoothBoxActionPerformed
-    {//GEN-HEADEREND:event_smoothBoxActionPerformed
-        if (params != null) {
-            params.setSmoothing(smoothBox.isSelected());
-            params.fireStateChanged();
-        }
-    }//GEN-LAST:event_smoothBoxActionPerformed
-
-    private void smoothSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_smoothSpinnerStateChanged
-    {//GEN-HEADEREND:event_smoothSpinnerStateChanged
-        if (params != null) {
-            params.setSmoothSteps((Integer) smoothSpinner.getValue());
-            if (smoothBox.isSelected())
-                params.fireStateChanged();
-        }
-    }//GEN-LAST:event_smoothSpinnerStateChanged
-
+    private int lastSmooth = 0;
     /**
      * Set the value of params
      *
      * @param params new value of params
      */
-    public void setParams(Params params)
+    public void setParams(Parameters params)
     {
         this.params = params;
+        mappedComponentChooser.setComponentFeature(params.get(MAP_COMPONENT));
     }
-
+    
     public void setInField(RegularField inField)
     {
+        if (params == null)
+            return;
         params.setActive(false);
         newField = true;
         this.inField = inField;
         cropUI.setNewExtents(inField.getDims());
-        int[] downsizes = new int[3];
-        for (int i = 0; i < 3; i++)
-            downsizes[i] = (inField.getDims()[i] + 127) / 128;
-        downsizeUI.setDownsize(downsizes);
-        if (params == null)
-            return;
-        params.setLowUp(cropUI.getLow(), cropUI.getUp());
-        params.setDownsize(downsizes);
-        params.setNThreads(VisNow.availableProcessors());
+        downsizeUI.setDownsize(params.get(DOWNSIZE));
+        params.set(LOW, cropUI.getLow());
+        params.set(UP, cropUI.getUp());
         newField = false;
-        params.setActive(true);
-    }
-
-    private void updateParams()
-    {
-        if (params == null)
-            return;
-        params.setActive(false);
-        params.setDownsize(downsizeUI.getDownsize());
-        params.setLowUp(cropUI.getLow(), cropUI.getUp());
-        params.setNThreads(VisNow.availableProcessors());
         params.setActive(true);
     }
 
@@ -259,9 +201,11 @@ public class GUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected org.visnow.vn.lib.gui.cropUI.CropUI cropUI;
     protected org.visnow.vn.lib.gui.DownsizeUI downsizeUI;
+    protected javax.swing.Box.Filler filler1;
+    protected javax.swing.JPanel jPanel1;
     protected javax.swing.JPanel jPanel2;
     protected javax.swing.JScrollPane jScrollPane2;
-    protected javax.swing.JCheckBox smoothBox;
+    protected org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI mappedComponentChooser;
     protected javax.swing.JSpinner smoothSpinner;
     protected javax.swing.JTable volumesTable;
     // End of variables declaration//GEN-END:variables

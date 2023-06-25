@@ -28,21 +28,22 @@
 
 package org.visnow.vn.lib.basic.mappers.SegmentedSurfaces;
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import java.util.Arrays;
 import org.apache.log4j.Logger;
 import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jlargearrays.LargeArray;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
-import org.visnow.jscic.dataarrays.DataArrayType;
+import org.visnow.jscic.dataarrays.CategoryDescription;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
-import org.visnow.vn.gui.events.FloatValueModificationListener;
+import static org.visnow.vn.lib.basic.mappers.SegmentedSurfaces.SegmentedSurfacesShared.*;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
@@ -69,7 +70,8 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
      *
      */
     protected RegularField inField;
-    protected Params params;
+    protected RegularField lastInField = null;
+    protected String lastMap = "";
     protected DataArray segmentationData;
     protected GUI computeUI = null;
     protected boolean fromGUI = false;
@@ -85,48 +87,54 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
     
     public SegmentedSurfaces()
     {
-        parameters = params = new Params();
         outObj.setName("segmented surfaces");
-        params.addChangeListener(new ChangeListener()
-        {
-
-            public void stateChanged(ChangeEvent evt)
-            {
-                if (ignoreGUI)
-                    return;
-                fromGUI = true;
+        parameters.addParameterChangelistener((name) -> {
+            if (ignoreGUI)
+                return;
+            fromGUI = true;
+            switch (name) {
+            case DOWNSIZE_STRING:
                 startAction();
+                break;
+            case LOW_STRING:
+                startAction();
+                break;
+            case UP_STRING:
+                startAction();
+                break;
+            case SMOOTH_STEPS_STRING:
+                startAction();
+                break;
             }
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-
-            public void run()
-            {
-                computeUI = new GUI();
-            }
+        parameters.get(MAP_COMPONENT).addChangeListener(evt -> {
+            if (!ignoreGUI)
+                startAction();
         });
-        computeUI.setParams(params);
+        SwingInstancer.swingRunAndWait(() -> computeUI = new GUI());
+        computeUI.setParams(parameters);
         ui.addComputeGUI(computeUI);
         setPanel(ui);
     }
 
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+       return SegmentedSurfacesShared.createDefaultParameters();
+    }
 
     public void update()
     {
-        if (params.isDimensionsChanged()) {
+        String map = parameters.get(MAP_COMPONENT).getComponentName();
+        if (inField != lastInField || !map.equals(lastMap) || fromGUI) {
+            lastInField = inField;
+            lastMap = map;
             if (surfaces != null)
                 surfaces.clearFloatValueModificationListener();
-            surfaces = new SurfacesCompute(inField, null, params);
-            surfaces.addFloatValueModificationListener(
-                new FloatValueModificationListener()
-                {
-
-                    public void floatValueChanged(FloatValueModificationEvent e)
-                    {
-                        setProgress(e.getVal());
-                    }
-                });
+            surfaces = new SurfacesCompute(inField, null, parameters);
+            surfaces.addFloatValueModificationListener((FloatValueModificationEvent e) -> {
+                setProgress(e.getVal());
+            });
             surfaces.updateSurfaces();
         }
         int[] nSurfNodes = surfaces.getNNodes();
@@ -135,17 +143,16 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         float[][] surfNormals = surfaces.getNormals();
         int[][] surfTriangles = surfaces.getTriangles();
         float[][] outCoords = new float[surfCoords.length][];
-        if (params.isSmoothing())
+        if (parameters.get(SMOOTH_STEPS) > 0)
             for (int i = 0; i < surfCoords.length; i++) {
                 if (surfCoords[i] == null || surfTriangles[i] == null)
                     continue;
                 smoother.setGeometry(surfCoords[i], surfNormals[i], surfTriangles[i]);
-                outCoords[i] = smoother.smoothCoords(params.getSmoothSteps(), .3f);
-                surfNormals[i] = smoother.smoothNormals(params.getSmoothSteps(), .3f);
+                outCoords[i] = smoother.smoothCoords(parameters.get(SMOOTH_STEPS), .3f);
+                surfNormals[i] = smoother.smoothNormals(parameters.get(SMOOTH_STEPS), .3f);
             }
         else
             System.arraycopy(surfCoords, 0, outCoords, 0, outCoords.length);
-        params.setDimensionsChanged(false);
 
         int nNodes = 0;
         for (int i = 0; i < nSurfNodes.length; i++)
@@ -198,37 +205,31 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         show();
     }
 
-    public void setObjectData(String[] names)
+    public void setObjectData(DataArray da)
     {
-        this.names = new String[names.length - 1];
-        int[] indices = new int[names.length - 1];
-        int[] counts = new int[names.length - 1];
-        for (int i = 0; i < counts.length; i++)
-            counts[i] = indices[i] = 0;
-        for (int i = 1; i < names.length; i++) {
-            String[] item = names[i].split(":");
-            if (item.length == 2)
-                try {
-                    int k = Integer.parseInt(item[0]);
-                    if (k < 0 || k >= names.length - 1) {
-                        LOGGER.info("bad item " + names[i] + " : " + item[0] + " out of range");
-                        continue;
-                    }
-                    indices[i - 1] = k;
-                    this.names[k] = item[1];
-                } catch (Exception e) {
-                    LOGGER.info("bad item " + names[i] + " : " + item[0] + " cannot be parsed as int");
-                }
+        CategoryDescription[] descriptions = da.getSchema().getItems();
+        int nSets = descriptions.length;
+        this.names = new String[nSets];
+        int[] indices = new int[nSets];
+        long[] counts = new long[nSets];
+        for (int i = 0; i < nSets; i++) {
+            names[i] = descriptions[i].name;
+            indices[i] = descriptions[i].value;
         }
-        byte[] bSegData = (byte[])segmentationData.getRawArray().getData();
-        for (int i = 0; i < bSegData.length; i++) {
-            int b = indices[bSegData[i] & 0xff]; 
-            counts[b] += 1;
+        LargeArray data = da.getRawArray();
+        for (long i = 0; i < data.length(); i++) {
+            int k = indices[data.getInt(i)] - 1;
+            if (k >= 0)
+               counts[k] += 1;
         }
         float[][] affine = inField.getAffine();
         float elementaryCellVolume
-            = affine[0][0] * affine[1][1] * affine[2][2] + affine[0][1] * affine[1][2] * affine[2][0] + affine[0][2] * affine[1][0] * affine[2][1] -
-            affine[2][0] * affine[1][1] * affine[0][2] - affine[2][1] * affine[1][2] * affine[0][0] - affine[2][2] * affine[1][0] * affine[0][1];
+            = affine[0][0] * affine[1][1] * affine[2][2] + 
+              affine[0][1] * affine[1][2] * affine[2][0] + 
+              affine[0][2] * affine[1][0] * affine[2][1] -
+              affine[2][0] * affine[1][1] * affine[0][2] - 
+              affine[2][1] * affine[1][2] * affine[0][0] - 
+              affine[2][2] * affine[1][0] * affine[0][1];
         Object[][] volumeData = new Object[this.names.length][2];
         for (int i = 0; i < volumeData.length; i++) {
             volumeData[i][0] = this.names[i];
@@ -236,6 +237,7 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         }
         computeUI.setVolumeTableContent(volumeData);
     }
+    
 
     @Override
     public void onActive()
@@ -243,22 +245,24 @@ public class SegmentedSurfaces extends OutFieldVisualizationModule
         if (!fromGUI && getInputFirstValue("inField") != null) {
             ignoreGUI = true;
             VNRegularField input = ((VNRegularField) getInputFirstValue("inField"));
-            if (input.getField() == null || input.getField().getDims().length != 3)
+            if (input.getField() == null)
                 return;
             if (inField == null || inField != input.getField()) {
                 inField = input.getField();
-                segmentationData = inField.getComponent(0);
-                if (segmentationData.getVectorLength() != 1 || segmentationData.getType() != DataArrayType.FIELD_DATA_BYTE ||
-                    segmentationData.getUserData() == null || !segmentationData.getUserData()[0].equalsIgnoreCase("MAP"))
-                    return;
-                setObjectData(inField.getComponent(0).getUserData());
+                parameters.get(MAP_COMPONENT).setContainer(inField);
+                System.arraycopy(inField.getDims(), 0, parameters.get(UP), 0, 3);
+                int[] downsizes = parameters.get(DOWNSIZE);
+                for (int i = 0; i < 3; i++)
+                    downsizes[i] = (inField.getDims()[i] + 127) / 128;
                 computeUI.setInField(inField);
-                params.setDimensionsChanged(true);
             }
             ignoreGUI = false;
         }
-        fromGUI = false;
-        if (inField != null)
+        if (inField != null && parameters.get(MAP_COMPONENT).getComponentName() != null) {
+            segmentationData = inField.getComponent(parameters.get(MAP_COMPONENT).getComponentName());
+            setObjectData(segmentationData);
             update();
+        }
+        fromGUI = false;
     }
 }

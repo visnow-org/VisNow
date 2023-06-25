@@ -50,10 +50,10 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.GradientPaint;
 import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
 import java.awt.geom.GeneralPath;
-import java.awt.image.BufferedImage;
 import javax.swing.JFrame;
 import javax.swing.JTextField;
 import org.jogamp.java3d.J3DGraphics2D;
@@ -77,12 +77,9 @@ public class TimeGraphWorld  extends Geometry2D
     
     public static final int POINT = 3, WINDOW = 2, RESET = 1, DELETE = 0 ;
     
-    public static final BufferedImage[] icons = {
-        IconsContainer.getDelete(),
-        IconsContainer.getReset(),
-        IconsContainer.getWindow(),
-        IconsContainer.getPoint(),
-    };
+    
+    public static final String[] LABELS = {"x", "*", "□", "↙", "↶", "↷", "↔", "↕"};
+    public static final float[] OFFSETS = { .9f, 1.1f,  .9f, .9f, .9f, .9f, .9f, .9f};
     
     private boolean resizing = false;
     private boolean dragging = false;
@@ -225,13 +222,22 @@ public class TimeGraphWorld  extends Geometry2D
             return name;
     }
     
-    public static void drawOpSquare(J3DGraphics2D gr, int icon, int ix, int iy, int d)
+    protected static void drawOpSquare(J3DGraphics2D gr, int icon, int ix, int iy, int d)
     {
         d -= 1;
-        int r = icons[icon].getWidth() - 1;
-        int delta = (int)(d * .85);
-        gr.drawImage(icons[icon], ix + delta, iy + delta, ix + d - delta, iy + d - delta, 0, 0, r, r, null);
+        Color bck = gr.getColor();
+        Font bckFont = gr.getFont();
+        int fHt = (int)(1.3 * bckFont.getSize());
+        gr.setColor(Color.WHITE);
+        int sqSize = (int)(1.2 * fHt);
+        int hOff = (int)(.3 * fHt);
+        gr.drawRect(ix, iy, sqSize, sqSize);
+        gr.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, fHt));
+        gr.drawString(LABELS[icon], ix + hOff, iy + (OFFSETS[icon]) * fHt);
+        gr.setColor(bck);
+        gr.setFont(bckFont);
     }
+
 
     private AlphaComposite makeComposite(float alpha)
     {
@@ -257,9 +263,11 @@ public class TimeGraphWorld  extends Geometry2D
         }
         
         gr.setComposite(makeComposite((1 + params.bgrTrans) / 2));
-        gr.drawImage(IconsContainer.getTop(), 
-                     origX - lMargin - 5,               cornerY - cornerD, 
-                     currentParams.areaWidth + lMargin + 5, cornerD, null);
+        Color col = gr.getColor();
+        gr.setPaint(new GradientPaint(0, cornerY - cornerD, new Color(130, 130, 255),
+                                      0, cornerY,           new Color(50,  100, 255)));
+        gr.fillRect(origX - lMargin - 5, cornerY - cornerD, currentParams.areaWidth + lMargin + 5, cornerD);
+        gr.setPaint(col);
         
         drawOpSquare(gr, DELETE, cornerX -     cornerD, cornerY - cornerD, cornerD);
         drawOpSquare(gr, RESET,  cornerX - 2 * cornerD, cornerY - cornerD, cornerD);
@@ -344,8 +352,8 @@ public class TimeGraphWorld  extends Geometry2D
 
     private void drawGraphs()
     {
-        gr.setClip(origX - 3 , origY - currentParams.graphHeight - 3, 
-                   currentParams.graphWidth + 6, currentParams.graphHeight + 6);
+//        gr.setClip(origX - 3 , origY - currentParams.graphHeight - 3, 
+//                   currentParams.graphWidth + 6, currentParams.graphHeight + 6);
         for (int drawable = 0; drawable < dynamicModes.length; drawable++) 
             if (dynamicModes[drawable].isDisplayed()) {
                 ComponentDisplayParams dispParams = dynamicModes[drawable];

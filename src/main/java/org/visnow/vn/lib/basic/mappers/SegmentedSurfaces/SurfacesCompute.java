@@ -38,11 +38,12 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
-import org.visnow.vn.gui.events.FloatValueModificationEvent;
+import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
-import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.lib.utils.isosurface.IsosurfaceEngineParams;
 import org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface;
+import static org.visnow.vn.lib.basic.mappers.SegmentedSurfaces.SegmentedSurfacesShared.*;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -51,16 +52,16 @@ import org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface;
 public class SurfacesCompute
 {
 
-    private static final int CHUNK_SIZE = 1000;
     private RegularField inField = null;
-    private Params params = null;
+    private Parameters params = null;
+    private int mapComponent;
     private int nSets = 0;
     private int[] nNodes = null;
     private float[][] coords = null;
     private float[][] normals = null;
     private int[] nTriangles = null;
     private int[][] triangles = null;
-    private int nThreads = 1;
+    private int nThreads = VisNow.availableProcessors();
 
     class SliceRemap implements org.visnow.vn.lib.utils.isosurface.RegularFieldIsosurface.SliceRemap
     {
@@ -81,14 +82,15 @@ public class SurfacesCompute
     {
     }
 
-    public SurfacesCompute(RegularField inField, JProgressBar progressBar, Params params)
+    public SurfacesCompute(RegularField inField, JProgressBar progressBar, Parameters params)
     {
         if (inField == null || params == null)
             return;
         this.inField = inField;
         this.params = params;
-        DataArray da = inField.getComponent(0);
-        nSets = da.getUserData() != null ? da.getUserData().length - 1 : 0;
+        mapComponent = params.get(MAP_COMPONENT).getComponentIndex();
+        DataArray da = inField.getComponent(mapComponent);
+        nSets = da.getNCategories() - 1;
         nNodes = new int[nSets];
         nTriangles = new int[nSets];
         coords = new float[nSets][];
@@ -98,7 +100,6 @@ public class SurfacesCompute
 
     public void updateSurfaces()
     {
-        nThreads = params.getNThreads();
         Thread[] workThreads = new Thread[nThreads];
         for (int i = 0; i < nThreads; i++) {
             workThreads[i] = new Thread(new Compute(i));
@@ -109,7 +110,6 @@ public class SurfacesCompute
                 workThread.join();
             }catch (Exception e) {
             }
-        params.setDimensionsChanged(false);
     }
 
     public void setNThreads(int nThreads)
@@ -150,16 +150,18 @@ public class SurfacesCompute
                 RegularFieldIsosurface isosurfaceEngine = new RegularFieldIsosurface(inField);
                 isosurfaceEngine.setSliceRemap(new SliceRemap());
                 IsosurfaceEngineParams engineParams =
-                        new IsosurfaceEngineParams(0, params.getDownsize(),
-                                                   params.getLow(), params.getUp(),
-                                                   params.getSmoothSteps(), params.isSmoothing(),
+                        new IsosurfaceEngineParams(mapComponent, 
+                                                   params.get(DOWNSIZE), params.get(LOW), params.get(UP),
+                                                   params.get(SMOOTH_STEPS), params.get(SMOOTH_STEPS) > 0,
                                                    false, false, false, 0);
                 IrregularField outFld = isosurfaceEngine.makeIsosurface(engineParams, nSet);
-                nNodes[nSet] = (int)outFld.getNNodes();
-                nTriangles[nSet] = outFld.getCellSet(0).getCellArray(CellType.TRIANGLE).getNCells();
-                coords[nSet] = outFld.getCoords(0).getData();
-                normals[nSet] = outFld.getNormals().getData();
-                triangles[nSet] = outFld.getCellSet(0).getCellArray(CellType.TRIANGLE).getNodes();
+                if (outFld != null) {
+                    nNodes[nSet] = (int)outFld.getNNodes();
+                    nTriangles[nSet] = outFld.getCellSet(0).getCellArray(CellType.TRIANGLE).getNCells();
+                    coords[nSet] = outFld.getCoords(0).getData();
+                    normals[nSet] = outFld.getNormals().getData();
+                    triangles[nSet] = outFld.getCellSet(0).getCellArray(CellType.TRIANGLE).getNodes();
+                }
             }
         }
     }

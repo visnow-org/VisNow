@@ -40,8 +40,6 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
  */
 public interface SubWindowContent
 {
-    
-    
     /**
      * This method will be called by the CanvasSubwindow drawing
      * @param gr      graphic context

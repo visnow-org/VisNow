@@ -68,25 +68,18 @@ public class CanvasSubWindow  extends Geometry2D
     
     public static final Color FRAME_COLOR = new Color(0, 60, 250);
     public static final int POINT = 3, WINDOW = 2, RESET = 1, DELETE = 0 ;
-    public static final String CLOSE_LABEL     = "x";
-    public static final String RESET_LABEL     = "*";
-    public static final String POINT_LABEL     = "↙";
-    public static final String WINDOW_LABEL    = "□";
-    public static final String ROT_LEFT_LABEL  = "↶";
-    public static final String ROT_RIGHT_LABEL = "↷";
-    public static final String MIRROR_H_LABEL  = "↔";
-    public static final String MIRROR_V_LABEL  = "↕";
-    public static final String[] LABELS = {
-           CLOSE_LABEL,     RESET_LABEL,   WINDOW_LABEL,    POINT_LABEL, 
-        ROT_LEFT_LABEL, ROT_RIGHT_LABEL, MIRROR_H_LABEL, MIRROR_V_LABEL
-    };
     
+    public static final String[] LABELS = {"x", "*", "□", "↙", "↶", "↷", "↔", "↕"};
+    public static final float[] OFFSETS = { .9f, 1.1f,  .9f, .9f, .9f, .9f, .9f, .9f};
     
     
     protected MultiWindows parent;
     protected CanvasSubWindowParams params;
     protected SubWindowContent content;
     protected J3DGraphics2D gr;
+    protected float[] originalRelativeAreaDims = {.2f, .15f};  
+    protected float[] originalRelativeOffset   = {.03f, .02f};
+    protected float[] originalRelativePosition = {.03f, .02f};
     protected int[]   canvasDims       = {1000, 1000};
     protected float[] relativeAreaDims = {.2f, .15f};  
     protected int[]   areaDims         = {200, 150};
@@ -94,6 +87,7 @@ public class CanvasSubWindow  extends Geometry2D
     protected int[]   offset =           {30, 20};
     protected float[] relativePosition = {.03f, .02f};
                         
+    protected AreaPosition originalAreaPosition = AreaPosition.ABSOLUTE;
     protected AreaPosition areaPosition = AreaPosition.ABSOLUTE;
     
     /**
@@ -130,12 +124,13 @@ public class CanvasSubWindow  extends Geometry2D
         params = parent.getParams();
         this.content = content;
         this.title = title;
-        this.relativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaHeight()};
-        this.relativeOffset =   relativeOffset;
+        originalRelativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaHeight()};
+        System.arraycopy(originalRelativeAreaDims, 0, this.relativeAreaDims, 0, 2);
+        System.arraycopy(relativeOffset, 0, this.originalRelativeOffset, 0, 2);
+        System.arraycopy(relativeOffset, 0, this.relativeOffset, 0, 2);
         this.point3d = point3d;
-        areaPosition = AreaPosition.AT_POINT;
+        originalAreaPosition = areaPosition = AreaPosition.AT_POINT;
     }
-    
     
     public CanvasSubWindow(MultiWindows parent, SubWindowContent content, String title, 
                            int origX, int origY)
@@ -143,11 +138,22 @@ public class CanvasSubWindow  extends Geometry2D
         this.parent = parent;
         params = parent.getParams();
         this.content = content;
+        originalRelativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaHeight()};
+        System.arraycopy(originalRelativeAreaDims, 0, this.relativeAreaDims, 0, 2);
         this.title = title;
-        this.relativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaWidth()};
         orig[0] = origX;
         orig[1] = origY;
-        areaPosition = AreaPosition.ABSOLUTE;
+        originalRelativePosition[0] = (float)orig[0] / canvasDims[0];
+        originalRelativePosition[1] = (float)orig[1] / canvasDims[1];
+        originalAreaPosition = areaPosition = AreaPosition.ABSOLUTE;
+    }
+    
+    public void reset()
+    {
+        System.arraycopy(originalRelativeAreaDims, 0, relativeAreaDims, 0, 2);
+        System.arraycopy(originalRelativeOffset,   0, relativeOffset,   0, 2);
+        areaPosition = originalAreaPosition;
+        updateFromCanvasDims();
     }
     
     protected void updateFromCanvasDims()
@@ -210,8 +216,11 @@ public class CanvasSubWindow  extends Geometry2D
         Font bckFont = gr.getFont();
         int fHt = (int)(1.3 * bckFont.getSize());
         gr.setColor(Color.WHITE);
+        int sqSize = (int)(1.2 * fHt);
+        int hOff = (int)(.3 * fHt);
+        gr.drawRect(ix, iy, sqSize, sqSize);
         gr.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, fHt));
-        gr.drawString(LABELS[icon], ix, iy + 1.2f * fHt);
+        gr.drawString(LABELS[icon], ix + hOff, iy + (OFFSETS[icon]) * fHt);
         gr.setColor(bck);
         gr.setFont(bckFont);
     }
@@ -378,8 +387,9 @@ public class CanvasSubWindow  extends Geometry2D
     
     protected void correctToWindow(int[] orig)
     {
-        orig[0] = Math.max(0, Math.min(orig[0], canvasDims[0] - params.getAreaWidth()));
-        orig[1] = Math.max(params.getTopBarHeight(), Math.min(orig[1], canvasDims[1] - params.getAreaWidth()));
+//        orig[0] = Math.max(0, Math.min(orig[0], canvasDims[0] - params.getAreaWidth()));
+//        orig[1] = Math.max(params.getTopBarHeight(), Math.min(orig[1], canvasDims[1] - params.getAreaWidth()));
+//        orig[1] = Math.max(params.getTopBarHeight(), Math.min(orig[1], canvasDims[1] - params.getAreaHeight()));
     }
 
     @Override

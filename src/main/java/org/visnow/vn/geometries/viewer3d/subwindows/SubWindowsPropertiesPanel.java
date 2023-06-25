@@ -38,6 +38,7 @@ import java.awt.Insets;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.GroupLayout;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
@@ -112,6 +113,10 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
             if (params != null && !bgrTransparencySlider.getValueIsAdjusting())
                 params.setBgrOpacity(bgrTransparencySlider.getValue() / 100f);
         });
+        resetButton.addActionListener(evt -> {
+            if (params != null)
+                params.reset();
+        });
     }
 
     /**
@@ -140,6 +145,7 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
         autoBgrBox = new JCheckBox();
         topBarBox = new JCheckBox();
         filler1 = new Box.Filler(new Dimension(0, 0), new Dimension(0, 10), new Dimension(0, 32767));
+        resetButton = new JButton();
 
         setLayout(new GridBagLayout());
 
@@ -333,14 +339,21 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(presentationPanel, gridBagConstraints);
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.weighty = 0.6;
         add(filler1, gridBagConstraints);
+
+        resetButton.setText("reset windows");
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 4;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        add(resetButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     public void setParams(CanvasSubWindowParams params)
@@ -372,6 +385,7 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
     private JSlider heightSlider;
     private JSlider lineWidthSlider;
     private JPanel presentationPanel;
+    private JButton resetButton;
     private JCheckBox topBarBox;
     private JSlider widthSlider;
     private JSlider xOffsetSlider;

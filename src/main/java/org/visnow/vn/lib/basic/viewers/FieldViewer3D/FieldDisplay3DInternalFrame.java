@@ -39,6 +39,7 @@ import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.DataProvider.DataProvider;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.CalculableParams;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry.GeometryParams;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.TabbedUI.TabbedUI;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.TabbedUI.UITab;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceViewPanel;
 import org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.ViewPanel;
@@ -61,20 +62,20 @@ public final class FieldDisplay3DInternalFrame extends JInternalFrame {
     public static final int VIEWPORT_SETUP_DOUBLE_VERT = 2;
     public static final int VIEWPORT_SETUP_SINGLE = 3;
     private int currentSetupType = 0;
-    private QuadView quadViewPanel = new QuadView();
-    private DoubleViewHorizontal doubleViewHorizPanel = new DoubleViewHorizontal();
-    private DoubleViewVertical doubleViewVertPanel = new DoubleViewVertical();
+    private final QuadView quadViewPanel = new QuadView();
+    private final DoubleViewHorizontal doubleViewHorizPanel = new DoubleViewHorizontal();
+    private final DoubleViewVertical doubleViewVertPanel = new DoubleViewVertical();
     private ViewPanel singleViewPanel = new ViewPanel();
-    private ViewportContentMenu[] quadVpcms = new ViewportContentMenu[4];
-    private JMenuItem[] quadPredefinedMIs = new JMenuItem[3];
-    private ViewportContentMenu[] doubleHorizVpcms = new ViewportContentMenu[2];
-    private JMenuItem[] doubleHorizPredefinedMIs = new JMenuItem[2];
-    private ViewportContentMenu[] doubleVertVpcms = new ViewportContentMenu[2];
-    private JMenuItem[] doubleVertPredefinedMIs = new JMenuItem[2];
+    private final ViewportContentMenu[] quadVpcms = new ViewportContentMenu[4];
+    private final JMenuItem[] quadPredefinedMIs = new JMenuItem[3];
+    private final ViewportContentMenu[] doubleHorizVpcms = new ViewportContentMenu[2];
+    private final JMenuItem[] doubleHorizPredefinedMIs = new JMenuItem[2];
+    private final ViewportContentMenu[] doubleVertVpcms = new ViewportContentMenu[2];
+    private final JMenuItem[] doubleVertPredefinedMIs = new JMenuItem[2];
     private ViewportContentMenu singleVpcm;
-    private ViewsStorage viewsStorage;
+    private final ViewsStorage viewsStorage;
     private FieldViewer3DManager viewsDataManager = null;
-    private GlobalParams params = new GlobalParams();
+    private final GlobalParams params = new GlobalParams();
     private DataProvider dp = new DataProvider();
     private boolean silent = false;
 
@@ -1399,51 +1400,41 @@ public final class FieldDisplay3DInternalFrame extends JInternalFrame {
     }
 
     public void insertUI(final JPanel panel, final String title) {
-        SwingInstancer.swingRunAndWait(new Runnable() {
-            @Override
-            public void run() {
-                tabbedUI.addUIToTab(panel, title, 0);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            tabbedUI.addUIToTab(panel, title, 0);
         });
     }
 
     public void addUI(final JPanel panel, final String position) {
-        SwingInstancer.swingRunAndWait(new Runnable() {
-            @Override
-            public void run() {
-                tabbedUI.addUIToTab(panel, position);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            tabbedUI.addUIToTab(panel, position);
         });
     }
 
     public void setUIVisible(final String position, final boolean vis) {
-        //      SwingInstancer.swingRunAndWait(new Runnable()
-        //      {
-        //         @Override
-        //         public void run()
-        //         {
         tabbedUI.setUITabActive(position, vis);
-        //         }
-        //      });
     }
 
     public void removeAllUIPages() {
-        SwingInstancer.swingRunAndWait(new Runnable() {
-            @Override
-            public void run() {
-                tabbedUI.removeAllUITabs();
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            tabbedUI.removeAllUITabs();
         });
     }
 
     public void addUIPage(final JPanel panel, final String title) {
-        SwingInstancer.swingRunAndWait(new Runnable() {
-
-            @Override
-            public void run() {
-                tabbedUI.addUITab(new UITab(title, panel));
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            tabbedUI.addUITab(new UITab(title, panel));
         });
+    }
+
+    public JPanel getRightPanel()
+    {
+        return rightPanel;
+    }
+
+    public TabbedUI getTabbedUI()
+    {
+        return tabbedUI;
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

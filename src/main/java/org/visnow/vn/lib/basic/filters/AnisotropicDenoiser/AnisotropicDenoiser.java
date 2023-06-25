@@ -564,7 +564,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
     public void onActive()
     {
         LOGGER.debug("FromVNA: " + isFromVNA());
-
+        boolean isNewInputField = false;
         if (getInputFirstValue("inField") != null) {
             this.switchPanelToGUI();
 
@@ -605,11 +605,21 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
             boolean isNewInputOrAnisotropyField = !isFromVNA() && (newInField != inField || isDifferentAnisotropyField || isDifferentAnisotropyInputField);
 
             // Needed to reset some parameters.
-            boolean isNewInputField = !isFromVNA() && newInField != inField;
+            isNewInputField = !isFromVNA() && newInField != inField;
 
             inField = newInField;
             anisotropyField = newAnisotropyField;
-
+            
+            if (isNewInputField) {
+                outField = outRegularField = inField.cloneShallow();
+                if (outRegularField == null)
+                    setOutputValue("outField", null);
+                else
+                    setOutputValue("outField", new VNRegularField(outRegularField));
+                prepareOutputGeometry();
+                show();
+            }
+            
             // 2. Validate parameters.
             Parameters p;
             synchronized (parameters) {
@@ -653,7 +663,7 @@ public class AnisotropicDenoiser extends OutFieldVisualizationModule
                 prepareOutputGeometry();
                 show();
             }
-        } else
+        } else 
             this.switchPanelToDummy();
     }
 }

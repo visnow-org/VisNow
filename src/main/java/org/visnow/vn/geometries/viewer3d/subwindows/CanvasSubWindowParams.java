@@ -71,6 +71,8 @@ public class CanvasSubWindowParams
     private boolean autoColor =   true;
     private float lineWidth = 1;
     
+    private boolean reset = false;
+    
     public CanvasSubWindowParams()
     {
     }
@@ -347,6 +349,22 @@ public class CanvasSubWindowParams
         return relativeAreaHeight;
     }
 
+    public boolean isReset()
+    {
+        return reset;
+    }
+
+    public void setReset(boolean reset)
+    {
+        this.reset = reset;
+    }
+
+    public void reset()
+    {
+        reset = true;
+        fireStateChanged();
+    }
+    
     /**
      * Utility field holding list of ChangeListeners.
      */

@@ -8,7 +8,6 @@
                 <param name="DATA_VECLEN" value="1"/>
             </acceptor>
         </input>
-        <input name="threshold" type="java.lang.Float" modifiers="TRIGGERING:HIDDEN"/>
     </inputs>
 
     <outputs>
@@ -16,7 +15,5 @@
         </output>
         <geometryOutput/>
     </outputs>
-    <parameters>
-    </parameters>
     <description value="Maps volumetric data creating surface of constant data values."/>
 </module>

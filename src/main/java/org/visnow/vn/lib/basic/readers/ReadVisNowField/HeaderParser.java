@@ -381,14 +381,17 @@ abstract public class HeaderParser
             }
         }
         else {
-            String[] uData = data.split(";");
-            for (int j = 0; j < uData.length; j++)
+            int s = data.indexOf(":");
+            String[] uData = data.substring(s + 1).split(";");
+            for (int j = 0; j < uData.length; j++) {
                 if (uData[j].startsWith("__"))
                     try {
                         int k = Integer.parseInt(uData[j].substring(2));
                         uData[j] = stringsInLine[k];
                     } catch (NumberFormatException e) {
                     }
+                uData[j] = uData[j].replaceAll("\"", "");
+            }
             userData.put("USER_DATA", uData);
         }
         return userData;
