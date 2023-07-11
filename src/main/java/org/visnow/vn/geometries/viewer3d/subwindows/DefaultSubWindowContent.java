@@ -39,7 +39,7 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
  *
  * @author know
  */
-public class DefaultSubWindowContent implements SubWindowContent
+public class DefaultSubWindowContent extends SubWindowContent
 {
     public enum TextPosition {TOP, LEFT, BOTTOM, RIGHT};
     
@@ -48,26 +48,32 @@ public class DefaultSubWindowContent implements SubWindowContent
 
     /**
      * standard generator leaving the text field empty
+     * @param windowParams parameters holding font size, background and foreground colors and line width
      */
-    public DefaultSubWindowContent()
+    public DefaultSubWindowContent(CanvasSubWindowParams windowParams)
     {
+        super(windowParams);
     }
     /**
      * standard generator initializing the text field
+     * @param windowParams parameters holding font size, background and foreground colors and line width
      * @param text 
      */
-    public DefaultSubWindowContent(String[] text)
+    public DefaultSubWindowContent(CanvasSubWindowParams windowParams, String[] text)
     {
+        super(windowParams);
         this.text = text;
     }
 
     /**
      * generator initializing text and text position 
      * @param text 
-     * @param textPos indicating where the text will be located relatively to the graphic content
+     * @param textPos indicati
+     * @param windowParams parameters holding font size, background and foreground colors and line widthng where the text will be located relatively to the graphic content
      */
-    public DefaultSubWindowContent(String[] text, TextPosition textPos)
+    public DefaultSubWindowContent(CanvasSubWindowParams windowParams, String[] text, TextPosition textPos)
     {
+        super(windowParams);
         this.text = text;
         this.textPos = textPos;
     }

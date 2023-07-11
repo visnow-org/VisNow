@@ -59,6 +59,7 @@ public class TimeGraphData
 {
     public final FieldDisplayParams fieldDisplayParams;
     public final int nSteps;
+    
     public final float[] timeSteps;
     public final float[] coords;
     public final float[][] dynamicData;

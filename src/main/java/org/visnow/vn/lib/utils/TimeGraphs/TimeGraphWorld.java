@@ -59,7 +59,6 @@ import javax.swing.JTextField;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.objects.Geometry2D;
-import org.visnow.vn.gui.icons.IconsContainer;
 import org.visnow.vn.lib.utils.Range;
 
 

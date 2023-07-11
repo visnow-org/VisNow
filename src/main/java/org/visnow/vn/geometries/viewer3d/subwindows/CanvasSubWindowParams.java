@@ -42,34 +42,35 @@ import org.visnow.vn.geometries.utils.ColorUtils;
  */
 public class CanvasSubWindowParams
 {
-    private int   windowWidth, windowHeight;
-    private float windowSize;
+    private int     windowWidth, windowHeight;
+    private float   windowSize;
     
-    private float relativeFontHeight = .01f; int fontHeight = 10;
-    private int   textLineHeight = 12;
-    private int   topBarHeight = 16;
+    private float   relativeFontHeight = .01f; int fontHeight = 10;
+    private int     textLineHeight = 12;
+    private int     topBarHeight = 16;
     
-    private float relativeAreaWidth = .2f;  int areaWidth;
-    private float relativeAreaHeight= .1f;  int areaHeight;
-    private int   textLength = 0;
-    private int   textHeight = 16;
+    private float   relativeAreaWidth = .2f;  int areaWidth;
+    private float   relativeAreaHeight= .1f;  int areaHeight;
+    private int     textLength = 0;
+    private int     textHeight = 16;
                         
-    private float relativeXOffset = .02f;
-    private float relativeYOffset = .02f;
-    private int xOffset, yOffset;
+    private float   relativeXOffset = .02f;
+    private float   relativeYOffset = .02f;
+    private int     xOffset, yOffset;
     
     private boolean drawFrame = true;
     private boolean fillArea  = true;
     private boolean drawTopBar  = true;
     
-    private Color windowBgrColor =  Color.BLACK;
-    private Color userBgrColor =    Color.BLACK;
+    private Color   windowBgrColor =  Color.BLACK;
+    private Color   userBgrColor =    Color.BLACK;
     private boolean autoBgr = true;
-    private float bgrOpacity = .5f;
+    private float   bgrOpacity = .5f;
     
-    private Color fgrColor = Color.LIGHT_GRAY;
+    private Color   fgrColor = Color.LIGHT_GRAY;
     private boolean autoColor =   true;
-    private float lineWidth = 1;
+    
+    private float   lineWidth = 1;
     
     private boolean reset = false;
     

@@ -44,7 +44,6 @@ import javax.swing.JTextField;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.objects.Geometry2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
-import org.visnow.vn.gui.icons.IconsContainer;
 
 /**
  *
@@ -61,7 +60,7 @@ public class CanvasSubWindow  extends Geometry2D
      * AreaPosition.AT_POINT indicates that the subwindow ic drawn at a fixed 2D offset from the given 3D point and
      * moves with the 3D motions of the canvas content
      * 
-     * Note: AreaPosition.ABSOLUTE is set by the constructor and ic immutable
+     * Note: AreaPosition.ABSOLUTE is set by the constructor and is immutable
      * AreaPosition.RELATED and AreaPosition.AT_POINT are user selectable
      */
     public enum AreaPosition {ABSOLUTE, RELATED, AT_POINT}
@@ -77,14 +76,19 @@ public class CanvasSubWindow  extends Geometry2D
     protected CanvasSubWindowParams params;
     protected SubWindowContent content;
     protected J3DGraphics2D gr;
+    
     protected float[] originalRelativeAreaDims = {.2f, .15f};  
     protected float[] originalRelativeOffset   = {.03f, .02f};
     protected float[] originalRelativePosition = {.03f, .02f};
+    
     protected int[]   canvasDims       = {1000, 1000};
+    
     protected float[] relativeAreaDims = {.2f, .15f};  
     protected int[]   areaDims         = {200, 150};
+    
     protected float[] relativeOffset   = {.03f, .02f};
     protected int[]   offset =           {30, 20};
+    
     protected float[] relativePosition = {.03f, .02f};
                         
     protected AreaPosition originalAreaPosition = AreaPosition.ABSOLUTE;
@@ -100,6 +104,7 @@ public class CanvasSubWindow  extends Geometry2D
     protected int[] origDrag = {0, 0};
     protected int[] drag = {0, 0};
     
+    protected int index = -1;
     protected String title = "title";
     
     protected boolean resizing = false;
@@ -269,6 +274,8 @@ public class CanvasSubWindow  extends Geometry2D
             }
 
             // window title
+            if (title == null || title.isEmpty())
+                return;
             gr.setColor(params.getFgrColor());
             gr.drawString(title, px, py - (int)(.4 * params.getFontHeight()));
         
@@ -408,7 +415,9 @@ public class CanvasSubWindow  extends Geometry2D
         AffineTransform origTr = gr.getTransform();
         Font origFt = gr.getFont();
         gr.setTransform(AffineTransform.getTranslateInstance(orig[0] + drag[0], orig[1] + drag[1]));
-        content.draw2D(gr, ltw, areaDims[0], areaDims[1]);
+        gr.setColor(new Color(.1f, .2f, 1f, .6f));
+        gr.fillRect(0, 0, params.areaWidth, params.areaHeight);
+        content.draw2D(gr, ltw, params.areaWidth, params.areaHeight);
         gr.setTransform(origTr);
         gr.setFont(origFt);
     }

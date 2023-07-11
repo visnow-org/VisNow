@@ -38,8 +38,18 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
  *
  * @author know
  */
-public interface SubWindowContent
+public abstract class SubWindowContent
 {
+
+    public enum StringPosition {AT, OVER, LEFT, UNDER, RIGHT};
+    
+    protected final CanvasSubWindowParams windowParams;
+    
+    public SubWindowContent(CanvasSubWindowParams windowParams)
+    {
+        this.windowParams = windowParams;
+    }
+    
     /**
      * This method will be called by the CanvasSubwindow drawing
      * @param gr      graphic context
@@ -59,5 +69,98 @@ public interface SubWindowContent
      * @param iy      y position in the subwindow content areawindow
      */
     abstract public void drawPopUp(J3DGraphics2D gr, int[] orig, int width, int height, int ix, int iy);
+    
+    /**
+     * creates affine matrix 
+     * @param xLow low x coordinate of the user window
+     * @param xUp  top x coordinate of the user window
+     * @param yLow low y coordinate of the user window
+     * @param yUp  top y coordinate of the user window
+     * @param w    width  of the content window
+     * @param h    height of the content window
+     * @return     the matrix for the use in the drawUserPolyline
+     */
+    public float[][] createXYMatrix(float xLow, float xUp, float yLow, float yUp, int w, int h)
+    {
+        float sx =  w / (xUp - xLow);
+        float sy = -h / (yUp - yLow);
+        return new float[][]
+        {
+            { sx,  0, -xLow * sx},
+            {  0, sy,  yLow * sy}
+        };
+    }
+    
+    /**
+     * creates affine matrix 
+     * @param xLow low x coordinate of the user window
+     * @param xUp  top x coordinate of the user window
+     * @param yLow low y coordinate of the user window
+     * @param yUp  top y coordinate of the user window
+     * @param w    width  of the content window
+     * @param h    height of the content window
+     * @return     the matrix for the use in the drawUserPolyline
+     */
+    public float[][] createYXMatrix(float xLow, float xUp, float yLow, float yUp, int w, int h)
+    {
+        float sx = -h / (xUp - xLow);
+        float sy =  w / (yUp - yLow);
+        return new float[][]
+        {
+            {  0, sy, -yLow * sy},
+            {  sx, 0,  xLow * sx + h}
+        };
+    }
+    
+    /**
+     * Draws a polyline with current color, stroke etc. with the point coordinates converted transparently from the user space
+     * @param gr  Graphics2D got from the canvas
+     * @param x   x coordinates of the polyline nodes
+     * @param y   y coordinates of the polyline nodes
+     * @param mat a matrix transforming user space coords to window content coords
+     */
+    public void drawUserPolyline(J3DGraphics2D gr, float[] x, float[] y, float[][] mat)
+    {
+        if (x == null || y == null || x.length != y.length)
+            return;
+        int n = x.length;
+        int[] ix = new int[n];
+        int[] iy = new int[n];
+        for (int i = 0; i < n; i++) {
+            ix[i] = (int)(mat[0][0] * x[i] + mat[0][1] * y[i] + mat[0][2]);
+            iy[i] = (int)(mat[1][0] * x[i] + mat[1][1] * y[i] + mat[1][2]);
+        }
+        gr.drawPolyline(ix, iy, n);
+    }
+    
+    public void drawUserString(J3DGraphics2D gr, String s, StringPosition pos, float x, float  y, float[][] mat)
+    {
+        int ix = (int)(mat[0][0] * x + mat[0][1] * y + mat[0][2]);
+        int iy = (int)(mat[1][0] * x + mat[1][1] * y + mat[1][2]);
+        int textHeight =  gr.getFont().getSize();
+        int stringWidth = gr.getFontMetrics().stringWidth(s);
+        switch (pos) {
+        case AT:
+            ix -= stringWidth / 2;
+            iy -= textHeight / 2;
+            break;
+        case LEFT:
+            ix -= stringWidth + textHeight / 3;
+            iy += textHeight / 2;
+            break;
+        case OVER:
+            ix -= stringWidth / 2;
+            break;
+        case RIGHT:
+            ix += textHeight / 3;
+            iy += textHeight / 2;
+            break;
+        case UNDER:
+            ix -= stringWidth / 2;
+            iy += textHeight / 2;
+            break;
+        }
+        gr.drawString(s, ix, iy);
+    }
     
 }

@@ -46,12 +46,13 @@
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
 import org.visnow.jscic.dataarrays.DataArrayType;
-import org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayParams;
-import org.visnow.vn.lib.utils.TimeGraphs.GraphParams;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayParams;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.GraphParams;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationRange;
 
 /**
  *
@@ -66,6 +67,7 @@ public class TimeGraphsShared
     public static final String GRAPH_PARAMS_STRING =    "graph params";
     public static final String DYNAMIC_DATA_STRING =    "dynamic data";
     public static final String STATIC_DATA_STRING =     "static data";
+    public static final String NORMALIZATION_STRING =   "normalization";
     public static final String TITLE_DATA_STRING =      "title data";
     public static final String META_TIME_RANGE_STRING = "field time range";
 
@@ -75,6 +77,7 @@ public class TimeGraphsShared
     public static final ParameterName<GraphParams>              GRAPH_PARAMS =    new ParameterName<>(GRAPH_PARAMS_STRING);
     public static final ParameterName<ComponentDisplayParams[]> DYNAMIC_DATA =    new ParameterName<>(DYNAMIC_DATA_STRING);
     public static final ParameterName<ComponentDisplayParams[]> STATIC_DATA =     new ParameterName<>(STATIC_DATA_STRING);
+    public static final ParameterName<NormalizationRange>       NORMALIZATION =   new ParameterName<>(NORMALIZATION_STRING);
     public static final ParameterName<ComponentFeature>         TITLE_DATA =      new ParameterName<>(TITLE_DATA_STRING);
     public static final ParameterName<float[]>                  META_TIME_RANGE = new ParameterName<>(META_TIME_RANGE_STRING);
     
@@ -86,9 +89,10 @@ public class TimeGraphsShared
                 new Parameter<>(GRAPH_PARAMS,    new GraphParams()),
                 new Parameter<>(DYNAMIC_DATA,    new ComponentDisplayParams[]{}),
                 new Parameter<>(STATIC_DATA,     new ComponentDisplayParams[]{}),
+                new Parameter<>(NORMALIZATION,   NormalizationRange.CURRENT),
                 new Parameter<>(TITLE_DATA,      new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING,
                                                                       true, true, false)),
-                new Parameter<>(META_TIME_RANGE, new float[] {0, 100}),
+                new Parameter<>(META_TIME_RANGE, new float[] {0, 100})
         };
     }
     

@@ -35,7 +35,8 @@ import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
-import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.events.ColorEvent;
@@ -56,7 +57,7 @@ import org.visnow.vn.lib.utils.events.MouseRestingListener;
 public class MultiWindows extends DataMappedGeometryObject
 {
     protected CanvasSubWindowParams params = new CanvasSubWindowParams();
-    protected ArrayList<CanvasSubWindow> windows = new ArrayList<>();
+    protected Set<CanvasSubWindow> windows = new HashSet<>();
     protected CanvasSubWindow currentWindow = null;
     protected boolean isSelected;
     protected GeometryObject parentObj;
@@ -114,8 +115,7 @@ public class MultiWindows extends DataMappedGeometryObject
             if (currentWindow == null)
                 return;
             currentWindow.setDrag(e.getX(), e.getY());
-            if (getCurrentViewer() != null)
-                getCurrentViewer().refresh();
+            refreshView();
         }
 
         @Override
@@ -153,8 +153,7 @@ public class MultiWindows extends DataMappedGeometryObject
                             break;
                         }
                     }
-                if (getCurrentViewer() != null)
-                    getCurrentViewer().refresh();
+                refreshView();
             }
         }
 
@@ -224,6 +223,7 @@ public class MultiWindows extends DataMappedGeometryObject
     public void addCanvasSubWindow(CanvasSubWindow w)
     {
         windows.add(w);
+        refreshView();
     }
 
     public CanvasSubWindowParams getParams()
@@ -235,10 +235,17 @@ public class MultiWindows extends DataMappedGeometryObject
     {
         for (CanvasSubWindow window : windows) 
             window.reset();
-        if (getCurrentViewer() != null)
-            getCurrentViewer().refresh();
+        refreshView();
     }
 
+    public void setTitles(String[] titles)
+    {
+        for (CanvasSubWindow window : windows) 
+            if (window.index >= 0 && window.index < titles.length)
+                window.title = titles[window.index];
+        refreshView();
+    }
+    
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
@@ -251,5 +258,16 @@ public class MultiWindows extends DataMappedGeometryObject
         for (CanvasSubWindow window : windows) {
             window.draw2D(vGraphics, ltw, width, height);
         }
+    }
+    
+    public boolean isEmpty()
+    {
+        return windows == null || windows.isEmpty();
+    }
+    
+    private void refreshView()
+    {
+        if (getCurrentViewer() != null)
+            getCurrentViewer().refresh();
     }
 }

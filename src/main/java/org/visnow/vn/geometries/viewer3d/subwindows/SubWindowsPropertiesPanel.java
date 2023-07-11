@@ -147,6 +147,9 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
         filler1 = new Box.Filler(new Dimension(0, 0), new Dimension(0, 10), new Dimension(0, 32767));
         resetButton = new JButton();
 
+        setMinimumSize(new Dimension(200, 631));
+        setOpaque(false);
+        setPreferredSize(new Dimension(255, 643));
         setLayout(new GridBagLayout());
 
         widthSlider.setFont(new Font("SansSerif.plain", 0, 14)); // NOI18N
@@ -215,7 +218,7 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
         GroupLayout fgrColorEditorLayout = new GroupLayout(fgrColorEditor);
         fgrColorEditor.setLayout(fgrColorEditorLayout);
         fgrColorEditorLayout.setHorizontalGroup(fgrColorEditorLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 179, Short.MAX_VALUE)
+            .addGap(0, 156, Short.MAX_VALUE)
         );
         fgrColorEditorLayout.setVerticalGroup(fgrColorEditorLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 19, Short.MAX_VALUE)
@@ -246,7 +249,7 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
         GroupLayout bgrColorEditorLayout = new GroupLayout(bgrColorEditor);
         bgrColorEditor.setLayout(bgrColorEditorLayout);
         bgrColorEditorLayout.setHorizontalGroup(bgrColorEditorLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGap(0, 193, Short.MAX_VALUE)
+            .addGap(0, 170, Short.MAX_VALUE)
         );
         bgrColorEditorLayout.setVerticalGroup(bgrColorEditorLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 22, Short.MAX_VALUE)

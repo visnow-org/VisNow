@@ -43,32 +43,24 @@
 
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
-import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
-import org.visnow.vn.lib.utils.TimeGraphs.MultigraphObject;
 import javax.swing.event.ChangeEvent;
+import org.visnow.jlargearrays.StringLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.dataarrays.StringDataArray;
-import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayParams;
-import org.visnow.vn.lib.utils.TimeGraphs.FieldDisplayParams;
-import org.visnow.vn.lib.utils.TimeGraphs.GraphParams;
-import org.visnow.vn.lib.utils.TimeGraphs.TimeGraphData;
-import org.visnow.vn.lib.utils.TimeGraphs.TimeGraphWorld;
-import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
-import org.visnow.vn.geometries.events.ResizeListener;
-import org.visnow.vn.gui.events.ReplyingMouseListener;
-import org.visnow.vn.gui.events.ReplyingMouseMotionListener;
+import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindow;
+import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule.ModuleIdData;
@@ -76,8 +68,16 @@ import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.utils.events.MouseRestingEvent;
 import org.visnow.vn.lib.utils.events.MouseRestingListener;
 import static org.visnow.vn.lib.utils.StringUtils.*;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayParams;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.GraphParams;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.MultigraphData;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphContent;
 
-/**
+/**hContent currentWindowContent = 
+                new TimeGraphContent(graphWindows, timeGraphData.get(i), fieldDisplayParams,
+                     
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
@@ -89,15 +89,16 @@ public class TimeGraphs extends OutFieldVisualizationModule
     private Field inField = null;
     private FontParams fontParams;
     private GUI ui = null;
-    private MultigraphObject multiGraphObj;
+    private MultiWindows graphWindows = new MultiWindows();
+    private MultigraphData grahsData = new MultigraphData(parameters);
     private GraphParams graphParams;
     private FieldDisplayParams fieldDisplayParams;
     private Set<String> usedAliases = new HashSet<>();
-    private TimeGraphWorld currentGraph = null;
     private StringDataArray titleData;
     
     public TimeGraphs()
     {
+        outObj = graphWindows;
         SwingInstancer.swingRunAndWait(() -> {
             ui = new GUI();
             ui.setParams(parameters);
@@ -106,14 +107,14 @@ public class TimeGraphs extends OutFieldVisualizationModule
         fontParams = parameters.get(FONT_PARAMS);
         fontParams.setDecoration(FontParams.Decoration.NONE);
         fontParams.setPosition(FontParams.Position.N);
-        multiGraphObj = new MultigraphObject(parameters);
         graphParams = parameters.get(GRAPH_PARAMS);
         outObj.setName("time graphs");
-        outObj.addChild(multiGraphObj);
         parameters.addParameterChangelistener((String name) -> {
             switch (name) {
             case RESTORE_STRING:
                 refreshGraphs();
+                break;
+            case TITLE_DATA_STRING:
                 break;
             }
             refreshView();
@@ -121,21 +122,45 @@ public class TimeGraphs extends OutFieldVisualizationModule
         parameters.get(TITLE_DATA).addChangeListener(evt -> {
             if (inField != null) {
                 titleData = (StringDataArray)inField.getComponent(parameters.get(TITLE_DATA).getComponentName());
-                multiGraphObj.setTitles(titleData.getRawArray().getData());
+                graphWindows.setTitles(titleData.getRawArray().getData());
                 refreshView();
             }});
-        multiGraphObj.setComponentTables(ui.getGraphComponentTable(), ui.getValuesDisplayTable());
+//        multiGraphObj.setComponentTables(ui.getGraphComponentTable(), ui.getValuesDisplayTable());
     }
     
+    @Override
+    public ColorListener getBackgroundColorListener()
+    {
+        return graphWindows.getBackgroundColorListener();
+    };
+    
+    @Override
+    public MouseListener getMouseListener()
+    {
+        return graphWindows.getMouseListener();
+    }
+    
+    @Override
+    public MouseRestingListener getMouseRestingListener()
+    {
+        return graphWindows.getMouseRestingListener();
+    }
+    
+    @Override
+    public MouseMotionListener getMouseMotionListener()
+    {
+        return graphWindows.getMouseMotionListener();
+    }
+
     protected MouseRestingListener toolTipListener = new MouseRestingListener()
     {
         @Override
         public void mouseResting(MouseRestingEvent e)
         {
-            if (!isSelected() || multiGraphObj.getNGraphs() < 1)
-                return;
-            graphParams.setTooltipPosition(new int[]{e.getX(), e.getY()});
+            if (isSelected() && !graphWindows.isEmpty())
+                graphParams.setTooltipPosition(new int[]{e.getX(), e.getY()});
         }
+        
         @Override
         public void stateChanged(ChangeEvent e)
         {
@@ -149,136 +174,6 @@ public class TimeGraphs extends OutFieldVisualizationModule
     }
     
     @Override
-    public ColorListener getBackgroundColorListener()
-    {
-        return (ColorEvent ce) -> {
-            if (fieldDisplayParams == null)
-                return;
-            fieldDisplayParams.updateColors(GraphParams.isDark(ce.getSelectedColor()));
-            parameters.get(GRAPH_PARAMS).setUserBgr(ce.getSelectedColor());
-        };
-    };
-
-    private int lastW = -1, lastH = -1;
-    @Override
-    public ResizeListener getResizeListener()
-    {
-        return (e -> {
-            if (e.getWidth() != lastW || e.getHeight() != lastH) {
-                lastW = e.getWidth();
-                lastH = e.getHeight();
-                multiGraphObj.windowResized(lastW, lastH);
-            }
-        });
-    }
-    
-    protected int lastXDrag = -1, lastYDrag = -1;
-    
-    protected MouseMotionListener dragListener = new ReplyingMouseMotionListener()
-    {
-        @Override
-        public void mouseDragged(MouseEvent e)
-        {
-            if (!isSelected() || currentGraph == null)
-                return;
-            currentGraph.setDrag(e.getX() - lastXDrag, e.getY() - lastYDrag);
-            if (outObj != null && outObj.getCurrentViewer() != null)
-                outObj.getCurrentViewer().refresh();
-        }
-
-        @Override
-        public void mouseMoved(MouseEvent e)
-        {
-        }
-        @Override
-        public boolean reply()
-        {
-            return currentGraph != null;
-        }
-    };
-    
-    protected int lastXClick = -1, lastYClick = -1;
-
-    protected MouseListener mouseClickListener = new ReplyingMouseListener()
-    {
-        private boolean selectedAreaPressed = false;
-        
-        @Override
-        public void mouseClicked(MouseEvent e)
-        {
-            if (multiGraphObj.getNGraphs() < 1)
-                return;
-            if (e.getButton() ==  MouseEvent.BUTTON1) {
-                int iX = e.getX();
-                int iY = e.getY();
-                if (iX == lastXClick && iY == lastYClick)
-                    return;
-                if (multiGraphObj.processClick(e)) {
-                    Application application = getApplication();
-                    if (application != null)
-                        application.getFrames().getGuiPanel().selectModule(getName());
-                }
-                if (multiGraphObj.xClicked(iX, iY))
-                    multiGraphObj.clear();
-                lastXClick = iX;
-                lastYClick = iY;
-                if (outObj != null && outObj.getCurrentViewer() != null)
-                    outObj.getCurrentViewer().refresh();
-            }
-        }
-
-        @Override
-        public void mousePressed(MouseEvent e) {
-            selectedAreaPressed = false;
-            if (!isSelected() || multiGraphObj.getNGraphs() < 1)
-                return;
-            int iX = e.getX();
-            int iY = e.getY();
-            currentGraph = multiGraphObj.selectPressed(e);
-            selectedAreaPressed = currentGraph != null;
-            lastXDrag = iX;
-            lastYDrag = iY;
-        }
-        
-        @Override
-        public void mouseReleased(MouseEvent e) 
-        {
-            currentGraph = null;
-            selectedAreaPressed = false;
-        }
-        
-        @Override
-        public void mouseEntered(MouseEvent e) {}
-        
-        @Override
-        public void mouseExited(MouseEvent e) {}
-
-        @Override
-        public boolean reply()
-        {
-            return selectedAreaPressed;
-        }
-    };
-
-    @Override
-    public MouseRestingListener getMouseRestingListener()
-    {
-        return toolTipListener;
-    }
-
-    @Override
-    public MouseListener getMouseListener()
-    {
-        return mouseClickListener;
-    }
-    
-    @Override
-    public MouseMotionListener getMouseMotionListener()
-    {
-        return dragListener;
-    }
-    
-    @Override
     protected Parameter[] createDefaultParameters()
     {
        return TimeGraphsShared.createDefaultParameters();
@@ -287,7 +182,6 @@ public class TimeGraphs extends OutFieldVisualizationModule
     @Override
     public void onInitFinishedLocal()
     {
-        outObj = multiGraphObj;
         outObj.setCreator(this);
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
         outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
@@ -296,11 +190,24 @@ public class TimeGraphs extends OutFieldVisualizationModule
     
     public void refreshGraphs()
     {
-        multiGraphObj.clear();
-        for (int i = 0; i < inField.getNNodes(); i++) 
-            multiGraphObj.add(new TimeGraphData(fieldDisplayParams, inField, i));
+        graphWindows.clear();
+        grahsData.clear();
+        for (int i = 0; i < inField.getNNodes(); i++) {
+            float[] crd = new float[3];
+            System.arraycopy(inField.getCurrentCoords().getData(), 3 * i, crd, 0, 3);
+            TimeGraphData graphData = new TimeGraphData(fieldDisplayParams, inField, i);
+            TimeGraphContent currentWindowContent = 
+                new TimeGraphContent(graphWindows.getParams(), graphWindows,
+                                     graphData, fieldDisplayParams,
+                                     graphParams);
+            graphData.setParentContent(currentWindowContent);
+            grahsData.add(graphData);
+            CanvasSubWindow currentWindow = 
+                new CanvasSubWindow(graphWindows, currentWindowContent, "", new float[] {.01f, .01f}, crd);
+            graphWindows.addCanvasSubWindow(currentWindow);
+        }
+        grahsData.prepareValRanges(inField);
     }
-    
     @Override
     public void onActive()
     {
