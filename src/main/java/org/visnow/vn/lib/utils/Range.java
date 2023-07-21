@@ -57,7 +57,6 @@ import org.visnow.jscic.utils.NumberUtils;
 public class Range
 {
 
-
     /**
      * Calculates mantissa and exponent of rounded parameter
      * @param v
@@ -77,7 +76,7 @@ public class Range
         val[0] = (int)r;
         return val;
     }
-
+    
     /**
      * Step between ticks. It could be set to (1, 2 or 5) * 10^N, N - integer
      */
@@ -94,8 +93,9 @@ public class Range
      * Calculated range - with "nice" numbers.
      */
     private float[] range;
-    private float[][] coarseRanges;
     private static final float[] std_range = {0.f, 1.f,};
+    private float[] thresholds;
+    private String format = "%6.2f";
 
     /**
      * Creates a new instance of Range.
@@ -120,10 +120,12 @@ public class Range
 
         int[] r = fRound((up - low) / nx);
         calculateRange(r[0], r[1], low, up, inner);
+        thresholds = createLinearRange(nsteps, range[0], range[1]);
+        format = formatString(range[0], range[1], nsteps, false);
     }
 
     /**
-     * Conveniency wrapper for Range(int nx, float low, float up, boolean inner)
+     * Conveniency wrapper for Range(int nx, float low, float up)
      * <p>
      * @param nx  suggested number of intervalsFormattedStrings (actual number of intervalsFormattedStrings can be different
      *            due to round interval step policy)
@@ -142,7 +144,7 @@ public class Range
     }
 
     /**
-     * Conveniency wrapper for Range(int nx, float low, float up, boolean inner)
+     * Convenience wrapper for Range
      * <p>
      * @param low   lower bound of the range
      * @param up    upper bound of the range
@@ -237,6 +239,17 @@ public class Range
     {
         return this.range[1];
     }
+
+    public float[] getThresholds()
+    {
+        return thresholds;
+    }
+
+    public String getFormat()
+    {
+        return format;
+    }
+    
     /**
      * rounds a given double to nearest nice value (1*10^k, 2*10^k or 5*10^k)
      * <p>
@@ -261,8 +274,6 @@ public class Range
     {
         return (float) roundD(x);
     }
-
-
 
     /**
      * creates array of equally spaced floats within a given range to be used e.g. as threshold values for isolines, slider labels etc.
@@ -340,6 +351,8 @@ public class Range
             rMax -= d;
         int l = (int) (rMin / d) - (int) (rangeMin / d);
         int u = (int) (rMax / d) - (int) (rangeMin / d);
+        if (u - l < 1)
+            return new float[] {0, };
         t = new float[u - l + 1];
         for (int i = 0; i + l <= u; i++)
             t[i] = rMin + i * d;
@@ -347,7 +360,7 @@ public class Range
     }
 
     /**
-     * creates array of equally spaced floats within a given range to be used e.g. as threshold values for isolines, slider labels etc.
+     * creates array of logarithmically spaced floats within a given range to be used e.g. as threshold values for isolines, slider labels etc.
      * <p>
      * @param nVals                suggested number of values (since interval between values is rounded to 1*10^k, 2*10^k or 5*10^k, the
      *                             actual number of values returned can be different
@@ -427,7 +440,6 @@ public class Range
         for (float f : range)
             if (f >= rangeMin && f <= rangeMax)
                 rangeList.add(f);
-
         return NumberUtils.unbox(rangeList.toArray(new Float[rangeList.size()]));
     }
 
@@ -442,6 +454,19 @@ public class Range
             return "%"+(m - n + 1)+"."+dec+"f";
         else
             return "%" + (m - n + 3) + "." + (m - n - 1) + "e";
+    }
+    
+    public String formatString()
+    {
+        if(rangeOrig[1] == rangeOrig[0]) return "%1.1f";
+        double d = roundD((rangeOrig[1] - rangeOrig[0]) / nsteps);
+        int m = (int)floor(log10(max(abs(rangeOrig[0]), abs(rangeOrig[1])))) + 1;
+        int n = (int)floor(log10(d));
+        int dec = max(0, -n);
+        format = n < 4 && m > -2 ?
+                 "%"+(m - n + 1)+"."+dec+"f" :
+                 "%" + (m - n + 3) + "." + (m - n - 1) + "e";
+        return format;
     }
 
     public static float[] intervalVals(float r, int init, int n)

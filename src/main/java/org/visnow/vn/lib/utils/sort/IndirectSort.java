@@ -124,22 +124,6 @@ public class IndirectSort
         new IndirectSort(indices, comp).sort();
     }
     
-/**
- * Sorts a given set of n comparable items returning an array of indices to the sorted items.
- * Does not change the sorted items.
- * @param n     number of sorted items
- * @param comp  an IndirectComparator instance "comparing" integers according to user given rule;
- * must be able to compare items at indices i and j between 0 and n;
- * typically comp will return result of comparison of two elements of an array
- * @return      an int array containing indices to the sorted items ordered increasingly with respect to the comparator
- */
-    public static final int[] indirectSort(int n, IndirectComparator comp)
-    {
-        int[] ind = new int[n];
-        indirectSort(ind, comp, true);
-        return ind;
-    }
-    
     private IndirectLongComparator lComp;
     private LongLargeArray lIndices;
     private long lLen;
@@ -214,6 +198,22 @@ public class IndirectSort
             for (long i = 0; i < indices.length(); i++)
                 indices.setLong(i, i);
         new IndirectSort(indices, comp).sort();
+    }
+    
+/**
+ * Sorts a given set of n comparable abstract items returning an array of indices to the sorted items.
+ * Does not change the sorted items.
+ * @param n     number of sorted items
+ * @param comp  an IndirectComparator instance "comparing" longs according to user given rule;
+ * must be able to compare items at indices i and j between 0 and n;
+ * typically comp will return result of comparison of two elements of a large array
+ * @return      an long array containing indices to the sorted items ordered increasingly with respect to the comparator
+ */
+    public static final int[] indirectSort(int n, IndirectComparator comp)
+    {
+        int[] ind = new int[n];
+        indirectSort(ind, comp, true);
+        return ind;
     }
     
 /**

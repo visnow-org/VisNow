@@ -45,11 +45,9 @@ package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.event.ChangeEvent;
-import org.visnow.jlargearrays.StringLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.vn.engine.core.InputEgg;
@@ -74,10 +72,7 @@ import org.visnow.vn.lib.utils.TimeGraphsUtils.GraphParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.MultigraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphContent;
-
-/**hContent currentWindowContent = 
-                new TimeGraphContent(graphWindows, timeGraphData.get(i), fieldDisplayParams,
-                     
+/**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
@@ -88,21 +83,22 @@ public class TimeGraphs extends OutFieldVisualizationModule
     public static OutputEgg[] outputEggs = null;
     private Field inField = null;
     private FontParams fontParams;
-    private GUI ui = null;
+    private GUI computeUI = null;
     private MultiWindows graphWindows = new MultiWindows();
-    private MultigraphData grahsData = new MultigraphData(parameters);
-    private GraphParams graphParams;
+    private MultigraphData globalGraphData;
+    private final GraphParams graphParams;
     private FieldDisplayParams fieldDisplayParams;
-    private Set<String> usedAliases = new HashSet<>();
+    private final Set<String> usedAliases = new HashSet<>();
     private StringDataArray titleData;
     
     public TimeGraphs()
     {
         outObj = graphWindows;
         SwingInstancer.swingRunAndWait(() -> {
-            ui = new GUI();
-            ui.setParams(parameters);
-            setPanel(ui);
+            computeUI = new GUI();
+            computeUI.setParams(parameters);
+            computeUI.setSubwindowParams(graphWindows.getParams());
+            setPanel(computeUI);
         });
         fontParams = parameters.get(FONT_PARAMS);
         fontParams.setDecoration(FontParams.Decoration.NONE);
@@ -191,22 +187,21 @@ public class TimeGraphs extends OutFieldVisualizationModule
     public void refreshGraphs()
     {
         graphWindows.clear();
-        grahsData.clear();
+        globalGraphData.clear();
         for (int i = 0; i < inField.getNNodes(); i++) {
             float[] crd = new float[3];
             System.arraycopy(inField.getCurrentCoords().getData(), 3 * i, crd, 0, 3);
-            TimeGraphData graphData = new TimeGraphData(fieldDisplayParams, inField, i);
+            TimeGraphData graphData = new TimeGraphData(parameters, globalGraphData, inField, i);
+            globalGraphData.add(graphData, true);
             TimeGraphContent currentWindowContent = 
                 new TimeGraphContent(graphWindows.getParams(), graphWindows,
                                      graphData, fieldDisplayParams,
                                      graphParams);
-            graphData.setParentContent(currentWindowContent);
-            grahsData.add(graphData);
             CanvasSubWindow currentWindow = 
-                new CanvasSubWindow(graphWindows, currentWindowContent, "", new float[] {.01f, .01f}, crd);
+                new CanvasSubWindow(graphWindows, currentWindowContent, graphData.getTitle(), new float[] {.01f, .01f}, crd);
             graphWindows.addCanvasSubWindow(currentWindow);
         }
-        grahsData.prepareValRanges(inField);
+        globalGraphData.prepareValRanges(inField);
     }
     @Override
     public void onActive()
@@ -223,8 +218,8 @@ public class TimeGraphs extends OutFieldVisualizationModule
         if (inField == null || inField != newinField && inField.getNNodes() < 100) {
             inField = newinField;
             fieldDisplayParams = new FieldDisplayParams(inField);
-            parameters.set(DYNAMIC_DATA, fieldDisplayParams.dynamicParams);
-            parameters.set(STATIC_DATA,  fieldDisplayParams.staticParams);
+            parameters.set(FIELD_DISPLAY_PARAMS, fieldDisplayParams);
+            globalGraphData = new MultigraphData(parameters);
             parameters.set(META_TIME_RANGE, new float[] {inField.getStartTime(), inField.getEndTime()});
             usedAliases.clear();
             for (ComponentDisplayParams mode : fieldDisplayParams.dynamicParams) 
@@ -232,10 +227,11 @@ public class TimeGraphs extends OutFieldVisualizationModule
             for (ComponentDisplayParams mode : fieldDisplayParams.staticParams) 
                 mode.setAlias(findSmartAlias(mode.name, usedAliases));
             parameters.get(TITLE_DATA).setContainerSchema(inField.getSchema());
-            ui.updateField();
+            computeUI.updateField();
+            graphWindows.setField(inField);
+            globalGraphData.setInField(inField);
+            refreshGraphs();
         }
-        
-        refreshGraphs();
         
         if (inField.getNNodes() > 0) {
             outField = inField;

@@ -54,6 +54,7 @@ import static org.visnow.vn.lib.utils.graphing.GraphParams.DATA;
 import static org.visnow.vn.lib.utils.graphing.GraphParams.TIME;
 import org.visnow.vn.lib.utils.probeInterfaces.NumericDisplay;
 import org.visnow.vn.lib.utils.sort.IndirectComparator;
+import org.visnow.vn.lib.utils.sort.IndirectLongComparator;
 import org.visnow.vn.lib.utils.sort.IndirectSort;
 
 /**
@@ -691,8 +692,7 @@ public class GraphWorld  extends Geometry2D {
                     else if (cs.getCellArray(CellType.SEGMENT) != null)
                         nodes = cs.getCellArray(CellType.SEGMENT).getNodes();
                     if (nodes != null && nodes.length > 0) {
-                        int[] sorted = IndirectSort.indirectSort(nodes.length / 2,
-                                new IndirectComparator(){
+                        int[] sorted = IndirectSort.indirectSort(nodes.length / 2,  new IndirectComparator(){
                                     @Override
                                     public int compare(int i, int j)
                                     {

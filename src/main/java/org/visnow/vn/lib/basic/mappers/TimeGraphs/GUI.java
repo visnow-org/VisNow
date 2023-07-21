@@ -54,7 +54,7 @@ import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindowParams;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.GraphParams;
-import static org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationRange.*;
+import static org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationMode.*;
 
 /**
  *
@@ -112,7 +112,6 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-        
         normModeCombo.addActionListener(evt -> 
             {
                 switch (normModeCombo.getSelectedIndex()) {
@@ -127,14 +126,13 @@ public class GUI extends javax.swing.JPanel
                     break;
                 }
             });
-//        commonRangeBox.addActionListener(evt -> graphParams.setCommonRange(commonRangeBox.isSelected()));
-        
-        graphComponentController.addChangeListener(evt -> graphParams.fireStateChanged());
-//        timeRangeSlider.addChangeListener(evt -> {
-//                if (!timeRangeSlider.isAdjusting())
-//                    graphParams.setArgRange(new float[] {timeRangeSlider.getLow(),
-//                                                         timeRangeSlider.getUp()});
-//            });
+        commonRangeBox.addActionListener(evt -> params.set(COMMON_RANGE, commonRangeBox.isSelected()));
+        graphComponentController.addChangeListener(evt -> params.get(FIELD_DISPLAY_PARAMS).fireStateChanged());
+        timeRangeSlider.addChangeListener(evt -> {
+                if (!timeRangeSlider.isAdjusting())
+                    params.set(TIME_RANGE, new float[] {timeRangeSlider.getLow(),
+                                                        timeRangeSlider.getUp()});
+            });
     }
 
     /**
@@ -288,8 +286,7 @@ public class GUI extends javax.swing.JPanel
     {
         this.params = p;
         graphParams = p.get(GRAPH_PARAMS);
-        graphComponentController.setParams(params.get(GRAPH_PARAMS));
-        valuesDisplayController.setParams(params.get(GRAPH_PARAMS));
+        graphComponentController.setParams(params.get(GRAPH_PARAMS));  
         titleComponentSelector.setComponentFeature(params.get(TITLE_DATA));
     }
     
@@ -303,32 +300,15 @@ public class GUI extends javax.swing.JPanel
         this.graphParams = graphParams;
     }
 
-    void updateGUI()
-    {
-        params.setActive(false);
-        params.setActive(true);
-    }
-    
     void updateField()
     {
         params.setActive(false);
-        graphComponentController.setDisplayParams(params.get(DYNAMIC_DATA));
-        valuesDisplayController.setDisplayParams(params.get(STATIC_DATA));
+        graphComponentController.setDisplayParams(params.get(FIELD_DISPLAY_PARAMS).dynamicParams);
+        valuesDisplayController.setDisplayParams(params.get(FIELD_DISPLAY_PARAMS).staticParams);
         timeRangeSlider.setMinMax(params.get(META_TIME_RANGE)[0], params.get(META_TIME_RANGE)[1]);
         timeRangeSlider.setLowUp(params.get(META_TIME_RANGE)[0], params.get(META_TIME_RANGE)[1]);
         params.setActive(true);
     }
-
-    public JTable getGraphComponentTable()
-    {
-        return graphComponentController.getComponentTable();
-    }
-
-    public JTable getValuesDisplayTable()
-    {
-        return valuesDisplayController.getComponentTable();
-    }
-    
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox commonRangeBox;

@@ -290,26 +290,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
         fireStateChanged();
     }
 
-
-    public ComponentDisplayParams[] getDisplayedData() {
-        return componentDisplayParams;
-    }
-
-    public int getNDisplayedData()
-    {
-        int n = 0;
-        for (ComponentDisplayParams displayedData : componentDisplayParams)
-            if (displayedData.isDisplayed())
-                n += 1;
-        return n;
-    }
-
-    public JTable getComponentTable()
-    {
-        return componentTable;
-    }
-
-
+    
     /**
      * Utility field holding list of global ChangeListeners.
      */

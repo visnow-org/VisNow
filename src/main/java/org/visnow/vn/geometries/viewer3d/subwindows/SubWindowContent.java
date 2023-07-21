@@ -49,6 +49,11 @@ public abstract class SubWindowContent
     {
         this.windowParams = windowParams;
     }
+
+    public CanvasSubWindowParams getWindowParams()
+    {
+        return windowParams;
+    }
     
     /**
      * This method will be called by the CanvasSubwindow drawing
@@ -87,7 +92,7 @@ public abstract class SubWindowContent
         return new float[][]
         {
             { sx,  0, -xLow * sx},
-            {  0, sy,  yLow * sy}
+            {  0, sy,  yLow * sy + h}
         };
     }
     
@@ -157,7 +162,7 @@ public abstract class SubWindowContent
             break;
         case UNDER:
             ix -= stringWidth / 2;
-            iy += textHeight / 2;
+            iy += (3 * textHeight) / 2;
             break;
         }
         gr.drawString(s, ix, iy);

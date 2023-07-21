@@ -30,11 +30,11 @@
 package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
 import java.awt.Color;
-import java.util.Arrays;
+import java.util.ArrayList;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import org.visnow.jscic.Field;
-import static org.visnow.jscic.cells.CellType.POINT;
 import org.visnow.jscic.dataarrays.DataArray;
-import static org.visnow.vn.lib.utils.TimeGraphs.GraphParams.NormalizationRange.CURRENT;
 
 /**
  *
@@ -57,16 +57,9 @@ public class FieldDisplayParams
     public final ComponentDisplayParams[] dynamicParams;
     public final ComponentDisplayParams[] staticParams;
     
-    public boolean commonRange = false;
-    
-    public float[] physMin, physMax;
-    public float[] realVarMin, realVarMax;
-    public float[] timeExtent = new float[2];
     
     public FieldDisplayParams(Field in)
     {
-        timeExtent[0] = in.getStartTime();
-        timeExtent[1] = in.getEndTime();
         
         int ns = 0, nd = 0;
         for (DataArray cmp : in.getComponents()) {
@@ -113,105 +106,9 @@ public class FieldDisplayParams
                 }
             }
         }
-        prepareValRanges(in);
         updateColors(true);
     }
     
-    void prepareValRanges(Field in)
-    {
-        int nGraphs = (int)in.getNNodes();
-        int nDyn = dynamicParams.length;
-        physMin = new float[nDyn];
-        realMin = new float[nGraphs][nDyn];
-        realVarMin = new float[nDyn];
-        physMax = new float[nDyn];
-        realMax = new float[nGraphs][nDyn];
-        realVarMax = new float[nDyn];
-        Arrays.fill(physMin, Float.MAX_VALUE);
-        Arrays.fill(realVarMin, Float.MAX_VALUE);
-        Arrays.fill(physMax, -Float.MAX_VALUE);
-        Arrays.fill(realVarMax, -Float.MAX_VALUE);
-        for (int i = 0; i < nGraphs; i++) {
-            Arrays.fill(realMin[i], Float.MAX_VALUE);
-            Arrays.fill(realMax[i], -Float.MAX_VALUE);
-        }
-        for (int iVar = 0; iVar < nDyn; iVar++) {
-            ComponentDisplayParams mode = dynamicParams[iVar];
-            physMin[iVar] = mode.physMin;
-            physMax[iVar] = mode.physMax;
-            for (int iGraph = 0; iGraph < nGraphs; iGraph++) {
-                float[] vals = graphDatasets.get(iGraph).dynamicData[iVar];
-                for (int i = 0; i < vals.length; i++) {
-                    float val = vals[i];
-                    if (val < realMin[iGraph][iVar])
-                        realMin[iGraph][iVar] = val;
-                    if (val > realMax[iGraph][iVar])
-                        realMax[iGraph][iVar] = val;
-                }
-                if (realMin[iGraph][iVar] < realVarMin[iVar])
-                    realVarMin[iVar] = realMin[iGraph][iVar];
-                if (realMax[iGraph][iVar] > realVarMax[iVar])
-                    realVarMax[iVar] = realMax[iGraph][iVar];
-            }
-            float vMax = Math.max(Math.abs(realVarMax[iVar]), Math.abs(realVarMin[iVar]));
-            mode.setExponent((int)(Math.floor(Math.log10(vMax))) - 1);
-            mode.setRealMin(realVarMin[iVar]);
-            mode.setRealMax(realVarMax[iVar]);
-        }
-        setValRanges();
-    }
-     
-    private float graphVMin;
-    private float graphVMax;
-    /**
-     * selection of data ranges choice (called at data initialization
-     * and on changes of chosen graphs, and graphed variables and normalization type
-     */
-    public void setValRanges()
-    {
-        graphVMin =  Float.MAX_VALUE;
-        graphVMax = -Float.MAX_VALUE;
-        switch (graphParams.normalizationRange) {
-        case PREFERRED:
-            for (int i = 0; i <  nDyn; i++) {
-                ComponentDisplayParams var = dynamicModes[i];
-                if (var.isDisplayed()) {
-                    if (physMax[i] + var.getShift() > graphVMax)
-                        graphVMax = physMax[i] + var.getShift();
-                    if (physMin[i]  + var.getShift()< graphVMin)
-                        graphVMin = physMin[i] + var.getShift();
-                }
-            }
-            break;
-        case CURRENT:
-            for (int i = 0; i <  nDyn; i++) {
-                ComponentDisplayParams var = dynamicModes[i];
-                if (var.isDisplayed()) {
-                    if (realVarMax[i] + var.getShift() > graphVMax)
-                        graphVMax = realVarMax[i] + var.getShift();
-                    if (realVarMin[i] + var.getShift() < graphVMin)
-                        graphVMin = realVarMin[i] + var.getShift();
-                }
-            }
-            break;
-        case POINT:
-            for (int iGraph = 0; iGraph < graphDatasets.size(); iGraph++) {
-                graphVMin =  Float.MAX_VALUE;
-                graphVMax = -Float.MAX_VALUE;
-                for (int iVar = 0; iVar <  nDyn; iVar++) {
-                    ComponentDisplayParams var = dynamicModes[iVar];
-                    if (var.isDisplayed()) {
-                        if (realMax[iGraph][iVar] + var.getShift() > graphVMax)
-                            graphVMax = realMax[iGraph][iVar] + var.getShift();
-                        if (realMin[iGraph][iVar] + var.getShift() < graphVMin)
-                            graphVMin = realMin[iGraph][iVar] + var.getShift();
-                    }
-                }
-            }
-            break;
-        }
-        
-    }
     public final void updateColors(boolean darkBgr)
     {
         defaultColors = darkBgr ? lightColors : darkColors;
@@ -222,4 +119,48 @@ public class FieldDisplayParams
             par.setColor(defaultColors[nd++ % defaultColors.length]);
     }
     
+    public int getNDynamicData()
+    {
+        int n = 0;
+        for (ComponentDisplayParams dynamicParam : dynamicParams) 
+            if (dynamicParam.isDisplayed())
+                n += 1;
+        return n;
+    }
+    
+    /**
+     * Utility field holding list of ChangeListeners.
+     */
+    private transient ArrayList<ChangeListener> changeListenerList = new ArrayList<>();
+
+    /**
+     * Registers ChangeListener to receive events.
+     * <p>
+     * @param listener The listener to register.
+     */
+    public synchronized void addChangeListener(ChangeListener listener)
+    {
+        changeListenerList.add(listener);
+    }
+
+    /**
+     * Removes ChangeListener from the list of listeners.
+     * <p>
+     * @param listener The listener to remove.
+     */
+    public synchronized void removeChangeListener(ChangeListener listener)
+    {
+        changeListenerList.remove(listener);
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     */
+    public void fireStateChanged()
+    {
+        ChangeEvent e = new ChangeEvent(this);
+        for (ChangeListener listener : changeListenerList)
+            listener.stateChanged(e);
+    }
 }

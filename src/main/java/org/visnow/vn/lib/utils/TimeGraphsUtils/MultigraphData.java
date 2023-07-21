@@ -43,15 +43,12 @@
 
 package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.Parameters;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
-import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationRange;
-import static org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationRange.*;
 
 /**
  *
@@ -59,39 +56,58 @@ import static org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.Normalizatio
  */
 public class MultigraphData 
 {
-    
-    NormalizationRange normalizationRange = PREFERRED;
+    Field in;
     Set<TimeGraphData> graphsData = new HashSet<>();
     final Parameters params;
+    final FieldDisplayParams fieldDisplayParams;
     final GraphParams graphParams;
-    float tMin, tMax;
     ComponentDisplayParams[] dynamicModes; 
     ComponentDisplayParams[] staticModes;
-    private int nDyn;
-    private float[]   physMin, physMax;
-    private float[][] realMin, realMax;
-    private float[]   realVarMin, realVarMax;
+    public int nSteps;
+    public float[]  timeSteps;
+    public float[]  timeExtent = new float[2];
+    private float[] physMin,    physMax;
+    private float[] realVarMin, realVarMax;
+    public float[] preferredExtent = new float[2];
+    public float[] globalValExtent = new float[2];
+    
     
     public MultigraphData(Parameters params)
     {
         this.params = params;
-        
-        this.graphParams =  params.get(GRAPH_PARAMS);
-        this.dynamicModes = params.get(DYNAMIC_DATA);
-        this.staticModes =  params.get(STATIC_DATA);
-        this.params.addParameterChangelistener((String parName) -> {
+        fieldDisplayParams = params.get(FIELD_DISPLAY_PARAMS);
+        graphParams =  params.get(GRAPH_PARAMS);
+        dynamicModes = fieldDisplayParams.dynamicParams;
+        staticModes =  fieldDisplayParams.staticParams;
+        params.addParameterChangelistener((String parName) -> {
             switch (parName) {
-            case DYNAMIC_DATA_STRING:
-            case STATIC_DATA_STRING:
-                graphsData.clear();
-                this.dynamicModes = params.get(DYNAMIC_DATA);
-                this.staticModes =  params.get(STATIC_DATA);
+            case TIME_RANGE_STRING:
+                System.out.println("time range changed");
+                this.timeExtent = params.get(TIME_RANGE);
+                prepareValRanges(in);
+                break;
+            case NORMALIZATION_STRING:
+                prepareValRanges(in);
+                break;
+            case COMMON_RANGE_STRING:
+                prepareValRanges(in);
                 break;
             }
         });
+        fieldDisplayParams.addChangeListener(evt -> prepareValRanges(in));
+    }
+
+    public void setInField(Field in)
+    {
+        this.in = in;
+        timeSteps = in.getTimesteps();
+        nSteps = timeSteps.length;
+        timeExtent[0] = in.getStartTime();
+        timeExtent[1] = in.getEndTime();
+        prepareValRanges(in);
     }
     
-    public void add(TimeGraphData graphData)
+    public void add(TimeGraphData graphData, boolean silent)
     {
         float[] crds = graphData.coords;
         for (TimeGraphData grD : graphsData) {
@@ -103,8 +119,9 @@ public class MultigraphData
             if (repeat)     // found graph with the same probe coordinates
                 return;
         }
-        tMin = graphData.getTMin();
-        tMax = graphData.getTMax();
+        graphsData.add(graphData);
+        if (!silent)
+            prepareValRanges(in);
     }
     
     public void clear()
@@ -117,114 +134,63 @@ public class MultigraphData
         return graphsData.size();
     }
     
-    public float[] getCoords()
-    {
-        float[] crds = new float[3 * graphsData.size()];
-        for (int i = 0; i < graphsData.size(); i++) 
-            System.arraycopy(graphsData.get(i).coords, 0, crds, 3 * i, 3);
-        return crds;
-    }
-
     public void setTitles(String[] titles)
     {
-        for (int iGraph = 0; iGraph < graphsData.size(); iGraph++) 
-            graphsData.get(iGraph).setTitle(titles[iGraph]);
+        for (TimeGraphData timeGraphData : graphsData) {
+            int ind = timeGraphData.index;
+            if (ind >= 0 && ind < titles.length)
+                timeGraphData.setTitle(titles[timeGraphData.index]);
+        }
     }
-    
     
     public void prepareValRanges(Field in)
     {
-        int nGraphs = (int)in.getNNodes();
         int nDyn = dynamicModes.length;
         physMin = new float[nDyn];
-        realMin = new float[nGraphs][nDyn];
         realVarMin = new float[nDyn];
         physMax = new float[nDyn];
-        realMax = new float[nGraphs][nDyn];
         realVarMax = new float[nDyn];
         Arrays.fill(physMin, Float.MAX_VALUE);
         Arrays.fill(realVarMin, Float.MAX_VALUE);
         Arrays.fill(physMax, -Float.MAX_VALUE);
         Arrays.fill(realVarMax, -Float.MAX_VALUE);
-        for (int i = 0; i < nGraphs; i++) {
-            Arrays.fill(realMin[i], Float.MAX_VALUE);
-            Arrays.fill(realMax[i], -Float.MAX_VALUE);
-        }
         for (int iVar = 0; iVar < nDyn; iVar++) {
             ComponentDisplayParams mode = dynamicModes[iVar];
             physMin[iVar] = mode.physMin;
             physMax[iVar] = mode.physMax;
-            for (int iGraph = 0; iGraph < nGraphs; iGraph++) {
-                float[] vals = graphDatasets.get(iGraph).dynamicData[iVar];
-                for (int i = 0; i < vals.length; i++) {
-                    float val = vals[i];
-                    if (val < realMin[iGraph][iVar])
-                        realMin[iGraph][iVar] = val;
-                    if (val > realMax[iGraph][iVar])
-                        realMax[iGraph][iVar] = val;
-                }
-                if (realMin[iGraph][iVar] < realVarMin[iVar])
-                    realVarMin[iVar] = realMin[iGraph][iVar];
-                if (realMax[iGraph][iVar] > realVarMax[iVar])
-                    realVarMax[iVar] = realMax[iGraph][iVar];
+        }
+        for (TimeGraphData timeGraphData : graphsData) {
+            if (params.get(COMMON_RANGE))
+                for (int iVar = 0; iVar < nDyn; iVar++)
+                    timeGraphData.normalizeComponent(iVar);
+            timeGraphData.updateExtents();
+            for (int iVar = 0; iVar < nDyn; iVar++) {
+                realVarMin[iVar] = Math.min(realVarMin[iVar], timeGraphData.currentExtents[iVar][0]);
+                realVarMax[iVar] = Math.max(realVarMax[iVar], timeGraphData.currentExtents[iVar][1]);
             }
-            float vMax = Math.max(Math.abs(realVarMax[iVar]), Math.abs(realVarMin[iVar]));
-            mode.setExponent((int)(Math.floor(Math.log10(vMax))) - 1);
-            mode.setRealMin(realVarMin[iVar]);
-            mode.setRealMax(realVarMax[iVar]);
         }
         setValRanges();
     }
      
-    private float graphVMin;
-    private float graphVMax;
     /**
      * selection of data ranges choice (called at data initialization
      * and on changes of chosen graphs, and graphed variables and normalization type
      */
     public void setValRanges()
     {
-        graphVMin =  Float.MAX_VALUE;
-        graphVMax = -Float.MAX_VALUE;
-        switch (normalizationRange) {
-        case PREFERRED:
-            for (int i = 0; i <  nDyn; i++) {
-                ComponentDisplayParams var = dynamicModes[i];
-                if (var.isDisplayed()) {
-                    if (physMax[i] + var.getShift() > graphVMax)
-                        graphVMax = physMax[i] + var.getShift();
-                    if (physMin[i]  + var.getShift()< graphVMin)
-                        graphVMin = physMin[i] + var.getShift();
-                }
-            }
-            break;
-        case CURRENT:
-            for (int i = 0; i <  nDyn; i++) {
-                ComponentDisplayParams var = dynamicModes[i];
-                if (var.isDisplayed()) {
-                    if (realVarMax[i] + var.getShift() > graphVMax)
-                        graphVMax = realVarMax[i] + var.getShift();
-                    if (realVarMin[i] + var.getShift() < graphVMin)
-                        graphVMin = realVarMin[i] + var.getShift();
-                }
-            }
-            break;
-        case POINT:
-            for (int iGraph = 0; iGraph < graphDatasets.size(); iGraph++) {
-                graphVMin =  Float.MAX_VALUE;
-                graphVMax = -Float.MAX_VALUE;
-                for (int iVar = 0; iVar <  nDyn; iVar++) {
-                    ComponentDisplayParams var = dynamicModes[iVar];
-                    if (var.isDisplayed()) {
-                        if (realMax[iGraph][iVar] + var.getShift() > graphVMax)
-                            graphVMax = realMax[iGraph][iVar] + var.getShift();
-                        if (realMin[iGraph][iVar] + var.getShift() < graphVMin)
-                            graphVMin = realMin[iGraph][iVar] + var.getShift();
-                    }
-                }
-            }
-            break;
-        }
+       for (TimeGraphData timeGraphData : graphsData) 
+           timeGraphData.shiftData();
         
+        preferredExtent[0] = globalValExtent[0] =  Float.MAX_VALUE;
+        preferredExtent[1] = globalValExtent[1] = -Float.MAX_VALUE;
+        for (int i = 0; i <  dynamicModes.length; i++) {
+            ComponentDisplayParams var = dynamicModes[i];
+            if (var.isDisplayed()) {
+                preferredExtent[0] = Math.min(preferredExtent[0], physMax[i] + var.getShift());
+                preferredExtent[1] = Math.max(preferredExtent[1], physMax[i] + var.getShift());
+                globalValExtent[0] = Math.min(globalValExtent[0], realVarMin[i]);
+                globalValExtent[1] = Math.max(globalValExtent[1], realVarMax[i]);
+            }
+        }
     }
 }

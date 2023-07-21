@@ -45,63 +45,67 @@
 
 package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.dataarrays.ComplexDataArray;
 import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.vn.geometries.viewer3d.subwindows.SubWindowContent;
-import org.visnow.vn.lib.utils.Range;
-
+import org.visnow.vn.engine.core.Parameters;
+import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
 /**
  *
  * @author know
  */
 public class TimeGraphData
 {
-    public enum NormalizationRange {POINT, CURRENT, PREFERRED};
+    public enum NormalizationMode {POINT, CURRENT, PREFERRED};
     
-    public SubWindowContent parentContent;
+    MultigraphData   parentData;
     
-    public final FieldDisplayParams fieldDisplayParams;
+    Parameters params;
     
-    public final int nSteps;
-    public final float[] timeSteps;
+    final FieldDisplayParams fieldDisplayParams;
     
-    public final float[] coords;
-    public final float[][] dynamicData;
-    public final float[][] processedData;
+    int index = -1;
+    final float[] coords;
     
-    public float[][] componentExtents;
-    public float[][] currentExtents;
+    final int     nSteps;
+    final float[] timeSteps;
+    final int[]   timeStartEnd;
     
-    public final String[] staticData;
+    final float[][] dynamicData;
+    final float[][] processedData;
     
-    private String title = "";
+    float[][] preferredComponentExtents;
+    float[][] currentPreferredComponentExtents;
+    float[][] currentExtents;
     
-    NormalizationRange normalizationRange = NormalizationRange.PREFERRED;
+    final String[] staticData;
     
-    public final float[] localValExtents =    {0, 1};
-    public final float[] globalValExtents =   {0, 1};
-    public final float[] preferredExtents =   {0, 1};
+    String title = "";
     
-    Range currentRange;
+    final float[] localValExtents =    {0, 1};
+    
 
-    public TimeGraphData(FieldDisplayParams fieldDisplayParams, Field in, int node)
+    public TimeGraphData(Parameters params, MultigraphData parentData, Field in, int node)
     {
-        this.fieldDisplayParams = fieldDisplayParams;
+        index = node;
+        this.params = params;
+        fieldDisplayParams = params.get(FIELD_DISPLAY_PARAMS);
+        this.parentData = parentData;
         timeSteps = in.getTimesteps();
         nSteps = timeSteps.length;
+        timeStartEnd = new int[] {0, nSteps};
         this.coords = Arrays.copyOfRange(in.getCurrentCoords().getData(), 3 * node, 3 * (node + 1));
         if (in.getTrueNSpace() == 2)
             title = String.format(" at (%7.3f %7.3f)", coords[0], coords[1]);
         else
             title = String.format(" at (%7.3f %7.3f %7.3f)", coords[0], coords[1], coords[2]);
         
-        dynamicData =     new float[fieldDisplayParams.dynamicParams.length][nSteps];
-        processedData =   new float[fieldDisplayParams.dynamicParams.length][nSteps];
-        componentExtents = new float[dynamicData.length][2];
-        currentExtents =   new float[dynamicData.length][2];
+        dynamicData =                      new float[fieldDisplayParams.dynamicParams.length][nSteps];
+        processedData =                    new float[fieldDisplayParams.dynamicParams.length][nSteps];
+        preferredComponentExtents =        new float[dynamicData.length][2];
+        currentPreferredComponentExtents = new float[dynamicData.length][2];
+        currentExtents =                   new float[dynamicData.length][2];
         
         staticData = new String[fieldDisplayParams.staticParams.length];
         
@@ -115,8 +119,8 @@ public class TimeGraphData
                         break;
                     }
             }
-            componentExtents[iDyn][0] = (float)cmp.getPreferredPhysMinValue();
-            componentExtents[iDyn][1] = (float)cmp.getPreferredPhysMaxValue();
+            currentPreferredComponentExtents[iDyn][0] = preferredComponentExtents[iDyn][0] = (float)cmp.getPreferredPhysMinValue();
+            currentPreferredComponentExtents[iDyn][1] = preferredComponentExtents[iDyn][1] = (float)cmp.getPreferredPhysMaxValue();
             float[] coeffs = fieldDisplayParams.dynamicParams[iDyn].coeffs;
             int vLen = effCmp.getVectorLength();
             for (int i = 0; i < timeSteps.length; i++) {
@@ -129,7 +133,7 @@ public class TimeGraphData
                        val +=  vals[j] * vals[j];
                     dynamicData[iDyn][i] = (float)Math.sqrt(val);
                 }
-                dynamicData[iDyn][i] = coeffs[0] * dynamicData[iDyn][i] + coeffs[1];
+                processedData[iDyn][i] = dynamicData[iDyn][i] = coeffs[0] * dynamicData[iDyn][i] + coeffs[1];
             }
         }
          
@@ -185,64 +189,72 @@ public class TimeGraphData
                 staticData[iStat] = effCmp.getRawArray().get(node).toString();
             }
         }   
+        shiftData();
     }
 
-    public void setParentContent(SubWindowContent parentContent)
-    {
-        this.parentContent = parentContent;
-    }
     
-    public void processData()
+    public final void shiftData()
     {
         for (int i = 0; i < dynamicData.length; i++) {
             float shift = fieldDisplayParams.dynamicParams[i].getShift();
-            currentExtents[i][0] =  Float.MAX_VALUE;
-            currentExtents[i][1] = -Float.MAX_VALUE;
-            for (int j = 0; j < dynamicData[i].length; j++) {
-                processedData[i][j] = dynamicData[i][j] - shift;
-                if (processedData[i][j] < currentExtents[i][0])
-                    currentExtents[i][0] = processedData[i][j];
-                if (processedData[i][j] > currentExtents[i][1])
-                    currentExtents[i][1] = processedData[i][j];
-            }
-            if (fieldDisplayParams.commonRange) {
-                double exp = Math.log10(Math.max(Math.abs(currentExtents[i][0]), Math.abs(currentExtents[i][1])));
-                int iexp = (int)(exp + 1000) - 1000;
-                float normCoeff = (float)(Math.pow(10., iexp - 1));
+            if (shift != 0) {
                 for (int j = 0; j < dynamicData[i].length; j++) 
-                    processedData[i][j] /= normCoeff;
+                    processedData[i][j] = dynamicData[i][j] - shift;
+                currentPreferredComponentExtents[i][0] = preferredComponentExtents[i][0]  - shift;
+                currentPreferredComponentExtents[i][1] = preferredComponentExtents[i][1]  - shift;
             }
         }
         updateExtents();
     }
     
-    public void updateExtents()
+    void normalizeComponent(int cmp)
     {
-        
-        for (int i = 0; i < dynamicData.length; i++) {
-            currentExtents[i][0] = -Float.MAX_VALUE;
-            currentExtents[i][1] = Float.MAX_VALUE;
-            for (int j = 0; j < timeSteps.length; j++) 
-                if (timeSteps[j] >= fieldDisplayParams.timeExtent[0] &&
-                    timeSteps[j] <= fieldDisplayParams.timeExtent[1]) {
-                float val = processedData[i][j];
-                if (val < currentExtents[i][0])
-                    currentExtents[i][0] = val;
-                if (val > currentExtents[i][1])
-                    currentExtents[i][1] = val;
+        double exp = Math.log10(Math.max(Math.abs(currentExtents[cmp][0]), 
+                                         Math.abs(currentExtents[cmp][1])));
+        int iexp = (int)(exp + 1000) - 1000;
+        float normCoeff = (float)(Math.pow(10., iexp - 1));
+        for (int j = 0; j < dynamicData[cmp].length; j++) 
+           processedData[cmp][j] /= normCoeff; 
+        float shift = fieldDisplayParams.dynamicParams[cmp].getShift();
+        currentPreferredComponentExtents[cmp][0] = (preferredComponentExtents[cmp][0]  - shift) / normCoeff;
+        currentPreferredComponentExtents[cmp][1] = (preferredComponentExtents[cmp][1]  - shift) / normCoeff;
+        currentExtents[cmp][0] /= normCoeff; 
+        currentExtents[cmp][1] /= normCoeff; 
+    }
+    
+    void updateExtents()
+    {
+        timeStartEnd[0] = 0;
+        timeStartEnd[1] = timeSteps.length;
+        for (int j = 0; j < timeSteps.length; j++) 
+            if (timeSteps[j] >= parentData.timeExtent[0]){
+                timeStartEnd[0] = j;
+                break;
+            }
+        for (int j = 0; j < timeSteps.length; j++) 
+            if (timeSteps[j] > parentData.timeExtent[1]){
+                timeStartEnd[1] = j;
+                break;
+            }
+        localValExtents[0] =  Float.MAX_VALUE;
+        localValExtents[1] = -Float.MAX_VALUE;
+        for (int cmp = 0; cmp < dynamicData.length; cmp++) {
+            currentExtents[cmp][0] =  Float.MAX_VALUE;
+            currentExtents[cmp][1] = -Float.MAX_VALUE;
+            for (int j = timeStartEnd[0]; j < timeStartEnd[1]; j++) {
+                float val = processedData[cmp][j];
+                currentExtents[cmp][0] = Math.min(val, currentExtents[cmp][0]);
+                currentExtents[cmp][1] = Math.max(val, currentExtents[cmp][1]);
+            }
+            if (params.get(COMMON_RANGE))
+                normalizeComponent(cmp);
+            boolean active = fieldDisplayParams.dynamicParams[cmp].isDisplayed();
+            if (active) {
+                localValExtents[0] = Math.min(localValExtents[0], currentExtents[cmp][0]);
+                localValExtents[1] = Math.max(localValExtents[1], currentExtents[cmp][1]);
             }
         }
     }
-
-    public void setCurrentRange(Range currentRange)
-    {
-        if (currentRange == null) {
-            currentRange = new Range(5, localValExtents[0], localValExtents[1], true);
-        }
-        this.currentRange = currentRange;
-    }
-    
-    
 
     public float getTMin()
     {
@@ -263,19 +275,24 @@ public class TimeGraphData
     {
         this.title = title;
     }
-    
-    public void setNormalization(NormalizationRange normalization)
+
+    public float[] getLocalValExtents()
     {
-        this.normalizationRange = normalization;
+        return localValExtents;
+    }
+    
+    public int getNDynamicData()
+    {
+        return fieldDisplayParams.getNDynamicData();
     }
 
     public float[] getValMinMax()
     {
-        switch (normalizationRange) {
+        switch (params.get(NORMALIZATION)) {
             case PREFERRED:
-                return preferredExtents;
+                return parentData.preferredExtent;
             case CURRENT:
-                return globalValExtents;
+                return parentData.globalValExtent;
             default:
                 return localValExtents;
         }

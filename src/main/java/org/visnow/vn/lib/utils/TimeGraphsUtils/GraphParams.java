@@ -54,7 +54,6 @@ import javax.swing.event.ChangeListener;
  */
 public class GraphParams
 {
-    public enum NormalizationRange {POINT, CURRENT, PREFERRED};
 
     Color fgrColor =      Color.WHITE;
     boolean autoColor =   true;

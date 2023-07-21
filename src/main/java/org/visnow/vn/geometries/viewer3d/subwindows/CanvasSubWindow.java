@@ -49,8 +49,19 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
  *
  * @author know
  */
-public class CanvasSubWindow  extends Geometry2D 
+public class CanvasSubWindow  extends Geometry2D implements Comparable
 {
+
+    @Override
+    public int compareTo(Object o)
+    {
+        if (!(o instanceof CanvasSubWindow))
+            return -1;
+        float oD = ((CanvasSubWindow)o).depth;
+        return depth > oD ? 1:
+               depth < oD ? -1:
+               0;
+    }
 
     /**
      * AreaPosition.ABSOLUTE indicates that the subwindow location is determined by 2D position in the Canvas window 
@@ -121,6 +132,7 @@ public class CanvasSubWindow  extends Geometry2D
     protected float[] point3d = {0, 0, 0};
     protected int[]   point = {100, 100};
     
+    protected float   depth = 0;
     
     public CanvasSubWindow(MultiWindows parent, SubWindowContent content, String title,
                            float[] relativeOffset, float[] point3d)
@@ -398,6 +410,11 @@ public class CanvasSubWindow  extends Geometry2D
 //        orig[1] = Math.max(params.getTopBarHeight(), Math.min(orig[1], canvasDims[1] - params.getAreaWidth()));
 //        orig[1] = Math.max(params.getTopBarHeight(), Math.min(orig[1], canvasDims[1] - params.getAreaHeight()));
     }
+    
+    public void prepare3DLocation(LocalToWindow ltw)
+    {
+        depth = areaPosition == AreaPosition.ABSOLUTE ? 10000 : ltw.transformPt(point3d, point);
+    }
 
     @Override
     public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
@@ -405,9 +422,7 @@ public class CanvasSubWindow  extends Geometry2D
         gr = vGraphics;
         canvasDims[0] = w;
         canvasDims[1] = h;
-        point = new int[2];
-        ltw.transformPt(point3d, point);
-        if (point3d != null && areaPosition == AreaPosition.AT_POINT) 
+        if (areaPosition == AreaPosition.AT_POINT) 
             for (int i = 0; i < 2; i++) 
                 orig[i] = point[i] + offset[i];
         correctToWindow(orig);
@@ -415,8 +430,6 @@ public class CanvasSubWindow  extends Geometry2D
         AffineTransform origTr = gr.getTransform();
         Font origFt = gr.getFont();
         gr.setTransform(AffineTransform.getTranslateInstance(orig[0] + drag[0], orig[1] + drag[1]));
-        gr.setColor(new Color(.1f, .2f, 1f, .6f));
-        gr.fillRect(0, 0, params.areaWidth, params.areaHeight);
         content.draw2D(gr, ltw, params.areaWidth, params.areaHeight);
         gr.setTransform(origTr);
         gr.setFont(origFt);

@@ -35,6 +35,7 @@ import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.event.ChangeEvent;
@@ -49,6 +50,7 @@ import org.visnow.vn.gui.events.ReplyingMouseListener;
 import org.visnow.vn.gui.events.ReplyingMouseMotionListener;
 import org.visnow.vn.lib.utils.events.MouseRestingEvent;
 import org.visnow.vn.lib.utils.events.MouseRestingListener;
+import org.visnow.vn.lib.utils.sort.IndirectCollectionSort;
 
 /**
  *
@@ -254,10 +256,12 @@ public class MultiWindows extends DataMappedGeometryObject
             lastW = width;
             lastH = height;
         }
+        for (CanvasSubWindow window : windows) 
+            window.prepare3DLocation(ltw);
+        ArrayList<CanvasSubWindow> ordered = new IndirectCollectionSort<>(windows).sort();
         vGraphics.setFont(new Font(Font.MONOSPACED, Font.BOLD, params.fontHeight));
-        for (CanvasSubWindow window : windows) {
+        for (CanvasSubWindow window : ordered) 
             window.draw2D(vGraphics, ltw, width, height);
-        }
     }
     
     public boolean isEmpty()

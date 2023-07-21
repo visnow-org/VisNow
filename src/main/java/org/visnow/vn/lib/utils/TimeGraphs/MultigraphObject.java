@@ -215,7 +215,8 @@ public class MultigraphObject extends DataMappedGeometryObject
         Color bgrColor = graphParams.autoBgr ? graphParams.windowBgrColor : graphParams.userBgrColor;
         bgrColor.getComponents(colCmp);
         gr.setColor(new Color(colCmp[0], colCmp[1], colCmp[2], graphParams.bgrTrans));
-        gr.fillRect(ix, iy, w, h);
+        if (graphParams.fillArea)
+            gr.fillRect(ix, iy, w, h);
         gr.setStroke(new BasicStroke(graphParams.lineWidth));
         if (graphParams.drawFrame) {
             gr.setColor(graphParams.fgrColor);
