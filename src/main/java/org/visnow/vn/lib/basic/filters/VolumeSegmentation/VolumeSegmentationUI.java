@@ -110,6 +110,7 @@ public class VolumeSegmentationUI extends JPanel
         segmentedSetList.setSelectedIndex(0);
         denoiseModeButton.setTexts(new String[]{"no denoising", "denoise slices", "denoise volume"});
         denoiseModeButton.setIcons(null);
+        denoiseModeButton.setVisible(false);
         allowedNames.clear();
         allowedNames.add("unassigned");
         allowedNames.add("background");
