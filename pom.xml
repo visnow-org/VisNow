@@ -608,7 +608,7 @@
         <dependency>
             <groupId>com.pixelmed</groupId>
             <artifactId>pixelmed</artifactId>
-            <version>20201205</version>
+            <version>[20201205,)</version>
         </dependency>
         <dependency>
             <groupId>org.vtk</groupId>
