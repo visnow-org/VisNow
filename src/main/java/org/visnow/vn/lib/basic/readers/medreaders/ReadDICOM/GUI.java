@@ -155,6 +155,14 @@ public class GUI extends javax.swing.JPanel
             }
         });
     }
+    
+    public void simplifyUI()
+    {
+        readAsPanel.setVisible(false);
+        downsizeUI.setVisible(false);
+        sliceDenisingLevelSlider.setVisible(false);
+        histoPanel.setVisible(false);
+    }
 
     public void setParameters(Parameters parameters)
     {

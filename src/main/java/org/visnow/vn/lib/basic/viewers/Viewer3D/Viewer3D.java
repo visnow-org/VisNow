@@ -80,7 +80,7 @@ public class Viewer3D extends ModuleCore
     /**
      * Creates a new instance of Viewer3D
      */
-    public Viewer3D()
+    public Viewer3D(boolean exportWindows)
     {
         SwingInstancer.swingRunAndWait(() -> {
             ui = new GUI();
@@ -100,10 +100,17 @@ public class Viewer3D extends ModuleCore
             MainWindow mainWindow = VisNow.get().getMainWindow();
             frame.setBounds(VisNow.getPreferredViewerWindowBounds(mainWindow.getGraphicsConfiguration().getBounds(),
                                                                   mainWindow.getBounds()));
-            frame.setVisible(true);
+            frame.setVisible(!exportWindows);
         });
     }
 
+    /**
+     * Creates a new instance of Viewer3D
+     */
+    public Viewer3D()
+    {
+        this(false);
+    }
     @Override
     public void setApplication(Application application)
     {

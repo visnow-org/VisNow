@@ -28,13 +28,13 @@
 
 package org.visnow.vn.applications.sampleApplication;
 
-import org.visnow.vn.applications.Application3DTemplate;
+import org.visnow.vn.applications.DefaultApplication3DTemplate;
 import org.visnow.vn.system.main.VisNow;
 
 /**
  * @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
-public class ExampleApplication3D extends Application3DTemplate
+public class ExampleApplication3D extends DefaultApplication3DTemplate
 {
     
     public ExampleApplication3D()
@@ -48,18 +48,11 @@ public class ExampleApplication3D extends Application3DTemplate
         newModule("isolines",       "org.visnow.vn.lib.basic.mappers.Isolines.Isolines");
         newModule("flow vis",       "org.visnow.vn.lib.basic.mappers.FlowVisualization.FlowVisualization");
 
-        addLink("VN fieldreader", "regularOutField",   "slice",       "inField");
-        addLink("VN fieldreader", "regularOutField",   "isosurface",  "inField");
-        addLink("VN fieldreader", "irregularOutField", "isosurface1", "inField");
-        addLink("VN fieldreader", "irregularOutField", "flow vis",    "inField");
-        addLink("slice",          "outField",          "isolines",    "inField");
-        
-        addLink("VN fieldreader", "outObj", "viewer 3D", "inObject");
-        addLink("isosurface",     "outObj", "viewer 3D", "inObject");
-        addLink("isosurface1",    "outObj", "viewer 3D", "inObject");
-        addLink("isolines",       "outObj", "viewer 3D", "inObject");
-        addLink("slice",          "outObj", "viewer 3D", "inObject");
-        addLink("flow vis",       "outObj", "viewer 3D", "inObject");
+        addLink("VN fieldreader",   "regularOutField",   "slice",       "inField");
+        addLink("VN fieldreader",   "regularOutField",   "isosurface",  "inField");
+        addLink("VN fieldreader",   "irregularOutField", "isosurface1", "inField");
+        addLink("VN fieldreader",   "irregularOutField", "flow vis",    "inField");
+        addLink("slice",            "outField",          "isolines",    "inField");
     }
 
     /**
@@ -69,5 +62,6 @@ public class ExampleApplication3D extends Application3DTemplate
     {
         VisNow.mainBlocking(args, false);
         ExampleApplication3D simpleViewer = new ExampleApplication3D();
+        simpleViewer.setVisible(true);
     }
 }

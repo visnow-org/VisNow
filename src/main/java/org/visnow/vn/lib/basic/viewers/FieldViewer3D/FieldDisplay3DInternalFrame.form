@@ -188,7 +188,6 @@
       <SubComponents>
         <Container class="javax.swing.JToolBar" name="displayToolbar">
           <Properties>
-            <Property name="floatable" type="boolean" value="false"/>
             <Property name="rollover" type="boolean" value="true"/>
             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
               <Insets value="[2, 2, 2, 2]"/>
@@ -535,7 +534,6 @@
         </Container>
         <Container class="javax.swing.JToolBar" name="graphicToolbar">
           <Properties>
-            <Property name="floatable" type="boolean" value="false"/>
             <Property name="rollover" type="boolean" value="true"/>
           </Properties>
           <Constraints>
