@@ -45,14 +45,35 @@ public abstract class SubWindowContent
     
     protected final CanvasSubWindowParams windowParams;
     
+    protected CanvasSubWindow window = null;
+            
     public SubWindowContent(CanvasSubWindowParams windowParams)
     {
         this.windowParams = windowParams;
     }
 
-    public CanvasSubWindowParams getWindowParams()
+    public CanvasSubWindow getWindow()
     {
-        return windowParams;
+        return window;
+    }
+
+    public void setWindow(CanvasSubWindow window)
+    {
+        this.window = window;
+    }
+
+    public void prepare(J3DGraphics2D gr)
+    {
+    }
+    
+    public int getWidth()
+    {
+        return windowParams.areaWidth;
+    }
+    
+    public int getHeight()
+    {
+        return windowParams.areaHeight;
     }
     
     /**
@@ -63,6 +84,19 @@ public abstract class SubWindowContent
      * @param height  subwindow height
      */
     abstract public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);
+    
+    /**
+     * checks if popup (tooltip) should be displayed (by default, checks if resting mouse coords are withi the window)
+     * @param ix x coordinate of the mouse resting position
+     * @param iy
+     * @return 
+     */
+    public boolean shouldDisplayTooltip(int ix, int iy)
+    {
+        int winX = window.orig[0] + window.drag[0];
+        int winY = window.orig[1] + window.drag[1];
+        return ix >= winX && ix < winX + window.effectiveWidth && ix >= winX && iy < winY + window.effectiveHeight;
+    }
     
     /**
      * called when mouse rests over subwindow content area - usually a tooltip displaying some numerical values
@@ -92,7 +126,7 @@ public abstract class SubWindowContent
         return new float[][]
         {
             { sx,  0, -xLow * sx},
-            {  0, sy,  yLow * sy + h}
+            {  0, sy, -yLow * sy + h}
         };
     }
     
@@ -113,7 +147,7 @@ public abstract class SubWindowContent
         return new float[][]
         {
             {  0, sy, -yLow * sy},
-            {  sx, 0,  xLow * sx + h}
+            {  sx, 0, -xLow * sx + h}
         };
     }
     

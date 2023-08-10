@@ -46,11 +46,12 @@
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
 import org.visnow.jscic.dataarrays.DataArrayType;
-import org.visnow.vn.lib.utils.TimeGraphsUtils.GraphParams;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.geometries.parameters.FontParams;
+import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindowParams;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationMode;
 
@@ -62,39 +63,45 @@ public class TimeGraphsShared
 {
     
     public static final String RESTORE_STRING =              "restore";
-    public static final String PROBE_TYPE_STRING =           "probe type";
     public static final String FONT_PARAMS_STRING =          "font params";
     public static final String GRAPH_PARAMS_STRING =         "graph params";
     public static final String FIELD_DISPLAY_PARAMS_STRING = "field display params";
+    public static final String FIELD_DOWNSIZE_STRING =       "field downsize params";
     public static final String NORMALIZATION_STRING =        "normalization";
     public static final String COMMON_RANGE_STRING =         "common range";
     public static final String TITLE_DATA_STRING =           "title data";
     public static final String TIME_RANGE_STRING =           "time range";
+    public static final String META_SMALL_FIELD_STRING =     "small field";
     public static final String META_TIME_RANGE_STRING =      "field time range";
 
     
-    public static final ParameterName<Boolean>            RESTORE =              new ParameterName<>(RESTORE_STRING);
-    public static final ParameterName<FontParams>         FONT_PARAMS =          new ParameterName<>(FONT_PARAMS_STRING);
-    public static final ParameterName<GraphParams>        GRAPH_PARAMS =         new ParameterName<>(GRAPH_PARAMS_STRING);
-    public static final ParameterName<FieldDisplayParams> FIELD_DISPLAY_PARAMS = new ParameterName<>(FIELD_DISPLAY_PARAMS_STRING);
-    public static final ParameterName<NormalizationMode>  NORMALIZATION =        new ParameterName<>(NORMALIZATION_STRING);
-    public static final ParameterName<Boolean>            COMMON_RANGE =         new ParameterName<>(COMMON_RANGE_STRING);
-    public static final ParameterName<ComponentFeature>   TITLE_DATA =           new ParameterName<>(TITLE_DATA_STRING);
-    public static final ParameterName<float[]>            TIME_RANGE =           new ParameterName<>(TIME_RANGE_STRING);
-    public static final ParameterName<float[]>            META_TIME_RANGE =      new ParameterName<>(META_TIME_RANGE_STRING);
+    public static final ParameterName<Boolean>               RESTORE =              new ParameterName<>(RESTORE_STRING);
+    public static final ParameterName<FontParams>            FONT_PARAMS =          new ParameterName<>(FONT_PARAMS_STRING);
+    public static final ParameterName<CanvasSubWindowParams> GRAPH_PARAMS =         new ParameterName<>(GRAPH_PARAMS_STRING);
+    public static final ParameterName<FieldDisplayParams>    FIELD_DISPLAY_PARAMS = new ParameterName<>(FIELD_DISPLAY_PARAMS_STRING);
+    public static final ParameterName<DownsizeParams>        FIELD_DOWNSIZE =       new ParameterName<>(FIELD_DOWNSIZE_STRING);
+    public static final ParameterName<NormalizationMode>     NORMALIZATION =        new ParameterName<>(NORMALIZATION_STRING);
+    public static final ParameterName<Boolean>               COMMON_RANGE =         new ParameterName<>(COMMON_RANGE_STRING);
+    public static final ParameterName<ComponentFeature>      TITLE_DATA =           new ParameterName<>(TITLE_DATA_STRING);
+    public static final ParameterName<float[]>               TIME_RANGE =           new ParameterName<>(TIME_RANGE_STRING);
+    public static final ParameterName<Boolean>               META_SMALL_FIELD =     new ParameterName<>(META_SMALL_FIELD_STRING);
+    public static final ParameterName<float[]>               META_TIME_RANGE =      new ParameterName<>(META_TIME_RANGE_STRING);
     
     public static Parameter[] createDefaultParameters()
     {
         return  new Parameter[]{
                 new Parameter<>(RESTORE,              false),
                 new Parameter<>(FONT_PARAMS,          new FontParams()),
-                new Parameter<>(GRAPH_PARAMS,         new GraphParams()),
+                new Parameter<>(GRAPH_PARAMS,         null),
                 new Parameter<>(FIELD_DISPLAY_PARAMS, null),
+                new Parameter<>(FIELD_DOWNSIZE,       new DownsizeParams(1,  100, false)),
                 new Parameter<>(NORMALIZATION,        NormalizationMode.CURRENT),
                 new Parameter<>(COMMON_RANGE,         false),
                 new Parameter<>(TITLE_DATA,           new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING,
                                                                            true, true, false)),
+                
                 new Parameter<>(TIME_RANGE,           new float[] {0, 100}),
+                new Parameter<>(META_SMALL_FIELD,     false),
                 new Parameter<>(META_TIME_RANGE,      new float[] {0, 100})
         };
     }

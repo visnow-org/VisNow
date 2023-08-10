@@ -45,7 +45,10 @@ import java.awt.BasicStroke;
 import static java.awt.BasicStroke.*;
 import java.awt.Color;
 import java.awt.Stroke;
+import javax.swing.event.ChangeListener;
 import org.visnow.jscic.dataarrays.DataArray;
+import static org.visnow.vn.geometries.utils.ColorUtils.*;
+import org.visnow.vn.lib.utils.events.MessagedChangeEvent;
 
 /**
  *
@@ -116,14 +119,17 @@ public class ComponentDisplayParams
         sigma =        (float)cmp.getStandardDeviationValue() * coeffs[0];
     }
 
-    public Color getColor()
+    public Color getColor(boolean darkBgr)
     {
-        return color;
+        if (darkBgr != isDark(color))
+            return color;
+        return darkBgr ? brighten(color) : darken(color);
     }
 
     public void setColor(Color color)
     {
         this.color = color;
+        fireStateChanged("color");
     }
 
     public Stroke getStroke()
@@ -136,6 +142,7 @@ public class ComponentDisplayParams
     public void setStroke(int index)
     {
         strokeIndex = index;
+        fireStateChanged("stroke");
     }
     
     public int getStrokeIndex()
@@ -151,6 +158,7 @@ public class ComponentDisplayParams
     public void setWidth(float width)
     {
         this.width = width;
+        fireStateChanged("width");
     }
 
     public String getAlias()
@@ -180,7 +188,10 @@ public class ComponentDisplayParams
 
     public void setDisplayed(boolean displayed)
     {
+        if (displayed == this.displayed)
+            return;
         this.displayed = displayed;
+        fireStateChanged("status");
     }
 
     public float getRealMin()
@@ -225,6 +236,7 @@ public class ComponentDisplayParams
     {
         try {
             shift = Float.parseFloat(shiftString);
+            fireStateChanged("shift");
         this.shiftString = shiftString;
         } catch (NumberFormatException e) {
         }
@@ -240,4 +252,37 @@ public class ComponentDisplayParams
         this.format = format;
     }
     
+    private ChangeListener changeListener = null;
+
+    /**
+     * Registers ChangeListener to receive events.
+     * <p>
+     * @param listener The listener to register.
+     */
+    public synchronized void setChangeListener(ChangeListener listener)
+    {
+        this.changeListener = listener;
+    }
+
+    /**
+     * Removes changeListener
+     */
+    public synchronized void removeChangeListener()
+    {
+        changeListener = null;
+    }
+
+    /**
+     * Notifies listener about the event.
+     *
+     * @param desc a description/comment string
+     */
+    public void fireStateChanged(String desc)
+    {
+        MessagedChangeEvent e = new MessagedChangeEvent(this, desc);
+        if (changeListener != null)
+            changeListener.stateChanged(e);
+    }
+
+
 }

@@ -48,7 +48,9 @@ import java.util.HashSet;
 import java.util.Set;
 import org.visnow.jscic.Field;
 import org.visnow.vn.engine.core.Parameters;
+import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
+import org.visnow.vn.lib.utils.events.MessagedChangeEvent;
 
 /**
  *
@@ -56,13 +58,13 @@ import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
  */
 public class MultigraphData 
 {
+    final MultiWindows parentObject;
     Field in;
-    Set<TimeGraphData> graphsData = new HashSet<>();
+    final Set<TimeGraphData> graphsData = new HashSet<>();
     final Parameters params;
     final FieldDisplayParams fieldDisplayParams;
-    final GraphParams graphParams;
-    ComponentDisplayParams[] dynamicModes; 
-    ComponentDisplayParams[] staticModes;
+    final ComponentDisplayParams[] dynamicModes; 
+    final ComponentDisplayParams[] staticModes;
     public int nSteps;
     public float[]  timeSteps;
     public float[]  timeExtent = new float[2];
@@ -72,17 +74,16 @@ public class MultigraphData
     public float[] globalValExtent = new float[2];
     
     
-    public MultigraphData(Parameters params)
+    public MultigraphData(Parameters params, MultiWindows parentObject)
     {
+        this.parentObject = parentObject;
         this.params = params;
         fieldDisplayParams = params.get(FIELD_DISPLAY_PARAMS);
-        graphParams =  params.get(GRAPH_PARAMS);
         dynamicModes = fieldDisplayParams.dynamicParams;
         staticModes =  fieldDisplayParams.staticParams;
         params.addParameterChangelistener((String parName) -> {
             switch (parName) {
             case TIME_RANGE_STRING:
-                System.out.println("time range changed");
                 this.timeExtent = params.get(TIME_RANGE);
                 prepareValRanges(in);
                 break;
@@ -94,7 +95,15 @@ public class MultigraphData
                 break;
             }
         });
-        fieldDisplayParams.addChangeListener(evt -> prepareValRanges(in));
+        fieldDisplayParams.addChangeListener(evt -> 
+            {
+                if (evt instanceof MessagedChangeEvent) {
+                    if (((MessagedChangeEvent)evt).getMessage().equals("status"))
+                        prepareValRanges(in);
+                    else
+                        parentObject.refreshView();
+                }
+            });
     }
 
     public void setInField(Field in)
@@ -132,15 +141,6 @@ public class MultigraphData
     public int getNGraphs()
     {
         return graphsData.size();
-    }
-    
-    public void setTitles(String[] titles)
-    {
-        for (TimeGraphData timeGraphData : graphsData) {
-            int ind = timeGraphData.index;
-            if (ind >= 0 && ind < titles.length)
-                timeGraphData.setTitle(titles[timeGraphData.index]);
-        }
     }
     
     public void prepareValRanges(Field in)
@@ -192,5 +192,6 @@ public class MultigraphData
                 globalValExtent[1] = Math.max(globalValExtent[1], realVarMax[i]);
             }
         }
+        parentObject.refreshView();
     }
 }

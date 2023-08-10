@@ -93,11 +93,11 @@ public class PresentationFrame extends javax.swing.JFrame
     }
 
     private static final IconString[] STROKE_SAMPLES = {
-        new IconString(new ImageIcon(IconsContainer.getCnt()), "continuous"),
-        new IconString(new ImageIcon(IconsContainer.getDashed()), "dashed"),
-        new IconString(new ImageIcon(IconsContainer.getDotted()), "dotted"),
-        new IconString(new ImageIcon(IconsContainer.getDashDotted()), "dashdotted"),
-        new IconString(new ImageIcon(IconsContainer.getDotDashDot()), "dot-dash-dot"),
+        new IconString(new ImageIcon(IconsContainer.getCnt()),         "continuous"),
+        new IconString(new ImageIcon(IconsContainer.getDashed()),      "dashed"),
+        new IconString(new ImageIcon(IconsContainer.getDotted()),      "dotted"),
+        new IconString(new ImageIcon(IconsContainer.getDashDotted()),  "dashdotted"),
+        new IconString(new ImageIcon(IconsContainer.getDotDashDot()),  "dot-dash-dot"),
         new IconString(new ImageIcon(IconsContainer.getDashDashDot()), "dash-dash-dot")};
     
     protected ComponentDisplayParams updatedData;
@@ -144,7 +144,7 @@ public class PresentationFrame extends javax.swing.JFrame
         setData(updatedData, componentTable);
     }
     
-    void setData(ComponentDisplayParams updatedData, javax.swing.JTable componentTable)
+    final void setData(ComponentDisplayParams updatedData, javax.swing.JTable componentTable)
     {
         this.updatedData = updatedData;
         this.componentTable = componentTable;
@@ -160,7 +160,7 @@ public class PresentationFrame extends javax.swing.JFrame
                 String.format("%7.3f", updatedData.avg),
                 String.format("%7.3f", updatedData.physMax),
                 String.format("%7.3f", updatedData.sigma)});
-        colorEditor.setColor(updatedData.getColor());
+        colorEditor.setColor(updatedData.getColor(true));
         widthSlider.setValue((int)(30 * updatedData.getWidth()));
         strokeCombo.setSelectedIndex(updatedData.getStrokeIndex());
         if (!isVisible())
@@ -173,9 +173,12 @@ public class PresentationFrame extends javax.swing.JFrame
     private void updateComponentDisplay()
     {
         if (updatedData != null) {
-            updatedData.setColor(colorEditor.getColor());
-            updatedData.setStroke(strokeCombo.getSelectedIndex());
-            updatedData.setWidth(widthSlider.getValue() / 30f);
+            if (updatedData.getColor(true) != colorEditor.getColor())
+                updatedData.setColor(colorEditor.getColor());
+            if (updatedData.getStrokeIndex() != strokeCombo.getSelectedIndex())
+                updatedData.setStroke(strokeCombo.getSelectedIndex());
+            if (updatedData.getWidth() != widthSlider.getValue() / 30f)
+                updatedData.setWidth(widthSlider.getValue() / 30f);
             try {
                 String f = formatField.getText();
                 String s = String.format(f, 35.5f);

@@ -35,6 +35,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.vn.lib.utils.events.MessagedChangeEvent;
 
 /**
  *
@@ -106,6 +107,10 @@ public class FieldDisplayParams
                 }
             }
         }
+        for (ComponentDisplayParams param : dynamicParams) 
+            param.setChangeListener(evt -> fireStateChanged(((MessagedChangeEvent)evt).getMessage()));
+        for (ComponentDisplayParams param : staticParams) 
+            param.setChangeListener(evt -> fireStateChanged(((MessagedChangeEvent)evt).getMessage()));
         updateColors(true);
     }
     
@@ -124,6 +129,15 @@ public class FieldDisplayParams
         int n = 0;
         for (ComponentDisplayParams dynamicParam : dynamicParams) 
             if (dynamicParam.isDisplayed())
+                n += 1;
+        return n;
+    }
+    
+    public int getNStaticData()
+    {
+        int n = 0;
+        for (ComponentDisplayParams staticParam : staticParams) 
+            if (staticParam.isDisplayed())
                 n += 1;
         return n;
     }
@@ -157,9 +171,9 @@ public class FieldDisplayParams
      * Notifies all registered listeners about the event.
      *
      */
-    public void fireStateChanged()
+    public void fireStateChanged(String desc)
     {
-        ChangeEvent e = new ChangeEvent(this);
+        ChangeEvent e = new MessagedChangeEvent(this, desc);
         for (ChangeListener listener : changeListenerList)
             listener.stateChanged(e);
     }

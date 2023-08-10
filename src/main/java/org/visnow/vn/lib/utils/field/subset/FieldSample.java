@@ -36,10 +36,12 @@ import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.TimeData;
 import org.visnow.jscic.dataarrays.DataArray;
 import static org.visnow.jscic.utils.CropDownUtils.cropDownArray;
+import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 
 /**
  *
@@ -53,8 +55,21 @@ public class FieldSample
 
     }
 
-    public static final TimeData sample(TimeData in, int sampleSize, int veclen, LogicLargeArray mask)
+    /**
+     * Creates a new TimeData object removing masked out data
+     * @param in      a TimeData object to be samples
+     * @param veclen  length of an in element
+     * @param mask    a logic data array datarminimg items to be sampled   
+     * @return        samples in object
+     */
+    public static final TimeData sample(TimeData in, int veclen, LogicLargeArray mask) throws Exception
     {
+        if (in.length() != mask.length() * veclen)
+            throw new Exception("data and mask length mismatch");
+        long sampleSize = 0;
+        for (long i = 0; i < mask.length(); i++) 
+            if (mask.getBoolean(i))
+                sampleSize += 1;
         TimeData out = new TimeData(in.getType());
         for (int it = 0; it < in.getNSteps(); it++) {
             LargeArray inVals = in.getValues().get(it);
@@ -69,14 +84,125 @@ public class FieldSample
         return out;
     }
 
-    public static final DataArray sample(DataArray in, int sampleSize, LogicLargeArray mask)
+    /**
+     * Creates a new TimeData object of sampled input. Note that subsequent calls of this method varying the sampleSize parameter only
+     * will provide subsets of the in data with common initial part, e.g. {a0,a1,a2,...,am} and {a0,a1,a2,...,am,am+1,...,an} if n gt m
+     * @param in          a TimeData object to be samples
+     * @param veclen      length of an in element
+     * @param indices     a precomputed array of sampled items indices (see getSampledIndices() in the DownsizeParams class)
+     * it is recommended to use this method as a source for the indices array
+     * @param start       the sampling operation will start at the start index
+     * @param sampleSize  the output will contain sampleSize elements
+     * @return            samples in object
+     * (Since the parameter indices is an ordinary array, some items in a large TimeData object will never occur in the output)
+     */
+    public static final TimeData sample(TimeData in, int veclen, long[] indices, int start, int sampleSize) throws Exception
     {
-        return DataArray.create(sample(in.getTimeData(), sampleSize, in.getVectorLength(), mask),
-                                in.getVectorLength(), in.getName(), in.getUnit(), in.getUserData());
+        long nIn = in.length();
+        TimeData out = new TimeData(in.getType());
+        for (int it = 0; it < in.getNSteps(); it++) {
+            LargeArray inVals = in.getValues().get(it);
+            LargeArray outVals = LargeArrayUtils.create(inVals.getType(), sampleSize * veclen);
+            for (int i = 0; i < sampleSize; i++) {
+                long index = indices[(i + start) % indices.length];
+                if (index < 0 || index >= nIn)
+                    throw new Exception("bad index");
+                LargeArrayUtils.arraycopy(inVals, veclen * index, outVals, veclen * i, veclen);
+            }
+            out.setValue(outVals, in.getTime(it));
+        }
+        return out;
+    }
+    
+    /**
+     * Creates a new TimeData object of sampled input. Note that subsequent calls of this method varying the sampleSize parameter only
+     * will provide subsets of the in data with common initial part, e.g. {a0,a1,a2,...,am} and {a0,a1,a2,...,am,am+1,...,an} if n gt m
+     * @param in          a TimeData object to be samples with less than 2^31 elements
+     * @param veclen      length of an in element
+     * @param indices     a precomputed array of sampled items indices (see getShuffledIndices() in the DownsizeParams class)
+     * it is recommended to use this method as a source for the indices array
+     * @param start       the sampling operation will start at the start index
+     * @param sampleSize  the output will contain sampleSize elements
+     * @return            samples in object
+     */
+    public static final TimeData sample(TimeData in, int veclen, int[] indices, int start, int sampleSize) throws Exception
+    {
+        long nIn = in.length();
+        if (nIn > ((long)1) >> 31)
+            throw new Exception("sampled data too large");
+        TimeData out = new TimeData(in.getType());
+        for (int it = 0; it < in.getNSteps(); it++) {
+            LargeArray inVals = in.getValues().get(it);
+            LargeArray outVals = LargeArrayUtils.create(inVals.getType(), sampleSize * veclen);
+            for (int i = 0; i < sampleSize; i++) {
+                long index = indices[(i + start) % indices.length];
+                if (index < 0 || index >= nIn)
+                    throw new Exception("bad index");
+                LargeArrayUtils.arraycopy(inVals, veclen * index, outVals, veclen * i, veclen);
+            }
+            out.setValue(outVals, in.getTime(it));
+        }
+        return out;
     }
 
-
-
+    public static final DataArray sample(DataArray in, LogicLargeArray mask) throws Exception
+    {
+        return DataArray.create(sample(in.getTimeData(), in.getVectorLength(), mask),
+                                in.getVectorLength(), in.getName(), in.getUnit(), in.getUserData());
+    }
+    
+    public static final DataArray sample(DataArray in, long[] indices, int start, int sampleSize) throws Exception
+    {
+        return DataArray.create(sample(in.getTimeData(), in.getVectorLength(), indices, start, sampleSize),
+                                in.getVectorLength(), in.getName(), in.getUnit(), in.getUserData());
+    }
+    
+    public static final DataArray sample(DataArray in, int[] indices, int start, int sampleSize) throws Exception
+    {
+        return DataArray.create(sample(in.getTimeData(), in.getVectorLength(), indices, start, sampleSize),
+                                in.getVectorLength(), in.getName(), in.getUnit(), in.getUserData());
+    }
+    
+    public static final FloatLargeArray sampleAffineCoords(long[] dims, float[][] affine, 
+                                                           long[] indices, int start, int sampleSize)
+    {
+        int nDims = dims.length;
+        float[] crd = new float[3];
+        FloatLargeArray crds = new FloatLargeArray(3 * sampleSize);
+        for (int i = 0; i < sampleSize; i++) {
+            long index = indices[i];
+            System.arraycopy(affine[3], 0, crd, 0, 3);
+            for (int j = 0; j < nDims; j++) {
+                long l = index % dims[j];
+                index /= dims[j];
+                for (int k = 0; k < 3; k++)
+                    crd[k] += l * affine[j][k];
+            }
+            LargeArrayUtils.arraycopy(crd, 0, crds, 3 * i, 3);
+        }
+        return crds;
+    }
+    
+    public static final FloatLargeArray sampleAffineCoords(int[] dims, float[][] affine, 
+                                                                 int[] indices, int start, int sampleSize)
+    {
+        int nDims = dims.length;
+        float[] crd = new float[3];
+        FloatLargeArray crds = new FloatLargeArray(3 * sampleSize);
+        for (int i = 0; i < sampleSize; i++) {
+            int index = indices[i];
+            System.arraycopy(affine[3], 0, crd, 0, 3);
+            for (int j = 0; j < nDims; j++) {
+                int l = index % dims[j];
+                index /= dims[j];
+                for (int k = 0; k < 3; k++)
+                    crd[k] += l * affine[j][k];
+            }
+            LargeArrayUtils.arraycopy(crd, 0, crds, 3 * i, 3);
+        }
+        return crds;
+    }
+    
     public static final Field randomSample(Field in, int sampleSize, boolean sampleComponents)
     {
         if (in == null)
@@ -139,7 +265,11 @@ public class FieldSample
 
         IrregularField out = new IrregularField(sampleSize);
         if (in.hasCoords())
-            out.setCoords(sample(in.getCoords(), sampleSize, 3, mask));
+            try {
+                    out.setCoords(sample(in.getCoords(), 3, mask));
+                } catch (Exception e) {
+                }
+            
         else if (!(in instanceof RegularField))
             return null;
         else {
@@ -165,7 +295,10 @@ public class FieldSample
         }
         if (sampleComponents)
             for (DataArray component : in.getComponents())
-                out.addComponent(sample(component, sampleSize, mask));
+                try {
+                    out.addComponent(sample(component, mask));
+                } catch (Exception e) {
+                }
         else {
             FloatLargeArray d = new FloatLargeArray(sampleSize);
             for (long i = 0; i < sampleSize; i++)
@@ -246,6 +379,52 @@ public class FieldSample
             up[i]  = low[i] + down[i] * d + 1;
         }
         return regularSample(in, down, low, up, sampleComponents);
+    } 
+    
+    /**
+     * Generates a sample of field nodes with data
+     * @param inField   any field to be sampled
+     * @param params    a DownsizeParams object containing data about sampling method and required sample size
+     * @return          a PointField containing sampled nodes of the inField with all data properly sampled
+     */
+    public static final Field sample(Field inField, DownsizeParams params) throws Exception
+    {
+        int sampleSize = (int)params.getPreferredSize();
+        int startIndex = params.getStartIndex();
+        if (inField instanceof RegularField && !params.isRandom()) 
+            return regularSample((RegularField)inField, params.getDown(), params.isCentered(), true);
+        else {
+            if (inField == null)
+                return null;
+            if (params.getPreferredSize() >= inField.getNNodes())
+                return inField.cloneShallow();
+            PointField out = new PointField(sampleSize);
+            params.setFieldData(inField.getNNodes(), null);
+            if (inField.isLarge()) {
+                long[] indices = params.getSampledIndices();
+                if (!inField.hasCoords()) {
+                    RegularField rIn = (RegularField)inField;
+                    out.setCurrentCoords(sampleAffineCoords(rIn.getLDims(), rIn.getAffine(), 
+                                         indices, startIndex, sampleSize));
+                }
+                else 
+                    out.setCoords(sample(inField.getCoords(), 3, indices, startIndex, sampleSize));
+                for (DataArray component : inField.getComponents()) 
+                        out.addComponent(sample(component, indices, startIndex, sampleSize));
+            }
+            else {
+                int[] indices = params.getShuffledIndices();
+                if (!inField.hasCoords()) {
+                    RegularField rIn = (RegularField)inField;
+                    out.setCurrentCoords(sampleAffineCoords(rIn.getDims(), rIn.getAffine(), 
+                                         indices, startIndex, sampleSize));
+                }
+                else 
+                    out.setCoords(sample(inField.getCoords(), 3, indices, startIndex, sampleSize));
+                for (DataArray component : inField.getComponents()) 
+                    out.addComponent(sample(component, indices, startIndex, sampleSize));
+            }
+            return out;
+        }
     }
-
 }

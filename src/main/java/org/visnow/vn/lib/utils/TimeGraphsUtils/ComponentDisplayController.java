@@ -42,6 +42,8 @@ import javax.swing.event.ChangeListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import static org.visnow.vn.geometries.utils.ColorUtils.isDark;
+import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindowParams;
 import org.visnow.vn.gui.icons.IconsContainer;
 
 /**
@@ -100,9 +102,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
 
         public ComponentTableModel()
         {
-            super(new String[]{
-                "component","show"
-            }, 0);
+            super(new String[]{"component","show"}, 0);
         }
 
         @Override
@@ -133,17 +133,16 @@ public class ComponentDisplayController extends javax.swing.JPanel
             super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
-            setForeground(componentDisplayParams[row].getColor());
             setBackground(globalParams.getOpaqueBgrColor());
+            setForeground(componentDisplayParams[row].getColor(isDark(globalParams.getOpaqueBgrColor())));
             setText(value.toString());
             return this;
         }
     }
-
     
     protected ComponentTableModel componentTableModel = new ComponentTableModel();
     protected DefaultTableModel statTableModel;
-    protected GraphParams globalParams = null;
+    protected CanvasSubWindowParams globalParams = null;
     protected int[] indices = null;
     protected ComponentDisplayParams[] componentDisplayParams;
     protected float[][] timeRanges;
@@ -254,7 +253,6 @@ public class ComponentDisplayController extends javax.swing.JPanel
             componentTableModel.setRowCount(0);
             return;
         }
-            
         int nData = params.length;
         active =false;
         indices = new int[params.length];
@@ -276,9 +274,10 @@ public class ComponentDisplayController extends javax.swing.JPanel
      *
      * @param params new value of params
      */
-    public void setParams(GraphParams params)
+    public void setParams(CanvasSubWindowParams params)
     {
         this.globalParams = params;
+        globalParams.addChangeListener(evt -> componentTable.repaint());
     }
 
     private void fire()

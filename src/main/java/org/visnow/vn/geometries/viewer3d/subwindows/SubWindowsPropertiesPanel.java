@@ -117,6 +117,10 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
             if (params != null)
                 params.reset();
         });
+        lineWidthSlider.addChangeListener(evt -> {
+            if (params != null && !lineWidthSlider.getValueIsAdjusting())
+                params.setLineWidth(lineWidthSlider.getValue() / 10f);
+        });
     }
 
     /**
@@ -298,8 +302,7 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
         presentationPanel.add(fillBox, gridBagConstraints);
 
         lineWidthSlider.setMajorTickSpacing(10);
-        lineWidthSlider.setMaximum(80);
-        lineWidthSlider.setMinorTickSpacing(3);
+        lineWidthSlider.setMinorTickSpacing(5);
         lineWidthSlider.setPaintTicks(true);
         lineWidthSlider.setValue(20);
         lineWidthSlider.setBorder(BorderFactory.createTitledBorder(null, "line width", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("SansSerif.plain", 0, 14))); // NOI18N
@@ -361,6 +364,7 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
 
     public void setParams(CanvasSubWindowParams params)
     {
+        System.out.println(" "+params);
         autoBgrBox.setSelected(params.isAutoBgr());
         autoColorBox.setSelected(params.isAutoColor());
         bgrColorEditor.setColor(params.getBgrColor());

@@ -43,17 +43,9 @@
 
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
-import java.awt.Component;
-import javax.swing.AbstractCellEditor;
-import javax.swing.JComponent;
-import javax.swing.JTable;
-import javax.swing.JTextArea;
-import javax.swing.table.TableCellEditor;
-import javax.swing.table.TableCellRenderer;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindowParams;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
-import org.visnow.vn.lib.utils.TimeGraphsUtils.GraphParams;
 import static org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationMode.*;
 
 /**
@@ -63,49 +55,7 @@ import static org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.Normalizatio
 public class GUI extends javax.swing.JPanel
 {
 
-    public static class TextAreaRenderer extends JTextArea implements TableCellRenderer
-    {
-
-        public TextAreaRenderer()
-        {
-            setLineWrap(true);
-            setWrapStyleWord(true);
-        }
-
-        @Override
-        public Component getTableCellRendererComponent(JTable jTable,
-                                                       Object obj, boolean isSelected, boolean hasFocus,
-                                                       int row, int column)
-        {
-            setBackground(isSelected ? jTable.getSelectionBackground() : jTable.getBackground());
-            setForeground(isSelected ? jTable.getSelectionForeground() : jTable.getForeground());
-            setText((String)obj);
-            return this;
-        }
-    }
-
-    public static class TextAreaEditor extends AbstractCellEditor implements TableCellEditor
-    {
-
-        JComponent component = new JTextArea();
-
-        @Override
-        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected,
-                                                     int rowIndex, int vColIndex)
-        {
-            ((JTextArea)component).setText((String) value);
-            return component;
-        }
-
-        @Override
-        public Object getCellEditorValue()
-        {
-            return ((JTextArea) component).getText();
-        }
-    }
-
     private Parameters params = null;
-    private GraphParams graphParams;
     /**
      * Creates new form GUI
      */
@@ -127,7 +77,7 @@ public class GUI extends javax.swing.JPanel
                 }
             });
         commonRangeBox.addActionListener(evt -> params.set(COMMON_RANGE, commonRangeBox.isSelected()));
-        graphComponentController.addChangeListener(evt -> params.get(FIELD_DISPLAY_PARAMS).fireStateChanged());
+//        graphComponentController.addChangeListener(evt -> params.get(FIELD_DISPLAY_PARAMS).fireStateChanged("grapgControllerEvent"));
         timeRangeSlider.addChangeListener(evt -> {
                 if (!timeRangeSlider.isAdjusting())
                     params.set(TIME_RANGE, new float[] {timeRangeSlider.getLow(),
@@ -144,50 +94,68 @@ public class GUI extends javax.swing.JPanel
     {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        infoLabel = new javax.swing.JLabel();
         jTabbedPane1 = new javax.swing.JTabbedPane();
-        dynamicDataPanel = new javax.swing.JPanel();
+        selectPanel = new javax.swing.JPanel();
+        downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
+        propertiesPanel = new javax.swing.JPanel();
+        subWindowsPropertiesPanel = new org.visnow.vn.geometries.viewer3d.subwindows.SubWindowsPropertiesPanel();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel2 = new javax.swing.JLabel();
+        titleComponentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
+        filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 1000), new java.awt.Dimension(0, 32767));
+        dataPanel = new javax.swing.JPanel();
         valuesPanel = new javax.swing.JPanel();
         commonRangeBox = new javax.swing.JCheckBox();
         graphComponentController = new org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController();
         normModeCombo = new javax.swing.JComboBox<>();
         jLabel1 = new javax.swing.JLabel();
         timeRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
-        staticDataPanel = new javax.swing.JPanel();
         valuesDisplayController = new org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController();
-        propertiesPanel = new javax.swing.JPanel();
-        subWindowsPropertiesPanel = new org.visnow.vn.geometries.viewer3d.subwindows.SubWindowsPropertiesPanel();
-        jPanel1 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        titleComponentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
-        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 2000), new java.awt.Dimension(0, 32767));
         jPanel3 = new javax.swing.JPanel();
-        restoreButton = new javax.swing.JButton();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
         setOpaque(false);
-        setLayout(new java.awt.GridBagLayout());
+        setLayout(new java.awt.BorderLayout());
 
-        infoLabel.setFont(new java.awt.Font("Dialog", 0, 16)); // NOI18N
-        infoLabel.setForeground(new java.awt.Color(0, 0, 0));
-        infoLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        infoLabel.setText("<html> ctrl-shift-click on any visible obiect<p>or use click-drag-shift-click point positioning</html> ");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(8, 0, 8, 0);
-        add(infoLabel, gridBagConstraints);
+        jTabbedPane1.setPreferredSize(new java.awt.Dimension(388, 1150));
 
-        jTabbedPane1.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
+        selectPanel.setPreferredSize(new java.awt.Dimension(388, 1100));
+        selectPanel.setLayout(new javax.swing.BoxLayout(selectPanel, javax.swing.BoxLayout.Y_AXIS));
 
-        dynamicDataPanel.setMinimumSize(new java.awt.Dimension(200, 600));
-        dynamicDataPanel.setPreferredSize(new java.awt.Dimension(220, 603));
-        dynamicDataPanel.setLayout(new javax.swing.BoxLayout(dynamicDataPanel, javax.swing.BoxLayout.LINE_AXIS));
+        downsizeUI.setBorder(javax.swing.BorderFactory.createTitledBorder("select nodes"));
+        selectPanel.add(downsizeUI);
 
-        valuesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Values shown", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
-        valuesPanel.setMinimumSize(new java.awt.Dimension(180, 250));
-        valuesPanel.setPreferredSize(new java.awt.Dimension(250, 330));
+        propertiesPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        propertiesPanel.setPreferredSize(new java.awt.Dimension(288, 705));
+        propertiesPanel.setLayout(new javax.swing.BoxLayout(propertiesPanel, javax.swing.BoxLayout.Y_AXIS));
+
+        subWindowsPropertiesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("common graph properties"));
+        subWindowsPropertiesPanel.setMinimumSize(new java.awt.Dimension(200, 670));
+        subWindowsPropertiesPanel.setPreferredSize(new java.awt.Dimension(255, 670));
+        propertiesPanel.add(subWindowsPropertiesPanel);
+
+        jPanel1.setMinimumSize(new java.awt.Dimension(288, 65));
+        jPanel1.setPreferredSize(new java.awt.Dimension(288, 70));
+        jPanel1.setLayout(new java.awt.BorderLayout());
+
+        jLabel2.setText("graph titles from component");
+        jPanel1.add(jLabel2, java.awt.BorderLayout.NORTH);
+        jPanel1.add(titleComponentSelector, java.awt.BorderLayout.CENTER);
+
+        propertiesPanel.add(jPanel1);
+
+        selectPanel.add(propertiesPanel);
+        selectPanel.add(filler3);
+
+        jTabbedPane1.addTab("graphs", selectPanel);
+
+        dataPanel.setMinimumSize(new java.awt.Dimension(200, 600));
+        dataPanel.setPreferredSize(new java.awt.Dimension(220, 1000));
+        dataPanel.setLayout(new java.awt.GridBagLayout());
+
+        valuesPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        valuesPanel.setMinimumSize(new java.awt.Dimension(180, 300));
+        valuesPanel.setPreferredSize(new java.awt.Dimension(250, 600));
         valuesPanel.setLayout(new java.awt.GridBagLayout());
 
         commonRangeBox.setText("common range for all values");
@@ -231,63 +199,43 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(timeRangeSlider, gridBagConstraints);
 
-        dynamicDataPanel.add(valuesPanel);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        dataPanel.add(valuesPanel, gridBagConstraints);
 
-        jTabbedPane1.addTab("dynamic", dynamicDataPanel);
-
-        staticDataPanel.setLayout(new java.awt.BorderLayout());
-        staticDataPanel.add(valuesDisplayController, java.awt.BorderLayout.CENTER);
-
-        jTabbedPane1.addTab("static ", staticDataPanel);
-
-        propertiesPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        propertiesPanel.setPreferredSize(new java.awt.Dimension(288, 705));
-        propertiesPanel.setLayout(new javax.swing.BoxLayout(propertiesPanel, javax.swing.BoxLayout.Y_AXIS));
-        propertiesPanel.add(subWindowsPropertiesPanel);
-
-        jPanel1.setLayout(new java.awt.BorderLayout());
-
-        jLabel2.setText("graph titles from component");
-        jPanel1.add(jLabel2, java.awt.BorderLayout.CENTER);
-
-        propertiesPanel.add(jPanel1);
-        propertiesPanel.add(titleComponentSelector);
-        propertiesPanel.add(filler2);
-
-        jTabbedPane1.addTab("properties", propertiesPanel);
-
+        valuesDisplayController.setBorder(javax.swing.BorderFactory.createTitledBorder("time independent data"));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        add(jTabbedPane1, gridBagConstraints);
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        dataPanel.add(valuesDisplayController, gridBagConstraints);
+
+        jTabbedPane1.addTab("displayed data", dataPanel);
+
+        add(jTabbedPane1, java.awt.BorderLayout.CENTER);
 
         jPanel3.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
         jPanel3.setLayout(new java.awt.GridLayout(1, 0));
-
-        restoreButton.setText("restore all graphs");
-        jPanel3.add(restoreButton);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 4, 0);
-        add(jPanel3, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.weighty = 1.0;
-        add(filler1, gridBagConstraints);
+        add(jPanel3, java.awt.BorderLayout.PAGE_START);
+        add(filler1, java.awt.BorderLayout.PAGE_END);
     }// </editor-fold>//GEN-END:initComponents
 
     public void setParams(Parameters p)
     {
         this.params = p;
-        graphParams = p.get(GRAPH_PARAMS);
         graphComponentController.setParams(params.get(GRAPH_PARAMS));  
+        valuesDisplayController.setParams(params.get(GRAPH_PARAMS));  
         titleComponentSelector.setComponentFeature(params.get(TITLE_DATA));
+        params.addParameterChangelistener((String name) -> 
+        {
+            if (name.equalsIgnoreCase(META_SMALL_FIELD_STRING))
+                selectPanel.setVisible(!params.get(META_SMALL_FIELD));
+        });
+        downsizeUI.setParams(params.get(FIELD_DOWNSIZE));
     }
     
     public void setSubwindowParams(CanvasSubWindowParams subwindowParams)
@@ -295,10 +243,6 @@ public class GUI extends javax.swing.JPanel
         subWindowsPropertiesPanel.setParams(subwindowParams);
     }
 
-    public void setGraphParams(GraphParams graphParams)
-    {
-        this.graphParams = graphParams;
-    }
 
     void updateField()
     {
@@ -312,11 +256,11 @@ public class GUI extends javax.swing.JPanel
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox commonRangeBox;
-    private javax.swing.JPanel dynamicDataPanel;
+    private javax.swing.JPanel dataPanel;
+    private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
-    private javax.swing.Box.Filler filler2;
+    private javax.swing.Box.Filler filler3;
     private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController graphComponentController;
-    private javax.swing.JLabel infoLabel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
@@ -324,8 +268,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JComboBox<String> normModeCombo;
     private javax.swing.JPanel propertiesPanel;
-    private javax.swing.JButton restoreButton;
-    private javax.swing.JPanel staticDataPanel;
+    private javax.swing.JPanel selectPanel;
     private org.visnow.vn.geometries.viewer3d.subwindows.SubWindowsPropertiesPanel subWindowsPropertiesPanel;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI titleComponentSelector;

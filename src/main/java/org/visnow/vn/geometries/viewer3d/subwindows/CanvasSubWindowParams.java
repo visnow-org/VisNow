@@ -74,6 +74,8 @@ public class CanvasSubWindowParams
     
     private boolean reset = false;
     
+    private boolean switchXY = false;
+    
     public CanvasSubWindowParams()
     {
     }
@@ -98,6 +100,7 @@ public class CanvasSubWindowParams
         relativeYOffset = yOffset / windowSize;
         updateFontRelatedParams();
         updateWindowDimensions();
+        fireStateChanged();
     }
 
     /**
@@ -141,24 +144,38 @@ public class CanvasSubWindowParams
         windowHeight =   h;
         updateFontRelatedParams();
         updateWindowDimensions();
+        fireStateChanged();
     }
     
     public final void setRelativeFontHeight(float relativeFontHeight)
     {
         this.relativeFontHeight = relativeFontHeight;
-        updateFontRelatedParams();  
+        updateFontRelatedParams(); 
+        fireStateChanged(); 
     }
     
     public final void setRelativeAreaWidth(float relativeAreaWidth)
     {
         this.relativeAreaWidth = relativeAreaWidth;
         updateWindowDimensions();
+        fireStateChanged();
     }
     
     public final void setRelativeAreaHeight(float relativeAreaHeight)
     {
         this.relativeAreaHeight = relativeAreaHeight;
         updateWindowDimensions();
+        fireStateChanged();
+    }
+
+    public int getWindowWidth()
+    {
+        return windowWidth;
+    }
+
+    public int getWindowHeight()
+    {
+        return windowHeight;
     }
     
     public int getFontHeight()
@@ -215,11 +232,13 @@ public class CanvasSubWindowParams
     public void setRelativeXOffset(float relativeXOffset)
     {
         this.relativeXOffset = relativeXOffset;
+        fireStateChanged();
     }
 
     public void setRelativeYOffset(float relativeYOffset)
     {
         this.relativeYOffset = relativeYOffset;
+        fireStateChanged();
     }
 
     public boolean isDrawFrame()
@@ -230,6 +249,7 @@ public class CanvasSubWindowParams
     public void setDrawFrame(boolean drawFrame)
     {
         this.drawFrame = drawFrame;
+        fireStateChanged();
     }
 
     public boolean isFillArea()
@@ -240,6 +260,7 @@ public class CanvasSubWindowParams
     public void setFillArea(boolean fillArea)
     {
         this.fillArea = fillArea;
+        fireStateChanged();
     }
 
     public boolean isDrawTopBar()
@@ -250,6 +271,7 @@ public class CanvasSubWindowParams
     public void setDrawTopBar(boolean drawTopBar)
     {
         this.drawTopBar = drawTopBar;
+        fireStateChanged();
     }
 
     public void setUserBgr(Color userBgr)
@@ -266,6 +288,7 @@ public class CanvasSubWindowParams
     public void setAutoBgr(boolean autoBgr)
     {
         this.autoBgr = autoBgr;
+        fireStateChanged();
     }
 
     public boolean isAutoColor()
@@ -276,6 +299,7 @@ public class CanvasSubWindowParams
     public void setAutoColor(boolean autoColor)
     {
         this.autoColor = autoColor;
+        fireStateChanged();
     }
     
     public void setAutoBgrColor(boolean autoBgr)
@@ -287,6 +311,7 @@ public class CanvasSubWindowParams
     public void setWindowBgrColor(Color windowBgrColor)
     {
         this.windowBgrColor = windowBgrColor;
+        fireStateChanged();
     }
     
     public Color getOpaqueBgrColor()
@@ -313,6 +338,7 @@ public class CanvasSubWindowParams
     public void setFgrColor(Color fgrColor)
     {
         this.fgrColor = fgrColor;
+        fireStateChanged();
     }
 
     public float getBgrOpacity()
@@ -323,6 +349,7 @@ public class CanvasSubWindowParams
     public void setBgrOpacity(float bgrOpacity)
     {
         this.bgrOpacity = bgrOpacity;
+        fireStateChanged();
     }
 
     public float getLineWidth()
@@ -364,6 +391,16 @@ public class CanvasSubWindowParams
     {
         reset = true;
         fireStateChanged();
+    }
+
+    public boolean isSwitchXY()
+    {
+        return switchXY;
+    }
+
+    public void setSwitchXY(boolean switchXY)
+    {
+        this.switchXY = switchXY;
     }
     
     /**

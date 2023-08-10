@@ -65,7 +65,6 @@ public class TimeGraphData
     
     final FieldDisplayParams fieldDisplayParams;
     
-    int index = -1;
     final float[] coords;
     
     final int     nSteps;
@@ -81,25 +80,18 @@ public class TimeGraphData
     
     final String[] staticData;
     
-    String title = "";
-    
     final float[] localValExtents =    {0, 1};
     
 
-    public TimeGraphData(Parameters params, MultigraphData parentData, Field in, int node)
+    public TimeGraphData(Parameters params, MultigraphData parentData, Field in, float[] crd, int node)
     {
-        index = node;
         this.params = params;
         fieldDisplayParams = params.get(FIELD_DISPLAY_PARAMS);
         this.parentData = parentData;
         timeSteps = in.getTimesteps();
         nSteps = timeSteps.length;
         timeStartEnd = new int[] {0, nSteps};
-        this.coords = Arrays.copyOfRange(in.getCurrentCoords().getData(), 3 * node, 3 * (node + 1));
-        if (in.getTrueNSpace() == 2)
-            title = String.format(" at (%7.3f %7.3f)", coords[0], coords[1]);
-        else
-            title = String.format(" at (%7.3f %7.3f %7.3f)", coords[0], coords[1], coords[2]);
+        this.coords = crd;
         
         dynamicData =                      new float[fieldDisplayParams.dynamicParams.length][nSteps];
         processedData =                    new float[fieldDisplayParams.dynamicParams.length][nSteps];
@@ -258,22 +250,12 @@ public class TimeGraphData
 
     public float getTMin()
     {
-        return timeSteps[0];
+        return parentData.timeExtent[0];
     }
     
     public float getTMax()
     {
-        return timeSteps[nSteps - 1];
-    }
-
-    public String getTitle()
-    {
-        return title;
-    }
-
-    public void setTitle(String title)
-    {
-        this.title = title;
+        return parentData.timeExtent[1];
     }
 
     public float[] getLocalValExtents()
@@ -284,6 +266,11 @@ public class TimeGraphData
     public int getNDynamicData()
     {
         return fieldDisplayParams.getNDynamicData();
+    }
+
+    public int getNStaticData()
+    {
+        return fieldDisplayParams.getNStaticData();
     }
 
     public float[] getValMinMax()

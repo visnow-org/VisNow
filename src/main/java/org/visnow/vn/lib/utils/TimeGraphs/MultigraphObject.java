@@ -439,6 +439,12 @@ public class MultigraphObject extends DataMappedGeometryObject
             graphWorld.resizingWindow();
     }
     
+    public void refreshView()
+    {
+        if (getCurrentViewer() != null)
+            getCurrentViewer().refresh();
+    }
+    
     @Override
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {

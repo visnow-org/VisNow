@@ -71,6 +71,7 @@ public class MultiWindows extends DataMappedGeometryObject
                params.setReset(false);
                reset();
             }
+            refreshView();
         });
     }
 
@@ -82,10 +83,9 @@ public class MultiWindows extends DataMappedGeometryObject
     @Override
     public ColorListener getBackgroundColorListener()
     {
-        return (ColorEvent ce) -> {
-            params.setWindowBgrColor(ce.getSelectedColor());
-        };
-    };
+        return (ColorEvent ce) -> 
+                params.setWindowBgrColor(ce.getSelectedColor());
+    }
 
     private int lastW = -1, lastH = -1;
     
@@ -198,7 +198,11 @@ public class MultiWindows extends DataMappedGeometryObject
         public void mouseResting(MouseRestingEvent e)
         {
             for (CanvasSubWindow window : windows) {
-                window.displayTooltip(e.getX(), e.getY());
+                window.setDisplayingTooltip(false);
+                if (window.shouldDisplayTooltip(e.getX(), e.getY())) {
+                    window.setDisplayingTooltip(true);
+                    break;
+                }
             }
         }
         @Override
@@ -269,7 +273,7 @@ public class MultiWindows extends DataMappedGeometryObject
         return windows == null || windows.isEmpty();
     }
     
-    private void refreshView()
+    public void refreshView()
     {
         if (getCurrentViewer() != null)
             getCurrentViewer().refresh();

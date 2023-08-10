@@ -60,7 +60,80 @@ public class ColorUtils
     public static boolean isDark(Color c)
     {
         float[] v = new float[3];
-        c.getRGBColorComponents(v);
-        return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] < .5;
+        Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), v);
+        return v[2] < .5;
+    }
+    
+    /**
+     * converts a hsv byte color to an (approximately) equivalent rgb color
+     * @param colors byte values of hue/saturation/value color components
+     * @return  AWT color with the given hue/saturation/value
+     */
+    public static Color hsvtorgb(byte[] colors)
+    {
+        float hue, sat, val, f, p, q, t;
+        int m;
+        hue = (0xff & colors[0]) / 42.6f;
+        sat = (0xff & colors[1]) / 255f;
+        val = (0xff & colors[2]) / 255f;
+        m = (int) (Math.floor(hue));
+        f = hue - m;
+        p = val * (1 - sat);
+        q = val * (1 - (sat * f));
+        t = val * (1 - (sat * (1 - f)));
+        switch (m) {
+            case 0:
+                return new Color((byte) (0xff & (int) (255 * val)),
+                                 (byte) (0xff & (int) (255 * t)),
+                                 (byte) (0xff & (int) (255 * p)));
+            case 1:
+                return new Color((byte) (0xff & (int) (255 * q)),
+                                 (byte) (0xff & (int) (255 * val)),
+                                 (byte) (0xff & (int) (255 * p)));
+            case 2:
+                return new Color((byte) (0xff & (int) (255 * p)),
+                                 (byte) (0xff & (int) (255 * val)),
+                                 (byte) (0xff & (int) (255 * t)));
+            case 3:
+                return new Color((byte) (0xff & (int) (255 * p)),
+                                 (byte) (0xff & (int) (255 * q)),
+                                 (byte) (0xff & (int) (255 * val)));
+            case 4:
+                return new Color((byte) (0xff & (int) (255 * t)),
+                                 (byte) (0xff & (int) (255 * p)),
+                                 (byte) (0xff & (int) (255 * val)));
+           default:
+                return new Color((byte) (0xff & (int) (255 * val)),
+                                 (byte) (0xff & (int) (255 * p)),
+                                 (byte) (0xff & (int) (255 * q)));
+        }
+    }
+    
+    /**
+     * darkens a given color
+     * @param c an AWT color
+     * @return an AWT color with the same hue and saturation but with reduced brightness
+     */
+    public static Color darken(Color c)
+    {
+        if (isDark(c))
+            return c;
+        float[] v = new float[3];
+        Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), v);
+        return Color.getHSBColor(v[0], v[1], v[2] - .4f); 
+    }
+    
+    /**
+     * brightens a given color
+     * @param c an AWT color
+     * @return an AWT color with the same hue and saturation but with increased brightness
+     */
+    public static Color brighten(Color c)
+    {
+        if (!isDark(c))
+            return c;
+        float[] v = new float[3];
+        Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), v);
+        return Color.getHSBColor(v[0], v[1], Math.min(1, v[2] + .4f)); 
     }
 }

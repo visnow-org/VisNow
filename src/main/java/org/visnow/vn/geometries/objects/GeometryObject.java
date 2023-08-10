@@ -126,7 +126,7 @@ public class GeometryObject implements GeometryParent, Comparable
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
     protected Texture2D texture = null;
     protected TextureAttributes ta = new TextureAttributes();
-    protected Vector<Geometry2D> geometries2D = new Vector<Geometry2D>();
+    protected Vector<Geometry2D> geometries2D = new Vector<>();
     protected SignalingTransform3D currentTransform = new SignalingTransform3D();
     protected LocalToWindow localToWindow = null;
     protected TransformListener currentTransformListener;
@@ -173,15 +173,7 @@ public class GeometryObject implements GeometryParent, Comparable
         outObj.setName(name);
         outObj2DStruct.setName(name);
 
-        currentTransformListener = new TransformListener()
-        {
-            @Override
-            public void transformChanged(TransformEvent e)
-            {
-                updateExtents();
-            }
-        };
-        currentTransform.addTransformListener(currentTransformListener);
+        currentTransform.addTransformListener((TransformEvent e) -> updateExtents());
     }
 
     public GeometryObject(String name)
@@ -208,7 +200,7 @@ public class GeometryObject implements GeometryParent, Comparable
     /**
      * Utility field holding list of PickListeners.
      */
-    protected transient ArrayList<PickListener> PickListenerList = new ArrayList<PickListener>();
+    protected transient ArrayList<PickListener> PickListenerList = new ArrayList<>();
 
     /**
      * Registers PickListener to receive events.

@@ -229,16 +229,17 @@ public class DownsizeParams
             sampledIndices  = null;
         }
 
-        if (dims != null)
-            nDims =dims.length;
-        else
-            nDims = -1;
-        this.nNodes = nodes;
-            setDefaultDownsize();
         this.dims = dims;
+        regularAvailable = dims != null;
         if (dims != null) {
-            if (policy == ALWAYS_RESET)
+            nDims =dims.length;
+            nNodes = (long)1;
+            for (int dim : dims) 
+                nNodes *= dim;
+            if (policy == ALWAYS_RESET) {
+                setDefaultDownsize();
                 setDefaultDown(dims);
+            }
             else {
                 nNodes = 1;
                 regularAvailable = true;
@@ -262,7 +263,12 @@ public class DownsizeParams
                     setDefaultDown(dims);
             }
         }
-        regularAvailable = dims != null;
+        else {
+            nDims = -1;
+            this.nNodes = nodes;
+            if (policy == ALWAYS_RESET) 
+                setDefaultDownsize();
+        }
         if (ui != null)
             ui.updateFromParams();
         fireStateChanged();
