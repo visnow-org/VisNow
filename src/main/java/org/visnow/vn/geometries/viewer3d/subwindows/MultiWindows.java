@@ -58,55 +58,21 @@ import org.visnow.vn.lib.utils.sort.IndirectCollectionSort;
  */
 public class MultiWindows extends DataMappedGeometryObject
 {
-    protected CanvasSubWindowParams params = new CanvasSubWindowParams();
+    protected Params params = new Params();
     protected Set<CanvasSubWindow> windows = new HashSet<>();
     protected CanvasSubWindow currentWindow = null;
     protected boolean isSelected;
     protected GeometryObject parentObj;
-
-    public MultiWindows()
-    {
-        params.addChangeListener(evt -> {
-            if (params.isReset()) {
-               params.setReset(false);
-               reset();
-            }
-            refreshView();
-        });
-    }
-
-    public void clear()
-    {
-        windows.clear();
-    }
-    
-    @Override
-    public ColorListener getBackgroundColorListener()
-    {
-        return (ColorEvent ce) -> 
-                params.setWindowBgrColor(ce.getSelectedColor());
-    }
-
     private int lastW = -1, lastH = -1;
+    private int lastXClick = -1, lastYClick = -1;
     
-    public CanvasSubWindow selectPressed(MouseEvent evt)
-    {
-        for (CanvasSubWindow window : windows) 
-            if (window.topBarPressed(new int[] {evt.getX(), evt.getY()}))
-                return window;
-        return null;
-    }
-    
-    public ResizeListener getResizeListener()
-    {
-        return (e -> {
+    protected ResizeListener resizeListener = e -> {
             if (e.getWidth() != lastW || e.getHeight() != lastH) {
                 params.setWindowDimensions(e.getWidth(), e.getHeight());
                 lastW = e.getWidth();
                 lastH = e.getHeight();
             }
-        });
-    }
+        };
     
     protected MouseMotionListener dragListener = new ReplyingMouseMotionListener()
     {
@@ -131,10 +97,7 @@ public class MultiWindows extends DataMappedGeometryObject
             return currentWindow != null;
         }
     };
-    
-    protected int lastXClick = -1, lastYClick = -1;
-
-    protected MouseListener mouseClickListener = new ReplyingMouseListener()
+   protected MouseListener mouseListener = new ReplyingMouseListener()
     {
         private boolean selectedAreaPressed = false;
         
@@ -147,7 +110,7 @@ public class MultiWindows extends DataMappedGeometryObject
                (e.getX() != lastXClick || e.getY() != lastYClick)) {
                 lastXClick = e.getX();
                 lastYClick = e.getY();
-                for (CanvasSubWindow window : windows)
+                for (CanvasSubWindow window : windows) {
                     if (window.topBarClicked(e)) {
                         if (window.isRemoving()) {
                             currentWindow = null;
@@ -155,6 +118,8 @@ public class MultiWindows extends DataMappedGeometryObject
                             break;
                         }
                     }
+                    window.contentClicked(e);
+                }
                 refreshView();
             }
         }
@@ -192,7 +157,7 @@ public class MultiWindows extends DataMappedGeometryObject
         }
     };
 
-    protected MouseRestingListener toolTipListener = new MouseRestingListener()
+    protected MouseRestingListener mouseRestingListener = new MouseRestingListener()
     {
         @Override
         public void mouseResting(MouseRestingEvent e)
@@ -210,10 +175,45 @@ public class MultiWindows extends DataMappedGeometryObject
         {
         }
     };
+ 
+    public MultiWindows()
+    {
+        params.addChangeListener(evt -> {
+            if (params.isReset()) {
+               params.setReset(false);
+               reset();
+            }
+            refreshView();
+        });
+        backgroundColorListener = (ColorEvent e) -> {
+            params.setWindowBgrColor(e.getSelectedColor());
+        };
+    }
+
+    public void clear()
+    {
+        windows.clear();
+    }
+    
+    @Override
+    public ColorListener getBackgroundColorListener()
+    {
+        return backgroundColorListener;
+    }
+
+    public ResizeListener getResizeListener()
+    {
+        return resizeListener;
+    }
+
+    public MouseMotionListener getDragListener()
+    {
+        return dragListener;
+    }
     
     public MouseListener getMouseListener()
     {
-        return mouseClickListener;
+        return mouseListener;
     }
     
     public MouseMotionListener getMouseMotionListener()
@@ -223,7 +223,7 @@ public class MultiWindows extends DataMappedGeometryObject
     
     public MouseRestingListener getMouseRestingListener()
     {
-        return toolTipListener;
+        return mouseRestingListener;
     }
     
     public void addCanvasSubWindow(CanvasSubWindow w)
@@ -232,7 +232,7 @@ public class MultiWindows extends DataMappedGeometryObject
         refreshView();
     }
 
-    public CanvasSubWindowParams getParams()
+    public Params getParams()
     {
         return params;
     }
@@ -244,6 +244,14 @@ public class MultiWindows extends DataMappedGeometryObject
         refreshView();
     }
 
+    public CanvasSubWindow selectPressed(MouseEvent evt)
+    {
+        for (CanvasSubWindow window : windows) 
+            if (window.topBarPressed(new int[] {evt.getX(), evt.getY()}))
+                return window;
+        return null;
+    }
+       
     public void setTitles(String[] titles)
     {
         for (CanvasSubWindow window : windows) 
@@ -268,9 +276,15 @@ public class MultiWindows extends DataMappedGeometryObject
             window.draw2D(vGraphics, ltw, width, height);
     }
     
+    @Override
     public boolean isEmpty()
     {
         return windows == null || windows.isEmpty();
+    }
+    
+    public int size()
+    {
+        return windows.size();
     }
     
     public void refreshView()

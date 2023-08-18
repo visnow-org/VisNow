@@ -128,7 +128,7 @@ public class FieldSample
     public static final TimeData sample(TimeData in, int veclen, int[] indices, int start, int sampleSize) throws Exception
     {
         long nIn = in.length();
-        if (nIn > ((long)1) >> 31)
+        if (nIn > ((long)1) << 31)
             throw new Exception("sampled data too large");
         TimeData out = new TimeData(in.getType());
         for (int it = 0; it < in.getNSteps(); it++) {

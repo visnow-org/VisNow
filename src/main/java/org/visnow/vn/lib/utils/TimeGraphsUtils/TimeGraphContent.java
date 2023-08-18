@@ -51,9 +51,9 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
-import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindowParams;
+import org.visnow.vn.geometries.viewer3d.subwindows.Params;
 import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
-import org.visnow.vn.geometries.viewer3d.subwindows.SubWindowContent;
+import org.visnow.vn.geometries.viewer3d.subwindows.Content;
 import org.visnow.vn.lib.utils.Range;
 import static org.visnow.vn.geometries.utils.ColorUtils.*;
 
@@ -64,7 +64,7 @@ import static org.visnow.vn.geometries.utils.ColorUtils.*;
  * for Mathematical and Computational Modelling)
  */
 
-public class TimeGraphContent  extends SubWindowContent
+public class TimeGraphContent  extends Content
 {
     
     private J3DGraphics2D gr = null;
@@ -98,10 +98,10 @@ public class TimeGraphContent  extends SubWindowContent
     private Color fgrColor = Color.LIGHT_GRAY;
 
 
-    public TimeGraphContent(CanvasSubWindowParams windowParams, 
+    public TimeGraphContent(Params windowParams, 
                             MultiWindows parent, TimeGraphData data, FieldDisplayParams fieldParams)
     {
-        super(windowParams);
+        super(windowParams, false);
         this.dynamicModes =       fieldParams.dynamicParams;
         this.staticModes =        fieldParams.staticParams;
         this.data = data;
@@ -126,7 +126,7 @@ public class TimeGraphContent  extends SubWindowContent
     {
         float[] xAx = new float[] {data.getTMin(),         data.getTMin(),         data.getTMax()};
         float[] yAx = new float[] {data.getValMinMax()[1], data.getValMinMax()[0], data.getValMinMax()[0]};
-        gr.setStroke(new BasicStroke(windowParams.getLineWidth()));
+        gr.setStroke(new BasicStroke(params.getLineWidth()));
         gr.setColor(fgrColor);
         drawUserPolyline(gr, xAx, yAx, graphTransformMatrix);
         gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
@@ -158,7 +158,7 @@ public class TimeGraphContent  extends SubWindowContent
     private void drawGraphs()
     {
         float[] args = data.timeSteps;
-        boolean darkBgr = isDark(windowParams.getBgrColor());
+        boolean darkBgr = isDark(params.getBgrColor());
         
         for (int drawable = 0; drawable < dynamicModes.length; drawable++) 
             if (dynamicModes[drawable].isDisplayed()) {
@@ -168,12 +168,12 @@ public class TimeGraphContent  extends SubWindowContent
                 float[] vals = data.processedData[drawable];
                 drawUserPolyline(gr, args, vals, graphTransformMatrix);
         }
-        gr.setStroke(new BasicStroke(windowParams.getLineWidth()));
+        gr.setStroke(new BasicStroke(params.getLineWidth()));
     }
     
     private void drawTimeIndependentData(int width, int height)
     {
-        boolean darkBgr = isDark(windowParams.getBgrColor());
+        boolean darkBgr = isDark(params.getBgrColor());
         int posY = height + fontHeight + 5; 
         for (int drawable = 0; drawable < staticModes.length; drawable++) 
             if (staticModes[drawable].isDisplayed()) {
@@ -194,7 +194,7 @@ public class TimeGraphContent  extends SubWindowContent
     @Override
     public void drawPopUp(J3DGraphics2D gr, int[] orig, int width, int height, int ix, int iy)
     {
-        boolean darkBgr = isDark(windowParams.getBgrColor());
+        boolean darkBgr = isDark(params.getBgrColor());
         ix = (int)(ix - areaX - leftMargin);
         float x = ix / graphTransformMatrix[0][0];
         iy = (int)(iy - areaY);
@@ -240,7 +240,7 @@ public class TimeGraphContent  extends SubWindowContent
         
         leftMargin = 0;
         if (data.getNDynamicData() > 0) {
-            valRange =      new Range(windowParams.getAreaHeight() / (2 * gr.getFont().getSize()), 
+            valRange =      new Range(params.getAreaHeight() / (2 * gr.getFont().getSize()), 
                                       data.getValMinMax()[0], data.getValMinMax()[1]);
             valThresholds = valRange.getThresholds();
             valFormat =     valRange.getFormat();
@@ -251,13 +251,13 @@ public class TimeGraphContent  extends SubWindowContent
     @Override
     public int getWidth()
     {
-        return windowParams.getAreaWidth() + leftMargin;
+        return params.getAreaWidth() + leftMargin;
     }
     
     @Override
     public int getHeight()
     {
-        return windowParams.getAreaHeight() + (nDisplayedStaticData + 1) * (fontHeight + 3) + 2;
+        return params.getAreaHeight() + (nDisplayedStaticData + 1) * (fontHeight + 3) + 2;
     }
     
     @Override
@@ -274,7 +274,7 @@ public class TimeGraphContent  extends SubWindowContent
             graphTransformMatrix = createXYMatrix(data.getTMin(),         data.getTMax(), 
                                                   data.getValMinMax()[0], data.getValMinMax()[1], 
                                                   width,                  height - (13 * fontHeight) / 10);
-            fgrColor = windowParams.getFgrColor();
+            fgrColor = params.getFgrColor();
             gr.setColor(fgrColor);
 
             RenderingHints hints = new RenderingHints(RenderingHints.KEY_ANTIALIASING,
@@ -303,6 +303,7 @@ public class TimeGraphContent  extends SubWindowContent
         gr.setClip(null);
         if (window.isDisplayingTooltip())
             drawPopUp(gr, null, width, height, 0, 0);
+        drawTransformWidgets(gr);
     }
 
     public void setPhysXExtents(float physXMin, float physXMax) {

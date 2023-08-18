@@ -121,7 +121,7 @@ public class TestField extends OutFieldVisualizationModule
             new Parameter<>(NUMBER_OF_DIMENSIONS, 2),
             new Parameter<>(STRUCT_TYPE, StructureType.REGULAR),
             new Parameter<>(DIMENSION_LENGTH, 50),
-            new Parameter<>(SELECTED_COMPONENTS, new int[]{0, 1}),
+            new Parameter<>(SELECTED_COMPONENTS, new int[]{0, 1, 2}),
             new Parameter<>(GEOMETRY, GeometryType.UNIFORM_RECT_GEOM),
             new Parameter<>(CREATE_COORDS, false),
             new Parameter<>(META_RANDOM_SEED, System.currentTimeMillis())

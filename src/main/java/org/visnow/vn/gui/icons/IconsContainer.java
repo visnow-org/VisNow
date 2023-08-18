@@ -50,46 +50,52 @@ public class IconsContainer
     private static BufferedImage cnt, dashed, dotted, dashdotted, dotdashdot, dashdashdot;
     private static BufferedImage top, del, window, point, reset;
 
-    static 
+    static BufferedImage get(String name)
     {
         try {
-            lightColorTable = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/lightChooser.png"));
-            indexL = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/index_l.png"));
-            indexR = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/index_r.png"));
-            indexLDisabled = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/index_l_grey.png"));
-            indexRDisabled = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/index_r_grey.png"));
-            ballBlack = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/bbs.png"));
-            ballGray = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b0s.png"));
-            ballBlue1 = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b1s.png"));
-            ballBlue2 = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b12s.png"));
-            ballLight = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b2s.png"));
-            ballRed = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b3s.png"));
-            ballGreen = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b4s.png"));
-            ballYellow = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b5s.png"));
-            ballMagenta = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b6s.png"));
-            ballOrange = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/b6s.png"));
-            gouraud = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/gouraud.png"));
-            flat = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/flat.png"));
-            unshaded = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/unshaded.png"));
-            background = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/background.png"));
-            front = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/front.jpg"));
-            back = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/back.jpg"));
-            all = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/surface/all.jpg"));
-            ramp = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/trx.png"));
-            reverseRamp = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/tr-x.png"));
-            valley = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/trabsx.png"));
-            peak = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/trinvabsx.png"));
-            comb1 = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/comb1.png"));
-            comb2 = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/comb2.png"));
-            not0 = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/transparencies/not0.png"));
-            cnt = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/cnt.png"));
-            dashed = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashed.png"));
-            dotted = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dotted.png"));
-            dashdotted = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashdotted.png"));
-            dotdashdot = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dotdashdot.png"));
-            dashdashdot = ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/strokes/dashdashdot.png"));
-        } catch (IOException e) {
+            return ImageIO.read(IconsContainer.class.getResource("/org/visnow/vn/gui/icons/" + name));
+        } catch (Exception e) {
+            return null;
         }
+    }
+    
+    static 
+    {
+        lightColorTable = get("lightChooser.png");
+        indexL =          get("index_l.png");
+        indexR =          get("index_r.png");
+        indexLDisabled =  get("index_l_grey.png");
+        indexRDisabled =  get("index_r_grey.png");
+        ballBlack =       get("bbs.png");
+        ballGray =        get("b0s.png");
+        ballBlue1 =       get("b1s.png");
+        ballBlue2 =       get("b12s.png");
+        ballLight =       get("b2s.png");
+        ballRed =         get("b3s.png");
+        ballGreen =       get("b4s.png");
+        ballYellow =      get("b5s.png");
+        ballMagenta =     get("b6s.png");
+        ballOrange =      get("b6s.png");
+        gouraud =         get("surface/gouraud.png");
+        flat =            get("surface/flat.png");
+        unshaded =        get("surface/unshaded.png");
+        background =      get("surface/background.png");
+        front =           get("surface/front.jpg");
+        back =            get("surface/back.jpg");
+        all =             get("surface/all.jpg");
+        ramp =            get("transparencies/trx.png");
+        reverseRamp =     get("transparencies/tr-x.png");
+        valley =          get("transparencies/trabsx.png");
+        peak =            get("transparencies/trinvabsx.png");
+        comb1 =           get("transparencies/comb1.png");
+        comb2 =           get("transparencies/comb2.png");
+        not0 =            get("transparencies/not0.png");
+        cnt =             get("strokes/cnt.png");
+        dashed =          get("strokes/dashed.png");
+        dotted =          get("strokes/dotted.png");
+        dashdotted =      get("strokes/dashdotted.png");
+        dotdashdot =      get("strokes/dotdashdot.png");
+        dashdashdot =     get("strokes/dashdashdot.png");
     }
 
     public static BufferedImage getDelete()

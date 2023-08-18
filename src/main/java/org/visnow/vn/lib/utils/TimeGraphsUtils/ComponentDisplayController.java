@@ -43,7 +43,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 import static org.visnow.vn.geometries.utils.ColorUtils.isDark;
-import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindowParams;
+import org.visnow.vn.geometries.viewer3d.subwindows.Params;
 import org.visnow.vn.gui.icons.IconsContainer;
 
 /**
@@ -93,16 +93,15 @@ public class ComponentDisplayController extends javax.swing.JPanel
     
     class ComponentTableModel extends DefaultTableModel
     {
-
         private static final long serialVersionUID = -5065823568201214687L;
-        protected int columns = 2;
-        protected Class[] columnClasses = {String.class, Boolean.class};
+        protected int columns = 3;
+        protected Class[] columnClasses = {String.class, String.class, Boolean.class};
         protected int selectedRow = -1;
         protected int selectedColumn = -1;
 
         public ComponentTableModel()
         {
-            super(new String[]{"component","show"}, 0);
+            super(new String[]{"component", "alias", "show"}, 0);
         }
 
         @Override
@@ -114,7 +113,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
         @Override
         public boolean isCellEditable(int row, int col)
         {
-            return col == 1;
+            return col == 2;
         }
 
         public void setSelectedRow(int selectedRow) {
@@ -142,7 +141,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
     
     protected ComponentTableModel componentTableModel = new ComponentTableModel();
     protected DefaultTableModel statTableModel;
-    protected CanvasSubWindowParams globalParams = null;
+    protected Params globalParams = null;
     protected int[] indices = null;
     protected ComponentDisplayParams[] componentDisplayParams;
     protected float[][] timeRanges;
@@ -165,8 +164,9 @@ public class ComponentDisplayController extends javax.swing.JPanel
         Dimension dim = new Dimension(280, 280);
         presentationFrame.setSize(dim);
         presentationFrame.setPreferredSize(dim);
-        componentTable.getColumnModel().getColumn(0).setPreferredWidth(200);
-        componentTable.getColumnModel().getColumn(1).setPreferredWidth(30);
+        componentTable.getColumnModel().getColumn(0).setPreferredWidth(160);
+        componentTable.getColumnModel().getColumn(1).setPreferredWidth(50);
+        componentTable.getColumnModel().getColumn(2).setPreferredWidth(20);
         componentTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         componentTable.setRowSelectionAllowed(false);
         componentTable.addMouseListener(new java.awt.event.MouseAdapter()
@@ -259,7 +259,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
         componentTableModel.setRowCount(0);
         for (int i = 0; i < nData; i++) {
             ComponentDisplayParams data = params[i];
-            componentTableModel.addRow(new Object[]{data.name, i == 0});
+            componentTableModel.addRow(new Object[]{data.name, data.getAlias(), i == 0});
             for (String selectedComponent : selectedComponents)
                 if (data.name.equalsIgnoreCase(selectedComponent)) 
                     componentTableModel.setValueAt(true, i, 1);
@@ -274,7 +274,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
      *
      * @param params new value of params
      */
-    public void setParams(CanvasSubWindowParams params)
+    public void setParams(Params params)
     {
         this.globalParams = params;
         globalParams.addChangeListener(evt -> componentTable.repaint());
@@ -285,7 +285,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
         if (globalParams == null || !active)
             return;
         for (int i = 0; i < componentTable.getRowCount(); i++) 
-            componentDisplayParams[i].setDisplayed((Boolean)componentTable.getValueAt(i, 1));
+            componentDisplayParams[i].setDisplayed((Boolean)componentTable.getValueAt(i, 2));
         fireStateChanged();
     }
 

@@ -362,7 +362,9 @@ public class FieldInterpolateToMesh
         outField.setCurrentMask(valid);
         for (int i = 0; i < outData.length; i++) {
             DataArray inD = inField.getComponent(names[i]);
-            outField.addComponent(DataArray.create(outData[i], vLens[i], names[i], inD.getUnit(), inD.getUserData()));
+            outField.addComponent(DataArray.create(outData[i], vLens[i], names[i], inD.getUnit(), inD.getUserData()).
+                                                   preferredRanges(inD.getPreferredMinValue(),     inD.getPreferredMaxValue(), 
+                                                                   inD.getPreferredPhysMinValue(), inD.getPreferredPhysMaxValue()));
         }
         return outField;
     }

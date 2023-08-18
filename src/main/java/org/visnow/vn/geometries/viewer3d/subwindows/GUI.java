@@ -49,14 +49,14 @@ import org.visnow.vn.gui.widgets.ColorEditor;
  *
  * @author know
  */
-public class SubWindowsPropertiesPanel extends javax.swing.JPanel
+public class GUI extends javax.swing.JPanel
 {
 
-    protected CanvasSubWindowParams params;
+    protected Params params;
     /**
      * Creates new form SubWindowsPropertiesPanel
      */
-    public SubWindowsPropertiesPanel()
+    public GUI()
     {
         initComponents();
         widthSlider.addChangeListener(evt -> {
@@ -362,9 +362,8 @@ public class SubWindowsPropertiesPanel extends javax.swing.JPanel
         add(resetButton, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
-    public void setParams(CanvasSubWindowParams params)
+    public void setParams(Params params)
     {
-        System.out.println(" "+params);
         autoBgrBox.setSelected(params.isAutoBgr());
         autoColorBox.setSelected(params.isAutoColor());
         bgrColorEditor.setColor(params.getBgrColor());

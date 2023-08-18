@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 7.3.7.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="2023-04-03T16:39:15.013723469"/>
+	<meta name="created" content="00:00:00">
+	<style type="text/css">
+		@page { size: 8.27in 11.69in; margin-left: 0.79in; margin-right: 0.39in; margin-top: 0.39in; margin-bottom: 0.39in }
+		p { color: #000000; font-family: "Arial"; font-size: 11pt; line-height: 115%; margin-bottom: 0.1in; background: transparent; background: transparent }
+		td p { orphans: 0; widows: 0; background: transparent; background: transparent }
+		a:link { color: #000080; text-decoration: underline }
+		a:visited { color: #800000; text-decoration: underline }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><p style="line-height: 100%; margin-bottom: 0.2in; background: transparent; border-top: none; border-bottom: 1px double #808080; border-left: none; border-right: none; padding: 0in">
+<font color="#000000"></font><br/>
+<br/>
+
+</p>
+<p>POINT PROBE</p>
+<hr/>
+
+<p>Extracts values at selected points from a field and creates
+movable windows with time graphs and component values at selected
+points.</p>
+<hr/>
+
+<p>Description</p>
+<p>For each user selected point in the input field the module creates
+a subwindow in the 3D viewer containing graphs of selected time
+dependent (dynamic) componentsvs. Time and display of values of
+selected time independent (static) values.</p>
+<hr/>
+
+<p>Input data</p>
+<p>Any (regular, irregular or point type) field</p>
+<hr/>
+
+<p>Output data</p>
+<p style="margin-bottom: 0in">A point field containing all input
+field components sampled at the selected points.</p>
+<hr/>
+
+<p>Computation Parameters</p>
+<p>The user selects points to be sampled either by Ctrl-Shift-click
+when any geometry can be clicked in the 3D viewer area or by 3D point
+selection (click–drag–Shift-click mode) when the point of
+interest is not displayed explicitly.</p>
+<p>The module control window displays three tabs controlling time
+dependent data graphs, time independent data display and the
+presentation of data displays.</p>
+<p>The <b>dynamic</b> <span style="font-weight: normal">tab contains:</span></p>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="256*"/>
+
+	<tr>
+		<td width="100%" valign="top" style="border: 1px solid #000000; padding: 0.04in"><p>
+			<img src="help_desc_html_172710858b44bcdd.png" name="Image1" align="left" width="246" height="312" border="0"/>
+<img src="help_desc_html_eac44ce8ae56ad7.png" name="Image2" align="left" width="272" height="125" border="0"/>
+<br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<p><br/>
+<br/>
+
+</p>
+<p><b>graph selection table</b> <span style="font-weight: normal">allowing
+to select data to be graphed (multiple selections are possible with
+ctrl-click or shift-click; right mouse click opens an auxilliary
+window for choosing graph color, width and stroke and select
+formatting of the data displayed as a tooltip (see below)</span></p>
+<p><b>normalize graphs</b> <span style="font-weight: normal">combo
+box for the choice of graph scaling:</span></p>
+<ul>
+	<li><p><i><span style="font-weight: normal">field global</span></i><span style="font-variant: normal">
+	</span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">forces
+	scaling of all displayed graphs according to the preferred physical
+	ranges of displayed components; </span></span></span>
+	</p>
+	<li><p><i><span style="font-weight: normal">current</span></i><span style="font-variant: normal">
+	</span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">normalizes
+	the graphs to the extreme values of all displayed graphs; vertical
+	scale can change when adding or removing probes</span></span></span></p>
+	<li><p><i><span style="font-weight: normal">per point </span></i><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">scales
+	graphs at each probe independently</span></span></span></p>
+</ul>
+<p><span style="font-variant: normal"><span style="font-style: normal"><b>common
+ranges</b></span></span><span style="font-variant: normal"> </span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">checkbox</span></span></span></p>
+<p style="font-variant: normal; font-style: normal"><b>value range</b></p>
+<p style="font-variant: normal; font-style: normal"><b>time range</b></p>
+<p style="font-variant: normal; font-style: normal; font-weight: normal">
+not implemented yet;</p>
+<p>The <b>Static</b> <span style="font-weight: normal">tab contains
+only</span></p>
+<p><b>component</b> <b>selection table</b> <span style="font-weight: normal">analogous
+to the </span><b>graph selection table</b> <span style="font-weight: normal">allowing
+to select data to be displayed for each probe</span> <span style="font-weight: normal">(multiple
+selections are possible with ctrl-click or shift-click; right mouse
+click opens an auxilliary window for choosing variable display</span>
+<span style="font-weight: normal">color and select formatting of the
+data</span></p>
+<p>The <b>Properties </b><span style="font-weight: normal">tab
+contains:</span></p>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="256*"/>
+
+	<tr>
+		<td width="100%" valign="top" style="border: 1px solid #000000; padding: 0.04in"><p>
+			<img src="help_desc_html_5e991035d8315a3.png" name="Image3" align="left" width="237" height="299" border="0"/>
+<br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<p><br/>
+<br/>
+
+</p>
+<p><span style="font-variant: normal"><span style="font-style: normal"><b>Relative
+graph width/height </b></span></span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">sliders
+controlling graph subwindows size relatively to the3D viewer window
+size</span></span></span></p>
+<p><span style="font-variant: normal"><span style="font-style: normal"><b>Font
+size slider</b></span></span><span style="font-variant: normal"> </span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">and
+</span></span></span><span style="font-variant: normal"><span style="font-style: normal"><b>line
+width </b></span></span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">sliders
+controling appearance of the graphs and variables displays</span></span></span></p>
+<p><span style="font-variant: normal"><span style="font-style: normal"><b>fill
+area</b></span></span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">and
+</span></span></span><span style="font-variant: normal"><span style="font-style: normal"><b>draw
+frame </b></span></span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">checkboxes</span></span></span></p>
+<p><span style="font-variant: normal"><span style="font-style: normal"><b>Foreground
+</b></span></span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">color
+controls for window frames, graph axes and probe pointers and</span></span></span></p>
+<p><span style="font-variant: normal"><span style="font-style: normal"><b>Background</b></span></span><span style="font-variant: normal">
+</span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">color
+controls for windoew background.</span></span></span></p>
+<p style="font-variant: normal; font-style: normal; font-weight: normal">
+Color choosers are visible and active when auto fgr/bgr color boxes
+are not selected; otherwise, background coloir is the 3D window
+background color and foreground color is automatically set as a
+contrasting color (light gray for dark background and dark gray for
+light background color.</p>
+<p><span style="font-variant: normal"><span style="font-style: normal"><b>Opacity</b></span></span><span style="font-variant: normal">
+</span><span style="font-variant: normal"><span style="font-style: normal"><span style="font-weight: normal">slider
+allows to set transparency for graph window background</span></span></span></p>
+<p><br/>
+<br/>
+
+</p>
+<hr/>
+
+<p>Example</p>
+<p>Choose the&nbsp;test field&nbsp;module from the test objects
+library, select all data components to be computed and add the point
+probe module. Select both components in the<b> dynamic</b><span style="font-weight: normal">
+variable chooser and select</span><b> </b>a point by
+ctrl-shift-click.</p>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="88*"/>
+
+	<col width="168*"/>
+
+	<tr valign="top">
+		<td width="34%" style="border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.04in; padding-bottom: 0.04in; padding-left: 0.04in; padding-right: 0in"><p>
+			<img src="help_desc_html_2b5e96d972eb5a5a.png" name="Image4" align="left" width="225" height="282" border="0"/>
+<br/>
+
+			</p>
+		</td>
+		<td width="66%" style="border: 1px solid #000000; padding: 0.04in"><p>
+			<img src="help_desc_html_65c9acfe00016068.png" name="Image5" align="left" width="440" height="406" border="0"/>
+<br/>
+
+			</p>
+		</td>
+	</tr>
+</table>
+<p><br/>
+<br/>
+
+</p>
+<p style="margin-bottom: 0in">The subwindow that just appeared at the
+selected pont contains a graph of the selected time dependent data
+against timeand athe cvalue of the first of the stationary data
+values. A legend describing selected component names and time
+independent data abbreviation is displayed in the lower right corner.
+The top window bar displays coordinates of the probe point and three
+small buttons (an arrow/rectangle, an asterisk and a cross).</p>
+<p style="margin-bottom: 0in">We can now:</p>
+<ul>
+	<li><p style="margin-bottom: 0in">move the window around the 3D
+	display by shift-dragging it with the left mouse button</p>
+	<li><p style="margin-bottom: 0in">change anchoring mode by clicking
+	the arrow button: originally, the window is anchored to the probe
+	point and moves according to the rotations/translations/scalings of
+	the 3D display; when anchored to the window point, it does not move
+	together wit the object 3D movements; instead, a line connecting the
+	window to its probe licationpoints always to the probe point</p>
+	<li><p style="margin-bottom: 0in">reset the windoiw to the original
+	position at the probe point setting the anchoring mode to the
+	original probe point anchoring</p>
+	<li><p style="margin-bottom: 0in">remove this graph window by
+	clicking the cross button</p>
+</ul>
+<p style="margin-bottom: 0in">Note that the cross button is also
+displayed at the legend in lower right 3D window corner. Clicking
+this button deletes all probes clearing the 3D window.</p>
+<p style="margin-bottom: 0in">All, these manipulations will work only
+when the <b> point probe </b><span style="font-weight: normal">module
+is selected and its GUI is visible.</span></p>
+<p style="margin-bottom: 0in"><span style="font-weight: normal">Now,
+it is possible to select more probes and play with the different
+anchoring, backgroun colors and opacity etc.</span></p>
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="256*"/>
+
+	<tr>
+		<td width="100%" valign="top" style="border-top: 1px solid #000000; border-bottom: none; border-left: 1px solid #000000; border-right: 1px solid #000000; padding-top: 0.04in; padding-bottom: 0in; padding-left: 0.04in; padding-right: 0.04in"><p>
+			<font face="Arial"><font size="2" style="font-size: 11pt">T<img src="help_desc_html_739e72ccc3f6726e.png" name="Image6" align="left" width="673" height="400" border="0"/>
+hree
+			graph banners anchored to the probe points</font></font></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="100%" valign="top" style="border-top: none; border-bottom: none; border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 0in 0.04in"><p>
+			<font face="Arial"><font size="2" style="font-size: 11pt">G<img src="help_desc_html_5ec0ef9f45fdbc26.png" name="Image7" align="left" width="673" height="551" border="0"/>
+raphs
+			anchored to the left 3D window margin. The foreground color
+			darkened to contrast with the field</font></font></p>
+		</td>
+	</tr>
+</table>
+<p style="margin-bottom: 0in"><br/>
+
+</p>
+</body>
+</html>

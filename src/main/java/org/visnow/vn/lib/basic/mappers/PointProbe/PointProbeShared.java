@@ -45,11 +45,14 @@
 
 package org.visnow.vn.lib.basic.mappers.PointProbe;
 
-import org.visnow.vn.lib.utils.TimeGraphs.ComponentDisplayParams;
-import org.visnow.vn.lib.utils.TimeGraphs.GraphParams;
+import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.geometries.parameters.FontParams;
+import org.visnow.vn.geometries.viewer3d.subwindows.Params;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationMode;
 
 /**
  *
@@ -59,38 +62,48 @@ public class PointProbeShared
 {
     public static enum ProbeType {GEOMETRIC, INDEX};
     
-    public static final String ADD_PROBE_STRING =       "add probe";
-    public static final String CLEAR_PROBES_STRING =    "clear";
-    public static final String OUTPUT_STRING =          "output";
-    public static final String PROBE_TYPE_STRING =      "probe type";
-    public static final String FONT_PARAMS_STRING =     "font params";
-    public static final String GRAPH_PARAMS_STRING =    "graph params";
-    public static final String DYNAMIC_DATA_STRING =    "dynamic data";
-    public static final String STATIC_DATA_STRING =     "static data";
-    public static final String META_TIME_RANGE_STRING = "field time range";
+    public static final String ADD_PROBE_STRING =            "add probe";
+    public static final String CLEAR_PROBES_STRING =         "clear";
+    public static final String OUTPUT_STRING =               "output";
+    public static final String PROBE_TYPE_STRING =           "probe type";
+    public static final String FONT_PARAMS_STRING =          "font params";
+    public static final String GRAPH_PARAMS_STRING =         "graph params";
+    public static final String FIELD_DISPLAY_PARAMS_STRING = "field display params";
+    public static final String NORMALIZATION_STRING =        "normalization";
+    public static final String COMMON_RANGE_STRING =         "common range";
+    public static final String TITLE_DATA_STRING =           "title data";
+    public static final String TIME_RANGE_STRING =           "time range";
+    public static final String META_TIME_RANGE_STRING =      "field time range";
 
-    public static final ParameterName<Boolean>                  ADD_PROBE =       new ParameterName<>(ADD_PROBE_STRING);
-    public static final ParameterName<Boolean>                  CLEAR_PROBES =    new ParameterName<>(CLEAR_PROBES_STRING);
-    public static final ParameterName<Boolean>                  OUTPUT =          new ParameterName<>(OUTPUT_STRING);
-    public static final ParameterName<ProbeType>                PROBE_TYPE =      new ParameterName<>(PROBE_TYPE_STRING);
-    public static final ParameterName<FontParams>               FONT_PARAMS =     new ParameterName<>(FONT_PARAMS_STRING);
-    public static final ParameterName<GraphParams>              GRAPH_PARAMS =    new ParameterName<>(GRAPH_PARAMS_STRING);
-    public static final ParameterName<ComponentDisplayParams[]> DYNAMIC_DATA =    new ParameterName<>(DYNAMIC_DATA_STRING);
-    public static final ParameterName<ComponentDisplayParams[]> STATIC_DATA =     new ParameterName<>(STATIC_DATA_STRING);
-    public static final ParameterName<float[]>                  META_TIME_RANGE = new ParameterName<>(META_TIME_RANGE_STRING);
+    public static final ParameterName<Boolean>            ADD_PROBE =            new ParameterName<>(ADD_PROBE_STRING);
+    public static final ParameterName<Boolean>            CLEAR_PROBES =         new ParameterName<>(CLEAR_PROBES_STRING);
+    public static final ParameterName<Boolean>            OUTPUT =               new ParameterName<>(OUTPUT_STRING);
+    public static final ParameterName<ProbeType>          PROBE_TYPE =           new ParameterName<>(PROBE_TYPE_STRING);
+    public static final ParameterName<FontParams>         FONT_PARAMS =          new ParameterName<>(FONT_PARAMS_STRING);
+    public static final ParameterName<Params> GRAPH_PARAMS =      new ParameterName<>(GRAPH_PARAMS_STRING);
+    public static final ParameterName<FieldDisplayParams> FIELD_DISPLAY_PARAMS = new ParameterName<>(FIELD_DISPLAY_PARAMS_STRING);
+    public static final ParameterName<NormalizationMode>  NORMALIZATION =        new ParameterName<>(NORMALIZATION_STRING);
+    public static final ParameterName<Boolean>            COMMON_RANGE =         new ParameterName<>(COMMON_RANGE_STRING);
+    public static final ParameterName<ComponentFeature>   TITLE_DATA =           new ParameterName<>(TITLE_DATA_STRING);
+    public static final ParameterName<float[]>            TIME_RANGE =           new ParameterName<>(TIME_RANGE_STRING);
+    public static final ParameterName<float[]>            META_TIME_RANGE =      new ParameterName<>(META_TIME_RANGE_STRING);
     
     public static Parameter[] createDefaultParameters()
         {
         return  new Parameter[]{
-                new Parameter<>(ADD_PROBE,       false),
-                new Parameter<>(CLEAR_PROBES,    false),
-                new Parameter<>(OUTPUT,          false),
-                new Parameter<>(PROBE_TYPE,      ProbeType.GEOMETRIC),
-                new Parameter<>(FONT_PARAMS,     new FontParams()),
-                new Parameter<>(GRAPH_PARAMS,    new GraphParams()),
-                new Parameter<>(DYNAMIC_DATA,    new ComponentDisplayParams[]{}),
-                new Parameter<>(STATIC_DATA,     new ComponentDisplayParams[]{}),
-                new Parameter<>(META_TIME_RANGE, new float[] {0, 100}),
+                new Parameter<>(ADD_PROBE,            false),
+                new Parameter<>(CLEAR_PROBES,         false),
+                new Parameter<>(OUTPUT,               false),
+                new Parameter<>(PROBE_TYPE,           ProbeType.GEOMETRIC),
+                new Parameter<>(FONT_PARAMS,          new FontParams()),
+                new Parameter<>(GRAPH_PARAMS,         new Params()),
+                new Parameter<>(FIELD_DISPLAY_PARAMS, null),
+                new Parameter<>(NORMALIZATION,        NormalizationMode.PREFERRED),
+                new Parameter<>(COMMON_RANGE,         false),
+                new Parameter<>(TITLE_DATA,           new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING,
+                                                                           true, true, false)),
+                new Parameter<>(TIME_RANGE,           new float[] {0, 100}),
+                new Parameter<>(META_TIME_RANGE,      new float[] {0, 100}),
         };
     }
     

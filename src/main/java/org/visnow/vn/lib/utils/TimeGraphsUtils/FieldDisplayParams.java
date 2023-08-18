@@ -145,7 +145,7 @@ public class FieldDisplayParams
     /**
      * Utility field holding list of ChangeListeners.
      */
-    private transient ArrayList<ChangeListener> changeListenerList = new ArrayList<>();
+    private final transient ArrayList<ChangeListener> changeListenerList = new ArrayList<>();
 
     /**
      * Registers ChangeListener to receive events.

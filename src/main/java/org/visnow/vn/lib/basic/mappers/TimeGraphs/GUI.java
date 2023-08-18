@@ -44,7 +44,7 @@
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
 import org.visnow.vn.engine.core.Parameters;
-import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindowParams;
+import org.visnow.vn.geometries.viewer3d.subwindows.Params;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
 import static org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationMode.*;
 
@@ -77,7 +77,6 @@ public class GUI extends javax.swing.JPanel
                 }
             });
         commonRangeBox.addActionListener(evt -> params.set(COMMON_RANGE, commonRangeBox.isSelected()));
-//        graphComponentController.addChangeListener(evt -> params.get(FIELD_DISPLAY_PARAMS).fireStateChanged("grapgControllerEvent"));
         timeRangeSlider.addChangeListener(evt -> {
                 if (!timeRangeSlider.isAdjusting())
                     params.set(TIME_RANGE, new float[] {timeRangeSlider.getLow(),
@@ -98,7 +97,7 @@ public class GUI extends javax.swing.JPanel
         selectPanel = new javax.swing.JPanel();
         downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
         propertiesPanel = new javax.swing.JPanel();
-        subWindowsPropertiesPanel = new org.visnow.vn.geometries.viewer3d.subwindows.SubWindowsPropertiesPanel();
+        subWindowsPropertiesPanel = new org.visnow.vn.geometries.viewer3d.subwindows.GUI();
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         titleComponentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
@@ -233,12 +232,12 @@ public class GUI extends javax.swing.JPanel
         params.addParameterChangelistener((String name) -> 
         {
             if (name.equalsIgnoreCase(META_SMALL_FIELD_STRING))
-                selectPanel.setVisible(!params.get(META_SMALL_FIELD));
+                downsizeUI.setVisible(!params.get(META_SMALL_FIELD));
         });
         downsizeUI.setParams(params.get(FIELD_DOWNSIZE));
     }
     
-    public void setSubwindowParams(CanvasSubWindowParams subwindowParams)
+    public void setSubwindowParams(Params subwindowParams)
     {
         subWindowsPropertiesPanel.setParams(subwindowParams);
     }
@@ -269,7 +268,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JComboBox<String> normModeCombo;
     private javax.swing.JPanel propertiesPanel;
     private javax.swing.JPanel selectPanel;
-    private org.visnow.vn.geometries.viewer3d.subwindows.SubWindowsPropertiesPanel subWindowsPropertiesPanel;
+    private org.visnow.vn.geometries.viewer3d.subwindows.GUI subWindowsPropertiesPanel;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI titleComponentSelector;
     private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController valuesDisplayController;

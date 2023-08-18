@@ -129,6 +129,7 @@ public class TestFieldShared
     public static final String[] FIELD_NAMES_2D = {
         GAUSSIANS,
         GAUSSIANS_SWIRLS,
+        TIME_FIELD,
         GAUSSIANS_GRADIENT,
         BYTE_GAUSSIANS,
         SHORT_GAUSSIANS,
@@ -137,8 +138,7 @@ public class TestFieldShared
         COMPLEX_GAUSSIANS,
         STRING_GAUSSIANS,
         LOGIC_GAUSSIANS,
-        TIME_VECTOR_FIELD,
-        TIME_FIELD
+        TIME_VECTOR_FIELD
     };
 
     public static final String[] FIELD_NAMES_1D = {

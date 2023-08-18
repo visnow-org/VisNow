@@ -55,11 +55,11 @@ import org.jogamp.java3d.*;
 import org.visnow.vn.geometries.objects.DataMappedGeometryObject;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
-import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.DYNAMIC_DATA;
-import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.DYNAMIC_DATA_STRING;
-import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.GRAPH_PARAMS;
-import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.STATIC_DATA;
-import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.STATIC_DATA_STRING;
+import static org.visnow.vn.lib.basic.mappers.PointProbeOld.PointProbeShared.DYNAMIC_DATA;
+import static org.visnow.vn.lib.basic.mappers.PointProbeOld.PointProbeShared.DYNAMIC_DATA_STRING;
+import static org.visnow.vn.lib.basic.mappers.PointProbeOld.PointProbeShared.GRAPH_PARAMS;
+import static org.visnow.vn.lib.basic.mappers.PointProbeOld.PointProbeShared.STATIC_DATA;
+import static org.visnow.vn.lib.basic.mappers.PointProbeOld.PointProbeShared.STATIC_DATA_STRING;
 import org.visnow.vn.lib.utils.Range;
 
 /**

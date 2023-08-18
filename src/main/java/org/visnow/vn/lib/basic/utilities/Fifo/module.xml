@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="field fifo" class="Fifo">
+
+    <inputs>
+        <input name="inFields" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING" maxConnections="-1">
+        </input>
+    </inputs>
+    <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNField">
+        </output>
+    </outputs>
+    
+</module>

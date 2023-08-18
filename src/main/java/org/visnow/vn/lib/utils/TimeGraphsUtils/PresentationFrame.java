@@ -11,6 +11,8 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
@@ -36,7 +38,7 @@ import org.visnow.vn.gui.widgets.ColorEditor;
  *
  * @author know
  */
-public class PresentationFrame extends javax.swing.JFrame
+public class PresentationFrame extends javax.swing.JFrame implements ActionListener
 {
 
     static class IconString
@@ -154,6 +156,7 @@ public class PresentationFrame extends javax.swing.JFrame
     {
         this.updatedData = updatedData;
         nameLabel.setText(updatedData.name);
+        aliasField.setText(updatedData.getAlias());
         statTableModel.setRowCount(0);
         statTableModel.addRow(new Object[]{
                 String.format("%7.3f", updatedData.physMin),
@@ -187,6 +190,8 @@ public class PresentationFrame extends javax.swing.JFrame
                 formatField.setText("%7.3f");
             }
             updatedData.setShiftString(shiftField.getText());
+            if (!updatedData.getAlias().equals(aliasField.getText()))
+                updatedData.setAlias(aliasField.getText());
         }
         componentTable.repaint();
     }
@@ -219,16 +224,18 @@ public class PresentationFrame extends javax.swing.JFrame
         shiftField = new JTextField();
         jScrollPane2 = new JScrollPane();
         statTable = new JTable();
+        jLabel1 = new JLabel();
+        aliasField = new JTextField();
 
         getContentPane().setLayout(new GridBagLayout());
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         getContentPane().add(colorEditor, gridBagConstraints);
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new Insets(9, 0, 9, 0);
         getContentPane().add(widthSlider, gridBagConstraints);
@@ -237,7 +244,7 @@ public class PresentationFrame extends javax.swing.JFrame
         );
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         getContentPane().add(strokeCombo, gridBagConstraints);
@@ -245,14 +252,14 @@ public class PresentationFrame extends javax.swing.JFrame
         jLabel9.setText("color");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.anchor = GridBagConstraints.LINE_START;
         getContentPane().add(jLabel9, gridBagConstraints);
 
         jLabel10.setText("width");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = GridBagConstraints.LINE_START;
         getContentPane().add(jLabel10, gridBagConstraints);
@@ -260,7 +267,7 @@ public class PresentationFrame extends javax.swing.JFrame
         jLabel11.setText("stroke");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.anchor = GridBagConstraints.LINE_START;
         gridBagConstraints.weightx = 0.1;
         getContentPane().add(jLabel11, gridBagConstraints);
@@ -268,7 +275,7 @@ public class PresentationFrame extends javax.swing.JFrame
         jLabel2.setText("format");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.anchor = GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new Insets(1, 1, 1, 5);
         getContentPane().add(jLabel2, gridBagConstraints);
@@ -276,11 +283,11 @@ public class PresentationFrame extends javax.swing.JFrame
         formatField.setText("%7.3f");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         getContentPane().add(formatField, gridBagConstraints);
 
-        jPanel1.setLayout(new GridLayout());
+        jPanel1.setLayout(new GridLayout(1, 0));
 
         okButton.setText("OK");
         jPanel1.add(okButton);
@@ -293,7 +300,7 @@ public class PresentationFrame extends javax.swing.JFrame
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         getContentPane().add(jPanel1, gridBagConstraints);
@@ -310,14 +317,14 @@ public class PresentationFrame extends javax.swing.JFrame
         shiftBox.setText("shift");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         getContentPane().add(shiftBox, gridBagConstraints);
 
         shiftField.setText("0");
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         getContentPane().add(shiftField, gridBagConstraints);
 
@@ -363,19 +370,51 @@ public class PresentationFrame extends javax.swing.JFrame
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         getContentPane().add(jScrollPane2, gridBagConstraints);
 
+        jLabel1.setText("alias");
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = GridBagConstraints.LINE_START;
+        getContentPane().add(jLabel1, gridBagConstraints);
+
+        aliasField.setText("alias");
+        aliasField.addActionListener(this);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        getContentPane().add(aliasField, gridBagConstraints);
+
         pack();
+    }
+
+    // Code for dispatching events from components to event handlers.
+
+    public void actionPerformed(ActionEvent evt)
+    {
+        if (evt.getSource() == aliasField)
+        {
+            PresentationFrame.this.aliasFieldActionPerformed(evt);
+        }
     }// </editor-fold>//GEN-END:initComponents
 
+    private void aliasFieldActionPerformed(ActionEvent evt)//GEN-FIRST:event_aliasFieldActionPerformed
+    {//GEN-HEADEREND:event_aliasFieldActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_aliasFieldActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private JTextField aliasField;
     private JButton applyButton;
     private JButton cancelButton;
     private ColorEditor colorEditor;
     private JTextField formatField;
+    private JLabel jLabel1;
     private JLabel jLabel10;
     private JLabel jLabel11;
     private JLabel jLabel2;

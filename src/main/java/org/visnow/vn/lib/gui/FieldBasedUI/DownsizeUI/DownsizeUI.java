@@ -55,14 +55,46 @@ public class DownsizeUI extends javax.swing.JPanel
         preferredNodeNumberSlider.addUserActionListener(new UserActionListener() {
             @Override
             public void userChangeAction(UserEvent event) {
-                updateSpinners();
+                updateSpinners();                                                          
+                params.setMaxSize(preferredNodeNumberSlider.getMax().longValue());
+                if (!preferredNodeNumberSlider.isAdjusting())
+                    params.setPreferredSize((int)preferredNodeNumberSlider.getValue());
+                params.fireStateChanged();
             }
-
             @Override
             public void userAction(UserEvent event) {
             }
         });
         preferredNodeNumberSlider.setFireUserChangeOnMinMaxUpdate(true);
+        iSpinner.addChangeListener(evt -> {                                          
+            if (params != null)
+                params.getDown()[0] = (Integer)iSpinner.getValue();
+            params.fireStateChanged();
+        });
+        jSpinner.addChangeListener(evt -> {                                          
+            if (params != null)
+                params.getDown()[1] = (Integer)jSpinner.getValue();
+            params.fireStateChanged();
+        });
+        kSpinner.addChangeListener(evt -> {                                          
+            if (params != null)
+                params.getDown()[2] = (Integer)kSpinner.getValue();
+            params.fireStateChanged();
+        });
+        minimalDownButton.addActionListener(evt -> {           
+            active = false;                                                      
+            for (int i = 0; i < params.getnDims(); i++) {
+                spinners[i].setModel(new SpinnerNumberModel(params.getMinDown()[i],
+                                                            params.getMinDown()[i],
+                                                            params.getMaxDown()[i], 1));
+                params.getDown()[i] = params.getMinDown()[i];
+            }
+            active = true;
+            params.fireStateChanged();
+        }  );
+        randomButton.addActionListener(evt -> setRandom());
+        regularButton.addActionListener(evt -> setRandom());
+        newSeedButton.addActionListener(evt -> params.drawStartIndex());
     }
 
     /**
@@ -102,25 +134,11 @@ public class DownsizeUI extends javax.swing.JPanel
 
         buttonGroup1.add(randomButton);
         randomButton.setText("random");
-        randomButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                randomButtonActionPerformed(evt);
-            }
-        });
         randomModeSelectorPanel.add(randomButton);
 
         buttonGroup1.add(regularButton);
         regularButton.setSelected(true);
         regularButton.setText("regular");
-        regularButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                regularButtonActionPerformed(evt);
-            }
-        });
         randomModeSelectorPanel.add(regularButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -137,13 +155,6 @@ public class DownsizeUI extends javax.swing.JPanel
         spinnerPanel.add(iLabel, gridBagConstraints);
 
         iSpinner.setModel(new javax.swing.SpinnerNumberModel(3, 1, null, 1));
-        iSpinner.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                iSpinnerStateChanged(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
@@ -155,13 +166,6 @@ public class DownsizeUI extends javax.swing.JPanel
         spinnerPanel.add(jLabel, gridBagConstraints);
 
         jSpinner.setModel(new javax.swing.SpinnerNumberModel(3, 1, null, 1));
-        jSpinner.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                jSpinnerStateChanged(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
@@ -173,13 +177,6 @@ public class DownsizeUI extends javax.swing.JPanel
         spinnerPanel.add(kLabel, gridBagConstraints);
 
         kSpinner.setModel(new javax.swing.SpinnerNumberModel(3, 1, null, 1));
-        kSpinner.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                kSpinnerStateChanged(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
@@ -208,25 +205,15 @@ public class DownsizeUI extends javax.swing.JPanel
 
         sliderPanel.setLayout(new java.awt.BorderLayout());
 
+        preferredNodeNumberSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("preferred sample size"));
+        preferredNodeNumberSlider.setToolTipText("<html>set preferred number of sample nodes<p>\nIf the sampled field is regular and 'regular' option is chosen, <p>\neffective sample  size can be slightly different.<p>\nNote: The slider upper bound value is used when <p>\nthe 'minimal downsize' button is clicked.</html>"); // NOI18N
         preferredNodeNumberSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.INT);
+        preferredNodeNumberSlider.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         preferredNodeNumberSlider.setGlobalMin(1);
         preferredNodeNumberSlider.setMax(100000);
         preferredNodeNumberSlider.setMin(1);
         preferredNodeNumberSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         preferredNodeNumberSlider.setSubmitOnAdjusting(false);
-        preferredNodeNumberSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("preferred sample size"));
-        preferredNodeNumberSlider.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
-        preferredNodeNumberSlider.setToolTipText("<html>set preferred number of sample nodes<p>\nIf the sampled field is regular and 'regular' option is chosen, <p>\neffective sample  size can be slightly different.<p>\nNote: The slider upper bound value is used when <p>\nthe 'minimal downsize' button is clicked.</html>"); // NOI18N
-        preferredNodeNumberSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
-        {
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-            }
-            public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
-                preferredNodeNumberSliderUserChangeAction(evt);
-            }
-        });
         sliderPanel.add(preferredNodeNumberSlider, java.awt.BorderLayout.CENTER);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -239,25 +226,11 @@ public class DownsizeUI extends javax.swing.JPanel
         auxModeSelectorPanel.setLayout(new java.awt.GridLayout(1, 0));
 
         newSeedButton.setText("resample");
-        newSeedButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                newSeedButtonActionPerformed(evt);
-            }
-        });
         auxModeSelectorPanel.add(newSeedButton);
 
         minimalDownButton.setText("maximum sample");
         minimalDownButton.setToolTipText("<html>click this button to set downsized sample to maximum allowed size<p>\n(text glyphs admit by default 2000 glyphs, glyphs admit up to 100000 glyphs)<p>\nThis upper limit of sample size can be changed by editing <p>\nthe 'preferred sample size' slider upper bound field</html>\n");
         minimalDownButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        minimalDownButton.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                minimalDownButtonActionPerformed(evt);
-            }
-        });
         auxModeSelectorPanel.add(minimalDownButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -267,63 +240,6 @@ public class DownsizeUI extends javax.swing.JPanel
         gridBagConstraints.weightx = 0.5;
         add(auxModeSelectorPanel, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
-
-    private void iSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_iSpinnerStateChanged
-    {//GEN-HEADEREND:event_iSpinnerStateChanged
-        if (params != null)
-            params.getDown()[0] = (Integer)iSpinner.getValue();
-        params.fireStateChanged();
-    }//GEN-LAST:event_iSpinnerStateChanged
-
-    private void jSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jSpinnerStateChanged
-    {//GEN-HEADEREND:event_jSpinnerStateChanged
-        if (params != null)
-            params.getDown()[1] = (Integer)jSpinner.getValue();
-        params.fireStateChanged();
-    }//GEN-LAST:event_jSpinnerStateChanged
-
-    private void kSpinnerStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_kSpinnerStateChanged
-    {//GEN-HEADEREND:event_kSpinnerStateChanged
-        if (params != null)
-            params.getDown()[2] = (Integer)kSpinner.getValue();
-        params.fireStateChanged();
-    }//GEN-LAST:event_kSpinnerStateChanged
-
-    private void minimalDownButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_minimalDownButtonActionPerformed
-    {           
-        active = false;//GEN-HEADEREND:event_minimalDownButtonActionPerformed
-        for (int i = 0; i < params.getnDims(); i++) {
-            spinners[i].setModel(new SpinnerNumberModel(params.getMinDown()[i],
-                                                        params.getMinDown()[i],
-                                                        params.getMaxDown()[i], 1));
-            params.getDown()[i] = params.getMinDown()[i];
-        }
-        active = true;
-        params.fireStateChanged();
-    }//GEN-LAST:event_minimalDownButtonActionPerformed
-
-    private void preferredNodeNumberSliderUserChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)//GEN-FIRST:event_preferredNodeNumberSliderUserChangeAction
-    {//GEN-HEADEREND:event_preferredNodeNumberSliderUserChangeAction
-        params.setMaxSize(preferredNodeNumberSlider.getMax().longValue());
-        if (!preferredNodeNumberSlider.isAdjusting())
-            params.setPreferredSize((int)preferredNodeNumberSlider.getValue());
-        params.fireStateChanged();
-    }//GEN-LAST:event_preferredNodeNumberSliderUserChangeAction
-
-    private void randomButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_randomButtonActionPerformed
-    {//GEN-HEADEREND:event_randomButtonActionPerformed
-        setRandom();
-    }//GEN-LAST:event_randomButtonActionPerformed
-
-    private void regularButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_regularButtonActionPerformed
-    {//GEN-HEADEREND:event_regularButtonActionPerformed
-        setRandom();
-    }//GEN-LAST:event_regularButtonActionPerformed
-
-    private void newSeedButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_newSeedButtonActionPerformed
-    {//GEN-HEADEREND:event_newSeedButtonActionPerformed
-        params.drawStartIndex();
-    }//GEN-LAST:event_newSeedButtonActionPerformed
 
     private void setRandom()
     {

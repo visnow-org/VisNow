@@ -55,6 +55,11 @@ public class DownsizeParams
     public static final int MAX_SHUFFLED_NODES = 1 << 28;
 
     protected int policy = KEEP_IF_INSIDE;
+    
+    /**
+     * minimal dimension of downsized regular field; may be set by user in special situation (e.g. when resulting field is processed as point field - glyphs etc.)
+     */
+    protected int minDownsizedDim = 3;
     /**
      * Preferred number of downsized data. In the case of regular downsize the actual number of downsized data
      * can be different but as close as possible to <code> preferredSize </code>
@@ -152,6 +157,53 @@ public class DownsizeParams
     {
         this(minSize, maxSize, (int)FastMath.sqrt(maxSize * minSize), random);
     }
+    
+    
+    /**
+     * Standard constructor setting minDownsizedDims
+     * @param minSize minimum number of downsized data
+     * @param maxSize maximum number of downsized data
+     * @param preferredSize preferred number of downsized data
+     * @param minDownsizedDim minimal dimension of downsized regular field
+     * @param random force random sampling if true
+     * @param centered center regular field downsize if true
+     */
+    public DownsizeParams(long minSize, long maxSize, long preferredSize, int minDownsizedDim, boolean random, boolean centered)
+    {
+        this.minSize = minSize;
+        this.maxSize = maxSize;
+        this.preferredSize = preferredSize;
+        this.minDownsizedDim = minDownsizedDim;
+        this.random = random;
+        this.centered = centered;
+    }
+
+    /**
+     * Convenience constructor defaulting regular downsize to the centered version
+     * @param minSize minimum number of downsized data
+     * @param maxSize maximum number of downsized data
+     * @param preferredSize preferred number of downsized data
+     * @param minDownsizedDim minimal dimension of downsized regular field
+     * @param random  force random sampling if true
+     */
+    public DownsizeParams(long minSize, long  maxSize, long preferredSize, int minDownsizedDim, boolean random)
+    {
+        this(minSize, maxSize, preferredSize, minDownsizedDim, random, true);
+    }
+
+    /**
+     * Convenience constructor defaulting regular downsize to the centered version and setting preferred number of downsized data
+     * to geometric mean of max and min size of downsized data (e.g. min=10, max=1000 results in preferred=100)
+     * @param minSize minimum number of downsized data
+     * @param maxSize maximum number of downsized data
+     * @param minDownsizedDim minimal dimension of downsized regular field
+     * @param random  force random sampling if true
+     */
+    public DownsizeParams(int minSize, int maxSize, int minDownsizedDim, boolean random)
+    {
+        this(minSize, maxSize, (int)FastMath.sqrt(maxSize * minSize), minDownsizedDim, random);
+    }
+    
     /**
      * resets regular field downsize params to default (sample size near preferred size, downsize factors roughly equal for all indices)
      */
@@ -187,6 +239,11 @@ public class DownsizeParams
     public void setPolicy(int policy)
     {
         this.policy = policy;
+    }
+
+    public void setMinDownsizedDim(int minDownsizedDim)
+    {
+        this.minDownsizedDim = minDownsizedDim;
     }
 
     /**
@@ -273,7 +330,7 @@ public class DownsizeParams
             ui.updateFromParams();
         fireStateChanged();
     }
-
+    
     void setDown(long size) {
         if (size < minSize || size > maxSize)
             return;
@@ -304,7 +361,7 @@ public class DownsizeParams
             minDown[i] = (int)FastMath.max(dfMin, 1);
             if (down[i] > maxDown[i] || down[i] < minDown[i] ||
                 policy == ALWAYS_RESET)
-            down[i] = (int)FastMath.max(FastMath.min(df, dims[i] / 3), 1);
+            down[i] = (int)FastMath.max(FastMath.min(df, dims[i] / minDownsizedDim), 1);
         }
         minDownFactor = FastMath.max(1, (int)(nNodes / maxSize));
         maxDownFactor = (int)(nNodes / minSize);

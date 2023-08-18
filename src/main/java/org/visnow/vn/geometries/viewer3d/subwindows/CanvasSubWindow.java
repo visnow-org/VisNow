@@ -38,6 +38,7 @@ import java.awt.Composite;
 import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.awt.geom.AffineTransform;
 import javax.swing.JFrame;
 import javax.swing.JTextField;
@@ -75,18 +76,36 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
      * AreaPosition.RELATED and AreaPosition.AT_POINT are user selectable
      */
     public enum AreaPosition {ABSOLUTE, RELATED, AT_POINT}
+    public enum Status       
+    {
+        INACTIVE(     new Color(120, 120, 120)), 
+        MODULE_ACTIVE(new Color( 60, 90,  185)), 
+        ACTIVE(       new Color(  0, 60,  250));
+        
+        private final Color baseColor;
+
+        private Status(Color color)
+        {
+            this.baseColor = color;
+        }        
+
+        public Color getBaseColor()
+        {
+            return baseColor;
+        }
+    }
     
-    public static final Color FRAME_COLOR = new Color(0, 60, 250);
-    public static final int POINT = 3, WINDOW = 2, RESET = 1, DELETE = 0 ;
-    public static final int ROT_LEFT = 4, ROT_RIGHT = 5, MIRROR_H = 6, MIRROR_V = 7;
     
-    public static final String[] LABELS = {"x", "*", "□", "↙", "↶", "↷", "↔", "↕"};
-    public static final float[] OFFSETS = { .9f, 1.1f,  .9f, .9f, .9f, .9f, .9f, .9f};
+    public static final int POINT =    3, WINDOW =    2, RESET =    1, DELETE =   0 ;
     
+    public static final String[] LABELS = { "x",  "*",  "□", "↙"};
+    public static final float[] OFFSETS = { .9f, 1.1f,  .9f, .9f};
     
     protected final MultiWindows parent;
-    protected CanvasSubWindowParams params;
-    protected final SubWindowContent content;
+    protected Params params;
+    protected final Content content;
+    protected Status status = Status.ACTIVE;
+    
     protected J3DGraphics2D gr;
     
     protected float[] originalRelativeAreaDims = {.2f, .15f};  
@@ -116,10 +135,9 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     protected int[] origDrag = {0, 0};
     protected int[] drag = {0, 0};
     
-    protected final int index;
+    public final int index;
     protected String title = "title";
     
-    protected final boolean transformable;
     
     protected boolean resizing = false;
     protected boolean dragging = false;
@@ -142,8 +160,8 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     
     protected int tooltipX = 0, tooltipY = 0;
     
-    public CanvasSubWindow(MultiWindows parent, SubWindowContent content, int index, String title,
-                           float[] relativeOffset, float[] point3d, boolean transformable)
+    public CanvasSubWindow(MultiWindows parent, Content content, int index, String title,
+                           float[] relativeOffset, float[] point3d)
     {
         this.parent = parent;
         params = parent.getParams();
@@ -151,7 +169,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         content.setWindow(this);
         this.index = index;
         this.title = title;
-        this.transformable = transformable;
         originalRelativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaHeight()};
         System.arraycopy(originalRelativeAreaDims, 0, this.relativeAreaDims, 0, 2);
         System.arraycopy(relativeOffset, 0, this.originalRelativeOffset, 0, 2);
@@ -161,28 +178,22 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     }
     
     
-    public CanvasSubWindow(MultiWindows parent, SubWindowContent content, int index, String title,
-                           float[] relativeOffset, float[] point3d)
-    {
-        this(parent, content, index, title, relativeOffset, point3d, false);
-    }
-    
-    public CanvasSubWindow(MultiWindows parent, SubWindowContent content, int index,
+    public CanvasSubWindow(MultiWindows parent, Content content, int index,
                            float[] relativeOffset, float[] point3d, boolean transformable)
     {
         this(parent, content, index, String.format("at [%6.1f %6.1f %6.1f]", point3d[0], point3d[1], point3d[2]),
-             relativeOffset, point3d, transformable);
+             relativeOffset, point3d);
     }
     
     
-    public CanvasSubWindow(MultiWindows parent, SubWindowContent content, int index,
+    public CanvasSubWindow(MultiWindows parent, Content content, int index,
                            float[] relativeOffset, float[] point3d)
     {
         this(parent, content, index, relativeOffset, point3d, false);
     }
     
-    public CanvasSubWindow(MultiWindows parent, SubWindowContent content, int index, String title, 
-                           int origX, int origY, boolean transformable)
+    public CanvasSubWindow(MultiWindows parent, Content content, int index, String title, 
+                           int origX, int origY)
     {
         this.parent = parent;
         params = parent.getParams();
@@ -192,7 +203,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             origY = params.getWindowHeight()+ origY - params.areaHeight;
         this.content = content;
         content.setWindow(this);
-        this.transformable = transformable;
         originalRelativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaHeight()};
         System.arraycopy(originalRelativeAreaDims, 0, this.relativeAreaDims, 0, 2);
         this.index = index;
@@ -204,12 +214,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         originalAreaPosition = areaPosition = AreaPosition.ABSOLUTE;
     }
     
-    public CanvasSubWindow(MultiWindows parent, SubWindowContent content, int index, String title, 
-                           int origX, int origY)
-    {
-        this(parent, content, index, title, origX, origY, false);
-    }
-    
     public void reset()
     {
         System.arraycopy(originalRelativeAreaDims, 0, relativeAreaDims, 0, 2);
@@ -218,7 +222,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         updateFromCanvasDims();
     }
 
-    public CanvasSubWindowParams getParams()
+    public Params getParams()
     {
         return params;
     }
@@ -317,7 +321,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         }
         if (params.isDrawFrame()) {
             gr.setStroke(new BasicStroke(params.getLineWidth()));
-            gr.setColor(FRAME_COLOR);
+            gr.setColor(status.getBaseColor());
             gr.drawRect(px, py, effectiveWidth, effectiveHeight);
         }
         // top bar
@@ -343,16 +347,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                 opSquareX -= barHeight;
             }
             
-            //window transform buttons (↶ ↷ ↔ ↕)
-            if (transformable) {
-                drawOpSquare(gr, ROT_LEFT, opSquareX, topEdge, barHeight);
-                opSquareX -= barHeight;
-                drawOpSquare(gr, ROT_RIGHT, opSquareX, topEdge, barHeight);
-                opSquareX -= barHeight;
-                drawOpSquare(gr, MIRROR_H, opSquareX, topEdge, barHeight);
-                opSquareX -= barHeight;
-                drawOpSquare(gr, MIRROR_V, opSquareX, topEdge, barHeight);
-            }
 
             // window title
             if (title != null && !title.isEmpty()) {
@@ -365,7 +359,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         gr.setClip(null);
         // stem line from the anchor point to the window area center ending at the window frame
         if (areaPosition != AreaPosition.ABSOLUTE) {
-            gr.setColor(FRAME_COLOR);
+            gr.setColor(status.getBaseColor());
             gr.setStroke(new BasicStroke((int)(1.5 * params.getLineWidth())));
             float cx = px + .5f * effectiveWidth;
             float cy = py + .5f * effectiveHeight;
@@ -403,6 +397,36 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     {
         return content.shouldDisplayTooltip(ix, iy);
     }
+    
+    private JFrame titleModFrame = new JFrame();
+    
+    private final MouseListener frameListener = new MouseListener()
+    {
+        @Override
+        public void mouseClicked(MouseEvent e) {}
+
+        @Override
+        public void mousePressed(MouseEvent e) {}
+
+        @Override
+        public void mouseReleased(MouseEvent e){}
+
+        @Override
+        public void mouseEntered(MouseEvent e) {}
+
+        @Override
+        public void mouseExited(MouseEvent e)
+        {
+            titleModFrame.dispose();
+        }    
+    };
+    
+    public boolean contentClicked(MouseEvent e)
+    {
+        int ix = e.getX() - orig[0];
+        int iy = e.getY() - orig[1];
+        return content.clicked(ix, iy);
+    }
 
     public boolean topBarClicked(MouseEvent e)
     {
@@ -413,12 +437,13 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         if (iy < -barHeight || iy > 0 || ix < 0 || ix > rightEdge)      // y coordinate outside of the title bar
             return false;
         if (ix >= 0 && ix < rightEdge - 3 * params.getTopBarHeight()) { // title area clicked
-            JFrame titleModFrame = new JFrame();
+            titleModFrame = new JFrame();
             JTextField titleField = new JTextField(title);
             titleField.addActionListener(evt -> {
                 title = titleField.getText();
                 titleModFrame.dispose();
             });
+            titleField.addMouseListener(frameListener);
             titleField.setFont(new Font(Font.DIALOG,0, 16));
             titleModFrame.setUndecorated(true);
             titleModFrame.setBounds(e.getXOnScreen(), e.getYOnScreen(), 300, 25);

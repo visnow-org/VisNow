@@ -40,7 +40,7 @@ import org.visnow.vn.geometries.utils.ColorUtils;
  *
  * @author know
  */
-public class CanvasSubWindowParams
+public class Params
 {
     private int     windowWidth, windowHeight;
     private float   windowSize;
@@ -76,7 +76,7 @@ public class CanvasSubWindowParams
     
     private boolean switchXY = false;
     
-    public CanvasSubWindowParams()
+    public Params()
     {
     }
     
@@ -111,7 +111,7 @@ public class CanvasSubWindowParams
      * @param rHeight       area array  height relative to window height
      * @param fontSize      font size relative to window height
      */
-    public CanvasSubWindowParams(int windowWidth, int windowHeight, 
+    public Params(int windowWidth, int windowHeight, 
                                  float rWidth, float rHeight, 
                                  float fontSize)
     {
