@@ -147,6 +147,10 @@ public class ReadOBJ extends OutFieldVisualizationModule
         show();
 
     }
+    
+    private boolean arrayHasUV(IndexedTriangleArray ita) {
+        return ita.getTexCoordSetCount() > 0 && ((ita.getVertexFormat() | TEXTURE_COORDINATE_2) != 0);
+    }
 
     public Pair<IrregularField, GeometryObject> createOBJGeometry(String path)
     {
@@ -209,7 +213,7 @@ public class ReadOBJ extends OutFieldVisualizationModule
             }
             geomInfo.convertToIndexedTriangles();
             IndexedTriangleArray ita = (IndexedTriangleArray) geomInfo.getIndexedGeometryArray();
-            hasUV = hasUV || ((ita.getVertexFormat() | TEXTURE_COORDINATE_2) != 0);
+            hasUV = hasUV || arrayHasUV(ita);
             nIndices += ita.getIndexCount();
             nNodes += ita.getVertexCount();
         }
@@ -225,7 +229,7 @@ public class ReadOBJ extends OutFieldVisualizationModule
             GeometryInfo geomInfo = new GeometryInfo((GeometryArray) ((Shape3D) sceneGroup.getChild(i)).getGeometry());
             geomInfo.convertToIndexedTriangles();
             IndexedTriangleArray ita = (IndexedTriangleArray) geomInfo.getIndexedGeometryArray();
-            boolean hasLocalUV = (ita.getVertexFormat() | TEXTURE_COORDINATE_2) != 0;
+            boolean hasLocalUV = arrayHasUV(ita);
             int n = ita.getVertexCount();
             int count = ita.getIndexCount();
             int[] cells = new int[count];
