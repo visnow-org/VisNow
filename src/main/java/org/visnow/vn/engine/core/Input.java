@@ -127,43 +127,51 @@ public class Input extends Port
     {
         if (this.isNecessary()) {
             if (this.isLinked()) {
+                boolean any = false;
+                int noData = -1;
                 for (Link link : this.getLinks()) {
                     if (link.getOutput().getOutputSaturation() == OutputSaturation.noData) {
-                        setInputSaturation(InputSaturation.noData, link);
-                        return;
+                        noData = links.indexOf(link);
+                        continue;
                     } else {
                         int status = this.getLinkDataStatus(link.getOutput());
                         if (status == LINK_DATA_STATUS_ERROR) {
                             setInputSaturation(InputSaturation.wrongData, link);
                             return;
                         }
-                    }
+                        any = true;
+                    }                    
                 }
-                setInputSaturation(InputSaturation.ok, null);
+                
+                if(any)
+                    setInputSaturation(InputSaturation.ok, null);
+                else
+                    setInputSaturation(InputSaturation.noData, links.get(noData));                
             } else {
                 this.setInputSaturation(InputSaturation.notLinked, null);
             }
         } else {
             if (this.isLinked()) {
-                //                for(VNData data: datas) {
-                //                    if(data.getValue()==null) {
-                //                        setInputSaturation(InputSaturation.noData);
-                //                        return;
-                //                    }
-                //                }
+                boolean any = false;
+                int noData = -1;
                 for (Link link : this.getLinks()) {
                     if (link.getOutput().getOutputSaturation() == OutputSaturation.noData) {
-                        setInputSaturation(InputSaturation.noData, link);
-                        return;
+                        noData = links.indexOf(link);
+                        continue;
                     } else {
                         int status = this.getLinkDataStatus(link.getOutput());
                         if (status == LINK_DATA_STATUS_ERROR) {
                             setInputSaturation(InputSaturation.wrongData, link);
                             return;
                         }
-                    }
+                        any = true;
+                    }                    
                 }
-                setInputSaturation(InputSaturation.ok, null);
+                
+                if(any)
+                    setInputSaturation(InputSaturation.ok, null);
+                else
+                    setInputSaturation(InputSaturation.noData, links.get(noData));                
             } else {
                 this.setInputSaturation(InputSaturation.ok, null);
             }

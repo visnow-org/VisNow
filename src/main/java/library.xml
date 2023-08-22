@@ -57,6 +57,7 @@
         <core package="org.visnow.vn.lib.basic.filters.ComponentCalculator"/>
         <core package="org.visnow.vn.lib.basic.filters.CorrelationAnalysis"/>
         <core package="org.visnow.vn.lib.basic.utilities.Clipboard"/>
+        <core package="org.visnow.vn.lib.basic.utilities.Fifo"/>
     </folder>
     <folder name="geometry filters" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_geometry.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.RadialCoordinates"/>
