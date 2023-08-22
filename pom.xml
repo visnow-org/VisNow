@@ -234,6 +234,7 @@
                     <executable>java</executable>
                     <arguments>
                          <argument>--add-exports=java.desktop/sun.awt=ALL-UNNAMED</argument>
+                         <argument>--add-opens=java.base/java.nio.charset=ALL-UNNAMED</argument>
                          <argument>-classpath</argument>
                          <argument>${project.build.directory}/${project.name}-${project.version}.jar</argument>
                          <argument>org.visnow.vn.system.main.VisNow</argument>
@@ -539,10 +540,6 @@
             <artifactId>j3d-loaders</artifactId>
             <version>3.0.1</version>
             <exclusions>
-                <exclusion> 
-                    <groupId>org.j3d</groupId>
-                    <artifactId>j3d-core</artifactId>
-                </exclusion>
                 <exclusion> 
                     <groupId>org.j3d</groupId>
                     <artifactId>j3d-terrain</artifactId>
