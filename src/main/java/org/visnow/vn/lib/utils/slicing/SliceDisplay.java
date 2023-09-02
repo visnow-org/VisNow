@@ -433,6 +433,11 @@ public class SliceDisplay extends ProbeDisplay
         this.time = time;
         updateImage();
     }
+
+    public BufferedImage getSliceImage()
+    {
+        return sliceImage;
+    }
     
     public int[] getImageDims()   
     {

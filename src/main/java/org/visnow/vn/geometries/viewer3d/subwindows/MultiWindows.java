@@ -33,8 +33,6 @@ package org.visnow.vn.geometries.viewer3d.subwindows;
 
 import java.awt.Font;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
-import java.awt.event.MouseMotionListener;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -66,7 +64,9 @@ public class MultiWindows extends DataMappedGeometryObject
     private int lastW = -1, lastH = -1;
     private int lastXClick = -1, lastYClick = -1;
     
-    protected ResizeListener resizeListener = e -> {
+    public MultiWindows()
+    {   
+        resizeListener = e -> {
             if (e.getWidth() != lastW || e.getHeight() != lastH) {
                 params.setWindowDimensions(e.getWidth(), e.getHeight());
                 lastW = e.getWidth();
@@ -74,110 +74,109 @@ public class MultiWindows extends DataMappedGeometryObject
             }
         };
     
-    protected MouseMotionListener dragListener = new ReplyingMouseMotionListener()
-    {
-        @Override
-        public void mouseDragged(MouseEvent e)
+        mouseMotionListener = new ReplyingMouseMotionListener()
         {
-//            if (!isSelected || currentWindow == null)
-            if (currentWindow == null)
-                return;
-            currentWindow.setDrag(e.getX(), e.getY());
-            refreshView();
-        }
-
-        @Override
-        public void mouseMoved(MouseEvent e)
-        {
-        }
-        
-        @Override
-        public boolean reply()
-        {
-            return currentWindow != null;
-        }
-    };
-   protected MouseListener mouseListener = new ReplyingMouseListener()
-    {
-        private boolean selectedAreaPressed = false;
-        
-        @Override
-        public void mouseClicked(MouseEvent e)
-        {
-            if (windows.isEmpty())
-                return;
-            if (e.getButton() ==  MouseEvent.BUTTON1 && 
-               (e.getX() != lastXClick || e.getY() != lastYClick)) {
-                lastXClick = e.getX();
-                lastYClick = e.getY();
-                for (CanvasSubWindow window : windows) {
-                    if (window.topBarClicked(e)) {
-                        if (window.isRemoving()) {
-                            currentWindow = null;
-                            windows.remove(window);
-                            break;
-                        }
-                    }
-                    window.contentClicked(e);
-                }
+            @Override
+            public void mouseDragged(MouseEvent e)
+            {
+                if (currentWindow == null)
+                    return;
+                currentWindow.setDrag(e.getX(), e.getY());
                 refreshView();
             }
-        }
 
-        @Override
-        public void mousePressed(MouseEvent e) {
-            selectedAreaPressed = false;
-            if (windows.isEmpty())
-//            if (!isSelected || windows.isEmpty())
-                return;
-            currentWindow = selectPressed(e);
-            selectedAreaPressed = currentWindow != null;
-        }
-        
-        @Override
-        public void mouseReleased(MouseEvent e) 
-        {
-            if (currentWindow == null)
-                return;
-            currentWindow.topBarReleased(e.getX(), e.getY());
-            currentWindow = null;
-            selectedAreaPressed = false;
-        }
-        
-        @Override
-        public void mouseEntered(MouseEvent e) {}
-        
-        @Override
-        public void mouseExited(MouseEvent e) {}
+            @Override
+            public void mouseMoved(MouseEvent e)
+            {
+            }
 
-        @Override
-        public boolean reply()
-        {
-            return selectedAreaPressed;
-        }
-    };
+            @Override
+            public boolean reply()
+            {
+                return currentWindow != null;
+            }
+        };
 
-    protected MouseRestingListener mouseRestingListener = new MouseRestingListener()
-    {
-        @Override
-        public void mouseResting(MouseRestingEvent e)
+        mouseListener = new ReplyingMouseListener()
         {
-            for (CanvasSubWindow window : windows) {
-                window.setDisplayingTooltip(false);
-                if (window.shouldDisplayTooltip(e.getX(), e.getY())) {
-                    window.setDisplayingTooltip(true);
-                    break;
+            private boolean selectedAreaPressed = false;
+
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (windows.isEmpty())
+                    return;
+                if (e.getButton() ==  MouseEvent.BUTTON1 && 
+                   (e.getX() != lastXClick || e.getY() != lastYClick)) {
+                    lastXClick = e.getX();
+                    lastYClick = e.getY();
+                    for (CanvasSubWindow window : windows) {
+                        if (window.topBarClicked(e)) {
+                            if (window.isRemoving()) {
+                                currentWindow = null;
+                                windows.remove(window);
+                                break;
+                            }
+                        }
+                        window.contentClicked(e);
+                    }
+                    refreshView();
                 }
             }
-        }
-        @Override
-        public void stateChanged(ChangeEvent e)
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                selectedAreaPressed = false;
+                if (windows.isEmpty())
+                    return;
+                currentWindow = selectPressed(e);
+                selectedAreaPressed = currentWindow != null;
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) 
+            {
+                if (currentWindow == null)
+                    return;
+                currentWindow.topBarReleased(e.getX(), e.getY());
+                currentWindow = null;
+                selectedAreaPressed = false;
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {}
+
+            @Override
+            public void mouseExited(MouseEvent e) {}
+
+            @Override
+            public boolean reply()
+            {
+                return selectedAreaPressed;
+            }
+        };
+
+        mouseRestingListener = new MouseRestingListener()
         {
-        }
-    };
+            @Override
+            public void mouseResting(MouseRestingEvent e)
+            {
+                for (CanvasSubWindow window : windows) {
+                    window.setDisplayingTooltip(false);
+                    if (window.shouldDisplayTooltip(e.getX(), e.getY())) {
+                        window.setDisplayingTooltip(true);
+                        break;
+                    }
+                }
+            }
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                for (CanvasSubWindow window : windows) 
+                    window.setDisplayingTooltip(false);
+            }
+        };
  
-    public MultiWindows()
-    {
         params.addChangeListener(evt -> {
             if (params.isReset()) {
                params.setReset(false);
@@ -206,26 +205,6 @@ public class MultiWindows extends DataMappedGeometryObject
         return resizeListener;
     }
 
-    public MouseMotionListener getDragListener()
-    {
-        return dragListener;
-    }
-    
-    public MouseListener getMouseListener()
-    {
-        return mouseListener;
-    }
-    
-    public MouseMotionListener getMouseMotionListener()
-    {
-        return dragListener;
-    }
-    
-    public MouseRestingListener getMouseRestingListener()
-    {
-        return mouseRestingListener;
-    }
-    
     public void addCanvasSubWindow(CanvasSubWindow w)
     {
         windows.add(w);

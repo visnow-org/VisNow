@@ -9,6 +9,8 @@
         </input>
     </inputs>
     <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNPointField">
+        </output>
         <geometryOutput/>
     </outputs>
 </module>

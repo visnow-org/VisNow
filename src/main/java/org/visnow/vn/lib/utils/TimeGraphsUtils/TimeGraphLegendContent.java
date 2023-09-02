@@ -90,7 +90,7 @@ public class TimeGraphLegendContent extends Content
     @Override
     public int getWidth()
     {
-        return params.getAreaWidth();
+        return width;
     }
 
     @Override
@@ -156,7 +156,7 @@ public class TimeGraphLegendContent extends Content
     }
 
     @Override
-    public void drawPopUp(J3DGraphics2D gr, int[] orig, int width, int height, int ix, int iy)
+    public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
     {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }

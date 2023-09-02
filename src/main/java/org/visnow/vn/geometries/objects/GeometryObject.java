@@ -31,6 +31,8 @@ package org.visnow.vn.geometries.objects;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.ConcurrentModificationException;
@@ -52,6 +54,7 @@ import org.jogamp.vecmath.Point3f;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
+import org.visnow.vn.geometries.events.ResizeListener;
 import org.visnow.vn.geometries.events.TransformEvent;
 import org.visnow.vn.geometries.events.TransformListener;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
@@ -66,6 +69,7 @@ import org.visnow.vn.geometries.viewer3d.RenderingWindowInterface;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickListener;
 import org.visnow.vn.lib.templates.visualization.modules.RenderWindowListeningModule;
+import org.visnow.vn.lib.utils.events.MouseRestingListener;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
 
 /**
@@ -131,6 +135,14 @@ public class GeometryObject implements GeometryParent, Comparable
     protected LocalToWindow localToWindow = null;
     protected TransformListener currentTransformListener;
     protected LightDirectionListener lightDirectionListener;
+    
+    
+    protected MouseMotionListener mouseMotionListener = null;
+    protected MouseListener mouseListener = null;
+    protected MouseRestingListener mouseRestingListener = null;
+    protected ResizeListener resizeListener = null;
+    
+
 
     protected ColorListener backgroundColorListener = new ColorListener()
         {
@@ -645,12 +657,20 @@ public class GeometryObject implements GeometryParent, Comparable
                     renderingWindow.removeFrameRenderedListener(creator.getFrameRenderedListener());
                 if (creator.getMouseRestingListener() != null)
                     renderingWindow.removeMouseRestingListener(creator.getMouseRestingListener());
+                if (mouseRestingListener != null)
+                    renderingWindow.removeMouseRestingListener(mouseRestingListener);
                 if (creator.getMouseListener() != null)
                     renderingWindow.removeMouseListener(creator.getMouseListener());
+                if (mouseListener != null)
+                    renderingWindow.removeMouseListener(mouseListener);
                 if (creator.getMouseMotionListener() != null)
                     renderingWindow.removeMouseMotionListener(creator.getMouseMotionListener());
+                if (mouseMotionListener != null)
+                    renderingWindow.removeMouseMotionListener(mouseMotionListener);
                 if (creator.getResizeListener() != null)
                     renderingWindow.removeResizeListener(creator.getResizeListener());
+                if (resizeListener != null)
+                    renderingWindow.removeResizeListener(resizeListener);
                 this.renderingWindow = null;
             }
             if (renderingWindow != null)
@@ -662,8 +682,11 @@ public class GeometryObject implements GeometryParent, Comparable
                 renderingWindow.addLightDirectionListener(creator.getLightDirectionListener());
                 renderingWindow.addProjectionListener(creator.getProjectionListener());
                 renderingWindow.addFrameRenderedListener(creator.getFrameRenderedListener());
+                renderingWindow.addMouseListener(mouseListener);
                 renderingWindow.addMouseListener(creator.getMouseListener());
+                renderingWindow.addMouseRestingListener(mouseRestingListener);
                 renderingWindow.addMouseRestingListener(creator.getMouseRestingListener());
+                renderingWindow.addMouseMotionListener(mouseMotionListener);
                 renderingWindow.addMouseMotionListener(creator.getMouseMotionListener());
                 renderingWindow.addResizeListener(creator.getResizeListener());
             }

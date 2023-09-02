@@ -132,8 +132,8 @@ public class ComponentDisplayController extends javax.swing.JPanel
             super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             setHorizontalAlignment(LEFT);
             setVerticalAlignment(CENTER);
-            setBackground(globalParams.getOpaqueBgrColor());
-            setForeground(componentDisplayParams[row].getColor(isDark(globalParams.getOpaqueBgrColor())));
+            setBackground(subwindowParams.getOpaqueBgrColor());
+            setForeground(componentDisplayParams[row].getColor(isDark(subwindowParams.getOpaqueBgrColor())));
             setText(value.toString());
             return this;
         }
@@ -141,7 +141,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
     
     protected ComponentTableModel componentTableModel = new ComponentTableModel();
     protected DefaultTableModel statTableModel;
-    protected Params globalParams = null;
+    protected Params subwindowParams = null;
     protected int[] indices = null;
     protected ComponentDisplayParams[] componentDisplayParams;
     protected float[][] timeRanges;
@@ -274,15 +274,15 @@ public class ComponentDisplayController extends javax.swing.JPanel
      *
      * @param params new value of params
      */
-    public void setParams(Params params)
+    public void setSubWindowParams(Params params)
     {
-        this.globalParams = params;
-        globalParams.addChangeListener(evt -> componentTable.repaint());
+        this.subwindowParams = params;
+        subwindowParams.addChangeListener(evt -> componentTable.repaint());
     }
 
     private void fire()
     {
-        if (globalParams == null || !active)
+        if (subwindowParams == null || !active)
             return;
         for (int i = 0; i < componentTable.getRowCount(); i++) 
             componentDisplayParams[i].setDisplayed((Boolean)componentTable.getValueAt(i, 2));

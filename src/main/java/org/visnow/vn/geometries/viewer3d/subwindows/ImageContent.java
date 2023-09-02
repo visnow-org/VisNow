@@ -31,7 +31,8 @@
 package org.visnow.vn.geometries.viewer3d.subwindows;
 
 import java.awt.AlphaComposite;
-import java.awt.geom.AffineTransform;
+import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
@@ -44,19 +45,11 @@ public class ImageContent extends Content
 {
     
     protected BufferedImage image;
+    protected float scale;
     
-    protected CanvasSubWindow window = null;
-
     public ImageContent(Params windowParams, Transforms transform, BufferedImage image)
     {
         super(windowParams, true, transform);
-        width =  windowParams.areaWidth;
-        height = windowParams.areaHeight;
-        windowParams.addChangeListener(evt -> {
-            width =  windowParams.areaWidth;
-            height = windowParams.areaHeight;
-        });
-        this.transform = transform;
         setImage(image);
     }   
     
@@ -76,26 +69,91 @@ public class ImageContent extends Content
         if (image == null)
             return;
         this.image = image;
-        aspect = (float)image.getWidth() / image.getHeight();
+        setAspect((float)image.getWidth() / image.getHeight());
         updateDims();
     }
 
     @Override
-    public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int w, int h)
+    public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
     {
-        float s = transform.reverse ? 
-                  (float)Math.min((double)height/image.getWidth(), (double)width/image.getHeight()) :
-                  (float)Math.min((double)width/image.getWidth(),  (double)height/image.getHeight());
-        AffineTransform sc = transform.getTransform(s, width, height);
-        gr.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,params.getBgrOpacity()));
-        gr.drawImage(image, sc, null);
-        drawTransformWidgets(gr);
     }
+    
+    public class Popup
+    {
+        final boolean valid;
+        final int ix, iy;
+        final String s;
+
+        public Popup(boolean valid, int ix, int iy, String s)
+        {
+            this.valid = valid;
+            this.ix = ix;
+            this.iy = iy;
+            this.s = s;
+        }
+    }
+    
+    Popup popup = new Popup(false, 0, 0, "");
 
     @Override
-    public void drawPopUp(J3DGraphics2D gr, int[] ints, int i, int i1, int i2, int i3)
+    public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int w, int h)
     {
-
-    }
+        setScale(getTransform().reverse ? 
+                (float)Math.min((double)height/image.getWidth(), (double)width/image.getHeight()) :
+                (float)Math.min((double)width/image.getWidth(),  (double)height/image.getHeight()));
+        gr.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,params.getBgrOpacity()));
         
+        gr.drawImage(image, currentTransform, null);
+        // l is a vertical and horizontal axis
+        float[] l = new float[] {image.getWidth(), image.getHeight(), 
+                                 0,                image.getHeight(),
+                                 0,                0};
+        float[] trl = new float[l.length];
+        currentTransform.transform(l, 0, trl, 0, 3);
+        gr.setColor(Color.RED);
+        gr.setStroke(new BasicStroke(3));
+        gr.drawLine((int)trl[0], (int)trl[1], (int)trl[2], (int)trl[3]);
+        gr.setColor(Color.BLUE);
+        gr.drawLine((int)trl[4], (int)trl[5], (int)trl[2], (int)trl[3]);
+        gr.setColor(params.getFgrColor());
+        gr.setStroke(new BasicStroke(1));
+        
+        drawTransformWidgets(gr);
+        if (popup.valid)
+            drawPopUp(gr, popup);
+    }
+
+    public void drawPopUp(J3DGraphics2D gr, Popup popup)
+    {
+        Color c = window.gr.getColor();
+        gr.setColor(window.params.getBgrColor());
+        int w = gr.getFontMetrics().stringWidth(popup.s)+ 6;
+        int h = gr.getFont().getSize() + 6;
+        gr.fillRect(popup.ix, popup.iy - h + 3, w, h);
+        gr.setColor(window.params.getFgrColor());
+        gr.drawString(popup.s, popup.ix + 3, popup.iy);
+        gr.setColor(c);
+    }
+    
+    @Override
+    protected boolean resting(int ix, int iy)
+    { 
+        if (ix >= 0 && ix <= width && iy >= 0 && iy <= height) {
+            float[] p = new float[] {ix, iy};
+            float[] q = new float[2];
+            currentInverseTransform.transform(p, 0, q, 0, 1);
+            int c = 0;
+            try {
+                c = image.getRGB((int)q[0], (int)q[1]);
+            } catch (Exception e) {
+            }
+            popup = new Popup(true, ix, iy, 
+                              String.format("[%d,%d,%d]",(c >> 16) & 0xff,(c >> 8) & 0xff, c & 0xff));
+            window.parent.refreshView();
+            return true;
+        }
+        else
+            popup = new Popup(false, 0, 0, "");
+        return false;
+    }
 }

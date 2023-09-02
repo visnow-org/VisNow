@@ -186,13 +186,13 @@ public class TimeGraphContent  extends Content
     }
     
     @Override
-    public boolean shouldDisplayTooltip(int ix, int iy)
+    public boolean resting(int ix, int iy)
     {
         return ix - areaX >= 0 && ix - areaX < areaW && ix - areaY >= 0 && iy - areaY < areaH;
     }
 
     @Override
-    public void drawPopUp(J3DGraphics2D gr, int[] orig, int width, int height, int ix, int iy)
+    public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
     {
         boolean darkBgr = isDark(params.getBgrColor());
         ix = (int)(ix - areaX - leftMargin);
@@ -240,7 +240,7 @@ public class TimeGraphContent  extends Content
         
         leftMargin = 0;
         if (data.getNDynamicData() > 0) {
-            valRange =      new Range(params.getAreaHeight() / (2 * gr.getFont().getSize()), 
+            valRange =      new Range(height / (2 * gr.getFont().getSize()), 
                                       data.getValMinMax()[0], data.getValMinMax()[1]);
             valThresholds = valRange.getThresholds();
             valFormat =     valRange.getFormat();
@@ -251,13 +251,13 @@ public class TimeGraphContent  extends Content
     @Override
     public int getWidth()
     {
-        return params.getAreaWidth() + leftMargin;
+        return width + leftMargin;
     }
     
     @Override
     public int getHeight()
     {
-        return params.getAreaHeight() + (nDisplayedStaticData + 1) * (fontHeight + 3) + 2;
+        return height + (nDisplayedStaticData + 1) * (fontHeight + 3) + 2;
     }
     
     @Override
@@ -302,7 +302,7 @@ public class TimeGraphContent  extends Content
         drawTimeIndependentData(width, height);
         gr.setClip(null);
         if (window.isDisplayingTooltip())
-            drawPopUp(gr, null, width, height, 0, 0);
+            drawPopUp(gr, width, height, 0, 0);
         drawTransformWidgets(gr);
     }
 

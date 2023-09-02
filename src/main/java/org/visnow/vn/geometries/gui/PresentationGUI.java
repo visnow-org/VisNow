@@ -42,7 +42,8 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreeSelectionModel;
 import org.apache.log4j.Logger;
 import org.visnow.vn.geometries.parameters.PresentationParams;
-import org.visnow.vn.lib.basic.readers.GaussianCubeReader.GaussianCubeReader;
+import org.visnow.vn.geometries.viewer3d.subwindows.SubwindowsGUI;
+import org.visnow.vn.lib.basic.readers.ReadVisNowField.ReadVisNowField;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -139,6 +140,12 @@ public class PresentationGUI extends javax.swing.JPanel
     public RenderingGUI getRenderingGUI()
     {
         return renderingGUI;
+    }
+    
+    public void addSubwindowGUI(SubwindowsGUI subwindowsGUI)
+    {
+        extendedTabbedPane.addTab("Subwindows", subwindowsGUI);
+        extendedTabbedPane.repaint();
     }
 
     /**
@@ -368,7 +375,7 @@ public class PresentationGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_loadButtonActionPerformed
         String fileName = null;
         if (lastPath == null)
-            paramsFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(GaussianCubeReader.class)));
+            paramsFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(ReadVisNowField.class)));
         else
             paramsFileChooser.setCurrentDirectory(new File(lastPath));
 
@@ -376,7 +383,7 @@ public class PresentationGUI extends javax.swing.JPanel
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             fileName = paramsFileChooser.getSelectedFile().getAbsolutePath();
             lastPath = fileName.substring(0, fileName.lastIndexOf(File.separator));
-            VisNow.get().getMainConfig().setLastDataPath(lastPath, GaussianCubeReader.class);
+            VisNow.get().getMainConfig().setLastDataPath(lastPath, ReadVisNowField.class);
             Vector<String> in = new Vector<>();
             try {
                 LineNumberReader r = new LineNumberReader(new FileReader(fileName));
@@ -396,7 +403,7 @@ public class PresentationGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_saveButtonActionPerformed
         String fileName = null;
         if (lastPath == null)
-            paramsFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(GaussianCubeReader.class)));
+            paramsFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(ReadVisNowField.class)));
         else
             paramsFileChooser.setCurrentDirectory(new File(lastPath));
 
@@ -404,7 +411,7 @@ public class PresentationGUI extends javax.swing.JPanel
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             fileName = paramsFileChooser.getSelectedFile().getAbsolutePath();
             lastPath = fileName.substring(0, fileName.lastIndexOf(File.separator));
-            VisNow.get().getMainConfig().setLastDataPath(lastPath, GaussianCubeReader.class);
+            VisNow.get().getMainConfig().setLastDataPath(lastPath, ReadVisNowField.class);
             try {
                 PrintWriter w = new PrintWriter(fileName);
                 String[] p = params.valuesToStringArray();

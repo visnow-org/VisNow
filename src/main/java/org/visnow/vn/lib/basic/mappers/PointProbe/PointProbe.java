@@ -30,8 +30,6 @@
 
 package org.visnow.vn.lib.basic.mappers.PointProbe;
 
-import java.awt.event.MouseListener;
-import java.awt.event.MouseMotionListener;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.event.ChangeEvent;
@@ -61,6 +59,7 @@ import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.MultigraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData;
 import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.*;
+import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModuleSubwindowCapable;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphContent;
 import org.visnow.vn.lib.utils.events.MouseRestingEvent;
 import org.visnow.vn.lib.utils.events.MouseRestingListener;
@@ -70,12 +69,11 @@ import org.visnow.vn.lib.utils.events.MouseRestingListener;
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class PointProbe extends OutFieldVisualizationModule
+public class PointProbe extends OutFieldVisualizationModuleSubwindowCapable
 {
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     private Field inField = null;
-    private Field graphedField = null;
     private FontParams fontParams;
     private GUI computeUI = null;
     private MultiWindows graphWindows = new MultiWindows();
@@ -98,6 +96,7 @@ public class PointProbe extends OutFieldVisualizationModule
         outObj.setName("point probe");
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();
+            computeUI.setSubwindowParams(multiWindows.getParams());
             setPanel(computeUI);
             computeUI.setParams(parameters);
         });
@@ -139,24 +138,6 @@ public class PointProbe extends OutFieldVisualizationModule
     {
         return graphWindows.getBackgroundColorListener();
     };
-    
-    @Override
-    public MouseListener getMouseListener()
-    {
-        return graphWindows.getMouseListener();
-    }
-    
-    @Override
-    public MouseRestingListener getMouseRestingListener()
-    {
-        return graphWindows.getMouseRestingListener();
-    }
-    
-    @Override
-    public MouseMotionListener getMouseMotionListener()
-    {
-        return graphWindows.getMouseMotionListener();
-    }
     
     protected MouseRestingListener toolTipListener = new MouseRestingListener()
     {

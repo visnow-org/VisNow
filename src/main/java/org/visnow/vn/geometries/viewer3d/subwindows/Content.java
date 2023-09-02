@@ -34,6 +34,7 @@ package org.visnow.vn.geometries.viewer3d.subwindows;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.NoninvertibleTransformException;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 
@@ -46,116 +47,24 @@ public abstract class Content
 
     public enum StringPosition {AT, OVER, LEFT, UNDER, RIGHT};
     
-    /**
-     * some types of the content (mainly images) could be displayed rotated and/or mirrored
-     * 
-     */
-    public enum Transforms 
-    {
-        ROT_0(       "↑", new int[] { 1,  0,  0,  1, 0, 0}, false, true),  // unrotated
-        ROT_1(       "←", new int[] { 0, -1,  1,  0, 0, 3}, true,  true),  // rotated 90 deg anticlockwise
-        ROT_2(       "↓", new int[] {-1,  0,  0, -1, 2, 3}, false, true),  // rotated 180 deg 
-        ROT_3(       "→", new int[] { 0,  1, -1,  0, 2, 0}, true,  true),  // rotated 90 deg clockwise
-        ROT_0_SWITCH("⤡", new int[] { 0, -1, -1,  0, 2, 3}, true,  false), // switched x and y axes 
-        ROT_1_SWITCH("↔", new int[] {-1,  0,  0,  1, 2, 0}, false, false), // mirrored horizontally
-        ROT_2_SWITCH("⤢", new int[] { 0,  1,  1,  0, 0, 0}, true,  false), // mirroted antidiagonally
-        ROT_3_SWITCH("↕", new int[] { 1,  0,  0, -1, 0, 3}, false, false); // mirrored vertically
-        
-        public final String symbol;
-        private final int[] mat;
-        private final int[] invMat = new int[6];
-        public final boolean reverse;
-        public final boolean positive;
-
-        private Transforms(String symbol, int[] mat, boolean reverse, boolean positive)
-        {
-            this.symbol = symbol;
-            this.mat = mat;
-            this.reverse = reverse;
-            this.positive = positive;
-            int det = mat[0] * mat[3] - mat[1] * mat[2];
-            invMat[0] =  det * mat[4];
-            invMat[3] =  det * mat[0];
-            invMat[1] = -det * mat[1];
-            invMat[2] = -det * mat[2];
-            invMat[4] =  mat[4];
-            invMat[5] =  mat[5];
-            
-        }
-
-
-        public static final Transforms[] TRANSFORMS = {
-            ROT_0,        ROT_1,        ROT_2,        ROT_3,
-            ROT_0_SWITCH, ROT_1_SWITCH, ROT_2_SWITCH, ROT_3_SWITCH };
-        
-        public AffineTransform getTransform(float s, int w, int h)
-        {
-            float[] m = new float[6];
-            for (int i = 0; i < m.length; i++) 
-                switch (mat[i]) {
-                case 1:
-                    m[i] = s;
-                    break;
-                case -1:
-                    m[i] = -s;
-                    break;
-                case 2:
-                    m[i] = w;
-                    break;
-                case 3:
-                    m[i] = h;
-                    break;
-                default:
-                    m[i] = 0;
-                }
-            return new AffineTransform(m);
-        }
-    
-        public float[] getInverse(float s, int w, int h)
-        {
-            float[] m = new float[6];
-                for (int i = 0; i < m.length; i++) 
-                    switch (invMat[i]) {
-                    case 1:
-                        m[i] = 1 / s;
-                        break;
-                    case -1:
-                        m[i] = -1 / s;
-                        break;
-                    case 2:
-                        m[i] = -w;
-                        break;
-                    case 3:
-                        m[i] = -h;
-                        break;
-                    default:
-                        m[i] = 0;
-                    }
-            return m;
-        }
-    }
-    
     protected final Params params;
     
     protected final boolean transformable;
-    protected Transforms transform = Transforms.ROT_0;
+    private Transforms transform = Transforms.ROT_0;
     
-    protected float aspect = -1;
-    protected int   width;
-    protected int   height;
+    private float aspect = -1;
+    private float scale = 1;
+    protected int width;
+    protected int height;
     
     protected CanvasSubWindow window = null;
+    
+    protected AffineTransform currentTransform;
+    protected AffineTransform currentInverseTransform;
 
     public Content(Params windowParams, boolean transformable, Transforms transform)
     {
         this.params =  windowParams;
-        width =  windowParams.areaWidth;
-        height = windowParams.areaHeight;
-        windowParams.addChangeListener(evt -> {
-            width =  windowParams.areaWidth;
-            height = windowParams.areaHeight;
-            updateDims();
-        });
         this.transformable = transformable;
         this.transform = transform;
     }   
@@ -179,6 +88,32 @@ public abstract class Content
     public void setWindow(CanvasSubWindow window)
     {
         this.window = window;
+        width =  window.areaDims[0];
+        height = window.areaDims[1];
+        window.setChangeListener(evt -> {
+            width =  window.areaDims[0];
+            height = window.areaDims[1];
+            updateDims();
+        });
+        updateDims();
+    }
+    
+    public void updateAffineTransforms(AffineTransform tr)
+    {
+        currentTransform = tr;
+        try {
+            currentInverseTransform = currentTransform.createInverse();
+        } catch (NoninvertibleTransformException e) {
+        }
+    }
+    
+    public void updateAffineTransforms(float scale, int w, int h)
+    {
+        currentTransform = transform.getTransform(scale, w, h);
+        try {
+            currentInverseTransform = currentTransform.createInverse();
+        } catch (NoninvertibleTransformException e) {
+        }
     }
 
     /**
@@ -194,9 +129,7 @@ public abstract class Content
     protected void updateDims()
     {
         if (aspect > 0) {
-            double size = Math.sqrt((params.areaWidth  * params.areaWidth +
-                                     params.areaHeight * params.areaHeight) /
-                                    (1 + aspect * aspect));
+            double size = (width + height) / (1 + aspect);
             if (transform.reverse) {
                 width  = (int)size;
                 height = (int)(aspect * size);
@@ -204,8 +137,8 @@ public abstract class Content
                 width =  (int)(aspect * size);
                 height = (int)size;
             }
-            
         }
+        updateAffineTransforms(scale, width, height);
     }
     
     public int getWidth()
@@ -231,18 +164,60 @@ public abstract class Content
     public void setTransform(Transforms transform)
     {
         this.transform = transform;
+        updateAffineTransforms(scale, width, height);
     }
 
-    public void setTransformType(Transforms transform)
+    public float getScale()
     {
-        this.transform = transform;
+        return scale;
     }
+
+    public void setScale(float scale)
+    {
+        this.scale = scale;
+        updateAffineTransforms(scale, width, height);
+    }
+
+    public AffineTransform getCurrentTransform()
+    {
+        return currentTransform;
+    }
+
+    public AffineTransform getCurrentInverseTransform()
+    {
+        return currentInverseTransform;
+    }
+
 
     public float getAspect()
     {
         return aspect;
     }
+
+    public void setAspect(float aspect)
+    {
+        this.aspect = aspect;
+        updateDims();
+    }
+
+    public void setWidth(int width)
+    {
+        this.width = width;
+        updateDims();
+    }
+
+    public void setHeight(int height)
+    {
+        this.height = height;
+        updateDims();
+    }
     
+    public void updateWH()
+    {
+        width = window.areaDims[0];
+        height = window.areaDims[1];
+        updateDims();
+    }
     /**
      * This method will be called by the CanvasSubwindow drawing
      * @param gr      graphic context
@@ -253,28 +228,14 @@ public abstract class Content
     abstract public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height);
     
     /**
-     * checks if popup (tooltip) should be displayed (by default, checks if resting mouse coords are withi the window)
-     * @param ix x coordinate of the mouse resting position
-     * @param iy
-     * @return 
-     */
-    public boolean shouldDisplayTooltip(int ix, int iy)
-    {
-        int winX = window.orig[0] + window.drag[0];
-        int winY = window.orig[1] + window.drag[1];
-        return ix >= winX && ix < winX + window.effectiveWidth && ix >= winX && iy < winY + window.effectiveHeight;
-    }
-    
-    /**
      * called when mouse rests over subwindow content area - usually a tooltip displaying some numerical values
      * @param gr      graphic context
-     * @param orig
      * @param width   subwindow width
      * @param height  subwindow height
      * @param ix      x position in the subwindow content areawindow
      * @param iy      y position in the subwindow content areawindow
      */
-    abstract public void drawPopUp(J3DGraphics2D gr, int[] orig, int width, int height, int ix, int iy);
+    abstract public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy);
     
     /**
      * creates affine matrix 
@@ -423,6 +384,7 @@ public abstract class Content
         }
     }
     
+    
     protected boolean clicked(int ix, int iy)
     {
         if (!transformable) 
@@ -456,9 +418,17 @@ public abstract class Content
                     setTransform(Transforms.ROT_2);
             }
         }
-        else if (ix >= 0 && ix <= width && iy >= 0 && iy <= height) {
-            
-        }
         return true;
+    }
+    
+    /**
+     * checks if popup (tooltip) should be displayed (by default, checks if resting mouse coords are withi the window)
+     * @param ix x coordinate of the mouse resting position
+     * @param iy
+     * @return true when some action is performed/required, false otherwise
+     */
+    protected boolean resting(int ix, int iy)
+    {
+        return false;
     }
 }

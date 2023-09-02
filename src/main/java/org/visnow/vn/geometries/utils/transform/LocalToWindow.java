@@ -35,7 +35,6 @@ package org.visnow.vn.geometries.utils.transform;
  */
 import java.awt.Dimension;
 import java.awt.Point;
-import java.util.Vector;
 import org.jogamp.java3d.Canvas3D;
 import org.jogamp.java3d.Node;
 import org.jogamp.java3d.RestrictedAccessException;
@@ -46,7 +45,6 @@ import org.jogamp.vecmath.Point3d;
 import org.jogamp.vecmath.Vector3d;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.jogamp.java3d.TransformGroup;
 import org.visnow.vn.geometries.viewer3d.WrappedCanvas3D;
 
 /**

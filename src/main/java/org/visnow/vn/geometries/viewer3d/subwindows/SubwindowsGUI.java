@@ -44,36 +44,46 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.border.TitledBorder;
 import org.visnow.vn.gui.widgets.ColorEditor;
+import org.visnow.vn.gui.widgets.FloatSlider;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI;
 
 /**
  *
  * @author know
  */
-public class GUI extends javax.swing.JPanel
+public class SubwindowsGUI extends javax.swing.JPanel
 {
 
     protected Params params;
     /**
      * Creates new form SubWindowsPropertiesPanel
      */
-    public GUI()
+    public SubwindowsGUI()
     {
         initComponents();
         widthSlider.addChangeListener(evt -> {
-            if (params != null && !widthSlider.getValueIsAdjusting())
-                params.setRelativeAreaWidth(widthSlider.getValue() / 100f);
+            if (params != null && !widthSlider.getValueIsAdjusting()) {
+                params.getRelativeAreaDims()[0] = widthSlider.getValue() / 100f;
+                params.fireStateChanged();
+            }
         });
         heightSlider.addChangeListener(evt -> {
-            if (params != null && !heightSlider.getValueIsAdjusting())
-                params.setRelativeAreaHeight(heightSlider.getValue() / 100f);
+            if (params != null && !heightSlider.getValueIsAdjusting()) {
+                params.getRelativeAreaDims()[1] = heightSlider.getValue() / 100f;
+                params.fireStateChanged();
+            }
         });
         xOffsetSlider.addChangeListener(evt -> {
-            if (params != null && !xOffsetSlider.getValueIsAdjusting())
-                params.setRelativeXOffset(xOffsetSlider.getValue() / 100f);
+            if (params != null && !xOffsetSlider.isAdjusting()) {
+                params.getRelativeOffset()[0] = (xOffsetSlider.getVal() / 100);
+                params.fireStateChanged();
+            }
         });
         yOffsetSlider.addChangeListener(evt -> {
-            if (params != null && !yOffsetSlider.getValueIsAdjusting())
-                params.setRelativeYOffset(yOffsetSlider.getValue() / 100f);
+            if (params != null && !yOffsetSlider.isAdjusting()) {
+                params.getRelativeOffset()[1] = (-yOffsetSlider.getVal() / 100);
+                params.fireStateChanged();
+            }
         });
         fontSizeSlider.addChangeListener(evt -> {
             if (params != null && !fontSizeSlider.getValueIsAdjusting())
@@ -119,7 +129,7 @@ public class GUI extends javax.swing.JPanel
         });
         lineWidthSlider.addChangeListener(evt -> {
             if (params != null && !lineWidthSlider.getValueIsAdjusting())
-                params.setLineWidth(lineWidthSlider.getValue() / 10f);
+                params.setLineWidth(lineWidthSlider.getValue() / 30f);
         });
     }
 
@@ -135,8 +145,6 @@ public class GUI extends javax.swing.JPanel
 
         widthSlider = new JSlider();
         heightSlider = new JSlider();
-        xOffsetSlider = new JSlider();
-        yOffsetSlider = new JSlider();
         presentationPanel = new JPanel();
         fgrColorEditor = new ColorEditor();
         autoColorBox = new JCheckBox();
@@ -150,6 +158,9 @@ public class GUI extends javax.swing.JPanel
         topBarBox = new JCheckBox();
         filler1 = new Box.Filler(new Dimension(0, 0), new Dimension(0, 10), new Dimension(0, 32767));
         resetButton = new JButton();
+        xOffsetSlider = new FloatSlider();
+        yOffsetSlider = new FloatSlider();
+        titleComponentSelector = new ComponentFeatureUI(false);
 
         setMinimumSize(new Dimension(200, 631));
         setOpaque(false);
@@ -183,36 +194,6 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         add(heightSlider, gridBagConstraints);
-
-        xOffsetSlider.setFont(new Font("SansSerif.plain", 0, 14)); // NOI18N
-        xOffsetSlider.setMajorTickSpacing(10);
-        xOffsetSlider.setMaximum(50);
-        xOffsetSlider.setMinimum(10);
-        xOffsetSlider.setMinorTickSpacing(2);
-        xOffsetSlider.setPaintLabels(true);
-        xOffsetSlider.setPaintTicks(true);
-        xOffsetSlider.setBorder(BorderFactory.createTitledBorder(null, "relative x offset", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("SansSerif.plain", 0, 14))); // NOI18N
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(xOffsetSlider, gridBagConstraints);
-
-        yOffsetSlider.setFont(new Font("SansSerif.plain", 0, 14)); // NOI18N
-        yOffsetSlider.setMajorTickSpacing(10);
-        yOffsetSlider.setMaximum(50);
-        yOffsetSlider.setMinimum(10);
-        yOffsetSlider.setMinorTickSpacing(2);
-        yOffsetSlider.setPaintLabels(true);
-        yOffsetSlider.setPaintTicks(true);
-        yOffsetSlider.setBorder(BorderFactory.createTitledBorder(null, "relative y offset", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("SansSerif.plain", 0, 14))); // NOI18N
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        add(yOffsetSlider, gridBagConstraints);
 
         presentationPanel.setLayout(new GridBagLayout());
 
@@ -350,7 +331,7 @@ public class GUI extends javax.swing.JPanel
         add(presentationPanel, gridBagConstraints);
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.weighty = 0.6;
         add(filler1, gridBagConstraints);
 
@@ -360,6 +341,35 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         add(resetButton, gridBagConstraints);
+
+        xOffsetSlider.setBorder(BorderFactory.createTitledBorder(null, "x offset", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("SansSerif.plain", 0, 16))); // NOI18N
+        xOffsetSlider.setFont(new Font("Dialog", 0, 16)); // NOI18N
+        xOffsetSlider.setMax(5.0F);
+        xOffsetSlider.setMin(-5.0F);
+        xOffsetSlider.setShowingFields(false);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        add(xOffsetSlider, gridBagConstraints);
+
+        yOffsetSlider.setBorder(BorderFactory.createTitledBorder(null, "y offset", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("SansSerif.plain", 0, 16))); // NOI18N
+        yOffsetSlider.setFont(new Font("Dialog", 0, 16)); // NOI18N
+        yOffsetSlider.setMax(5.0F);
+        yOffsetSlider.setMin(-5.0F);
+        yOffsetSlider.setShowingFields(false);
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        add(yOffsetSlider, gridBagConstraints);
+
+        titleComponentSelector.setBorder(BorderFactory.createTitledBorder(null, "window title from component", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, new Font("SansSerif.plain", 0, 16))); // NOI18N
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 6;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        add(titleComponentSelector, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
 
     public void setParams(Params params)
@@ -392,9 +402,10 @@ public class GUI extends javax.swing.JPanel
     private JSlider lineWidthSlider;
     private JPanel presentationPanel;
     private JButton resetButton;
+    private ComponentFeatureUI titleComponentSelector;
     private JCheckBox topBarBox;
     private JSlider widthSlider;
-    private JSlider xOffsetSlider;
-    private JSlider yOffsetSlider;
+    private FloatSlider xOffsetSlider;
+    private FloatSlider yOffsetSlider;
     // End of variables declaration//GEN-END:variables
 }

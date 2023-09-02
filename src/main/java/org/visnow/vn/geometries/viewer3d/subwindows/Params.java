@@ -34,7 +34,11 @@ import java.awt.Color;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.visnow.jscic.DataContainerSchema;
+import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.geometries.utils.ColorUtils;
+import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
+import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
 
 /**
  *
@@ -42,22 +46,50 @@ import org.visnow.vn.geometries.utils.ColorUtils;
  */
 public class Params
 {
-    private int     windowWidth, windowHeight;
-    private float   windowSize;
+    /**
+     * AreaPosition.ABSOLUTE indicates that the subwindow location is determined by 2D position in the Canvas window 
+     * and that the subwindow position is not related to the 3d canvas content
+     * AreaPosition.RELATED  indicates that the subwindow location is determined by 2D position in the Canvas window 
+     * end the subwindow is related to a 3D point with a line (stem) connecting the 3D point and the window drawn
+     * AreaPosition.AT_POINT indicates that the subwindow ic drawn at a fixed 2D offset from the given 3D point and
+     * moves with the 3D motions of the canvas content
+     * 
+     * Note: AreaPosition.ABSOLUTE is set by the constructor and is immutable
+     * AreaPosition.RELATED and AreaPosition.AT_POINT are user selectable
+     */
+    public enum AreaPosition {ABSOLUTE, RELATED, AT_POINT}
+    public enum Status       
+    {
+        INACTIVE(     new Color(120, 120, 120)), 
+        MODULE_ACTIVE(new Color( 60, 90,  185)), 
+        ACTIVE(       new Color(  0, 60,  250));
+        
+        private final Color baseColor;
+
+        private Status(Color color)
+        {
+            this.baseColor = color;
+        }        
+
+        public Color getBaseColor()
+        {
+            return baseColor;
+        }
+    }
+    
+    private int     windowWidth = 1000, windowHeight = 1000;
+    
+    private float[] relativeAreaDims = {.2f, .15f};  
+    private float[] relativeOffset   = {.03f, .02f};
+    private float[] relativePosition = {.03f, .02f};
     
     private float   relativeFontHeight = .01f; int fontHeight = 10;
     private int     textLineHeight = 12;
     private int     topBarHeight = 16;
     
-    private float   relativeAreaWidth = .2f;  int areaWidth;
-    private float   relativeAreaHeight= .1f;  int areaHeight;
     private int     textLength = 0;
     private int     textHeight = 16;
                         
-    private float   relativeXOffset = .02f;
-    private float   relativeYOffset = .02f;
-    private int     xOffset, yOffset;
-    
     private boolean drawFrame = true;
     private boolean fillArea  = true;
     private boolean drawTopBar  = true;
@@ -76,50 +108,53 @@ public class Params
     
     private boolean switchXY = false;
     
+    private ComponentFeature titleComponent = new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING, 
+                                                                   true, true, false, PreferredExtentChangeBehavior.ALWAYS_RESET);
+    
     public Params()
     {
+        titleComponent.addChangeListener(evt -> fireStateChanged());
     }
     
     /**
      * 
-     * @param windowWidth   3D display width (in pixels)
-     * @param windowHeight  3D display height (in pixels)
-     * @param rWidth        area array width relative to window width
-     * @param rHeight       area array  height relative to window height
-     * @param fontSize      font size relative to window height
+     * @param windowWidth       3D display width (in pixels)
+     * @param windowHeight      3D display height (in pixels)
+     * @param relativeAreaDims  content area dimensions relative to window dimensions (tentative, subject to content modifications)
+     * @param relativeOffset    content offset from the point 3D current image relative to window dimensions   
+     * @param fontSize          font size relative to window height
      */
     public final void updateParams(int windowWidth, int windowHeight, 
-                                   float rWidth, float rHeight, 
+                                   float[] relativeAreaDims, 
+                                   float[] relativeOffset, 
                                    float fontSize)
     {
-        relativeAreaWidth =  rWidth;
-        relativeAreaHeight = rHeight;
+        this.relativeAreaDims = relativeAreaDims;
+        this.relativeOffset = relativeOffset;
         relativeFontHeight =  fontSize;
         setWindowDimensions(windowWidth, windowHeight);
-        relativeXOffset = xOffset / windowSize;
-        relativeYOffset = yOffset / windowSize;
         updateFontRelatedParams();
-        updateWindowDimensions();
         fireStateChanged();
     }
 
     /**
      * 
-     * @param windowWidth   3D display width (in pixels)
-     * @param windowHeight  3D display height (in pixels)
-     * @param rWidth        area array width relative to window width
-     * @param rHeight       area array  height relative to window height
-     * @param fontSize      font size relative to window height
+     * @param windowWidth       3D display width (in pixels)
+     * @param windowHeight      3D display height (in pixels)
+     * @param relativeAreaDims  content area dimensions relative to window dimensions (tentative, subject to content modifications)
+     * @param relativeOffset    content offset from the point 3D current image relative to window dimensions   
+     * @param fontSize          font size relative to window height
      */
     public Params(int windowWidth, int windowHeight, 
-                                 float rWidth, float rHeight, 
-                                 float fontSize)
+                  float[] relativeAreaDims, 
+                  float[] relativeOffset, 
+                  float fontSize)
     {
         this();
         updateParams(windowWidth, windowHeight, 
-                     rWidth, rHeight, fontSize);
+                     relativeAreaDims, relativeOffset, 
+                     fontSize);
     }
-    
     
     private void updateFontRelatedParams()
     {
@@ -129,21 +164,12 @@ public class Params
         textHeight =     topBarHeight + textLength * textLineHeight;
     }
     
-    private void updateWindowDimensions()
-    {
-        windowSize =    (float)Math.sqrt(windowHeight * windowWidth);
-        areaWidth =     (int)Math.max(150, relativeAreaWidth *  windowSize);
-        areaHeight =    (int)Math.max(100, relativeAreaHeight * windowSize);
-        xOffset =       (int)(relativeXOffset * windowWidth);
-        yOffset =       (int)(relativeYOffset * windowHeight);
-    }
     
     public final void setWindowDimensions(int w, int h)
     {
         windowWidth =    w;
         windowHeight =   h;
         updateFontRelatedParams();
-        updateWindowDimensions();
         fireStateChanged();
     }
     
@@ -154,18 +180,21 @@ public class Params
         fireStateChanged(); 
     }
     
-    public final void setRelativeAreaWidth(float relativeAreaWidth)
+    public final void setRelativeAreaDims(float[] relativeAreaDims)
     {
-        this.relativeAreaWidth = relativeAreaWidth;
-        updateWindowDimensions();
+        this.relativeAreaDims = relativeAreaDims;
         fireStateChanged();
     }
-    
-    public final void setRelativeAreaHeight(float relativeAreaHeight)
+
+    public float[] getRelativePosition()
     {
-        this.relativeAreaHeight = relativeAreaHeight;
-        updateWindowDimensions();
-        fireStateChanged();
+        return relativePosition;
+    }
+
+    public void setRelativePosition(float[] relativePosition)
+    {
+        this.relativePosition = relativePosition;
+        fireStateChanged(); 
     }
 
     public int getWindowWidth()
@@ -186,16 +215,6 @@ public class Params
     public int getTextLineHeight()
     {
         return textLineHeight;
-    }
-
-    public int getAreaWidth()
-    {
-        return areaWidth;
-    }
-
-    public int getAreaHeight()
-    {
-        return areaHeight;
     }
 
     public int getTextLength()
@@ -219,25 +238,14 @@ public class Params
         this.textHeight = topBarHeight + textLength * textLineHeight;
     }
 
-    public int getxOffset()
+    public float[] getRelativeOffset()
     {
-        return xOffset;
+        return relativeOffset;
     }
 
-    public int getyOffset()
+    public void setRelativeOffset(float[] relativeOffset)
     {
-        return yOffset;
-    }
-
-    public void setRelativeXOffset(float relativeXOffset)
-    {
-        this.relativeXOffset = relativeXOffset;
-        fireStateChanged();
-    }
-
-    public void setRelativeYOffset(float relativeYOffset)
-    {
-        this.relativeYOffset = relativeYOffset;
+        this.relativeOffset = relativeOffset;
         fireStateChanged();
     }
 
@@ -367,14 +375,19 @@ public class Params
         return relativeFontHeight;
     }
 
+    public float[] getRelativeAreaDims()
+    {
+        return relativeAreaDims;
+    }
+
     public float getRelativeAreaWidth()
     {
-        return relativeAreaWidth;
+        return relativeAreaDims[0];
     }
 
     public float getRelativeAreaHeight()
     {
-        return relativeAreaHeight;
+        return relativeAreaDims[1];
     }
 
     public boolean isReset()
@@ -401,6 +414,21 @@ public class Params
     public void setSwitchXY(boolean switchXY)
     {
         this.switchXY = switchXY;
+    }
+    
+    public void setContainerSchema(DataContainerSchema sch)
+    {
+        titleComponent.setContainerSchema(sch);
+    }
+
+    public ComponentFeature getTitleComponent()
+    {
+        return titleComponent;
+    }
+    
+    public String getTitleComponenntName()
+    {
+        return titleComponent.getComponentName();
     }
     
     /**

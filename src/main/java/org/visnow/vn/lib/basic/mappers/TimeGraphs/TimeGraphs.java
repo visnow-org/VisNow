@@ -43,12 +43,10 @@
 
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
-import java.awt.event.MouseListener;
-import java.awt.event.MouseMotionListener;
 import java.util.HashSet;
 import java.util.Set;
-import javax.swing.event.ChangeEvent;
 import org.visnow.jscic.Field;
+import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.vn.engine.core.InputEgg;
@@ -57,30 +55,26 @@ import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.geometries.parameters.FontParams;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindow;
-import org.visnow.vn.geometries.viewer3d.subwindows.Params;
-import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
-import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
+import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModuleSubwindowCapable;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule.ModuleIdData;
 import org.visnow.vn.lib.types.VNField;
-import org.visnow.vn.lib.utils.events.MouseRestingEvent;
-import org.visnow.vn.lib.utils.events.MouseRestingListener;
+import org.visnow.vn.lib.types.VNPointField;
 import static org.visnow.vn.lib.utils.StringUtils.*;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.MultigraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphContent;
-import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphLegendContent;
+import org.visnow.vn.lib.utils.field.FldToPointFld;
 import org.visnow.vn.lib.utils.field.subset.FieldSample;
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
  * Warsaw University, Interdisciplinary Centre
  * for Mathematical and Computational Modelling
  */
-public class TimeGraphs extends OutFieldVisualizationModule
+public class TimeGraphs extends OutFieldVisualizationModuleSubwindowCapable
 {
 
     public static final int MAX_GRAPHS = 64;
@@ -90,90 +84,36 @@ public class TimeGraphs extends OutFieldVisualizationModule
     private Field graphedField = null;
     private FontParams fontParams;
     private GUI computeUI = null;
-    private MultiWindows graphWindows = new MultiWindows();
     private MultigraphData globalGraphData;
-    private final Params graphParams;
     private FieldDisplayParams fieldDisplayParams;
     private final Set<String> usedAliases = new HashSet<>();
     private StringDataArray titleData;
     
     public TimeGraphs()
     {
-        outObj = graphWindows;
+        super();
         fontParams = parameters.get(FONT_PARAMS);
         fontParams.setDecoration(FontParams.Decoration.NONE);
         fontParams.setPosition(FontParams.Position.N);
-        graphParams = graphWindows.getParams();
-        parameters.set(GRAPH_PARAMS, graphParams);
-        outObj.setName("time graphs");
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();
             computeUI.setParams(parameters);
-            computeUI.setSubwindowParams(graphWindows.getParams());
+            computeUI.setSubwindowParams(multiWindows.getParams());
             setPanel(computeUI);
         });
-        parameters.addParameterChangelistener((String name) -> {
-            switch (name) {
-            case RESTORE_STRING:
-                refreshGraphs();
-                break;
-            case TITLE_DATA_STRING:
-                if (inField != null) {
-                    titleData = (StringDataArray)inField.getComponent(parameters.get(TITLE_DATA).getComponentName());
-                    graphWindows.setTitles(titleData.getRawArray().getData());
-                }
-                break;
+        multiWindows.getParams().getTitleComponent().addChangeListener(evt -> {
+            if (inField != null) {
+                titleData = (StringDataArray)inField.getComponent(multiWindows.getParams().getTitleComponenntName());
+                multiWindows.setTitles(titleData.getRawArray().getData());
             }
-            graphWindows.refreshView();
+        });
+        parameters.addParameterChangelistener((String name) -> {
+            if (name.equals(RESTORE_STRING)) 
+                refreshGraphs();
         });
         parameters.get(FIELD_DOWNSIZE).addChangeListener(evt -> refreshGraphs());
-        parameters.get(TITLE_DATA).addChangeListener(evt -> {
-            if (inField != null) {
-                titleData = (StringDataArray)inField.getComponent(parameters.get(TITLE_DATA).getComponentName());
-                graphWindows.setTitles(titleData.getRawArray().getData());
-                graphWindows.refreshView();
-            }});
+        setSubwindowsGUI();
     }
-    
-    @Override
-    public ColorListener getBackgroundColorListener()
-    {
-        return graphWindows.getBackgroundColorListener();
-    };
-    
-    @Override
-    public MouseListener getMouseListener()
-    {
-        return graphWindows.getMouseListener();
-    }
-    
-    @Override
-    public MouseRestingListener getMouseRestingListener()
-    {
-        return graphWindows.getMouseRestingListener();
-    }
-    
-    @Override
-    public MouseMotionListener getMouseMotionListener()
-    {
-        return graphWindows.getMouseMotionListener();
-    }
-
-    protected MouseRestingListener toolTipListener = new MouseRestingListener()
-    {
-        @Override
-        public void mouseResting(MouseRestingEvent e)
-        {
-//            if (isSelected() && !graphWindows.isEmpty())
-//                graphParams.setTooltipPosition(new int[]{e.getX(), e.getY()});
-        }
-        
-        @Override
-        public void stateChanged(ChangeEvent e)
-        {
-        }
-    };
-    
     
     @Override
     protected Parameter[] createDefaultParameters()
@@ -184,6 +124,7 @@ public class TimeGraphs extends OutFieldVisualizationModule
     @Override
     public void onInitFinishedLocal()
     {
+        outObj.setName("time graphs");
         outObj.setCreator(this);
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
         outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
@@ -194,7 +135,7 @@ public class TimeGraphs extends OutFieldVisualizationModule
     {
         if (inField == null)
             return;
-        graphWindows.clear();
+        multiWindows.clear();
         globalGraphData.clear();
         if (inField.getNNodes() > MAX_GRAPHS)
             try {
@@ -203,7 +144,7 @@ public class TimeGraphs extends OutFieldVisualizationModule
             }
         else
             graphedField = inField;
-        graphWindows.setField(graphedField);
+        multiWindows.setField(graphedField);
         globalGraphData.setInField(graphedField);
         float[] inFldCoords = graphedField.hasCoords() ? 
                               graphedField.getCurrentCoords().getData() : 
@@ -214,20 +155,20 @@ public class TimeGraphs extends OutFieldVisualizationModule
             TimeGraphData graphData = new TimeGraphData(parameters, globalGraphData, graphedField, crd, i);
             globalGraphData.add(graphData, true);
             TimeGraphContent currentWindowContent = 
-                new TimeGraphContent(graphWindows.getParams(), graphWindows,
+                new TimeGraphContent(multiWindows.getParams(), multiWindows,
                                      graphData, fieldDisplayParams);
             CanvasSubWindow currentWindow = 
-                new CanvasSubWindow(graphWindows, currentWindowContent, i, 
+                new CanvasSubWindow(multiWindows, currentWindowContent, i, 
                                     new float[] {.01f, .01f}, crd, false);
-            graphWindows.addCanvasSubWindow(currentWindow);
+            multiWindows.addCanvasSubWindow(currentWindow);
         }
         globalGraphData.prepareValRanges(graphedField);
-        TimeGraphLegendContent legendContent = 
-                new TimeGraphLegendContent(graphWindows.getParams(), graphParams,
-                                           graphWindows, fieldDisplayParams);
-        CanvasSubWindow legendWindow = 
-            new CanvasSubWindow(graphWindows, legendContent, -1, "", -1, -20);
-        graphWindows.addCanvasSubWindow(legendWindow);
+//        TimeGraphLegendContent legendContent = 
+//                new TimeGraphLegendContent(multiWindows.getParams(), graphParams,
+//                                           multiWindows, fieldDisplayParams);
+//        CanvasSubWindow legendWindow = 
+//            new CanvasSubWindow(multiWindows, legendContent, -1, "", -1, -20);
+//        multiWindows.addCanvasSubWindow(legendWindow);
     }
     
     @Override
@@ -246,7 +187,7 @@ public class TimeGraphs extends OutFieldVisualizationModule
             inField = newinField;
             fieldDisplayParams = new FieldDisplayParams(inField);
             parameters.set(FIELD_DISPLAY_PARAMS, fieldDisplayParams);
-            globalGraphData = new MultigraphData(parameters, graphWindows);
+            globalGraphData = new MultigraphData(parameters, multiWindows);
             parameters.set(META_SMALL_FIELD, inField.getNNodes() <= MAX_GRAPHS);
             if (inField.getNNodes() > MAX_GRAPHS)
                 parameters.get(FIELD_DOWNSIZE).setFieldData(inField.getNNodes(), 
@@ -270,14 +211,18 @@ public class TimeGraphs extends OutFieldVisualizationModule
                 else
                     mode.setAlias(findSmartAlias(mode.name, usedAliases));
             }
-            parameters.get(TITLE_DATA).setContainerSchema(inField.getSchema());
+            multiWindows.getParams().setContainerSchema(inField.getSchema());
             computeUI.updateField();
         }
         refreshGraphs();
         if (inField.getNNodes() > 0) {
-            outField = inField;
+            if (inField instanceof PointField)
+                outField = outPointField = ((PointField)inField).cloneShallow();
+            else
+                outField = outPointField = FldToPointFld.convert(inField);
             if (outField == null) 
                 return;
+            setOutputValue("outField", new VNPointField(outPointField));
             prepareOutputGeometry();
             outObj.getRenderingParams().setLineThickness(10);
             show();

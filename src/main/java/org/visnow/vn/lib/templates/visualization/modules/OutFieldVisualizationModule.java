@@ -84,7 +84,7 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
 
 
     /**
-     * Creates a new instance of VisualizationModule
+     * Creates a new instance of OutFieldVisualizationModule
      */
     public OutFieldVisualizationModule()
     {

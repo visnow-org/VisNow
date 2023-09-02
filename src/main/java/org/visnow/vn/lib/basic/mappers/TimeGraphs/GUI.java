@@ -57,7 +57,7 @@ public class GUI extends javax.swing.JPanel
 
     private Parameters params = null;
     /**
-     * Creates new form GUI
+     * Creates new form SubwindowsGUI
      */
     public GUI()
     {
@@ -97,7 +97,6 @@ public class GUI extends javax.swing.JPanel
         selectPanel = new javax.swing.JPanel();
         downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
         propertiesPanel = new javax.swing.JPanel();
-        subWindowsPropertiesPanel = new org.visnow.vn.geometries.viewer3d.subwindows.GUI();
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         titleComponentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
@@ -127,11 +126,6 @@ public class GUI extends javax.swing.JPanel
         propertiesPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         propertiesPanel.setPreferredSize(new java.awt.Dimension(288, 705));
         propertiesPanel.setLayout(new javax.swing.BoxLayout(propertiesPanel, javax.swing.BoxLayout.Y_AXIS));
-
-        subWindowsPropertiesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("common graph properties"));
-        subWindowsPropertiesPanel.setMinimumSize(new java.awt.Dimension(200, 670));
-        subWindowsPropertiesPanel.setPreferredSize(new java.awt.Dimension(255, 670));
-        propertiesPanel.add(subWindowsPropertiesPanel);
 
         jPanel1.setMinimumSize(new java.awt.Dimension(288, 65));
         jPanel1.setPreferredSize(new java.awt.Dimension(288, 70));
@@ -226,9 +220,6 @@ public class GUI extends javax.swing.JPanel
     public void setParams(Parameters p)
     {
         this.params = p;
-        graphComponentController.setParams(params.get(GRAPH_PARAMS));  
-        valuesDisplayController.setParams(params.get(GRAPH_PARAMS));  
-        titleComponentSelector.setComponentFeature(params.get(TITLE_DATA));
         params.addParameterChangelistener((String name) -> 
         {
             if (name.equalsIgnoreCase(META_SMALL_FIELD_STRING))
@@ -237,11 +228,11 @@ public class GUI extends javax.swing.JPanel
         downsizeUI.setParams(params.get(FIELD_DOWNSIZE));
     }
     
-    public void setSubwindowParams(Params subwindowParams)
+    public void setSubwindowParams(Params params)
     {
-        subWindowsPropertiesPanel.setParams(subwindowParams);
+        graphComponentController.setSubWindowParams(params);
+        valuesDisplayController.setSubWindowParams(params);
     }
-
 
     void updateField()
     {
@@ -268,7 +259,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JComboBox<String> normModeCombo;
     private javax.swing.JPanel propertiesPanel;
     private javax.swing.JPanel selectPanel;
-    private org.visnow.vn.geometries.viewer3d.subwindows.GUI subWindowsPropertiesPanel;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI titleComponentSelector;
     private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController valuesDisplayController;

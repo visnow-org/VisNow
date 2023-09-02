@@ -42,9 +42,13 @@ import java.awt.event.MouseListener;
 import java.awt.geom.AffineTransform;
 import javax.swing.JFrame;
 import javax.swing.JTextField;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.objects.Geometry2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
+import static org.visnow.vn.geometries.viewer3d.subwindows.Params.Status;
+import static org.visnow.vn.geometries.viewer3d.subwindows.Params.AreaPosition;
 
 /**
  *
@@ -64,37 +68,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                0;
     }
 
-    /**
-     * AreaPosition.ABSOLUTE indicates that the subwindow location is determined by 2D position in the Canvas window 
-     * and that the subwindow position is not related to the 3d canvas content
-     * AreaPosition.RELATED  indicates that the subwindow location is determined by 2D position in the Canvas window 
-     * end the subwindow is related to a 3D point with a line (stem) connecting the 3D point and the window drawn
-     * AreaPosition.AT_POINT indicates that the subwindow ic drawn at a fixed 2D offset from the given 3D point and
-     * moves with the 3D motions of the canvas content
-     * 
-     * Note: AreaPosition.ABSOLUTE is set by the constructor and is immutable
-     * AreaPosition.RELATED and AreaPosition.AT_POINT are user selectable
-     */
-    public enum AreaPosition {ABSOLUTE, RELATED, AT_POINT}
-    public enum Status       
-    {
-        INACTIVE(     new Color(120, 120, 120)), 
-        MODULE_ACTIVE(new Color( 60, 90,  185)), 
-        ACTIVE(       new Color(  0, 60,  250));
-        
-        private final Color baseColor;
-
-        private Status(Color color)
-        {
-            this.baseColor = color;
-        }        
-
-        public Color getBaseColor()
-        {
-            return baseColor;
-        }
-    }
-    
     
     public static final int POINT =    3, WINDOW =    2, RESET =    1, DELETE =   0 ;
     
@@ -107,10 +80,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     protected Status status = Status.ACTIVE;
     
     protected J3DGraphics2D gr;
-    
-    protected float[] originalRelativeAreaDims = {.2f, .15f};  
-    protected float[] originalRelativeOffset   = {.03f, .02f};
-    protected float[] originalRelativePosition = {.03f, .02f};
     
     protected int[]   canvasDims       = {1000, 1000};
     
@@ -138,7 +107,8 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     public final int index;
     protected String title = "title";
     
-    
+    protected boolean originalPosition = true;
+    protected boolean originalSize = true;
     protected boolean resizing = false;
     protected boolean dragging = false;
     protected boolean removing = false;
@@ -165,14 +135,13 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     {
         this.parent = parent;
         params = parent.getParams();
+        params.addChangeListener(evt -> updateParams());
         this.content = content;
         content.setWindow(this);
         this.index = index;
         this.title = title;
-        originalRelativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaHeight()};
-        System.arraycopy(originalRelativeAreaDims, 0, this.relativeAreaDims, 0, 2);
-        System.arraycopy(relativeOffset, 0, this.originalRelativeOffset, 0, 2);
-        System.arraycopy(relativeOffset, 0, this.relativeOffset, 0, 2);
+        System.arraycopy(params.getRelativeAreaDims(), 0, this.relativeAreaDims, 0, 2);
+        System.arraycopy(params.getRelativeOffset(), 0, this.relativeOffset, 0, 2);
         this.point3d = point3d;
         originalAreaPosition = areaPosition = AreaPosition.AT_POINT;
     }
@@ -181,7 +150,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     public CanvasSubWindow(MultiWindows parent, Content content, int index,
                            float[] relativeOffset, float[] point3d, boolean transformable)
     {
-        this(parent, content, index, String.format("at [%6.1f %6.1f %6.1f]", point3d[0], point3d[1], point3d[2]),
+        this(parent, content, index, String.format("%d at [%6.1f %6.1f %6.1f]", index, point3d[0], point3d[1], point3d[2]),
              relativeOffset, point3d);
     }
     
@@ -194,32 +163,47 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     
     public CanvasSubWindow(MultiWindows parent, Content content, int index, String title, 
                            int origX, int origY)
-    {
+{
         this.parent = parent;
         params = parent.getParams();
+        params.addChangeListener(evt -> updateParams());
         if (origX < 0) 
-            origX = params.getWindowWidth() + origX - params.areaWidth;
+            origX = params.getWindowWidth() + origX - areaDims[0];
         if (origY < 0) 
-            origY = params.getWindowHeight()+ origY - params.areaHeight;
+            origY = params.getWindowHeight()+ origY - areaDims[1];
         this.content = content;
         content.setWindow(this);
-        originalRelativeAreaDims = new float[] {params.getRelativeAreaWidth(), params.getRelativeAreaHeight()};
-        System.arraycopy(originalRelativeAreaDims, 0, this.relativeAreaDims, 0, 2);
+        System.arraycopy(params.getRelativeAreaDims(), 0, this.relativeAreaDims, 0, 2);
+        System.arraycopy(params.getRelativeOffset(), 0, this.relativeOffset, 0, 2);
         this.index = index;
         this.title = title;
         orig[0] = origX;
         orig[1] = origY;
-        originalRelativePosition[0] = (float)orig[0] / canvasDims[0];
-        originalRelativePosition[1] = (float)orig[1] / canvasDims[1];
+        for (int i = 0; i < 2; i++) 
+            relativePosition[i] = (float)orig[i] / canvasDims[i];
         originalAreaPosition = areaPosition = AreaPosition.ABSOLUTE;
+    }
+    
+    
+    private void updateParams()
+    {
+        if (originalPosition) {
+            if (originalAreaPosition == AreaPosition.ABSOLUTE )
+                System.arraycopy(params.getRelativePosition(), 0, relativePosition, 0, 2);
+            else
+                System.arraycopy(params.getRelativeOffset(), 0, relativeOffset, 0, 2);
+        }
+        if (originalSize)
+             System.arraycopy(params.getRelativeAreaDims(), 0, relativeAreaDims, 0, 2);   
     }
     
     public void reset()
     {
-        System.arraycopy(originalRelativeAreaDims, 0, relativeAreaDims, 0, 2);
-        System.arraycopy(originalRelativeOffset,   0, relativeOffset,   0, 2);
+        System.arraycopy(params.getRelativeAreaDims(), 0, relativeAreaDims, 0, 2);
+        System.arraycopy(params.getRelativeOffset(),   0, relativeOffset,   0, 2);
         areaPosition = originalAreaPosition;
         updateFromCanvasDims();
+        originalPosition = true;
     }
 
     public Params getParams()
@@ -233,7 +217,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             areaDims[i] = (int)(relativeAreaDims[i] * canvasDims[i]);
         if (areaPosition == AreaPosition.AT_POINT) 
             for (int i = 0; i < 2; i++) {
-                offset[i] =   (int)(relativeOffset[i] *   canvasDims[i]);
+                offset[i] =   (int)(relativeOffset[i] * canvasDims[i]);
                 orig[i] = point[i] + offset[i];
                 relativePosition[i] = (float)orig[i] / canvasDims[i];
             }
@@ -254,6 +238,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             }
         for (int i = 0; i < 2; i++) 
             relativePosition[i] = (float)orig[i] / canvasDims[i];
+        originalPosition = false;
     }
     
     protected void updateFromPoint()
@@ -395,7 +380,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     
     public boolean shouldDisplayTooltip(int ix, int iy)
     {
-        return content.shouldDisplayTooltip(ix, iy);
+        return content.resting(ix - orig[0], iy - orig[1]);
     }
     
     private JFrame titleModFrame = new JFrame();
@@ -495,9 +480,11 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             correctToWindow(orig);
             for (int i = 0; i < 2; i++) {
                 origOff[i]  = offset[i] = origOff[i] + drag[i];
+                relativeOffset[i] = (float)origOff[i] / canvasDims[i];
                 drag[i] = 0;
             }
             dragging = false;
+            originalPosition = false;
         }
     }
     
@@ -526,22 +513,56 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         this.gr = gr;
         canvasDims[0] = w;
         canvasDims[1] = h;
+        if (originalSize) 
+            System.arraycopy(params.getRelativeAreaDims(), 0, relativeAreaDims, 0, 2);
+        areaDims[0] = (int)(relativeAreaDims[0] * w);
+        areaDims[1] = (int)(relativeAreaDims[1] * h);
+        if (areaPosition == AreaPosition.AT_POINT) {
+            if (originalPosition) 
+                System.arraycopy(params.getRelativeOffset(), 0, relativeOffset, 0, 2);
+            for (int i = 0; i < 2; i++) 
+                offset[i] =   (int)(relativeOffset[i] * canvasDims[i]);
+            if (offset[0] < 0)
+                offset[0] -= effectiveWidth;
+            if (offset[1] < 0)
+                offset[0] -= effectiveHeight;
+            for (int i = 0; i < 2; i++) 
+                orig[i] = point[i] + offset[i];
+        }
+        content.updateWH();
         content.prepare(gr);
         effectiveWidth =  content.getWidth();
         effectiveHeight = content.getHeight();
-        if (areaPosition == AreaPosition.AT_POINT) 
-            for (int i = 0; i < 2; i++) 
-                orig[i] = point[i] + offset[i];
         correctToWindow(orig);
         drawWindow();
         AffineTransform origTr = gr.getTransform();
         Font origFt = gr.getFont();
         gr.setTransform(AffineTransform.getTranslateInstance(orig[0] + drag[0], orig[1] + drag[1]));
-        content.draw2D(gr, ltw, params.areaWidth, params.areaHeight);
+        content.draw2D(gr, ltw, effectiveWidth, effectiveHeight);
         if (displayingTooltip)
-            content.drawPopUp(gr, orig, content.getWidth(), content.getHeight(), tooltipX, tooltipY);
+            content.drawPopUp(gr, effectiveWidth, effectiveHeight, tooltipX, tooltipY);
         gr.setTransform(origTr);
         gr.setFont(origFt);
     }
 
+    private ChangeListener listener = null;
+    /**
+     * Registers ChangeListener to receive events.
+     * <p>
+     * @param listener The listener to register.
+     */
+    public synchronized void setChangeListener(ChangeListener listener)
+    {
+        this.listener = listener;
+    }
+
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     */
+    public void fireStateChanged()
+    {
+        listener.stateChanged(new ChangeEvent(this));
+    }
 }

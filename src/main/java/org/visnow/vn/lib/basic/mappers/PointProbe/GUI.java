@@ -57,7 +57,7 @@ public class GUI extends javax.swing.JPanel
 
     private Parameters params = null;
     /**
-     * Creates new form GUI
+     * Creates new form SubwindowsGUI
      */
     public GUI()
     {
@@ -80,11 +80,11 @@ public class GUI extends javax.swing.JPanel
             });
         normModeCombo.setSelectedIndex(1);
         commonRangeBox.addActionListener(evt -> params.set(COMMON_RANGE, commonRangeBox.isSelected()));
-        timeRangeSlider.addChangeListener(evt -> {
-                if (!timeRangeSlider.isAdjusting())
-                    params.set(TIME_RANGE, new float[] {timeRangeSlider.getLow(),
-                                                        timeRangeSlider.getUp()});
-            });
+//        timeRangeSlider.addChangeListener(evt -> {
+//                if (!timeRangeSlider.isAdjusting())
+//                    params.set(TIME_RANGE, new float[] {timeRangeSlider.getLow(),
+//                                                        timeRangeSlider.getUp()});
+//            });
     }
 
     /**
@@ -99,13 +99,13 @@ public class GUI extends javax.swing.JPanel
         jTabbedPane1 = new javax.swing.JTabbedPane();
         selectPanel = new javax.swing.JPanel();
         propertiesPanel = new javax.swing.JPanel();
-        subWindowsPropertiesPanel = new org.visnow.vn.geometries.viewer3d.subwindows.GUI();
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         titleComponentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
         filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 1000), new java.awt.Dimension(0, 32767));
         dataPanel = new javax.swing.JPanel();
         valuesPanel = new javax.swing.JPanel();
+        valuesPanel1 = new javax.swing.JPanel();
         commonRangeBox = new javax.swing.JCheckBox();
         graphComponentController = new org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController();
         normModeCombo = new javax.swing.JComboBox<>();
@@ -126,11 +126,6 @@ public class GUI extends javax.swing.JPanel
         propertiesPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         propertiesPanel.setPreferredSize(new java.awt.Dimension(288, 705));
         propertiesPanel.setLayout(new javax.swing.BoxLayout(propertiesPanel, javax.swing.BoxLayout.Y_AXIS));
-
-        subWindowsPropertiesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("common graph properties"));
-        subWindowsPropertiesPanel.setMinimumSize(new java.awt.Dimension(200, 670));
-        subWindowsPropertiesPanel.setPreferredSize(new java.awt.Dimension(255, 670));
-        propertiesPanel.add(subWindowsPropertiesPanel);
 
         jPanel1.setMinimumSize(new java.awt.Dimension(288, 65));
         jPanel1.setPreferredSize(new java.awt.Dimension(288, 70));
@@ -156,13 +151,18 @@ public class GUI extends javax.swing.JPanel
         valuesPanel.setPreferredSize(new java.awt.Dimension(250, 600));
         valuesPanel.setLayout(new java.awt.GridBagLayout());
 
+        valuesPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        valuesPanel1.setMinimumSize(new java.awt.Dimension(180, 300));
+        valuesPanel1.setPreferredSize(new java.awt.Dimension(250, 600));
+        valuesPanel1.setLayout(new java.awt.GridBagLayout());
+
         commonRangeBox.setText("common range for all values");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        valuesPanel.add(commonRangeBox, gridBagConstraints);
+        valuesPanel1.add(commonRangeBox, gridBagConstraints);
 
         graphComponentController.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
         graphComponentController.setMinimumSize(new java.awt.Dimension(180, 408));
@@ -171,7 +171,7 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
-        valuesPanel.add(graphComponentController, gridBagConstraints);
+        valuesPanel1.add(graphComponentController, gridBagConstraints);
 
         normModeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "field global", "current", "per point" }));
         normModeCombo.setSelectedItem("global");
@@ -180,14 +180,14 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        valuesPanel.add(normModeCombo, gridBagConstraints);
+        valuesPanel1.add(normModeCombo, gridBagConstraints);
 
         jLabel1.setText("normalize graphs  ");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
-        valuesPanel.add(jLabel1, gridBagConstraints);
+        valuesPanel1.add(jLabel1, gridBagConstraints);
 
         timeRangeSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Time range", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 16))); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -195,7 +195,13 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        valuesPanel.add(timeRangeSlider, gridBagConstraints);
+        valuesPanel1.add(timeRangeSlider, gridBagConstraints);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        valuesPanel.add(valuesPanel1, gridBagConstraints);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
@@ -225,17 +231,14 @@ public class GUI extends javax.swing.JPanel
     public void setParams(Parameters p)
     {
         this.params = p;
-        graphComponentController.setParams(params.get(GRAPH_PARAMS));  
-        valuesDisplayController.setParams(params.get(GRAPH_PARAMS));  
-        titleComponentSelector.setComponentFeature(params.get(TITLE_DATA));
     }
     
-    public void setSubwindowParams(Params subwindowParams)
+    public void setSubwindowParams(Params params)
     {
-        subWindowsPropertiesPanel.setParams(subwindowParams);
+        graphComponentController.setSubWindowParams(params);
+        valuesDisplayController.setSubWindowParams(params);
     }
-
-
+    
     void updateField()
     {
         params.setActive(false);
@@ -260,10 +263,10 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JComboBox<String> normModeCombo;
     private javax.swing.JPanel propertiesPanel;
     private javax.swing.JPanel selectPanel;
-    private org.visnow.vn.geometries.viewer3d.subwindows.GUI subWindowsPropertiesPanel;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI titleComponentSelector;
     private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController valuesDisplayController;
     private javax.swing.JPanel valuesPanel;
+    private javax.swing.JPanel valuesPanel1;
     // End of variables declaration//GEN-END:variables
 }

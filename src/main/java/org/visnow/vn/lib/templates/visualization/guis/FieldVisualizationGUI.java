@@ -61,7 +61,7 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
     {
         computePanel = new CustomSizePanel(new BorderLayout());
         computeScrollPane.setViewportView(computePanel);
-        hidePresentation();
+//        hidePresentation();
     }
 
     public void hidePresentation()
@@ -71,8 +71,8 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
 
     public void showPresentation()
     {
-        if (mainPane.indexOfComponent(presentationGUI) == -1)
-            mainPane.addTab("Presentation", presentationGUI);
+//        if (mainPane.indexOfComponent(presentationGUI) == -1)
+//            mainPane.addTab("Presentation", presentationGUI);
     }
     
     /**
@@ -116,11 +116,9 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
     
     public void insertAdditionalGUI(JPanel gui, String title)
     {
-        JPanel additionalPanel = new CustomSizePanel(new BorderLayout());
         JScrollPane additionalScrollPane = new javax.swing.JScrollPane();
-        additionalScrollPane.setViewportView(additionalPanel);
-        additionalPanel.add(gui, BorderLayout.NORTH);
-        mainPane.insertTab(title, null, additionalScrollPane, "", 1);
+        additionalScrollPane.setViewportView(gui);
+        mainPane.addTab(title, additionalScrollPane);
     }
 
     public PresentationGUI getPresentationGUI()
