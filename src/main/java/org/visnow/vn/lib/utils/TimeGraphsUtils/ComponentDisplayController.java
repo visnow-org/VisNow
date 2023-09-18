@@ -43,7 +43,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 import static org.visnow.vn.geometries.utils.ColorUtils.isDark;
-import org.visnow.vn.geometries.viewer3d.subwindows.Params;
+import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import org.visnow.vn.gui.icons.IconsContainer;
 
 /**
@@ -141,7 +141,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
     
     protected ComponentTableModel componentTableModel = new ComponentTableModel();
     protected DefaultTableModel statTableModel;
-    protected Params subwindowParams = null;
+    protected SubwindowsParams subwindowParams = null;
     protected int[] indices = null;
     protected ComponentDisplayParams[] componentDisplayParams;
     protected float[][] timeRanges;
@@ -274,7 +274,7 @@ public class ComponentDisplayController extends javax.swing.JPanel
      *
      * @param params new value of params
      */
-    public void setSubWindowParams(Params params)
+    public void setSubWindowParams(SubwindowsParams params)
     {
         this.subwindowParams = params;
         subwindowParams.addChangeListener(evt -> componentTable.repaint());

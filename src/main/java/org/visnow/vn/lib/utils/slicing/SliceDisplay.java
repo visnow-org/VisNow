@@ -85,6 +85,7 @@ public class SliceDisplay extends ProbeDisplay
     
     protected int resolution = 300;
     protected float time = 0;
+    protected int currentIndex = -0;
     
     protected IrregularField planarSlice;
     protected FieldPosition[] sliceImageInterpolationData;
@@ -97,6 +98,9 @@ public class SliceDisplay extends ProbeDisplay
     protected IndexedGeometryArray sliceLines     = null;
     protected IndexedGeometryArray sliceLines1    = null;
     protected DataMappingParams dataMappingParams = null;
+    
+    protected float xExt, yExt;
+    
     /**
      * Creates new slice display (slice rectangle in 3D and the image data for 2D picture)
      * @param fld          planar slice field
@@ -136,20 +140,6 @@ public class SliceDisplay extends ProbeDisplay
     }
     
 
-    /**
-     * Creates new slice display (slice rectangle in 3D and the image data for 2D picture)
-     * @param fld          planar slice field
-     * @param planeCenter  origin of the slice (from the interactive glyph center point)
-     * @param planeX       versor defining the slice plane (from the interactive glyph)
-     * @param planeY       versor defining the slice plane (from the interactive glyph)
-     * @param resolution   resolution of the slice image
-     */
-    public SliceDisplay(Field fld, DataMappingParams dataMappingParams, float[] planeCenter, float[] planeX, float[] planeY, int resolution)
-    {
-        this(fld, dataMappingParams, planeCenter, planeX, planeY,
-                        Float.MAX_VALUE, Float.MAX_VALUE, resolution);
-    }
-    
     private void computeSliceBoundary()
     {
         float[] colors = {1, 0, 0, 0, 0, 1};
@@ -306,6 +296,8 @@ public class SliceDisplay extends ProbeDisplay
             cornerCoords[i + 6] += xmin * planeX[i] + ymax * planeY[i];
             cornerCoords[i + 9] += xmax * planeX[i] + ymax * planeY[i];
         }
+        xExt = xmax - xmin;
+        yExt = ymax - ymin;
         FloatLargeArray planeCoords = new FloatLargeArray(planeCrds);
         planeSliceField.setCoords(planeCoords, 0);
         planeSliceField.checkTrueNSpace();
@@ -328,7 +320,6 @@ public class SliceDisplay extends ProbeDisplay
             outAffine[j][j] = 1;
         return computePositions(field, outDims, outAffine);
     }
-    
     
     private FieldPosition[] interpolatePlanarSlice(IrregularField planeSliceField, 
                                                    int avgResolution)
@@ -583,6 +574,26 @@ public class SliceDisplay extends ProbeDisplay
     @Override
     public void draw(J3DGraphics2D gr, LocalToWindow ltw, int x, int y, int width, int height, int fontSize, String title, int index) 
     {
+    }
+
+    public int getCurrentIndex()
+    {
+        return currentIndex;
+    }
+
+    public void setCurrentIndex(int currentIndex)
+    {
+        this.currentIndex = currentIndex;
+    }
+
+    public float getxExt()
+    {
+        return xExt;
+    }
+
+    public float getyExt()
+    {
+        return yExt;
     }
     
 

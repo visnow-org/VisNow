@@ -67,6 +67,7 @@ import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.MultigraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphContent;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphLegendContent;
 import org.visnow.vn.lib.utils.field.FldToPointFld;
 import org.visnow.vn.lib.utils.field.subset.FieldSample;
 /**
@@ -99,7 +100,7 @@ public class TimeGraphs extends OutFieldVisualizationModuleSubwindowCapable
             computeUI = new GUI();
             computeUI.setParams(parameters);
             computeUI.setSubwindowParams(multiWindows.getParams());
-            setPanel(computeUI);
+            ui.addComputeGUI(computeUI);
         });
         multiWindows.getParams().getTitleComponent().addChangeListener(evt -> {
             if (inField != null) {
@@ -112,7 +113,6 @@ public class TimeGraphs extends OutFieldVisualizationModuleSubwindowCapable
                 refreshGraphs();
         });
         parameters.get(FIELD_DOWNSIZE).addChangeListener(evt -> refreshGraphs());
-        setSubwindowsGUI();
     }
     
     @Override
@@ -127,7 +127,6 @@ public class TimeGraphs extends OutFieldVisualizationModuleSubwindowCapable
         outObj.setName("time graphs");
         outObj.setCreator(this);
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
-        outObj2DStruct.setParentModulePort(this.getName() + ".out.outObj");
         setOutputValue("outObj", new VNGeometryObject(outObj, outObj2DStruct));
     }
     
@@ -158,17 +157,16 @@ public class TimeGraphs extends OutFieldVisualizationModuleSubwindowCapable
                 new TimeGraphContent(multiWindows.getParams(), multiWindows,
                                      graphData, fieldDisplayParams);
             CanvasSubWindow currentWindow = 
-                new CanvasSubWindow(multiWindows, currentWindowContent, i, 
-                                    new float[] {.01f, .01f}, crd, false);
+                new CanvasSubWindow(multiWindows, currentWindowContent, i, crd);
             multiWindows.addCanvasSubWindow(currentWindow);
         }
         globalGraphData.prepareValRanges(graphedField);
-//        TimeGraphLegendContent legendContent = 
-//                new TimeGraphLegendContent(multiWindows.getParams(), graphParams,
-//                                           multiWindows, fieldDisplayParams);
-//        CanvasSubWindow legendWindow = 
-//            new CanvasSubWindow(multiWindows, legendContent, -1, "", -1, -20);
-//        multiWindows.addCanvasSubWindow(legendWindow);
+        TimeGraphLegendContent legendContent = 
+                new TimeGraphLegendContent(multiWindows.getParams(), 
+                                           multiWindows, fieldDisplayParams);
+        CanvasSubWindow legendWindow = 
+            new CanvasSubWindow(multiWindows, legendContent, -1, "", -1, -20);
+        multiWindows.addCanvasSubWindow(legendWindow);
     }
     
     @Override

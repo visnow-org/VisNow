@@ -46,7 +46,7 @@ import java.awt.FontMetrics;
 import org.jogamp.java3d.J3DGraphics2D;
 import static org.visnow.vn.geometries.utils.ColorUtils.isDark;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
-import org.visnow.vn.geometries.viewer3d.subwindows.Params;
+import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import org.visnow.vn.geometries.viewer3d.subwindows.Content;
 
@@ -57,7 +57,6 @@ import org.visnow.vn.geometries.viewer3d.subwindows.Content;
 public class TimeGraphLegendContent extends Content
 {
 
-    private final Params graphParams;
     private final ComponentDisplayParams[] dynamicModes;
     private final ComponentDisplayParams[] staticModes;
     private int nDisplayedData = 0;
@@ -66,11 +65,10 @@ public class TimeGraphLegendContent extends Content
 
     private int fontHeight = 12;
 
-    public TimeGraphLegendContent(Params windowParams, Params graphParams,
+    public TimeGraphLegendContent(SubwindowsParams windowParams, 
             MultiWindows parent, FieldDisplayParams fieldParams)
     {
-        super(windowParams, false);
-        this.graphParams = graphParams;
+        super(windowParams, false, true);
         this.dynamicModes = fieldParams.dynamicParams;
         this.staticModes = fieldParams.staticParams;
     }
@@ -102,7 +100,7 @@ public class TimeGraphLegendContent extends Content
     @Override
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {
-        boolean darkBgr = isDark(graphParams.getBgrColor());
+        boolean darkBgr = isDark(params.getBgrColor());
         FontMetrics fm = gr.getFontMetrics();
         int of = fm.stringWidth("#####");
         int w = 0;

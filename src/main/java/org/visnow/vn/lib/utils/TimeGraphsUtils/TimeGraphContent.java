@@ -48,10 +48,9 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.Shape;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
-import org.visnow.vn.geometries.viewer3d.subwindows.Params;
+import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import org.visnow.vn.geometries.viewer3d.subwindows.Content;
 import org.visnow.vn.lib.utils.Range;
@@ -79,7 +78,6 @@ public class TimeGraphContent  extends Content
     private final String[] staticValues;
     public final float[] graphedValRange = {-1, 1};
     
-    private float[][] graphTransformMatrix;
     
     private Range   argRange;
     private float[] argThresholds;
@@ -98,10 +96,10 @@ public class TimeGraphContent  extends Content
     private Color fgrColor = Color.LIGHT_GRAY;
 
 
-    public TimeGraphContent(Params windowParams, 
+    public TimeGraphContent(SubwindowsParams windowParams, 
                             MultiWindows parent, TimeGraphData data, FieldDisplayParams fieldParams)
     {
-        super(windowParams, false);
+        super(windowParams);
         this.dynamicModes =       fieldParams.dynamicParams;
         this.staticModes =        fieldParams.staticParams;
         this.data = data;
@@ -128,7 +126,7 @@ public class TimeGraphContent  extends Content
         float[] yAx = new float[] {data.getValMinMax()[1], data.getValMinMax()[0], data.getValMinMax()[0]};
         gr.setStroke(new BasicStroke(params.getLineWidth()));
         gr.setColor(fgrColor);
-        drawUserPolyline(gr, xAx, yAx, graphTransformMatrix);
+        drawUserPolyline(gr, xAx, yAx);
         gr.setStroke(new BasicStroke(1.f, BasicStroke.CAP_ROUND,
                                      BasicStroke.JOIN_ROUND, 1.0f, new float[]{1, 3}, 0));
         float[] tickX = new float[2];
@@ -137,18 +135,18 @@ public class TimeGraphContent  extends Content
         tickY[1] = data.getValMinMax()[1];
         for (float argThreshold : argThresholds) {
             tickX[0] = tickX[1] = argThreshold;
-            drawUserPolyline(gr, tickX, tickY, graphTransformMatrix);
+            drawUserPolyline(gr, tickX, tickY);
             drawUserString(gr, String.format(argFormat, argThreshold), StringPosition.UNDER, 
-                           argThreshold, data.getValMinMax()[0], graphTransformMatrix);
+                           argThreshold, data.getValMinMax()[0]);
         }
         tickX[0] = data.getTMin();
         tickX[1] = data.getTMax();
         try {
             for (float valThreshold : valThresholds) {
                 tickY[0] = tickY[1] = valThreshold;
-                drawUserPolyline(gr, tickX, tickY, graphTransformMatrix);
+                drawUserPolyline(gr, tickX, tickY);
                 drawUserString(gr, String.format(valFormat, valThreshold), StringPosition.LEFT, 
-                               data.getTMin(), valThreshold, graphTransformMatrix);
+                               data.getTMin(), valThreshold);
             }
             
         } catch (Exception e) {
@@ -166,7 +164,7 @@ public class TimeGraphContent  extends Content
                 gr.setColor(dispParams.getColor(darkBgr));
                 gr.setStroke(dispParams.getStroke());
                 float[] vals = data.processedData[drawable];
-                drawUserPolyline(gr, args, vals, graphTransformMatrix);
+                drawUserPolyline(gr, args, vals);
         }
         gr.setStroke(new BasicStroke(params.getLineWidth()));
     }
@@ -177,45 +175,42 @@ public class TimeGraphContent  extends Content
         int posY = height + fontHeight + 5; 
         for (int drawable = 0; drawable < staticModes.length; drawable++) 
             if (staticModes[drawable].isDisplayed()) {
+                posY += fontHeight + 3;
                 gr.setColor(staticModes[drawable].getColor(darkBgr));
                 gr.drawString(String.format("%4s %15s ", 
                                             staticModes[drawable].getAlias(), 
                                             staticValues[drawable]), 5, posY);
-                posY += fontHeight + 3;
             }      
     }
     
-    @Override
-    public boolean resting(int ix, int iy)
-    {
-        return ix - areaX >= 0 && ix - areaX < areaW && ix - areaY >= 0 && iy - areaY < areaH;
-    }
 
     @Override
     public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
     {
-        boolean darkBgr = isDark(params.getBgrColor());
-        ix = (int)(ix - areaX - leftMargin);
-        float x = ix / graphTransformMatrix[0][0];
-        iy = (int)(iy - areaY);
-        if (ix  < 0 || ix > width - leftMargin || iy < 0 || iy > height) 
-            return;
-        int index = Math.max(0,Math.min(Math.abs(java.util.Arrays.binarySearch(args, x)), args.length - 1));
-        Shape clip = gr.getClip();
-        this.gr.setClip(null);
-        for (int i = 0, posY = iy + fontHeight + 3; i < dynamicValues.length; i++) 
-            if (dynamicModes[i].isDisplayed()) { 
-                this.gr.setColor(dynamicModes[i].getColor(darkBgr));
-                int l  = Math.min(20, dynamicModes[i].name.length());
-                String s = String.format("%20s " + dynamicModes[i].getFormat() + " " + dynamicModes[i].unit, 
-                                            dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
-                this.gr.drawLine(0, 0, ix, posY);
-                this.gr.drawString(s, ix + 5, posY);
-                
-                posY += fontHeight + 3;
-            }
-        this.gr.setColor(fgrColor);
-        this.gr.setClip(clip);
+        System.out.println("drawing");
+//        boolean darkBgr = isDark(params.getBgrColor());
+//        ix = (int)(ix - areaX - leftMargin);
+////        float x = ix / graphTransformMatrix[0][0];
+//        iy = (int)(iy - areaY);
+//        if (ix  < 0 || ix > width - leftMargin || iy < 0 || iy > height) 
+//            return;
+//        
+//        int index = Math.max(0,Math.min(Math.abs(java.util.Arrays.binarySearch(args, x)), args.length - 1));
+//        Shape clip = gr.getClip();
+//        this.gr.setClip(null);
+//        for (int i = 0, posY = iy + fontHeight + 3; i < dynamicValues.length; i++) 
+//            if (dynamicModes[i].isDisplayed()) { 
+//                this.gr.setColor(dynamicModes[i].getColor(darkBgr));
+//                int l  = Math.min(20, dynamicModes[i].name.length());
+//                String s = String.format("%20s " + dynamicModes[i].getFormat() + " " + dynamicModes[i].unit, 
+//                                            dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
+//                this.gr.drawLine(0, 0, ix, posY);
+//                this.gr.drawString(s, ix + 5, posY);
+//                
+//                posY += fontHeight + 3;
+//            }
+//        this.gr.setColor(fgrColor);
+//        this.gr.setClip(clip);
     }
     
     private int getLegentItemLength(float[] thrs, String format)
@@ -257,7 +252,7 @@ public class TimeGraphContent  extends Content
     @Override
     public int getHeight()
     {
-        return height + (nDisplayedStaticData + 1) * (fontHeight + 3) + 2;
+        return height + (nDisplayedStaticData + 1) * (fontHeight + 3) + 6;
     }
     
     @Override
@@ -270,10 +265,10 @@ public class TimeGraphContent  extends Content
         areaH = height;
         fontHeight = gr.getFont().getSize();
         if (data.getNDynamicData() > 0) {
-            gr.setClip(new Rectangle(leftMargin,0, width,                 height - (13 * fontHeight) / 10));
-            graphTransformMatrix = createXYMatrix(data.getTMin(),         data.getTMax(), 
-                                                  data.getValMinMax()[0], data.getValMinMax()[1], 
-                                                  width,                  height - (13 * fontHeight) / 10);
+            gr.setClip(new Rectangle(leftMargin,0, width,                 height));
+            xyAffineTransforms(data.getTMin(),         data.getTMax(), 
+                               data.getValMinMax()[0], data.getValMinMax()[1],
+                               width,                  height);
             fgrColor = params.getFgrColor();
             gr.setColor(fgrColor);
 
@@ -301,9 +296,8 @@ public class TimeGraphContent  extends Content
         }
         drawTimeIndependentData(width, height);
         gr.setClip(null);
-        if (window.isDisplayingTooltip())
-            drawPopUp(gr, width, height, 0, 0);
-        drawTransformWidgets(gr);
+        if (popup.valid)
+            drawPopUp(gr, width, height, popup.ix, popup.iy);
     }
 
     public void setPhysXExtents(float physXMin, float physXMax) {
@@ -339,4 +333,35 @@ public class TimeGraphContent  extends Content
         return data;
     }
 
+    public class Popup
+    {
+        final boolean valid;
+        final int ix, iy;
+
+        public Popup(boolean valid, int ix, int iy)
+        {
+            this.valid = valid;
+            this.ix = ix;
+            this.iy = iy;
+        }
+    }
+    
+    Popup popup = new Popup(false, 0, 0);
+    
+    
+    @Override
+    protected boolean resting(int ix, int iy)
+    { 
+        if (ix >= 0 && ix <= width && iy >= 0 && iy <= height) {
+            float[] p = new float[] {ix, iy};
+            float[] q = new float[2];
+            currentInverseTransform.transform(p, 0, q, 0, 1);
+            System.out.printf("%4d %4d %8.3f %8.3f", ix, iy, q[0], q[1]);
+            popup = new Popup(true, ix, iy);
+            return true;
+        }
+        else
+            popup = new Popup(false, 0, 0);
+        return false;
+    }
 }

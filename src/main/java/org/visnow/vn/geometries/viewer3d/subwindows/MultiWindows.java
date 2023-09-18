@@ -31,6 +31,7 @@
 
 package org.visnow.vn.geometries.viewer3d.subwindows;
 
+import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -56,13 +57,14 @@ import org.visnow.vn.lib.utils.sort.IndirectCollectionSort;
  */
 public class MultiWindows extends DataMappedGeometryObject
 {
-    protected Params params = new Params();
+    protected SubwindowsParams params = new SubwindowsParams();
     protected Set<CanvasSubWindow> windows = new HashSet<>();
     protected CanvasSubWindow currentWindow = null;
     protected boolean isSelected;
     protected GeometryObject parentObj;
     private int lastW = -1, lastH = -1;
     private int lastXClick = -1, lastYClick = -1;
+    private int[] origDrag = {0,0};
     
     public MultiWindows()
     {   
@@ -81,7 +83,8 @@ public class MultiWindows extends DataMappedGeometryObject
             {
                 if (currentWindow == null)
                     return;
-                currentWindow.setDrag(e.getX(), e.getY());
+                currentWindow.setDrag(new int[]{e.getX() - origDrag[0], 
+                                                e.getY() - origDrag[1]});
                 refreshView();
             }
 
@@ -118,7 +121,6 @@ public class MultiWindows extends DataMappedGeometryObject
                                 break;
                             }
                         }
-                        window.contentClicked(e);
                     }
                     refreshView();
                 }
@@ -126,9 +128,11 @@ public class MultiWindows extends DataMappedGeometryObject
 
             @Override
             public void mousePressed(MouseEvent e) {
-                selectedAreaPressed = false;
                 if (windows.isEmpty())
                     return;
+                origDrag[0] = e.getX();
+                origDrag[1] = e.getY();
+                selectedAreaPressed = false;
                 currentWindow = selectPressed(e);
                 selectedAreaPressed = currentWindow != null;
             }
@@ -138,7 +142,7 @@ public class MultiWindows extends DataMappedGeometryObject
             {
                 if (currentWindow == null)
                     return;
-                currentWindow.topBarReleased(e.getX(), e.getY());
+                currentWindow.mouseReleased(e.getX(), e.getY());
                 currentWindow = null;
                 selectedAreaPressed = false;
             }
@@ -178,10 +182,8 @@ public class MultiWindows extends DataMappedGeometryObject
         };
  
         params.addChangeListener(evt -> {
-            if (params.isReset()) {
-               params.setReset(false);
+            if (params.isReset())
                reset();
-            }
             refreshView();
         });
         backgroundColorListener = (ColorEvent e) -> {
@@ -211,7 +213,12 @@ public class MultiWindows extends DataMappedGeometryObject
         refreshView();
     }
 
-    public Params getParams()
+    public Set<CanvasSubWindow> getWindows()
+    {
+        return windows;
+    }
+
+    public SubwindowsParams getParams()
     {
         return params;
     }
@@ -225,8 +232,11 @@ public class MultiWindows extends DataMappedGeometryObject
 
     public CanvasSubWindow selectPressed(MouseEvent evt)
     {
+        int[] evtCoords = new int[] {evt.getX(), evt.getY()};
         for (CanvasSubWindow window : windows) 
-            if (window.topBarPressed(new int[] {evt.getX(), evt.getY()}))
+            if (window.topBarPressed(evtCoords) ||
+                window.lowerLeftCornerPressed(evtCoords) ||
+                window.lowerRightCornerPressed(evtCoords))
                 return window;
         return null;
     }
@@ -250,7 +260,7 @@ public class MultiWindows extends DataMappedGeometryObject
         for (CanvasSubWindow window : windows) 
             window.prepare3DLocation(ltw);
         ArrayList<CanvasSubWindow> ordered = new IndirectCollectionSort<>(windows).sort();
-        vGraphics.setFont(new Font(Font.MONOSPACED, Font.BOLD, params.fontHeight));
+        vGraphics.setFont(new Font(Font.MONOSPACED, Font.BOLD, params.getFontHeight()));
         for (CanvasSubWindow window : ordered) 
             window.draw2D(vGraphics, ltw, width, height);
     }

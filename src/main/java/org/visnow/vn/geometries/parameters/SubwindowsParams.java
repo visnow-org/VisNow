@@ -28,7 +28,7 @@
  */
  // </editor-fold> 
 
-package org.visnow.vn.geometries.viewer3d.subwindows;
+package org.visnow.vn.geometries.parameters;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.PreferredExtentChangeBehavior;
  *
  * @author know
  */
-public class Params
+public class SubwindowsParams
 {
     /**
      * AreaPosition.ABSOLUTE indicates that the subwindow location is determined by 2D position in the Canvas window 
@@ -108,10 +108,10 @@ public class Params
     
     private boolean switchXY = false;
     
-    private ComponentFeature titleComponent = new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING, 
-                                                                   true, true, false, PreferredExtentChangeBehavior.ALWAYS_RESET);
+    private final ComponentFeature titleComponent = new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING, 
+                                                                         true, true, false, PreferredExtentChangeBehavior.ALWAYS_RESET);
     
-    public Params()
+    public SubwindowsParams()
     {
         titleComponent.addChangeListener(evt -> fireStateChanged());
     }
@@ -145,7 +145,7 @@ public class Params
      * @param relativeOffset    content offset from the point 3D current image relative to window dimensions   
      * @param fontSize          font size relative to window height
      */
-    public Params(int windowWidth, int windowHeight, 
+    public SubwindowsParams(int windowWidth, int windowHeight, 
                   float[] relativeAreaDims, 
                   float[] relativeOffset, 
                   float fontSize)
@@ -397,6 +397,7 @@ public class Params
 
     public void setReset(boolean reset)
     {
+        reset = true;
         this.reset = reset;
     }
 
@@ -465,6 +466,7 @@ public class Params
         ChangeEvent e = new ChangeEvent(this);
         for (ChangeListener listener : changeListenerList)
             listener.stateChanged(e);
+        reset = false;
     }
     
 }

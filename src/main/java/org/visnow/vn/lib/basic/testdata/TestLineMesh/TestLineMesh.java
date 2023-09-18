@@ -60,24 +60,14 @@ public class TestLineMesh extends OutFieldVisualizationModule
      */
     public TestLineMesh()
     {
-        parameters.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                startAction();
-            }
+        parameters.addParameterChangelistener((String name) -> {
+            startAction();
         });
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new GUI();
-                ui.addComputeGUI(computeUI);
-                setPanel(ui);
-                computeUI.setParameters(parameters);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+            ui.addComputeGUI(computeUI);
+            setPanel(ui);
+            computeUI.setParameters(parameters);
         });
     }
 

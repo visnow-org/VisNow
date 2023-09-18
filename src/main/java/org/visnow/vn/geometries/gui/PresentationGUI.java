@@ -42,7 +42,6 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreeSelectionModel;
 import org.apache.log4j.Logger;
 import org.visnow.vn.geometries.parameters.PresentationParams;
-import org.visnow.vn.geometries.viewer3d.subwindows.SubwindowsGUI;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.ReadVisNowField;
 import org.visnow.vn.system.main.VisNow;
 

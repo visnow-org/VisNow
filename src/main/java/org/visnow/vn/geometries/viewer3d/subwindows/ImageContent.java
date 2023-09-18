@@ -30,6 +30,7 @@
 
 package org.visnow.vn.geometries.viewer3d.subwindows;
 
+import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -45,19 +46,33 @@ public class ImageContent extends Content
 {
     
     protected BufferedImage image;
-    protected float scale;
+    protected float xExt = 1, yExt = 1;
+    protected String unit = "";
+    protected boolean drawScaleBar = false;
     
-    public ImageContent(Params windowParams, Transforms transform, BufferedImage image)
+    
+    public ImageContent(SubwindowsParams windowParams, Transforms transform, BufferedImage image,
+                                         float xExt, float yExt, String unit)
     {
-        super(windowParams, true, transform);
+        super(windowParams, true, transform, false);
+        setImage(image);
+        this.xExt = xExt;
+        this.yExt = yExt;
+        this.unit = unit;
+        drawScaleBar = true;
+    } 
+    
+    public ImageContent(SubwindowsParams windowParams, Transforms transform, BufferedImage image)
+    {
+        super(windowParams, true, transform, false);
         setImage(image);
     }   
     
-    public ImageContent(Params windowParams, BufferedImage image)
+    public ImageContent(SubwindowsParams windowParams, BufferedImage image,
+                                         float xExt, float yExt, String unit)
     {
-        this(windowParams, Transforms.ROT_0, image);
+        this(windowParams, Transforms.ROT_0, image, xExt, yExt, unit);
     }
-
 
     public BufferedImage getImage()
     {
@@ -73,6 +88,13 @@ public class ImageContent extends Content
         updateDims();
     }
 
+    public final void updateImage(BufferedImage image)
+    {
+        if (image == null)
+            return;
+        this.image = image;
+    }
+    
     @Override
     public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
     {
@@ -118,7 +140,25 @@ public class ImageContent extends Content
         gr.setColor(params.getFgrColor());
         gr.setStroke(new BasicStroke(1));
         
-        drawTransformWidgets(gr);
+        if (drawScaleBar) {
+            int s = (int)(Math.floor(Math.log10(.5 * xExt)));
+            double sc = Math.pow(10, s);
+            double barLength = sc * currentTransform.getScaleX();
+            gr.setColor(params.getBgrColor());
+            gr.setStroke(new BasicStroke(3));
+            int lx = (int)(.03 * width);
+            int ux = (int)(.03 * width + barLength);
+            int y =  (int)(.97 * height);
+            gr.drawLine(lx, y,     ux, y);
+            gr.drawLine(lx, y - 5, lx, y + 5);
+            gr.drawLine(ux, y - 5, ux, y + 5);
+            String sString = s > 0 ? 
+                             String.format("%2.0f", sc) : 
+                             String.format("%" + (-s + 1) + "." + (-s) + "f ", sc);
+            int sw = gr.getFontMetrics().stringWidth(sString + unit);
+            gr.drawString((sString + unit), (lx + ux - sw) / 2, y - 5);
+        }
+        
         if (popup.valid)
             drawPopUp(gr, popup);
     }

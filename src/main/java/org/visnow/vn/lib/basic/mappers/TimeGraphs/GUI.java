@@ -44,7 +44,7 @@
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
 import org.visnow.vn.engine.core.Parameters;
-import org.visnow.vn.geometries.viewer3d.subwindows.Params;
+import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import static org.visnow.vn.lib.basic.mappers.TimeGraphs.TimeGraphsShared.*;
 import static org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationMode.*;
 
@@ -98,8 +98,6 @@ public class GUI extends javax.swing.JPanel
         downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
         propertiesPanel = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        titleComponentSelector = new org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI(false);
         filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 1000), new java.awt.Dimension(0, 32767));
         dataPanel = new javax.swing.JPanel();
         valuesPanel = new javax.swing.JPanel();
@@ -130,11 +128,6 @@ public class GUI extends javax.swing.JPanel
         jPanel1.setMinimumSize(new java.awt.Dimension(288, 65));
         jPanel1.setPreferredSize(new java.awt.Dimension(288, 70));
         jPanel1.setLayout(new java.awt.BorderLayout());
-
-        jLabel2.setText("graph titles from component");
-        jPanel1.add(jLabel2, java.awt.BorderLayout.NORTH);
-        jPanel1.add(titleComponentSelector, java.awt.BorderLayout.CENTER);
-
         propertiesPanel.add(jPanel1);
 
         selectPanel.add(propertiesPanel);
@@ -228,7 +221,7 @@ public class GUI extends javax.swing.JPanel
         downsizeUI.setParams(params.get(FIELD_DOWNSIZE));
     }
     
-    public void setSubwindowParams(Params params)
+    public void setSubwindowParams(SubwindowsParams params)
     {
         graphComponentController.setSubWindowParams(params);
         valuesDisplayController.setSubWindowParams(params);
@@ -252,7 +245,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.Box.Filler filler3;
     private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController graphComponentController;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JTabbedPane jTabbedPane1;
@@ -260,7 +252,6 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel propertiesPanel;
     private javax.swing.JPanel selectPanel;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
-    private org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI titleComponentSelector;
     private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController valuesDisplayController;
     private javax.swing.JPanel valuesPanel;
     // End of variables declaration//GEN-END:variables

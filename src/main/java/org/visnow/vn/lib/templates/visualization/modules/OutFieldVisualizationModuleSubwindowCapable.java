@@ -31,11 +31,10 @@
 package org.visnow.vn.lib.templates.visualization.modules;
 
 import org.visnow.vn.geometries.events.ProjectionEvent;
-import org.visnow.vn.geometries.events.ProjectionListener;
 import org.visnow.vn.geometries.objects.IrregularFieldGeometry;
 import org.visnow.vn.geometries.objects.RegularField3DGeometry;
 import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
-import org.visnow.vn.geometries.viewer3d.subwindows.SubwindowsGUI;
+import org.visnow.vn.geometries.gui.SubwindowsGUI;
 import org.visnow.vn.lib.templates.visualization.guis.FieldVisualizationGUI;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.TimeStamper;
@@ -50,48 +49,30 @@ public abstract class OutFieldVisualizationModuleSubwindowCapable extends OutFie
     protected MultiWindows multiWindows;
     protected SubwindowsGUI subwindowsUI;
     /**
-     * Creates a new instance of OutFieldVisualizationModule
+     * Creates a new instance of OutFieldVisualizationModuleSubwindowCapable
      */
     public OutFieldVisualizationModuleSubwindowCapable()
     {
         outObj = multiWindows = new MultiWindows();
         outObj.setCreator(this);
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
-        SwingInstancer.swingRunAndWait(() -> 
-            ui = new FieldVisualizationGUI());
-        presentationParams.getDataMappingParams().getColorMap0().getComponentRange().setPrefereNull(false);
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new FieldVisualizationGUI(true);
+            ui.getPresentationGUI().setPresentationParams(presentationParams);
+            subwindowsUI = ui.getSubwindowsGUI();
+            subwindowsUI.setParams(multiWindows.getParams());
+            ui.showPresentation();
+            setPanel(ui);
         });
+        presentationParams.getDataMappingParams().getColorMap0().getComponentRange().setPrefereNull(false);
         irregularFieldGeometry = new IrregularFieldGeometry(presentationParams);
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
 
-        projectionListener = new ProjectionListener()
-        {
-            @Override
-            public void projectionChanged(ProjectionEvent e)
-            {
-                locToWin = e.getLocalToWindow();
-                if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
-                    ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
-            }
+        projectionListener = (ProjectionEvent e) -> {
+            locToWin = e.getLocalToWindow();
+            if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
+                ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
         };
-    }
-    
-    public void setSubwindowsGUI()
-    {
-        SwingInstancer.swingRunAndWait(() -> {
-            subwindowsUI = new SubwindowsGUI();
-            subwindowsUI.setParams(multiWindows.getParams());
-            ui.getPresentationGUI().addSubwindowGUI(subwindowsUI);
-            ui.getPresentationGUI().setPresentationParams(presentationParams);
-        });
-        
     }
 }

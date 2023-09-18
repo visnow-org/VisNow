@@ -58,7 +58,8 @@ public class Presentation1DPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -80,8 +81,10 @@ public class Presentation1DPanel extends javax.swing.JPanel
         lineWidthSlider.setPaintTicks(true);
         lineWidthSlider.setValue(20);
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "line width", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 10))); // NOI18N
-        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+        lineWidthSlider.addChangeListener(new javax.swing.event.ChangeListener()
+        {
+            public void stateChanged(javax.swing.event.ChangeEvent evt)
+            {
                 lineWidthSliderStateChanged(evt);
             }
         });
@@ -92,10 +95,11 @@ public class Presentation1DPanel extends javax.swing.JPanel
         gridBagConstraints.weightx = 1.0;
         jPanel1.add(lineWidthSlider, gridBagConstraints);
 
-        lineStyleCombo.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         lineStyleCombo.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "solid", "dashed", "dotted", "dashdotted" }));
-        lineStyleCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+        lineStyleCombo.addItemListener(new java.awt.event.ItemListener()
+        {
+            public void itemStateChanged(java.awt.event.ItemEvent evt)
+            {
                 lineStyleComboItemStateChanged(evt);
             }
         });
@@ -179,7 +183,6 @@ public class Presentation1DPanel extends javax.swing.JPanel
     protected javax.swing.JScrollPane jScrollPane1;
     protected javax.swing.JComboBox lineStyleCombo;
     protected javax.swing.JSlider lineWidthSlider;
-
     // End of variables declaration//GEN-END:variables
     public org.visnow.vn.geometries.gui.ColorMappedComponentPanel getColorPanle()
     {

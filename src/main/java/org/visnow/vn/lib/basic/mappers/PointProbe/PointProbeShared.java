@@ -49,7 +49,7 @@ import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.geometries.parameters.FontParams;
-import org.visnow.vn.geometries.viewer3d.subwindows.Params;
+import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationMode;
@@ -80,7 +80,7 @@ public class PointProbeShared
     public static final ParameterName<Boolean>            OUTPUT =               new ParameterName<>(OUTPUT_STRING);
     public static final ParameterName<ProbeType>          PROBE_TYPE =           new ParameterName<>(PROBE_TYPE_STRING);
     public static final ParameterName<FontParams>         FONT_PARAMS =          new ParameterName<>(FONT_PARAMS_STRING);
-    public static final ParameterName<Params> GRAPH_PARAMS =      new ParameterName<>(GRAPH_PARAMS_STRING);
+    public static final ParameterName<SubwindowsParams> GRAPH_PARAMS =      new ParameterName<>(GRAPH_PARAMS_STRING);
     public static final ParameterName<FieldDisplayParams> FIELD_DISPLAY_PARAMS = new ParameterName<>(FIELD_DISPLAY_PARAMS_STRING);
     public static final ParameterName<NormalizationMode>  NORMALIZATION =        new ParameterName<>(NORMALIZATION_STRING);
     public static final ParameterName<Boolean>            COMMON_RANGE =         new ParameterName<>(COMMON_RANGE_STRING);
@@ -96,7 +96,7 @@ public class PointProbeShared
                 new Parameter<>(OUTPUT,               false),
                 new Parameter<>(PROBE_TYPE,           ProbeType.GEOMETRIC),
                 new Parameter<>(FONT_PARAMS,          new FontParams()),
-                new Parameter<>(GRAPH_PARAMS,         new Params()),
+                new Parameter<>(GRAPH_PARAMS,         new SubwindowsParams()),
                 new Parameter<>(FIELD_DISPLAY_PARAMS, null),
                 new Parameter<>(NORMALIZATION,        NormalizationMode.PREFERRED),
                 new Parameter<>(COMMON_RANGE,         false),

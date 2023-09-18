@@ -46,7 +46,6 @@ import org.visnow.jscic.utils.FieldUtils;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.main.ModuleSaturation;
 import org.visnow.vn.geometries.events.ProjectionEvent;
-import org.visnow.vn.geometries.events.ProjectionListener;
 import org.visnow.vn.geometries.objects.*;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.PresentationParams;
@@ -77,48 +76,31 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
     protected IrregularFieldGeometry irregularFieldGeometry;
     protected PointField outPointField = null;
     protected PointFieldGeometry pointFieldGeometry;
-    protected FieldVisualizationGUI ui;
     protected OpenBranchGroup outGroup = null;
     protected LocalToWindow locToWin = null;
     protected boolean geometryUpdatePending = false;
 
+    protected FieldVisualizationGUI ui;
 
     /**
      * Creates a new instance of OutFieldVisualizationModule
      */
     public OutFieldVisualizationModule()
     {
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ui = new FieldVisualizationGUI();
-                ui.getPresentationGUI().setPresentationParams(presentationParams);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            ui = new FieldVisualizationGUI();
+            ui.getPresentationGUI().setPresentationParams(presentationParams);
+            setPanel(ui);
         });
         presentationParams.getDataMappingParams().getColorMap0().getComponentRange().setPrefereNull(false);
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                setPanel(ui);
-            }
-        });
         irregularFieldGeometry = new IrregularFieldGeometry(presentationParams);
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
 
-        projectionListener = new ProjectionListener()
-        {
-            @Override
-            public void projectionChanged(ProjectionEvent e)
-            {
-                locToWin = e.getLocalToWindow();
-                if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
-                    ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
-            }
+        projectionListener = (ProjectionEvent e) -> {
+            locToWin = e.getLocalToWindow();
+            if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
+                ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
         };
     }
 

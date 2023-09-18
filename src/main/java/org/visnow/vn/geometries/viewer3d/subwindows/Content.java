@@ -31,8 +31,7 @@
 
 package org.visnow.vn.geometries.viewer3d.subwindows;
 
-import java.awt.Color;
-import java.awt.Font;
+import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.NoninvertibleTransformException;
 import org.jogamp.java3d.J3DGraphics2D;
@@ -47,13 +46,14 @@ public abstract class Content
 
     public enum StringPosition {AT, OVER, LEFT, UNDER, RIGHT};
     
-    protected final Params params;
+    protected final SubwindowsParams params;
     
-    protected final boolean transformable;
-    private Transforms transform = Transforms.ROT_0;
+    public final boolean transformable;
+    public final boolean rigid;
+    protected Transforms transform = Transforms.ROT_0;
     
-    private float aspect = -1;
-    private float scale = 1;
+    protected float aspect = -1;
+    protected float scale = 1;
     protected int width;
     protected int height;
     
@@ -62,22 +62,23 @@ public abstract class Content
     protected AffineTransform currentTransform;
     protected AffineTransform currentInverseTransform;
 
-    public Content(Params windowParams, boolean transformable, Transforms transform)
+    public Content(SubwindowsParams windowParams, boolean transformable, Transforms transform, boolean rigid)
     {
         this.params =  windowParams;
         this.transformable = transformable;
+        this.rigid = rigid;
         this.transform = transform;
     }   
     
     
-    public Content(Params windowParams, boolean transformable)
+    public Content(SubwindowsParams windowParams, boolean transformable, boolean rigid)
     {
-        this(windowParams, transformable, Transforms.ROT_0);
+        this(windowParams, transformable, Transforms.ROT_0, rigid);
     }
 
-    public Content(Params windowParams)
+    public Content(SubwindowsParams windowParams)
     {
-        this(windowParams, false, Transforms.ROT_0);
+        this(windowParams, false, Transforms.ROT_0, false);
     }
 
     public CanvasSubWindow getWindow()
@@ -98,15 +99,6 @@ public abstract class Content
         updateDims();
     }
     
-    public void updateAffineTransforms(AffineTransform tr)
-    {
-        currentTransform = tr;
-        try {
-            currentInverseTransform = currentTransform.createInverse();
-        } catch (NoninvertibleTransformException e) {
-        }
-    }
-    
     public void updateAffineTransforms(float scale, int w, int h)
     {
         currentTransform = transform.getTransform(scale, w, h);
@@ -115,6 +107,29 @@ public abstract class Content
         } catch (NoninvertibleTransformException e) {
         }
     }
+    
+    public void xyAffineTransforms(float xLow, float xUp, float yLow, float yUp, int w, int h)
+    {
+        float sx =  w / (xUp - xLow);
+        float sy = -h / (yUp - yLow);
+        currentTransform = new AffineTransform(sx, 0, 0, sy, -xLow * sx, -yLow * sy + h);
+        try {
+            currentInverseTransform = currentTransform.createInverse();
+        } catch (NoninvertibleTransformException e) {
+        }
+    }
+    
+    public void yxAffineTransforms(float xLow, float xUp, float yLow, float yUp, int w, int h)
+    {
+        float sx = -h / (xUp - xLow);
+        float sy =  w / (yUp - yLow);
+        currentTransform = new AffineTransform(0, sx, sy, 0, -yLow * sy, -xLow * sx + h);
+        try {
+            currentInverseTransform = currentTransform.createInverse();
+        } catch (NoninvertibleTransformException e) {
+        }
+    }
+    
 
     /**
      * preparation of some content elements (e.g. content dimensions) called before subwindow rendering
@@ -236,72 +251,43 @@ public abstract class Content
      * @param iy      y position in the subwindow content areawindow
      */
     abstract public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy);
-    
-    /**
-     * creates affine matrix 
-     * @param xLow low x coordinate of the user window
-     * @param xUp  top x coordinate of the user window
-     * @param yLow low y coordinate of the user window
-     * @param yUp  top y coordinate of the user window
-     * @param w    width  of the content window
-     * @param h    height of the content window
-     * @return     the matrix for the use in the drawUserPolyline
-     */
-    public float[][] createXYMatrix(float xLow, float xUp, float yLow, float yUp, int w, int h)
-    {
-        float sx =  w / (xUp - xLow);
-        float sy = -h / (yUp - yLow);
-        return new float[][]
-        {
-            { sx,  0, -xLow * sx},
-            {  0, sy, -yLow * sy + h}
-        };
-    }
-    
-    /**
-     * creates affine matrix 
-     * @param xLow low x coordinate of the user window
-     * @param xUp  top x coordinate of the user window
-     * @param yLow low y coordinate of the user window
-     * @param yUp  top y coordinate of the user window
-     * @param w    width  of the content window
-     * @param h    height of the content window
-     * @return     the matrix for the use in the drawUserPolyline
-     */
-    public float[][] createYXMatrix(float xLow, float xUp, float yLow, float yUp, int w, int h)
-    {
-        float sx = -h / (xUp - xLow);
-        float sy =  w / (yUp - yLow);
-        return new float[][]
-        {
-            {  0, sy, -yLow * sy},
-            {  sx, 0, -xLow * sx + h}
-        };
-    }
-    
+
+      
     /**
      * Draws a polyline with current color, stroke etc. with the point coordinates converted transparently from the user space
+     * 
+     * introduced since ordinary java graphics2d transforms the pixels modifying line width and font rendering horribly
+     * and using the shape machinery is rather cumbersome
      * @param gr  Graphics2D got from the canvas
      * @param x   x coordinates of the polyline nodes
      * @param y   y coordinates of the polyline nodes
-     * @param mat a matrix transforming user space coords to window content coords
      */
-    public void drawUserPolyline(J3DGraphics2D gr, float[] x, float[] y, float[][] mat)
+    public void drawUserPolyline(J3DGraphics2D gr, float[] x, float[] y)
     {
         if (x == null || y == null || x.length != y.length)
             return;
         int n = x.length;
+        float[] xy =  new float[2 * n];
+        float[] ixy = new float[2 * n];
+        for (int i = 0; i < n; i++) {
+            xy[2 * i] =     x[i];
+            xy[2 * i + 1] = y[i];
+        }
+        currentTransform.transform(xy, 0, ixy, 0, n);
         int[] ix = new int[n];
         int[] iy = new int[n];
         for (int i = 0; i < n; i++) {
-            ix[i] = (int)(mat[0][0] * x[i] + mat[0][1] * y[i] + mat[0][2]);
-            iy[i] = (int)(mat[1][0] * x[i] + mat[1][1] * y[i] + mat[1][2]);
+            ix[i] = (int)ixy[2 * i];
+            iy[i] = (int)ixy[2 * i + 1];
         }
         gr.drawPolyline(ix, iy, n);
     }
     
-    /**
+  /**
      * Draws a string at a location defined in the content coordinate system 
+     * 
+     * introduced since ordinary java graphics2d transforms the pixels modifying line width and font rendering horribly
+     * and using the shape machinery is rather cumbersome
      * @param gr  Graphics2D got from the canvas
      * @param s   the string to be displayed
      * @param pos StringPosition  with respect to the anchor point
@@ -314,10 +300,13 @@ public abstract class Content
      * @param y
      * @param mat 
      */
-    public void drawUserString(J3DGraphics2D gr, String s, StringPosition pos, float x, float  y, float[][] mat)
+    public void drawUserString(J3DGraphics2D gr, String s, StringPosition pos, float x, float  y)
     {
-        int ix = (int)(mat[0][0] * x + mat[0][1] * y + mat[0][2]);
-        int iy = (int)(mat[1][0] * x + mat[1][1] * y + mat[1][2]);
+        float[] xy = new float[] {x, y};
+        float[] ixy = new float[2];
+        currentTransform.transform(xy, 0, ixy, 0, 1);
+        int ix = (int)ixy[0];
+        int iy = (int)ixy[1];
         int textHeight =  gr.getFont().getSize();
         int stringWidth = gr.getFontMetrics().stringWidth(s);
         switch (pos) {
@@ -342,83 +331,6 @@ public abstract class Content
             break;
         }
         gr.drawString(s, ix, iy);
-    }
-    
-    protected static void drawOpSquare(J3DGraphics2D gr, String icon, int ix, int iy)
-    {
-        Color bck = gr.getColor();
-        Font bckFont = gr.getFont();
-        int fHt = (int)(1.3 * bckFont.getSize());
-        int sqSize = (int)(1.2 * fHt);
-        int hOff = (int)(.3 * fHt);
-        gr.setColor(new Color(150, 150, 255));
-        gr.drawRect(ix, iy, sqSize, sqSize);
-        gr.setColor(new Color(200, 200, 255));
-        gr.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, fHt));
-        gr.drawString(icon, ix + hOff, iy + .9f * fHt);
-        gr.setColor(bck);
-        gr.setFont(bckFont);
-    }
-    
-    protected void drawTransformWidgets(J3DGraphics2D gr)
-    {
-            //window transform buttons (↶ ↷ ↔ ↕)
-        if (transformable) {
-            int off = (int)(1.4 * params.fontHeight);
-            drawOpSquare(gr, transform == Transforms.ROT_0 && transform.positive ?
-                                          Transforms.ROT_0_SWITCH.symbol :
-                                          Transforms.ROT_0.symbol, 
-                             0,           height - off);
-            drawOpSquare(gr, transform == Transforms.ROT_1 && transform.positive ?
-                                          Transforms.ROT_1_SWITCH.symbol :
-                                          Transforms.ROT_1.symbol, 
-                             width - off, height - off);
-            drawOpSquare(gr, transform == Transforms.ROT_2 && transform.positive ?
-                                          Transforms.ROT_2_SWITCH.symbol :
-                                          Transforms.ROT_2.symbol, 
-                             width - off,            0);
-            drawOpSquare(gr, transform == Transforms.ROT_3 && transform.positive ?
-                                          Transforms.ROT_3_SWITCH.symbol :
-                                          Transforms.ROT_3.symbol, 
-                             0,           0);
-        }
-    }
-    
-    
-    protected boolean clicked(int ix, int iy)
-    {
-        if (!transformable) 
-            return false;
-        int size = (int)(1.4 * params.fontHeight);
-        if (ix >= 0 && ix <= size) {
-            if (iy >= height - size && iy <= height) {
-                if (transform == Transforms.ROT_0)
-                    setTransform(Transforms.ROT_0_SWITCH);
-                else
-                    setTransform(Transforms.ROT_0);
-            }
-            if (iy >= 0 && iy <= size) {
-                if (transform == Transforms.ROT_3)
-                    setTransform(Transforms.ROT_3_SWITCH);
-                else
-                    setTransform(Transforms.ROT_3);
-            }
-        }
-        else if (ix >= width - size && ix <= width) {
-            if (iy >= height - size && iy <= height) {
-                if (transform == Transforms.ROT_1)
-                    setTransform(Transforms.ROT_1_SWITCH);
-                else
-                    setTransform(Transforms.ROT_1);
-            }
-            if (iy >= 0 && iy <= size) {
-                if (transform == Transforms.ROT_2)
-                    setTransform(Transforms.ROT_2_SWITCH);
-                else
-                    setTransform(Transforms.ROT_2);
-            }
-        }
-        return true;
     }
     
     /**

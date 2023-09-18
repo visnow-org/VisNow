@@ -584,7 +584,6 @@ public class RenderingGUI extends javax.swing.JPanel
         resetButton.setText("reset");
         resetButton.setMaximumSize(new java.awt.Dimension(67, 24));
         resetButton.setMinimumSize(new java.awt.Dimension(67, 24));
-        resetButton.setOpaque(false);
         resetButton.setPreferredSize(new java.awt.Dimension(67, 24));
         resetButton.addActionListener(new java.awt.event.ActionListener()
         {
@@ -815,12 +814,12 @@ public class RenderingGUI extends javax.swing.JPanel
         featSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("feature angle"));
         featSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 featSliderUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -840,12 +839,12 @@ public class RenderingGUI extends javax.swing.JPanel
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("line/point width"));
         lineWidthSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 lineWidthSliderUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

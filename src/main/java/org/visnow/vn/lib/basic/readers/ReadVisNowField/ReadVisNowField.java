@@ -89,8 +89,8 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             computeUI = new GUI();
             computeUI.setParameters(parameters);
             ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
-        setPanel(ui);
     }
 
     @Override

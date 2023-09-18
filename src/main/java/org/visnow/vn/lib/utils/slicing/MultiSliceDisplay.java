@@ -70,6 +70,18 @@ public class MultiSliceDisplay extends MultiDisplay
     {
     }
     
+    public void addDisplay(SliceDisplay display, Field field, DataMappingParams dataMappingParams)
+    {
+        display.setProbesPosition(probesPosition);
+        display.setPointerLine(pointerLine);
+        display.updateImage(dataMappingParams);
+        displays.add(display);
+        startTime = field.getStartTime();
+        endTime   = field.getEndTime();
+        computeMergedField();
+        updateSlicesGroup();
+    }
+    
     public void addDisplay(Field field, DataMappingParams dataMappingParams,
                            float[] planeCenter, float[] planeX, float[] planeY, 
                            float rX, float rY)
